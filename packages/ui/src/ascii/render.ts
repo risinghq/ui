@@ -23,23 +23,27 @@ export type FinalEffects = {
   showRim?: boolean;
 };
 
-/** Rim shades, outermost and brightest first. */
-const RIM_SHADES = ["#5aa6ff", "#2f7cf0", "#1c56c8"];
-const INK = "#f4f4f2";
+/** Colours a 2D context accepts. */
+export type Inks = {
+  ink: string;
+  background: string;
+  /** Outermost first. */
+  rim: readonly string[];
+};
 const DOTS = new Set(["●", "•", "⬤"]);
 
 const sprites = new Map<string, HTMLCanvasElement>();
 
-/** A white glyph on a transparent square of `size` device pixels. */
-function sprite(glyph: string, size: number): HTMLCanvasElement {
-  const key = `${glyph}@${size}`;
+/** An `ink` glyph on a transparent square of `size` device pixels. */
+function sprite(glyph: string, size: number, ink: string): HTMLCanvasElement {
+  const key = `${glyph}@${size}@${ink}`;
   const hit = sprites.get(key);
   if (hit) return hit;
   const c = document.createElement("canvas");
   c.width = c.height = size;
   const ctx = c.getContext("2d");
   if (!ctx) return c;
-  ctx.fillStyle = INK;
+  ctx.fillStyle = ink;
   if (DOTS.has(glyph)) {
     // Font dots sit small and off-centre; the effect's dot fills its cell.
     ctx.beginPath();
@@ -91,6 +95,7 @@ export function drawStage(
   scene: Scene,
   stage: AsciiStage,
   band: number,
+  inks: Inks,
   fx: FinalEffects = {},
 ) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -100,21 +105,21 @@ export function drawStage(
       drawImageContain(ctx, scene.work, w, h);
       return;
     case "keyed":
-      ctx.fillStyle = "#000";
+      ctx.fillStyle = inks.background;
       ctx.fillRect(0, 0, w, h);
       drawImageContain(ctx, scene.keyed, w, h);
       return;
     case "band":
-      drawBand(ctx, scene, band, w, h);
+      drawBand(ctx, scene, band, w, h, inks);
       return;
     case "tile":
-      drawTile(ctx, scene, band, w, h);
+      drawTile(ctx, scene, band, w, h, inks);
       return;
     case "matted":
-      drawGlyphs(ctx, scene, w, h, { only: band });
+      drawGlyphs(ctx, scene, w, h, inks, { only: band });
       return;
     case "final":
-      drawGlyphs(ctx, scene, w, h, fx);
+      drawGlyphs(ctx, scene, w, h, inks, fx);
       return;
   }
 }
@@ -125,12 +130,13 @@ function drawBand(
   band: number,
   w: number,
   h: number,
+  inks: Inks,
 ) {
   const { field, bands } = scene;
   const g = grid(w, h, field);
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = inks.background;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = INK;
+  ctx.fillStyle = inks.ink;
   for (let c = 0; c < bands.index.length; c++) {
     if (bands.index[c] !== band) continue;
     const x = c % field.cols;
@@ -145,14 +151,16 @@ function drawTile(
   band: number,
   w: number,
   h: number,
+  inks: Inks,
 ) {
   const { field } = scene;
   const g = grid(w, h, field);
   const img = sprite(
     scene.glyphs[band] ?? "?",
     Math.max(4, Math.round(g.s * 2)),
+    inks.ink,
   );
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = inks.background;
   ctx.fillRect(0, 0, w, h);
   ctx.globalAlpha = 0.85;
   for (let y = 0; y < field.rows; y++) {
@@ -175,20 +183,21 @@ function drawGlyphs(
   scene: Scene,
   w: number,
   h: number,
+  inks: Inks,
   fx: FinalEffects & { only?: number },
 ) {
   const { field, bands, glyphs } = scene;
   const g = grid(w, h, field);
   const px = Math.max(4, Math.round(g.s * 2));
-  const art = glyphs.map((ch) => sprite(ch, px));
-  const dot = sprite("·", px);
+  const art = glyphs.map((ch) => sprite(ch, px, inks.ink));
+  const dot = sprite("·", px, inks.ink);
   const last = bands.count - 1;
   const reveal = fx.reveal ?? 1;
   const front = field.rows * (1 - reveal);
   const tick = Math.floor((fx.time ?? 0) / 60);
   const p = fx.pointer;
 
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = inks.background;
   if (fx.only !== undefined) ctx.fillRect(0, 0, w, h);
 
   for (let y = 0; y < field.rows; y++) {
@@ -219,12 +228,12 @@ function drawGlyphs(
       const depth = scene.rim[c];
       if (fx.showRim && depth && !edge && lift === 0) {
         const shade = Math.min(
-          RIM_SHADES.length - 1,
+          inks.rim.length - 1,
           depth - 1 + (bands.level[c] < 0.5 ? 1 : 0),
         );
         const inset = g.s * 0.06;
         ctx.globalAlpha = 1;
-        ctx.fillStyle = RIM_SHADES[shade];
+        ctx.fillStyle = inks.rim[shade] ?? inks.ink;
         ctx.fillRect(cx + inset, cy + inset, g.s - 2 * inset, g.s - 2 * inset);
         continue;
       }

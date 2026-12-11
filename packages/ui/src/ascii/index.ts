@@ -3,6 +3,7 @@
 // follows the pointer. After an After Effects breakdown by easebysrish;
 // kit.rising.sh/hand/ walks through each stage.
 
+import { palette } from "../paint.ts";
 import { defineScene } from "../scene.ts";
 import { build } from "./build.ts";
 import { drawStage, grid, type AsciiStage } from "./render.ts";
@@ -37,6 +38,12 @@ export type AsciiOptions = {
   reveal: boolean;
   /** Whether glyphs swell around the pointer. */
   pointer: boolean;
+  /** The glyph colour, any CSS colour, theme variables included. */
+  ink: string;
+  /** What the breakdown stages draw behind the cells; the final stage is clear. */
+  background: string;
+  /** The rim's shades, outermost first. */
+  rimShades: readonly [string, string, string];
 };
 
 const REVEAL_S = 1.6;
@@ -54,6 +61,9 @@ export const ascii = defineScene<AsciiOptions>({
     rim: true,
     reveal: true,
     pointer: true,
+    ink: "#f4f4f2",
+    background: "#000",
+    rimShades: ["#5aa6ff", "#2f7cf0", "#1c56c8"],
   },
   still: 0,
   setup(canvas, redraw) {
@@ -66,6 +76,7 @@ export const ascii = defineScene<AsciiOptions>({
     let startedAt: number | undefined;
     /** The eased pointer in backing-store pixels; null while it is away. */
     let eased: { x: number; y: number } | null = null;
+    const colors = palette(canvas, redraw);
 
     function release() {
       unsubscribe();
@@ -108,20 +119,37 @@ export const ascii = defineScene<AsciiOptions>({
         }
         const g = grid(frame.width, frame.height, built.field);
 
-        drawStage(ctx, frame.width, frame.height, built, o.stage, o.band, {
-          reveal,
-          time: frame.now,
-          showRim: o.rim,
-          pointer: eased
-            ? {
-                x: (eased.x - g.ox) / g.s,
-                y: (eased.y - g.oy) / g.s,
-                r: SWELL,
-              }
-            : undefined,
-        });
+        const inks = {
+          ink: colors.css(o.ink),
+          background: colors.css(o.background),
+          rim: o.rimShades.map(colors.css),
+        };
+        drawStage(
+          ctx,
+          frame.width,
+          frame.height,
+          built,
+          o.stage,
+          o.band,
+          inks,
+          {
+            reveal,
+            time: frame.now,
+            showRim: o.rim,
+            pointer: eased
+              ? {
+                  x: (eased.x - g.ox) / g.s,
+                  y: (eased.y - g.oy) / g.s,
+                  r: SWELL,
+                }
+              : undefined,
+          },
+        );
       },
-      destroy: release,
+      destroy() {
+        release();
+        colors.destroy();
+      },
     };
   },
 });

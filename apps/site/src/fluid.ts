@@ -1,5 +1,10 @@
 import { mount } from "@risinghq/ui";
-import { fluid, STAGES, type FluidStage } from "@risinghq/ui/fluid";
+import {
+  fluid,
+  STAGES,
+  type FluidOptions,
+  type FluidStage,
+} from "@risinghq/ui/fluid";
 
 import { mountStage } from "./stage.ts";
 
@@ -14,7 +19,22 @@ const waveInput = $<HTMLInputElement>("#wave");
 const waveOut = $<HTMLOutputElement>("#wave-out");
 const iorInput = $<HTMLInputElement>("#ior");
 const iorOut = $<HTMLOutputElement>("#ior-out");
+const paletteInput = $<HTMLSelectElement>("#palette");
+const hueInput = $<HTMLInputElement>("#hue");
+const hueOut = $<HTMLOutputElement>("#hue-out");
 const status = $<HTMLParagraphElement>("#status");
+
+// Token colours resolve against the canvas, so a new --hue on the root
+// recolours every scene without a set() call.
+const THEME: Pick<FluidOptions, "colors" | "ink"> = {
+  colors: [
+    "var(--accent-4)",
+    "var(--accent-6)",
+    "var(--accent-2)",
+    "var(--accent-8)",
+  ],
+  ink: "var(--accent-12)",
+};
 
 const controls = $<HTMLElement>(".controls");
 new ResizeObserver(() => {
@@ -33,11 +53,14 @@ function stageOf(canvas: HTMLCanvasElement): FluidStage {
   return STAGES.find((x) => x === s) ?? "final";
 }
 
-function settings() {
+function settings(): Partial<FluidOptions> {
+  const theme = paletteInput.value === "theme";
   return {
     phrase: phraseInput.value,
     wave: Number(waveInput.value),
     ior: Number(iorInput.value),
+    colors: theme ? THEME.colors : undefined,
+    ink: theme ? THEME.ink : undefined,
   };
 }
 
@@ -60,9 +83,14 @@ function update() {
   iorOut.value = Number(iorInput.value).toFixed(2);
   for (const s of scenes) s.set(settings());
 }
+hueInput.addEventListener("input", () => {
+  hueOut.value = hueInput.value;
+  document.documentElement.style.setProperty("--hue", hueInput.value);
+});
 for (const input of [phraseInput, waveInput, iorInput]) {
   input.addEventListener("input", update);
 }
+paletteInput.addEventListener("change", update);
 update();
 
 if ($<HTMLCanvasElement>("#hero").dataset.sceneState === "unsupported") {

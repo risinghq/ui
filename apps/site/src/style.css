@@ -114,11 +114,9 @@ h1 {
   content: " ↓";
 }
 
-/* The fluid hero is pale, so its overlay text turns dark. */
+/* The fluid hero is pale, so its text and theme colours resolve light. */
 .fluid-hero {
-  --fg: #1d2533;
-  --fg-muted: #4a5568;
-  --border: rgb(0 0 0 / 0.18);
+  color-scheme: light;
   background: #dfe8f7;
   color: var(--fg);
 }
@@ -165,7 +163,7 @@ h1 {
 }
 
 .button:focus-visible,
-.field input:focus-visible {
+.field :is(input, select):focus-visible {
   outline: 2px solid var(--accent-fill);
   outline-offset: 2px;
 }

@@ -12,6 +12,7 @@ import {
   texture,
   viewport,
 } from "../gl.ts";
+import { palette } from "../paint.ts";
 import { defineScene } from "../scene.ts";
 import { FRAGMENT } from "./shader.ts";
 import { caretOn, drawText, TYPE_MS, typedCount } from "./text.ts";
@@ -37,6 +38,10 @@ export type FluidOptions = {
   ior: number;
   /** Whether the ripple follows the pointer while it moves. */
   pointer: boolean;
+  /** The four gradient colours, any CSS colour, theme variables included. */
+  colors: readonly [string, string, string, string];
+  /** The text colour. */
+  ink: string;
 };
 
 const POINTER_HOLD_MS = 1800;
@@ -49,15 +54,18 @@ export const fluid = defineScene<FluidOptions>({
     wave: 0.41,
     ior: 1.34,
     pointer: true,
+    colors: ["#b9d3fb", "#e6defa", "#f7f8f6", "#a6cbf2"],
+    ink: "#2e3b4f",
   },
   still: 12,
-  setup(canvas) {
+  setup(canvas, redraw) {
     const shared = sharedGL();
     if (!shared) return null;
     const { gl } = shared;
     const text = document.createElement("canvas");
     const ripple: [number, number] = [0.5, 0.5];
     const key = `fluid-text-${Math.random()}`;
+    const colors = palette(canvas, redraw);
 
     return {
       draw(frame, o) {
@@ -104,11 +112,17 @@ export const fluid = defineScene<FluidOptions>({
         gl.uniform1f(at("u_wave"), o.wave);
         gl.uniform1f(at("u_ior"), o.ior);
         gl.uniform1i(at("u_text"), 0);
+        gl.uniform3fv(
+          at("u_colors"),
+          o.colors.flatMap((c) => colors.rgba(c).slice(0, 3)),
+        );
+        gl.uniform3fv(at("u_ink"), colors.rgba(o.ink).slice(0, 3));
         fullscreen(gl, p);
         present(shared, canvas);
       },
       destroy() {
         dropTexture(gl, key);
+        colors.destroy();
       },
     };
   },

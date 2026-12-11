@@ -97,7 +97,7 @@ export function items(): Item[] {
       name: "ui",
       title: "Scene runtime",
       description:
-        "mount, the shared frame clock, the motion preference, on-screen presence and the shared WebGL2 context every scene runs on.",
+        "mount, the shared frame clock, the motion preference, on-screen presence, theme-aware colours and the shared WebGL2 context every scene runs on.",
       needs: [],
       files: [
         "index.ts",
@@ -105,6 +105,7 @@ export function items(): Item[] {
         "clock.ts",
         "motion.ts",
         "presence.ts",
+        "paint.ts",
         "gl.ts",
       ].map((f) => `packages/ui/src/${f}`),
     },

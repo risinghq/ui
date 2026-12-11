@@ -59,7 +59,7 @@ export type MountOptions = {
 };
 
 export type Mounted<O> = {
-  /** Changes some options and redraws. */
+  /** Changes some options and redraws; `undefined` restores a default. */
   set(options: Partial<O>): void;
   destroy(): void;
 };
@@ -94,7 +94,7 @@ export function mount<O extends object>(
   options: Partial<O> = {},
   { maxWidth = 1600 }: MountOptions = {},
 ): Mounted<O> {
-  let current: O = { ...scene.defaults, ...options };
+  let current = resolveOptions(scene, options);
   canvas.dataset.scene = scene.name;
   let dirty = true;
   const drawer = scene.setup(canvas, invalidate);
@@ -191,7 +191,7 @@ export function mount<O extends object>(
 
   return {
     set(next) {
-      current = { ...current, ...next };
+      current = resolveOptions(scene, { ...current, ...next });
       invalidate();
     },
     destroy() {
