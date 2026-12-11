@@ -2,15 +2,15 @@
 
 Web effects for React, Solid, Svelte and Vue, with one runtime that pauses them
 off screen, holds a still frame under reduced motion and shares one WebGL2
-context per page. The site at [kit.rising.sh](https://kit.rising.sh) runs each
+context per page. The site at [ui.rising.sh](https://ui.rising.sh) runs each
 effect live and walks through how it is made, after breakdowns by
 [easebysrish](https://www.instagram.com/easebysrish/).
 
-A project copies a scene's source from the registry at kit.rising.sh/r and owns
+A project copies a scene's source from the registry at ui.rising.sh/r and owns
 it from then on:
 
 ```sh
-bunx shadcn@latest add https://kit.rising.sh/r/fluid-react.json
+bunx shadcn@latest add https://ui.rising.sh/r/fluid-react.json
 ```
 
 The files land under the `lib` alias of the project's `components.json`, in
@@ -39,7 +39,7 @@ typography. A Tailwind v4 site imports its `tailwind.css` in place of
 on the same tokens.
 
 ```sh
-bunx shadcn@latest add https://kit.rising.sh/r/theme.json https://kit.rising.sh/r/fonts.json
+bunx shadcn@latest add https://ui.rising.sh/r/theme.json https://ui.rising.sh/r/fonts.json
 ```
 
 ```css
@@ -63,10 +63,10 @@ The `components` item styles the headless
 buttons, fields, checkbox, radio, switch, tabs, accordion, dialog, popover,
 menu, select, tooltip and toast. One stylesheet serves React, Solid, Svelte and
 Vue, because it targets the `data-slot` attributes every adapter renders. The
-[Components](https://kit.rising.sh/components/) page shows them.
+[Components](https://ui.rising.sh/components/) page shows them.
 
 ```sh
-bunx shadcn@latest add https://kit.rising.sh/r/components.json
+bunx shadcn@latest add https://ui.rising.sh/r/components.json
 ```
 
 ```css
@@ -76,31 +76,31 @@ bunx shadcn@latest add https://kit.rising.sh/r/components.json
 
 ## Effects
 
-[Fluid background](https://kit.rising.sh/fluid/), after
+[Fluid background](https://ui.rising.sh/fluid/), after
 [this post](https://www.instagram.com/p/DdLVe8jBqQm/), is one WebGL2 shader: a
 four-colour gradient, twisted by domain warping, under typed text, seen through
 a ripple that follows the caret and refracts and lights what lies below. It
 ships as the `fluid` scene and a `<Fluid>` component in each framework:
-[React](https://kit.rising.sh/react/), [Solid](https://kit.rising.sh/solid/),
-[Svelte](https://kit.rising.sh/svelte/) and [Vue](https://kit.rising.sh/vue/).
+[React](https://ui.rising.sh/react/), [Solid](https://ui.rising.sh/solid/),
+[Svelte](https://ui.rising.sh/svelte/) and [Vue](https://ui.rising.sh/vue/).
 
-[ASCII](https://kit.rising.sh/hand/), after
+[ASCII](https://ui.rising.sh/hand/), after
 [this post](https://www.instagram.com/p/DdcO6OMzC2E/), turns a video, an image
 or a camera into glyphs with Canvas 2D: remove the background, cut four
 brightness bands, give each band a glyph, mask each glyph tile with its band,
 and stack the tiles. It ships as the `ascii` scene and an `<Ascii>` component in
 each framework.
 
-[Cinematic dashboard](https://kit.rising.sh/shot/), after
+[Cinematic dashboard](https://ui.rising.sh/shot/), after
 [this post](https://www.instagram.com/p/Dc5m7T5FKJm/), films live markup like a
 camera: CSS 3D tilts it, it drifts at one speed through cuts between shots, and
 masked backdrop blurs give it a shallow depth of field. It ships as `shot` and a
 `<Shot>` component in each framework, which wraps the markup it films.
 
 The registry has the theme and one item per effect and framework, `fluid-react`
-to `shot-vue`; [registry.json](https://kit.rising.sh/r/registry.json) lists
-them. The [risinghq-ui skill](skills/risinghq-ui/SKILL.md) teaches an agent to
-install and use them.
+to `shot-vue`; [registry.json](https://ui.rising.sh/r/registry.json) lists them.
+The [risinghq-ui skill](skills/risinghq-ui/SKILL.md) teaches an agent to install
+and use them.
 
 [Architecture](docs/architecture.md) maps the packages, the scene runtime, the
 registry and the site. [Development](docs/development.md) has the commands.

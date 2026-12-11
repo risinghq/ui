@@ -1,4 +1,4 @@
-// Builds the registry served at kit.rising.sh/r: one shadcn registry item for
+// Builds the registry served at ui.rising.sh/r: one shadcn registry item for
 // the theme, per scene, per adapter and per scene in each framework. An item carries its
 // files' source, so a project copies the code and owns it from then on.
 
@@ -7,7 +7,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SITE = "https://kit.rising.sh";
+export const SITE = "https://ui.rising.sh";
 const ROOT = join(import.meta.dirname, "..");
 
 /** Where the copied files land, under the project's lib alias. */

@@ -2,10 +2,10 @@
 name: risinghq-ui
 description:
   Add a risinghq/ui effect (fluid gradient, ASCII glyphs, cinematic shot of live
-  markup) to a React, Solid, Svelte or Vue project from the kit.rising.sh
+  markup) to a React, Solid, Svelte or Vue project from the ui.rising.sh
   registry, and set its options; or give a site the shared risinghq theme (Geist
   type, colour roles, spacing tokens) and the styles for the @ui-sdk components.
-  Use when a project wants one of the effects on kit.rising.sh or the risinghq
+  Use when a project wants one of the effects on ui.rising.sh or the risinghq
   look.
 ---
 
@@ -22,11 +22,11 @@ and a path alias for it in `tsconfig.json`. Then add one item per effect and
 framework:
 
 ```sh
-bunx shadcn@latest add https://kit.rising.sh/r/<effect>-<framework>.json
+bunx shadcn@latest add https://ui.rising.sh/r/<effect>-<framework>.json
 ```
 
 Effects: `fluid`, `ascii`, `shot`. Frameworks: `react`, `solid`, `svelte`,
-`vue`. `https://kit.rising.sh/r/registry.json` lists every item.
+`vue`. `https://ui.rising.sh/r/registry.json` lists every item.
 
 The item brings the runtime and the adapter it needs. Files land under the lib
 alias:
@@ -41,11 +41,11 @@ Complete when the import below typechecks and the page shows the canvas.
 
 ## Theme
 
-`bunx shadcn@latest add https://kit.rising.sh/r/theme.json` copies the theme to
+`bunx shadcn@latest add https://ui.rising.sh/r/theme.json` copies the theme to
 `lib/risinghq/theme/`. Import it once, first in the global stylesheet:
 `index.css` for plain CSS, or `tailwind.css` in place of `@import "tailwindcss"`
 for Tailwind v4. For the default Geist type, also add
-`https://kit.rising.sh/r/fonts.json` and import `fonts.css`. A site with its own
+`https://ui.rising.sh/r/fonts.json` and import `fonts.css`. A site with its own
 type loads its fonts and sets `--font-body`, `--font-display` and `--font-mono`.
 
 Set `--hue` (0 to 360) on `:root` to tint the palette, and `--accent-hue` for a
@@ -68,7 +68,7 @@ resolves in devtools.
 
 ## Components
 
-`bunx shadcn@latest add https://kit.rising.sh/r/components.json` adds
+`bunx shadcn@latest add https://ui.rising.sh/r/components.json` adds
 `lib/risinghq/theme/components.css`, which styles the headless `@ui-sdk`
 components (`@ui-sdk/react`, `/solid`, `/svelte` or `/vue`). Import it right
 after the theme. Use the components unstyled and set variants as attributes:
@@ -158,5 +158,5 @@ Re-running `shadcn add` asks before it overwrites each changed file, and `-o`
 overwrites without asking. Read what would change first:
 
 ```sh
-bunx shadcn@latest add https://kit.rising.sh/r/<item>.json --diff <file>
+bunx shadcn@latest add https://ui.rising.sh/r/<item>.json --diff <file>
 ```

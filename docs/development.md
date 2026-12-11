@@ -16,7 +16,7 @@ Bun and Node.
 | `bun run build`  | Builds the site into `apps/site/dist` and the registry into `apps/site/dist/r`. |
 | `bun run size`   | Compares each core entry's minified gzip size with `size-budget.json`.          |
 | `bun run fix`    | Applies oxlint fixes and oxfmt.                                                 |
-| `bun run deploy` | Builds and publishes to kit.rising.sh.                                          |
+| `bun run deploy` | Builds and publishes to ui.rising.sh.                                           |
 
 ## Size budgets
 
