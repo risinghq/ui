@@ -72,17 +72,25 @@ export function items(): Item[] {
       name: "theme",
       title: "Theme",
       description:
-        "The shared look: Geist type, colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout classes, article typography, and a Tailwind v4 mapping.",
+        "The shared look: colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout classes, article typography, and a Tailwind v4 mapping.",
       needs: [],
-      deps: ["@fontsource-variable/geist", "@fontsource-variable/geist-mono"],
+      deps: [],
       files: [
         "index.css",
         "tailwind.css",
-        "fonts.css",
         "tokens.css",
         "base.css",
         "layout.css",
       ].map((f) => `packages/theme/src/${f}`),
+    },
+    {
+      name: "fonts",
+      title: "Fonts",
+      description:
+        "Geist and Geist Mono, the theme's default type, self-hosted from Fontsource. Skip it when a site loads its own fonts.",
+      needs: [],
+      deps: ["@fontsource-variable/geist", "@fontsource-variable/geist-mono"],
+      files: ["packages/theme/src/fonts.css"],
     },
     {
       name: "components",
