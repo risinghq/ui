@@ -1,0 +1,98 @@
+import {
+  extract,
+  keyBackground,
+  rim,
+  toField,
+  type Pixels,
+} from "./pipeline.ts";
+import type { Scene } from "./render.ts";
+
+export type Settings = {
+  /** Grid columns; rows follow the source's aspect with square cells. */
+  cols: number;
+  /** One glyph per band, darkest band first. */
+  glyphs: string[];
+};
+
+/** Working size of the longest side. The grid never needs more pixels than this. */
+const WORK = 360;
+
+export type Frame = {
+  image: CanvasImageSource;
+  width: number;
+  height: number;
+  mirror?: boolean;
+  /** A person mask from the segmenter, 0..1, replacing the backdrop key. */
+  matte?: { data: Float32Array; width: number; height: number };
+};
+
+function canvas(w: number, h: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+function context(c: HTMLCanvasElement): CanvasRenderingContext2D {
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("2D canvas is not available");
+  return ctx;
+}
+
+/** Nearest-neighbour resample of a mask to the working size. */
+function resample(
+  m: NonNullable<Frame["matte"]>,
+  w: number,
+  h: number,
+  mirror: boolean,
+): Float32Array {
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const sy = Math.min(m.height - 1, Math.floor((y * m.height) / h));
+    for (let x = 0; x < w; x++) {
+      const fx = mirror ? w - 1 - x : x;
+      const sx = Math.min(m.width - 1, Math.floor((fx * m.width) / w));
+      out[y * w + x] = m.data[sy * m.width + sx];
+    }
+  }
+  return out;
+}
+
+/** Run the whole pipeline on one frame. */
+export function buildScene(frame: Frame, settings: Settings): Scene {
+  const k = WORK / Math.max(frame.width, frame.height);
+  const w = Math.max(1, Math.round(frame.width * k));
+  const h = Math.max(1, Math.round(frame.height * k));
+
+  const work = canvas(w, h);
+  const wctx = context(work);
+  if (frame.mirror) {
+    wctx.translate(w, 0);
+    wctx.scale(-1, 1);
+  }
+  wctx.drawImage(frame.image, 0, 0, w, h);
+  wctx.setTransform(1, 0, 0, 1, 0, 0);
+  const image = wctx.getImageData(0, 0, w, h);
+  const px: Pixels = { data: image.data, width: w, height: h };
+
+  const alpha = frame.matte
+    ? resample(frame.matte, w, h, !!frame.mirror)
+    : keyBackground(px);
+
+  const keyed = canvas(w, h);
+  const cut = new ImageData(new Uint8ClampedArray(image.data), w, h);
+  for (let p = 0; p < w * h; p++)
+    cut.data[p * 4 + 3] = Math.round(alpha[p] * 255);
+  context(keyed).putImageData(cut, 0, 0);
+
+  const rows = Math.max(1, Math.round((settings.cols * h) / w));
+  const field = toField(px, alpha, settings.cols, rows);
+  return {
+    work,
+    keyed,
+    field,
+    bands: extract(field, settings.glyphs.length),
+    rim: rim(field),
+    glyphs: settings.glyphs,
+  };
+}

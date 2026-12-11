@@ -1,0 +1,23 @@
+[tools]
+bun = "1.4.5"
+node = "26.14.0"
+
+[tasks.install]
+description = "Install the dependencies pinned in bun.lock"
+run = "bun install --frozen-lockfile"
+
+[tasks.dev]
+description = "Serve the page with hot reload"
+run = "bun run dev"
+
+[tasks.check]
+description = "Run lint, typecheck, tests, build and the browser check"
+depends = ["check:code", "check:browser"]
+
+[tasks."check:code"]
+description = "Lint, typecheck, test and build"
+run = "bun run check"
+
+[tasks."check:browser"]
+description = "Load the page in headless Chrome and report errors and overflow"
+run = "cap browser check --serve 'bun run dev' 'http://localhost:{port}/'"
