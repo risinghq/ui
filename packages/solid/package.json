@@ -1,0 +1,27 @@
+{
+  "name": "@risinghq/ui-solid",
+  "version": "0.1.0",
+  "description": "Solid components for @risinghq/ui scenes.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "solid": "./src/index.tsx",
+      "default": "./src/index.tsx"
+    },
+    "./fluid": {
+      "solid": "./src/fluid.tsx",
+      "default": "./src/fluid.tsx"
+    }
+  },
+  "devDependencies": {
+    "@solidjs/web": "^2.0.5",
+    "solid-js": "^2.0.5"
+  },
+  "peerDependencies": {
+    "@risinghq/ui": "workspace:*",
+    "@solidjs/web": "^2.0.5",
+    "solid-js": "^2.0.5"
+  }
+}

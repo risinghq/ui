@@ -18,5 +18,11 @@
     "apps/*/src",
     "apps/*/tests",
     "apps/*/vite.config.ts"
+  ],
+  "exclude": [
+    "packages/solid",
+    "apps/site/src/solid",
+    "packages/svelte",
+    "apps/site/src/svelte"
   ]
 }

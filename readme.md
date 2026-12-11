@@ -1,9 +1,9 @@
 # ui
 
-Canvas effects as scenes for React, with one runtime that pauses them off
-screen, holds a still frame under reduced motion and shares one WebGL2 context
-per page. The site at [kit.rising.sh](https://kit.rising.sh) runs each effect
-live and walks through how it is made, after breakdowns by
+Canvas effects as scenes for React, Solid, Svelte and Vue, with one runtime that
+pauses them off screen, holds a still frame under reduced motion and shares one
+WebGL2 context per page. The site at [kit.rising.sh](https://kit.rising.sh) runs
+each effect live and walks through how it is made, after breakdowns by
 [easebysrish](https://www.instagram.com/easebysrish/).
 
 ```sh
@@ -29,8 +29,9 @@ import { Fluid } from "@risinghq/ui-react/fluid";
 [this post](https://www.instagram.com/p/DdLVe8jBqQm/), is one WebGL2 shader: a
 four-colour gradient, twisted by domain warping, under typed text, seen through
 a ripple that follows the caret and refracts and lights what lies below. It
-ships as the `fluid` scene and the `<Fluid>` component
-([React demo](https://kit.rising.sh/react/)).
+ships as the `fluid` scene and a `<Fluid>` component in each framework:
+[React](https://kit.rising.sh/react/), [Solid](https://kit.rising.sh/solid/),
+[Svelte](https://kit.rising.sh/svelte/) and [Vue](https://kit.rising.sh/vue/).
 
 [ASCII](https://kit.rising.sh/hand/), after
 [this post](https://www.instagram.com/p/DdcO6OMzC2E/), turns a hand into glyphs
