@@ -16,16 +16,19 @@ function closure(name: string, seen = new Set<string>()): Set<string> {
 }
 
 const FRAMEWORK_IMPORTS =
-  /^(react|react\/jsx-runtime|solid-js|@solidjs\/web|svelte|svelte\/elements|vue)$/;
+  /^(react|react\/jsx-runtime|solid-js|@solidjs\/web|svelte|svelte\/elements|vue|tailwindcss)$/;
 
 // An installed item must compile on its own: every relative import resolves to
 // a file the item or its dependencies install, and every other import is the
-// project's framework.
+// project's framework or a package an item in the set declares.
 test.each([...all.keys()])("%s installs a closed set of files", (name) => {
-  const files = [...closure(name)].flatMap((n) => all.get(n)!.files);
+  const set = [...closure(name)].map((n) => all.get(n)!);
+  const files = set.flatMap((i) => i.files);
+  const packages = new Set(set.flatMap((i) => i.dependencies));
   const targets = new Set(files.map((f) => f.target));
   const resolves = (from: string, spec: string) => {
-    if (!spec.startsWith(".")) return FRAMEWORK_IMPORTS.test(spec);
+    if (!spec.startsWith("."))
+      return FRAMEWORK_IMPORTS.test(spec) || packages.has(spec);
     const base = posix.join(posix.dirname(from), spec);
     return ["", ".ts", ".tsx"].some((e) => targets.has(base + e));
   };

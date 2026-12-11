@@ -3,8 +3,9 @@ name: risinghq-ui
 description:
   Add a risinghq/ui effect (fluid gradient, ASCII glyphs, cinematic shot of live
   markup) to a React, Solid, Svelte or Vue project from the kit.rising.sh
-  registry, and set its options. Use when a project wants one of the effects on
-  kit.rising.sh.
+  registry, and set its options; or give a site the shared risinghq theme (Geist
+  type, colour roles, spacing tokens). Use when a project wants one of the
+  effects on kit.rising.sh or the risinghq look.
 ---
 
 # risinghq/ui effects
@@ -36,6 +37,24 @@ lib/risinghq/<fw>/       the adapter and one component per effect
 ```
 
 Complete when the import below typechecks and the page shows the canvas.
+
+## Theme
+
+`bunx shadcn@latest add https://kit.rising.sh/r/theme.json` copies the theme to
+`lib/risinghq/theme/` and installs the Geist fonts. Import it once, first in the
+global stylesheet: `index.css` for plain CSS, or `tailwind.css` in place of
+`@import "tailwindcss"` for Tailwind v4.
+
+Set `--hue` (0 to 360) on `:root` to tint the palette, and `--accent-hue` for a
+second colour. Colours follow `color-scheme`; a dark-only site sets
+`:root { color-scheme: dark }`. Style with the roles (`--surface`,
+`--surface-raised`, `--fg`, `--fg-muted`, `--border`, `--accent`,
+`--on-accent`), the `--space-*` and `--text-*` scales and `--radius-*`, not raw
+values. The base styles zero every margin, so space blocks with `gap` or a
+margin from the scale.
+
+Complete when the page renders in Geist and a token such as `var(--fg)` resolves
+in devtools.
 
 ## Use
 
