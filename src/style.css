@@ -476,6 +476,13 @@ footer a {
   padding-block: 18svh 3rem;
 }
 
+/* The shared main rule lays out an experiment's steps; the index needs none. */
+.index main {
+  display: block;
+  padding-inline: 0;
+  background: none;
+}
+
 .index .tag {
   justify-content: start;
 }
