@@ -7,7 +7,7 @@ import {
   toField,
   type Field,
   type Pixels,
-} from "../src/pipeline.ts";
+} from "../src/hand/pipeline.ts";
 
 /** A white image with a square of `color` from (x0, y0) to (x1, y1), exclusive. */
 function photo(

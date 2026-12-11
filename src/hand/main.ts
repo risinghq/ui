@@ -1,10 +1,10 @@
+import { mountStage } from "../stage.ts";
 import { openCamera } from "./camera.ts";
 import { drawStage, grid, type Scene, type Stage } from "./render.ts";
 import { buildScene, type Frame, type Settings } from "./scene.ts";
-import { mountStage } from "./stage.ts";
 import { openVideo, type Source } from "./video.ts";
 
-const CLIP = "/hand.mp4";
+const CLIP = "/hand/hand.mp4";
 const REVEAL_MS = 1600;
 
 function $<T extends HTMLElement>(selector: string): T {
