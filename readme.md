@@ -1,9 +1,9 @@
 # ui
 
-Canvas effects as scenes for React, Solid, Svelte and Vue, with one runtime that
-pauses them off screen, holds a still frame under reduced motion and shares one
-WebGL2 context per page. The site at [kit.rising.sh](https://kit.rising.sh) runs
-each effect live and walks through how it is made, after breakdowns by
+Web effects for React, Solid, Svelte and Vue, with one runtime that pauses them
+off screen, holds a still frame under reduced motion and shares one WebGL2
+context per page. The site at [kit.rising.sh](https://kit.rising.sh) runs each
+effect live and walks through how it is made, after breakdowns by
 [easebysrish](https://www.instagram.com/easebysrish/).
 
 A project copies a scene's source from the registry at kit.rising.sh/r and owns
@@ -44,7 +44,13 @@ brightness bands, give each band a glyph, mask each glyph tile with its band,
 and stack the tiles. It ships as the `ascii` scene and an `<Ascii>` component in
 each framework.
 
-The registry has one item per scene and framework, `fluid-react` to `ascii-vue`;
+[Cinematic dashboard](https://kit.rising.sh/shot/), after
+[this post](https://www.instagram.com/p/Dc5m7T5FKJm/), films live markup like a
+camera: CSS 3D tilts it, it drifts at one speed through cuts between shots, and
+masked backdrop blurs give it a shallow depth of field. It ships as `shot` and a
+`<Shot>` component in each framework, which wraps the markup it films.
+
+The registry has one item per effect and framework, `fluid-react` to `shot-vue`;
 [registry.json](https://kit.rising.sh/r/registry.json) lists them. The
 [risinghq-ui skill](skills/risinghq-ui/SKILL.md) teaches an agent to install and
 use them.

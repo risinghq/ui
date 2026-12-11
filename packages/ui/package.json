@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./gl": "./src/gl.ts",
     "./fluid": "./src/fluid/index.ts",
-    "./ascii": "./src/ascii/index.ts"
+    "./ascii": "./src/ascii/index.ts",
+    "./shot": "./src/shot/index.ts"
   }
 }

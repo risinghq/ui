@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 
 import { Ascii } from "../src/ascii.ts";
 import { Fluid } from "../src/fluid.ts";
+import { Shot } from "../src/shot.ts";
 
 test("renders a bare canvas on the server, options kept off the DOM", () => {
   const { body } = render(Fluid, {
@@ -25,5 +26,14 @@ test("renders the ascii scene without opening its source", () => {
   });
   expect(body.replaceAll(/<!--.*?-->/g, "")).toBe(
     '<canvas aria-label="Hand" data-scene="ascii"></canvas>',
+  );
+});
+
+test("renders the shot frame around its set, options kept off the DOM", () => {
+  const { body } = render(Shot, {
+    props: { speed: 8, aperture: 0, class: "hero", "aria-label": "Shot" },
+  });
+  expect(body.replaceAll(/<!--.*?-->/g, "")).toBe(
+    '<div class="hero" aria-label="Shot" data-shot=""><div data-shot-set=""></div></div>',
   );
 });

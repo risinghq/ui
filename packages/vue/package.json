@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./fluid": "./src/fluid.ts",
-    "./ascii": "./src/ascii.ts"
+    "./ascii": "./src/ascii.ts",
+    "./shot": "./src/shot.ts"
   },
   "devDependencies": {
     "vue": "^3.5.47"

@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 
 import { Ascii } from "../src/ascii.tsx";
 import { Fluid } from "../src/fluid.tsx";
+import { Shot } from "../src/shot.tsx";
 
 test("renders a bare canvas on the server, options kept off the DOM", () => {
   const html = renderToString(() => (
@@ -19,5 +20,16 @@ test("renders the ascii scene without opening its source", () => {
   ));
   expect(html).toMatch(
     /^<canvas aria-label="Hand" data-scene="ascii"[^>]*><\/canvas>$/,
+  );
+});
+
+test("renders the shot frame around its set, options kept off the DOM", () => {
+  const html = renderToString(() => (
+    <Shot speed={8} aperture={0} class="hero" aria-label="Shot">
+      <p>set</p>
+    </Shot>
+  ));
+  expect(html.replaceAll(/ data-hk="[^"]*"/g, "")).toBe(
+    '<div class="hero" aria-label="Shot" data-shot><div data-shot-set><p>set</p></div></div>',
   );
 });

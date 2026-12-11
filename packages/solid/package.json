@@ -17,6 +17,10 @@
     "./ascii": {
       "solid": "./src/ascii.tsx",
       "default": "./src/ascii.tsx"
+    },
+    "./shot": {
+      "solid": "./src/shot.tsx",
+      "default": "./src/shot.tsx"
     }
   },
   "devDependencies": {
