@@ -107,6 +107,24 @@ h1 {
   left: 1.5rem;
 }
 
+.home {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.5rem;
+  z-index: 1;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.home::before {
+  content: "← ";
+}
+
+.home:hover {
+  color: var(--ink);
+}
+
 .hero-next {
   right: 1.5rem;
   color: var(--ink);
@@ -116,6 +134,24 @@ h1 {
 
 .hero-next::after {
   content: " ↓";
+}
+
+/* The fluid hero is pale, so its overlay text turns dark. */
+.fluid-hero {
+  --ink: #1d2533;
+  --muted: #4a5568;
+  --line: rgb(0 0 0 / 0.18);
+  background: #dfe8f7;
+  color: var(--ink);
+}
+
+.fluid-hero canvas {
+  inset: 0;
+  height: 100%;
+}
+
+.fluid-hero .hero-title {
+  mix-blend-mode: normal;
 }
 
 /* Controls */
@@ -202,6 +238,16 @@ input[type="checkbox"] {
   color: var(--ink);
   font: 1rem var(--mono);
   text-align: center;
+}
+
+.field input.text {
+  width: min(22rem, 60vw);
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #000;
+  color: var(--ink);
+  font: inherit;
 }
 
 .status {
@@ -410,6 +456,90 @@ footer {
 
 footer a {
   color: var(--ink);
+}
+
+/* Index */
+
+.index {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.index header,
+.index main {
+  width: min(100% - 3rem, 760px);
+  margin-inline: auto;
+}
+
+.index header {
+  padding-block: 18svh 3rem;
+}
+
+.index .tag {
+  justify-content: start;
+}
+
+.index h1 {
+  margin-top: 0.4em;
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+}
+
+.lede {
+  max-width: 52ch;
+  color: var(--muted);
+}
+
+.experiments {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experiments a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.experiments a:hover,
+.experiments a:focus-visible {
+  border-color: var(--rim);
+  background: rgb(47 140 255 / 0.06);
+  outline: none;
+}
+
+.experiments .name {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.experiments .how {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+  color: var(--rim);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+.experiments .what {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.index footer {
+  margin-top: auto;
 }
 
 @media (max-width: 760px) {

@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>ASCII, broken down</title>
+    <title>Breakdowns</title>
     <meta
       name="description"
-      content="An After Effects ASCII effect rebuilt for the browser, one step at a time, on a clip, your own photo or your webcam."
+      content="After Effects motion pieces rebuilt for the browser, each broken down one step at a time."
     />
     <link
       rel="icon"
@@ -15,215 +15,44 @@
     />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body>
-    <header class="hero">
-      <canvas
-        id="hero"
-        data-stage="final"
-        aria-label="The hand drawn in glyphs"
-      ></canvas>
-      <div class="hero-title">
-        <p class="tag"><span class="badge">Web</span> Breakdown</p>
-        <h1>ASCII</h1>
-      </div>
-      <p class="hero-hint">Move the pointer over the hand.</p>
-      <a class="hero-next" href="#steps">How it is built</a>
+  <body class="index">
+    <header>
+      <p class="tag"><span class="badge">Web</span> Breakdowns</p>
+      <h1>After Effects, in the browser</h1>
+      <p class="lede">
+        Motion pieces rebuilt with web graphics. Each page runs the effect live
+        and walks through how it is made, step by step.
+      </p>
     </header>
-
-    <nav class="controls" aria-label="Source and settings">
-      <label class="button">
-        <input id="file" type="file" accept="image/*" hidden />
-        Your photo
-      </label>
-      <button id="camera" class="button" type="button" aria-pressed="false">
-        Camera
-      </button>
-      <button id="clip" class="button" type="button" aria-pressed="true">
-        Clip
-      </button>
-      <label class="field">
-        Columns
-        <input id="cols" type="range" min="24" max="96" step="3" value="45" />
-        <output id="cols-out">45</output>
-      </label>
-      <fieldset class="field glyphs">
-        <legend>Glyphs, bright to dark</legend>
-        <input aria-label="Brightest band glyph" maxlength="2" value="●" />
-        <input aria-label="Second band glyph" maxlength="2" value="X" />
-        <input aria-label="Third band glyph" maxlength="2" value="1" />
-        <input aria-label="Darkest band glyph" maxlength="2" value="/" />
-      </fieldset>
-      <label class="field"
-        ><input id="rim" type="checkbox" checked /> Rim</label
-      >
-      <p id="status" class="status" role="status"></p>
-    </nav>
-
-    <main id="steps">
-      <article class="step">
-        <div class="copy">
-          <p class="num">01</p>
-          <h2>Start from footage</h2>
-          <p>
-            The effect reads brightness and nothing else. A hand on a plain
-            backdrop, lit from one side, gives the clearest tones.
-          </p>
-          <p class="ae"><b>After Effects</b> Import the footage.</p>
-          <p class="web">
-            <b>Web</b> Play a muted, looping video. On each new frame, draw it
-            into a 360 px canvas and read its pixels with
-            <code>getImageData</code>.
-          </p>
-        </div>
-      </article>
-
-      <article class="step">
-        <div class="copy">
-          <p class="num">02</p>
-          <h2>Remove the background</h2>
-          <p>
-            Every later step thresholds brightness. A white backdrop would land
-            in the brightest band, so it has to go first.
-          </p>
-          <p class="ae"><b>After Effects</b> Roto Brush or a key.</p>
-          <p class="web">
-            <b>Web</b> Fit a smooth curve to each side of the frame and blend
-            the four into a backdrop that may darken across the shot. A pixel's
-            alpha rises with its colour distance from it, and holes inside the
-            hand are filled. The camera uses MediaPipe's person segmenter
-            instead, since a room is not a plain backdrop.
-          </p>
-        </div>
-      </article>
-
-      <article class="step">
-        <div class="copy">
-          <p class="num">03</p>
-          <h2>Extract four bands</h2>
-          <p>
-            Split the hand into four brightness ranges, from highlights to
-            shadows.
-          </p>
-          <p class="ae">
-            <b>After Effects</b> Four copies of the layer, each with Extract and
-            its own black and white points.
-          </p>
-          <p class="web">
-            <b>Web</b> Average each grid cell, then cut at quantiles of the
-            cells inside the matte. Each band doubles the one below it, so the
-            brightest covers about half the hand, whatever the exposure.
-          </p>
-        </div>
-      </article>
-
-      <article class="step">
-        <div class="copy">
-          <p class="num">04</p>
-          <h2>One glyph per band</h2>
-          <p>
-            Pick a glyph for each band. Denser glyphs read brighter, so the
-            filled dot takes the highlights and the slash takes the shadows.
-          </p>
-          <p class="ae">
-            <b>After Effects</b> A tiled text layer for each glyph.
-          </p>
-          <p class="web">
-            <b>Web</b> Render each glyph once into a sprite and stamp it on
-            every cell.
-          </p>
-        </div>
-      </article>
-
-      <article class="step">
-        <div class="copy">
-          <p class="num">05</p>
-          <h2>Set to matte</h2>
-          <p>
-            Cut each glyph tile with its band, so a glyph shows only where its
-            tone is.
-          </p>
-          <p class="ae">
-            <b>After Effects</b> Set Matte on each tile, with its band as the
-            matte layer.
-          </p>
-          <p class="web">
-            <b>Web</b> Stamp a band's glyph only on that band's cells.
-          </p>
-        </div>
-      </article>
-
-      <article class="step">
-        <div class="copy">
-          <p class="num">06</p>
-          <h2>Stack them</h2>
-          <p>
-            Composite the four matted tiles. A blue rim on the lit edge
-            separates the hand from the dark.
-          </p>
-          <p class="ae">
-            <b>After Effects</b> Stack the layers and add a stroked edge.
-          </p>
-          <p class="web">
-            <b>Web</b> One pass over the grid. Each glyph's opacity follows its
-            cell's brightness, which keeps a soft falloff inside each band. The
-            first two cells of each row's left edge turn solid blue, darker on
-            the inside, and a row narrower than a palm keeps its glyphs, so the
-            rim stays off the fingers.
-          </p>
-        </div>
-      </article>
-
-      <div class="stage">
-        <div class="frame">
-          <figure data-pill="Footage in!">
-            <canvas
-              data-stage="source"
-              aria-label="The source footage"
-            ></canvas>
-          </figure>
-          <figure data-pill="Background removed!">
-            <canvas
-              data-stage="keyed"
-              aria-label="The footage with its backdrop removed"
-            ></canvas>
-          </figure>
-          <figure class="quad" data-pill='"Extract" applied!'>
-            <canvas data-stage="band" data-band="3"></canvas>
-            <canvas data-stage="band" data-band="2"></canvas>
-            <canvas data-stage="band" data-band="1"></canvas>
-            <canvas data-stage="band" data-band="0"></canvas>
-          </figure>
-          <figure class="quad" data-pill="Glyphs tiled!">
-            <canvas data-stage="tile" data-band="3"></canvas>
-            <canvas data-stage="tile" data-band="2"></canvas>
-            <canvas data-stage="tile" data-band="1"></canvas>
-            <canvas data-stage="tile" data-band="0"></canvas>
-          </figure>
-          <figure class="quad" data-pill="Set to Matte!">
-            <canvas data-stage="matted" data-band="3"></canvas>
-            <canvas data-stage="matted" data-band="2"></canvas>
-            <canvas data-stage="matted" data-band="1"></canvas>
-            <canvas data-stage="matted" data-band="0"></canvas>
-          </figure>
-          <figure data-pill="Final Result!">
-            <canvas
-              data-stage="final"
-              aria-label="The four matted tiles stacked"
-            ></canvas>
-          </figure>
-          <canvas class="wipe" aria-hidden="true"></canvas>
-          <p class="pill" aria-hidden="true"></p>
-        </div>
-      </div>
+    <main>
+      <ul class="experiments">
+        <li>
+          <a href="/hand/">
+            <span class="name">ASCII</span>
+            <span class="what"
+              >A hand redrawn in glyphs, on a clip, your photo or your
+              webcam.</span
+            >
+            <span class="how">Canvas 2D</span>
+          </a>
+        </li>
+        <li>
+          <a href="/fluid/">
+            <span class="name">Fluid background</span>
+            <span class="what"
+              >A twisted four-colour gradient with a ripple that follows the
+              typing caret.</span
+            >
+            <span class="how">WebGL2</span>
+          </a>
+        </li>
+      </ul>
     </main>
-
     <footer>
       <p>
-        After an After Effects breakdown by
-        <a href="https://www.instagram.com/p/DdcO6OMzC2E/">easebysrish</a>.
-        Canvas 2D, no framework.
+        After After Effects breakdowns by
+        <a href="https://www.instagram.com/easebysrish/">easebysrish</a>.
       </p>
     </footer>
-    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
