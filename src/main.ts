@@ -1,8 +1,10 @@
-import { openCamera, type Camera } from "./camera.ts";
+import { openCamera } from "./camera.ts";
 import { drawStage, grid, type Scene, type Stage } from "./render.ts";
 import { buildScene, type Frame, type Settings } from "./scene.ts";
+import { mountStage } from "./stage.ts";
+import { openVideo, type Source } from "./video.ts";
 
-const SAMPLE = "/hand.jpg";
+const CLIP = "/hand.mp4";
 const REVEAL_MS = 1600;
 
 function $<T extends HTMLElement>(selector: string): T {
@@ -14,7 +16,7 @@ function $<T extends HTMLElement>(selector: string): T {
 const heroCanvas = $<HTMLCanvasElement>("#hero");
 const fileInput = $<HTMLInputElement>("#file");
 const cameraButton = $<HTMLButtonElement>("#camera");
-const sampleButton = $<HTMLButtonElement>("#sample");
+const clipButton = $<HTMLButtonElement>("#clip");
 const colsInput = $<HTMLInputElement>("#cols");
 const colsOut = $<HTMLOutputElement>("#cols-out");
 const rimInput = $<HTMLInputElement>("#rim");
@@ -26,6 +28,21 @@ const glyphInputs = [
 const reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
+
+// The stage sticks just below the sticky controls, whose height wraps.
+const controls = $<HTMLElement>(".controls");
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty(
+    "--controls-h",
+    `${controls.offsetHeight}px`,
+  );
+}).observe(controls);
+
+mountStage(
+  $<HTMLElement>(".stage"),
+  [...document.querySelectorAll<HTMLElement>("main .step")],
+  reducedMotion,
+);
 
 type View = {
   canvas: HTMLCanvasElement;
@@ -92,73 +109,93 @@ function settings(): Settings {
   return { cols: Number(colsInput.value), glyphs };
 }
 
-let still: Frame | null = null;
-let camera: Camera | null = null;
+type Input = "clip" | "camera" | "photo";
+
+/** The playing clip or camera; null while a photo is shown. */
+let live: Source | null = null;
+/** The last frame built, kept so the controls can rebuild a paused source. */
+let current: Frame | null = null;
 let scene: Scene | null = null;
 let revealStart = performance.now();
+/** Bumped on every switch, so a slow open that lost the race is dropped. */
+let switches = 0;
 
 function rebuild(frame: Frame) {
+  current = frame;
   scene = buildScene(frame, settings());
   for (const v of views) v.dirty = true;
 }
 
-async function loadImage(src: string | Blob) {
-  const blob = typeof src === "string" ? await (await fetch(src)).blob() : src;
-  const bitmap = await createImageBitmap(blob);
-  still = { image: bitmap, width: bitmap.width, height: bitmap.height };
-  rebuild(still);
+function mark(input: Input) {
+  clipButton.setAttribute("aria-pressed", String(input === "clip"));
+  cameraButton.setAttribute("aria-pressed", String(input === "camera"));
+}
+
+/**
+ * Stops whatever plays and shows the next input once it is ready. The status
+ * line shows `loading` meanwhile and is cleared only if it was set here, so an
+ * error written after a fallback switch stays visible.
+ */
+async function switchTo(
+  input: Input,
+  open: () => Promise<Source | Frame>,
+  loading = "",
+) {
+  const id = ++switches;
+  live?.stop();
+  live = null;
+  mark(input);
+  status.textContent = loading;
+  const next = await open();
+  if (id !== switches) {
+    if ("stop" in next) next.stop();
+    return;
+  }
+  if ("stop" in next) live = next;
+  else rebuild(next);
+  if (loading) status.textContent = "";
   revealStart = performance.now();
 }
 
-function stopCamera() {
-  camera?.stop();
-  camera = null;
-  cameraButton.setAttribute("aria-pressed", "false");
-}
-
-async function startCamera() {
-  status.textContent = "Loading the camera and the segmenter…";
-  try {
-    camera = await openCamera();
-    cameraButton.setAttribute("aria-pressed", "true");
-    status.textContent = "";
-    revealStart = performance.now();
-  } catch (err) {
-    status.textContent = `Camera unavailable: ${err instanceof Error ? err.message : String(err)}`;
-  }
+async function photo(file: Blob): Promise<Frame> {
+  const bitmap = await createImageBitmap(file);
+  return { image: bitmap, width: bitmap.width, height: bitmap.height };
 }
 
 function show(err: unknown) {
   status.textContent = err instanceof Error ? err.message : String(err);
 }
 
+function playClip() {
+  switchTo("clip", () => openVideo(CLIP, reducedMotion)).catch(show);
+}
+
 fileInput.addEventListener("change", () => {
   const file = fileInput.files?.[0];
-  if (!file) return;
-  stopCamera();
-  status.textContent = "";
-  loadImage(file).catch(show);
+  if (file) switchTo("photo", () => photo(file)).catch(show);
 });
-sampleButton.addEventListener("click", () => {
-  stopCamera();
-  status.textContent = "";
-  loadImage(SAMPLE).catch(show);
-});
+clipButton.addEventListener("click", playClip);
 cameraButton.addEventListener("click", () => {
-  if (camera) {
-    stopCamera();
-    if (still) rebuild(still);
-  } else {
-    startCamera().catch(show);
+  if (cameraButton.getAttribute("aria-pressed") === "true") {
+    playClip();
+    return;
   }
+  switchTo("camera", openCamera, "Loading the camera and the segmenter…").catch(
+    (err) => {
+      // A later click has already moved on from the camera.
+      if (cameraButton.getAttribute("aria-pressed") !== "true") return;
+      playClip();
+      status.textContent = `Camera unavailable: ${err instanceof Error ? err.message : String(err)}`;
+    },
+  );
 });
 colsInput.addEventListener("input", () => {
   colsOut.value = colsInput.value;
-  if (still && !camera) rebuild(still);
+  if (current) rebuild(current);
 });
 for (const input of glyphInputs) {
   input.addEventListener("input", () => {
-    if (still && !camera) rebuild(still);
+    if (current) rebuild(current);
   });
 }
 rimInput.addEventListener("change", () => {
@@ -183,10 +220,8 @@ heroCanvas.addEventListener("pointerleave", () => {
 
 function tick(now: number) {
   requestAnimationFrame(tick);
-  if (camera) {
-    const next = camera.next();
-    if (next) rebuild(next);
-  }
+  const next = live?.next();
+  if (next) rebuild(next);
   if (!scene) return;
   const showRim = rimInput.checked;
 
@@ -215,13 +250,13 @@ function tick(now: number) {
     );
   }
   for (const v of views) {
-    // Still frames are cheap to redraw; only the camera's per-frame rebuild
-    // waits for a view to scroll into sight.
-    if (!v.dirty || (camera && !v.visible)) continue;
+    // A still is drawn once everywhere; a live source redraws every frame,
+    // so it only redraws the views in sight.
+    if (!v.dirty || (live && !v.visible)) continue;
     drawStage(v.canvas, scene, v.stage, { showRim });
     v.dirty = false;
   }
 }
 
-loadImage(SAMPLE).catch(show);
+playClip();
 requestAnimationFrame(tick);

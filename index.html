@@ -7,7 +7,7 @@
     <title>ASCII, broken down</title>
     <meta
       name="description"
-      content="An After Effects ASCII effect rebuilt for the browser, one step at a time, on your own photo or webcam."
+      content="An After Effects ASCII effect rebuilt for the browser, one step at a time, on a clip, your own photo or your webcam."
     />
     <link
       rel="icon"
@@ -38,11 +38,13 @@
       <button id="camera" class="button" type="button" aria-pressed="false">
         Camera
       </button>
-      <button id="sample" class="button" type="button">Sample</button>
+      <button id="clip" class="button" type="button" aria-pressed="true">
+        Clip
+      </button>
       <label class="field">
         Columns
-        <input id="cols" type="range" min="32" max="128" step="4" value="72" />
-        <output id="cols-out">72</output>
+        <input id="cols" type="range" min="24" max="96" step="3" value="45" />
+        <output id="cols-out">45</output>
       </label>
       <fieldset class="field glyphs">
         <legend>Glyphs, bright to dark</legend>
@@ -61,18 +63,18 @@
       <article class="step">
         <div class="copy">
           <p class="num">01</p>
-          <h2>Start from a photo</h2>
+          <h2>Start from footage</h2>
           <p>
-            The effect reads brightness and nothing else. A photo on a plain
+            The effect reads brightness and nothing else. A hand on a plain
             backdrop, lit from one side, gives the clearest tones.
           </p>
           <p class="ae"><b>After Effects</b> Import the footage.</p>
           <p class="web">
-            <b>Web</b> Draw the image into a 360 px canvas and read its pixels
-            with <code>getImageData</code>.
+            <b>Web</b> Play a muted, looping video. On each new frame, draw it
+            into a 360 px canvas and read its pixels with
+            <code>getImageData</code>.
           </p>
         </div>
-        <figure><canvas data-stage="source"></canvas></figure>
       </article>
 
       <article class="step">
@@ -85,13 +87,13 @@
           </p>
           <p class="ae"><b>After Effects</b> Roto Brush or a key.</p>
           <p class="web">
-            <b>Web</b> Take the median colour of the border pixels as the
-            backdrop. A pixel's alpha rises with its colour distance from it.
-            The camera uses MediaPipe's person segmenter instead, since a room
-            is not a plain backdrop.
+            <b>Web</b> Fit a smooth curve to each side of the frame and blend
+            the four into a backdrop that may darken across the shot. A pixel's
+            alpha rises with its colour distance from it, and holes inside the
+            hand are filled. The camera uses MediaPipe's person segmenter
+            instead, since a room is not a plain backdrop.
           </p>
         </div>
-        <figure><canvas data-stage="keyed"></canvas></figure>
       </article>
 
       <article class="step">
@@ -107,17 +109,11 @@
             its own black and white points.
           </p>
           <p class="web">
-            <b>Web</b> Average each grid cell, then cut at the quartiles of the
-            cells inside the matte. Each band covers the same area, whatever the
-            exposure.
+            <b>Web</b> Average each grid cell, then cut at quantiles of the
+            cells inside the matte. Each band doubles the one below it, so the
+            brightest covers about half the hand, whatever the exposure.
           </p>
         </div>
-        <figure class="quad">
-          <canvas data-stage="band" data-band="3"></canvas>
-          <canvas data-stage="band" data-band="2"></canvas>
-          <canvas data-stage="band" data-band="1"></canvas>
-          <canvas data-stage="band" data-band="0"></canvas>
-        </figure>
       </article>
 
       <article class="step">
@@ -136,12 +132,6 @@
             every cell.
           </p>
         </div>
-        <figure class="quad">
-          <canvas data-stage="tile" data-band="3"></canvas>
-          <canvas data-stage="tile" data-band="2"></canvas>
-          <canvas data-stage="tile" data-band="1"></canvas>
-          <canvas data-stage="tile" data-band="0"></canvas>
-        </figure>
       </article>
 
       <article class="step">
@@ -160,12 +150,6 @@
             <b>Web</b> Stamp a band's glyph only on that band's cells.
           </p>
         </div>
-        <figure class="quad">
-          <canvas data-stage="matted" data-band="3"></canvas>
-          <canvas data-stage="matted" data-band="2"></canvas>
-          <canvas data-stage="matted" data-band="1"></canvas>
-          <canvas data-stage="matted" data-band="0"></canvas>
-        </figure>
       </article>
 
       <article class="step">
@@ -181,13 +165,56 @@
           </p>
           <p class="web">
             <b>Web</b> One pass over the grid. Each glyph's opacity follows its
-            cell's brightness, which keeps a soft falloff inside each band. A
-            cell whose left neighbour is outside the matte gets a blue bar on
-            its left side.
+            cell's brightness, which keeps a soft falloff inside each band. The
+            first two cells of each row's left edge turn solid blue, darker on
+            the inside, and a row narrower than a palm keeps its glyphs, so the
+            rim stays off the fingers.
           </p>
         </div>
-        <figure class="final"><canvas data-stage="final"></canvas></figure>
       </article>
+
+      <div class="stage">
+        <div class="frame">
+          <figure data-pill="Footage in!">
+            <canvas
+              data-stage="source"
+              aria-label="The source footage"
+            ></canvas>
+          </figure>
+          <figure data-pill="Background removed!">
+            <canvas
+              data-stage="keyed"
+              aria-label="The footage with its backdrop removed"
+            ></canvas>
+          </figure>
+          <figure class="quad" data-pill='"Extract" applied!'>
+            <canvas data-stage="band" data-band="3"></canvas>
+            <canvas data-stage="band" data-band="2"></canvas>
+            <canvas data-stage="band" data-band="1"></canvas>
+            <canvas data-stage="band" data-band="0"></canvas>
+          </figure>
+          <figure class="quad" data-pill="Glyphs tiled!">
+            <canvas data-stage="tile" data-band="3"></canvas>
+            <canvas data-stage="tile" data-band="2"></canvas>
+            <canvas data-stage="tile" data-band="1"></canvas>
+            <canvas data-stage="tile" data-band="0"></canvas>
+          </figure>
+          <figure class="quad" data-pill="Set to Matte!">
+            <canvas data-stage="matted" data-band="3"></canvas>
+            <canvas data-stage="matted" data-band="2"></canvas>
+            <canvas data-stage="matted" data-band="1"></canvas>
+            <canvas data-stage="matted" data-band="0"></canvas>
+          </figure>
+          <figure data-pill="Final Result!">
+            <canvas
+              data-stage="final"
+              aria-label="The four matted tiles stacked"
+            ></canvas>
+          </figure>
+          <canvas class="wipe" aria-hidden="true"></canvas>
+          <p class="pill" aria-hidden="true"></p>
+        </div>
+      </div>
     </main>
 
     <footer>
