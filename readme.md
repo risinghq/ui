@@ -27,6 +27,26 @@ import { Fluid } from "@/lib/risinghq/react/fluid";
 />;
 ```
 
+## Theme
+
+The `theme` item is the shared look of every risinghq site: Geist and Geist
+Mono, colour roles for light and dark derived from one hue, a type scale, 4 px
+spacing, page widths, radius, shadow and motion tokens, and base element styles.
+A Tailwind v4 site imports its `tailwind.css` in place of `tailwindcss` and gets
+utilities such as `bg-surface`, `text-fg-muted` and `p-4` on the same tokens.
+
+```sh
+bunx shadcn@latest add https://kit.rising.sh/r/theme.json
+```
+
+```css
+@import "./lib/risinghq/theme/index.css";
+
+:root {
+  --hue: 150;
+}
+```
+
 ## Effects
 
 [Fluid background](https://kit.rising.sh/fluid/), after
@@ -50,10 +70,10 @@ camera: CSS 3D tilts it, it drifts at one speed through cuts between shots, and
 masked backdrop blurs give it a shallow depth of field. It ships as `shot` and a
 `<Shot>` component in each framework, which wraps the markup it films.
 
-The registry has one item per effect and framework, `fluid-react` to `shot-vue`;
-[registry.json](https://kit.rising.sh/r/registry.json) lists them. The
-[risinghq-ui skill](skills/risinghq-ui/SKILL.md) teaches an agent to install and
-use them.
+The registry has the theme and one item per effect and framework, `fluid-react`
+to `shot-vue`; [registry.json](https://kit.rising.sh/r/registry.json) lists
+them. The [risinghq-ui skill](skills/risinghq-ui/SKILL.md) teaches an agent to
+install and use them.
 
 [Architecture](docs/architecture.md) maps the packages, the scene runtime, the
 registry and the site. [Development](docs/development.md) has the commands.

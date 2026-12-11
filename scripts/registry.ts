@@ -1,5 +1,5 @@
-// Builds the registry served at kit.rising.sh/r: one shadcn registry item per
-// scene, per adapter and per scene in each framework. An item carries its
+// Builds the registry served at kit.rising.sh/r: one shadcn registry item for
+// the theme, per scene, per adapter and per scene in each framework. An item carries its
 // files' source, so a project copies the code and owns it from then on.
 
 import { readFileSync } from "node:fs";
@@ -19,6 +19,8 @@ export type Item = {
   description: string;
   /** Items this one needs, by name. */
   needs: string[];
+  /** npm packages the project installs with it. */
+  deps?: string[];
   /** Repository paths. */
   files: string[];
 };
@@ -66,6 +68,21 @@ const EXT = { react: "tsx", solid: "tsx", svelte: "ts", vue: "ts" } as const;
 
 export function items(): Item[] {
   const list: Item[] = [
+    {
+      name: "theme",
+      title: "Theme",
+      description:
+        "The shared look: Geist type, colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, and a Tailwind v4 mapping.",
+      needs: [],
+      deps: ["@fontsource-variable/geist", "@fontsource-variable/geist-mono"],
+      files: [
+        "index.css",
+        "tailwind.css",
+        "fonts.css",
+        "tokens.css",
+        "base.css",
+      ].map((f) => `packages/theme/src/${f}`),
+    },
     {
       name: "ui",
       title: "Scene runtime",
@@ -159,6 +176,7 @@ export function itemJson(item: Item) {
     type: "registry:lib",
     title: item.title,
     description: item.description,
+    dependencies: item.deps ?? [],
     registryDependencies: item.needs.map((n) => `${SITE}/r/${n}.json`),
     files: item.files.map((path) => ({
       path,
@@ -174,11 +192,12 @@ export function registryJson(list: Item[]) {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "risinghq",
     homepage: SITE,
-    items: list.map(({ name, title, description, needs, files }) => ({
+    items: list.map(({ name, title, description, needs, deps, files }) => ({
       name,
       type: "registry:lib",
       title,
       description,
+      dependencies: deps ?? [],
       registryDependencies: needs.map((n) => `${SITE}/r/${n}.json`),
       files: files.map((path) => ({
         path,

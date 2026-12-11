@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.3.0",
+    "@risinghq/theme": "workspace:*",
     "@risinghq/ui": "workspace:*",
     "@risinghq/ui-react": "workspace:*",
     "@risinghq/ui-solid": "workspace:*",

@@ -6,12 +6,39 @@ The repository is a bun workspace:
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`: the scene runtime, the shared WebGL2 context and the scenes. |
 | [`packages/react`](../packages/react), `solid`, `svelte`, `vue` | One adapter per framework: `@risinghq/ui-react` and its siblings.            |
+| [`packages/theme`](../packages/theme)                           | `@risinghq/theme`: the design tokens, base element styles and Tailwind map.  |
 | [`apps/site`](../apps/site)                                     | The kit.rising.sh site: the experiment pages and the framework demos.        |
 | [`scripts`](../scripts)                                         | The registry build and the size check.                                       |
 | [`skills/risinghq-ui`](../skills/risinghq-ui)                   | The agent skill for installing and using the scenes.                         |
 
 Packages export their TypeScript source; the site's Vite build compiles it.
 Projects get the source through the [registry](#registry).
+
+## Theme
+
+[`packages/theme`](../packages/theme) is CSS only.
+[`index.css`](../packages/theme/src/index.css) imports three files, each in its
+own cascade layer so a site's unlayered CSS always wins:
+
+| File                                             | Layer           | Holds                                                                                                                                      |
+| ------------------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`fonts.css`](../packages/theme/src/fonts.css)   | none            | The Geist and Geist Mono variable fonts from fontsource.                                                                                   |
+| [`tokens.css`](../packages/theme/src/tokens.css) | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles and `--shadow-1` to `-3`. |
+| [`base.css`](../packages/theme/src/base.css)     | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection.                                                |
+
+Every colour is `light-dark(oklch(...))` on `--hue`, or `--accent-hue` for the
+accent, so a site retints the whole palette with one variable and switches with
+`color-scheme`. Components read the roles (`--surface`, `--fg`, `--fg-muted`,
+`--border`, `--accent`, `--on-accent`, `--focus`), never a scale step.
+
+[`tailwind.css`](../packages/theme/src/tailwind.css) imports Tailwind and the
+three files and maps the tokens into `@theme inline`. Its first line orders the
+layers `theme, rising-tokens, base, rising-base, components, utilities`: the
+mapping writes `--font-sans: var(--font-sans)` into Tailwind's `theme` layer,
+and `rising-tokens` comes after it and wins.
+
+The site imports `@risinghq/theme` at the top of
+[`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`.
 
 ## Scenes
 
@@ -230,14 +257,16 @@ bunx shadcn@latest add https://kit.rising.sh/r/ascii-react.json
 
 | Item                     | Files                                                              | Needs          |
 | ------------------------ | ------------------------------------------------------------------ | -------------- |
+| `theme`                  | `packages/theme/src/*.css`, landing in `risinghq/theme/`           | none           |
 | `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl` | none           |
 | `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`              | `ui`           |
 | `fluid`, `ascii`, `shot` | the effect's folder                                                | `ui`           |
 | `<scene>-<fw>`           | the scene's component in that framework                            | scene, adapter |
 | `shot-<fw>`              | the `Shot` component in that framework                             | `shot`         |
 
-Each item is `registry:lib`, and its `registryDependencies` name the items it
-needs by URL, so adding `ascii-react` brings `ascii`, `react` and `ui`. Every
+Each item is `registry:lib`. Its `dependencies` name the npm packages it
+installs, the theme's two fonts, and its `registryDependencies` name the items
+it needs by URL, so adding `ascii-react` brings `ascii`, `react` and `ui`. Every
 file targets `@lib/risinghq/`, which the shadcn CLI resolves to the `lib` alias
 in the project's `components.json`. The core lands in `risinghq/` and each
 adapter in `risinghq/<fw>/`, the layout of `packages/*/src`.
@@ -246,7 +275,8 @@ adapter in `risinghq/<fw>/`, the layout of `packages/*/src`.
 file and drops `.ts` and `.tsx` from relative imports, since most projects
 forbid importing them. [`tests/registry.test.ts`](../tests/registry.test.ts)
 checks, for every item, that each relative import resolves to a file in the item
-or the items it needs, and that every other import is a framework.
+or the items it needs, and that every other import is a framework or a package
+the set declares.
 
 ## The site
 
