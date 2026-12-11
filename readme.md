@@ -29,25 +29,30 @@ import { Fluid } from "@/lib/risinghq/react/fluid";
 
 ## Theme
 
-The `theme` item is the shared look of every risinghq site: Geist and Geist
-Mono, colour roles for light and dark derived from one hue, a type scale, 4 px
-spacing, page widths, radius, shadow and motion tokens, base element styles, and
-layout classes: `.site`, `.page`, `.section`, `.stack`, `.cluster`,
-`.auto-grid`, `.lead` and `.prose` for article typography. A Tailwind v4 site
-imports its `tailwind.css` in place of `tailwindcss` and gets utilities such as
-`bg-surface`, `text-fg-muted` and `p-4` on the same tokens.
+The `theme` item is the shared look of every risinghq site: colour roles for
+light and dark derived from one hue, a type scale, 4 px spacing, page widths,
+radius, shadow and motion tokens, base element styles, and layout classes:
+`.site`, `.page`, `.section`, `.stack`, `.cluster`, `.auto-grid`, `.lead` and
+`.prose` for article typography. A Tailwind v4 site imports its `tailwind.css`
+in place of `tailwindcss` and gets utilities such as `bg-surface`,
+`text-fg-muted` and `p-4` on the same tokens.
 
 ```sh
-bunx shadcn@latest add https://kit.rising.sh/r/theme.json
+bunx shadcn@latest add https://kit.rising.sh/r/theme.json https://kit.rising.sh/r/fonts.json
 ```
 
 ```css
 @import "./lib/risinghq/theme/index.css";
+@import "./lib/risinghq/theme/fonts.css";
 
 :root {
   --hue: 150;
 }
 ```
+
+The `fonts` item adds Geist and Geist Mono, the default type. A site with its
+own type skips it, loads its fonts, and sets `--font-body`, `--font-display` and
+`--font-mono`.
 
 The `components` item styles the headless
 [@ui-sdk](https://github.com/vercel-labs/ui) components with the same tokens:

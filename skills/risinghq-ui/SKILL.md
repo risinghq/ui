@@ -42,9 +42,11 @@ Complete when the import below typechecks and the page shows the canvas.
 ## Theme
 
 `bunx shadcn@latest add https://kit.rising.sh/r/theme.json` copies the theme to
-`lib/risinghq/theme/` and installs the Geist fonts. Import it once, first in the
-global stylesheet: `index.css` for plain CSS, or `tailwind.css` in place of
-`@import "tailwindcss"` for Tailwind v4.
+`lib/risinghq/theme/`. Import it once, first in the global stylesheet:
+`index.css` for plain CSS, or `tailwind.css` in place of `@import "tailwindcss"`
+for Tailwind v4. For the default Geist type, also add
+`https://kit.rising.sh/r/fonts.json` and import `fonts.css`. A site with its own
+type loads its fonts and sets `--font-body`, `--font-display` and `--font-mono`.
 
 Set `--hue` (0 to 360) on `:root` to tint the palette, and `--accent-hue` for a
 second colour. Colours follow `color-scheme`; a dark-only site sets
@@ -61,8 +63,8 @@ from the scale, or the layout classes:
   (`--grid-min`, `--grid-gap`).
 - `.lead` for a summary paragraph and `.prose` around rendered markdown.
 
-Complete when the page renders in Geist and a token such as `var(--fg)` resolves
-in devtools.
+Complete when the page renders in its fonts and a token such as `var(--fg)`
+resolves in devtools.
 
 ## Components
 

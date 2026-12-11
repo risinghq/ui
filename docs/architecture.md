@@ -17,12 +17,14 @@ Projects get the source through the [registry](#registry).
 ## Theme
 
 [`packages/theme`](../packages/theme) is CSS only.
-[`index.css`](../packages/theme/src/index.css) imports four files. Each file but
-the fonts sits in its own cascade layer, so a site's unlayered CSS always wins:
+[`index.css`](../packages/theme/src/index.css) imports the three layered files,
+so a site's unlayered CSS always wins. A site imports `fonts.css` beside it for
+Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
+`--font-mono`:
 
 | File                                             | Layer           | Holds                                                                                                                                                                                                                  |
 | ------------------------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`fonts.css`](../packages/theme/src/fonts.css)   | none            | The Geist and Geist Mono variable fonts from fontsource.                                                                                                                                                               |
+| [`fonts.css`](../packages/theme/src/fonts.css)   | none            | The Geist and Geist Mono variable fonts from fontsource. Its own registry item.                                                                                                                                        |
 | [`tokens.css`](../packages/theme/src/tokens.css) | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles and `--shadow-1` to `-3`.                                                                             |
 | [`base.css`](../packages/theme/src/base.css)     | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection.                                                                                                                            |
 | [`layout.css`](../packages/theme/src/layout.css) | `rising-layout` | The `.site` shell with `.site-header` and `.site-footer`, `.page` (`data-width` `narrow` or `wide`), `.section`, `.stack`, `.cluster`, `.auto-grid`, `.lead`, `.visually-hidden`, and `.prose` for article typography. |
@@ -33,8 +35,8 @@ accent, so a site retints the whole palette with one variable and switches with
 `--border`, `--accent`, `--on-accent`, `--focus`), never a scale step.
 
 [`tailwind.css`](../packages/theme/src/tailwind.css) imports Tailwind and the
-four files and maps the tokens into `@theme inline`. Its first line orders the
-layers
+three layered files and maps the tokens into `@theme inline`. Its first line
+orders the layers
 `theme, ui-sdk, rising-tokens, base, rising-base, rising-layout, rising-components, components, utilities`:
 the mapping writes `--font-sans: var(--font-sans)` into Tailwind's `theme`
 layer, and `rising-tokens` comes after it and wins.
@@ -53,7 +55,7 @@ theme gets that order. Variants and sizes are attributes on the part:
 Control heights come from `--control-sm`, `--control` and `--control-lg` in
 `tokens.css`.
 
-The site imports `@risinghq/theme` at the top of
+The site imports `@risinghq/theme` and its `fonts.css` at the top of
 [`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`. The
 index and the framework demos lay out with `.page` and `.prose`.
 
@@ -279,21 +281,22 @@ bunx shadcn@latest add https://kit.rising.sh/r/ascii-react.json
 [`scripts/registry.ts`](../scripts/registry.ts) writes one item per unit into
 `apps/site/dist/r` during `bun run build`, plus `registry.json` listing them:
 
-| Item                     | Files                                                                 | Needs          |
-| ------------------------ | --------------------------------------------------------------------- | -------------- |
-| `theme`                  | `packages/theme/src/*.css` but `components.css`, in `risinghq/theme/` | none           |
-| `components`             | `components.css`, in `risinghq/theme/`                                | `theme`        |
-| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl`    | none           |
-| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`                 | `ui`           |
-| `fluid`, `ascii`, `shot` | the effect's folder                                                   | `ui`           |
-| `<scene>-<fw>`           | the scene's component in that framework                               | scene, adapter |
-| `shot-<fw>`              | the `Shot` component in that framework                                | `shot`         |
+| Item                     | Files                                                                        | Needs          |
+| ------------------------ | ---------------------------------------------------------------------------- | -------------- |
+| `theme`                  | `index`, `tailwind`, `tokens`, `base` and `layout.css`, in `risinghq/theme/` | none           |
+| `fonts`                  | `fonts.css`, in `risinghq/theme/`, and the two Geist packages                | none           |
+| `components`             | `components.css`, in `risinghq/theme/`                                       | `theme`        |
+| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl`           | none           |
+| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`                        | `ui`           |
+| `fluid`, `ascii`, `shot` | the effect's folder                                                          | `ui`           |
+| `<scene>-<fw>`           | the scene's component in that framework                                      | scene, adapter |
+| `shot-<fw>`              | the `Shot` component in that framework                                       | `shot`         |
 
 Each item is `registry:lib`. Its `dependencies` name the npm packages it
-installs, the theme's two fonts, and its `registryDependencies` name the items
-it needs by URL, so adding `ascii-react` brings `ascii`, `react` and `ui`. Every
-file targets `@lib/risinghq/`, which the shadcn CLI resolves to the `lib` alias
-in the project's `components.json`. The core lands in `risinghq/` and each
+installs, such as the two Geist fonts, and its `registryDependencies` name the
+items it needs by URL, so adding `ascii-react` brings `ascii`, `react` and `ui`.
+Every file targets `@lib/risinghq/`, which the shadcn CLI resolves to the `lib`
+alias in the project's `components.json`. The core lands in `risinghq/` and each
 adapter in `risinghq/<fw>/`, the layout of `packages/*/src`.
 
 `rewrite` turns each `@risinghq/ui` import into a relative path to the copied
