@@ -7,7 +7,7 @@ The repository is a bun workspace:
 | [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`: the scene runtime, the shared WebGL2 context and the scenes. |
 | [`packages/react`](../packages/react), `solid`, `svelte`, `vue` | One adapter per framework: `@risinghq/ui-react` and its siblings.            |
 | [`packages/theme`](../packages/theme)                           | `@risinghq/theme`: the design tokens, base element styles and Tailwind map.  |
-| [`apps/site`](../apps/site)                                     | The kit.rising.sh site: the experiment pages and the framework demos.        |
+| [`apps/site`](../apps/site)                                     | The ui.rising.sh site: the experiment pages and the framework demos.         |
 | [`scripts`](../scripts)                                         | The registry build and the size check.                                       |
 | [`skills/risinghq-ui`](../skills/risinghq-ui)                   | The agent skill for installing and using the scenes.                         |
 
@@ -275,7 +275,7 @@ Projects take the code from a shadcn registry, not from npm. A project owns the
 files it copies and edits them in place.
 
 ```sh
-bunx shadcn@latest add https://kit.rising.sh/r/ascii-react.json
+bunx shadcn@latest add https://ui.rising.sh/r/ascii-react.json
 ```
 
 [`scripts/registry.ts`](../scripts/registry.ts) writes one item per unit into
@@ -332,7 +332,7 @@ component from each adapter, with controls bound to that framework's state:
 functions, so `tsc` checks it without a Vue compiler.
 
 The Worker in [`wrangler.jsonc`](../wrangler.jsonc) serves `apps/site/dist` as
-static assets on kit.rising.sh.
+static assets on ui.rising.sh.
 
 ### ASCII (`/hand/`)
 

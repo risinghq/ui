@@ -1,6 +1,6 @@
 // A pale fluid gradient with typed text and a refractive ripple that follows
 // the caret, or the pointer while it moves. After an After Effects breakdown
-// by easebysrish; kit.rising.sh/fluid/ walks through each stage.
+// by easebysrish; ui.rising.sh/fluid/ walks through each stage.
 
 import {
   dropTexture,

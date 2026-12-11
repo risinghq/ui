@@ -205,7 +205,7 @@ function Overlays() {
             </DialogDescription>
             <Field>
               <FieldLabel>Link</FieldLabel>
-              <Input readOnly defaultValue="https://kit.rising.sh/p/q3" />
+              <Input readOnly defaultValue="https://ui.rising.sh/p/q3" />
             </Field>
             <div className="row">
               <DialogClose data-variant="primary">Done</DialogClose>
