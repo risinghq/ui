@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 
 import { Ascii } from "../src/ascii.tsx";
 import { Fluid } from "../src/fluid.tsx";
+import { Shot } from "../src/shot.tsx";
 
 // Runs in Node, where a module that reads window at import time would throw
 // before the test starts.
@@ -20,4 +21,15 @@ test("renders the ascii scene without opening its source", () => {
     <Ascii source="/hand.mp4" cols={30} aria-label="Hand" />,
   );
   expect(html).toBe('<canvas aria-label="Hand" data-scene="ascii"></canvas>');
+});
+
+test("renders the shot frame around its set, options kept off the DOM", () => {
+  const html = renderToString(
+    <Shot speed={8} aperture={0} className="hero" aria-label="Shot">
+      <p>set</p>
+    </Shot>,
+  );
+  expect(html).toBe(
+    '<div class="hero" aria-label="Shot" data-shot=""><div data-shot-set=""><p>set</p></div></div>',
+  );
 });

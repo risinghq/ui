@@ -36,6 +36,10 @@ arrive outside a frame, such as a new video frame. It returns null when the
 browser cannot run the scene, and the canvas gets
 `data-scene-state="unsupported"`.
 
+[`presence.ts`](../packages/ui/src/presence.ts) watches whether an element is on
+screen and shown, and calls back when either changes. `mount` and `shoot` both
+use it.
+
 `mount` sizes the backing store to the canvas's box at up to 2 device pixels,
 capped at `maxWidth`. It draws only while the canvas is on screen, the document
 is visible and the canvas is not hidden by CSS, so a sticky stage's inactive
@@ -74,8 +78,8 @@ canvas marked with `data-scene`, and each package's `tests/ssr` test checks it.
 | `@risinghq/ui-svelte` | [`SceneCanvas.svelte`](../packages/svelte/src/SceneCanvas.svelte) | `<SceneCanvas {scene}>`, which each scene's component wraps |
 | `@risinghq/ui-vue`    | [`index.ts`](../packages/vue/src/index.ts)                        | `sceneComponent(scene)`, with props typed from the defaults |
 
-Each package has one entry per scene: `./fluid` exports `Fluid` and `./ascii`
-exports `Ascii`.
+Each package has one entry per effect: `./fluid` exports `Fluid`, `./ascii`
+exports `Ascii` and `./shot` exports [`Shot`](#shot).
 
 ```tsx
 import { Fluid } from "@risinghq/ui-react/fluid";
@@ -177,6 +181,41 @@ or the final stack. Glyphs are white sprites cached per glyph and size. In the
 final stack, a glyph's opacity follows its cell's level, and rows rise in from
 the bottom when a source starts unless `reveal` is off or motion is off.
 
+## Shot
+
+[`packages/ui/src/shot/index.ts`](../packages/ui/src/shot/index.ts) films
+markup, not a canvas, so it is not a scene. `shoot(frame, set, options)` turns
+`set` in 3D inside `frame`, on the same clock, motion rules and presence as a
+scene. `frame` carries `data-shot-state`: `running`, `paused` or `still`.
+
+```ts
+import { shoot } from "@risinghq/ui/shot";
+
+const filming = shoot(frame, set, { aperture: 28, speed: 16 });
+filming.set({ stage: "tilt" });
+filming.destroy();
+```
+
+Each shot is a pose: the point of the set held at the frame's centre, the X, Y
+and Z angles, the zoom (1 fits the set's width to the frame) and the focus.
+`poseAt` gives the pose at a time: the shot of that time, drifted
+`speed × (t − hold/2)` pixels along `heading`, so every cut keeps one speed. The
+`flat` stage fits the whole set untilted, `tilt` holds the first shot, and
+`drift` and `final` move. Zoom and aperture scale with the frame, so a small
+figure frames the shot as a full-screen hero does.
+
+[`lens.ts`](../packages/ui/src/shot/lens.ts) builds the depth of field. A tilted
+plane's distance from the focal plane changes linearly along one screen
+direction, which `slope` finds from the angles. Five overlay layers blur what is
+behind them by `backdrop-filter`, each twice the one before, and `masks` gives
+each a linear gradient that shows it where its blur matches the distance.
+[`tests/shot-lens.test.ts`](../packages/ui/tests/shot-lens.test.ts) checks the
+slope and the masks. The lens runs only in the `final` stage.
+
+The adapters render `<div data-shot><div data-shot-set>children</div></div>` and
+call `shoot` on mount. Props named after `shot.defaults` are options; the rest
+go to the frame.
+
 ## Registry
 
 Projects take the code from a shadcn registry, not from npm. A project owns the
@@ -189,12 +228,13 @@ bunx shadcn@latest add https://kit.rising.sh/r/ascii-react.json
 [`scripts/registry.ts`](../scripts/registry.ts) writes one item per unit into
 `apps/site/dist/r` during `bun run build`, plus `registry.json` listing them:
 
-| Item              | Files                                                  | Needs          |
-| ----------------- | ------------------------------------------------------ | -------------- |
-| `ui`              | the runtime: `index`, `scene`, `clock`, `motion`, `gl` | none           |
-| `react` ... `vue` | the adapter's entry; Svelte adds `SceneCanvas.svelte`  | `ui`           |
-| `fluid`, `ascii`  | the scene's folder                                     | `ui`           |
-| `<scene>-<fw>`    | the scene's component in that framework                | scene, adapter |
+| Item                     | Files                                                              | Needs          |
+| ------------------------ | ------------------------------------------------------------------ | -------------- |
+| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl` | none           |
+| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`              | `ui`           |
+| `fluid`, `ascii`, `shot` | the effect's folder                                                | `ui`           |
+| `<scene>-<fw>`           | the scene's component in that framework                            | scene, adapter |
+| `shot-<fw>`              | the `Shot` component in that framework                             | `shot`         |
 
 Each item is `registry:lib`, and its `registryDependencies` name the items it
 needs by URL, so adding `ascii-react` brings `ascii`, `react` and `ui`. Every
@@ -249,3 +289,10 @@ the webcam. It runs MediaPipe's selfie segmenter on each video frame and hands
 out the mirrored frame with a person matte. It keeps handing out frames with
 motion off, since the camera is live input. The segmenter loads on the first
 click of Camera.
+
+### Cinematic dashboard (`/shot/`)
+
+[`src/shot/main.ts`](../apps/site/src/shot/main.ts) fills every `.shot-set` with
+the dashboard from [`src/shot/dashboard.ts`](../apps/site/src/shot/dashboard.ts)
+and films it, the hero and each figure in its `data-stage`. The controls set
+aperture, focus and speed on every one.

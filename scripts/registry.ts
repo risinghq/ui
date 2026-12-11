@@ -51,6 +51,15 @@ const SCENES = {
     files: ["index.ts", "build.ts", "pipeline.ts", "render.ts", "sources.ts"],
     component: { svelte: ["ascii.ts", "Ascii.svelte"] },
   },
+  shot: {
+    title: "Shot",
+    description:
+      "Live markup filmed like a camera: tilted in perspective, drifting at one speed through shots with cuts, behind a lens that blurs it by depth.",
+    files: ["index.ts", "lens.ts"],
+    component: { svelte: ["shot.ts", "Shot.svelte"] },
+    // Its components wrap markup instead of a canvas, so they skip sceneComponent.
+    adapter: false,
+  },
 } as const;
 
 const EXT = { react: "tsx", solid: "tsx", svelte: "ts", vue: "ts" } as const;
@@ -61,11 +70,16 @@ export function items(): Item[] {
       name: "ui",
       title: "Scene runtime",
       description:
-        "mount, the shared frame clock, the motion preference and the shared WebGL2 context every scene runs on.",
+        "mount, the shared frame clock, the motion preference, on-screen presence and the shared WebGL2 context every scene runs on.",
       needs: [],
-      files: ["index.ts", "scene.ts", "clock.ts", "motion.ts", "gl.ts"].map(
-        (f) => `packages/ui/src/${f}`,
-      ),
+      files: [
+        "index.ts",
+        "scene.ts",
+        "clock.ts",
+        "motion.ts",
+        "presence.ts",
+        "gl.ts",
+      ].map((f) => `packages/ui/src/${f}`),
     },
   ];
   for (const [fw, { title, files }] of Object.entries(FRAMEWORKS)) {
@@ -93,7 +107,7 @@ export function items(): Item[] {
         name: `${scene}-${fw}`,
         title: `${s.title} for ${title}`,
         description: s.description,
-        needs: [scene, fw],
+        needs: "adapter" in s ? [scene] : [scene, fw],
         files: own.map((f) => `packages/${fw}/src/${f}`),
       });
     }
@@ -113,6 +127,7 @@ const ENTRIES: Record<string, string> = {
   "@risinghq/ui": "packages/ui/src/index.ts",
   "@risinghq/ui/fluid": "packages/ui/src/fluid/index.ts",
   "@risinghq/ui/ascii": "packages/ui/src/ascii/index.ts",
+  "@risinghq/ui/shot": "packages/ui/src/shot/index.ts",
 };
 
 /**

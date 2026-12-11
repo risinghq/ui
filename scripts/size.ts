@@ -16,6 +16,7 @@ const ENTRIES = {
   ui: "packages/ui/src/index.ts",
   fluid: "packages/ui/src/fluid/index.ts",
   ascii: "packages/ui/src/ascii/index.ts",
+  shot: "packages/ui/src/shot/index.ts",
 };
 
 async function measure(entry: string): Promise<number> {

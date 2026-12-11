@@ -18,6 +18,10 @@
     "./ascii": {
       "types": "./src/ascii.ts",
       "svelte": "./src/ascii.ts"
+    },
+    "./shot": {
+      "types": "./src/shot.ts",
+      "svelte": "./src/shot.ts"
     }
   },
   "scripts": {

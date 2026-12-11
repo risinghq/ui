@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.tsx",
     "./fluid": "./src/fluid.tsx",
-    "./ascii": "./src/ascii.tsx"
+    "./ascii": "./src/ascii.tsx",
+    "./shot": "./src/shot.tsx"
   },
   "devDependencies": {
     "react": "^19.3.1",

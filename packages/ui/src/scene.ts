@@ -8,7 +8,8 @@
 // returned null; style the canvas's background as the fallback).
 
 import { schedule, wake } from "./clock.ts";
-import { motionAllowed, onMotionChange } from "./motion.ts";
+import { motionAllowed } from "./motion.ts";
+import { watchPresence } from "./presence.ts";
 
 export type Pointer = {
   /** Last position over the canvas, 0..1 with y up. */
@@ -70,15 +71,15 @@ export function defineScene<O extends object>(scene: Scene<O>): Scene<O> {
 }
 
 /**
- * Every option of `scene`, taken from `given` where it holds a defined value
- * and from the defaults elsewhere. Framework props pass through this, so a
- * prop that is removed returns its option to the default.
+ * Every option of a scene or shot, taken from `given` where it holds a defined
+ * value and from the defaults elsewhere. Framework props pass through this, so
+ * a prop that is removed returns its option to the default.
  */
 export function resolveOptions<O extends object>(
-  scene: Scene<O>,
+  { defaults }: { defaults: O },
   given: Partial<O>,
 ): O {
-  const out = { ...scene.defaults };
+  const out = { ...defaults };
   for (const key of Object.keys(out) as (keyof O)[]) {
     const value = given[key];
     if (value !== undefined) out[key] = value;
@@ -103,7 +104,6 @@ export function mount<O extends object>(
   }
 
   const pointer: Pointer = { uv: [0.5, 0.5], at: -Infinity, over: false };
-  let intersecting = false;
   let time = 0;
   let last: number | undefined;
 
@@ -134,17 +134,11 @@ export function mount<O extends object>(
 
   const runner = {
     tick(now: number): boolean {
-      // checkVisibility catches visibility:hidden and display:none ancestors,
-      // which no observer reports; polling it keeps the loop alive meanwhile.
-      const shown =
-        intersecting &&
-        !document.hidden &&
-        canvas.checkVisibility({ visibilityProperty: true });
       const moving = motionAllowed();
-      if (!shown) {
+      if (!presence.shown()) {
         last = undefined;
         setState("paused");
-        return intersecting && moving;
+        return presence.onScreen() && moving;
       }
       if (!moving && !dirty) {
         last = undefined;
@@ -173,11 +167,7 @@ export function mount<O extends object>(
     },
   };
 
-  const seen = new IntersectionObserver((entries) => {
-    intersecting = entries.at(-1)?.isIntersecting ?? false;
-    invalidate();
-  });
-  seen.observe(canvas);
+  const presence = watchPresence(canvas, invalidate);
   const sized = new ResizeObserver(invalidate);
   sized.observe(canvas);
 
@@ -197,8 +187,6 @@ export function mount<O extends object>(
   }
   canvas.addEventListener("pointermove", move, { passive: true });
   canvas.addEventListener("pointerleave", leave);
-  document.addEventListener("visibilitychange", invalidate);
-  const offMotion = onMotionChange(invalidate);
   const unschedule = schedule(runner);
 
   return {
@@ -208,12 +196,10 @@ export function mount<O extends object>(
     },
     destroy() {
       unschedule();
-      offMotion();
-      document.removeEventListener("visibilitychange", invalidate);
+      presence.destroy();
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerleave", leave);
       sized.disconnect();
-      seen.disconnect();
       drawer.destroy?.();
       delete canvas.dataset.sceneState;
     },
