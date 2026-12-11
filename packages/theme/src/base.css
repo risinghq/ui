@@ -31,6 +31,13 @@
     line-height: var(--leading-body);
   }
 
+  /* body resolved its size from the tokens it inherits; a context below it
+     sets its own. */
+  [data-context]:not(html) {
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+  }
+
   h1,
   h2,
   h3,

@@ -54,6 +54,19 @@ bunx shadcn@latest add https://ui.rising.sh/r/theme.json https://ui.rising.sh/r/
 `--accent-hue` colours links, focus and accent fills. The greys stay neutral
 until a site sets `--tint` above 0, which tints them toward `--hue`.
 
+Sizes come in two contexts. `site`, the default, suits pages people read: fluid
+headings, a 16 px body, roomy controls and a centred page. `app` suits screens
+people work in: a 14 px body, fixed headings, compact controls and a page as
+wide as the window. Set it on `<html>` for a whole app, or on one subtree, such
+as a dashboard inside a marketing site:
+
+```html
+<html data-context="app">
+```
+
+`data-context="site"` returns to the default inside an app subtree. The
+[Components](https://ui.rising.sh/components/) page switches between the two.
+
 The `fonts` item adds Geist and Geist Mono, the default type. A site with its
 own type skips it, loads its fonts, and sets `--font-body`, `--font-display` and
 `--font-mono`.
