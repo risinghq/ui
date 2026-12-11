@@ -1,4 +1,4 @@
-# ascii.rising.sh
+# ui
 
 After Effects motion pieces rebuilt for the browser. Each page runs the effect
 live and walks through how it is made, one step per screen, beside a sticky
@@ -11,20 +11,19 @@ bun install
 bun run dev
 ```
 
-The live site is [ascii.rising.sh](https://ascii.rising.sh), a static-assets
-Worker on the rising Cloudflare account; `mise run deploy` builds and publishes
-it.
+The live site is [kit.rising.sh](https://kit.rising.sh), a static-assets Worker
+on the rising Cloudflare account; `mise run deploy` builds and publishes it.
 
 ## Experiments
 
-[ASCII](https://ascii.rising.sh/hand/), after
+[ASCII](https://kit.rising.sh/hand/), after
 [this post](https://www.instagram.com/p/DdcO6OMzC2E/), turns a hand into glyphs
 with Canvas 2D: remove the background, cut four brightness bands, give each band
 a glyph, mask each glyph tile with its band, and stack the tiles. It runs on a
 looping clip, your own photo or your webcam, and the hero swells the glyphs
 under the pointer.
 
-[Fluid background](https://ascii.rising.sh/fluid/), after
+[Fluid background](https://kit.rising.sh/fluid/), after
 [this post](https://www.instagram.com/p/DdLVe8jBqQm/), is one WebGL2 shader: a
 four-colour gradient, twisted by domain warping, under typed text, seen through
 a ripple that follows the caret and refracts and lights what lies below. The

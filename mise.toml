@@ -11,7 +11,7 @@ description = "Serve the page with hot reload"
 run = "bun run dev"
 
 [tasks.deploy]
-description = "Build and publish to ascii.rising.sh"
+description = "Build and publish to kit.rising.sh"
 run = "bun run deploy"
 
 [tasks.check]
