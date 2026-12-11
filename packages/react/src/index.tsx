@@ -4,6 +4,7 @@
 
 import {
   mount,
+  resolveOptions,
   type Mounted,
   type MountOptions,
   type Scene,
@@ -25,7 +26,7 @@ export function useScene<O extends object>(
   { maxWidth }: MountOptions = {},
 ) {
   const mounted = useRef<Mounted<O>>(null);
-  const latest = useRef(options);
+  const latest = useRef(resolveOptions(scene, options));
 
   // Effects run in order, so this one stores the options before the mount
   // below reads them. One dependency per option key: a new object with equal
@@ -33,8 +34,8 @@ export function useScene<O extends object>(
   const keys = Object.keys(scene.defaults) as (keyof O)[];
   useEffect(
     () => {
-      latest.current = options;
-      mounted.current?.set(options);
+      latest.current = resolveOptions(scene, options);
+      mounted.current?.set(latest.current);
     },
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     keys.map((k) => options[k]),

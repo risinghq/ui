@@ -1,12 +1,12 @@
 # Architecture
 
-The repository is a bun workspace with three parts:
+The repository is a bun workspace:
 
-| Path                                  | Holds                                                                           |
-| ------------------------------------- | ------------------------------------------------------------------------------- |
-| [`packages/ui`](../packages/ui)       | `@risinghq/ui`: the scene runtime, the shared WebGL2 context and the scenes.    |
-| [`packages/react`](../packages/react) | `@risinghq/ui-react`: `useScene`, `sceneComponent` and one component per scene. |
-| [`apps/site`](../apps/site)           | The kit.rising.sh site: the experiment pages and the framework demos.           |
+| Path                                                            | Holds                                                                        |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`: the scene runtime, the shared WebGL2 context and the scenes. |
+| [`packages/react`](../packages/react), `solid`, `svelte`, `vue` | One adapter per framework: `@risinghq/ui-react` and its siblings.            |
+| [`apps/site`](../apps/site)                                     | The kit.rising.sh site: the experiment pages and the framework demos.        |
 
 Packages export their TypeScript source; the site's Vite build compiles it.
 
@@ -52,13 +52,24 @@ corner of that canvas and `present` copies the result into its own 2D canvas.
 Programs and textures are cached by key; the caches clear when the context is
 lost and the scenes redraw when it is restored.
 
-## React
+## Framework adapters
 
-[`packages/react/src/index.tsx`](../packages/react/src/index.tsx) turns a scene
-into a component. A prop named after a key of the scene's `defaults` is a scene
-option and updates the scene with `set`; every other prop and the ref go to the
-canvas. On the server the component renders a bare canvas, which
-[`tests/ssr.test.tsx`](../packages/react/tests/ssr.test.tsx) checks.
+Each adapter turns a scene into a component with the same contract. A prop named
+after a key of the scene's `defaults` is a scene option and updates the scene
+with `set`. Every other prop goes to the canvas. A scene option left unset, or
+removed later, takes its default through `resolveOptions` in
+[`scene.ts`](../packages/ui/src/scene.ts). `maxWidth` caps the backing store and
+remounts the scene when it changes. On the server each component renders a bare
+canvas marked with `data-scene`, and each package's `tests/ssr` test checks it.
+
+| Package               | Entry                                                             | Builds a component with                                     |
+| --------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- |
+| `@risinghq/ui-react`  | [`index.tsx`](../packages/react/src/index.tsx)                    | `sceneComponent(scene)`, on the `useScene` hook             |
+| `@risinghq/ui-solid`  | [`index.tsx`](../packages/solid/src/index.tsx)                    | `sceneComponent(scene)`, on the `createScene` primitive     |
+| `@risinghq/ui-svelte` | [`SceneCanvas.svelte`](../packages/svelte/src/SceneCanvas.svelte) | `<SceneCanvas {scene}>`, which `Fluid.svelte` wraps         |
+| `@risinghq/ui-vue`    | [`index.ts`](../packages/vue/src/index.ts)                        | `sceneComponent(scene)`, with props typed from the defaults |
+
+Each package has a `./fluid` entry that exports `Fluid`.
 
 ```tsx
 import { Fluid } from "@risinghq/ui-react/fluid";
@@ -70,6 +81,22 @@ import { Fluid } from "@risinghq/ui-react/fluid";
   aria-label="A fluid gradient"
 />;
 ```
+
+### Type checking
+
+`bun run typecheck` runs three checks, because each framework types its markup
+differently:
+
+- `tsc` on [`tsconfig.json`](../tsconfig.json): the core, React, Vue and the
+  site.
+- `tsc -p` [`tsconfig.solid.json`](../tsconfig.solid.json): Solid, whose JSX
+  compiles against `@solidjs/web`.
+- `svelte-check` in `packages/svelte`, which also covers the site's Svelte demo.
+  svelte-check needs the TypeScript JS API, which TypeScript 7 does not ship, so
+  `packages/svelte` pins TypeScript 6 for it while the rest of the repo uses 7.
+
+[`vitest.config.ts`](../vitest.config.ts) compiles Svelte and Solid for the
+tests. It sets the node environment so Solid resolves its server build.
 
 ## Fluid
 
@@ -102,9 +129,14 @@ the figure's `data-pill`, and swaps figures behind a square-pixel wipe, skipped
 under reduced motion.
 
 [`src/fluid.ts`](../apps/site/src/fluid.ts) mounts the fluid scene on the hero
-and on each figure, and sets their options when a control changes.
-[`src/react.tsx`](../apps/site/src/react.tsx) is the same hero as a React
-component, at `/react/`.
+and on each figure, and sets their options when a control changes. The framework
+demos at `/react/`, `/solid/`, `/svelte/` and `/vue/` show the same hero as a
+component from each adapter, with controls bound to that framework's state:
+[`src/react.tsx`](../apps/site/src/react.tsx),
+[`src/solid/main.tsx`](../apps/site/src/solid/main.tsx),
+[`src/svelte/Demo.svelte`](../apps/site/src/svelte/Demo.svelte) and
+[`src/vue/main.ts`](../apps/site/src/vue/main.ts). The Vue demo uses render
+functions, so `tsc` checks it without a Vue compiler.
 
 The Worker in [`wrangler.jsonc`](../wrangler.jsonc) serves `apps/site/dist` as
 static assets on kit.rising.sh.

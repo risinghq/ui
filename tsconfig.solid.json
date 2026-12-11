@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web"
+  },
+  "include": [
+    "packages/solid/src",
+    "packages/solid/tests",
+    "apps/site/src/solid"
+  ],
+  "exclude": []
+}

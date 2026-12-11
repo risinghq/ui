@@ -3,6 +3,7 @@ export { motionAllowed, onMotionChange } from "./motion.ts";
 export {
   defineScene,
   mount,
+  resolveOptions,
   type Drawer,
   type Frame,
   type Mounted,

@@ -63,6 +63,23 @@ export function defineScene<O extends object>(scene: Scene<O>): Scene<O> {
   return scene;
 }
 
+/**
+ * Every option of `scene`, taken from `given` where it holds a defined value
+ * and from the defaults elsewhere. Framework props pass through this, so a
+ * prop that is removed returns its option to the default.
+ */
+export function resolveOptions<O extends object>(
+  scene: Scene<O>,
+  given: Partial<O>,
+): O {
+  const out = { ...scene.defaults };
+  for (const key of Object.keys(out) as (keyof O)[]) {
+    const value = given[key];
+    if (value !== undefined) out[key] = value;
+  }
+  return out;
+}
+
 /** Runs `scene` on `canvas` until destroy(). Call it in the browser only. */
 export function mount<O extends object>(
   scene: Scene<O>,

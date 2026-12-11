@@ -1,0 +1,19 @@
+{
+  "name": "@risinghq/ui-vue",
+  "version": "0.1.0",
+  "description": "Vue components for @risinghq/ui scenes.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./fluid": "./src/fluid.ts"
+  },
+  "devDependencies": {
+    "vue": "^3.5.47"
+  },
+  "peerDependencies": {
+    "@risinghq/ui": "workspace:*",
+    "vue": "^3.5"
+  }
+}
