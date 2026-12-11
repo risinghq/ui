@@ -15,8 +15,7 @@ figure's `data-pill`, and swaps figures behind a square-pixel wipe, skipped
 under reduced motion.
 
 The Worker in [`wrangler.jsonc`](../wrangler.jsonc) serves `dist/` as static
-assets on ascii.rising.sh. Its name stays `ascii-breakdown`, the name the custom
-domain is bound to.
+assets on kit.rising.sh. ui.rising.sh belongs to lienzo.
 
 ## ASCII (`/hand/`)
 

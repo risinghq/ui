@@ -1,10 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ascii-breakdown",
+  "name": "ui",
   "account_id": "87dbfa4b79d775c28dda68b15f58a0cb",
   "compatibility_date": "2026-12-11",
   "assets": {
     "directory": "./dist",
   },
-  "routes": [{ "pattern": "ascii.rising.sh", "custom_domain": true }],
+  "routes": [{ "pattern": "kit.rising.sh", "custom_domain": true }],
 }
