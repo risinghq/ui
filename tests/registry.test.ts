@@ -15,6 +15,14 @@ function closure(name: string, seen = new Set<string>()): Set<string> {
   return seen;
 }
 
+// The package an import or a dependency names, without its version or subpath:
+// "@ui-sdk/core@0.1.0" and "@ui-sdk/core/layer.css" both give "@ui-sdk/core".
+function packageName(spec: string): string {
+  const parts = spec.split("/");
+  const name = spec.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0]!;
+  return name.replace(/(?<=.)@.*$/, "");
+}
+
 const FRAMEWORK_IMPORTS =
   /^(react|react\/jsx-runtime|solid-js|@solidjs\/web|svelte|svelte\/elements|vue|tailwindcss)$/;
 
@@ -24,11 +32,11 @@ const FRAMEWORK_IMPORTS =
 test.each([...all.keys()])("%s installs a closed set of files", (name) => {
   const set = [...closure(name)].map((n) => all.get(n)!);
   const files = set.flatMap((i) => i.files);
-  const packages = new Set(set.flatMap((i) => i.dependencies));
+  const packages = new Set(set.flatMap((i) => i.dependencies).map(packageName));
   const targets = new Set(files.map((f) => f.target));
   const resolves = (from: string, spec: string) => {
     if (!spec.startsWith("."))
-      return FRAMEWORK_IMPORTS.test(spec) || packages.has(spec);
+      return FRAMEWORK_IMPORTS.test(spec) || packages.has(packageName(spec));
     const base = posix.join(posix.dirname(from), spec);
     return ["", ".ts", ".tsx"].some((e) => targets.has(base + e));
   };

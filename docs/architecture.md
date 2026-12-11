@@ -35,9 +35,23 @@ accent, so a site retints the whole palette with one variable and switches with
 [`tailwind.css`](../packages/theme/src/tailwind.css) imports Tailwind and the
 four files and maps the tokens into `@theme inline`. Its first line orders the
 layers
-`theme, rising-tokens, base, rising-base, rising-layout, components, utilities`:
+`theme, ui-sdk, rising-tokens, base, rising-base, rising-layout, rising-components, components, utilities`:
 the mapping writes `--font-sans: var(--font-sans)` into Tailwind's `theme`
 layer, and `rising-tokens` comes after it and wins.
+
+[`components.css`](../packages/theme/src/components.css) styles the headless
+[@ui-sdk](https://github.com/vercel-labs/ui) components in the
+`rising-components` layer. @ui-sdk gives every part a `data-slot` attribute and
+its state as `data-*` attributes (`data-checked`, `data-open`,
+`data-highlighted`) the same way in each framework, so one file styles the
+React, Solid, Svelte and Vue components. The file imports
+`@ui-sdk/core/layer.css`, which puts the library's own rules in the `ui-sdk`
+layer. `index.css` and `tailwind.css` declare `ui-sdk` first and
+`rising-components` last, so a site that imports `components.css` after the
+theme gets that order. Variants and sizes are attributes on the part:
+`data-variant` `primary`, `ghost` or `danger`, and `data-size` `sm` or `lg`.
+Control heights come from `--control-sm`, `--control` and `--control-lg` in
+`tokens.css`.
 
 The site imports `@risinghq/theme` at the top of
 [`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`. The
@@ -258,14 +272,15 @@ bunx shadcn@latest add https://kit.rising.sh/r/ascii-react.json
 [`scripts/registry.ts`](../scripts/registry.ts) writes one item per unit into
 `apps/site/dist/r` during `bun run build`, plus `registry.json` listing them:
 
-| Item                     | Files                                                              | Needs          |
-| ------------------------ | ------------------------------------------------------------------ | -------------- |
-| `theme`                  | `packages/theme/src/*.css`, landing in `risinghq/theme/`           | none           |
-| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl` | none           |
-| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`              | `ui`           |
-| `fluid`, `ascii`, `shot` | the effect's folder                                                | `ui`           |
-| `<scene>-<fw>`           | the scene's component in that framework                            | scene, adapter |
-| `shot-<fw>`              | the `Shot` component in that framework                             | `shot`         |
+| Item                     | Files                                                                 | Needs          |
+| ------------------------ | --------------------------------------------------------------------- | -------------- |
+| `theme`                  | `packages/theme/src/*.css` but `components.css`, in `risinghq/theme/` | none           |
+| `components`             | `components.css`, in `risinghq/theme/`                                | `theme`        |
+| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl`    | none           |
+| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`                 | `ui`           |
+| `fluid`, `ascii`, `shot` | the effect's folder                                                   | `ui`           |
+| `<scene>-<fw>`           | the scene's component in that framework                               | scene, adapter |
+| `shot-<fw>`              | the `Shot` component in that framework                                | `shot`         |
 
 Each item is `registry:lib`. Its `dependencies` name the npm packages it
 installs, the theme's two fonts, and its `registryDependencies` name the items
@@ -322,6 +337,13 @@ the webcam. It runs MediaPipe's selfie segmenter on each video frame and hands
 out the mirrored frame with a person matte. It keeps handing out frames with
 motion off, since the camera is live input. The segmenter loads on the first
 click of Camera.
+
+### Components (`/components/`)
+
+[`src/components/main.tsx`](../apps/site/src/components/main.tsx) renders each
+styled @ui-sdk component from `@ui-sdk/react`, with a toggle between light and
+dark. [`src/components/page.css`](../apps/site/src/components/page.css) imports
+the theme and `components.css`.
 
 ### Cinematic dashboard (`/shot/`)
 

@@ -62,6 +62,11 @@
     --radius-lg: 1rem;
     --radius-full: 9999px;
 
+    /* Controls: the height of a button, input or select trigger. */
+    --control-sm: 2rem;
+    --control: 2.25rem;
+    --control-lg: 2.75rem;
+
     /* Motion */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);

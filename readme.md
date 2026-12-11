@@ -49,6 +49,22 @@ bunx shadcn@latest add https://kit.rising.sh/r/theme.json
 }
 ```
 
+The `components` item styles the headless
+[@ui-sdk](https://github.com/vercel-labs/ui) components with the same tokens:
+buttons, fields, checkbox, radio, switch, tabs, accordion, dialog, popover,
+menu, select, tooltip and toast. One stylesheet serves React, Solid, Svelte and
+Vue, because it targets the `data-slot` attributes every adapter renders. The
+[Components](https://kit.rising.sh/components/) page shows them.
+
+```sh
+bunx shadcn@latest add https://kit.rising.sh/r/components.json
+```
+
+```css
+@import "./lib/risinghq/theme/index.css";
+@import "./lib/risinghq/theme/components.css";
+```
+
 ## Effects
 
 [Fluid background](https://kit.rising.sh/fluid/), after

@@ -4,8 +4,9 @@ description:
   Add a risinghq/ui effect (fluid gradient, ASCII glyphs, cinematic shot of live
   markup) to a React, Solid, Svelte or Vue project from the kit.rising.sh
   registry, and set its options; or give a site the shared risinghq theme (Geist
-  type, colour roles, spacing tokens). Use when a project wants one of the
-  effects on kit.rising.sh or the risinghq look.
+  type, colour roles, spacing tokens) and the styles for the @ui-sdk components.
+  Use when a project wants one of the effects on kit.rising.sh or the risinghq
+  look.
 ---
 
 # risinghq/ui effects
@@ -62,6 +63,18 @@ from the scale, or the layout classes:
 
 Complete when the page renders in Geist and a token such as `var(--fg)` resolves
 in devtools.
+
+## Components
+
+`bunx shadcn@latest add https://kit.rising.sh/r/components.json` adds
+`lib/risinghq/theme/components.css`, which styles the headless `@ui-sdk`
+components (`@ui-sdk/react`, `/solid`, `/svelte` or `/vue`). Import it right
+after the theme. Use the components unstyled and set variants as attributes:
+`data-variant="primary" | "ghost" | "danger"` and `data-size="sm" | "lg"` on a
+button or trigger. A checkbox, radio or select indicator left empty gets a drawn
+mark; one with an icon shows the icon.
+
+Complete when a `<Button data-variant="primary">` renders in the accent colour.
 
 ## Use
 
