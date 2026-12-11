@@ -13,7 +13,9 @@ bun install
 bun run dev
 ```
 
-Open the printed URL and move the pointer over the hand.
+Open the printed URL and move the pointer over the hand. The live page is
+[ascii.rising.sh](https://ascii.rising.sh), a static-assets Worker on the rising
+Cloudflare account; `mise run deploy` builds and publishes it.
 
 - Six step views that redraw on each new frame and when you change the column
   count, the four glyphs or the rim.
