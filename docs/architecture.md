@@ -27,8 +27,10 @@ scene.destroy();
 [`packages/ui/src/scene.ts`](../packages/ui/src/scene.ts) defines `Scene` (name,
 `defaults`, the `still` time and `setup`) and `mount`. `setup` returns a
 `Drawer` whose `draw(frame, options)` gets the time, the frame delta, the
-backing-store size and the pointer in uv with y up. `setup` returns null when
-the browser cannot run the scene, and the canvas gets
+backing-store size and the pointer: its uv with y up, when it last moved and
+whether it is over the canvas. `setup` gets a `redraw` callback for changes that
+arrive outside a frame, such as a new video frame. It returns null when the
+browser cannot run the scene, and the canvas gets
 `data-scene-state="unsupported"`.
 
 `mount` sizes the backing store to the canvas's box at up to 2 device pixels,
@@ -66,10 +68,11 @@ canvas marked with `data-scene`, and each package's `tests/ssr` test checks it.
 | --------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- |
 | `@risinghq/ui-react`  | [`index.tsx`](../packages/react/src/index.tsx)                    | `sceneComponent(scene)`, on the `useScene` hook             |
 | `@risinghq/ui-solid`  | [`index.tsx`](../packages/solid/src/index.tsx)                    | `sceneComponent(scene)`, on the `createScene` primitive     |
-| `@risinghq/ui-svelte` | [`SceneCanvas.svelte`](../packages/svelte/src/SceneCanvas.svelte) | `<SceneCanvas {scene}>`, which `Fluid.svelte` wraps         |
+| `@risinghq/ui-svelte` | [`SceneCanvas.svelte`](../packages/svelte/src/SceneCanvas.svelte) | `<SceneCanvas {scene}>`, which each scene's component wraps |
 | `@risinghq/ui-vue`    | [`index.ts`](../packages/vue/src/index.ts)                        | `sceneComponent(scene)`, with props typed from the defaults |
 
-Each package has a `./fluid` entry that exports `Fluid`.
+Each package has one entry per scene: `./fluid` exports `Fluid` and `./ascii`
+exports `Ascii`.
 
 ```tsx
 import { Fluid } from "@risinghq/ui-react/fluid";
@@ -113,6 +116,64 @@ whole phrase, so lines hold still while it types. The ripple eases toward the
 caret, or toward the pointer for 1.8 s after it moves when the `pointer` option
 is on. When motion is off the phrase shows in full.
 
+## ASCII
+
+[`packages/ui/src/ascii/index.ts`](../packages/ui/src/ascii/index.ts) is the
+ascii scene. It draws a source frame as glyphs: the background keyed out, the
+brightness cut into bands, one glyph per band, a blue rim around the silhouette,
+and a swell that follows the pointer while it is over the canvas.
+
+```ts
+import { mount } from "@risinghq/ui";
+import { ascii, videoSource } from "@risinghq/ui/ascii";
+
+const clip = videoSource("/hand.mp4");
+mount(ascii, hero, { source: clip });
+mount(ascii, figure, { source: clip, stage: "band", band: 2, pointer: false });
+```
+
+```mermaid
+flowchart LR
+  source[video, image or camera frame] --> build
+  build --> key[keyBackground or the source's matte]
+  key --> field[toField]
+  field --> extract
+  field --> rim
+  extract --> draw[drawStage]
+  rim --> draw
+```
+
+[`sources.ts`](../packages/ui/src/ascii/sources.ts) defines `AsciiSource`. It
+hands out the current `AsciiFrame` and calls its listeners when a new frame is
+ready, so a scene redraws only then. A new frame is a new object. `videoSource`
+plays a clip muted and looped; when motion is off it pauses on its `still`
+second and resumes when motion returns. `imageSource` takes a URL, an image, a
+bitmap or a canvas. A `source` option given as a URL opens one source per
+canvas; a source object can feed many canvases.
+
+[`build.ts`](../packages/ui/src/ascii/build.ts) runs the pipeline on a frame at
+a 360 px working size. It uses the frame's matte when it has one and keys the
+background otherwise. The result is cached on the frame object by `cols` and
+`glyphs`, so a hero and five figures on one source run the pipeline once per
+frame.
+
+[`pipeline.ts`](../packages/ui/src/ascii/pipeline.ts) holds the pure steps, each
+tested in
+[`tests/ascii-pipeline.test.ts`](../packages/ui/tests/ascii-pipeline.test.ts):
+
+| Function        | Result                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `keyBackground` | Alpha per pixel from its colour distance to a backdrop blended from a robust quadratic fit to each side, then holes the outside cannot reach set opaque.           |
+| `toField`       | Alpha-weighted luma and coverage per cell.                                                                                                                         |
+| `extract`       | A band per inside cell, cut at quantiles so each band covers twice the area of the one below, and a level from luma stretched between its 2nd and 98th percentile. |
+| `rim`           | The first cells on the lit side of each row's run of inside cells, by depth; runs narrower than `minRun` get none.                                                 |
+
+[`render.ts`](../packages/ui/src/ascii/render.ts) draws one of `STAGES` into the
+canvas: the source, the keyed frame, a band matte, a glyph tile, a matted tile
+or the final stack. Glyphs are white sprites cached per glyph and size. In the
+final stack, a glyph's opacity follows its cell's level, and rows rise in from
+the bottom when a source starts unless `reveal` is off or motion is off.
+
 ## The site
 
 [`apps/site`](../apps/site) is a multi-page Vite build.
@@ -125,8 +186,8 @@ An experiment page has a live hero, sticky controls, and steps whose copy says
 what the After Effects artist did and what the web version does.
 [`src/stage.ts`](../apps/site/src/stage.ts) runs the sticky stage beside the
 steps. It shows the figure of the step nearest the reading line, labels it with
-the figure's `data-pill`, and swaps figures behind a square-pixel wipe, skipped
-under reduced motion.
+the figure's `data-pill`, and swaps figures behind a square-pixel wipe. With
+motion off the figure changes at once.
 
 [`src/fluid.ts`](../apps/site/src/fluid.ts) mounts the fluid scene on the hero
 and on each figure, and sets their options when a control changes. The framework
@@ -143,53 +204,14 @@ static assets on kit.rising.sh.
 
 ### ASCII (`/hand/`)
 
-The ASCII experiment still lives in the site. A frame becomes a `Scene` of the
-hand pipeline (not a `@risinghq/ui` scene), and every view draws a stage of it.
+[`src/hand/main.ts`](../apps/site/src/hand/main.ts) mounts the ascii scene on
+the hero and on each figure, every one on the same source, and sets their
+options when a control changes. A figure's `data-stage` and `data-band` pick
+what it draws. The clip, a loaded photo or the camera becomes the new source
+once it is ready; a newer choice cancels an older one that is still opening.
 
-```mermaid
-flowchart LR
-  photo[clip, photo or webcam frame] --> scene[buildScene]
-  scene --> key[keyBackground or segmenter matte]
-  key --> field[toField]
-  field --> extract
-  field --> rim
-  extract --> draw[drawStage]
-  rim --> draw
-```
-
-[`src/hand/main.ts`](../apps/site/src/hand/main.ts) plays the clip, loads a file
-or opens the camera, and calls `buildScene` again when a control changes. The
-clip and the camera are a `Source` that hands over a frame when a new one is
-ready; the animation loop rebuilds the scene from it. The loop draws the hero
-every frame and redraws a step view when its scene or size changed. While a
-source plays, a step view waits until it scrolls into sight. A newer choice of
-input cancels an older one that is still opening.
-
-[`src/hand/video.ts`](../apps/site/src/hand/video.ts) plays
-`public/hand/hand.mp4` muted and looped. Under reduced motion it seeks to one
-frame and holds it.
-
-[`src/hand/camera.ts`](../apps/site/src/hand/camera.ts) opens the webcam and
-runs MediaPipe's selfie segmenter on each frame. It returns the mirrored frame
-and a person matte. The segmenter loads on the first click of Camera.
-
-[`src/hand/scene.ts`](../apps/site/src/hand/scene.ts) draws the frame into a 360
-px work canvas. It takes the matte from the camera, or keys a clip frame or
-photo with `keyBackground`. Then it averages the pixels into a grid of `cols`
-columns and as many rows as keep the cells square.
-
-[`src/hand/pipeline.ts`](../apps/site/src/hand/pipeline.ts) holds the pure
-steps, each tested in
-[`tests/pipeline.test.ts`](../apps/site/tests/pipeline.test.ts):
-
-| Function        | Result                                                                                                                                                             |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `keyBackground` | Alpha per pixel from its colour distance to a backdrop blended from a robust quadratic fit to each side, then holes the outside cannot reach set opaque.           |
-| `toField`       | Alpha-weighted luma and coverage per cell.                                                                                                                         |
-| `extract`       | A band per inside cell, cut at quantiles so each band covers twice the area of the one below, and a level from luma stretched between its 2nd and 98th percentile. |
-| `rim`           | The first cells on the lit side of each row's run of inside cells, by depth; runs narrower than `minRun` get none.                                                 |
-
-[`src/hand/render.ts`](../apps/site/src/hand/render.ts) draws one `Stage` into a
-canvas: the source, the keyed frame, a band matte, a glyph tile, a matted tile
-or the final stack. Glyphs are white sprites cached per glyph and size. In the
-final stack, a glyph's opacity follows its cell's level.
+[`src/hand/camera.ts`](../apps/site/src/hand/camera.ts) is an `AsciiSource` on
+the webcam. It runs MediaPipe's selfie segmenter on each video frame and hands
+out the mirrored frame with a person matte. It keeps handing out frames with
+motion off, since the camera is live input. The segmenter loads on the first
+click of Camera.

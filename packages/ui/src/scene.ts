@@ -15,6 +15,8 @@ export type Pointer = {
   uv: [number, number];
   /** performance.now() of the last move; -Infinity before the first. */
   at: number;
+  /** Whether the pointer is over the canvas now. */
+  over: boolean;
 };
 
 export type Frame = {
@@ -42,8 +44,12 @@ export type Scene<O extends object> = {
   defaults: O;
   /** The time drawn when motion is off. */
   still: number;
-  /** Prepares a canvas; null means this browser cannot run the scene. */
-  setup(canvas: HTMLCanvasElement): Drawer<O> | null;
+  /**
+   * Prepares a canvas; null means this browser cannot run the scene. Call
+   * `redraw` when something the scene shows changes outside a frame, such as
+   * an image that finished loading while motion is off.
+   */
+  setup(canvas: HTMLCanvasElement, redraw: () => void): Drawer<O> | null;
 };
 
 export type MountOptions = {
@@ -89,15 +95,15 @@ export function mount<O extends object>(
 ): Mounted<O> {
   let current: O = { ...scene.defaults, ...options };
   canvas.dataset.scene = scene.name;
-  const drawer = scene.setup(canvas);
+  let dirty = true;
+  const drawer = scene.setup(canvas, invalidate);
   if (!drawer) {
     canvas.dataset.sceneState = "unsupported";
     return { set() {}, destroy() {} };
   }
 
-  const pointer: Pointer = { uv: [0.5, 0.5], at: -Infinity };
+  const pointer: Pointer = { uv: [0.5, 0.5], at: -Infinity, over: false };
   let intersecting = false;
-  let dirty = true;
   let time = 0;
   let last: number | undefined;
 
@@ -182,9 +188,15 @@ export function mount<O extends object>(
       1 - (e.clientY - r.top) / r.height,
     ];
     pointer.at = e.timeStamp;
+    pointer.over = true;
+    invalidate();
+  }
+  function leave() {
+    pointer.over = false;
     invalidate();
   }
   canvas.addEventListener("pointermove", move, { passive: true });
+  canvas.addEventListener("pointerleave", leave);
   document.addEventListener("visibilitychange", invalidate);
   const offMotion = onMotionChange(invalidate);
   const unschedule = schedule(runner);
@@ -199,6 +211,7 @@ export function mount<O extends object>(
       offMotion();
       document.removeEventListener("visibilitychange", invalidate);
       canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerleave", leave);
       sized.disconnect();
       seen.disconnect();
       drawer.destroy?.();

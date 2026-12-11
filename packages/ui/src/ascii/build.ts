@@ -1,30 +1,49 @@
+// Runs the pipeline on one source frame. Every canvas showing a source reads
+// the same frame object, so the result is cached on that object and the
+// pipeline runs once per frame and setting, however many canvases draw it.
+
 import {
   extract,
   keyBackground,
   rim,
   toField,
+  type Bands,
+  type Field,
   type Pixels,
 } from "./pipeline.ts";
-import type { Scene } from "./render.ts";
+import type { AsciiFrame } from "./sources.ts";
 
-export type Settings = {
-  /** Grid columns; rows follow the source's aspect with square cells. */
-  cols: number;
+/** Everything one frame produces, shared by every stage. */
+export type Built = {
+  /** The source scaled to the working size. */
+  work: HTMLCanvasElement;
+  /** The source with the background keyed out. */
+  keyed: HTMLCanvasElement;
+  field: Field;
+  bands: Bands;
+  rim: Uint8Array;
   /** One glyph per band, darkest band first. */
   glyphs: string[];
 };
 
-/** Working size of the longest side. The grid never needs more pixels than this. */
+/** Working size of the longest side. The grid never needs more pixels. */
 const WORK = 360;
 
-export type Frame = {
-  image: CanvasImageSource;
-  width: number;
-  height: number;
-  mirror?: boolean;
-  /** A person mask from the segmenter, 0..1, replacing the backdrop key. */
-  matte?: { data: Float32Array; width: number; height: number };
-};
+const cache = new WeakMap<AsciiFrame, { key: string; built: Built }>();
+
+/** The pipeline's result for `frame` at `cols` columns and `glyphs`. */
+export function build(
+  frame: AsciiFrame,
+  cols: number,
+  glyphs: string[],
+): Built {
+  const key = `${cols}|${glyphs.join("")}`;
+  const hit = cache.get(frame);
+  if (hit?.key === key) return hit.built;
+  const built = run(frame, cols, glyphs);
+  cache.set(frame, { key, built });
+  return built;
+}
 
 function canvas(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -39,9 +58,9 @@ function context(c: HTMLCanvasElement): CanvasRenderingContext2D {
   return ctx;
 }
 
-/** Nearest-neighbour resample of a mask to the working size. */
+/** Nearest-neighbour resample of a matte to the working size. */
 function resample(
-  m: NonNullable<Frame["matte"]>,
+  m: NonNullable<AsciiFrame["matte"]>,
   w: number,
   h: number,
   mirror: boolean,
@@ -58,8 +77,7 @@ function resample(
   return out;
 }
 
-/** Run the whole pipeline on one frame. */
-export function buildScene(frame: Frame, settings: Settings): Scene {
+function run(frame: AsciiFrame, cols: number, glyphs: string[]): Built {
   const k = WORK / Math.max(frame.width, frame.height);
   const w = Math.max(1, Math.round(frame.width * k));
   const h = Math.max(1, Math.round(frame.height * k));
@@ -85,14 +103,14 @@ export function buildScene(frame: Frame, settings: Settings): Scene {
     cut.data[p * 4 + 3] = Math.round(alpha[p] * 255);
   context(keyed).putImageData(cut, 0, 0);
 
-  const rows = Math.max(1, Math.round((settings.cols * h) / w));
-  const field = toField(px, alpha, settings.cols, rows);
+  const rows = Math.max(1, Math.round((cols * h) / w));
+  const field = toField(px, alpha, cols, rows);
   return {
     work,
     keyed,
     field,
-    bands: extract(field, settings.glyphs.length),
+    bands: extract(field, glyphs.length),
     rim: rim(field),
-    glyphs: settings.glyphs,
+    glyphs,
   };
 }

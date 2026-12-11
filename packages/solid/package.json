@@ -13,6 +13,10 @@
     "./fluid": {
       "solid": "./src/fluid.tsx",
       "default": "./src/fluid.tsx"
+    },
+    "./ascii": {
+      "solid": "./src/ascii.tsx",
+      "default": "./src/ascii.tsx"
     }
   },
   "devDependencies": {

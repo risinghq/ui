@@ -1,5 +1,8 @@
 // The sticky stage beside the step copy: it shows the figure of the step
 // nearest the reading line, and changes figures behind a square-pixel wipe.
+// With motion off the figure changes at once.
+
+import { motionAllowed } from "@risinghq/ui";
 
 const WIPE_MS = 560;
 const WIPE_CELLS = 14;
@@ -12,11 +15,7 @@ function hash(x: number, y: number): number {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
-export function mountStage(
-  stage: HTMLElement,
-  steps: HTMLElement[],
-  reducedMotion: boolean,
-) {
+export function mountStage(stage: HTMLElement, steps: HTMLElement[]) {
   const figures = [...stage.querySelectorAll<HTMLElement>("figure")];
   const pill = stage.querySelector<HTMLElement>(".pill");
   const wipe = stage.querySelector<HTMLCanvasElement>(".wipe");
@@ -79,7 +78,7 @@ export function mountStage(
 
   function start(i: number) {
     target = i;
-    if (reducedMotion || !wipe || shown < 0) {
+    if (!motionAllowed() || !wipe || shown < 0) {
       show(i);
       return;
     }
