@@ -65,7 +65,7 @@ import {
   toast,
 } from "@ui-sdk/react/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
-import { StrictMode } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 function Buttons() {
@@ -276,6 +276,44 @@ function Disclosure() {
   );
 }
 
+const CONTEXTS = ["site", "app"] as const;
+type Context = (typeof CONTEXTS)[number];
+
+function initialContext(): Context {
+  const asked = new URLSearchParams(location.search).get("context");
+  return asked === "app" ? "app" : "site";
+}
+
+// Sets the context on <html>, as an app would, so the overlays that portal to
+// <body> follow it too. The query string keeps it across reloads and links.
+function ContextSwitch() {
+  const [context, setContext] = useState(initialContext);
+
+  useEffect(() => {
+    document.documentElement.dataset.context = context;
+    const url = new URL(location.href);
+    if (context === "site") url.searchParams.delete("context");
+    else url.searchParams.set("context", context);
+    history.replaceState(null, "", url);
+  }, [context]);
+
+  return (
+    <div className="row" role="group" aria-label="Size context">
+      {CONTEXTS.map((name) => (
+        <Button
+          key={name}
+          data-size="sm"
+          data-variant={name === context ? "primary" : undefined}
+          aria-pressed={name === context}
+          onClick={() => setContext(name)}
+        >
+          {name === "site" ? "Site" : "App"}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 function Page() {
   return (
     <>
@@ -283,8 +321,10 @@ function Page() {
         <h1>Components</h1>
         <p className="lead">
           @ui-sdk behaviour, painted by the risinghq theme. The same CSS styles
-          these parts in React, Solid, Svelte and Vue.
+          these parts in React, Solid, Svelte and Vue. Site sizes suit pages
+          people read; app sizes suit screens people work in.
         </p>
+        <ContextSwitch />
       </div>
       <div className="demo-grid">
         <Buttons />

@@ -34,6 +34,16 @@ accent, so a site retints the whole palette with one variable and switches with
 `color-scheme`. Components read the roles (`--surface`, `--fg`, `--fg-muted`,
 `--border`, `--accent`, `--on-accent`, `--focus`), never a scale step.
 
+The size tokens (type scale, leading, page widths and margin, section gap,
+`--radius-md` and `-lg`, control heights) sit in a second rule on
+`:root, [data-context="site"]`, and `[data-context="app"]` redeclares each of
+them after it. Colours stay on `:root` only, so a nested context never resets a
+site's `--hue`, `--accent-hue` or `--tint`. A context declares final values, not
+values derived from another token, because a custom property resolves its
+`var()` where it is declared and inherits the result. `base.css` sets
+`font-size` and `line-height` again on a context element below `<html>`, since
+`body` resolved its own from the tokens above it.
+
 [`tailwind.css`](../packages/theme/src/tailwind.css) imports Tailwind and the
 three layered files and maps the tokens into `@theme inline`. Its first line
 orders the layers
