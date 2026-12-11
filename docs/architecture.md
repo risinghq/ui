@@ -7,8 +7,11 @@ The repository is a bun workspace:
 | [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`: the scene runtime, the shared WebGL2 context and the scenes. |
 | [`packages/react`](../packages/react), `solid`, `svelte`, `vue` | One adapter per framework: `@risinghq/ui-react` and its siblings.            |
 | [`apps/site`](../apps/site)                                     | The kit.rising.sh site: the experiment pages and the framework demos.        |
+| [`scripts`](../scripts)                                         | The registry build and the size check.                                       |
+| [`skills/risinghq-ui`](../skills/risinghq-ui)                   | The agent skill for installing and using the scenes.                         |
 
 Packages export their TypeScript source; the site's Vite build compiles it.
+Projects get the source through the [registry](#registry).
 
 ## Scenes
 
@@ -173,6 +176,37 @@ canvas: the source, the keyed frame, a band matte, a glyph tile, a matted tile
 or the final stack. Glyphs are white sprites cached per glyph and size. In the
 final stack, a glyph's opacity follows its cell's level, and rows rise in from
 the bottom when a source starts unless `reveal` is off or motion is off.
+
+## Registry
+
+Projects take the code from a shadcn registry, not from npm. A project owns the
+files it copies and edits them in place.
+
+```sh
+bunx shadcn@latest add https://kit.rising.sh/r/ascii-react.json
+```
+
+[`scripts/registry.ts`](../scripts/registry.ts) writes one item per unit into
+`apps/site/dist/r` during `bun run build`, plus `registry.json` listing them:
+
+| Item              | Files                                                  | Needs          |
+| ----------------- | ------------------------------------------------------ | -------------- |
+| `ui`              | the runtime: `index`, `scene`, `clock`, `motion`, `gl` | none           |
+| `react` ... `vue` | the adapter's entry; Svelte adds `SceneCanvas.svelte`  | `ui`           |
+| `fluid`, `ascii`  | the scene's folder                                     | `ui`           |
+| `<scene>-<fw>`    | the scene's component in that framework                | scene, adapter |
+
+Each item is `registry:lib`, and its `registryDependencies` name the items it
+needs by URL, so adding `ascii-react` brings `ascii`, `react` and `ui`. Every
+file targets `@lib/risinghq/`, which the shadcn CLI resolves to the `lib` alias
+in the project's `components.json`. The core lands in `risinghq/` and each
+adapter in `risinghq/<fw>/`, the layout of `packages/*/src`.
+
+`rewrite` turns each `@risinghq/ui` import into a relative path to the copied
+file and drops `.ts` and `.tsx` from relative imports, since most projects
+forbid importing them. [`tests/registry.test.ts`](../tests/registry.test.ts)
+checks, for every item, that each relative import resolves to a file in the item
+or the items it needs, and that every other import is a framework.
 
 ## The site
 

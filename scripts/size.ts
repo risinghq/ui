@@ -1,0 +1,67 @@
+// Checks the minified, gzipped size of each core entry against
+// size-budget.json. `--update` rewrites the budget from the current build.
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+
+import { build } from "vite";
+
+const ROOT = join(import.meta.dirname, "..");
+const BUDGET = join(ROOT, "size-budget.json");
+/** Growth allowed over the budget before the check fails. */
+const TOLERANCE = 0.03;
+
+const ENTRIES = {
+  ui: "packages/ui/src/index.ts",
+  fluid: "packages/ui/src/fluid/index.ts",
+  ascii: "packages/ui/src/ascii/index.ts",
+};
+
+async function measure(entry: string): Promise<number> {
+  const out = await build({
+    configFile: false,
+    logLevel: "silent",
+    build: {
+      write: false,
+      minify: true,
+      lib: { entry: join(ROOT, entry), formats: ["es"] },
+    },
+  });
+  const [result] = Array.isArray(out) ? out : [out];
+  if (!("output" in result)) throw new Error(`build ${entry}: no output`);
+  return gzipSync(result.output[0].code).length;
+}
+
+const sizes: Record<string, number> = Object.fromEntries(
+  await Promise.all(
+    Object.entries(ENTRIES).map(async ([name, entry]) => [
+      name,
+      await measure(entry),
+    ]),
+  ),
+);
+
+if (process.argv.includes("--update")) {
+  writeFileSync(BUDGET, `${JSON.stringify(sizes, null, 2)}\n`);
+  console.log("size: budget updated", sizes);
+} else {
+  const budget: Record<string, number> = JSON.parse(
+    readFileSync(BUDGET, "utf8"),
+  );
+  let failed = false;
+  for (const [name, bytes] of Object.entries(sizes)) {
+    const limit = budget[name];
+    const over = limit === undefined || bytes > limit * (1 + TOLERANCE);
+    failed ||= over;
+    console.log(
+      `${over ? "FAIL" : "ok  "} ${name}: ${bytes} B gzip (budget ${limit ?? "none"})`,
+    );
+  }
+  if (failed) {
+    console.log(
+      "size: run `bun run size --update` when the growth is intended",
+    );
+    process.exit(1);
+  }
+}

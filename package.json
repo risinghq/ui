@@ -11,13 +11,14 @@
   "type": "module",
   "scripts": {
     "dev": "cd apps/site && vite",
-    "build": "cd apps/site && vite build",
+    "build": "cd apps/site && vite build && cd ../.. && bun scripts/registry.ts",
+    "size": "bun scripts/size.ts",
     "deploy": "bun run build && wrangler deploy",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run --cwd packages/svelte typecheck",
     "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check",
     "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
     "test": "vitest run",
-    "check": "bun run lint && bun run typecheck && bun run test && bun run build"
+    "check": "bun run lint && bun run typecheck && bun run test && bun run build && bun run size"
   },
   "devDependencies": {
     "@solidjs/vite-plugin": "^3.0.1",
