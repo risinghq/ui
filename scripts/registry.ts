@@ -72,7 +72,7 @@ export function items(): Item[] {
       name: "theme",
       title: "Theme",
       description:
-        "The shared look: Geist type, colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, and a Tailwind v4 mapping.",
+        "The shared look: Geist type, colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout classes, article typography, and a Tailwind v4 mapping.",
       needs: [],
       deps: ["@fontsource-variable/geist", "@fontsource-variable/geist-mono"],
       files: [
@@ -81,6 +81,7 @@ export function items(): Item[] {
         "fonts.css",
         "tokens.css",
         "base.css",
+        "layout.css",
       ].map((f) => `packages/theme/src/${f}`),
     },
     {

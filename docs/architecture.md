@@ -17,14 +17,15 @@ Projects get the source through the [registry](#registry).
 ## Theme
 
 [`packages/theme`](../packages/theme) is CSS only.
-[`index.css`](../packages/theme/src/index.css) imports three files, each in its
-own cascade layer so a site's unlayered CSS always wins:
+[`index.css`](../packages/theme/src/index.css) imports four files. Each file but
+the fonts sits in its own cascade layer, so a site's unlayered CSS always wins:
 
-| File                                             | Layer           | Holds                                                                                                                                      |
-| ------------------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`fonts.css`](../packages/theme/src/fonts.css)   | none            | The Geist and Geist Mono variable fonts from fontsource.                                                                                   |
-| [`tokens.css`](../packages/theme/src/tokens.css) | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles and `--shadow-1` to `-3`. |
-| [`base.css`](../packages/theme/src/base.css)     | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection.                                                |
+| File                                             | Layer           | Holds                                                                                                                                                                                                                  |
+| ------------------------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`fonts.css`](../packages/theme/src/fonts.css)   | none            | The Geist and Geist Mono variable fonts from fontsource.                                                                                                                                                               |
+| [`tokens.css`](../packages/theme/src/tokens.css) | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles and `--shadow-1` to `-3`.                                                                             |
+| [`base.css`](../packages/theme/src/base.css)     | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection.                                                                                                                            |
+| [`layout.css`](../packages/theme/src/layout.css) | `rising-layout` | The `.site` shell with `.site-header` and `.site-footer`, `.page` (`data-width` `narrow` or `wide`), `.section`, `.stack`, `.cluster`, `.auto-grid`, `.lead`, `.visually-hidden`, and `.prose` for article typography. |
 
 Every colour is `light-dark(oklch(...))` on `--hue`, or `--accent-hue` for the
 accent, so a site retints the whole palette with one variable and switches with
@@ -32,13 +33,15 @@ accent, so a site retints the whole palette with one variable and switches with
 `--border`, `--accent`, `--on-accent`, `--focus`), never a scale step.
 
 [`tailwind.css`](../packages/theme/src/tailwind.css) imports Tailwind and the
-three files and maps the tokens into `@theme inline`. Its first line orders the
-layers `theme, rising-tokens, base, rising-base, components, utilities`: the
-mapping writes `--font-sans: var(--font-sans)` into Tailwind's `theme` layer,
-and `rising-tokens` comes after it and wins.
+four files and maps the tokens into `@theme inline`. Its first line orders the
+layers
+`theme, rising-tokens, base, rising-base, rising-layout, components, utilities`:
+the mapping writes `--font-sans: var(--font-sans)` into Tailwind's `theme`
+layer, and `rising-tokens` comes after it and wins.
 
 The site imports `@risinghq/theme` at the top of
-[`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`.
+[`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`. The
+index and the framework demos lay out with `.page` and `.prose`.
 
 ## Scenes
 

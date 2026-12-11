@@ -243,7 +243,7 @@ input[type="checkbox"] {
 
 /* Steps */
 
-main {
+#steps {
   background:
     radial-gradient(
       120% 60% at 90% 30%,
@@ -373,7 +373,7 @@ main {
   font-size: 0.875rem;
 }
 
-h2 {
+.copy h2 {
   margin: 0.25rem 0 0.75rem;
   font-size: 1.75rem;
   font-weight: 600;
@@ -407,11 +407,6 @@ h2 {
 
 .web {
   border-color: var(--accent-fill);
-}
-
-code {
-  font-family: var(--font-mono);
-  font-size: 0.9em;
 }
 
 figure {
@@ -450,21 +445,8 @@ footer a {
   min-height: 100svh;
 }
 
-.index header,
-.index main {
-  width: min(100% - 3rem, 760px);
-  margin-inline: auto;
-}
-
 .index header {
   padding-block: 18svh 3rem;
-}
-
-/* The shared main rule lays out an experiment's steps; the index needs none. */
-.index main {
-  display: block;
-  padding-inline: 0;
-  background: none;
 }
 
 .index .tag {
@@ -476,10 +458,8 @@ footer a {
   font-size: clamp(2.25rem, 6vw, 3.5rem);
 }
 
-.lede {
+.index .lead {
   margin-top: var(--space-4);
-  max-width: 52ch;
-  color: var(--fg-muted);
 }
 
 .experiments {
@@ -530,12 +510,8 @@ footer a {
   color: var(--fg-muted);
 }
 
-.index footer {
-  margin-top: auto;
-}
-
 @media (max-width: 760px) {
-  main {
+  #steps {
     grid-template-columns: minmax(0, 1fr);
     padding-inline: 1.25rem;
   }
@@ -566,21 +542,10 @@ footer a {
   }
 }
 
-/* React demo */
+/* Framework demos */
 
-main.usage {
-  display: block;
-  padding: 3rem max(1.5rem, (100% - 44rem) / 2);
-}
-
-.usage pre {
-  margin-top: var(--space-6);
-  overflow-x: auto;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: rgb(0 0 0 / 0.35);
-  line-height: 1.5;
+.usage {
+  padding-block: var(--space-12);
 }
 
 /* Shot: a frame films a 1440 by 900 set. The core sets the frame's

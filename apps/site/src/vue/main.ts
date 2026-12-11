@@ -82,7 +82,7 @@ const Demo = defineComponent(() => {
         h("output", wave.value.toFixed(2)),
       ]),
     ]),
-    h("main", { class: "usage" }, [
+    h("main", { class: "usage page prose", "data-width": "narrow" }, [
       h("h2", "Use it"),
       h(
         "p",

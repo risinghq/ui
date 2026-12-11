@@ -50,6 +50,8 @@
 
     /* Layout */
     --page-width: 76rem;
+    --page-narrow: 48rem;
+    --page-wide: 90rem;
     --prose-width: 68ch;
     --page-margin: var(--space-4);
     --section-gap: var(--space-16);
