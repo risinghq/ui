@@ -242,6 +242,9 @@ input[type="checkbox"] {
 
 .field input.text {
   width: min(22rem, 60vw);
+}
+
+.field .text {
   padding: 0.3rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -579,4 +582,20 @@ footer a {
   .hero-hint {
     display: none;
   }
+}
+
+/* React demo */
+
+main.usage {
+  display: block;
+  padding: 3rem max(1.5rem, (100% - 44rem) / 2);
+}
+
+.usage pre {
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.35);
+  line-height: 1.5;
 }

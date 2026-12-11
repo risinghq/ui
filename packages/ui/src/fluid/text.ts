@@ -1,6 +1,7 @@
 // The typed text layer, drawn into a 2D canvas that the shader samples.
 
-const TYPE_MS = 70;
+/** Milliseconds per typed character. */
+export const TYPE_MS = 70;
 const HOLD_MS = 2600;
 
 /** How many characters of a phrase show at a time, looping type and hold. */

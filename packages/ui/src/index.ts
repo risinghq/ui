@@ -1,0 +1,12 @@
+export { wake } from "./clock.ts";
+export { motionAllowed, onMotionChange } from "./motion.ts";
+export {
+  defineScene,
+  mount,
+  type Drawer,
+  type Frame,
+  type Mounted,
+  type MountOptions,
+  type Pointer,
+  type Scene,
+} from "./scene.ts";

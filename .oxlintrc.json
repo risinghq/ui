@@ -1,10 +1,13 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["import", "typescript", "vitest"],
+  "plugins": ["import", "typescript", "vitest", "react"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
     "perf": "error"
   },
-  "ignorePatterns": ["node_modules/**", "dist/**"]
+  "rules": {
+    "react/react-in-jsx-scope": "off"
+  },
+  "ignorePatterns": ["**/node_modules/**", "**/dist/**"]
 }

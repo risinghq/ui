@@ -1,8 +1,9 @@
 # ui
 
-After Effects motion pieces rebuilt for the browser. Each page runs the effect
-live and walks through how it is made, one step per screen, beside a sticky
-stage that shows that step's result. The pieces follow breakdowns by
+Canvas effects as scenes for React, with one runtime that pauses them off
+screen, holds a still frame under reduced motion and shares one WebGL2 context
+per page. The site at [kit.rising.sh](https://kit.rising.sh) runs each effect
+live and walks through how it is made, after breakdowns by
 [easebysrish](https://www.instagram.com/easebysrish/).
 
 ```sh
@@ -11,26 +12,31 @@ bun install
 bun run dev
 ```
 
-The live site is [kit.rising.sh](https://kit.rising.sh), a static-assets Worker
-on the rising Cloudflare account; `mise run deploy` builds and publishes it.
+```tsx
+import { Fluid } from "@risinghq/ui-react/fluid";
 
-## Experiments
+<Fluid
+  phrase="Hello"
+  wave={0.41}
+  className="hero"
+  aria-label="A fluid gradient"
+/>;
+```
+
+## Effects
+
+[Fluid background](https://kit.rising.sh/fluid/), after
+[this post](https://www.instagram.com/p/DdLVe8jBqQm/), is one WebGL2 shader: a
+four-colour gradient, twisted by domain warping, under typed text, seen through
+a ripple that follows the caret and refracts and lights what lies below. It
+ships as the `fluid` scene and the `<Fluid>` component
+([React demo](https://kit.rising.sh/react/)).
 
 [ASCII](https://kit.rising.sh/hand/), after
 [this post](https://www.instagram.com/p/DdcO6OMzC2E/), turns a hand into glyphs
 with Canvas 2D: remove the background, cut four brightness bands, give each band
 a glyph, mask each glyph tile with its band, and stack the tiles. It runs on a
-looping clip, your own photo or your webcam, and the hero swells the glyphs
-under the pointer.
+looping clip, your own photo or your webcam. It is a site page, not yet a scene.
 
-[Fluid background](https://kit.rising.sh/fluid/), after
-[this post](https://www.instagram.com/p/DdLVe8jBqQm/), is one WebGL2 shader: a
-four-colour gradient, twisted by domain warping, under typed text, seen through
-a ripple that follows the caret and refracts and lights what lies below. The
-controls change the text, the wave height and the refractive index, and the
-pointer pulls the hero's ripple.
-
-Under reduced motion both pages hold a still frame.
-
-[Architecture](docs/architecture.md) maps the code and says how to add an
-experiment.
+[Architecture](docs/architecture.md) maps the packages, the scene runtime and
+the site.

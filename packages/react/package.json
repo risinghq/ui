@@ -1,0 +1,20 @@
+{
+  "name": "@risinghq/ui-react",
+  "version": "0.1.0",
+  "description": "React components for @risinghq/ui scenes.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.tsx",
+    "./fluid": "./src/fluid.tsx"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependencies": {
+    "@risinghq/ui": "workspace:*",
+    "react": "^19"
+  }
+}
