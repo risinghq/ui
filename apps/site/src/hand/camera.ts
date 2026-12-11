@@ -1,7 +1,5 @@
 import type { ImageSegmenter } from "@mediapipe/tasks-vision";
-
-import type { Frame } from "./scene.ts";
-import type { Source } from "./video.ts";
+import type { AsciiFrame, AsciiSource } from "@risinghq/ui/ascii";
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const MODEL =
@@ -12,7 +10,7 @@ const MODEL =
  * backdrop key, since a room is not a plain backdrop. It is loaded on demand
  * so the page costs nothing extra until the camera is used.
  */
-export async function openCamera(): Promise<Source> {
+export async function openCamera(): Promise<AsciiSource> {
   const [stream, segmenter] = await Promise.all([
     navigator.mediaDevices.getUserMedia({
       video: { width: 640, height: 480, facingMode: "user" },
@@ -25,16 +23,33 @@ export async function openCamera(): Promise<Source> {
   video.srcObject = stream;
   await video.play();
 
+  // The reader asked for the camera, so it stays live with motion off too:
+  // each decoded frame asks for a redraw.
+  const listeners = new Set<() => void>();
+  let stopped = false;
+  const onVideoFrame = () => {
+    if (stopped) return;
+    for (const fn of listeners) fn();
+    video.requestVideoFrameCallback(onVideoFrame);
+  };
+  video.requestVideoFrameCallback(onVideoFrame);
+
   let last = -1;
+  let current: AsciiFrame | null = null;
   return {
-    next() {
-      if (video.readyState < 2 || video.currentTime === last) return null;
+    ready: Promise.resolve(),
+    onFrame(fn) {
+      listeners.add(fn);
+      return () => void listeners.delete(fn);
+    },
+    frame() {
+      if (video.readyState < 2 || video.currentTime === last) return current;
       last = video.currentTime;
       const result = segmenter.segmentForVideo(video, performance.now());
       const masks = result.confidenceMasks ?? [];
       // The selfie model has one channel, the person's confidence.
       const mask = masks[0];
-      const frame: Frame = {
+      current = {
         image: video,
         width: video.videoWidth,
         height: video.videoHeight,
@@ -48,9 +63,10 @@ export async function openCamera(): Promise<Source> {
           : undefined,
       };
       result.close();
-      return frame;
+      return current;
     },
     stop() {
+      stopped = true;
       for (const track of stream.getTracks()) track.stop();
       segmenter.close();
     },

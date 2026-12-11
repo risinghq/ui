@@ -1,25 +1,18 @@
-import type { Bands, Field } from "./pipeline.ts";
+// Draws one stage of a built frame into a 2D context, in backing-store pixels.
 
-/** Everything one frame of the source produces, shared by every stage view. */
-export type Scene = {
-  /** The source scaled to the working size. */
-  work: HTMLCanvasElement;
-  /** The source with the background keyed out. */
-  keyed: HTMLCanvasElement;
-  field: Field;
-  bands: Bands;
-  rim: Uint8Array;
-  /** One glyph per band, darkest band first. */
-  glyphs: string[];
-};
+import type { Built as Scene } from "./build.ts";
+import type { Field } from "./pipeline.ts";
 
-export type Stage =
-  | { kind: "source" }
-  | { kind: "keyed" }
-  | { kind: "band"; band: number }
-  | { kind: "tile"; band: number }
-  | { kind: "matted"; band: number }
-  | { kind: "final" };
+export const STAGES = [
+  "source",
+  "keyed",
+  "band",
+  "tile",
+  "matted",
+  "final",
+] as const;
+
+export type AsciiStage = (typeof STAGES)[number];
 
 export type FinalEffects = {
   /** Pointer position and radius in cell units. */
@@ -75,22 +68,6 @@ export function grid(width: number, height: number, field: Field): Grid {
   };
 }
 
-/** Size a canvas's backing store to its CSS box and return a context in CSS pixels. */
-export function fit(
-  canvas: HTMLCanvasElement,
-): CanvasRenderingContext2D | null {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
-  const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-  const ctx = canvas.getContext("2d");
-  ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return ctx;
-}
-
 function drawImageContain(
   ctx: CanvasRenderingContext2D,
   img: HTMLCanvasElement,
@@ -103,18 +80,22 @@ function drawImageContain(
   ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
 }
 
+/**
+ * Draws `stage` over the whole `w` x `h` context. The band, tile and matted
+ * stages show one band, `band`; the final stage takes the effects in `fx`.
+ */
 export function drawStage(
-  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
   scene: Scene,
-  stage: Stage,
+  stage: AsciiStage,
+  band: number,
   fx: FinalEffects = {},
 ) {
-  const ctx = fit(canvas);
-  if (!ctx) return;
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  switch (stage.kind) {
+  switch (stage) {
     case "source":
       drawImageContain(ctx, scene.work, w, h);
       return;
@@ -124,13 +105,13 @@ export function drawStage(
       drawImageContain(ctx, scene.keyed, w, h);
       return;
     case "band":
-      drawBand(ctx, scene, stage.band, w, h);
+      drawBand(ctx, scene, band, w, h);
       return;
     case "tile":
-      drawTile(ctx, scene, stage.band, w, h);
+      drawTile(ctx, scene, band, w, h);
       return;
     case "matted":
-      drawGlyphs(ctx, scene, w, h, { only: stage.band });
+      drawGlyphs(ctx, scene, w, h, { only: band });
       return;
     case "final":
       drawGlyphs(ctx, scene, w, h, fx);

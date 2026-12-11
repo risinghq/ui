@@ -14,6 +14,10 @@
     "./fluid": {
       "types": "./src/fluid.ts",
       "svelte": "./src/fluid.ts"
+    },
+    "./ascii": {
+      "types": "./src/ascii.ts",
+      "svelte": "./src/ascii.ts"
     }
   },
   "scripts": {

@@ -1,4 +1,4 @@
-import { motionAllowed, mount } from "@risinghq/ui";
+import { mount } from "@risinghq/ui";
 import { fluid, STAGES, type FluidStage } from "@risinghq/ui/fluid";
 
 import { mountStage } from "./stage.ts";
@@ -24,11 +24,9 @@ new ResizeObserver(() => {
   );
 }).observe(controls);
 
-mountStage(
-  $<HTMLElement>(".stage"),
-  [...document.querySelectorAll<HTMLElement>("main .step")],
-  !motionAllowed(),
-);
+mountStage($<HTMLElement>(".stage"), [
+  ...document.querySelectorAll<HTMLElement>("main .step"),
+]);
 
 function stageOf(canvas: HTMLCanvasElement): FluidStage {
   const s = canvas.dataset.stage;
