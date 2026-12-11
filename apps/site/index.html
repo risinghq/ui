@@ -3,113 +3,176 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <title>Breakdowns</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>risinghq/ui</title>
     <meta
       name="description"
-      content="After Effects motion pieces rebuilt for the browser, each broken down one step at a time."
+      content="The shared look of every risinghq site: a theme, styled components and web effects for React, Solid, Svelte and Vue."
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='white'/></svg>"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='1' width='14' height='14' rx='3' fill='%23222'/></svg>"
     />
-    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/shell/shell.css" />
   </head>
-  <body class="index site">
-    <header class="page" data-width="narrow">
-      <p class="tag"><span class="badge">Web</span> Breakdowns</p>
-      <h1>After Effects, in the browser</h1>
-      <p class="lead">
-        Motion pieces rebuilt with web graphics. Each page runs the effect live
-        and walks through how it is made, step by step.
-      </p>
-    </header>
-    <main class="page" data-width="narrow">
-      <ul class="experiments">
-        <li>
-          <a href="/hand/">
-            <span class="name">ASCII</span>
-            <span class="what"
-              >A hand redrawn in glyphs, on a clip, your photo or your
-              webcam.</span
-            >
-            <span class="how">Canvas 2D</span>
-          </a>
-        </li>
-        <li>
-          <a href="/fluid/">
-            <span class="name">Fluid background</span>
-            <span class="what"
-              >A twisted four-colour gradient with a ripple that follows the
-              typing caret.</span
-            >
-            <span class="how">WebGL2</span>
-          </a>
-        </li>
-        <li>
-          <a href="/shot/">
-            <span class="name">Cinematic dashboard</span>
-            <span class="what"
-              >A live dashboard tilted in 3D, drifting through cuts behind a
-              shallow depth of field.</span
-            >
-            <span class="how">CSS 3D</span>
-          </a>
-        </li>
-        <li>
-          <a href="/components/">
-            <span class="name">Components</span>
-            <span class="what"
-              >Buttons, fields, menus, dialogs and toasts from @ui-sdk, styled
-              by the theme in light and dark.</span
-            >
-            <span class="how">CSS</span>
-          </a>
-        </li>
-        <li>
-          <a href="/react/">
-            <span class="name">Fluid in React</span>
-            <span class="what"
-              >The same scene as a component from @risinghq/ui-react, driven by
-              React state.</span
-            >
-            <span class="how">React</span>
-          </a>
-        </li>
-        <li>
-          <a href="/solid/">
-            <span class="name">Fluid in Solid</span>
-            <span class="what"
-              >The same scene from @risinghq/ui-solid, driven by signals.</span
-            >
-            <span class="how">Solid</span>
-          </a>
-        </li>
-        <li>
-          <a href="/svelte/">
-            <span class="name">Fluid in Svelte</span>
-            <span class="what"
-              >The same scene from @risinghq/ui-svelte, bound to runes.</span
-            >
-            <span class="how">Svelte</span>
-          </a>
-        </li>
-        <li>
-          <a href="/vue/">
-            <span class="name">Fluid in Vue</span>
-            <span class="what"
-              >The same scene from @risinghq/ui-vue, driven by refs.</span
-            >
-            <span class="how">Vue</span>
-          </a>
-        </li>
-      </ul>
-    </main>
-    <footer>
-      <p>
-        Based on After Effects breakdowns by
-        <a href="https://www.instagram.com/easebysrish/">easebysrish</a>.
-      </p>
-    </footer>
+  <body>
+    <!--shell:header-->
+    <div class="shell">
+      <!--shell:sidebar-->
+      <main class="shell-main">
+        <article class="doc">
+          <h1>risinghq/ui</h1>
+          <p class="lead">
+            The shared look of every risinghq site: a theme, styled components
+            and web effects for React, Solid, Svelte and Vue. A site copies what
+            it needs from the registry and owns the code from then on.
+          </p>
+
+          <section class="doc-section" id="install">
+            <h2>Install</h2>
+            <p>
+              Each item is a shadcn registry entry. The files land in
+              <code>lib/risinghq/</code> under the project's
+              <code>components.json</code>.
+            </p>
+            <pre
+              class="command"
+            ><code>bunx shadcn@latest add https://kit.rising.sh/r/theme.json</code></pre>
+            <pre
+              class="command"
+            ><code>bunx shadcn@latest add https://kit.rising.sh/r/fonts.json</code></pre>
+            <pre
+              class="command"
+            ><code>bunx shadcn@latest add https://kit.rising.sh/r/fluid-react.json</code></pre>
+          </section>
+
+          <section class="doc-section" id="theme">
+            <h2>Theme</h2>
+            <p>
+              Colour roles for light and dark, a type scale on Geist, a 4 px
+              spacing grid, compact controls, page widths and layout classes. A
+              site brands itself by setting <code>--accent-hue</code> on
+              <code>:root</code>; <code>--tint</code> tints the greys toward
+              <code>--hue</code>.
+            </p>
+            <ul class="tokens">
+              <li style="--swatch: var(--surface)">surface</li>
+              <li style="--swatch: var(--surface-sunken)">surface-sunken</li>
+              <li style="--swatch: var(--border)">border</li>
+              <li style="--swatch: var(--fg-subtle)">fg-subtle</li>
+              <li style="--swatch: var(--fg-muted)">fg-muted</li>
+              <li style="--swatch: var(--primary)">primary</li>
+              <li style="--swatch: var(--accent-fill)">accent-fill</li>
+              <li style="--swatch: var(--danger)">danger</li>
+            </ul>
+          </section>
+
+          <section class="doc-section" id="components">
+            <h2>Components</h2>
+            <p>
+              The theme paints the @ui-sdk parts, so the same CSS styles them in
+              every framework.
+            </p>
+            <ul class="cards">
+              <li>
+                <a href="/components/#controls">
+                  <strong>Controls</strong>
+                  Buttons, inputs, checkboxes, radios, switches and selects.
+                  <small>button, field, select</small>
+                </a>
+              </li>
+              <li>
+                <a href="/components/#overlays">
+                  <strong>Overlays</strong>
+                  Dialogs, popovers, menus, tooltips and toasts.
+                  <small>dialog, menu, toast</small>
+                </a>
+              </li>
+              <li>
+                <a href="/components/#disclosure">
+                  <strong>Disclosure</strong>
+                  Tabs and accordions.
+                  <small>tabs, accordion</small>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="doc-section" id="effects">
+            <h2>Effects</h2>
+            <p>
+              Each effect runs live and walks through how it is made, after
+              After Effects breakdowns by
+              <a href="https://www.instagram.com/easebysrish/">easebysrish</a>.
+            </p>
+            <ul class="cards">
+              <li>
+                <a href="/hand/">
+                  <strong>ASCII</strong>
+                  A hand redrawn in glyphs, on a clip, your photo or your
+                  webcam.
+                  <small>Canvas 2D</small>
+                </a>
+              </li>
+              <li>
+                <a href="/fluid/">
+                  <strong>Fluid background</strong>
+                  A twisted four-colour gradient with a ripple that follows the
+                  typing caret.
+                  <small>WebGL2</small>
+                </a>
+              </li>
+              <li>
+                <a href="/shot/">
+                  <strong>Cinematic dashboard</strong>
+                  A live dashboard tilted in 3D, drifting through cuts behind a
+                  shallow depth of field.
+                  <small>CSS 3D</small>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="doc-section" id="frameworks">
+            <h2>Frameworks</h2>
+            <p>
+              One runtime pauses each scene off screen, holds a still frame
+              under reduced motion and shares one WebGL2 context per page.
+            </p>
+            <ul class="cards">
+              <li>
+                <a href="/react/">
+                  <strong>React</strong>
+                  Driven by React state.
+                  <small>@risinghq/ui-react</small>
+                </a>
+              </li>
+              <li>
+                <a href="/solid/">
+                  <strong>Solid</strong>
+                  Driven by signals.
+                  <small>@risinghq/ui-solid</small>
+                </a>
+              </li>
+              <li>
+                <a href="/svelte/">
+                  <strong>Svelte</strong>
+                  Bound to runes.
+                  <small>@risinghq/ui-svelte</small>
+                </a>
+              </li>
+              <li>
+                <a href="/vue/">
+                  <strong>Vue</strong>
+                  Driven by refs.
+                  <small>@risinghq/ui-vue</small>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+      </main>
+    </div>
+    <script type="module" src="/src/shell/scheme.ts"></script>
   </body>
 </html>

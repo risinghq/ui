@@ -1,15 +1,17 @@
 /* The design tokens every risinghq site shares. A site brands itself by
-   setting --hue (and, for a second colour, --accent-hue) on :root; every
-   colour below derives from them, so they must be set on :root, not on a
-   subtree. The layer loses to any unlayered rule, so a site overrides a token
-   by declaring it. Colours follow color-scheme: set `color-scheme: dark` on
-   :root to force the dark palette. */
+   setting --accent-hue on :root, and --tint above 0 to tint its greys toward
+   --hue; every colour below derives from them, so they must be set on :root,
+   not on a subtree. The layer loses to any unlayered rule, so a site
+   overrides a token by declaring it. Colours follow color-scheme: set
+   `color-scheme: dark` on :root to force the dark palette. */
 @layer rising-tokens {
   :root {
     color-scheme: light dark;
 
     --hue: 250;
     --accent-hue: var(--hue);
+    /* 0 gives neutral greys; 1 tints them toward --hue. */
+    --tint: 0;
 
     /* Type */
     --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -58,71 +60,71 @@
     --section-gap: var(--space-16);
 
     /* Shape */
-    --radius-sm: 0.375rem;
-    --radius-md: 0.625rem;
-    --radius-lg: 1rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
     --radius-full: 9999px;
 
     /* Controls: the height of a button, input or select trigger. */
-    --control-sm: 2rem;
-    --control: 2.25rem;
-    --control-lg: 2.75rem;
+    --control-sm: 1.75rem;
+    --control: 2rem;
+    --control-lg: 2.5rem;
 
     /* Motion */
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-    --duration-fast: 120ms;
-    --duration: 200ms;
-    --duration-slow: 360ms;
+    --duration-fast: 100ms;
+    --duration: 150ms;
+    --duration-slow: 300ms;
 
     /* Scales: 12 steps from background (1) to text (12) */
     --neutral-1: light-dark(
-      oklch(0.992 0.003 var(--hue)),
-      oklch(0.17 0.012 var(--hue))
+      oklch(0.995 calc(0.003 * var(--tint)) var(--hue)),
+      oklch(0.165 calc(0.012 * var(--tint)) var(--hue))
     );
     --neutral-2: light-dark(
-      oklch(0.977 0.005 var(--hue)),
-      oklch(0.195 0.014 var(--hue))
+      oklch(0.982 calc(0.005 * var(--tint)) var(--hue)),
+      oklch(0.19 calc(0.014 * var(--tint)) var(--hue))
     );
     --neutral-3: light-dark(
-      oklch(0.957 0.007 var(--hue)),
-      oklch(0.225 0.016 var(--hue))
+      oklch(0.966 calc(0.007 * var(--tint)) var(--hue)),
+      oklch(0.215 calc(0.016 * var(--tint)) var(--hue))
     );
     --neutral-4: light-dark(
-      oklch(0.935 0.009 var(--hue)),
-      oklch(0.25 0.018 var(--hue))
+      oklch(0.95 calc(0.009 * var(--tint)) var(--hue)),
+      oklch(0.24 calc(0.018 * var(--tint)) var(--hue))
     );
     --neutral-5: light-dark(
-      oklch(0.91 0.01 var(--hue)),
-      oklch(0.28 0.02 var(--hue))
+      oklch(0.932 calc(0.01 * var(--tint)) var(--hue)),
+      oklch(0.268 calc(0.02 * var(--tint)) var(--hue))
     );
     --neutral-6: light-dark(
-      oklch(0.88 0.012 var(--hue)),
-      oklch(0.32 0.022 var(--hue))
+      oklch(0.91 calc(0.012 * var(--tint)) var(--hue)),
+      oklch(0.3 calc(0.022 * var(--tint)) var(--hue))
     );
     --neutral-7: light-dark(
-      oklch(0.83 0.014 var(--hue)),
-      oklch(0.38 0.024 var(--hue))
+      oklch(0.875 calc(0.014 * var(--tint)) var(--hue)),
+      oklch(0.355 calc(0.024 * var(--tint)) var(--hue))
     );
     --neutral-8: light-dark(
-      oklch(0.74 0.016 var(--hue)),
-      oklch(0.48 0.026 var(--hue))
+      oklch(0.8 calc(0.016 * var(--tint)) var(--hue)),
+      oklch(0.45 calc(0.026 * var(--tint)) var(--hue))
     );
     --neutral-9: light-dark(
-      oklch(0.6 0.018 var(--hue)),
-      oklch(0.6 0.026 var(--hue))
+      oklch(0.64 calc(0.018 * var(--tint)) var(--hue)),
+      oklch(0.6 calc(0.026 * var(--tint)) var(--hue))
     );
     --neutral-10: light-dark(
-      oklch(0.55 0.018 var(--hue)),
-      oklch(0.66 0.024 var(--hue))
+      oklch(0.58 calc(0.018 * var(--tint)) var(--hue)),
+      oklch(0.66 calc(0.024 * var(--tint)) var(--hue))
     );
     --neutral-11: light-dark(
-      oklch(0.46 0.018 var(--hue)),
-      oklch(0.77 0.02 var(--hue))
+      oklch(0.48 calc(0.018 * var(--tint)) var(--hue)),
+      oklch(0.77 calc(0.02 * var(--tint)) var(--hue))
     );
     --neutral-12: light-dark(
-      oklch(0.23 0.02 var(--hue)),
-      oklch(0.95 0.008 var(--hue))
+      oklch(0.21 calc(0.02 * var(--tint)) var(--hue)),
+      oklch(0.955 calc(0.008 * var(--tint)) var(--hue))
     );
 
     --accent-1: light-dark(
@@ -175,31 +177,44 @@
     );
 
     /* Roles: components read these, not the scales */
-    --surface: var(--neutral-1);
+    --surface: light-dark(#fff, var(--neutral-1));
     --surface-sunken: var(--neutral-2);
     --surface-raised: light-dark(#fff, var(--neutral-3));
-    --surface-hover: var(--neutral-3);
+    /* Hover and press fills are translucent, so they read on any surface. */
+    --surface-hover: color-mix(in oklch, var(--fg) 5%, transparent);
+    --surface-active: color-mix(in oklch, var(--fg) 9%, transparent);
     --fg: var(--neutral-12);
     --fg-muted: var(--neutral-11);
     --fg-subtle: var(--neutral-9);
-    --border: color-mix(in oklch, var(--fg) 14%, var(--surface));
-    --border-strong: color-mix(in oklch, var(--fg) 28%, var(--surface));
+    --border: color-mix(in oklch, var(--fg) 9%, var(--surface));
+    --border-strong: color-mix(in oklch, var(--fg) 18%, var(--surface));
+    /* The primary action is ink, not colour; the accent marks links, focus
+       and checked state. */
+    --primary: var(--fg);
+    --primary-hover: color-mix(in oklch, var(--fg) 86%, var(--surface));
+    --on-primary: var(--surface);
     --accent: var(--accent-11);
     --accent-fill: var(--accent-9);
     --accent-fill-hover: var(--accent-10);
     --on-accent: light-dark(#fff, oklch(0.17 0.02 var(--accent-hue)));
     --focus: var(--accent-9);
+    --focus-ring:
+      0 0 0 1px var(--focus),
+      0 0 0 4px color-mix(in oklch, var(--focus) 22%, transparent);
     --danger: light-dark(oklch(0.55 0.2 25), oklch(0.72 0.17 23));
     --warning: light-dark(oklch(0.62 0.15 70), oklch(0.82 0.14 80));
     --success: light-dark(oklch(0.55 0.14 155), oklch(0.78 0.15 155));
 
-    --shadow-1: 0 1px 2px color-mix(in oklch, #000 8%, transparent);
+    --shadow-1:
+      0 2px 4px color-mix(in oklch, #000 4%, transparent),
+      0 0 4px color-mix(in oklch, #000 8%, transparent);
     --shadow-2:
-      0 2px 4px -1px color-mix(in oklch, #000 8%, transparent),
-      0 10px 24px -6px color-mix(in oklch, #000 18%, transparent);
+      2px 4px 16px color-mix(in oklch, #000 16%, transparent),
+      0 2px 4px color-mix(in oklch, #000 8%, transparent);
     --shadow-3:
-      0 4px 8px -2px color-mix(in oklch, #000 10%, transparent),
-      0 24px 48px -12px color-mix(in oklch, #000 30%, transparent);
+      0 0 8px color-mix(in oklch, #000 16%, transparent),
+      0 8px 64px -16px color-mix(in oklch, #000 48%, transparent),
+      0 24px 56px -16px color-mix(in oklch, #000 8%, transparent);
   }
 
   @media (min-width: 40rem) {

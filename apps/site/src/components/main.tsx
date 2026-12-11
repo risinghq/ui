@@ -65,32 +65,12 @@ import {
   toast,
 } from "@ui-sdk/react/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
-import { StrictMode, useState } from "react";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-
-type Scheme = "light" | "dark";
-
-function SchemeToggle() {
-  const [scheme, setScheme] = useState<Scheme>(() =>
-    matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
-  );
-  const next = scheme === "dark" ? "light" : "dark";
-  return (
-    <Button
-      data-variant="ghost"
-      onClick={() => {
-        document.documentElement.dataset.scheme = next;
-        setScheme(next);
-      }}
-    >
-      {next === "dark" ? "Dark" : "Light"} mode
-    </Button>
-  );
-}
 
 function Buttons() {
   return (
-    <section className="demo">
+    <section className="demo" id="controls">
       <h2>Button</h2>
       <div className="row">
         <Button data-variant="primary">Publish</Button>
@@ -212,7 +192,7 @@ function Choosers() {
 
 function Overlays() {
   return (
-    <section className="demo">
+    <section className="demo" id="overlays">
       <h2>Dialog, popover, tooltip and toast</h2>
       <div className="row">
         <Dialog>
@@ -266,7 +246,7 @@ function Overlays() {
 
 function Disclosure() {
   return (
-    <section className="demo">
+    <section className="demo" id="disclosure">
       <h2>Tabs and accordion</h2>
       <Tabs defaultValue="account">
         <TabsList aria-label="Settings">
@@ -299,28 +279,21 @@ function Disclosure() {
 function Page() {
   return (
     <>
-      <header className="page section" data-width="wide">
-        <div className="demo-head">
-          <div className="stack">
-            <h1>Components</h1>
-            <p className="lead">
-              @ui-sdk behaviour, painted by the risinghq theme. The same CSS
-              styles these parts in React, Solid, Svelte and Vue.
-            </p>
-          </div>
-          <SchemeToggle />
-        </div>
-      </header>
-      <main className="page" data-width="wide">
-        <div className="demo-grid">
-          <Buttons />
-          <Fields />
-          <Toggles />
-          <Choosers />
-          <Overlays />
-          <Disclosure />
-        </div>
-      </main>
+      <div className="doc">
+        <h1>Components</h1>
+        <p className="lead">
+          @ui-sdk behaviour, painted by the risinghq theme. The same CSS styles
+          these parts in React, Solid, Svelte and Vue.
+        </p>
+      </div>
+      <div className="demo-grid">
+        <Buttons />
+        <Fields />
+        <Toggles />
+        <Choosers />
+        <Overlays />
+        <Disclosure />
+      </div>
       <ToastRegion toaster={toast}>
         {() => (
           <Toast>
