@@ -17,7 +17,9 @@
     "packages/*/tests",
     "apps/*/src",
     "apps/*/tests",
-    "apps/*/vite.config.ts"
+    "apps/*/vite.config.ts",
+    "scripts",
+    "tests"
   ],
   "exclude": [
     "packages/solid",

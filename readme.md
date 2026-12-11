@@ -6,14 +6,18 @@ WebGL2 context per page. The site at [kit.rising.sh](https://kit.rising.sh) runs
 each effect live and walks through how it is made, after breakdowns by
 [easebysrish](https://www.instagram.com/easebysrish/).
 
+A project copies a scene's source from the registry at kit.rising.sh/r and owns
+it from then on:
+
 ```sh
-mise install
-bun install
-bun run dev
+bunx shadcn@latest add https://kit.rising.sh/r/fluid-react.json
 ```
 
+The files land under the `lib` alias of the project's `components.json`, in
+`risinghq/`:
+
 ```tsx
-import { Fluid } from "@risinghq/ui-react/fluid";
+import { Fluid } from "@/lib/risinghq/react/fluid";
 
 <Fluid
   phrase="Hello"
@@ -34,10 +38,16 @@ ships as the `fluid` scene and a `<Fluid>` component in each framework:
 [Svelte](https://kit.rising.sh/svelte/) and [Vue](https://kit.rising.sh/vue/).
 
 [ASCII](https://kit.rising.sh/hand/), after
-[this post](https://www.instagram.com/p/DdcO6OMzC2E/), turns a hand into glyphs
-with Canvas 2D: remove the background, cut four brightness bands, give each band
-a glyph, mask each glyph tile with its band, and stack the tiles. It runs on a
-looping clip, your own photo or your webcam. It is a site page, not yet a scene.
+[this post](https://www.instagram.com/p/DdcO6OMzC2E/), turns a video, an image
+or a camera into glyphs with Canvas 2D: remove the background, cut four
+brightness bands, give each band a glyph, mask each glyph tile with its band,
+and stack the tiles. It ships as the `ascii` scene and an `<Ascii>` component in
+each framework.
 
-[Architecture](docs/architecture.md) maps the packages, the scene runtime and
-the site.
+The registry has one item per scene and framework, `fluid-react` to `ascii-vue`;
+[registry.json](https://kit.rising.sh/r/registry.json) lists them. The
+[risinghq-ui skill](skills/risinghq-ui/SKILL.md) teaches an agent to install and
+use them.
+
+[Architecture](docs/architecture.md) maps the packages, the scene runtime, the
+registry and the site. [Development](docs/development.md) has the commands.
