@@ -2,11 +2,6 @@
 // down the After Effects stack it goes. Positions are in "aspect space": y runs
 // 0..1 up the canvas and x is scaled by width / height, so circles stay round.
 
-export const VERTEX = `#version 300 es
-in vec2 a_pos;
-void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
-`;
-
 export const FRAGMENT = `#version 300 es
 precision highp float;
 

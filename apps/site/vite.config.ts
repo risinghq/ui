@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 // Each experiment is its own page under /<name>/; the index lists them.
-const pages = ["hand", "fluid"];
+const pages = ["hand", "fluid", "react"];
 
 // `cap browser check --serve` picks a free port and passes it in PORT.
 export default defineConfig({

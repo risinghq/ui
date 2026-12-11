@@ -4,7 +4,7 @@
   "account_id": "87dbfa4b79d775c28dda68b15f58a0cb",
   "compatibility_date": "2026-12-11",
   "assets": {
-    "directory": "./dist",
+    "directory": "./apps/site/dist",
   },
   "routes": [{ "pattern": "kit.rising.sh", "custom_domain": true }],
 }
