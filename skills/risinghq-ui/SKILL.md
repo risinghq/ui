@@ -50,8 +50,15 @@ second colour. Colours follow `color-scheme`; a dark-only site sets
 `:root { color-scheme: dark }`. Style with the roles (`--surface`,
 `--surface-raised`, `--fg`, `--fg-muted`, `--border`, `--accent`,
 `--on-accent`), the `--space-*` and `--text-*` scales and `--radius-*`, not raw
-values. The base styles zero every margin, so space blocks with `gap` or a
-margin from the scale.
+values. The base styles zero every margin, so space blocks with `gap`, a margin
+from the scale, or the layout classes:
+
+- `.site` on `<body>` with `.site-header`, `<main>` and `.site-footer`.
+- `.page`: the centred column; `data-width="narrow"` or `"wide"`.
+- `.section`: a block spaced by `--section-gap`.
+- `.stack` (`--stack-gap`), `.cluster` (`--cluster-gap`), `.auto-grid`
+  (`--grid-min`, `--grid-gap`).
+- `.lead` for a summary paragraph and `.prose` around rendered markdown.
 
 Complete when the page renders in Geist and a token such as `var(--fg)` resolves
 in devtools.

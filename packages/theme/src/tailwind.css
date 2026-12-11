@@ -3,12 +3,13 @@
    styles before its utilities. Tailwind writes `--font-sans: var(--font-sans)`
    into its theme layer for every mapping below; that cycle is harmless only
    because rising-tokens comes later and wins. */
-@layer theme, rising-tokens, base, rising-base, components, utilities;
+@layer theme, rising-tokens, base, rising-base, rising-layout, components, utilities;
 
 @import "tailwindcss";
 @import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";
+@import "./layout.css";
 
 @theme inline {
   --font-sans: var(--font-sans);

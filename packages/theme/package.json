@@ -1,7 +1,7 @@
 {
   "name": "@risinghq/theme",
   "version": "0.1.0",
-  "description": "Design tokens and element defaults shared by every risinghq site.",
+  "description": "Design tokens and element defaults, layout classes and article typography shared by every risinghq site.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -12,6 +12,7 @@
     "./tailwind.css": "./src/tailwind.css",
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
+    "./layout.css": "./src/layout.css",
     "./fonts.css": "./src/fonts.css"
   },
   "dependencies": {

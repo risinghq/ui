@@ -1,0 +1,192 @@
+/* Layout classes on top of the tokens. They set structure and rhythm only, so
+   a site's own rules colour and size what sits inside them. The layer loses to
+   every unlayered rule and, under tailwind.css, to Tailwind's utilities. */
+@layer rising-layout {
+  /* The site shell: header, a main that fills the viewport, footer. */
+  .site {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .site > main {
+    flex: 1;
+  }
+
+  .site-header {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-footer {
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--border);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* A centred column with the page margin on both sides. */
+  .page {
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .page[data-width="narrow"] {
+    max-width: var(--page-narrow);
+  }
+
+  .page[data-width="wide"] {
+    max-width: var(--page-wide);
+  }
+
+  .section {
+    margin-block-start: var(--section-gap);
+    scroll-margin-block-start: var(--space-4);
+  }
+
+  /* Vertical flow: each child after the first is spaced by --stack-gap. */
+  .stack > * + * {
+    margin-block-start: var(--stack-gap, var(--space-4));
+  }
+
+  /* A wrapping row, for tags, buttons and facts. */
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cluster-gap, var(--space-2) var(--space-4));
+    align-items: center;
+  }
+
+  /* As many columns as fit at --grid-min wide each. */
+  .auto-grid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--grid-min, 16rem), 100%), 1fr)
+    );
+    gap: var(--grid-gap, var(--space-4));
+  }
+
+  .lead {
+    max-width: var(--prose-width);
+    color: var(--fg-muted);
+    font-size: var(--text-lg);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Article typography for markup a site does not class: rendered markdown,
+     docs, long copy. */
+  .prose {
+    max-width: var(--prose-width);
+  }
+
+  .prose > * + * {
+    margin-block-start: var(--space-4);
+  }
+
+  .prose > :is(h2, h3, h4):not(:first-child) {
+    margin-block-start: var(--space-10);
+  }
+
+  .prose > :is(h2, h3, h4) + * {
+    margin-block-start: var(--space-3);
+  }
+
+  .prose h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .prose h3 {
+    font-size: var(--text-xl);
+  }
+
+  .prose h4 {
+    font-size: var(--text-lg);
+  }
+
+  .prose a {
+    color: var(--accent);
+    text-decoration-thickness: from-font;
+    text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+    transition: text-decoration-color var(--duration-fast) var(--ease-out);
+  }
+
+  .prose a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .prose :is(ul, ol) {
+    padding-inline-start: var(--space-6);
+  }
+
+  .prose li + li {
+    margin-block-start: var(--space-2);
+  }
+
+  .prose li::marker {
+    color: var(--fg-subtle);
+  }
+
+  .prose :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+  }
+
+  .prose pre {
+    overflow-x: auto;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    line-height: 1.5;
+  }
+
+  .prose blockquote {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--border-strong);
+    color: var(--fg-muted);
+  }
+
+  .prose hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .prose :is(img, video) {
+    border-radius: var(--radius-md);
+  }
+
+  .prose figcaption {
+    margin-block-start: var(--space-2);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose :is(th, td) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: start;
+  }
+
+  .prose th {
+    color: var(--fg-muted);
+    font-weight: var(--weight-strong);
+  }
+}

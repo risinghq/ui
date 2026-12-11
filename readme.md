@@ -31,9 +31,11 @@ import { Fluid } from "@/lib/risinghq/react/fluid";
 
 The `theme` item is the shared look of every risinghq site: Geist and Geist
 Mono, colour roles for light and dark derived from one hue, a type scale, 4 px
-spacing, page widths, radius, shadow and motion tokens, and base element styles.
-A Tailwind v4 site imports its `tailwind.css` in place of `tailwindcss` and gets
-utilities such as `bg-surface`, `text-fg-muted` and `p-4` on the same tokens.
+spacing, page widths, radius, shadow and motion tokens, base element styles, and
+layout classes: `.site`, `.page`, `.section`, `.stack`, `.cluster`,
+`.auto-grid`, `.lead` and `.prose` for article typography. A Tailwind v4 site
+imports its `tailwind.css` in place of `tailwindcss` and gets utilities such as
+`bg-surface`, `text-fg-muted` and `p-4` on the same tokens.
 
 ```sh
 bunx shadcn@latest add https://kit.rising.sh/r/theme.json

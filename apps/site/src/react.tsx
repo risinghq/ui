@@ -75,7 +75,7 @@ function Demo() {
         </label>
       </nav>
 
-      <main className="usage">
+      <main className="usage page prose" data-width="narrow">
         <h2>Use it</h2>
         <p>
           Props named after the scene's options drive it; every other prop goes
