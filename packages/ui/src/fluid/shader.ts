@@ -12,6 +12,8 @@ uniform vec2 u_ripple;   // ripple centre in uv, y up
 uniform float u_wave;    // Caustics wave height
 uniform float u_ior;     // Caustics refractive index
 uniform sampler2D u_text;
+uniform vec3 u_colors[4]; // gradient colours, sRGB
+uniform vec3 u_ink;       // text colour, sRGB
 
 out vec4 o;
 
@@ -53,9 +55,6 @@ vec2 aspect() { return vec2(u_res.x / u_res.y, 1.0); }
 vec3 gradient(vec2 q) {
   vec2 points[4] = vec2[4](
     vec2(0.28, 0.69), vec2(0.34, 0.11), vec2(0.94, 0.87), vec2(0.62, 0.31));
-  vec3 colors[4] = vec3[4](
-    vec3(0.725, 0.827, 0.984), vec3(0.902, 0.871, 0.980),
-    vec3(0.969, 0.973, 0.965), vec3(0.651, 0.796, 0.949));
   vec3 sum = vec3(0);
   float weights = 0.0;
   for (int i = 0; i < 4; i++) {
@@ -63,7 +62,7 @@ vec3 gradient(vec2 q) {
     vec2 p = points[i] * aspect()
       + 0.08 * vec2(sin(u_time * 0.21 + k * 1.7), cos(u_time * 0.17 + k * 2.3));
     float w = 1.0 / pow(max(distance(q, p), 1e-3), 2.2);
-    sum += colors[i] * w;
+    sum += u_colors[i] * w;
     weights += w;
   }
   return sum / weights;
@@ -90,7 +89,7 @@ float ink(vec2 uv) {
 }
 
 vec3 composite(vec2 uv) {
-  return mix(backdrop(uv), vec3(0.18, 0.23, 0.31), ink(uv));
+  return mix(backdrop(uv), u_ink, ink(uv));
 }
 
 // The ring comp: a soft ring around the caret, with a fainter one outside it,

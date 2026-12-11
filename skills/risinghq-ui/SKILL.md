@@ -116,12 +116,18 @@ the element with `bind:canvas`. Vue passes options as props.
 ## Options
 
 `fluid`: `phrase` (typed text), `wave` (ripple height 0..1), `ior` (1..2),
-`pointer` (ripple follows the pointer), `stage` (`"final"` or an earlier step
-for a breakdown).
+`pointer` (ripple follows the pointer), `colors` (four gradient colours), `ink`
+(text colour), `stage` (`"final"` or an earlier step for a breakdown).
 
 `ascii`: `source` (a URL or an `AsciiSource`), `cols` (grid columns), `glyphs`
 (one per band, darkest first; its length sets the band count), `rim`, `reveal`,
-`pointer`, `stage` and `band` (for a breakdown).
+`pointer`, `ink` (glyph colour), `rimShades` (three, outermost first),
+`background` (behind the breakdown stages), `stage` and `band` (for a
+breakdown).
+
+A colour option takes any CSS colour, so `colors={["var(--accent-3)", ...]}`
+follows the theme: a new `--hue` on `<html>` or a scheme change redraws the
+scene.
 
 `shot`: `shots` (poses: `at` point held at centre, `tilt` X/Y/Z degrees, `zoom`
 where 1 fits the width, `focus` 0..1 across the frame), `hold` (seconds per

@@ -1,5 +1,6 @@
 export { wake } from "./clock.ts";
 export { motionAllowed, onMotionChange } from "./motion.ts";
+export { palette, type Palette, type RGBA } from "./paint.ts";
 export {
   defineScene,
   mount,

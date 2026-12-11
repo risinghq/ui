@@ -80,6 +80,13 @@ arrive outside a frame, such as a new video frame. It returns null when the
 browser cannot run the scene, and the canvas gets
 `data-scene-state="unsupported"`.
 
+A colour option takes any CSS colour, theme variables and `light-dark()`
+included. [`paint.ts`](../packages/ui/src/paint.ts) resolves it against the
+scene's canvas, so the canvas's own `color-scheme` picks the light or dark
+value, and caches the result. The cache clears and the scene redraws when an
+attribute on `<html>` or `<body>` changes or the OS colour scheme flips. A theme
+set on another ancestor needs a `set` call to show.
+
 [`presence.ts`](../packages/ui/src/presence.ts) watches whether an element is on
 screen and shown, and calls back when either changes. `mount` and `shoot` both
 use it.
