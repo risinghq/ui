@@ -29,6 +29,7 @@ run = [
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/hand/'",
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/fluid/'",
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/shot/'",
+  "cap browser check --serve 'bun run dev' 'http://localhost:{port}/components/'",
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/react/'",
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/solid/'",
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/svelte/'",

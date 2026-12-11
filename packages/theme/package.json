@@ -1,7 +1,7 @@
 {
   "name": "@risinghq/theme",
   "version": "0.1.0",
-  "description": "Design tokens and element defaults, layout classes and article typography shared by every risinghq site.",
+  "description": "Design tokens and element defaults, layout classes, article typography and @ui-sdk component styles shared by every risinghq site.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -13,17 +13,25 @@
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
     "./layout.css": "./src/layout.css",
-    "./fonts.css": "./src/fonts.css"
+    "./fonts.css": "./src/fonts.css",
+    "./components.css": "./src/components.css"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0"
   },
+  "devDependencies": {
+    "@ui-sdk/core": "0.1.0-beta.25"
+  },
   "peerDependencies": {
+    "@ui-sdk/core": "0.1.0-beta.25",
     "tailwindcss": "^4.3.0"
   },
   "peerDependenciesMeta": {
     "tailwindcss": {
+      "optional": true
+    },
+    "@ui-sdk/core": {
       "optional": true
     }
   }

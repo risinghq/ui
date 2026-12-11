@@ -1,5 +1,8 @@
 /* The theme for a site without Tailwind. A site with Tailwind imports
-   tailwind.css instead. */
+   tailwind.css instead. The layer statement fixes the order before any
+   import declares a layer, so components.css lands after layout. */
+@layer ui-sdk, rising-tokens, rising-base, rising-layout, rising-components;
+
 @import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";

@@ -85,6 +85,15 @@ export function items(): Item[] {
       ].map((f) => `packages/theme/src/${f}`),
     },
     {
+      name: "components",
+      title: "Components",
+      description:
+        "Styles for the @ui-sdk components in the theme's tokens: buttons, fields, checkbox, radio, switch, tabs, accordion, dialog, popover, menu, select, tooltip and toast. One file for React, Solid, Svelte and Vue.",
+      needs: ["theme"],
+      deps: ["@ui-sdk/core@0.1.0-beta.25"],
+      files: ["packages/theme/src/components.css"],
+    },
+    {
       name: "ui",
       title: "Scene runtime",
       description:
