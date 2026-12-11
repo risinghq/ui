@@ -30,8 +30,10 @@ export type FinalEffects = {
   showRim?: boolean;
 };
 
-export const RIM = "#2f8cff";
+/** Rim shades, outermost and brightest first. */
+const RIM_SHADES = ["#5aa6ff", "#2f7cf0", "#1c56c8"];
 const INK = "#f4f4f2";
+const DOTS = new Set(["●", "•", "⬤"]);
 
 const sprites = new Map<string, HTMLCanvasElement>();
 
@@ -45,10 +47,17 @@ function sprite(glyph: string, size: number): HTMLCanvasElement {
   const ctx = c.getContext("2d");
   if (!ctx) return c;
   ctx.fillStyle = INK;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `600 ${Math.round(size * 0.92)}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
-  ctx.fillText(glyph, size / 2, size / 2 + size * 0.04);
+  if (DOTS.has(glyph)) {
+    // Font dots sit small and off-centre; the effect's dot fills its cell.
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `800 ${Math.round(size * 1.05)}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+    ctx.fillText(glyph, size / 2, size / 2 + size * 0.05);
+  }
   if (sprites.size > 256) sprites.clear();
   sprites.set(key, c);
   return c;
@@ -226,12 +235,19 @@ function drawGlyphs(
       if (fx.only !== undefined && band !== fx.only) continue;
       const cx = g.ox + x * g.s;
       const cy = g.oy + y * g.s;
-      if (fx.showRim && scene.rim[c] && !edge) {
-        ctx.globalAlpha = 0.95;
-        ctx.fillStyle = RIM;
-        ctx.fillRect(cx, cy + g.s * 0.08, g.s * 0.3, g.s * 0.84);
+      const depth = scene.rim[c];
+      if (fx.showRim && depth && !edge && lift === 0) {
+        const shade = Math.min(
+          RIM_SHADES.length - 1,
+          depth - 1 + (bands.level[c] < 0.5 ? 1 : 0),
+        );
+        const inset = g.s * 0.06;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = RIM_SHADES[shade];
+        ctx.fillRect(cx + inset, cy + inset, g.s - 2 * inset, g.s - 2 * inset);
+        continue;
       }
-      let alpha = fx.only === undefined ? 0.3 + 0.7 * bands.level[c] : 1;
+      let alpha = fx.only === undefined ? 0.45 + 0.55 * bands.level[c] : 1;
       if (lift > 0) {
         band = Math.min(last, band + Math.round(lift * 2));
         scale += lift * 0.6;

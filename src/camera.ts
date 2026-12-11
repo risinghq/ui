@@ -1,19 +1,18 @@
 import type { ImageSegmenter } from "@mediapipe/tasks-vision";
 
 import type { Frame } from "./scene.ts";
+import type { Source } from "./video.ts";
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const MODEL =
   "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
-
-export type Camera = { next(): Frame | null; stop(): void };
 
 /**
  * Opens the webcam and a person segmenter. The segmenter stands in for the
  * backdrop key, since a room is not a plain backdrop. It is loaded on demand
  * so the page costs nothing extra until the camera is used.
  */
-export async function openCamera(): Promise<Camera> {
+export async function openCamera(): Promise<Source> {
   const [stream, segmenter] = await Promise.all([
     navigator.mediaDevices.getUserMedia({
       video: { width: 640, height: 480, facingMode: "user" },
