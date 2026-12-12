@@ -1,0 +1,225 @@
+/* The documentation site that docs.tsx renders: the header search and look
+   controls, and a page of article, pager and contents. */
+@layer ui-sdk, rising-tokens, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  .prefs-select [data-slot="select-trigger"] {
+    width: auto;
+    min-width: 6.5rem;
+  }
+
+  /* The search trigger reads as a field with its shortcut. */
+  [data-slot="dialog-trigger"].search-open {
+    gap: var(--space-6);
+    padding-inline: var(--space-3) var(--space-1);
+    background: var(--surface-sunken);
+    box-shadow: none;
+    color: var(--fg-subtle);
+    font-weight: var(--weight-regular);
+
+    &:hover {
+      background: var(--surface-sunken);
+      color: var(--fg-muted);
+    }
+
+    & [data-slot="dialog-shortcut"] {
+      display: inline-flex;
+      align-items: center;
+      block-size: 1.25rem;
+      padding-inline: var(--space-1);
+      border: 1px solid var(--border);
+      border-block-end-width: 2px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-raised);
+      color: var(--fg-muted);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-medium);
+    }
+  }
+
+  /* A phone has no keyboard shortcut to show and no room for the size
+     context, which ?context= still sets, or the repository link. */
+  @media (width < 40rem) {
+    .prefs-context,
+    .docs-repository,
+    [data-slot="dialog-trigger"].search-open [data-slot="dialog-shortcut"] {
+      display: none;
+    }
+
+    .prefs-select [data-slot="select-trigger"] {
+      min-width: 0;
+    }
+  }
+
+  /* The search palette sits near the top of the viewport, the list scrolls
+     inside it, and the panel has no padding of its own. */
+  [data-slot="dialog-content"].search {
+    gap: 0;
+    width: min(36rem, calc(100% - 2 * var(--page-margin)));
+    margin-block: 12dvh auto;
+    padding: 0;
+    overflow: hidden;
+
+    & [data-slot="command"] {
+      width: 100%;
+      border: 0;
+      box-shadow: none;
+    }
+
+    & [data-slot="command-list"] {
+      max-height: min(24rem, 60dvh);
+      overflow-y: auto;
+    }
+  }
+
+  /* A docs page: the article, and its contents in a sticky column beside it
+     once the main column has room for both. A container query cannot style
+     the container itself, so the query reads the main column. */
+  .app-main:has(> .doc-page) {
+    container: doc / inline-size;
+  }
+
+  .doc-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+
+  .doc-toc {
+    display: none;
+  }
+
+  @container doc (min-width: 68rem) {
+    .doc-page:has(> .doc-toc) {
+      grid-template-columns: minmax(0, 52rem) 12rem;
+    }
+
+    .doc-toc {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-8));
+      align-self: start;
+      display: block;
+      max-height: calc(100dvh - var(--header-height) - var(--space-16));
+      overflow-y: auto;
+      font-size: var(--text-sm);
+
+      & > p {
+        color: var(--fg);
+        font-weight: var(--weight-medium);
+      }
+
+      & ul {
+        display: grid;
+        gap: var(--space-2);
+        margin-block-start: var(--space-3);
+        padding: 0;
+        list-style: none;
+      }
+
+      & li[data-level="3"] {
+        padding-inline-start: var(--space-3);
+      }
+
+      & a {
+        color: var(--fg-muted);
+        text-decoration: none;
+
+        &:hover {
+          color: var(--fg);
+        }
+      }
+    }
+  }
+
+  .doc {
+    max-width: 52rem;
+
+    & > h1 {
+      font-size: var(--text-3xl);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    & > .lead {
+      margin-block-start: var(--space-3);
+    }
+
+    & > h2 {
+      margin-block-start: var(--space-12);
+      font-size: var(--text-xl);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    & > h3 {
+      margin-block-start: var(--space-10);
+      font-size: var(--text-lg);
+    }
+
+    & > p:not(.lead, .doc-group) {
+      margin-block-start: var(--space-2);
+      color: var(--fg-muted);
+    }
+
+    /* Blocks between the prose: code, demos, cards. */
+    & > :not(:where(h1, h2, h3, h4, p, .doc-pager)) {
+      margin-block-start: var(--space-6);
+    }
+
+    & > pre + pre {
+      margin-block-start: var(--space-2);
+    }
+
+    /* A code block to copy, in a mono box. */
+    & > pre {
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-sunken);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      overflow-x: auto;
+    }
+  }
+
+  /* The group a page belongs to, above its title. */
+  .doc-group {
+    margin-block-end: var(--space-2);
+    color: var(--fg-subtle);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  .doc-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin-block-start: var(--space-16);
+    padding-block-start: var(--space-8);
+    border-top: 1px solid var(--border);
+
+    & a {
+      display: grid;
+      gap: var(--space-1);
+      padding: var(--space-4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--fg);
+      font-weight: var(--weight-medium);
+      text-decoration: none;
+
+      &:hover {
+        background: color-mix(in oklch, var(--fg) 3%, var(--surface));
+      }
+
+      &[rel="next"] {
+        grid-column: 2;
+        text-align: end;
+      }
+    }
+
+    & small {
+      color: var(--fg-subtle);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-regular);
+    }
+  }
+}

@@ -148,4 +148,13 @@
     --shadow-1: none;
     --shadow-2: 0 2px 8px color-mix(in oklch, #000 8%, transparent);
   }
+
+  /* A scheme the reader picked, from prefs.ts, wins over a theme's own. */
+  :root[data-scheme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-scheme="dark"] {
+    color-scheme: dark;
+  }
 }

@@ -46,6 +46,8 @@ Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
 | [`motion.css`](../packages/theme/src/motion.css)           | `rising-base`                      | Motion keyed on attributes. `data-enter` animates an element in when it renders or opens and out when it closes, through `@starting-style` and `transition-behavior: allow-discrete`; `data-stagger` does the same for each child, delayed by `--stagger` times its place; `data-reveal` runs on a `view()` timeline as the element scrolls in. The value is empty for a fade or holds `rise`, `scale` and `blur`. It also times view transitions. Nothing moves under `prefers-reduced-motion: reduce` or `data-motion="off"`.                                                                  |
 | [`scroll.css`](../packages/theme/src/scroll.css)           | `rising-base`, `rising-components` | Scrolling keyed on attributes. `--scrollbar-thumb` and `--scrollbar-track` colour every scrollbar, and `data-scrollbar` (`thin`, `none` or `auto`) sets its width. `data-sticky` pins a block past `--sticky-top` and, through a `scroll-state(stuck: top)` query, shadows it while stuck. `data-slot="scroll-progress"` scales on a `scroll(root)` timeline, or `scroll(nearest)` with `data-scroll="nearest"`, and stays hidden where scroll timelines are missing.                                                                                                                            |
 | [`elements.css`](../packages/theme/src/elements.css)       | `rising-components`                | Display elements keyed on `data-slot`: `badge` and `status`, `card` with its header, title, description, content and footer, `stat`, `table-container` and `table`, `empty`, `skeleton`, `spinner`, `kbd`, `snippet`, `note`, `breadcrumbs` and `description-list`. `data-tone` (`accent`, `success`, `warning` or `danger`) colours a badge, status, note or stat delta.                                                                                                                                                                                                                        |
+| [`prefs.ts`](../packages/theme/src/prefs.ts)               | none                               | The `./prefs` export. `THEMES` and `CONTEXTS`, and a getter and setter each for the theme, the colour scheme and the size context, which write `data-theme`, `data-scheme` and `data-context` on `<html>` and save to `localStorage`. `prefsPrePaint({ context })` is the inline `<head>` script that restores them, from `?theme=` and `?context=` first, before the first paint.                                                                                                                                                                                                               |
+| [`docs.css`](../packages/theme/src/docs.css)               | `rising-components`                | The documentation parts of `solid/docs`: the search trigger and palette, the look selects, the page with its contents column, `.doc` article type and the pager. Not imported by `index.css`.                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Every colour is `light-dark(oklch(...))` on `--hue`, or `--accent-hue` for the
 accent, so a site retints the whole palette with one variable and switches with
@@ -210,11 +212,20 @@ composes the frame from parts:
 | [`./shell`](../packages/solid/src/shell.tsx)       | `AppShell` (`frame` `page` or `viewport`), `AppHeader`, `Logo`, `Sidebar`, `SidebarSection`, `SidebarLink`, `CollapseButton`, `MenuButton`, `Main`, `Topbar`, `Panel`, `Site`, `SiteLogo`, `SiteHeader`, `SiteFooter`, `FooterSection` |
 | [`./layout`](../packages/solid/src/layout.tsx)     | `PageHeader`, `SectionHeader`, `Toolbar`, `Columns`, `Split`, `Bento`, `BentoTile`, `CardGrid`                                                                                                                                         |
 | [`./elements`](../packages/solid/src/elements.tsx) | `Badge`, `Status` (`tone`), `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `Stat`, `Table`, `EmptyState`, `Skeleton`, `Spinner`, `Kbd`, `Snippet`, `Note`, `Breadcrumbs`, `DescriptionList`        |
+| [`./docs`](../packages/solid/src/docs.tsx)         | `DocsHeader`, `DocsSidebar`, `DocsPage`, and the `DocsLink`, `DocsGroup` and `DocsHeading` types                                                                                                                                       |
+| [`./search`](../packages/solid/src/search.tsx)     | `Search` (`items`, `emptyItems`): a command palette in a dialog over ui-sdk `CommandData`, opened by its trigger, Cmd-K, Ctrl-K or `/`, that goes to the chosen item's `value`                                                         |
+| [`./prefs`](../packages/solid/src/prefs.tsx)       | `ThemeSelect`, `ContextSelect`, `SchemeToggle`, on `@risinghq/ui/theme/prefs`                                                                                                                                                          |
 
 `AppShell` and `SiteHeader` call `startShell()` while they are mounted. `Panel`
 with `onClose` renders a close button and calls `onClose` on Escape; the page
 decides whether the panel renders. `Snippet` copies its `code` to the clipboard
 from its button.
+
+`DocsHeader` holds every interactive part of a docs site: the logo, `Search`,
+the look controls and the repository link. It is the one part to hydrate.
+`DocsSidebar` and `DocsPage` render static around the page body. The controls
+start at the server's defaults and read `<html>` once the page settles, so
+hydration matches the server markup.
 
 ```tsx
 <AppShell frame="viewport">
@@ -361,7 +372,9 @@ go to the frame.
 [`apps/site`](../apps/site) is a static Astro build.
 [`astro.config.ts`](../apps/site/astro.config.ts) adds MDX and the React, Solid,
 Svelte and Vue renderers. React compiles `src/components/`, `src/react/` and
-`packages/react`; Solid compiles `src/solid/`, `examples/` and `packages/solid`.
+`packages/react`; Solid compiles `src/solid/`, `examples/`, `packages/solid` and
+the JSX that `@ui-sdk/solid` ships under its `solid` export condition, which the
+server build bundles in place of the browser build.
 
 ### Documentation pages
 
@@ -371,14 +384,15 @@ documentation pages. Each entry has a title, an href, a description and a
 builds every entry from `docs/<source>.mdx`, which holds the page body. A new
 page is one entry in `nav.ts` and one file in [`docs/`](../apps/site/docs).
 
-[`src/layouts/Doc.astro`](../apps/site/src/layouts/Doc.astro) wraps the body in
-the shell from `@risinghq/ui/theme.css`, with `data-context="app"`, the group
-name, the heading and a lead built from the description. A page with `lead: own`
-in its frontmatter writes its own `div.lead`. From the same registry the layout
-fills:
+[`src/layouts/Doc.astro`](../apps/site/src/layouts/Doc.astro) builds the page
+from `@risinghq/ui/solid/docs` and `/shell`, with `data-context="app"`, the
+group name, the heading and a lead built from the description. A page with
+`lead: own` in its frontmatter writes its own `div.lead`. From the same registry
+the layout fills:
 
-- the header, with the theme and size-context selects and the search index as
-  JSON;
+- the header, a `client:load` island, with the search over every page and
+  section from [`src/shell/docs.ts`](../apps/site/src/shell/docs.ts), the page
+  list while the query is empty, and the theme and size-context selects;
 - the sidebar, marking the current page with `aria-current="page"`;
 - the table of contents, from the page's markdown `##` and `###` headings, when
   it has two or more;
@@ -390,17 +404,10 @@ A page imports its parts from `src/shell/`:
 shows the other pages of the current group as cards.
 
 [`src/layouts/Base.astro`](../apps/site/src/layouts/Base.astro) is the document
-around every themed page. Its inline script from
-[`src/shell/head.ts`](../apps/site/src/shell/head.ts) sets `data-theme`,
-`data-scheme` and `data-context` from the query string and `localStorage` before
-the first paint, and it preloads the Geist and Geist Mono latin font files. A
-page under `/examples/` gets `shellPrePaint` in place of the context.
-[`src/shell/prefs.ts`](../apps/site/src/shell/prefs.ts) wires the selects, the
-scheme toggle and the menu button, and saves the choices to `localStorage`.
-[`src/shell/search.ts`](../apps/site/src/shell/search.ts) opens a `dialog` on
-the search button, Cmd-K, Ctrl-K or `/`, filters the index, and moves through
-the results with the arrow keys. It renders into the `command` slots of
-`@ui-sdk/core/web.css` without a framework.
+around every themed page. Its inline script is `prefsPrePaint` from
+`@risinghq/ui/theme/prefs`, and it preloads the Geist and Geist Mono latin font
+files. A page under `/examples/` restores the shell state with `shellPrePaint`
+in place of the size context.
 
 A component page imports its demo from
 [`src/components/demos.tsx`](../apps/site/src/components/demos.tsx) and places

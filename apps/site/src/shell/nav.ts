@@ -287,15 +287,3 @@ export const ENTRIES: Entry[] = NAV.flatMap((group) =>
 // An overview takes its group's name as its heading.
 export const heading = (e: Entry) =>
   e.heading ?? (e.source.endsWith("/index") ? e.group.title : e.title);
-
-export const THEMES = [
-  "rising",
-  "dusk",
-  "ember",
-  "editorial",
-  "sage",
-  "oat",
-  "cobalt",
-];
-
-export const CONTEXTS = ["app", "site"];

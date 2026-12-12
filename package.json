@@ -20,6 +20,7 @@
     "./dither": "./packages/ui/src/dither/index.ts",
     "./theme.css": "./packages/theme/src/index.css",
     "./theme/shell": "./packages/theme/src/shell.ts",
+    "./theme/prefs": "./packages/theme/src/prefs.ts",
     "./theme/*": "./packages/theme/src/*",
     "./react": "./packages/react/src/index.tsx",
     "./react/*": "./packages/react/src/*.tsx",
