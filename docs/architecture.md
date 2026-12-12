@@ -98,6 +98,25 @@ Control heights come from `--control-sm`, `--control` and `--control-lg` in
 The site imports `@risinghq/ui/theme.css` and its font files at the top of
 [`src/shell/shell.css`](../apps/site/src/shell/shell.css).
 
+### Build-time theme
+
+[`packages/build/src/index.ts`](../packages/build/src/index.ts) is the `./build`
+export, a lightningcss visitor. Its `StyleSheet` visitor reads the whole bundled
+sheet once and plans which rules and custom properties live:
+
+1. A selector with the pinned `data-theme` or `data-context` value becomes
+   `:root`; one with another value, or one that excludes `<html>`, is dead. A
+   class, type or `data-*` name the content files never name is dead. Arguments
+   of `:not()`, `:is()` and `:has()` stay, so specificity holds.
+2. A `:root` custom property that a later unconditional `:root` rule in the same
+   layer sets again is dropped.
+3. Custom properties nothing reads are dropped until none is left, then unused
+   `@keyframes`, `@property` and empty rules.
+
+The `Rule`, `Selector` and `Declaration.custom` visitors then delete what the
+plan dropped. They never return a kept node, because lightningcss's JS AST round
+trip prints `5%` as `5.0%`.
+
 ## Scenes
 
 A scene says what one frame of a canvas looks like. `mount` owns everything

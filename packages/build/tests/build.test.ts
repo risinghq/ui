@@ -1,0 +1,148 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { bundleAsync, transform } from "lightningcss";
+import { describe, expect, it } from "vitest";
+
+import { type UiCssOptions, uiVisitor } from "../src/index.ts";
+
+/** A content folder holding one markup file. */
+function content(markup: string): Pick<UiCssOptions, "content" | "cwd"> {
+  const cwd = mkdtempSync(join(tmpdir(), "ui-build-"));
+  writeFileSync(join(cwd, "page.html"), markup);
+  return { content: ["*.html"], cwd };
+}
+
+function compile(
+  css: string,
+  options: Omit<UiCssOptions, "content" | "cwd">,
+  markup: string,
+) {
+  const visitor = uiVisitor({ ...options, ...content(markup) });
+  return transform({
+    filename: "a.css",
+    code: Buffer.from(css),
+    minify: true,
+    visitor,
+  }).code.toString();
+}
+
+describe("uiVisitor", () => {
+  it("resolves the pinned theme and context to :root and drops the others", () => {
+    const css = `
+      [data-theme="growth"] { --hue: 150; color: var(--hue); }
+      [data-theme="ember"] { --hue: 30; color: var(--hue); }
+      [data-context="app"] .card { padding: 1px; }
+      [data-context="site"] .card { padding: 2px; }
+      [data-context]:not(html) { font-size: 1rem; }
+    `;
+    expect(
+      compile(css, { theme: "growth", context: "app" }, `<div class="card">`),
+    ).toBe(":root{--hue:150;color:var(--hue)}:root .card{padding:1px}");
+  });
+
+  it("drops every theme when none is pinned", () => {
+    expect(
+      compile(`[data-theme] { color: red } a { color: blue }`, {}, "<a>"),
+    ).toBe("a{color:#00f}");
+  });
+
+  it("drops selectors whose class, data attribute or tag the content never names", () => {
+    const css = `
+      .used, .unused { color: red }
+      [data-slot="button"] { color: blue }
+      [data-slot="dialog"] { color: green }
+      table td { color: red }
+      .used:is(.unused, .other) { color: blue }
+      .used:not(.unused) { color: green }
+      [aria-pressed="true"] { color: red }
+      @media (width > 1px) { .unused { color: red } }
+    `;
+    const markup = `<button class="used other" data-slot="button" aria-pressed="true">`;
+    expect(compile(css, {}, markup)).toBe(
+      ".used{color:red}[data-slot=button]{color:#00f}.used:is(.unused,.other){color:#00f}" +
+        ".used:not(.unused){color:green}[aria-pressed=true]{color:red}",
+    );
+  });
+
+  it("drops custom properties, keyframes and @property rules nothing reads", () => {
+    const css = `
+      @property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+      @property --unused { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+      @keyframes spin { to { rotate: var(--angle) } }
+      @keyframes fade { to { opacity: 0 } }
+      :root { --a: var(--b); --b: 1px; --c: var(--d); --d: 2px; --e: 3px; }
+      .x { margin: var(--a); animation: spin 1s; }
+    `;
+    expect(compile(css, {}, `<i class="x" style="--e: 1px">`)).toBe(
+      '@property --angle{syntax:"<angle>";inherits:false;initial-value:0deg}' +
+        "@keyframes spin{to{rotate:var(--angle)}}" +
+        ":root{--a:var(--b);--b:1px;--e:3px}.x{margin:var(--a);animation:1s spin}",
+    );
+  });
+
+  it("drops a :root custom property a later :root rule in the same layer sets again", () => {
+    const css = `
+      @layer tokens {
+        :root { --gap: 1px; --pad: 1px; }
+        @media (width > 40rem) { :root { --gap: 2px; } }
+        [data-context="app"] { --gap: 3px; }
+        @media (width > 60rem) { :root { --pad: 4px; } }
+      }
+      @layer other { :root { --pad: 9px; } }
+      .x { gap: var(--gap); padding: var(--pad); }
+    `;
+    expect(compile(css, { context: "app" }, `<p class="x">`)).toBe(
+      "@layer tokens{:root{--pad:1px}:root{--gap:3px}" +
+        "@media (width>60rem){:root{--pad:4px}}}" +
+        "@layer other{:root{--pad:9px}}.x{gap:var(--gap);padding:var(--pad)}",
+    );
+  });
+
+  it("prints kept values exactly as written", () => {
+    const css = `[data-theme="growth"] { --border: color-mix(in oklch, var(--fg) 9%, red); --fg: #000; }
+      .x { border-color: var(--border); }`;
+    expect(compile(css, { theme: "growth" }, `<b class="x">`)).toBe(
+      ":root{--border:color-mix(in oklch, var(--fg) 9%, red);--fg:#000}.x{border-color:var(--border)}",
+    );
+  });
+
+  it("compiles the kit's theme down to what a page uses", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "ui-theme-"));
+    const theme = relative(
+      dir,
+      fileURLToPath(new URL("../../theme/src", import.meta.url)),
+    );
+    const filename = join(dir, "app.css");
+    writeFileSync(
+      filename,
+      `@import "${theme}/index.css";\n@import "${theme}/components.css";\n`,
+    );
+    const require = createRequire(import.meta.url);
+    const options = {
+      filename,
+      minify: true,
+      resolver: {
+        resolve: (specifier: string, from: string) =>
+          specifier.startsWith(".")
+            ? join(dirname(from), specifier)
+            : require.resolve(specifier),
+      },
+    };
+    const full = (await bundleAsync(options)).code.toString();
+    const visitor = uiVisitor({
+      theme: "growth",
+      context: "app",
+      ...content(
+        `<button data-slot="button" data-variant="primary">Save</button>`,
+      ),
+    });
+    const lean = (await bundleAsync({ ...options, visitor })).code.toString();
+    expect(lean).not.toMatch(/data-theme|data-context|data-slot=card/);
+    expect(lean).toContain("[data-slot=button]");
+    expect(lean.length).toBeLessThan(full.length / 3);
+  });
+});

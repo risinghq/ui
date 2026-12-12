@@ -38,6 +38,37 @@ the project's own code.
 `fonts.css` loads Geist and Geist Mono. `components.css` paints the @ui-sdk
 components.
 
+## Ship only the CSS a project uses
+
+An app with one look fixes its theme and context at build time.
+`@risinghq/ui/build` is a [lightningcss](https://lightningcss.dev) visitor that
+compiles the theme's `[data-theme]` and `[data-context]` rules into `:root` and
+drops every rule, custom property, `@keyframes` and `@property` the app's markup
+never uses:
+
+```ts
+import { bundleAsync } from "lightningcss";
+import { uiVisitor } from "@risinghq/ui/build";
+
+const { code } = await bundleAsync({
+  filename: "src/app.css",
+  minify: true,
+  visitor: uiVisitor({
+    theme: "ember",
+    context: "app",
+    content: [
+      "src/**/*.{ts,tsx}",
+      "node_modules/@risinghq/ui/packages/solid/src/**/*.tsx",
+    ],
+  }),
+});
+```
+
+The page then sets no `data-theme` or `data-context`. A class or `data-*` value
+counts as used when it appears as a whole word in a `content` file, so write it
+whole in the source, never built by concatenation. The project adds
+`lightningcss` as a dev dependency.
+
 ## Import a component
 
 Each framework has its own path: `@risinghq/ui/react`, `@risinghq/ui/solid`,

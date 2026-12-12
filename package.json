@@ -25,6 +25,7 @@
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",
     "./theme/*": "./packages/theme/src/*",
+    "./build": "./packages/build/src/index.ts",
     "./react": "./packages/react/src/index.tsx",
     "./react/*": "./packages/react/src/*.tsx",
     "./solid": {
@@ -84,6 +85,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "lightningcss": "^1.33.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "react": "^19.3.1",
@@ -98,6 +100,7 @@
   },
   "peerDependencies": {
     "@solidjs/web": "^2.0.5",
+    "lightningcss": "^1.30",
     "react": "^19",
     "solid-js": "^2.0.5",
     "svelte": "^5.29",
@@ -106,6 +109,9 @@
   },
   "peerDependenciesMeta": {
     "@solidjs/web": {
+      "optional": true
+    },
+    "lightningcss": {
       "optional": true
     },
     "react": {

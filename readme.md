@@ -40,7 +40,8 @@ build compiles it. `bun.lock` pins the commit until `bun update @risinghq/ui`.
   `oat`, `cobalt`, `ink`, `civic`) set with `data-theme`. Two size contexts:
   `site` for pages people read and `app` for screens people work in, set with
   `data-context`. `@risinghq/ui/theme/tailwind.css` maps the tokens to Tailwind
-  v4 utilities.
+  v4 utilities. `@risinghq/ui/build` fixes the theme and context at build time
+  and drops the CSS an app never uses.
 - **Components.** `@risinghq/ui/theme/components.css` paints the headless
   [@ui-sdk](https://github.com/vercel-labs/ui) components from the tokens in
   every framework, since it targets the `data-slot` attributes each adapter
