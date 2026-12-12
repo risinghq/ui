@@ -1,4 +1,4 @@
-import { Navigation } from "../../src/components/demos.tsx";
+import { Navigation } from "../../src/solid/demos.tsx";
 
 ## Example
 
@@ -11,10 +11,12 @@ slides in from the edge of the window.
 
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+```tsx
+import { Pagination } from "@risinghq/ui/solid/pagination";
 
+<Pagination pageCount={10} onPageChange={(page) => console.log(page)} />;
+<Pagination pageCount={10} getHref={(page) => `?page=${page}`} />;
 ```
-@ui-sdk/react/pagination
-@ui-sdk/react/drawer
-```
+
+The drawer comes from `@risinghq/ui/solid/overlay`, on the
+[Overlays](/components/overlays/) page.

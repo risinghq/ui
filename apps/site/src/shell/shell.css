@@ -4,47 +4,6 @@
 @import "@risinghq/ui/theme/components.css";
 @import "../../examples/tile.css";
 
-/* The content of the scroll area and carousel demos. */
-.release {
-  & h4 {
-    margin: 0;
-    font-size: var(--text-sm);
-  }
-
-  & small {
-    color: var(--fg-muted);
-    font-weight: var(--weight-regular);
-  }
-
-  & p {
-    margin: var(--space-1) 0 var(--space-4);
-    color: var(--fg-muted);
-  }
-}
-
-.slide {
-  display: grid;
-  align-content: end;
-  gap: var(--space-1);
-  min-block-size: 10rem;
-
-  & h4 {
-    margin: 0;
-  }
-
-  & p {
-    margin: var(--space-1) 0 0;
-    color: var(--fg-muted);
-  }
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 /* A motion effect beside the controls for its options, over the code that
    draws it with those options. */
 .playground {

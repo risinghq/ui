@@ -1,4 +1,4 @@
-import { Search } from "../../src/components/demos.tsx";
+import { Search } from "../../src/solid/demos.tsx";
 
 ## Example
 
@@ -11,10 +11,16 @@ runs an action from a filtered list.
 
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+Both take their entries as data: strings, items, groups and separators.
 
-```
-@ui-sdk/react/combobox
-@ui-sdk/react/command
+```tsx
+import { Combobox } from "@risinghq/ui/solid/combobox";
+import { Command } from "@risinghq/ui/solid/command";
+
+<Combobox label="Framework" options={["Astro", "SolidStart", "SvelteKit"]} />;
+<Command
+  label="Search commands"
+  items={[{ value: "new-invoice", label: "New invoice", shortcut: "mod+n" }]}
+  onAction={(value) => console.log(value)}
+/>;
 ```

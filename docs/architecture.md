@@ -207,18 +207,29 @@ tests. It sets the node environment so Solid resolves its server build.
 documents, passes native attributes through and merges `class`, so a page
 composes the frame from parts:
 
-| Entry                                                  | Exports                                                                                                                                                                                                                                |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`./shell`](../packages/solid/src/shell.tsx)           | `AppShell` (`frame` `page` or `viewport`), `AppHeader`, `Logo`, `Sidebar`, `SidebarSection`, `SidebarLink`, `CollapseButton`, `MenuButton`, `Main`, `Topbar`, `Panel`, `Site`, `SiteLogo`, `SiteHeader`, `SiteFooter`, `FooterSection` |
-| [`./layout`](../packages/solid/src/layout.tsx)         | `PageHeader`, `SectionHeader`, `Toolbar`, `Columns`, `Split`, `Bento`, `BentoTile`, `CardGrid`                                                                                                                                         |
-| [`./elements`](../packages/solid/src/elements.tsx)     | `Badge`, `Status` (`tone`), `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `Stat`, `Table`, `EmptyState`, `Skeleton`, `Spinner`, `Kbd`, `Snippet`, `Note`, `Breadcrumbs`, `DescriptionList`        |
-| [`./overlay`](../packages/solid/src/overlay.tsx)       | `Dialog`, `Drawer` (`trigger`, `title`, `description`, `actions`), `DialogClose`, `DrawerClose`, `Popover`, `Tooltip`, `HoverCard`, `Toaster` and `toast`                                                                              |
-| [`./menu`](../packages/solid/src/menu.tsx)             | `Menu` (`label`, `items` as ui-sdk `MenuData`, `onAction`)                                                                                                                                                                             |
-| [`./disclosure`](../packages/solid/src/disclosure.tsx) | `Tabs` and `Accordion`, each over an `items` array, and `Collapsible` (`title`)                                                                                                                                                        |
-| [`./avatar`](../packages/solid/src/avatar.tsx)         | `Avatar` (`name`, `src`): the image, or the initials of `name` until it loads                                                                                                                                                          |
-| [`./docs`](../packages/solid/src/docs.tsx)             | `DocsHeader`, `DocsSidebar`, `DocsPage`, `LinkCards`, `CodeBlock`, `Example` (`html` or `src`), `Demo` (`title`), `Swatches`, and the `DocsLink`, `DocsGroup`, `DocsHeading` and `LinkCard` types                                      |
-| [`./search`](../packages/solid/src/search.tsx)         | `Search` (`items`, `emptyItems`): a command palette in a dialog over ui-sdk `CommandData`, opened by its trigger, Cmd-K, Ctrl-K or `/`, that goes to the chosen item's `value`                                                         |
-| [`./prefs`](../packages/solid/src/prefs.tsx)           | `ThemeSelect`, `ContextSelect`, `SchemeToggle`, on `@risinghq/ui/theme/prefs`                                                                                                                                                          |
+| Entry                                                    | Exports                                                                                                                                                                                                                                |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`./shell`](../packages/solid/src/shell.tsx)             | `AppShell` (`frame` `page` or `viewport`), `AppHeader`, `Logo`, `Sidebar`, `SidebarSection`, `SidebarLink`, `CollapseButton`, `MenuButton`, `Main`, `Topbar`, `Panel`, `Site`, `SiteLogo`, `SiteHeader`, `SiteFooter`, `FooterSection` |
+| [`./layout`](../packages/solid/src/layout.tsx)           | `PageHeader`, `SectionHeader`, `Toolbar`, `Columns`, `Split`, `Bento`, `BentoTile`, `CardGrid`                                                                                                                                         |
+| [`./elements`](../packages/solid/src/elements.tsx)       | `Badge`, `Status` (`tone`), `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `Stat`, `Table`, `EmptyState`, `Skeleton`, `Spinner`, `Kbd`, `Snippet`, `Note`, `Breadcrumbs`, `DescriptionList`        |
+| [`./overlay`](../packages/solid/src/overlay.tsx)         | `Dialog`, `Drawer` (`trigger`, `title`, `description`, `actions`), `DialogClose`, `DrawerClose`, `Popover`, `Tooltip`, `HoverCard`, `Toaster` and `toast`                                                                              |
+| [`./menu`](../packages/solid/src/menu.tsx)               | `Menu` (`label`, `items` as ui-sdk `MenuData`, `onAction`)                                                                                                                                                                             |
+| [`./disclosure`](../packages/solid/src/disclosure.tsx)   | `Tabs` and `Accordion`, each over an `items` array, and `Collapsible` (`title`)                                                                                                                                                        |
+| [`./avatar`](../packages/solid/src/avatar.tsx)           | `Avatar` (`name`, `src`): the image, or the initials of `name` until it loads                                                                                                                                                          |
+| [`./docs`](../packages/solid/src/docs.tsx)               | `DocsHeader`, `DocsSidebar`, `DocsPage`, `LinkCards`, `CodeBlock`, `Example` (`html` or `src`), `Demo` (`title`), `Swatches`, and the `DocsLink`, `DocsGroup`, `DocsHeading` and `LinkCard` types                                      |
+| [`./search`](../packages/solid/src/search.tsx)           | `Search` (`items`, `emptyItems`): a command palette in a dialog over ui-sdk `CommandData`, opened by its trigger, Cmd-K, Ctrl-K or `/`, that goes to the chosen item's `value`                                                         |
+| [`./prefs`](../packages/solid/src/prefs.tsx)             | `ThemeSelect`, `ContextSelect`, `SchemeToggle`, on `@risinghq/ui/theme/prefs`                                                                                                                                                          |
+| [`./button`](../packages/solid/src/button.tsx)           | `Button` (`variant`, `size`)                                                                                                                                                                                                           |
+| [`./field`](../packages/solid/src/field.tsx)             | `FormField`, the frame every control below sits in (`label`, `description`, `error`, `name`, `disabled`), `TextField` and `TextareaField`                                                                                              |
+| [`./checkbox`](../packages/solid/src/checkbox.tsx)       | `Checkbox` and `Switch`, each inside its label                                                                                                                                                                                         |
+| [`./select`](../packages/solid/src/select.tsx)           | `Select` (`options` as ui-sdk `ListData`)                                                                                                                                                                                              |
+| [`./combobox`](../packages/solid/src/combobox.tsx)       | `Combobox` (`options` as ui-sdk `ListData`, `empty`): a filtered list that keeps one value                                                                                                                                             |
+| [`./command`](../packages/solid/src/command.tsx)         | `Command` (`items` as ui-sdk `CommandData`, `onAction`) and `CommandRows`, the rows `Search` also renders                                                                                                                              |
+| [`./choice`](../packages/solid/src/choice.tsx)           | `SegmentedControl` and `RadioGroup` over `options`, `Toggle`, and `ToggleGroup` over `items`                                                                                                                                           |
+| [`./range`](../packages/solid/src/range.tsx)             | `Slider`, `Progress` (`value` or `null`) and `Meter`                                                                                                                                                                                   |
+| [`./pagination`](../packages/solid/src/pagination.tsx)   | `Pagination` (`pageCount`, `onPageChange` or `getHref`)                                                                                                                                                                                |
+| [`./scroll-area`](../packages/solid/src/scroll-area.tsx) | `ScrollArea` (`label`, `height`)                                                                                                                                                                                                       |
+| [`./carousel`](../packages/solid/src/carousel.tsx)       | `Carousel` (`label`, `slides`, `loop`, `interval`)                                                                                                                                                                                     |
 
 `AppShell` and `SiteHeader` call `startShell()` while they are mounted. `Panel`
 with `onClose` renders a close button and calls `onClose` on Escape; the page
@@ -376,10 +387,10 @@ go to the frame.
 
 [`apps/site`](../apps/site) is a static Astro build.
 [`astro.config.ts`](../apps/site/astro.config.ts) adds MDX and the React, Solid,
-Svelte and Vue renderers. React compiles `src/components/`, `src/react/` and
-`packages/react`; Solid compiles `src/solid/`, `examples/`, `packages/solid` and
-the JSX that `@ui-sdk/solid` ships under its `solid` export condition, which the
-server build bundles in place of the browser build.
+Svelte and Vue renderers. React compiles `src/react/` and `packages/react`;
+Solid compiles `src/solid/`, `examples/`, `packages/solid` and the JSX that
+`@ui-sdk/solid` ships under its `solid` export condition, which the server build
+bundles in place of the browser build.
 
 ### Documentation pages
 
@@ -419,11 +430,9 @@ in place of the size context.
 
 A component page imports its demo from
 [`src/solid/demos.tsx`](../apps/site/src/solid/demos.tsx), built from
-`@risinghq/ui/solid` parts inside a `Demo`, or from the older React
-[`src/components/demos.tsx`](../apps/site/src/components/demos.tsx). It places
-the demo in a `div.demo-slot` as a `client:load` island. Astro renders the demo
-at build time, so the page paints at its final height, and hydrates it in the
-browser.
+`@risinghq/ui/solid` parts inside a `Demo`. It places the demo in a
+`div.demo-slot` as a `client:load` island. Astro renders the demo at build time,
+so the page paints at its final height, and hydrates it in the browser.
 
 The effect pages and the framework demos are full-bleed pages in
 [`src/pages/`](../apps/site/src/pages). They share
