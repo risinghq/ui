@@ -1,0 +1,20 @@
+import Children from "../../src/shell/Children.astro";
+
+## Install
+
+Blocks are whole sections of a page: a dashboard, a settings page, a hero, a
+pricing table. Each takes data and slots, so a page is a list of blocks with its
+copy. The theme's stylesheet holds their CSS, and `@risinghq/ui/solid/blocks`
+renders them.
+
+```ts
+import { Dashboard, Hero, Pricing } from "@risinghq/ui/solid/blocks";
+```
+
+App blocks fill a `Main` in the app frame. Site blocks each make one section of
+a landing page and carry their own page width. The site footer is `SiteFooter`
+from the site shell.
+
+## Blocks
+
+<Children />

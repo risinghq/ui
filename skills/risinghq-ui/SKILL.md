@@ -79,6 +79,24 @@ mark; one with an icon shows the icon.
 
 Complete when a `<Button data-variant="primary">` renders in the accent colour.
 
+## Blocks
+
+In Solid, build a screen from blocks before you lay out parts by hand.
+`@risinghq/ui/solid/blocks` exports `Dashboard`, `SettingsPage` with
+`SettingsSection`, and `ListDetail` for an app's main column, and `Hero`,
+`LogoRow`, `Features`, `Pricing` and `FAQ` for a landing page, which ends in
+`SiteFooter` from `/shell`. Each block takes data and copy as props.
+
+```tsx
+import { Dashboard } from "@risinghq/ui/solid/blocks";
+
+<Dashboard title="Overview" stats={[{ label: "Revenue", value: "$48,200" }]}>
+  <Card>...</Card>
+</Dashboard>;
+```
+
+Complete when the page renders with no CSS of its own beyond its copy.
+
 ## Motion
 
 The theme animates by attribute, with no script. `data-enter` moves an element

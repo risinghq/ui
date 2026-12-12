@@ -49,6 +49,9 @@ build compiles it. `bun.lock` pins the commit until `bun update @risinghq/ui`.
   columns, split, bento and card grids. `@risinghq/ui/solid/shell`, `/layout`
   and `/elements` render them as Solid components, and `/docs` builds a
   documentation site with search and look controls, as ui.rising.sh does.
+- **Blocks.** Whole page sections that take data and copy: a dashboard, settings
+  page, list and detail, and a landing page's hero, logo row, features, pricing
+  and FAQ. `@risinghq/ui/solid/blocks` renders them.
 - **Motion.** `data-enter`, `data-stagger` and `data-reveal` animate elements by
   attribute; `data-scrollbar`, `data-sticky` and `scroll-progress` style
   scrolling. Nothing moves under reduced motion or `data-motion="off"`.

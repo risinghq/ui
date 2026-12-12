@@ -1,0 +1,23 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`SettingsPage` holds a page header and a column of `SettingsSection` cards. With
+`nav`, links to the sections sit beside them on wide screens and in a row above
+them on narrow ones.
+
+<Example name="settings" />
+
+## Sections
+
+Each `SettingsSection` is a form inside a card. Its footer holds a `hint` at the
+start and an `action` at the end, so every setting saves on its own.
+
+| Prop          | Type    | Holds                                  |
+| ------------- | ------- | -------------------------------------- |
+| `title`       | element | The card's title.                      |
+| `description` | element | What the setting changes.              |
+| `hint`        | element | A limit or a docs link, in the footer. |
+| `action`      | element | The submit button, in the footer.      |
+
+Other props, such as `id` and `onSubmit`, pass to the `<form>`.
