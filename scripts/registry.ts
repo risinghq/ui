@@ -72,7 +72,7 @@ export function items(): Item[] {
       name: "theme",
       title: "Theme",
       description:
-        "The shared look: colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout classes, an application shell, article typography, and a Tailwind v4 mapping.",
+        "The shared look: colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout primitives, the site and application shells with their behaviour, display elements (badge, status, card, stat, table, empty state, skeleton, spinner, kbd, snippet, note, breadcrumbs, description list), article typography, and a Tailwind v4 mapping.",
       needs: [],
       deps: [],
       files: [
@@ -82,7 +82,9 @@ export function items(): Item[] {
         "base.css",
         "layout.css",
         "shell.css",
+        "shell.ts",
         "themes.css",
+        "elements.css",
       ].map((f) => `packages/theme/src/${f}`),
     },
     {
@@ -269,6 +271,7 @@ export function hostedThemeCss(): string {
     "layout",
     "shell",
     "themes",
+    "elements",
     "components",
   ].map((n) => read(`${n}.css`));
   return `${layers}\n\n${parts.join("\n")}`;

@@ -1,0 +1,225 @@
+// Solid parts for the display elements in @risinghq/theme's elements.css. Each
+// renders the data-slot markup that file styles; native attributes pass
+// through to the outer element.
+
+import type { JSX } from "@solidjs/web";
+import { For, Show, createSignal, omit } from "solid-js";
+
+type Attrs<E> = JSX.HTMLAttributes<E>;
+
+export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
+
+const tone = (t?: Tone) => (t === "neutral" ? undefined : t);
+
+export type BadgeProps = Attrs<HTMLSpanElement> & { tone?: Tone };
+
+export function Badge(props: BadgeProps) {
+  const rest = omit(props, "tone");
+  return <span {...rest} data-slot="badge" data-tone={tone(props.tone)} />;
+}
+
+/** A coloured dot before a short label. */
+export function Status(props: BadgeProps) {
+  const rest = omit(props, "tone");
+  return <span {...rest} data-slot="status" data-tone={tone(props.tone)} />;
+}
+
+export function Card(props: Attrs<HTMLElement>) {
+  return <article {...props} data-slot="card" />;
+}
+
+export function CardHeader(props: Attrs<HTMLElement>) {
+  return <header {...props} data-slot="card-header" />;
+}
+
+export function CardTitle(props: Attrs<HTMLHeadingElement>) {
+  return <h3 {...props} data-slot="card-title" />;
+}
+
+export function CardDescription(props: Attrs<HTMLParagraphElement>) {
+  return <p {...props} data-slot="card-description" />;
+}
+
+export function CardContent(props: Attrs<HTMLDivElement>) {
+  return <div {...props} data-slot="card-content" />;
+}
+
+/** A sunken strip across the bottom of the card, for actions or a summary. */
+export function CardFooter(props: Attrs<HTMLElement>) {
+  return <footer {...props} data-slot="card-footer" />;
+}
+
+export type StatProps = Attrs<HTMLDivElement> & {
+  label: JSX.Element;
+  value: JSX.Element;
+  delta?: JSX.Element;
+  /** Colours the delta: up is success, down is danger. */
+  trend?: "up" | "down";
+};
+
+export function Stat(props: StatProps) {
+  const rest = omit(props, "label", "value", "delta", "trend");
+  return (
+    <div {...rest} data-slot="stat">
+      <p data-slot="stat-label">{props.label}</p>
+      <p data-slot="stat-value">{props.value}</p>
+      <Show when={props.delta}>
+        <p data-slot="stat-delta" data-trend={props.trend}>
+          {props.delta}
+        </p>
+      </Show>
+    </div>
+  );
+}
+
+/** A table that scrolls sideways inside its own box when the page is narrow.
+ * A cell with data-align="end" right-aligns, for numbers. */
+export function Table(props: Attrs<HTMLTableElement>) {
+  return (
+    <div data-slot="table-container">
+      <table {...props} data-slot="table" />
+    </div>
+  );
+}
+
+export type EmptyStateProps = Omit<Attrs<HTMLDivElement>, "title"> & {
+  icon?: JSX.Element;
+  title: JSX.Element;
+  description?: JSX.Element;
+  actions?: JSX.Element;
+};
+
+export function EmptyState(props: EmptyStateProps) {
+  const rest = omit(props, "icon", "title", "description", "actions");
+  return (
+    <div {...rest} data-slot="empty">
+      <Show when={props.icon}>
+        <div data-slot="empty-icon">{props.icon}</div>
+      </Show>
+      <h3 data-slot="empty-title">{props.title}</h3>
+      <Show when={props.description}>
+        <p data-slot="empty-description">{props.description}</p>
+      </Show>
+      <Show when={props.actions}>
+        <div data-slot="empty-actions">{props.actions}</div>
+      </Show>
+    </div>
+  );
+}
+
+/** One line of placeholder; size it with style or a class. */
+export function Skeleton(props: Attrs<HTMLSpanElement>) {
+  return <span aria-hidden="true" {...props} data-slot="skeleton" />;
+}
+
+export function Spinner(props: Attrs<HTMLSpanElement> & { label?: string }) {
+  const rest = omit(props, "label");
+  return (
+    <span
+      role="status"
+      aria-label={props.label ?? "Loading"}
+      {...rest}
+      data-slot="spinner"
+    />
+  );
+}
+
+export function Kbd(props: Attrs<HTMLElement>) {
+  return <kbd {...props} data-slot="kbd" />;
+}
+
+export type SnippetProps = Attrs<HTMLDivElement> & { code: string };
+
+/** A shell command with a button that copies it. */
+export function Snippet(props: SnippetProps) {
+  const rest = omit(props, "code");
+  // The time of the last copy; a reset only clears the copy that scheduled it,
+  // so a second click keeps the label for its own full interval.
+  const [copied, setCopied] = createSignal(0);
+  const copy = async () => {
+    await navigator.clipboard.writeText(props.code);
+    const at = performance.now();
+    setCopied(at);
+    setTimeout(() => setCopied((c) => (c === at ? 0 : c)), 1500);
+  };
+  return (
+    <div {...rest} data-slot="snippet">
+      <code>{props.code}</code>
+      <button
+        type="button"
+        data-slot="button"
+        data-variant="ghost"
+        data-size="sm"
+        onClick={copy}
+      >
+        {copied() ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+export type NoteProps = Omit<Attrs<HTMLDivElement>, "title"> & {
+  tone?: Tone;
+  title?: JSX.Element;
+};
+
+export function Note(props: NoteProps) {
+  const rest = omit(props, "tone", "title", "children");
+  return (
+    <div role="note" {...rest} data-slot="note" data-tone={tone(props.tone)}>
+      <Show when={props.title}>
+        <strong>{props.title}</strong>
+      </Show>
+      <p>{props.children}</p>
+    </div>
+  );
+}
+
+export type Crumb = { label: JSX.Element; href: string };
+
+/** The trail to the current page; the last crumb is the current one. */
+export function Breadcrumbs(
+  props: Attrs<HTMLElement> & { items: readonly Crumb[] },
+) {
+  const rest = omit(props, "items");
+  return (
+    <nav aria-label="Breadcrumb" {...rest} data-slot="breadcrumbs">
+      <ol>
+        <For each={props.items}>
+          {(item, i) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={
+                  i() === props.items.length - 1 ? "page" : undefined
+                }
+              >
+                {item.label}
+              </a>
+            </li>
+          )}
+        </For>
+      </ol>
+    </nav>
+  );
+}
+
+export type Description = { term: JSX.Element; detail: JSX.Element };
+
+export function DescriptionList(
+  props: Attrs<HTMLDListElement> & { items: readonly Description[] },
+) {
+  const rest = omit(props, "items");
+  return (
+    <dl {...rest} data-slot="description-list">
+      <For each={props.items}>
+        {(item) => (
+          <div>
+            <dt>{item.term}</dt>
+            <dd>{item.detail}</dd>
+          </div>
+        )}
+      </For>
+    </dl>
+  );
+}

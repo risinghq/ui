@@ -16,6 +16,7 @@
     "./shell.css": "./src/shell.css",
     "./shell": "./src/shell.ts",
     "./themes.css": "./src/themes.css",
+    "./elements.css": "./src/elements.css",
     "./fonts.css": "./src/fonts.css",
     "./theme-fonts.css": "./src/theme-fonts.css",
     "./components.css": "./src/components.css"

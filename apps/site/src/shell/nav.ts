@@ -13,6 +13,7 @@ export const NAV = [
     pages: [
       { title: "Theme", href: "/theme/" },
       { title: "Layout", href: "/layout/" },
+      { title: "Elements", href: "/elements/" },
       { title: "Components", href: "/components/" },
     ],
   },

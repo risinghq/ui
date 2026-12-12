@@ -23,6 +23,7 @@ const pages = [
   "svelte",
   "vue",
   "layout",
+  "elements",
 ];
 
 const EXAMPLES = resolve(import.meta.dirname, "examples");
