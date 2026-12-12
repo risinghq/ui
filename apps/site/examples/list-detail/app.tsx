@@ -78,7 +78,7 @@ function App() {
       />
       <ListDetail
         items={CUSTOMERS}
-        key={(c) => c.id}
+        itemKey={(c) => c.id}
         label={(c) => c.name}
         meta={(c) => c.email}
         selected="nw"
