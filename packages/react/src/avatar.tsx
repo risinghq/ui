@@ -1,0 +1,36 @@
+// An avatar on @ui-sdk that falls back to the person's initials, painted by
+// the theme's components.css.
+
+import "@risinghq/ui/theme/components.css";
+import {
+  Avatar as Base,
+  AvatarFallback,
+  AvatarImage,
+} from "@ui-sdk/react/avatar";
+
+export type AvatarProps = {
+  /** The person's name: the image's alt text and the source of the initials. */
+  name: string;
+  src?: string;
+};
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]!.toUpperCase())
+    .join("");
+}
+
+export function Avatar({ name, src }: AvatarProps) {
+  return (
+    <Base>
+      {src ? <AvatarImage src={src} alt={name} /> : null}
+      <AvatarFallback>
+        <span aria-hidden="true">{initials(name)}</span>
+        <span data-slot="visually-hidden">{name}</span>
+      </AvatarFallback>
+    </Base>
+  );
+}

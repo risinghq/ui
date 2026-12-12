@@ -1,0 +1,268 @@
+// A client-side data table: search, sortable columns, row selection and
+// pages, on elements.css's table and @ui-sdk's pagination.
+
+import "@risinghq/ui/theme/components.css";
+import { Input } from "@ui-sdk/react/input";
+import {
+  Pagination,
+  PaginationItem,
+  PaginationLink,
+  PaginationList,
+  PaginationNext,
+  PaginationPrevious,
+} from "@ui-sdk/react/pagination";
+import { useMemo, useState, type ReactNode } from "react";
+
+import { Checkbox } from "./checkbox.tsx";
+
+export type Column<Row> = {
+  key: keyof Row & string;
+  header: ReactNode;
+  /** Renders the cell. Defaults to the row's value at `key`. */
+  cell?: (row: Row) => ReactNode;
+  /** `true` compares the values at `key`; a function compares rows. */
+  sort?: true | ((a: Row, b: Row) => number);
+  align?: "end";
+};
+
+export type SortState = { key: string; dir: "ascending" | "descending" };
+
+export type DataTableProps<Row> = {
+  rows: readonly Row[];
+  columns: Column<Row>[];
+  /** A stable id per row, for selection. */
+  rowKey: (row: Row) => string;
+  /** Names the table for assistive tech, and the rows in the count. */
+  label: string;
+  /** Shows a search box that keeps the rows `search` accepts. */
+  search?: (row: Row, query: string) => boolean;
+  searchPlaceholder?: string;
+  defaultSort?: SortState;
+  /** Rows per page. Defaults to 10. */
+  pageSize?: number;
+  /** Shows a checkbox per row. */
+  selectable?: boolean;
+  /** Toolbar buttons shown while rows are selected. */
+  actions?: (selected: string[], clear: () => void) => ReactNode;
+  /** Shown in place of rows when none match. */
+  empty?: (query: string) => ReactNode;
+};
+
+function compare(a: unknown, b: unknown): number {
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  return String(a).localeCompare(String(b));
+}
+
+export function DataTable<Row>({
+  rows,
+  columns,
+  rowKey,
+  label,
+  search,
+  searchPlaceholder,
+  defaultSort,
+  pageSize = 10,
+  selectable,
+  actions,
+  empty,
+}: DataTableProps<Row>) {
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SortState | undefined>(defaultSort);
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const kept = q && search ? rows.filter((row) => search(row, q)) : [...rows];
+    const column = sort && columns.find((c) => c.key === sort.key);
+    if (!sort || !column?.sort) return kept;
+    const by = column.sort;
+    const sign = sort.dir === "ascending" ? 1 : -1;
+    return kept.sort(
+      (a, b) =>
+        sign * (by === true ? compare(a[column.key], b[column.key]) : by(a, b)),
+    );
+  }, [rows, columns, search, query, sort]);
+
+  const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+  const current = Math.min(page, pageCount);
+  const visible = matches.slice((current - 1) * pageSize, current * pageSize);
+  const span = columns.length + (selectable ? 1 : 0);
+
+  const picked = visible.filter((row) => selected.has(rowKey(row))).length;
+  const allChecked =
+    picked === 0 ? false : picked === visible.length ? true : "indeterminate";
+
+  function toggle(ids: string[], on: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }
+
+  function onSort(key: string) {
+    setSort((s) =>
+      s?.key === key
+        ? { key, dir: s.dir === "ascending" ? "descending" : "ascending" }
+        : { key, dir: "ascending" },
+    );
+  }
+
+  const clear = () => setSelected(new Set<string>());
+  const total = matches.length;
+  const range =
+    total === 0
+      ? `0 ${label.toLowerCase()}`
+      : `${(current - 1) * pageSize + 1}–${Math.min(current * pageSize, total)} of ${total}`;
+
+  return (
+    <div data-slot="data-table">
+      {search || actions ? (
+        <div className="toolbar">
+          {search ? (
+            <Input
+              type="search"
+              placeholder={searchPlaceholder ?? "Search"}
+              aria-label={searchPlaceholder ?? `Search ${label}`}
+              value={query}
+              onValueChange={(value: string) => {
+                setQuery(value);
+                setPage(1);
+              }}
+            />
+          ) : null}
+          <div className="toolbar-end">
+            {selected.size > 0 ? (
+              <>
+                <span data-slot="table-count">{selected.size} selected</span>
+                {actions?.([...selected], clear)}
+              </>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      <div data-slot="table-container">
+        <table data-slot="table" aria-label={label}>
+          <thead>
+            <tr>
+              {selectable ? (
+                <th data-slot="table-select">
+                  <Checkbox
+                    aria-label="Select this page"
+                    checked={allChecked}
+                    disabled={visible.length === 0}
+                    onCheckedChange={(on) =>
+                      toggle(visible.map(rowKey), on === true)
+                    }
+                  />
+                </th>
+              ) : null}
+              {columns.map((column) => (
+                <th
+                  key={column.key}
+                  data-align={column.align}
+                  aria-sort={
+                    column.sort
+                      ? sort?.key === column.key
+                        ? sort.dir
+                        : "none"
+                      : undefined
+                  }
+                >
+                  {column.sort ? (
+                    <button
+                      type="button"
+                      data-slot="table-sort"
+                      onClick={() => onSort(column.key)}
+                    >
+                      {column.header}
+                    </button>
+                  ) : (
+                    column.header
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.length === 0 ? (
+              <tr>
+                <td colSpan={span} data-slot="table-empty">
+                  {empty?.(query) ?? "Nothing to show."}
+                </td>
+              </tr>
+            ) : (
+              visible.map((row) => {
+                const id = rowKey(row);
+                return (
+                  <tr
+                    key={id}
+                    data-selected={selected.has(id) ? "" : undefined}
+                  >
+                    {selectable ? (
+                      <td data-slot="table-select">
+                        <Checkbox
+                          aria-label={`Select ${id}`}
+                          checked={selected.has(id)}
+                          onCheckedChange={(on) => toggle([id], on === true)}
+                        />
+                      </td>
+                    ) : null}
+                    {columns.map((column) => (
+                      <td key={column.key} data-align={column.align}>
+                        {column.cell
+                          ? column.cell(row)
+                          : String(row[column.key])}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div className="toolbar">
+        <span data-slot="table-count">{range}</span>
+        {pageCount > 1 ? (
+          <div className="toolbar-end">
+            <Pagination
+              aria-label={`${label} pages`}
+              pageCount={pageCount}
+              page={current}
+              onPageChange={setPage}
+            >
+              <PaginationList>
+                {(state) => (
+                  <>
+                    <PaginationItem>
+                      <PaginationPrevious aria-label="Previous page" />
+                    </PaginationItem>
+                    {state.items.map((item, i) => (
+                      <PaginationItem
+                        key={typeof item === "number" ? item : `gap-${i}`}
+                      >
+                        {typeof item === "number" ? (
+                          <PaginationLink page={item} />
+                        ) : (
+                          "…"
+                        )}
+                      </PaginationItem>
+                    ))}
+                    <PaginationItem>
+                      <PaginationNext aria-label="Next page" />
+                    </PaginationItem>
+                  </>
+                )}
+              </PaginationList>
+            </Pagination>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

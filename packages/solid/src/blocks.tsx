@@ -136,7 +136,7 @@ export function SettingsSection(props: SettingsSectionProps) {
 export type ListDetailProps<T> = Omit<Attrs<HTMLDivElement>, "children"> & {
   items: T[];
   /** A stable key per item; it names the selection. */
-  key: (item: T) => string;
+  itemKey: (item: T) => string;
   label: (item: T) => JSX.Element;
   meta?: (item: T) => JSX.Element;
   detail: (item: T) => JSX.Element;
@@ -155,7 +155,7 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
     props,
     "class",
     "items",
-    "key",
+    "itemKey",
     "label",
     "meta",
     "detail",
@@ -169,7 +169,7 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
     const key = selected();
     return key === undefined
       ? undefined
-      : props.items.find((item) => props.key(item) === key);
+      : props.items.find((item) => props.itemKey(item) === key);
   });
   const select = (key: string | undefined) => {
     setSelected(key);
@@ -189,9 +189,9 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
               <button
                 type="button"
                 aria-current={
-                  props.key(item) === selected() ? "true" : undefined
+                  props.itemKey(item) === selected() ? "true" : undefined
                 }
-                onClick={() => select(props.key(item))}
+                onClick={() => select(props.itemKey(item))}
               >
                 <span class="list-detail-title">{props.label(item)}</span>
                 <Show when={props.meta}>

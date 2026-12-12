@@ -14,6 +14,13 @@
     {
       "files": ["**/*.astro"],
       "rules": { "import/no-unassigned-import": "off" }
+    },
+    {
+      "files": [
+        "packages/react/src/blocks.tsx",
+        "packages/react/src/elements.tsx"
+      ],
+      "rules": { "react/no-array-index-key": "off" }
     }
   ],
   "ignorePatterns": ["**/node_modules/**", "**/dist/**"]

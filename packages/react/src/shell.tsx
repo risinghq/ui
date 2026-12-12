@@ -1,0 +1,299 @@
+// React parts for the shells in the theme. Each part renders the markup
+// shell.css and layout.css document and passes native attributes through, so
+// a page composes the shell from parts and fills it with its own content.
+// AppShell and SiteHeader wire the shell's behaviour while they are mounted.
+
+import { startShell } from "@risinghq/ui/theme/shell";
+import {
+  useEffect,
+  useEffectEvent,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+
+import { cx } from "./cx.ts";
+
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M2 4.5h12M2 8h12M2 11.5h12"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+const useShell = () => useEffect(() => startShell(), []);
+
+export type AppShellProps = ComponentProps<"div"> & {
+  /** "viewport" fills the window and scrolls the main column on its own;
+   * "page" sits below a page header and scrolls with the page. */
+  frame?: "page" | "viewport";
+};
+
+/** The application frame: a Sidebar, a Main and an optional Panel. */
+export function AppShell({ frame, className, ...rest }: AppShellProps) {
+  useShell();
+  return (
+    <div
+      {...rest}
+      className={cx("app", className)}
+      data-frame={frame === "viewport" ? "viewport" : undefined}
+    />
+  );
+}
+
+/** The page-wide bar above an AppShell in the page frame. It leads with the
+ * menu button that opens the sidebar on narrow screens. */
+export function AppHeader({
+  className,
+  children,
+  ...rest
+}: ComponentProps<"header">) {
+  return (
+    <header {...rest} className={cx("app-header", className)}>
+      <MenuButton className="app-menu" />
+      {children}
+    </header>
+  );
+}
+
+export function Logo({ className, ...rest }: ComponentProps<"a">) {
+  return <a {...rest} className={cx("app-logo", className)} />;
+}
+
+export function Sidebar({ className, ...rest }: ComponentProps<"nav">) {
+  return (
+    <nav aria-label="Main" {...rest} className={cx("app-sidebar", className)} />
+  );
+}
+
+export type SidebarSectionProps = { title?: string; children?: ReactNode };
+
+/** A titled group of SidebarLinks. */
+export function SidebarSection({ title, children }: SidebarSectionProps) {
+  return (
+    <section>
+      {title ? <h2>{title}</h2> : null}
+      <ul>{children}</ul>
+    </section>
+  );
+}
+
+export type SidebarLinkProps = ComponentProps<"a"> & {
+  /** Shown alone when the sidebar collapses to a rail. */
+  icon?: ReactNode;
+  current?: boolean;
+};
+
+export function SidebarLink({
+  icon,
+  current,
+  children,
+  ...rest
+}: SidebarLinkProps) {
+  return (
+    <li>
+      <a
+        aria-current={current ? "page" : undefined}
+        title={typeof children === "string" ? children : undefined}
+        {...rest}
+      >
+        {icon}
+        {children}
+      </a>
+    </li>
+  );
+}
+
+/** Folds the sidebar to its rail and back, from 48rem. */
+export function CollapseButton(props: ComponentProps<"button">) {
+  return (
+    <button
+      data-slot="button"
+      data-variant="ghost"
+      data-size="sm"
+      type="button"
+      aria-label="Collapse sidebar"
+      {...props}
+      data-nav-collapse=""
+    >
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+        <path d="M6 2.5v11" />
+      </svg>
+    </button>
+  );
+}
+
+/** Opens the sidebar or the site links as a sheet, below 48rem. */
+export function MenuButton(props: ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      aria-expanded="false"
+      aria-label="Menu"
+      {...props}
+      data-nav-toggle=""
+    >
+      <MenuIcon />
+    </button>
+  );
+}
+
+export function Main({ className, ...rest }: ComponentProps<"main">) {
+  return <main {...rest} className={cx("app-main", className)} />;
+}
+
+/** The bar pinned to the top of Main. It leads with the menu button, which
+ * shows only while the sidebar is a sheet. */
+export function Topbar({
+  className,
+  children,
+  ...rest
+}: ComponentProps<"div">) {
+  return (
+    <div {...rest} className={cx("app-topbar", className)}>
+      <MenuButton className="app-menu" />
+      {children}
+    </div>
+  );
+}
+
+/** The side panel after Main, with the handle that resizes it. */
+export type PanelProps = ComponentProps<"aside"> & {
+  /** Shows a close button and closes on Escape. Under 64rem the panel covers
+   * the main column, so render it only while it has something to show. */
+  onClose?: () => void;
+};
+
+export function Panel({ className, children, onClose, ...rest }: PanelProps) {
+  const close = useEffectEvent(() => onClose?.());
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <>
+      <div
+        className="app-panel-handle"
+        role="separator"
+        tabIndex={0}
+        aria-orientation="vertical"
+        aria-label="Resize panel"
+      />
+      <aside
+        aria-label="Details"
+        {...rest}
+        className={cx("app-panel", className)}
+      >
+        {onClose ? (
+          <button
+            type="button"
+            className="app-panel-close"
+            data-slot="button"
+            data-variant="ghost"
+            data-size="sm"
+            aria-label="Close panel"
+            onClick={() => onClose()}
+          >
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        ) : null}
+        {children}
+      </aside>
+    </>
+  );
+}
+
+/** The marketing frame: a SiteHeader, a <main> that fills the window, and a
+ * SiteFooter. Set data-context="site" on <html> beside it. */
+export function Site({ className, ...rest }: ComponentProps<"div">) {
+  return <div {...rest} className={cx("site", className)} />;
+}
+
+export function SiteLogo({ className, ...rest }: ComponentProps<"a">) {
+  return <a {...rest} className={cx("site-logo", className)} />;
+}
+
+export type SiteHeaderProps = ComponentProps<"header"> & {
+  logo: ReactNode;
+  /** The page links: `<li><a>` items. They fold behind the menu button
+   * below 48rem. */
+  links?: ReactNode;
+  actions?: ReactNode;
+};
+
+/** The marketing header, first inside Site. */
+export function SiteHeader({
+  className,
+  logo,
+  links,
+  actions,
+  ...rest
+}: SiteHeaderProps) {
+  useShell();
+  return (
+    <header {...rest} className={cx("site-header", className)}>
+      {logo}
+      {links ? <ul className="site-links">{links}</ul> : null}
+      {actions ? <div className="site-actions">{actions}</div> : null}
+      {links ? <MenuButton className="site-menu" /> : null}
+    </header>
+  );
+}
+
+export type SiteFooterProps = ComponentProps<"footer"> & {
+  /** The first column: a logo and a line of copy. */
+  brand?: ReactNode;
+  /** The last row: copyright, legal links. */
+  bottom?: ReactNode;
+};
+
+/** The marketing footer. Its children are FooterSections. */
+export function SiteFooter({
+  className,
+  brand,
+  bottom,
+  children,
+  ...rest
+}: SiteFooterProps) {
+  return (
+    <footer {...rest} className={cx("site-footer", className)}>
+      <div className="footer-columns">
+        {brand ? <div>{brand}</div> : null}
+        {children}
+      </div>
+      {bottom ? <div className="footer-bottom">{bottom}</div> : null}
+    </footer>
+  );
+}
+
+export function FooterSection({ title, children }: SidebarSectionProps) {
+  return (
+    <section>
+      <h2>{title}</h2>
+      <ul>{children}</ul>
+    </section>
+  );
+}

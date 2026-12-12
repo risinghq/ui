@@ -1,0 +1,138 @@
+import { renderToString } from "react-dom/server";
+import { expect, test } from "vitest";
+
+import { Button } from "../src/button.tsx";
+import { DataTable } from "../src/data-table.tsx";
+import { DocsPage } from "../src/docs.tsx";
+import { Badge, Breadcrumbs, Stat } from "../src/elements.tsx";
+import { TextField } from "../src/field.tsx";
+import { OtpField } from "../src/otp-field.tsx";
+import { Dialog } from "../src/overlay.tsx";
+import { Pagination } from "../src/pagination.tsx";
+
+type Row = { id: string; amount: number };
+const ROWS: Row[] = Array.from({ length: 12 }, (_, i) => ({
+  id: `INV-${i + 1}`,
+  amount: (i * 7) % 12,
+}));
+
+test("a secondary, medium button carries no variant or size attribute", () => {
+  const out = renderToString(
+    <>
+      <Button variant="secondary">Cancel</Button>
+      <Button variant="primary" size="sm">
+        Save
+      </Button>
+    </>,
+  );
+  expect(out).not.toMatch(/data-variant="secondary"|data-size="md"/);
+  expect(out).toMatch(
+    /data-variant="primary"[^>]*data-size="sm"|data-size="sm"[^>]*data-variant="primary"/,
+  );
+});
+
+test("renders the element markup elements.css keys on", () => {
+  const out = renderToString(
+    <>
+      <Badge tone="neutral">Draft</Badge>
+      <Badge tone="success">Paid</Badge>
+      <Stat label="Revenue" value="$10" />
+      <Breadcrumbs
+        items={[
+          { label: "Billing", href: "/billing" },
+          { label: "Invoices", href: "/invoices" },
+        ]}
+      />
+    </>,
+  );
+  // A neutral badge carries no data-tone: the CSS styles :not([data-tone]).
+  expect(out).toContain('<span data-slot="badge">Draft</span>');
+  expect(out).toContain('<span data-slot="badge" data-tone="success">');
+  expect(out).not.toContain("stat-delta");
+  expect(out).toContain('<a href="/billing">');
+  expect(out).toContain('<a href="/invoices" aria-current="page">');
+});
+
+test("a field with an error shows it and marks the field invalid", () => {
+  const out = renderToString(
+    <TextField label="Email" name="email" error="Enter an email" />,
+  );
+  expect(out).toContain("Email");
+  expect(out).toContain("Enter an email");
+  expect(out).toMatch(/data-invalid/);
+});
+
+test("the data table sorts every row, then shows the first page", () => {
+  const out = renderToString(
+    <DataTable
+      rows={ROWS}
+      label="Invoices"
+      rowKey={(row) => row.id}
+      pageSize={5}
+      defaultSort={{ key: "amount", dir: "descending" }}
+      columns={[
+        { key: "id", header: "Invoice" },
+        { key: "amount", header: "Amount", sort: true, align: "end" },
+      ]}
+    />,
+  );
+  const amounts = [...out.matchAll(/<td data-align="end">(\d+)<\/td>/g)].map(
+    (m) => Number(m[1]),
+  );
+  expect(amounts).toEqual([11, 10, 9, 8, 7]);
+  expect(out).toContain("1–5 of 12");
+  expect(out).toContain('aria-sort="descending"');
+  expect(out).toContain('data-slot="pagination"');
+});
+
+test("the data table shows its empty line when no row is left", () => {
+  const out = renderToString(
+    <DataTable
+      rows={[] as Row[]}
+      label="Invoices"
+      rowKey={(row) => row.id}
+      columns={[{ key: "id", header: "Invoice" }]}
+      empty={() => "No invoices yet."}
+    />,
+  );
+  expect(out).toContain('data-slot="table-empty"');
+  expect(out).toContain("No invoices yet.");
+  expect(out).toContain("0 invoices");
+  expect(out).not.toContain('data-slot="pagination"');
+});
+
+test("the code field splits its slots into groups of three", () => {
+  const out = renderToString(<OtpField label="Code" length={6} />);
+  expect(out.match(/data-slot="otp-input-slot"/g)).toHaveLength(6);
+  expect(out.match(/data-slot="otp-input-separator"/g)).toHaveLength(1);
+});
+
+test("pagination collapses a long range around the current page", () => {
+  const out = renderToString(<Pagination pageCount={20} defaultPage={10} />);
+  expect(out).toContain('aria-label="Pages"');
+  expect(out.match(/data-slot="pagination-ellipsis"/g)).toHaveLength(2);
+  expect(out).toContain(">10<");
+  expect(out).not.toContain(">15<");
+});
+
+test("a closed dialog renders only its trigger", () => {
+  const out = renderToString(
+    <Dialog trigger="Delete" variant="danger" title="Delete the invoice?" />,
+  );
+  expect(out).toContain('data-variant="danger"');
+  expect(out).toContain("Delete");
+  expect(out).not.toContain("Delete the invoice?");
+});
+
+test("a docs page shows its contents column from two headings", () => {
+  const page = (headings: { depth: number; slug: string; text: string }[]) =>
+    renderToString(
+      <DocsPage group="Start" title="Install" headings={headings}>
+        <p>Body</p>
+      </DocsPage>,
+    );
+  const one = [{ depth: 2, slug: "a", text: "A" }];
+  expect(page(one)).not.toContain("doc-toc");
+  const two = [...one, { depth: 3, slug: "b", text: "B" }];
+  expect(page(two)).toContain('<li data-level="3"><a href="#b">B</a></li>');
+});

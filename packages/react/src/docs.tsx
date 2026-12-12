@@ -1,0 +1,373 @@
+// A documentation site: a header with search and the reader's look, a sidebar
+// of page groups, a page with its pager and contents, and the blocks between
+// its prose: link cards, code, examples, demos and swatches. DocsHeader is the
+// one part that needs the browser: hydrate it, and render the rest static
+// inside an AppShell.
+
+import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/docs.css";
+import { startShell } from "@risinghq/ui/theme/shell";
+import type { CommandData } from "@ui-sdk/react/command";
+import {
+  useEffect,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+
+import { Button } from "./button.tsx";
+import { SegmentedControl, type Choice } from "./choice.tsx";
+import { ContextSelect, SchemeToggle, ThemeSelect } from "./prefs.tsx";
+import { Search } from "./search.tsx";
+import {
+  AppHeader,
+  Logo,
+  Sidebar,
+  SidebarLink,
+  SidebarSection,
+} from "./shell.tsx";
+
+export type DocsLink = { title: string; href: string };
+export type DocsGroup = { title: string; pages: DocsLink[] };
+export type DocsHeading = { depth: number; slug: string; text: string };
+
+export type DocsHeaderProps = {
+  /** The site's name, beside the logo mark. */
+  name: string;
+  search: CommandData;
+  /** Shown while the search is empty. */
+  suggestions?: CommandData;
+  /** Offers the size context select, for a kit that documents both. */
+  contexts?: boolean;
+  repository?: string;
+};
+
+export function DocsHeader({
+  name,
+  search,
+  suggestions,
+  contexts,
+  repository,
+}: DocsHeaderProps) {
+  useEffect(() => {
+    startShell();
+  }, []);
+  return (
+    <AppHeader>
+      <Logo href="/">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="1" width="14" height="14" rx="3" />
+        </svg>
+        {name}
+      </Logo>
+      <div className="app-actions">
+        <Search
+          items={search}
+          emptyItems={suggestions}
+          placeholder="Search the docs"
+        />
+        {contexts ? <ContextSelect /> : null}
+        <ThemeSelect />
+        <SchemeToggle />
+        {repository ? (
+          <a
+            className="docs-repository"
+            data-slot="button"
+            data-size="sm"
+            href={repository}
+          >
+            GitHub
+          </a>
+        ) : null}
+      </div>
+    </AppHeader>
+  );
+}
+
+export function DocsSidebar({
+  groups,
+  current,
+}: {
+  groups: DocsGroup[];
+  current: string;
+}) {
+  return (
+    <Sidebar aria-label="Contents">
+      {groups.map((group) => (
+        <SidebarSection key={group.title} title={group.title}>
+          {group.pages.map((page) => (
+            <SidebarLink
+              key={page.href}
+              href={page.href}
+              current={page.href === current}
+            >
+              {page.title}
+            </SidebarLink>
+          ))}
+        </SidebarSection>
+      ))}
+    </Sidebar>
+  );
+}
+
+export type DocsPageProps = {
+  group: string;
+  title: string;
+  lead?: string;
+  prev?: DocsLink;
+  next?: DocsLink;
+  /** The page's h2 and h3; the contents column shows from two. */
+  headings?: DocsHeading[];
+  children?: ReactNode;
+};
+
+const NO_HEADINGS: DocsHeading[] = [];
+
+export function DocsPage({
+  group,
+  title,
+  lead,
+  prev,
+  next,
+  headings = NO_HEADINGS,
+  children,
+}: DocsPageProps) {
+  return (
+    <div className="doc-page">
+      <article className="doc">
+        <p className="doc-group">{group}</p>
+        <h1>{title}</h1>
+        {lead ? <p className="lead">{lead}</p> : null}
+        {children}
+        <Pager prev={prev} next={next} />
+      </article>
+      {headings.length >= 2 ? <Toc headings={headings} /> : null}
+    </div>
+  );
+}
+
+function Pager({ prev, next }: { prev?: DocsLink; next?: DocsLink }) {
+  return (
+    <nav className="doc-pager" aria-label="Previous and next page">
+      {prev ? (
+        <a href={prev.href} rel="prev">
+          <small>Previous</small>
+          {prev.title}
+        </a>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <a href={next.href} rel="next">
+          <small>Next</small>
+          {next.title}
+        </a>
+      ) : null}
+    </nav>
+  );
+}
+
+function Toc({ headings }: { headings: DocsHeading[] }) {
+  return (
+    <nav className="doc-toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>
+        {headings.map((h) => (
+          <li key={h.slug} data-level={h.depth === 3 ? "3" : undefined}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export type LinkCard = {
+  href: string;
+  title: string;
+  text: string;
+  /** A short label on the card's bottom edge, such as a category. */
+  tag?: string;
+};
+
+/** Linked cards in one ruled panel; a short last row stretches to fill. */
+export function LinkCards({ items }: { items: LinkCard[] }) {
+  return (
+    <ul className="link-cards">
+      {items.map((card) => (
+        <li key={card.href}>
+          <a href={card.href}>
+            <strong>{card.title}</strong>
+            {card.text}
+            {card.tag ? <small>{card.tag}</small> : null}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A code block. It scrolls sideways, so it takes focus for the keyboard. */
+export function CodeBlock(props: ComponentProps<"pre">) {
+  return <pre tabIndex={0} {...props} />;
+}
+
+/** Code longer than this many lines starts collapsed. */
+const OPEN_LINES = 24;
+
+export type ExampleProps = {
+  /** The source the preview runs, shown under it. */
+  code: string;
+  /** The file name over the code. */
+  file?: string;
+  /** Markup placed in the page as the preview. */
+  html?: string;
+  /** A full page shown in a fixed-height frame, so it lays out against its
+   * own viewport. Used when there is no `html`. */
+  src?: string;
+  title?: string;
+};
+
+/** A live preview over the source that draws it. */
+export function Example({ code, file, html, src, title }: ExampleProps) {
+  return (
+    <div className="example">
+      {html ? (
+        <div
+          className="example-preview"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      ) : (
+        // The frame shows a page of the same site, whose module scripts and
+        // stored shell state need its own origin; a sandbox with scripts and
+        // same-origin adds no protection.
+        // oxlint-disable-next-line react/iframe-missing-sandbox
+        <iframe
+          className="example-preview"
+          src={src}
+          title={title}
+          loading="lazy"
+        />
+      )}
+      <details
+        className="example-code"
+        open={code.split("\n").length <= OPEN_LINES}
+      >
+        <summary>
+          <span>{file ?? "Code"}</span>
+          {!html && src ? <a href={src}>Open full page</a> : null}
+        </summary>
+        <CodeBlock>
+          <code>{code}</code>
+        </CodeBlock>
+      </details>
+    </div>
+  );
+}
+
+/** Live components under a label bar that names them. */
+export function Demo({
+  title,
+  children,
+}: {
+  title: string;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="demo">
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Copies `text()` to the clipboard and says so for a moment. */
+export function CopyButton({ text }: { text: () => string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await navigator.clipboard.writeText(text());
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <Button variant="ghost" size="sm" onClick={copy}>
+      {copied ? "Copied" : "Copy"}
+    </Button>
+  );
+}
+
+export type PlaygroundProps = {
+  /** The live effect. */
+  stage: ReactNode;
+  /** Fields bound to the effect's options. */
+  controls: ReactNode;
+  /** Names the form that holds the controls. */
+  label: string;
+  /** Puts every control back to its first value. */
+  onReset: () => void;
+  /** The source that draws the effect as the controls set it. */
+  code: string;
+  /** Languages the code can be shown in. */
+  languages: Choice[];
+  language: string;
+  onLanguageChange: (language: string) => void;
+};
+
+/** A live effect beside its controls, over the code that draws it. */
+export function Playground({
+  stage,
+  controls,
+  label,
+  onReset,
+  code,
+  languages,
+  language,
+  onLanguageChange,
+}: PlaygroundProps) {
+  return (
+    <div className="playground">
+      <div className="playground-stage">{stage}</div>
+      <form
+        className="playground-controls"
+        aria-label={label}
+        onSubmit={(e) => e.preventDefault()}
+      >
+        {controls}
+        <Button size="sm" onClick={() => onReset()}>
+          Reset
+        </Button>
+      </form>
+      <div className="playground-code">
+        <div className="playground-bar">
+          <SegmentedControl
+            aria-label="Language"
+            options={languages}
+            value={language}
+            onValueChange={(v) => v && onLanguageChange(v)}
+          />
+          <CopyButton text={() => code} />
+        </div>
+        <CodeBlock>
+          <code>{code}</code>
+        </CodeBlock>
+      </div>
+    </div>
+  );
+}
+
+/** Colour roles as swatches, each painted from its custom property. */
+export function Swatches({ roles }: { roles: string[] }) {
+  return (
+    <ul className="swatches">
+      {roles.map((role) => (
+        <li
+          key={role}
+          style={{ "--swatch": `var(--${role})` } as CSSProperties}
+        >
+          <code>{role}</code>
+        </li>
+      ))}
+    </ul>
+  );
+}

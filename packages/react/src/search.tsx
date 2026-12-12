@@ -1,0 +1,83 @@
+// A search palette: a field-like trigger that opens a dialog over a ranked
+// command list. Each command's value is the URL it opens. It opens on the
+// trigger, Cmd/Ctrl-K, or "/" outside a text field.
+
+import "@risinghq/ui/theme/components.css";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandList,
+  type CommandData,
+} from "@ui-sdk/react/command";
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogContent,
+  DialogShortcut,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/react/dialog";
+import { useEffect, useState } from "react";
+
+import { CommandRows } from "./command.tsx";
+
+export type SearchProps = {
+  /** Commands and groups; a command's value is the URL it opens. */
+  items: CommandData;
+  /** Shown while the search is empty. Defaults to `items`. */
+  emptyItems?: CommandData;
+  /** The trigger's text and the dialog's title. */
+  label?: string;
+  placeholder?: string;
+};
+
+const typing = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  !!target.closest("input, textarea, select, [contenteditable]");
+
+export function Search({
+  items,
+  emptyItems,
+  label = "Search",
+  placeholder,
+}: SearchProps) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || typing(event.target)) return;
+      event.preventDefault();
+      setOpen(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => setOpen(next)}>
+      <DialogTrigger className="search-open" shortcut="mod+k">
+        {label}
+        <DialogShortcut />
+      </DialogTrigger>
+      <DialogBackdrop />
+      <DialogContent className="search">
+        <DialogTitle className="visually-hidden">{label}</DialogTitle>
+        <Command
+          items={items}
+          emptyItems={emptyItems}
+          onAction={(value) => {
+            setOpen(false);
+            location.assign(value);
+          }}
+        >
+          <CommandInput aria-label={label} placeholder={placeholder ?? label} />
+          <CommandEmpty>No results</CommandEmpty>
+          <CommandList>
+            {(state) => <CommandRows items={state.items} />}
+          </CommandList>
+        </Command>
+      </DialogContent>
+    </Dialog>
+  );
+}

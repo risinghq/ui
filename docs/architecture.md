@@ -202,17 +202,19 @@ tests. It sets the node environment so Solid resolves its server build.
 
 ### Shell, layout and element components
 
-`@risinghq/ui/solid` renders the shells and primitives of
-`@risinghq/ui/theme.css` as components. Each one renders the markup the CSS
-documents, passes native attributes through and merges `class`, so a page
-composes the frame from parts:
+`@risinghq/ui/solid` and `@risinghq/ui/react` render the shells and primitives
+of `@risinghq/ui/theme.css` as components. Each one renders the markup the CSS
+documents, passes native attributes through and merges `class` (`className` in
+React), so a page composes the frame from parts. The table links the Solid
+files; [`packages/react/src`](../packages/react/src) holds a file of the same
+name with the same exports and props:
 
 | Entry                                                    | Exports                                                                                                                                                                                                                                |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`./shell`](../packages/solid/src/shell.tsx)             | `AppShell` (`frame` `page` or `viewport`), `AppHeader`, `Logo`, `Sidebar`, `SidebarSection`, `SidebarLink`, `CollapseButton`, `MenuButton`, `Main`, `Topbar`, `Panel`, `Site`, `SiteLogo`, `SiteHeader`, `SiteFooter`, `FooterSection` |
 | [`./layout`](../packages/solid/src/layout.tsx)           | `PageHeader`, `SectionHeader`, `Toolbar`, `Columns`, `Split`, `Bento`, `BentoTile`, `CardGrid`                                                                                                                                         |
 | [`./elements`](../packages/solid/src/elements.tsx)       | `Badge`, `Status` (`tone`), `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `Stat`, `Table`, `EmptyState`, `Skeleton`, `Spinner`, `Kbd`, `Snippet`, `Note`, `Breadcrumbs`, `DescriptionList`        |
-| [`./blocks`](../packages/solid/src/blocks.tsx)           | `Dashboard`, `StatRow`, `SettingsPage`, `SettingsSection` (a form card), `ListDetail` (`items`, `label`, `detail`), `Hero`, `LogoRow`, `Features`, `Pricing`, `FAQ`; a page footer is `SiteFooter`                                     |
+| [`./blocks`](../packages/solid/src/blocks.tsx)           | `Dashboard`, `StatRow`, `SettingsPage`, `SettingsSection` (a form card), `ListDetail` (`items`, `itemKey`, `label`, `detail`), `Hero`, `LogoRow`, `Features`, `Pricing`, `FAQ`; a page footer is `SiteFooter`                          |
 | [`./overlay`](../packages/solid/src/overlay.tsx)         | `Dialog`, `Drawer` (`trigger`, `title`, `description`, `actions`), `DialogClose`, `DrawerClose`, `Popover`, `Tooltip`, `HoverCard`, `Toaster` and `toast`                                                                              |
 | [`./menu`](../packages/solid/src/menu.tsx)               | `Menu` (`label`, `items` as ui-sdk `MenuData`, `onAction`)                                                                                                                                                                             |
 | [`./disclosure`](../packages/solid/src/disclosure.tsx)   | `Tabs` and `Accordion`, each over an `items` array, and `Collapsible` (`title`)                                                                                                                                                        |
