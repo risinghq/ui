@@ -95,8 +95,7 @@ Control heights come from `--control-sm`, `--control` and `--control-lg` in
 `tokens.css`.
 
 The site imports `@risinghq/ui/theme.css` and its `fonts.css` at the top of
-[`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`. The
-framework demos lay out with `.page` and `.prose`.
+[`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`.
 
 ## Scenes
 
@@ -434,10 +433,10 @@ A component page imports its demo from
 `div.demo-slot` as a `client:load` island. Astro renders the demo at build time,
 so the page paints at its final height, and hydrates it in the browser.
 
-The effect pages and the framework demos are full-bleed pages in
+The experiment pages are full-bleed pages in
 [`src/pages/`](../apps/site/src/pages). They share
-[`src/style.css`](../apps/site/src/style.css), and the Motion pages and
-`/frameworks/` link to them. `/effects/` redirects to `/motion/`.
+[`src/style.css`](../apps/site/src/style.css), and the Motion pages link to
+them. `/effects/` redirects to `/motion/`.
 
 An experiment page has a live hero, sticky controls, and steps whose copy says
 what the After Effects artist did and what the web version does.
@@ -447,14 +446,16 @@ the figure's `data-pill`, and swaps figures behind a square-pixel wipe. With
 motion off the figure changes at once.
 
 [`src/fluid.ts`](../apps/site/src/fluid.ts) mounts the fluid scene on the hero
-and on each figure, and sets their options when a control changes. The framework
-demos at `/react/`, `/solid/`, `/svelte/` and `/vue/` show the same hero as a
-component from each adapter, with controls bound to that framework's state:
-[`src/react/Demo.tsx`](../apps/site/src/react/Demo.tsx),
-[`src/solid/main.tsx`](../apps/site/src/solid/main.tsx),
-[`src/svelte/Demo.svelte`](../apps/site/src/svelte/Demo.svelte) and
-[`src/vue/main.ts`](../apps/site/src/vue/main.ts). The Vue demo uses render
-functions, so `tsc` checks it without a Vue compiler.
+and on each figure, and sets their options when a control changes.
+
+`/frameworks/` holds one island per adapter. Each renders the fluid scene in a
+`.demo-stage` with a phrase field bound to that framework's state:
+[`src/react/FluidDemo.tsx`](../apps/site/src/react/FluidDemo.tsx),
+[`src/solid/FluidDemo.tsx`](../apps/site/src/solid/FluidDemo.tsx),
+[`src/svelte/FluidDemo.svelte`](../apps/site/src/svelte/FluidDemo.svelte) and
+[`src/vue/FluidDemo.ts`](../apps/site/src/vue/FluidDemo.ts). The Vue island uses
+render functions, so `tsc` checks it without a Vue compiler. `/react/`,
+`/solid/`, `/svelte/` and `/vue/` redirect to its sections.
 
 The Worker in [`wrangler.jsonc`](../wrangler.jsonc) serves `apps/site/dist` as
 static assets on ui.rising.sh.

@@ -25,7 +25,13 @@ const SOLID = [
 export default defineConfig({
   site: "https://ui.rising.sh",
   trailingSlash: "always",
-  redirects: { "/effects/": "/motion/" },
+  redirects: {
+    "/effects/": "/motion/",
+    "/react/": "/frameworks/#react",
+    "/solid/": "/frameworks/#solid",
+    "/svelte/": "/frameworks/#svelte",
+    "/vue/": "/frameworks/#vue",
+  },
   integrations: [
     mdx(),
     react({ include: REACT }),

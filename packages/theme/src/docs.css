@@ -316,6 +316,21 @@
     }
   }
 
+  /* A live scene in a demo, filling a short framed stage. */
+  .demo-stage {
+    height: 14rem;
+    margin-block-end: var(--space-3);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface-sunken);
+
+    & > canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
   .example {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
