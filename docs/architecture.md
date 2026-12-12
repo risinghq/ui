@@ -118,7 +118,16 @@ sheet once and plans which rules and custom properties live:
 
 The `Rule`, `Selector` and `Declaration.custom` visitors then delete what the
 plan dropped. They never return a kept node, because lightningcss's JS AST round
-trip prints `5%` as `5.0%`.
+trip prints `5%` as `5.0%`. With `prune: false` the visitor only rewrites the
+pinned selectors.
+
+[`packages/build/src/vite.ts`](../packages/build/src/vite.ts) is the `./vite`
+export. Its `transform` hook runs after Vite compiles a sheet, and folds any
+sheet that names `data-theme` or `data-context` with `prune: false`. The same
+hook, with `transformIndexHtml`, collects the words of every other module and
+page. `generateBundle` then prunes each emitted `.css` file against those words
+plus the `var()` reads of the other emitted sheets, so a property one chunk sets
+and another reads stays.
 
 ## Scenes
 

@@ -1,0 +1,91 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { build, createServer, type Rolldown } from "vite";
+import { describe, expect, it } from "vitest";
+
+import { ui, type UiPluginOptions } from "../src/vite.ts";
+
+const theme = fileURLToPath(new URL("../../theme/src/", import.meta.url));
+
+const SHEET = `
+  [data-theme="dusk"] { --hue: 270; }
+  [data-theme="ember"] { --hue: 60; }
+  :root { --unused: 1px; }
+  .card { color: oklch(0.5 0.1 var(--hue)); }
+  .ghost { color: red; }
+  .late { color: blue; }
+`;
+
+/** A Vite app: one page, one script that imports app.css. */
+function app(css: string, script = ""): string {
+  const root = mkdtempSync(join(tmpdir(), "ui-vite-"));
+  writeFileSync(
+    join(root, "index.html"),
+    `<main class="card"></main><script type="module" src="/main.ts"></script>`,
+  );
+  writeFileSync(join(root, "main.ts"), `import "./app.css";\n${script}`);
+  writeFileSync(join(root, "app.css"), css);
+  return root;
+}
+
+async function builtCss(root: string, options: UiPluginOptions) {
+  const out = (await build({
+    root,
+    configFile: false,
+    logLevel: "silent",
+    plugins: [ui(options)],
+    build: { write: false },
+  })) as Rolldown.RolldownOutput;
+  return out.output
+    .filter((file) => file.fileName.endsWith(".css"))
+    .map((file) => (file as Rolldown.OutputAsset).source.toString())
+    .join("");
+}
+
+describe("ui vite plugin", () => {
+  it("builds the sheet for the pinned theme with only what the app uses", async () => {
+    const root = app(SHEET, `document.body.className = "late";`);
+    expect(await builtCss(root, { theme: "dusk" })).toBe(
+      ":root{--hue:270}.card{color:oklch(.5 .1 var(--hue))}.late{color:#00f}",
+    );
+  });
+
+  it("keeps every rule in dev and still resolves the theme", async () => {
+    const root = app(SHEET);
+    const server = await createServer({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      plugins: [ui({ theme: "ember" })],
+      server: { middlewareMode: true, ws: false },
+    });
+    try {
+      const module = await server.transformRequest("/app.css");
+      const code = module?.code ?? "";
+      expect(code).toContain("--hue: 60");
+      expect(code).toContain(".ghost");
+      expect(code).not.toContain("data-theme");
+      expect(code).not.toContain("--hue: 270");
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("folds the kit's own themes away", async () => {
+    const root = app("");
+    const kit = (file: string) => relative(root, join(theme, file));
+    writeFileSync(
+      join(root, "app.css"),
+      `@import "${kit("tokens.css")}";\n@import "${kit("themes.css")}";\n` +
+        `.card { background: var(--surface); }`,
+    );
+    const css = await builtCss(root, { theme: "dusk" });
+    expect(css).not.toContain("data-theme");
+    expect(css).toBe(
+      "@layer rising-tokens{:root{color-scheme:light dark}:root{color-scheme:dark;--surface:oklch(15.5% .012 270)}}.card{background:var(--surface)}",
+    );
+  });
+});

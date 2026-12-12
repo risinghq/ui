@@ -38,12 +38,23 @@ export interface UiCssOptions {
   /** `app` or `site`; omit for `site`. */
   context?: string;
   /** Globs of the files that render markup. */
-  content: string[];
+  content?: string[];
   /** Directory the globs resolve against; defaults to the working directory. */
   cwd?: string;
+  /** The words the markup uses, in place of scanning `content`. */
+  words?: ReadonlySet<string>;
+  /** `false` resolves the theme and context and keeps every rule. */
+  prune?: boolean;
 }
 
 type Words = ReadonlySet<string>;
+
+/** A word set that holds every word, so nothing counts as unused. */
+class EveryWord extends Set<string> {
+  override has(): boolean {
+    return true;
+  }
+}
 type Pinned = ReadonlyMap<string, string | undefined>;
 
 /** Every word in the content files: class names, attribute names and values, tags. */
@@ -66,7 +77,10 @@ export function contentWords(
  * so a returned `5%` would print as `5.0%`.
  */
 export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
-  const words = contentWords(options.content, options.cwd);
+  const words =
+    options.prune === false
+      ? new EveryWord()
+      : (options.words ?? contentWords(options.content ?? [], options.cwd));
   const pinned: Pinned = new Map([
     ["data-theme", options.theme],
     ["data-context", options.context ?? "site"],
@@ -162,7 +176,10 @@ function planSheet(rules: Rule[], pinned: Pinned, words: Words): Plan {
       return !isOverridden(entry, counts.get(name)!);
     });
   }
-  const keepNames = dropUnusedProperties(live, words);
+  const keepNames =
+    words instanceof EveryWord
+      ? new EveryWord()
+      : dropUnusedProperties(live, words);
   const alive = new Set<string>();
   walk(dropUnusedAtRules(live, words, keepNames), (rule) => {
     const key = ruleKey(rule);
