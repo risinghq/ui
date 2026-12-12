@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-context="app">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Layout · risinghq/ui</title>
+    <meta
+      name="description"
+      content="Page and section headers, toolbars, columns, split, bento and card grids, and the site and app shells."
+    />
+    <link rel="stylesheet" href="/src/shell/shell.css" />
+  </head>
+  <body>
+    <!--shell:header-->
+    <div class="app">
+      <!--shell:sidebar-->
+      <main class="app-main">
+        <article class="doc">
+          <h1>Layout</h1>
+          <p class="lead">
+            Classes that place content and space it. They hold no colour, so a
+            page composes them and fills them with components. Every value comes
+            from the tokens, so the same markup is compact in the app context
+            and roomy in the site context.
+            <code>@risinghq/ui-solid/layout</code> renders each one as a
+            component: <code>PageHeader</code>, <code>SectionHeader</code>,
+            <code>Toolbar</code>, <code>Columns</code>, <code>Split</code>,
+            <code>Bento</code> and <code>CardGrid</code>.
+          </p>
+
+          <section class="doc-section" id="page-header">
+            <h2>Page header</h2>
+            <p>
+              The first child holds the title and a line of copy. Any later
+              child is an action row; it wraps under the title when the row runs
+              out of space. <code>data-divided</code> adds a rule under it.
+            </p>
+            <!--example:page-header-->
+          </section>
+
+          <section class="doc-section" id="section-header">
+            <h2>Section header</h2>
+            <p>The same shape one level down, with an <code>h2</code>.</p>
+            <!--example:section-header-->
+          </section>
+
+          <section class="doc-section" id="toolbar">
+            <h2>Toolbar</h2>
+            <p>
+              Filters first; <code>.toolbar-end</code> pushes its controls to
+              the far side.
+            </p>
+            <!--example:toolbar-->
+          </section>
+
+          <section class="doc-section" id="columns">
+            <h2>Columns</h2>
+            <p>
+              Up to <code>--columns</code> equal columns (2 by default,
+              <code>data-columns="3"</code> or <code>"4"</code>). A column drops
+              as soon as each would fall under <code>--column-min</code>, with
+              no media query, so the grid fits whatever box holds it.
+            </p>
+            <!--example:columns-->
+          </section>
+
+          <section class="doc-section" id="split">
+            <h2>Split</h2>
+            <p>
+              Main content beside an <code>&lt;aside&gt;</code> of
+              <code>--split-side</code>. The pair stacks when the main column
+              would drop under <code>--split-min</code> of the row.
+              <code>data-sticky</code> pins the aside under the header.
+            </p>
+            <!--example:split-->
+          </section>
+
+          <section class="doc-section" id="bento">
+            <h2>Bento</h2>
+            <p>
+              Six columns of tiles. A tile spans two unless
+              <code>data-span</code> says 3, 4 or 6, and one row unless
+              <code>data-rows="2"</code>. Tiles stack under 48rem.
+            </p>
+            <!--example:bento-->
+          </section>
+
+          <section class="doc-section" id="card-grid">
+            <h2>Card grid</h2>
+            <p>
+              Cards share <code>--card-rows</code> row tracks (three by
+              default), so titles, bodies and footers line up across each row
+              however long one of them runs.
+            </p>
+            <!--example:card-grid-->
+          </section>
+
+          <section class="doc-section" id="shells">
+            <h2>Shells</h2>
+            <p>
+              Two shells hold every page. Both keep their state in attributes on
+              <code>&lt;html&gt;</code>, and <code>startShell()</code> from
+              <code>@risinghq/theme/shell</code> wires the menu, collapse and
+              panel resize in any framework. The components in
+              <code>@risinghq/ui-solid/shell</code> render the markup and call
+              it, so a page only composes them.
+            </p>
+            <h3 id="site-shell">Site shell</h3>
+            <p>
+              <code>Site</code>, <code>SiteHeader</code> and
+              <code>SiteFooter</code>. The header is sticky, and its links fold
+              behind a menu button under 48rem. The footer holds a brand column
+              and one <code>FooterSection</code> per group of links.
+            </p>
+            <!--example:site-shell-->
+            <h3 id="app-frame">App frame</h3>
+            <p>
+              <code>AppShell frame="viewport"</code> fills the window and
+              scrolls each column on its own. <code>Sidebar</code> collapses to
+              a rail with <code>CollapseButton</code> and becomes a sheet under
+              48rem. <code>Topbar</code> stays pinned over <code>Main</code>,
+              and <code>Panel</code> is resized from its handle by pointer or
+              arrow keys.
+            </p>
+            <!--example:app-frame-->
+          </section>
+        </article>
+      </main>
+    </div>
+    <script type="module" src="/src/shell/prefs.ts"></script>
+  </body>
+</html>

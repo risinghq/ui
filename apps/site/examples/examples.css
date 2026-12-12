@@ -1,0 +1,13 @@
+@import "@risinghq/theme";
+@import "@risinghq/theme/fonts.css";
+@import "@risinghq/theme/theme-fonts.css";
+@import "@risinghq/theme/components.css";
+@import "./tile.css";
+
+:root[data-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+}

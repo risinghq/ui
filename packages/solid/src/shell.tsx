@@ -1,0 +1,293 @@
+// Solid parts for the shells in @risinghq/theme. Each part renders the markup
+// shell.css and layout.css document and passes native attributes through, so
+// a page composes the shell from parts and fills it with its own content.
+// AppShell and SiteHeader wire the shell's behaviour while they are mounted.
+
+import { startShell } from "@risinghq/theme/shell";
+import type { JSX } from "@solidjs/web";
+import { Show, omit, onSettled, type ParentProps } from "solid-js";
+
+type Attrs<E> = JSX.HTMLAttributes<E>;
+
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M2 4.5h12M2 8h12M2 11.5h12"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+    </svg>
+  );
+}
+
+function useShell() {
+  onSettled(() => startShell());
+}
+
+export type AppShellProps = Attrs<HTMLDivElement> & {
+  /** "viewport" fills the window and scrolls the main column on its own;
+   * "page" sits below a page header and scrolls with the page. */
+  frame?: "page" | "viewport";
+};
+
+/** The application frame: a Sidebar, a Main and an optional Panel. */
+export function AppShell(props: AppShellProps) {
+  useShell();
+  const rest = omit(props, "frame", "class");
+  return (
+    <div
+      {...rest}
+      class={["app", props.class]}
+      data-frame={props.frame === "viewport" ? "viewport" : undefined}
+    />
+  );
+}
+
+/** The page-wide bar above an AppShell in the page frame. It leads with the
+ * menu button that opens the sidebar on narrow screens. */
+export function AppHeader(props: Attrs<HTMLElement>) {
+  const rest = omit(props, "class", "children");
+  return (
+    <header {...rest} class={["app-header", props.class]}>
+      <MenuButton class="app-menu" />
+      {props.children}
+    </header>
+  );
+}
+
+export function Logo(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const rest = omit(props, "class");
+  return <a {...rest} class={["app-logo", props.class]} />;
+}
+
+export function Sidebar(props: Attrs<HTMLElement>) {
+  const rest = omit(props, "class");
+  return (
+    <nav aria-label="Main" {...rest} class={["app-sidebar", props.class]} />
+  );
+}
+
+export type SidebarSectionProps = ParentProps<{ title?: string }>;
+
+/** A titled group of SidebarLinks. */
+export function SidebarSection(props: SidebarSectionProps) {
+  return (
+    <section>
+      <Show when={props.title}>{(title) => <h2>{title()}</h2>}</Show>
+      <ul>{props.children}</ul>
+    </section>
+  );
+}
+
+export type SidebarLinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
+  /** Shown alone when the sidebar collapses to a rail. */
+  icon?: JSX.Element;
+  current?: boolean;
+};
+
+export function SidebarLink(props: SidebarLinkProps) {
+  const rest = omit(props, "icon", "current", "children");
+  return (
+    <li>
+      <a
+        aria-current={props.current ? "page" : undefined}
+        title={typeof props.children === "string" ? props.children : undefined}
+        {...rest}
+      >
+        {props.icon}
+        {props.children}
+      </a>
+    </li>
+  );
+}
+
+/** Folds the sidebar to its rail and back, from 48rem. */
+export function CollapseButton(
+  props: JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+) {
+  return (
+    <button
+      data-slot="button"
+      data-variant="ghost"
+      data-size="sm"
+      type="button"
+      aria-label="Collapse sidebar"
+      {...props}
+      data-nav-collapse
+    >
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+        <path d="M6 2.5v11" />
+      </svg>
+    </button>
+  );
+}
+
+/** Opens the sidebar or the site links as a sheet, below 48rem. */
+export function MenuButton(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      aria-expanded="false"
+      aria-label="Menu"
+      {...props}
+      data-nav-toggle
+    >
+      <MenuIcon />
+    </button>
+  );
+}
+
+export function Main(props: Attrs<HTMLElement>) {
+  const rest = omit(props, "class");
+  return <main {...rest} class={["app-main", props.class]} />;
+}
+
+/** The bar pinned to the top of Main. It leads with the menu button, which
+ * shows only while the sidebar is a sheet. */
+export function Topbar(props: Attrs<HTMLDivElement>) {
+  const rest = omit(props, "class", "children");
+  return (
+    <div {...rest} class={["app-topbar", props.class]}>
+      <MenuButton class="app-menu" />
+      {props.children}
+    </div>
+  );
+}
+
+/** The side panel after Main, with the handle that resizes it. */
+export type PanelProps = Attrs<HTMLElement> & {
+  /** Shows a close button and closes on Escape. Under 64rem the panel covers
+   * the main column, so render it only while it has something to show. */
+  onClose?: () => void;
+};
+
+export function Panel(props: PanelProps) {
+  const rest = omit(props, "class", "children", "onClose");
+  onSettled(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) props.onClose?.();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+  return (
+    <>
+      <div
+        class="app-panel-handle"
+        role="separator"
+        tabindex="0"
+        aria-orientation="vertical"
+        aria-label="Resize panel"
+      />
+      <aside aria-label="Details" {...rest} class={["app-panel", props.class]}>
+        <Show when={props.onClose}>
+          {(close) => (
+            <button
+              type="button"
+              class="app-panel-close"
+              data-slot="button"
+              data-variant="ghost"
+              data-size="sm"
+              aria-label="Close panel"
+              onClick={() => close()()}
+            >
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
+          )}
+        </Show>
+        {props.children}
+      </aside>
+    </>
+  );
+}
+
+/** The marketing frame: a SiteHeader, a <main> that fills the window, and a
+ * SiteFooter. Set data-context="site" on <html> beside it. */
+export function Site(props: Attrs<HTMLDivElement>) {
+  const rest = omit(props, "class");
+  return <div {...rest} class={["site", props.class]} />;
+}
+
+export function SiteLogo(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const rest = omit(props, "class");
+  return <a {...rest} class={["site-logo", props.class]} />;
+}
+
+export type SiteHeaderProps = Attrs<HTMLElement> & {
+  logo: JSX.Element;
+  /** The page links: `<li><a>` items. They fold behind the menu button
+   * below 48rem. */
+  links?: JSX.Element;
+  actions?: JSX.Element;
+};
+
+/** The marketing header, first inside Site. */
+export function SiteHeader(props: SiteHeaderProps) {
+  useShell();
+  const rest = omit(props, "class", "logo", "links", "actions");
+  return (
+    <header {...rest} class={["site-header", props.class]}>
+      {props.logo}
+      <Show when={props.links}>
+        <ul class="site-links">{props.links}</ul>
+      </Show>
+      <Show when={props.actions}>
+        <div class="site-actions">{props.actions}</div>
+      </Show>
+      <Show when={props.links}>
+        <MenuButton class="site-menu" />
+      </Show>
+    </header>
+  );
+}
+
+export type SiteFooterProps = Attrs<HTMLElement> & {
+  /** The first column: a logo and a line of copy. */
+  brand?: JSX.Element;
+  /** The last row: copyright, legal links. */
+  bottom?: JSX.Element;
+};
+
+/** The marketing footer. Its children are FooterSections. */
+export function SiteFooter(props: SiteFooterProps) {
+  const rest = omit(props, "class", "brand", "bottom", "children");
+  return (
+    <footer {...rest} class={["site-footer", props.class]}>
+      <div class="footer-columns">
+        <Show when={props.brand}>
+          <div>{props.brand}</div>
+        </Show>
+        {props.children}
+      </div>
+      <Show when={props.bottom}>
+        <div class="footer-bottom">{props.bottom}</div>
+      </Show>
+    </footer>
+  );
+}
+
+export function FooterSection(props: SidebarSectionProps) {
+  return (
+    <section>
+      <h2>{props.title}</h2>
+      <ul>{props.children}</ul>
+    </section>
+  );
+}

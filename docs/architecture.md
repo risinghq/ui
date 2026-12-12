@@ -22,15 +22,16 @@ so a site's unlayered CSS always wins. A site imports `fonts.css` beside it for
 Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
 `--font-mono`:
 
-| File                                                       | Layer           | Holds                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ---------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`fonts.css`](../packages/theme/src/fonts.css)             | none            | The Geist and Geist Mono variable fonts from fontsource, and a `<Family> Fallback` face for each: a local system font scaled to the web font's metrics, so text keeps its size when the web font arrives. Its own registry item.                                                                                                                                                                                      |
-| [`theme-fonts.css`](../packages/theme/src/theme-fonts.css) | none            | The faces the named themes use: Inter, Source Serif 4, Instrument Sans, Hanken Grotesk and JetBrains Mono, each with a metric-matched fallback face. Its own registry item.                                                                                                                                                                                                                                           |
-| [`themes.css`](../packages/theme/src/themes.css)           | `rising-tokens` | The named themes `dusk`, `ember`, `editorial`, `sage`, `oat` and `cobalt`, each a `[data-theme]` block that sets hue, tint, fonts, weights, `--radius-scale`, control shape and a few roles.                                                                                                                                                                                                                          |
-| [`tokens.css`](../packages/theme/src/tokens.css)           | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles and `--shadow-1` to `-3`.                                                                                                                                                                                                                                                                            |
-| [`base.css`](../packages/theme/src/base.css)               | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection.                                                                                                                                                                                                                                                                                                                           |
-| [`layout.css`](../packages/theme/src/layout.css)           | `rising-layout` | The `.site` shell with `.site-header` and `.site-footer`, `.page` (`data-width` `narrow` or `wide`), `.section`, `.stack`, `.cluster`, `.auto-grid`, `.lead`, `.visually-hidden`, and `.prose` for article typography.                                                                                                                                                                                                |
-| [`shell.css`](../packages/theme/src/shell.css)             | `rising-layout` | The application shell: `.app-header` with `.app-logo` and `.app-actions`, and `.app` holding `.app-sidebar` and `.app-main`. The shell fills the viewport below the header and the sticky sidebar draws its rule to the bottom. Below 48rem the sidebar becomes a panel over the content, open while `<html>` has `data-nav-open`, and the `.app-menu` button shows. `--header-height` and `--sidebar-width` size it. |
+| File                                                       | Layer           | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`fonts.css`](../packages/theme/src/fonts.css)             | none            | The Geist and Geist Mono variable fonts from fontsource, and a `<Family> Fallback` face for each: a local system font scaled to the web font's metrics, so text keeps its size when the web font arrives. Its own registry item.                                                                                                                                                                                                                                                                                                                                                                 |
+| [`theme-fonts.css`](../packages/theme/src/theme-fonts.css) | none            | The faces the named themes use: Inter, Source Serif 4, Instrument Sans, Hanken Grotesk and JetBrains Mono, each with a metric-matched fallback face. Its own registry item.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| [`themes.css`](../packages/theme/src/themes.css)           | `rising-tokens` | The named themes `dusk`, `ember`, `editorial`, `sage`, `oat` and `cobalt`, each a `[data-theme]` block that sets hue, tint, fonts, weights, `--radius-scale`, control shape and a few roles.                                                                                                                                                                                                                                                                                                                                                                                                     |
+| [`tokens.css`](../packages/theme/src/tokens.css)           | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles, `--shadow-1` to `-3`, `--header-height` and the stacking order `--z-sticky`, `--z-header`, `--z-drawer`, `--z-overlay`, `--z-tooltip` and `--z-toast`.                                                                                                                                                                                                                                                                                                                         |
+| [`base.css`](../packages/theme/src/base.css)               | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection. A list with a class loses its bullets and indent.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| [`layout.css`](../packages/theme/src/layout.css)           | `rising-layout` | The `.site` shell with `.site-header` and `.site-footer`, `.page` (`data-width` `narrow` or `wide`), `.section`, `.stack`, `.cluster`, `.auto-grid`, the primitives `.columns`, `.split`, `.bento`, `.card-grid`, `.page-header`, `.section-header`, `.toolbar` and `.fade-edges`, `.lead`, `.visually-hidden`, and `.prose` for article typography.                                                                                                                                                                                                                                             |
+| [`shell.css`](../packages/theme/src/shell.css)             | `rising-layout` | The application shell: `.app-header` with `.app-logo` and `.app-actions`, and `.app` holding `.app-sidebar`, `.app-main` with an optional `.app-topbar`, and an optional `.app-panel` behind a resize `.app-panel-handle`. By default the page scrolls below the header; `data-frame="viewport"` fills the window and scrolls each column on its own. From 48rem `data-nav-collapsed` on `<html>` shrinks the sidebar to a rail of icons; below it the sidebar is a sheet, open while `<html>` has `data-nav-open`. `--panel-width` sizes the panel, which overlays the main column under 64rem. |
+| [`shell.ts`](../packages/theme/src/shell.ts)               | none            | The `./shell` export. `startShell()` wires the menu button, the collapse button and the panel handle with listeners on `document`, saves the collapse and panel width to `localStorage`, and returns a function that unwires it. Calls are counted, so each component may call it. `shellPrePaint` is the inline `<head>` script that restores the saved state before the first paint.                                                                                                                                                                                                           |
 
 Every colour is `light-dark(oklch(...))` on `--hue`, or `--accent-hue` for the
 accent, so a site retints the whole palette with one variable and switches with
@@ -177,6 +178,32 @@ differently:
 
 [`vitest.config.ts`](../vitest.config.ts) compiles Svelte and Solid for the
 tests. It sets the node environment so Solid resolves its server build.
+
+### Shell and layout components
+
+`@risinghq/ui-solid` renders the shells and primitives of `@risinghq/theme` as
+components. Each one renders the markup the CSS documents, passes native
+attributes through and merges `class`, so a page composes the frame from parts:
+
+| Entry                                          | Exports                                                                                                                                                                                                                                |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`./shell`](../packages/solid/src/shell.tsx)   | `AppShell` (`frame` `page` or `viewport`), `AppHeader`, `Logo`, `Sidebar`, `SidebarSection`, `SidebarLink`, `CollapseButton`, `MenuButton`, `Main`, `Topbar`, `Panel`, `Site`, `SiteLogo`, `SiteHeader`, `SiteFooter`, `FooterSection` |
+| [`./layout`](../packages/solid/src/layout.tsx) | `PageHeader`, `SectionHeader`, `Toolbar`, `Columns`, `Split`, `Bento`, `BentoTile`, `CardGrid`                                                                                                                                         |
+
+`AppShell` and `SiteHeader` call `startShell()` while they are mounted. `Panel`
+with `onClose` renders a close button and calls `onClose` on Escape; the page
+decides whether the panel renders.
+
+```tsx
+<AppShell frame="viewport">
+  <Sidebar>...</Sidebar>
+  <Main>
+    <Topbar>...</Topbar>
+    <PageHeader title="Invoices" actions={...} />
+  </Main>
+  <Panel onClose={close}>...</Panel>
+</AppShell>
+```
 
 ## Fluid
 
@@ -330,9 +357,9 @@ the set declares.
 `/<name>/index.html`, and [`vite.config.ts`](../apps/site/vite.config.ts) names
 every page as a build input.
 
-The documentation pages (`/`, `/installation/`, `/theme/`, `/components/`,
-`/effects/` and `/frameworks/`) set `data-context="app"` and use the shell from
-`@risinghq/theme`. Their markup is:
+The documentation pages (`/`, `/installation/`, `/theme/`, `/layout/`,
+`/components/`, `/effects/` and `/frameworks/`) set `data-context="app"` and use
+the shell from `@risinghq/theme`. Their markup is:
 
 ```html
 <html data-context="app">
@@ -354,9 +381,10 @@ the current page with `aria-current="page"`. A new page is one entry in `nav.ts`
 and one entry in the page list. The `head()` plugin adds an inline script to
 every `data-context="app"` page that sets `data-theme` and `data-scheme` from
 `?theme=` and `localStorage` before the first paint, and a preload for the Geist
-latin font file. [`src/shell/prefs.ts`](../apps/site/src/shell/prefs.ts) wires
-the theme select, the scheme toggle and the menu button, and saves the choices
-to `localStorage`.
+and Geist Mono latin font files. A page under `/examples/` gets `shellPrePaint`
+in the same script. [`src/shell/prefs.ts`](../apps/site/src/shell/prefs.ts)
+wires the theme select, the scheme toggle and the menu button, and saves the
+choices to `localStorage`.
 
 The effect pages and the framework demos are full-bleed. They share
 [`src/style.css`](../apps/site/src/style.css), and `/effects/` and
@@ -381,6 +409,23 @@ functions, so `tsc` checks it without a Vue compiler.
 
 The Worker in [`wrangler.jsonc`](../wrangler.jsonc) serves `apps/site/dist` as
 static assets on ui.rising.sh.
+
+### Live examples (`/layout/`)
+
+A documentation page writes `<!--example:NAME-->`, and the `examples()` plugin
+in `vite.config.ts` replaces it from [`examples/`](../apps/site/examples) with
+the example and its source, so one file is both:
+
+- `examples/NAME.html` is a fragment. It renders inline in a `.preview` box
+  above a `pre` that holds the same file.
+- `examples/NAME/` is a page with `index.html` and `app.tsx`, built as its own
+  input. It renders in an `iframe`, since a shell owns the window and `<html>`,
+  with a link to the full page and `app.tsx` below it.
+  [`sync.ts`](../apps/site/examples/sync.ts) keeps the frame on the theme and
+  scheme the reader picks on the page.
+
+An unknown name fails the build. `tsconfig.solid.json` type-checks each
+`app.tsx` against the components it imports.
 
 ### ASCII (`/hand/`)
 

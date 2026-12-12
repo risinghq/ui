@@ -1,7 +1,7 @@
 {
   "name": "@risinghq/theme",
   "version": "0.1.0",
-  "description": "Design tokens and element defaults, layout classes, article typography and @ui-sdk component styles shared by every risinghq site.",
+  "description": "Design tokens and element defaults, layout classes, the site and app shells, article typography and @ui-sdk component styles shared by every risinghq site.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -14,6 +14,7 @@
     "./base.css": "./src/base.css",
     "./layout.css": "./src/layout.css",
     "./shell.css": "./src/shell.css",
+    "./shell": "./src/shell.ts",
     "./themes.css": "./src/themes.css",
     "./fonts.css": "./src/fonts.css",
     "./theme-fonts.css": "./src/theme-fonts.css",

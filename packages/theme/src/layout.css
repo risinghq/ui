@@ -2,7 +2,28 @@
    a site's own rules colour and size what sits inside them. The layer loses to
    every unlayered rule and, under tailwind.css, to Tailwind's utilities. */
 @layer rising-layout {
-  /* The site shell: header, a main that fills the viewport, footer. */
+  /* The site shell, for pages in the site context. Markup:
+
+     <body class="site">
+       <header class="site-header">
+         <a class="site-logo"> <svg>..</svg> Name </a>
+         <ul class="site-links"> <li><a>..</a></li> </ul>
+         <div class="site-actions"> .. </div>
+         <button class="site-menu" data-nav-toggle aria-expanded="false" aria-label="Menu">..</button>
+       </header>
+       <main> .. </main>
+       <footer class="site-footer">
+         <div class="footer-columns">
+           <div> brand and a line of copy </div>
+           <section> <h2>Group</h2> <ul><li><a>..</a></li></ul> </section>
+         </div>
+         <div class="footer-bottom"> .. </div>
+       </footer>
+     </body>
+
+     The header and footer line their contents up with .page. Below 48rem the
+     links fold behind the .site-menu button and open as a panel while <html>
+     carries data-nav-open. */
   .site {
     display: flex;
     flex-direction: column;
@@ -13,15 +34,223 @@
     flex: 1;
   }
 
+  .site-header,
+  .site-footer {
+    --_inline: max(
+      var(--page-margin),
+      (100% - var(--page-width)) / 2 + var(--page-margin)
+    );
+  }
+
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: var(--header-height);
+    padding-inline: var(--_inline);
     border-bottom: 1px solid var(--border);
+    background: color-mix(in oklch, var(--surface) 85%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .site-logo {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--fg);
+    font-weight: var(--weight-strong);
+    text-decoration: none;
+
+    & svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: currentColor;
+    }
+  }
+
+  .site-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & a {
+      display: block;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full);
+      color: var(--fg-muted);
+      font-size: var(--text-sm);
+      text-decoration: none;
+      transition: color var(--duration-fast) var(--ease-out);
+
+      &:hover,
+      &[aria-current="page"] {
+        color: var(--fg);
+      }
+    }
+  }
+
+  .site-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  /* The menu button of either shell: hidden until the links fold. */
+  :is(.site-menu, .app-menu) {
+    display: none;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--control);
+    height: var(--control);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--fg);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    & svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  .site-menu {
+    margin-inline-end: calc(var(--space-2) * -1);
+  }
+
+  .app-menu {
+    margin-inline-start: calc(var(--space-2) * -1);
+  }
+
+  @media (max-width: 47.99rem) {
+    .site-header {
+      gap: var(--space-3);
+    }
+
+    .site-menu {
+      display: inline-grid;
+    }
+
+    .site-links {
+      position: fixed;
+      inset: var(--header-height) 0 0 0;
+      z-index: var(--z-drawer);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: var(--space-4) var(--page-margin);
+      background: var(--surface);
+      opacity: 0;
+      visibility: hidden;
+      translate: 0 calc(var(--space-2) * -1);
+      transition:
+        opacity var(--duration-fast) var(--ease-out),
+        translate var(--duration-fast) var(--ease-out),
+        visibility 0s var(--duration-fast);
+
+      & a {
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--border);
+        border-radius: 0;
+        color: var(--fg);
+        font-size: var(--text-lg);
+      }
+    }
+
+    :root[data-nav-open] {
+      overflow: hidden;
+
+      & .site-links {
+        opacity: 1;
+        visibility: visible;
+        translate: 0 0;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          translate var(--duration-fast) var(--ease-out);
+      }
+    }
   }
 
   .site-footer {
-    padding-block: var(--space-6);
+    padding: var(--space-12) var(--_inline) var(--space-8);
     border-top: 1px solid var(--border);
     color: var(--fg-muted);
     font-size: var(--text-sm);
+
+    & a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--fg);
+      }
+    }
+  }
+
+  /* The first cell holds the brand; each later cell is a group of links. */
+  .footer-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: var(--space-8) var(--space-6);
+
+    & > :first-child {
+      grid-column: 1 / -1;
+      max-width: 22rem;
+    }
+
+    & h2 {
+      margin-block-end: var(--space-3);
+      color: var(--fg);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-medium);
+    }
+
+    & ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & li + li {
+      margin-block-start: var(--space-2);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .footer-columns {
+      grid-template-columns: minmax(14rem, 2fr) repeat(
+          auto-fit,
+          minmax(9rem, 1fr)
+        );
+
+      & > :first-child {
+        grid-column: auto;
+      }
+    }
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    margin-block-start: var(--space-10);
+    padding-block-start: var(--space-6);
+    border-top: 1px solid var(--border);
   }
 
   /* A centred column with the page margin on both sides. */
@@ -66,6 +295,213 @@
       minmax(min(var(--grid-min, 16rem), 100%), 1fr)
     );
     gap: var(--grid-gap, var(--space-4));
+  }
+
+  /* Up to --columns equal columns that drop one at a time as each would fall
+     under --column-min, without a media query. */
+  .columns {
+    --_gap: var(--grid-gap, var(--space-4));
+
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(
+          100%,
+          max(
+            var(--column-min, 14rem),
+            (100% - (var(--columns, 2) - 1) * var(--_gap)) / var(--columns, 2)
+          )
+        ),
+        1fr
+      )
+    );
+    gap: var(--_gap);
+
+    &[data-columns="3"] {
+      --columns: 3;
+    }
+
+    &[data-columns="4"] {
+      --columns: 4;
+    }
+  }
+
+  /* Main content beside an <aside> of --split-side. The pair stacks when the
+     main column would drop under --split-min of the row; the aside may sit
+     on either side of the main in source order. */
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--split-gap, var(--space-8));
+
+    & > aside {
+      flex: 1 1 var(--split-side, 18rem);
+    }
+
+    & > :not(aside) {
+      flex: 999 1 0;
+      min-inline-size: var(--split-min, 55%);
+    }
+
+    & > aside[data-sticky] {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-6));
+      align-self: start;
+    }
+  }
+
+  /* A six-column grid of tiles. A tile spans two columns unless data-span
+     says 3, 4 or 6, and one row unless data-rows="2". Tiles stack under
+     48rem. */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: minmax(var(--bento-row, 12rem), auto);
+    grid-auto-flow: dense;
+    gap: var(--grid-gap, var(--space-4));
+
+    & > * {
+      grid-column: span 2;
+    }
+
+    & > [data-span="3"] {
+      grid-column: span 3;
+    }
+
+    & > [data-span="4"] {
+      grid-column: span 4;
+    }
+
+    & > [data-span="6"] {
+      grid-column: 1 / -1;
+    }
+
+    & > [data-rows="2"] {
+      grid-row: span 2;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .bento {
+      grid-template-columns: minmax(0, 1fr);
+
+      /* :is() takes the specificity of [data-span], so it beats the spans. */
+      & > :is(*, [data-span]) {
+        grid-column: auto;
+        grid-row: auto;
+      }
+    }
+  }
+
+  /* Cards in an auto-grid whose rows line up across each grid row: every card
+     shares --card-rows tracks (title, body, footer by default), so a long
+     title in one card pushes the bodies of its neighbours down with it. */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--grid-min, 16rem), 100%), 1fr)
+    );
+    gap: var(--grid-gap, var(--space-4));
+
+    & > * {
+      display: grid;
+      grid-row: span var(--card-rows, 3);
+      grid-template-rows: subgrid;
+      row-gap: var(--card-gap, var(--space-2));
+      align-content: start;
+    }
+  }
+
+  /* A page's title block with its actions at the end. The first child holds
+     the heading and an optional line of copy; any later child is an action
+     row that wraps under the title when space runs out. */
+  .page-header,
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+
+    & > :first-child {
+      flex: 1 1 20rem;
+      min-width: 0;
+    }
+
+    & > :first-child > * + * {
+      margin-block-start: var(--space-2);
+    }
+
+    & > :not(:first-child) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    & p {
+      max-width: var(--prose-width);
+      color: var(--fg-muted);
+    }
+  }
+
+  .page-header {
+    margin-block-end: max(var(--space-6), var(--section-gap) / 2);
+
+    & h1 {
+      font-size: var(--text-3xl);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    &[data-divided] {
+      padding-block-end: var(--space-6);
+      border-bottom: 1px solid var(--border);
+    }
+  }
+
+  .section-header {
+    margin-block-end: var(--space-5);
+
+    & h2 {
+      font-size: var(--text-xl);
+      letter-spacing: var(--tracking-tight);
+    }
+  }
+
+  /* A row of controls over a table or list: filters first, and whatever sits
+     in .toolbar-end pushed to the far side. */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control);
+
+    > input[type="search"] {
+      inline-size: min(100%, 16rem);
+    }
+  }
+
+  .toolbar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  /* Fades the start and end of a scrolling row, such as a logo marquee or a
+     row of chips, into the background. */
+  .fade-edges {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade, var(--space-12)),
+      #000 calc(100% - var(--fade, var(--space-12))),
+      transparent
+    );
   }
 
   .lead {

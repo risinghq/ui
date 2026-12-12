@@ -1,33 +1,55 @@
-/* The application shell: a sticky header over a sidebar and a main column.
+/* The application shell: a sidebar, a main column and an optional side panel.
    Set data-context="app" on <html> beside it. Markup:
 
    <header class="app-header">
-     <button class="app-menu" aria-expanded="false" aria-label="Contents">..</button>
+     <button class="app-menu" data-nav-toggle aria-expanded="false" aria-label="Contents">..</button>
      <a class="app-logo"> <svg>..</svg> Name </a>
      <div class="app-actions"> .. </div>
    </header>
    <div class="app">
-     <nav class="app-sidebar"> <section> <h2>Group</h2> <ul><li><a>..</a></li></ul> </section> </nav>
-     <main class="app-main"> .. </main>
+     <nav class="app-sidebar">
+       <header> logo, in the viewport frame </header>
+       <section> <h2>Group</h2> <ul><li><a> <svg>..</svg> Label </a></li></ul> </section>
+       <footer> <button data-nav-collapse>..</button> </footer>
+     </nav>
+     <main class="app-main">
+       <div class="app-topbar"> breadcrumbs, actions </div>
+       ..
+     </main>
+     <div class="app-panel-handle" role="separator" tabindex="0" aria-label="Resize panel"></div>
+     <aside class="app-panel"> .. </aside>
    </div>
 
-   The sidebar marks the open page with aria-current="page". The shell fills
-   the viewport below the header, so the sidebar rule runs to the bottom on a
-   short page. Below 48rem the sidebar leaves the flow and covers the main
-   column while <html> carries data-nav-open; the .app-menu button shows there,
-   and the site's script toggles the attribute. A site sets --app-width to cap
-   the shell. The layer loses to every unlayered rule. */
+   Two frames share the markup. By default a page-wide .app-header sits above
+   the shell and the page scrolls. With data-frame="viewport" on .app there is
+   no header: the shell fills the window, the logo goes in the sidebar's
+   header, and the main column scrolls on its own, as in a dashboard.
+
+   State lives in attributes on <html>, so any framework, or shell.ts, can
+   drive it:
+   - data-nav-open: below 48rem, the sidebar slides in as a sheet.
+   - data-nav-collapsed: from 48rem, the sidebar shrinks to a rail of icons.
+     Each link needs an icon then; its text hides.
+   - --panel-width: the side panel's width, clamped to --panel-min and
+     --panel-max. Under 64rem the panel overlays the main column.
+
+   The sidebar marks the open page with aria-current="page". A site sets
+   --app-width to cap the shell. The layer loses to every unlayered rule. */
 @layer rising-layout {
   :root {
-    --header-height: 3.5rem;
     --sidebar-width: 15rem;
+    --sidebar-rail: 3.25rem;
+    --panel-width: 25rem;
+    --panel-min: 20rem;
+    --panel-max: 40rem;
+    --topbar-height: 2.75rem;
     scroll-padding-block-start: calc(var(--header-height) + var(--space-4));
   }
 
   .app-header {
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: var(--z-header);
     display: flex;
     align-items: center;
     gap: var(--space-3);
@@ -63,48 +85,61 @@
     margin-inline-start: auto;
   }
 
-  .app-menu {
-    display: none;
-    flex-shrink: 0;
-    place-items: center;
-    width: var(--control);
-    height: var(--control);
-    margin-inline-start: calc(var(--space-2) * -1);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--fg);
-    cursor: pointer;
-
-    &:hover {
-      background: var(--surface-hover);
-    }
-
-    & svg {
-      width: 1rem;
-      height: 1rem;
-    }
-  }
-
   .app {
-    display: grid;
-    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    --_top: var(--header-height);
+    --_sidebar: var(--sidebar-width);
+
+    display: flex;
     width: 100%;
     max-width: var(--app-width, none);
-    min-height: calc(100dvh - var(--header-height));
+    min-height: calc(100dvh - var(--_top));
     margin-inline: auto;
+  }
+
+  .app[data-frame="viewport"] {
+    --_top: 0px;
+
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+
+    & > .app-main {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-padding-block-start: calc(var(--topbar-height) + var(--space-4));
+    }
   }
 
   .app-sidebar {
     position: sticky;
-    top: var(--header-height);
-    align-self: start;
-    height: calc(100dvh - var(--header-height));
+    top: var(--_top);
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: var(--_sidebar);
+    height: calc(100dvh - var(--_top));
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--space-6) var(--space-4) var(--space-6) var(--page-margin);
     border-inline-end: 1px solid var(--border);
+    background: var(--surface);
+    transition:
+      width var(--duration) var(--ease-out),
+      padding var(--duration) var(--ease-out);
+
+    & > header {
+      display: flex;
+      align-items: center;
+      min-height: var(--control);
+      margin-block-end: var(--space-6);
+      padding-inline: var(--space-2);
+    }
+
+    & > footer {
+      margin-block-start: auto;
+      padding-block-start: var(--space-6);
+    }
 
     & section + section {
       margin-block-start: var(--space-6);
@@ -113,12 +148,14 @@
     & h2 {
       margin: 0 0 var(--space-2);
       padding-inline: var(--space-2);
+      overflow: hidden;
       color: var(--fg-subtle);
       font-family: var(--font-mono);
       font-size: var(--text-xs);
       font-weight: var(--weight-regular);
       letter-spacing: var(--tracking-caps);
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     & ul {
@@ -128,12 +165,17 @@
     }
 
     & a {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: var(--control-sm);
       padding: var(--space-1) var(--space-2);
+      overflow: hidden;
       border-radius: var(--radius-sm);
       color: var(--fg-muted);
       font-size: var(--text-sm);
       text-decoration: none;
+      white-space: nowrap;
 
       &:hover {
         background: var(--surface-hover);
@@ -145,53 +187,184 @@
         color: var(--fg);
         font-weight: var(--weight-medium);
       }
+
+      & svg {
+        flex: none;
+        width: 1rem;
+        height: 1rem;
+      }
     }
   }
 
   .app-main {
+    flex: 1;
     min-width: 0;
     padding: var(--space-8) var(--page-margin) var(--space-24);
   }
 
-  @media (max-width: 47.99rem) {
-    .app {
-      grid-template-columns: minmax(0, 1fr);
+  /* A bar pinned to the top of the main column, for breadcrumbs and page
+     actions. It spans the column's padding. */
+  .app-topbar {
+    position: sticky;
+    top: var(--_top);
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--topbar-height);
+    margin: 0 calc(var(--page-margin) * -1) var(--space-8);
+    padding-inline: var(--page-margin);
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in oklch, var(--surface) 85%, transparent);
+    backdrop-filter: blur(12px);
+    font-size: var(--text-sm);
+  }
+
+  .app-main:has(> .app-topbar:first-child) {
+    padding-block-start: 0;
+  }
+
+  .app-panel {
+    position: sticky;
+    top: var(--_top);
+    flex: none;
+    width: clamp(var(--panel-min), var(--panel-width), var(--panel-max));
+    height: calc(100dvh - var(--_top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-6) var(--space-5);
+    border-inline-start: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .app-panel-close {
+    float: inline-end;
+    margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 var(--space-2);
+  }
+
+  /* Sits on the panel's border; its hit area is wider than the line. */
+  .app-panel-handle {
+    position: sticky;
+    top: var(--_top);
+    z-index: var(--z-sticky);
+    flex: none;
+    width: 1px;
+    height: calc(100dvh - var(--_top));
+    margin-inline-end: -1px;
+    outline: none;
+    cursor: col-resize;
+    touch-action: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline: calc(var(--space-1) * -1);
     }
 
+    &:hover,
+    &:focus-visible,
+    &[data-dragging] {
+      background: var(--accent);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    :root[data-nav-collapsed] .app {
+      --_sidebar: var(--sidebar-rail);
+
+      & .app-sidebar {
+        padding-inline: var(--space-2);
+
+        & > header {
+          justify-content: center;
+          padding-inline: 0;
+        }
+
+        /* A group title turns into a rule, so the links keep their place. */
+        & h2 {
+          height: 1px;
+          margin-inline: var(--space-2);
+          padding: 0;
+          background: var(--border);
+          font-size: 0;
+        }
+
+        & a {
+          justify-content: center;
+          gap: 0;
+          font-size: 0;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 63.99rem) {
+    .app-panel {
+      position: fixed;
+      inset: var(--_top) 0 0 auto;
+      z-index: var(--z-drawer);
+      width: min(
+        100%,
+        clamp(var(--panel-min), var(--panel-width), var(--panel-max))
+      );
+      height: auto;
+      box-shadow: var(--shadow-3);
+    }
+
+    .app-panel-handle {
+      display: none;
+    }
+  }
+
+  /* Under 48rem the sidebar is a sheet from the start edge over a backdrop.
+     A click on the backdrop lands on .app itself. */
+  @media (max-width: 47.99rem) {
     .app-menu {
       display: inline-grid;
     }
 
     .app-sidebar {
       position: fixed;
-      inset: var(--header-height) 0 0 0;
-      z-index: 10;
-      /* Box alignment applies to a fixed box too: start would shrink the
-         panel to its links. */
-      align-self: stretch;
+      inset: var(--_top) auto 0 0;
+      z-index: var(--z-drawer);
+      width: min(var(--sidebar-width) + var(--space-8), 85vw);
       height: auto;
-      padding: var(--space-4) var(--page-margin) var(--space-12);
-      border: 0;
-      background: var(--surface);
+      padding: var(--space-4) var(--space-4) var(--space-12);
+      visibility: hidden;
+      translate: -100% 0;
+      transition:
+        translate var(--duration) var(--ease-out),
+        visibility 0s var(--duration);
+    }
+
+    .app::after {
+      content: "";
+      position: fixed;
+      inset: var(--_top) 0 0 0;
+      z-index: calc(var(--z-drawer) - 1);
+      background: color-mix(in oklch, #000 35%, transparent);
       opacity: 0;
       visibility: hidden;
-      translate: 0 calc(var(--space-2) * -1);
       transition:
-        opacity var(--duration-fast) var(--ease-out),
-        translate var(--duration-fast) var(--ease-out),
-        visibility 0s var(--duration-fast);
+        opacity var(--duration) var(--ease-out),
+        visibility 0s var(--duration);
     }
 
     :root[data-nav-open] {
       overflow: hidden;
 
       & .app-sidebar {
-        opacity: 1;
         visibility: visible;
         translate: 0 0;
-        transition:
-          opacity var(--duration-fast) var(--ease-out),
-          translate var(--duration-fast) var(--ease-out);
+        transition: translate var(--duration) var(--ease-out);
+      }
+
+      & .app::after {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity var(--duration) var(--ease-out);
       }
     }
   }
