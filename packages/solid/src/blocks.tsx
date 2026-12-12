@@ -1,0 +1,432 @@
+// Whole page sections styled by the theme's blocks.css. App blocks fill a
+// Main; site blocks are each one section of a marketing page. Every block
+// takes data and slots, so a page is a list of blocks with its copy.
+
+import type { JSX } from "@solidjs/web";
+import { For, Show, children, createMemo, createSignal, omit } from "solid-js";
+
+import { Button } from "./button.tsx";
+import { Accordion } from "./disclosure.tsx";
+import {
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  Stat,
+  type StatProps,
+} from "./elements.tsx";
+import { PageHeader, SectionHeader } from "./layout.tsx";
+
+type Attrs<E> = JSX.HTMLAttributes<E>;
+
+type Heading = {
+  title: JSX.Element;
+  description?: JSX.Element;
+};
+
+export type DashboardProps = Omit<Attrs<HTMLDivElement>, "title"> &
+  Heading & {
+    actions?: JSX.Element;
+    /** The headline figures, in one strip under the header. */
+    stats?: StatProps[];
+  };
+
+/** A page header, a strip of figures, then the page's own content. */
+export function Dashboard(props: DashboardProps) {
+  const rest = omit(
+    props,
+    "class",
+    "title",
+    "description",
+    "actions",
+    "stats",
+    "children",
+  );
+  return (
+    <div {...rest} class={["dashboard", props.class]}>
+      <PageHeader
+        title={props.title}
+        description={props.description}
+        actions={props.actions}
+      />
+      <Show when={props.stats?.length}>
+        <StatRow stats={props.stats ?? []} />
+      </Show>
+      {props.children}
+    </div>
+  );
+}
+
+/** Figures in one bordered strip, as many per row as fit. */
+export function StatRow(props: Attrs<HTMLDivElement> & { stats: StatProps[] }) {
+  const rest = omit(props, "class", "stats");
+  return (
+    <div {...rest} class={["stat-row", props.class]}>
+      <For each={props.stats}>{(stat) => <Stat {...stat} />}</For>
+    </div>
+  );
+}
+
+export type SettingsPageProps = Omit<Attrs<HTMLDivElement>, "title"> &
+  Heading & {
+    /** Links to the sections by id, shown beside them on wide screens. */
+    nav?: { label: JSX.Element; href: string }[];
+  };
+
+/** A page header over a column of SettingsSection cards. */
+export function SettingsPage(props: SettingsPageProps) {
+  const rest = omit(props, "class", "title", "description", "nav", "children");
+  return (
+    <div {...rest} class={["settings", props.class]}>
+      <PageHeader title={props.title} description={props.description} />
+      <Show when={props.nav?.length}>
+        <nav class="settings-nav" aria-label="Settings">
+          <For each={props.nav}>
+            {(link) => <a href={link.href}>{link.label}</a>}
+          </For>
+        </nav>
+      </Show>
+      <div class="settings-sections">{props.children}</div>
+    </div>
+  );
+}
+
+export type SettingsSectionProps = Omit<
+  JSX.FormHTMLAttributes<HTMLFormElement>,
+  "title" | "action"
+> &
+  Heading & {
+    /** A line at the start of the footer, such as a limit or a docs link. */
+    hint?: JSX.Element;
+    /** The footer's end, usually the save button. */
+    action?: JSX.Element;
+  };
+
+/** One setting as a form card: title, fields, then a hint and its save. */
+export function SettingsSection(props: SettingsSectionProps) {
+  const rest = omit(
+    props,
+    "class",
+    "title",
+    "description",
+    "hint",
+    "action",
+    "children",
+  );
+  return (
+    <form {...rest} data-slot="card" class={["settings-section", props.class]}>
+      <CardHeader>
+        <CardTitle level={2}>{props.title}</CardTitle>
+        <Show when={props.description}>
+          <CardDescription>{props.description}</CardDescription>
+        </Show>
+      </CardHeader>
+      <CardContent>{props.children}</CardContent>
+      <Show when={props.hint || props.action}>
+        <CardFooter>
+          <p class="settings-hint">{props.hint}</p>
+          {props.action}
+        </CardFooter>
+      </Show>
+    </form>
+  );
+}
+
+export type ListDetailProps<T> = Omit<Attrs<HTMLDivElement>, "children"> & {
+  items: T[];
+  /** A stable key per item; it names the selection. */
+  key: (item: T) => string;
+  label: (item: T) => JSX.Element;
+  meta?: (item: T) => JSX.Element;
+  detail: (item: T) => JSX.Element;
+  /** The key selected at first; it follows the prop when the prop changes. */
+  selected?: string;
+  onSelect?: (key: string | undefined) => void;
+  /** Shown in the detail pane while nothing is selected. */
+  empty?: JSX.Element;
+  /** The back button's label on a narrow pane. */
+  backLabel?: string;
+};
+
+/** A list beside the item it selects; one pane at a time when narrow. */
+export function ListDetail<T>(props: ListDetailProps<T>) {
+  const rest = omit(
+    props,
+    "class",
+    "items",
+    "key",
+    "label",
+    "meta",
+    "detail",
+    "selected",
+    "onSelect",
+    "empty",
+    "backLabel",
+  );
+  const [selected, setSelected] = createSignal(() => props.selected);
+  const current = createMemo(() => {
+    const key = selected();
+    return key === undefined
+      ? undefined
+      : props.items.find((item) => props.key(item) === key);
+  });
+  const select = (key: string | undefined) => {
+    setSelected(key);
+    props.onSelect?.(key);
+  };
+
+  return (
+    <div
+      {...rest}
+      class={["list-detail", props.class]}
+      data-selected={current() ? "" : undefined}
+    >
+      <ul class="list-detail-list">
+        <For each={props.items}>
+          {(item) => (
+            <li>
+              <button
+                type="button"
+                aria-current={
+                  props.key(item) === selected() ? "true" : undefined
+                }
+                onClick={() => select(props.key(item))}
+              >
+                <span class="list-detail-title">{props.label(item)}</span>
+                <Show when={props.meta}>
+                  {(meta) => (
+                    <span class="list-detail-meta">{meta()(item)}</span>
+                  )}
+                </Show>
+              </button>
+            </li>
+          )}
+        </For>
+      </ul>
+      <div class="list-detail-pane">
+        <Show
+          when={current()}
+          fallback={
+            <div class="list-detail-empty">
+              {props.empty ?? "Nothing selected"}
+            </div>
+          }
+        >
+          {(entry) => (
+            <>
+              <Button
+                class="list-detail-back"
+                variant="ghost"
+                size="sm"
+                onClick={() => select(undefined)}
+              >
+                {props.backLabel ?? "Back"}
+              </Button>
+              {props.detail(entry())}
+            </>
+          )}
+        </Show>
+      </div>
+    </div>
+  );
+}
+
+export type HeroProps = Omit<Attrs<HTMLElement>, "title"> & {
+  /** A short line above the title: a release, a category. */
+  eyebrow?: JSX.Element;
+  title: JSX.Element;
+  lead?: JSX.Element;
+  /** Buttons or links, the primary one first. */
+  actions?: JSX.Element;
+  /** A screenshot or video under the copy. */
+  media?: JSX.Element;
+  align?: "start" | "center";
+};
+
+/** The section that opens a landing page. */
+export function Hero(props: HeroProps) {
+  const rest = omit(
+    props,
+    "class",
+    "eyebrow",
+    "title",
+    "lead",
+    "actions",
+    "media",
+    "align",
+  );
+  return (
+    <section
+      {...rest}
+      class={["hero", props.class]}
+      data-align={props.align === "center" ? "center" : undefined}
+    >
+      <div class="page">
+        <Show when={props.eyebrow}>
+          <p class="hero-eyebrow">{props.eyebrow}</p>
+        </Show>
+        <h1>{props.title}</h1>
+        <Show when={props.lead}>
+          <p class="lead">{props.lead}</p>
+        </Show>
+        <Show when={props.actions}>
+          <div class="cluster">{props.actions}</div>
+        </Show>
+        <Show when={props.media}>
+          <div class="hero-media">{props.media}</div>
+        </Show>
+      </div>
+    </section>
+  );
+}
+
+export type Feature = {
+  icon?: JSX.Element;
+  title: JSX.Element;
+  text: JSX.Element;
+};
+
+export type FeaturesProps = Omit<Attrs<HTMLElement>, "title"> &
+  Heading & {
+    items: Feature[];
+  };
+
+/** A heading over a grid of short features, each with an optional icon. */
+export function Features(props: FeaturesProps) {
+  const rest = omit(props, "class", "title", "description", "items");
+  return (
+    <section {...rest} class={["features", props.class]}>
+      <div class="page">
+        <SectionHeader title={props.title} description={props.description} />
+        <ul class="features-grid">
+          <For each={props.items}>
+            {(item) => (
+              <li class="feature">
+                <Show when={item.icon}>
+                  <span class="feature-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                </Show>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export type LogoRowProps = Attrs<HTMLElement> & {
+  /** A line over the logos, such as "Used by". */
+  label?: JSX.Element;
+};
+
+/** Customer or partner logos, muted, in one wrapping row. Each child is a logo. */
+export function LogoRow(props: LogoRowProps) {
+  const rest = omit(props, "class", "label", "children");
+  const resolved = children(() => props.children);
+  const logos = createMemo(() => resolved.toArray());
+  return (
+    <section {...rest} class={["logo-row", props.class]}>
+      <div class="page">
+        <Show when={props.label}>
+          <p class="logo-row-label">{props.label}</p>
+        </Show>
+        <ul class="logo-row-items">
+          <For each={logos()}>{(logo) => <li>{logo}</li>}</For>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export type Plan = {
+  name: JSX.Element;
+  /** The figure, such as "$20" or "Free". */
+  price: JSX.Element;
+  /** Follows the price, such as "per month". */
+  period?: JSX.Element;
+  description?: JSX.Element;
+  features: JSX.Element[];
+  /** The plan's call to action, usually a Button or link. */
+  action: JSX.Element;
+  /** Outlines the plan and adds a badge. */
+  featured?: boolean;
+  badge?: JSX.Element;
+};
+
+export type PricingProps = Omit<Attrs<HTMLElement>, "title"> &
+  Heading & {
+    plans: Plan[];
+  };
+
+/** Plans side by side, each with its price, features and call to action. */
+export function Pricing(props: PricingProps) {
+  const rest = omit(props, "class", "title", "description", "plans");
+  return (
+    <section {...rest} class={["pricing", props.class]}>
+      <div class="page">
+        <SectionHeader title={props.title} description={props.description} />
+        <ul class="pricing-plans">
+          <For each={props.plans}>
+            {(plan) => (
+              <li class="plan" data-featured={plan.featured ? "" : undefined}>
+                <h3>
+                  {plan.name}
+                  <Show when={plan.featured && plan.badge}>
+                    <span data-slot="badge" data-tone="accent">
+                      {plan.badge}
+                    </span>
+                  </Show>
+                </h3>
+                <p class="plan-price">
+                  <strong>{plan.price}</strong>
+                  {plan.period}
+                </p>
+                <Show when={plan.description}>
+                  <p>{plan.description}</p>
+                </Show>
+                <ul class="plan-features">
+                  <For each={plan.features}>
+                    {(feature) => <li>{feature}</li>}
+                  </For>
+                </ul>
+                {plan.action}
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export type Question = { question: JSX.Element; answer: JSX.Element };
+
+export type FAQProps = Omit<Attrs<HTMLElement>, "title"> &
+  Heading & {
+    items: Question[];
+  };
+
+/** A heading beside an accordion of questions; stacked when narrow. */
+export function FAQ(props: FAQProps) {
+  const rest = omit(props, "class", "title", "description", "items");
+  const items = createMemo(() =>
+    props.items.map((item, i) => ({
+      value: `q${i}`,
+      title: item.question,
+      content: item.answer,
+    })),
+  );
+  return (
+    <section {...rest} class={["faq", props.class]}>
+      <div class="page">
+        <SectionHeader title={props.title} description={props.description} />
+        <Accordion items={items()} />
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,19 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`Dashboard` puts a page header over a strip of figures, then its children.
+
+<Example name="dashboard" />
+
+## Props
+
+| Prop          | Type          | Holds                                         |
+| ------------- | ------------- | --------------------------------------------- |
+| `title`       | element       | The page's h1.                                |
+| `description` | element       | The line under the title.                     |
+| `actions`     | element       | Buttons at the end of the header row.         |
+| `stats`       | `StatProps[]` | The figures, as many per row as fit at 12rem. |
+
+`StatRow` renders the strip alone. Each figure takes the `Stat` element's props:
+`label`, `value`, `delta` and `trend`.

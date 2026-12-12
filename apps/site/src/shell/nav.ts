@@ -188,6 +188,40 @@ export const NAV: Group[] = [
     ],
   },
   {
+    title: "Blocks",
+    pages: [
+      {
+        title: "Overview",
+        href: "/blocks/",
+        description:
+          "Whole sections of a page: a dashboard, a settings page, a hero, a pricing table. Each takes data and slots.",
+        source: "blocks/index",
+      },
+      ...generated("blocks", [
+        [
+          "dashboard",
+          "Dashboard",
+          "A page header, a strip of figures and the page's content.",
+        ],
+        [
+          "settings",
+          "Settings page",
+          "Settings as form cards, each with its own save.",
+        ],
+        [
+          "list-detail",
+          "List and detail",
+          "A list beside the item it selects, one pane at a time when narrow.",
+        ],
+        [
+          "landing",
+          "Landing page",
+          "Hero, logos, features, pricing and questions.",
+        ],
+      ]),
+    ],
+  },
+  {
     title: "Scroll",
     pages: [
       {

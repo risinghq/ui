@@ -2,7 +2,7 @@
 // renders the data-slot markup that file styles; native attributes pass
 // through to the outer element.
 
-import type { JSX } from "@solidjs/web";
+import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, createSignal, omit } from "solid-js";
 
 type Attrs<E> = JSX.HTMLAttributes<E>;
@@ -32,8 +32,20 @@ export function CardHeader(props: Attrs<HTMLElement>) {
   return <header {...props} data-slot="card-header" />;
 }
 
-export function CardTitle(props: Attrs<HTMLHeadingElement>) {
-  return <h3 {...props} data-slot="card-title" />;
+export type CardTitleProps = Attrs<HTMLHeadingElement> & {
+  /** The heading level; 2 for a card directly under the page title. */
+  level?: 2 | 3 | 4;
+};
+
+export function CardTitle(props: CardTitleProps) {
+  const rest = omit(props, "level");
+  return (
+    <Dynamic
+      component={`h${props.level ?? 3}`}
+      {...rest}
+      data-slot="card-title"
+    />
+  );
 }
 
 export function CardDescription(props: Attrs<HTMLParagraphElement>) {

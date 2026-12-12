@@ -1,0 +1,23 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`ListDetail` shows a list beside the item it selects. Under 40rem of its own
+width it shows one pane at a time, and the detail pane gets a back button.
+
+<Example name="list-detail" />
+
+## Props
+
+| Prop       | Type                | Holds                                             |
+| ---------- | ------------------- | ------------------------------------------------- |
+| `items`    | `T[]`               | The list.                                         |
+| `key`      | `(item) => string`  | A stable key per item.                            |
+| `label`    | `(item) => element` | The item's title in the list.                     |
+| `meta`     | `(item) => element` | A second line under the title.                    |
+| `detail`   | `(item) => element` | The selected item's pane.                         |
+| `selected` | `string`            | The key selected at first.                        |
+| `onSelect` | `(key) => void`     | Runs on each selection, with `undefined` on back. |
+| `empty`    | element             | The pane while nothing is selected.               |
+
+The `--list-detail-height` property sets the block's minimum height.

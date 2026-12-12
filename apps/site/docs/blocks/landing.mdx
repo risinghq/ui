@@ -1,0 +1,34 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+A landing page is the site shell around site blocks: `Hero`, `LogoRow`,
+`Features`, `Pricing` and `FAQ`, then `SiteFooter`.
+
+<Example name="landing" />
+
+## Hero
+
+`Hero` takes an `eyebrow`, a `title`, a `lead`, `actions` and an optional
+`media` slot for a screenshot. `align="center"` centres the copy.
+
+## Logo row
+
+`LogoRow` shows each child as one muted logo in a wrapping row, under an
+optional `label`. A logo takes its colour on hover.
+
+## Features
+
+`Features` takes a `title`, a `description` and `items`, each with an optional
+`icon`, a `title` and a `text`.
+
+## Pricing
+
+`Pricing` takes `plans`. Each plan has a `name`, a `price`, an optional `period`
+and `description`, a list of `features` and an `action`. A `featured` plan gets
+an outline and its `badge`.
+
+## FAQ
+
+`FAQ` puts its heading beside an accordion of `items`, each a `question` and an
+`answer`. The two stack under 56rem.
