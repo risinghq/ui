@@ -269,6 +269,23 @@
     /* The selected item in a nav, a segmented control or a list. */
     --selected-bg: var(--surface-active);
     --selected-fg: var(--fg);
+    --selected-shadow: 0 0 #0000;
+    /* The app shell. The sidebar and panel sit on the ground, split from
+       the main column by the rule. An inset shell sets the main column's
+       margin and radius (both shorthands), so it reads as a card on the
+       ground. A nav icon sits in a chip when the chip padding is above 0. */
+    --shell-ground: var(--surface);
+    --shell-rule: var(--border);
+    --shell-main-bg: var(--surface);
+    --shell-main-shadow: 0 0 #0000;
+    --shell-inset: 0px;
+    --radius-shell: 0px;
+    --nav-chip-pad: 0px;
+    --nav-chip-bg: transparent;
+    --nav-chip-fg: currentColor;
+    --nav-chip-current-bg: transparent;
+    --nav-chip-current-fg: currentColor;
+    --radius-chip: var(--radius-sm);
     /* The selected tab: an underline by default. A segmented look sets a
        track fill, drops the rule, insets the tabs and rounds them. */
     --tab-selected-bg: transparent;

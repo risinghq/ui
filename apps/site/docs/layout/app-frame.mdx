@@ -9,6 +9,33 @@ by pointer or arrow keys.
 
 <Example name="app-frame" />
 
+## Subtrees and bottom tabs
+
+`SidebarLink items={...}` nests child links under a link. Each child hangs from
+a rounded elbow on a line under the parent's icon, and the line down to the open
+page is darker. The rail hides the subtree.
+
+`TabBar` holds three to five `TabBarLink`s, last inside `AppShell`. Under 48rem
+it pins them to the bottom edge, and the main column pads to clear it. The menu
+button still opens the full sidebar.
+
+## Shell character
+
+The theme sets how the shell looks, so the same markup takes each brand's shell.
+Pick a brand theme in the header to compare.
+
+| Token                                    | Effect                                                                            |
+| ---------------------------------------- | --------------------------------------------------------------------------------- |
+| `--shell-ground`, `--shell-rule`         | The sidebar's and panel's fill, and the line between them and the main column.    |
+| `--shell-inset`, `--radius-shell`        | The main column's margin and radius. Set both to draw it as a card on the ground. |
+| `--shell-main-bg`, `--shell-main-shadow` | The main column's fill and its ring or shadow.                                    |
+| `--nav-chip-pad`, `--nav-chip-bg`        | Puts each nav icon in a chip. `--nav-chip-current-bg` fills the open page's chip. |
+| `--selected-bg`, `--selected-shadow`     | The open page's row in the sidebar and its pill in the tab bar.                   |
+
+work360 insets the main column as a card. growth puts icons in chips and lifts
+the open row. earshot lifts it on a ledge. Under 48rem the main column drops its
+inset.
+
 ## Behaviour
 
 The shell keeps its state in attributes on `<html>`, and `startShell()` from
@@ -30,5 +57,7 @@ import {
   Topbar,
   Main,
   Panel,
+  TabBar,
+  TabBarLink,
 } from "@risinghq/ui/solid/shell";
 ```
