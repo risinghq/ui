@@ -76,6 +76,19 @@
     --duration-fast: 100ms;
     --duration: 150ms;
     --duration-slow: 300ms;
+
+    /* Character: how controls and surfaces behave, apart from their colour.
+       A theme sets these to give a brand its own feel; see the theme page. */
+    --density: 1;
+    --edge-width: 1px;
+    --ledge: 0px;
+    --press-scale: 0.97;
+    --font-features: normal;
+    --label-transform: none;
+    --label-tracking: normal;
+    --eyebrow-transform: uppercase;
+    --focus-width: 2px;
+    --focus-offset: 2px;
   }
 
   /* Colour, radius and shadow derive from --hue, --tint, --accent-hue and
@@ -88,6 +101,13 @@
     --radius-lg: calc(var(--radius-base) * 1.5 * var(--radius-scale));
     --radius-control: var(--radius-md);
     --radius-control-sm: var(--radius-sm);
+    --radius-control-lg: var(--radius-control);
+    --radius-card: var(--radius-lg);
+    --control-sm: calc(var(--control-sm-base) * var(--density));
+    --control: calc(var(--control-base) * var(--density));
+    --control-lg: calc(var(--control-lg-base) * var(--density));
+    /* A press sinks a ledged control by its whole ledge. */
+    --press-y: var(--ledge);
   }
 
   :root,
@@ -230,6 +250,29 @@
       0 0 8px color-mix(in oklch, #000 16%, transparent),
       0 8px 64px -16px color-mix(in oklch, #000 48%, transparent),
       0 24px 56px -16px color-mix(in oklch, #000 8%, transparent);
+
+    /* Surfaces: the edge, the resting shadow and the ledge under a raised
+       control and a card. A theme picks a surface model by setting them:
+       border (the default), ring (no edge, a 1px shadow ring), ledge (a solid
+       offset under the control) or flat (none of them). Components list
+       these with the ledge in one box-shadow, so a shadow token is always a
+       shadow: write 0 0 #0000 for none. */
+    --edge: var(--border);
+    --control-shadow: var(--shadow-1);
+    --ledge-color: var(--border-strong);
+    --card-edge: var(--border);
+    --card-shadow: var(--shadow-1);
+
+    /* The selected item in a nav, a segmented control or a list. */
+    --selected-bg: var(--surface-active);
+    --selected-fg: var(--fg);
+    /* The selected tab: an underline by default. */
+    --tab-selected-bg: transparent;
+    --tab-selected-fg: var(--fg);
+    --tab-selected-shadow: inset 0 -2px var(--fg);
+
+    --heading-weight: var(--weight-strong);
+    --eyebrow-tracking: var(--tracking-caps);
   }
 
   :root,
@@ -254,9 +297,9 @@
     --radius-base: 0.5rem;
 
     /* Controls: the height of a button, input or select trigger. */
-    --control-sm: 1.75rem;
-    --control: 2rem;
-    --control-lg: 2.5rem;
+    --control-sm-base: 1.75rem;
+    --control-base: 2rem;
+    --control-lg-base: 2.5rem;
   }
 
   @media (min-width: 40rem) {
@@ -295,9 +338,9 @@
 
     --radius-base: 0.375rem;
 
-    --control-sm: 1.5rem;
-    --control: 1.75rem;
-    --control-lg: 2rem;
+    --control-sm-base: 1.5rem;
+    --control-base: 1.75rem;
+    --control-lg-base: 2rem;
   }
 
   @media (prefers-reduced-motion: reduce) {

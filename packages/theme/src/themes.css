@@ -26,7 +26,7 @@
     --surface-raised: oklch(0.2 0.015 270);
     --border: color-mix(in oklch, white 8%, transparent);
     --border-strong: color-mix(in oklch, white 16%, transparent);
-    --shadow-1: none;
+    --shadow-1: 0 0 #0000;
     --shadow-2: 0 8px 24px color-mix(in oklch, #000 40%, transparent);
     --shadow-3: 0 24px 64px color-mix(in oklch, #000 60%, transparent);
   }
@@ -76,7 +76,7 @@
     --surface-raised: light-dark(oklch(0.995 0.004 85), var(--neutral-3));
     --accent-fill: oklch(0.5 0.19 35);
     --accent: light-dark(oklch(0.5 0.19 35), oklch(0.78 0.14 45));
-    --shadow-1: none;
+    --shadow-1: 0 0 #0000;
     --shadow-2: 0 2px 8px color-mix(in oklch, #000 10%, transparent);
   }
 
@@ -97,7 +97,7 @@
     --accent: light-dark(oklch(0.45 0.14 135), oklch(0.86 0.18 135));
     --on-accent: oklch(0.2 0.05 135);
     --focus: light-dark(oklch(0.55 0.15 135), oklch(0.86 0.19 135));
-    --shadow-1: none;
+    --shadow-1: 0 0 #0000;
   }
 
   /* Oatmeal, near-black pills, electric blue links. After Auxia. */
@@ -120,7 +120,7 @@
     --accent-fill-hover: oklch(0.42 0.28 265);
     --accent: light-dark(oklch(0.47 0.28 265), oklch(0.75 0.14 265));
     --on-accent: #fff;
-    --shadow-1: none;
+    --shadow-1: 0 0 #0000;
     --shadow-2: 0 2px 8px color-mix(in oklch, #000 8%, transparent);
   }
 
@@ -145,7 +145,7 @@
     --primary: var(--accent-fill);
     --primary-hover: var(--accent-fill-hover);
     --on-primary: #fff;
-    --shadow-1: none;
+    --shadow-1: 0 0 #0000;
     --shadow-2: 0 2px 8px color-mix(in oklch, #000 8%, transparent);
   }
 
@@ -208,7 +208,7 @@
     --accent: light-dark(#1f3f63, #59cfcf);
     --on-accent: light-dark(#fff, #10201f);
     --focus: light-dark(#1f3f63, #59cfcf);
-    --shadow-1: none;
+    --shadow-1: 0 0 #0000;
     --shadow-2: 0 4px 14px rgb(0 0 0 / 10%);
     --shadow-3: 0 12px 32px rgb(0 0 0 / 14%);
   }

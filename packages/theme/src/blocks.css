@@ -162,7 +162,8 @@
       }
 
       &[aria-current="true"] {
-        background: var(--surface-active);
+        background: var(--selected-bg);
+        color: var(--selected-fg);
       }
     }
   }

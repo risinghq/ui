@@ -153,8 +153,8 @@
       font-family: var(--font-mono);
       font-size: var(--text-xs);
       font-weight: var(--weight-regular);
-      letter-spacing: var(--tracking-caps);
-      text-transform: uppercase;
+      letter-spacing: var(--eyebrow-tracking);
+      text-transform: var(--eyebrow-transform);
       white-space: nowrap;
     }
 
@@ -183,8 +183,8 @@
       }
 
       &[aria-current="page"] {
-        background: var(--surface-active);
-        color: var(--fg);
+        background: var(--selected-bg);
+        color: var(--selected-fg);
         font-weight: var(--weight-medium);
       }
 
