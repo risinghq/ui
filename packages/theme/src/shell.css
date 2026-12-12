@@ -1,28 +1,36 @@
 /* The application shell: a sticky header over a sidebar and a main column.
    Set data-context="app" on <html> beside it. Markup:
 
-   <header class="app-header"> logo, .app-actions </header>
+   <header class="app-header">
+     <button class="app-menu" aria-expanded="false" aria-label="Contents">..</button>
+     <a class="app-logo"> <svg>..</svg> Name </a>
+     <div class="app-actions"> .. </div>
+   </header>
    <div class="app">
      <nav class="app-sidebar"> <section> <h2>Group</h2> <ul><li><a>..</a></li></ul> </section> </nav>
      <main class="app-main"> .. </main>
    </div>
 
-   The sidebar marks the open page with aria-current="page". Below 48rem the
-   sidebar stacks above the main column. A site sets --app-width to cap the
-   shell. The layer loses to every unlayered rule. */
+   The sidebar marks the open page with aria-current="page". The shell fills
+   the viewport below the header, so the sidebar rule runs to the bottom on a
+   short page. Below 48rem the sidebar leaves the flow and covers the main
+   column while <html> carries data-nav-open; the .app-menu button shows there,
+   and the site's script toggles the attribute. A site sets --app-width to cap
+   the shell. The layer loses to every unlayered rule. */
 @layer rising-layout {
   :root {
     --header-height: 3.5rem;
     --sidebar-width: 15rem;
+    scroll-padding-block-start: calc(var(--header-height) + var(--space-4));
   }
 
   .app-header {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 20;
     display: flex;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-3);
     height: var(--header-height);
     padding-inline: var(--page-margin);
     border-bottom: 1px solid var(--border);
@@ -32,19 +40,51 @@
 
   .app-logo {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     gap: var(--space-2);
     color: var(--fg);
     font-size: var(--text-sm);
     font-weight: var(--weight-strong);
     text-decoration: none;
+
+    & svg {
+      width: 1.125rem;
+      height: 1.125rem;
+      fill: currentColor;
+    }
   }
 
   .app-actions {
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: var(--space-2);
     margin-inline-start: auto;
+  }
+
+  .app-menu {
+    display: none;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--control);
+    height: var(--control);
+    margin-inline-start: calc(var(--space-2) * -1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--fg);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    & svg {
+      width: 1rem;
+      height: 1rem;
+    }
   }
 
   .app {
@@ -52,6 +92,7 @@
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     width: 100%;
     max-width: var(--app-width, none);
+    min-height: calc(100dvh - var(--header-height));
     margin-inline: auto;
   }
 
@@ -59,9 +100,11 @@
     position: sticky;
     top: var(--header-height);
     align-self: start;
-    max-height: calc(100dvh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: var(--space-6) var(--space-4) var(--space-6) var(--page-margin);
+    border-inline-end: 1px solid var(--border);
 
     & section + section {
       margin-block-start: var(--space-6);
@@ -108,7 +151,6 @@
   .app-main {
     min-width: 0;
     padding: var(--space-8) var(--page-margin) var(--space-24);
-    border-inline-start: 1px solid var(--border);
   }
 
   @media (max-width: 47.99rem) {
@@ -116,15 +158,41 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .app-sidebar {
-      position: static;
-      max-height: none;
-      padding: var(--space-4) var(--page-margin);
-      border-bottom: 1px solid var(--border);
+    .app-menu {
+      display: inline-grid;
     }
 
-    .app-main {
-      border-inline-start: 0;
+    .app-sidebar {
+      position: fixed;
+      inset: var(--header-height) 0 0 0;
+      z-index: 10;
+      /* Box alignment applies to a fixed box too: start would shrink the
+         panel to its links. */
+      align-self: stretch;
+      height: auto;
+      padding: var(--space-4) var(--page-margin) var(--space-12);
+      border: 0;
+      background: var(--surface);
+      opacity: 0;
+      visibility: hidden;
+      translate: 0 calc(var(--space-2) * -1);
+      transition:
+        opacity var(--duration-fast) var(--ease-out),
+        translate var(--duration-fast) var(--ease-out),
+        visibility 0s var(--duration-fast);
+    }
+
+    :root[data-nav-open] {
+      overflow: hidden;
+
+      & .app-sidebar {
+        opacity: 1;
+        visibility: visible;
+        translate: 0 0;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          translate var(--duration-fast) var(--ease-out);
+      }
     }
   }
 }

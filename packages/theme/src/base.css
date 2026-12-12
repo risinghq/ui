@@ -18,6 +18,9 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    /* A page that grows a scrollbar keeps its width, so the layout does not
+       jump sideways between short and long pages. */
+    scrollbar-gutter: stable;
   }
 
   body {

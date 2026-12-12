@@ -12,8 +12,12 @@
     --hue: 270;
     --accent-hue: 275;
     --tint: 1;
-    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
+    --font-sans:
+      "Inter Variable", "Inter Variable Fallback", ui-sans-serif, system-ui,
+      sans-serif;
+    --font-mono:
+      "JetBrains Mono Variable", "JetBrains Mono Variable Fallback",
+      ui-monospace, Menlo, monospace;
     --weight-medium: 510;
     --weight-strong: 590;
     --tracking-tight: -0.022em;
@@ -56,10 +60,15 @@
     --hue: 85;
     --accent-hue: 35;
     --tint: 1;
-    --font-body: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+    --font-body:
+      "Source Serif 4 Variable", "Source Serif 4 Variable Fallback", ui-serif,
+      Georgia, serif;
     --font-display:
-      "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
+      "Hanken Grotesk Variable", "Hanken Grotesk Variable Fallback",
+      ui-sans-serif, system-ui, sans-serif;
+    --font-mono:
+      "JetBrains Mono Variable", "JetBrains Mono Variable Fallback",
+      ui-monospace, Menlo, monospace;
     --weight-strong: 700;
     --tracking-tight: -0.03em;
     --radius-scale: 0.3;
@@ -97,7 +106,8 @@
     --accent-hue: 265;
     --tint: 1;
     --font-sans:
-      "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+      "Instrument Sans Variable", "Instrument Sans Variable Fallback",
+      ui-sans-serif, system-ui, sans-serif;
     --weight-medium: 500;
     --weight-strong: 500;
     --tracking-tight: -0.03em;
@@ -120,7 +130,8 @@
     --accent-hue: 270;
     --tint: 0.8;
     --font-sans:
-      "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+      "Hanken Grotesk Variable", "Hanken Grotesk Variable Fallback",
+      ui-sans-serif, system-ui, sans-serif;
     --weight-medium: 500;
     --weight-strong: 500;
     --tracking-tight: -0.04em;
