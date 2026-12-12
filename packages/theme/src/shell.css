@@ -1,0 +1,130 @@
+/* The application shell: a sticky header over a sidebar and a main column.
+   Set data-context="app" on <html> beside it. Markup:
+
+   <header class="app-header"> logo, .app-actions </header>
+   <div class="app">
+     <nav class="app-sidebar"> <section> <h2>Group</h2> <ul><li><a>..</a></li></ul> </section> </nav>
+     <main class="app-main"> .. </main>
+   </div>
+
+   The sidebar marks the open page with aria-current="page". Below 48rem the
+   sidebar stacks above the main column. A site sets --app-width to cap the
+   shell. The layer loses to every unlayered rule. */
+@layer rising-layout {
+  :root {
+    --header-height: 3.5rem;
+    --sidebar-width: 15rem;
+  }
+
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    height: var(--header-height);
+    padding-inline: var(--page-margin);
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in oklch, var(--surface) 85%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .app-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--fg);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    text-decoration: none;
+  }
+
+  .app-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    width: 100%;
+    max-width: var(--app-width, none);
+    margin-inline: auto;
+  }
+
+  .app-sidebar {
+    position: sticky;
+    top: var(--header-height);
+    align-self: start;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    padding: var(--space-6) var(--space-4) var(--space-6) var(--page-margin);
+
+    & section + section {
+      margin-block-start: var(--space-6);
+    }
+
+    & h2 {
+      margin: 0 0 var(--space-2);
+      padding-inline: var(--space-2);
+      color: var(--fg-subtle);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-regular);
+      letter-spacing: var(--tracking-caps);
+      text-transform: uppercase;
+    }
+
+    & ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & a {
+      display: block;
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-sm);
+      color: var(--fg-muted);
+      font-size: var(--text-sm);
+      text-decoration: none;
+
+      &:hover {
+        background: var(--surface-hover);
+        color: var(--fg);
+      }
+
+      &[aria-current="page"] {
+        background: var(--surface-active);
+        color: var(--fg);
+        font-weight: var(--weight-medium);
+      }
+    }
+  }
+
+  .app-main {
+    min-width: 0;
+    padding: var(--space-8) var(--page-margin) var(--space-24);
+    border-inline-start: 1px solid var(--border);
+  }
+
+  @media (max-width: 47.99rem) {
+    .app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app-sidebar {
+      position: static;
+      max-height: none;
+      padding: var(--space-4) var(--page-margin);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-main {
+      border-inline-start: 0;
+    }
+  }
+}

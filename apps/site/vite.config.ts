@@ -5,12 +5,18 @@ import solid from "@solidjs/vite-plugin";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type Plugin } from "vite";
 
+import { NAV, THEMES } from "./src/shell/nav.ts";
+
 // Each experiment is its own page under /<name>/; the index lists them.
 const pages = [
   "hand",
   "fluid",
   "shot",
   "components",
+  "installation",
+  "theme",
+  "effects",
+  "frameworks",
   "react",
   "solid",
   "svelte",
@@ -18,24 +24,33 @@ const pages = [
 ];
 
 // The docs pages share one header and sidebar: a page writes <!--shell:header-->
-// or <!--shell:sidebar--> and the build pastes the partial, marking the link
-// to the page itself as current.
+// or <!--shell:sidebar-->. The header partial gets the theme options, and the
+// sidebar is built from NAV with the page being built marked as current.
 function shell(): Plugin {
-  const partial = (name: string) =>
-    readFileSync(
-      resolve(import.meta.dirname, `src/shell/${name}.html`),
-      "utf8",
-    );
+  const header = readFileSync(
+    resolve(import.meta.dirname, "src/shell/header.html"),
+    "utf8",
+  ).replace(
+    "<!--themes-->",
+    THEMES.map((t) => `<option value="${t}">${t}</option>`).join(""),
+  );
+  const sidebar = (here: string) =>
+    `<nav class="app-sidebar" aria-label="Contents">${NAV.map(
+      (group) =>
+        `<section><h2>${group.title}</h2><ul>${group.pages
+          .map(
+            (p) =>
+              `<li><a href="${p.href}"${p.href === here ? ' aria-current="page"' : ""}>${p.title}</a></li>`,
+          )
+          .join("")}</ul></section>`,
+    ).join("")}</nav>`;
   return {
     name: "shell",
     transformIndexHtml(html, ctx) {
       const here = ctx.path.replace(/index\.html$/, "");
-      return html.replace(/<!--shell:(header|sidebar)-->/g, (_, name: string) =>
-        partial(name).replace(
-          `<a href="${here}">`,
-          `<a href="${here}" aria-current="page">`,
-        ),
-      );
+      return html
+        .replace("<!--shell:header-->", header)
+        .replace("<!--shell:sidebar-->", sidebar(here));
     },
   };
 }

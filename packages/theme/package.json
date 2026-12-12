@@ -13,6 +13,7 @@
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
     "./layout.css": "./src/layout.css",
+    "./shell.css": "./src/shell.css",
     "./themes.css": "./src/themes.css",
     "./fonts.css": "./src/fonts.css",
     "./theme-fonts.css": "./src/theme-fonts.css",
