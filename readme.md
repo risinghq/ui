@@ -78,8 +78,8 @@ as a dashboard inside a marketing site:
 
 `data-context="site"` returns to the default inside an app subtree. The
 [architecture](docs/architecture.md#the-site) shows the `.app` shell for a docs
-or dashboard layout. The [Components](https://ui.rising.sh/components/) page
-switches between the two.
+or dashboard layout. The size select in the header of
+[ui.rising.sh](https://ui.rising.sh/) switches between the two.
 
 The `fonts` item adds Geist and Geist Mono, the default type. A site with its
 own type skips it, loads its fonts, and sets `--font-body`, `--font-display` and

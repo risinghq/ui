@@ -6,25 +6,12 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
 
 import { shellPrePaint } from "../../packages/theme/src/shell.ts";
-import { NAV, THEMES } from "./src/shell/nav.ts";
+import { docInputs, docs } from "./plugins/docs.ts";
+import { CONTEXTS, THEMES } from "./src/shell/nav.ts";
 
-// Each experiment is its own page under /<name>/; the index lists them.
-const pages = [
-  "hand",
-  "fluid",
-  "shot",
-  "components",
-  "installation",
-  "theme",
-  "effects",
-  "frameworks",
-  "react",
-  "solid",
-  "svelte",
-  "vue",
-  "layout",
-  "elements",
-];
+// The experiment pages, each with its own index.html under /<name>/. The docs
+// plugin generates the docs pages.
+const pages = ["hand", "fluid", "shot", "react", "solid", "svelte", "vue"];
 
 const EXAMPLES = resolve(import.meta.dirname, "examples");
 
@@ -69,38 +56,6 @@ function examples(): Plugin {
   };
 }
 
-// The docs pages share one header and sidebar: a page writes <!--shell:header-->
-// or <!--shell:sidebar-->. The header partial gets the theme options, and the
-// sidebar is built from NAV with the page being built marked as current.
-function shell(): Plugin {
-  const header = readFileSync(
-    resolve(import.meta.dirname, "src/shell/header.html"),
-    "utf8",
-  ).replace(
-    "<!--themes-->",
-    THEMES.map((t) => `<option value="${t}">${t}</option>`).join(""),
-  );
-  const sidebar = (here: string) =>
-    `<nav class="app-sidebar" aria-label="Contents">${NAV.map(
-      (group) =>
-        `<section><h2>${group.title}</h2><ul>${group.pages
-          .map(
-            (p) =>
-              `<li><a href="${p.href}"${p.href === here ? ' aria-current="page"' : ""}>${p.title}</a></li>`,
-          )
-          .join("")}</ul></section>`,
-    ).join("")}</nav>`;
-  return {
-    name: "shell",
-    transformIndexHtml(html, ctx) {
-      const here = ctx.path.replace(/index\.html$/, "");
-      return html
-        .replace("<!--shell:header-->", header)
-        .replace("<!--shell:sidebar-->", sidebar(here));
-    },
-  };
-}
-
 // The saved theme and scheme go on <html> before the first paint, from a
 // blocking script in <head>; a module script runs after paint, and the page
 // would draw once in the default theme and then reflow in the saved one.
@@ -119,6 +74,19 @@ const themePrePaint = `(() => {
   } catch {}
 })();`;
 
+// The docs pages take the size context from ?context= or the header select.
+// Example pages keep the context their markup sets: the site-shell example is
+// a site page by definition.
+const contextPrePaint = `(() => {
+  const contexts = ${JSON.stringify(CONTEXTS)};
+  try {
+    const asked = new URLSearchParams(location.search).get("context");
+    const saved = localStorage.getItem("context");
+    const context = contexts.includes(asked) ? asked : contexts.includes(saved) ? saved : null;
+    if (context) document.documentElement.dataset.context = context;
+  } catch {}
+})();`;
+
 // Latin text in Geist and Geist Mono waits on one file each; preloading them
 // starts the downloads with the HTML instead of after the CSS, so the swap
 // from the fallback faces lands before the first paint on most connections.
@@ -133,15 +101,14 @@ function head(): Plugin {
       order: "post",
       handler(html, ctx) {
         if (!html.includes("data-context=")) return html;
-        const prePaint = ctx.path.startsWith("/examples/")
-          ? themePrePaint + shellPrePaint
-          : themePrePaint;
+        const bundle = Object.keys(ctx.bundle ?? {});
+        const prePaint =
+          themePrePaint +
+          (ctx.path.startsWith("/examples/") ? shellPrePaint : contextPrePaint);
         const tags: HtmlTagDescriptor[] = [
           { tag: "script", children: prePaint, injectTo: "head" },
         ];
-        const fonts = Object.keys(ctx.bundle ?? {}).filter((f) =>
-          PRELOAD.test(f),
-        );
+        const fonts = bundle.filter((f) => PRELOAD.test(f));
         for (const font of fonts) {
           tags.push({
             tag: "link",
@@ -164,7 +131,7 @@ function head(): Plugin {
 // `cap browser check --serve` picks a free port and passes it in PORT.
 export default defineConfig({
   plugins: [
-    shell(),
+    docs(),
     examples(),
     head(),
     svelte({ configFile: false }),
@@ -181,10 +148,10 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: {
-        index: resolve(import.meta.dirname, "index.html"),
         ...Object.fromEntries(
           pages.map((p) => [p, resolve(import.meta.dirname, p, "index.html")]),
         ),
+        ...docInputs,
         ...Object.fromEntries(
           framed.map((e) => [
             `examples/${e}`,

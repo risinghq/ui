@@ -5,6 +5,8 @@
 // controls and the shell.
 import { startShell } from "@risinghq/theme/shell";
 
+import { startSearch } from "./search.ts";
+
 const root = document.documentElement;
 
 function scheme(): "light" | "dark" {
@@ -35,4 +37,17 @@ if (select) {
   select.addEventListener("change", () => applyTheme(select.value));
 }
 
+// The size context: "app" for dense tools, "site" for public pages.
+const context = document.querySelector<HTMLSelectElement>(
+  "[data-context-select]",
+);
+if (context) {
+  context.value = root.dataset.context ?? "app";
+  context.addEventListener("change", () => {
+    root.dataset.context = context.value;
+    localStorage.setItem("context", context.value);
+  });
+}
+
+startSearch();
 startShell();

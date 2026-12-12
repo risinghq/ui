@@ -22,6 +22,13 @@
     risinghq/ui
   </a>
   <div class="app-actions">
+    <button class="search-open" type="button" data-search-open>
+      Search
+      <kbd data-slot="kbd">/</kbd>
+    </button>
+    <select data-slot="input" data-context-select aria-label="Size context">
+      <!--contexts-->
+    </select>
     <select data-slot="input" data-theme-select aria-label="Theme">
       <!--themes-->
     </select>
@@ -50,3 +57,19 @@
     >
   </div>
 </header>
+<dialog class="search" aria-label="Search the docs">
+  <div data-slot="command">
+    <input
+      data-slot="command-input"
+      type="search"
+      placeholder="Search the docs"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="search-results"
+      aria-autocomplete="list"
+      autocomplete="off"
+    />
+    <ul data-slot="command-list" id="search-results" role="listbox"></ul>
+  </div>
+</dialog>
+<!--search-index-->

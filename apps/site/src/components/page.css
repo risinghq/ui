@@ -14,7 +14,7 @@
   overflow: hidden;
   scroll-margin-block-start: calc(var(--header-height) + var(--space-6));
 
-  & > h2 {
+  & > h3 {
     margin: 0 calc(-1 * var(--demo-pad)) var(--space-2);
     padding: var(--space-2) var(--demo-pad);
     border-bottom: 1px solid var(--border);
@@ -28,11 +28,8 @@
   }
 }
 
-.demo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: var(--space-4);
-  margin-block-start: var(--space-10);
+.doc-section > .demo-slot {
+  margin-block-start: var(--space-6);
 }
 
 .row {
@@ -40,12 +37,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-}
-
-.switches {
-  display: grid;
-  gap: var(--space-2);
-  margin-block-start: var(--space-4);
 }
 
 .form {

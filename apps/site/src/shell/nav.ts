@@ -1,27 +1,213 @@
-// The docs navigation: one list drives the sidebar of every page. A page is
-// open when its href equals the path being built.
-export const NAV = [
+// The docs navigation: one list drives the sidebar, the pager, the search
+// index and the pages. Each page is built from docs/<source>.html inside the
+// shared page template.
+export type Page = {
+  title: string;
+  href: string;
+  description: string;
+  source: string;
+  // The page's h1 when it differs from its sidebar title.
+  heading?: string;
+};
+
+export type Group = {
+  title: string;
+  pages: Page[];
+  // Generated pages in the group load these on top of the shell.
+  style?: string;
+  script?: string;
+};
+
+const generated = (
+  base: string,
+  pages: [slug: string, title: string, description: string][],
+): Page[] =>
+  pages.map(([slug, title, description]) => ({
+    title,
+    description,
+    href: `/${base}/${slug}/`,
+    source: `${base}/${slug}`,
+  }));
+
+export const NAV: Group[] = [
   {
     title: "Get started",
     pages: [
-      { title: "Introduction", href: "/" },
-      { title: "Installation", href: "/installation/" },
+      {
+        title: "Introduction",
+        heading: "risinghq/ui",
+        href: "/",
+        source: "index",
+        description:
+          "The shared look of every risinghq site: a theme, layout, elements, components and effects.",
+      },
+      {
+        title: "Installation",
+        href: "/installation/",
+        source: "installation",
+        description:
+          "Link the hosted stylesheet or add the theme from the shadcn registry.",
+      },
+      {
+        title: "Theme",
+        href: "/theme/",
+        source: "theme",
+        description: "The tokens, the named themes and the two contexts.",
+      },
     ],
   },
   {
-    title: "Design",
+    title: "Layout",
     pages: [
-      { title: "Theme", href: "/theme/" },
-      { title: "Layout", href: "/layout/" },
-      { title: "Elements", href: "/elements/" },
-      { title: "Components", href: "/components/" },
+      {
+        title: "Overview",
+        href: "/layout/",
+        description:
+          "Classes that place content and space it. They hold no colour, so a page composes them and fills them with elements and components.",
+        source: "layout/index",
+      },
+      ...generated("layout", [
+        [
+          "page-header",
+          "Page header",
+          "The page title, a line of copy and the page's actions.",
+        ],
+        [
+          "section-header",
+          "Section header",
+          "The page header's shape one level down.",
+        ],
+        ["toolbar", "Toolbar", "Filters on one side, actions on the other."],
+        [
+          "columns",
+          "Columns",
+          "Equal columns that drop one at a time as their box narrows.",
+        ],
+        ["split", "Split", "Main content beside a fixed-width aside."],
+        ["bento", "Bento", "Tiles of mixed sizes on a six-column grid."],
+        [
+          "card-grid",
+          "Card grid",
+          "Cards whose titles, bodies and footers line up across a row.",
+        ],
+        [
+          "site-shell",
+          "Site shell",
+          "A sticky header, the page and a footer of link columns.",
+        ],
+        [
+          "app-frame",
+          "App frame",
+          "A full-window frame with a collapsible sidebar, a topbar and a side panel.",
+        ],
+      ]),
+    ],
+  },
+  {
+    title: "Elements",
+    script: "/src/elements/main.ts",
+    pages: [
+      {
+        title: "Overview",
+        href: "/elements/",
+        description:
+          "Display elements that need no script. Each is markup keyed on data-slot, so plain HTML, a server template or any framework renders it.",
+        source: "elements/index",
+      },
+      ...generated("elements", [
+        ["badge", "Badge", "A short label in a pill, in any tone."],
+        ["status", "Status", "A coloured dot before a label."],
+        ["card", "Card", "A raised box with a header, content and footer."],
+        ["stat", "Stat", "A label, a value and how it moved."],
+        ["table", "Table", "Rows of data that scroll sideways on their own."],
+        [
+          "empty",
+          "Empty state",
+          "What a list shows before it has anything, with the next step.",
+        ],
+        [
+          "loading",
+          "Skeleton and spinner",
+          "Placeholders while content loads.",
+        ],
+        [
+          "snippet",
+          "Snippet and kbd",
+          "A command to copy and the keys to press.",
+        ],
+        ["note", "Note", "A callout with an optional title, in any tone."],
+        ["breadcrumbs", "Breadcrumbs", "The trail to the current page."],
+        [
+          "description-list",
+          "Description list",
+          "Label and value pairs, one per row.",
+        ],
+      ]),
+    ],
+  },
+  {
+    title: "Components",
+    style: "/src/components/page.css",
+    script: "/src/components/main.tsx",
+    pages: [
+      {
+        title: "Overview",
+        href: "/components/",
+        description:
+          "@ui-sdk behaviour, painted by the theme. The same CSS styles these parts in React, Solid, Svelte and Vue.",
+        source: "components/index",
+      },
+      ...generated("components", [
+        ["button", "Button", "Actions in four variants and three sizes."],
+        [
+          "field",
+          "Field",
+          "A labelled input or textarea with its help text and error.",
+        ],
+        [
+          "checkbox",
+          "Checkbox and switch",
+          "Checkboxes, switches and radio groups.",
+        ],
+        ["select", "Select and menu", "Pick one value, or run one command."],
+        ["overlays", "Overlays", "Dialogs, popovers, tooltips and toasts."],
+        ["tabs", "Tabs and accordion", "Panels shown one at a time."],
+        ["combobox", "Combobox and command", "Search a list and pick from it."],
+        [
+          "segmented-control",
+          "Segmented control",
+          "Segmented controls and toggle buttons.",
+        ],
+        ["slider", "Slider and progress", "Ranges to set and ranges to read."],
+        [
+          "avatar",
+          "Avatar and hover card",
+          "People, the card that opens on hover, and collapsible panels.",
+        ],
+        [
+          "pagination",
+          "Pagination and drawer",
+          "Page links and a sheet that slides in.",
+        ],
+      ]),
     ],
   },
   {
     title: "Experiments",
     pages: [
-      { title: "Effects", href: "/effects/" },
-      { title: "Frameworks", href: "/frameworks/" },
+      {
+        title: "Effects",
+        href: "/effects/",
+        source: "effects",
+        description:
+          "Web effects that run live and walk through how they are made.",
+      },
+      {
+        title: "Frameworks",
+        href: "/frameworks/",
+        source: "frameworks",
+        description: "The effects as React, Solid, Svelte and Vue components.",
+      },
     ],
   },
 ];
@@ -35,3 +221,5 @@ export const THEMES = [
   "oat",
   "cobalt",
 ];
+
+export const CONTEXTS = ["app", "site"];
