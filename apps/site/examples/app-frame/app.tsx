@@ -13,6 +13,8 @@ import {
   Sidebar,
   SidebarLink,
   SidebarSection,
+  TabBar,
+  TabBarLink,
   Topbar,
 } from "@risinghq/ui/solid/shell";
 import { render } from "@solidjs/web";
@@ -54,9 +56,17 @@ function App() {
           </SidebarLink>
           <SidebarLink
             href="#"
-            current
             icon={
               <Icon d="M3.5 1.5h9v13l-2.25-1.5-2.25 1.5-2.25-1.5-2.25 1.5zM6 5.5h4M6 8.5h4" />
+            }
+            items={
+              <>
+                <SidebarLink href="#">Drafts</SidebarLink>
+                <SidebarLink href="#" current>
+                  Issued
+                </SidebarLink>
+                <SidebarLink href="#">Recurring</SidebarLink>
+              </>
             }
           >
             Invoices
@@ -165,6 +175,34 @@ function App() {
           </Panel>
         )}
       </Show>
+
+      <TabBar>
+        <TabBarLink
+          href="#"
+          icon={
+            <Icon d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5h-4.5zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5h-4.5z" />
+          }
+        >
+          Overview
+        </TabBarLink>
+        <TabBarLink
+          href="#"
+          current
+          icon={
+            <Icon d="M3.5 1.5h9v13l-2.25-1.5-2.25 1.5-2.25-1.5-2.25 1.5zM6 5.5h4M6 8.5h4" />
+          }
+        >
+          Invoices
+        </TabBarLink>
+        <TabBarLink
+          href="#"
+          icon={
+            <Icon d="M8 2.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2.5 14.5c.5-3 2.75-4.5 5.5-4.5s5 1.5 5.5 4.5" />
+          }
+        >
+          Customers
+        </TabBarLink>
+      </TabBar>
     </AppShell>
   );
 }

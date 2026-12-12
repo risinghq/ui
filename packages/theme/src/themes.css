@@ -273,6 +273,13 @@
     --radius-tab: var(--radius-full);
     --tab-selected-bg: var(--surface-raised);
     --tab-selected-shadow: var(--shadow-1);
+    --selected-bg: var(--surface-raised);
+    --selected-shadow: var(--shadow-1);
+    --nav-chip-pad: 0.25rem;
+    --nav-chip-bg: var(--control-bg);
+    --nav-chip-fg: var(--fg-muted);
+    --nav-chip-current-bg: var(--primary);
+    --nav-chip-current-fg: var(--on-primary);
   }
 
   /* earshot.rising.sh: warm paper, thick edges, a solid ledge under each
@@ -328,6 +335,7 @@
     --tab-selected-bg: var(--surface-raised);
     --tab-selected-shadow: 0 2px 0 light-dark(#c9c1b2, #060608);
     --selected-bg: var(--surface-raised);
+    --selected-shadow: var(--tab-selected-shadow);
   }
 
   /* work360: dense grey product UI on an off-white app ground, white cards,
@@ -365,6 +373,13 @@
       color(display-p3 0.3 0.5 1 / 0.16)
     );
     --selected-fg: var(--accent);
+    --shell-rule: transparent;
+    --shell-main-bg: var(--surface-raised);
+    --shell-main-shadow:
+      -4px 0 4px light-dark(rgb(0 0 0 / 0.006), rgb(0 0 0 / 0.03)),
+      0 0 0 1px var(--border);
+    --shell-inset: 0.5rem 0 0;
+    --radius-shell: 1rem 0 0 0;
   }
 
   /* safeapp.pe: grey body, white surfaces, ink primary, neutral-fill

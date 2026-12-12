@@ -87,11 +87,14 @@ export type SidebarLinkProps = ComponentProps<"a"> & {
   /** Shown alone when the sidebar collapses to a rail. */
   icon?: ReactNode;
   current?: boolean;
+  /** Child SidebarLinks, drawn as a subtree under this link. */
+  items?: ReactNode;
 };
 
 export function SidebarLink({
   icon,
   current,
+  items,
   children,
   ...rest
 }: SidebarLinkProps) {
@@ -105,7 +108,35 @@ export function SidebarLink({
         {icon}
         {children}
       </a>
+      {items ? <ul>{items}</ul> : null}
     </li>
+  );
+}
+
+/** The phone's bottom tabs: three to five TabBarLinks, last inside AppShell.
+ * They show under 48rem only. */
+export function TabBar({ className, ...rest }: ComponentProps<"nav">) {
+  return (
+    <nav aria-label="Tabs" {...rest} className={cx("app-tabbar", className)} />
+  );
+}
+
+export type TabBarLinkProps = ComponentProps<"a"> & {
+  icon: ReactNode;
+  current?: boolean;
+};
+
+export function TabBarLink({
+  icon,
+  current,
+  children,
+  ...rest
+}: TabBarLinkProps) {
+  return (
+    <a aria-current={current ? "page" : undefined} {...rest}>
+      {icon}
+      {children}
+    </a>
   );
 }
 

@@ -85,10 +85,12 @@ export type SidebarLinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
   /** Shown alone when the sidebar collapses to a rail. */
   icon?: JSX.Element;
   current?: boolean;
+  /** Child SidebarLinks, drawn as a subtree under this link. */
+  items?: JSX.Element;
 };
 
 export function SidebarLink(props: SidebarLinkProps) {
-  const rest = omit(props, "icon", "current", "children");
+  const rest = omit(props, "icon", "current", "items", "children");
   return (
     <li>
       <a
@@ -99,7 +101,34 @@ export function SidebarLink(props: SidebarLinkProps) {
         {props.icon}
         {props.children}
       </a>
+      <Show when={props.items}>
+        <ul>{props.items}</ul>
+      </Show>
     </li>
+  );
+}
+
+/** The phone's bottom tabs: three to five TabBarLinks, last inside AppShell.
+ * They show under 48rem only. */
+export function TabBar(props: Attrs<HTMLElement>) {
+  const rest = omit(props, "class");
+  return (
+    <nav aria-label="Tabs" {...rest} class={["app-tabbar", props.class]} />
+  );
+}
+
+export type TabBarLinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
+  icon: JSX.Element;
+  current?: boolean;
+};
+
+export function TabBarLink(props: TabBarLinkProps) {
+  const rest = omit(props, "icon", "current", "children");
+  return (
+    <a aria-current={props.current ? "page" : undefined} {...rest}>
+      {props.icon}
+      {props.children}
+    </a>
   );
 }
 
