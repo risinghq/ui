@@ -1,18 +1,29 @@
 # Architecture
 
-The repository is a bun workspace:
+The repository root is one package, `@risinghq/ui`. Projects install it from
+GitHub with `bun add github:risinghq/ui`. Its [`package.json`](../package.json)
+maps each import path to source:
 
-| Path                                                            | Holds                                                                        |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`: the scene runtime, the shared WebGL2 context and the scenes. |
-| [`packages/react`](../packages/react), `solid`, `svelte`, `vue` | One adapter per framework: `@risinghq/ui-react` and its siblings.            |
-| [`packages/theme`](../packages/theme)                           | `@risinghq/theme`: the design tokens, base element styles and Tailwind map.  |
-| [`apps/site`](../apps/site)                                     | The ui.rising.sh site: the experiment pages and the framework demos.         |
-| [`scripts`](../scripts)                                         | The registry build and the size check.                                       |
-| [`skills/risinghq-ui`](../skills/risinghq-ui)                   | The agent skill for installing and using the scenes.                         |
+| Path                                                            | Import path                                                      | Holds                                                                   |
+| --------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/shot`    | The scene runtime, the shared WebGL2 context and the scenes.            |
+| [`packages/react`](../packages/react), `solid`, `svelte`, `vue` | `@risinghq/ui/react`, `/react/<file>` and the same per framework | One adapter per framework, with a component per scene.                  |
+| [`packages/theme`](../packages/theme)                           | `@risinghq/ui/theme.css`, `/theme/<file>`                        | The design tokens, base element styles, component styles, Tailwind map. |
 
-Packages export their TypeScript source; the site's build compiles it. Projects
-get the source through the [registry](#registry).
+The package exports TypeScript, Svelte and CSS source; the consumer's build
+compiles it. Bun runs no install scripts for a GitHub dependency, so nothing is
+prebuilt. Source inside `packages/` imports its siblings by the package name,
+such as `@risinghq/ui/fluid`, which resolves to the root through the `exports`
+map.
+
+The root's workspaces are `apps/*` and `tools/*`:
+
+| Path                                          | Holds                                                                              |
+| --------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [`apps/site`](../apps/site)                   | The ui.rising.sh site. It depends on `@risinghq/ui` through `workspace:*`.         |
+| [`tools/svelte-check`](../tools/svelte-check) | `svelte-check` with the TypeScript 6 it needs, apart from the root's TypeScript 7. |
+| [`scripts`](../scripts)                       | The size check.                                                                    |
+| [`skills/risinghq-ui`](../skills/risinghq-ui) | The agent skill for installing and using the package.                              |
 
 ## Theme
 
@@ -24,8 +35,8 @@ Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
 
 | File                                                       | Layer                              | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ---------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`fonts.css`](../packages/theme/src/fonts.css)             | none                               | The Geist and Geist Mono variable fonts from fontsource, and a `<Family> Fallback` face for each: a local system font scaled to the web font's metrics, so text keeps its size when the web font arrives. Its own registry item.                                                                                                                                                                                                                                                                                                                                                                 |
-| [`theme-fonts.css`](../packages/theme/src/theme-fonts.css) | none                               | The faces the named themes use: Inter, Source Serif 4, Instrument Sans, Hanken Grotesk and JetBrains Mono, each with a metric-matched fallback face. Its own registry item.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| [`fonts.css`](../packages/theme/src/fonts.css)             | none                               | The Geist and Geist Mono variable fonts from fontsource, and a `<Family> Fallback` face for each: a local system font scaled to the web font's metrics, so text keeps its size when the web font arrives.                                                                                                                                                                                                                                                                                                                                                                                        |
+| [`theme-fonts.css`](../packages/theme/src/theme-fonts.css) | none                               | The faces the named themes use: Inter, Source Serif 4, Instrument Sans, Hanken Grotesk and JetBrains Mono, each with a metric-matched fallback face.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [`themes.css`](../packages/theme/src/themes.css)           | `rising-tokens`                    | The named themes `dusk`, `ember`, `editorial`, `sage`, `oat` and `cobalt`, each a `[data-theme]` block that sets hue, tint, fonts, weights, `--radius-scale`, control shape and a few roles.                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [`tokens.css`](../packages/theme/src/tokens.css)           | `rising-tokens`                    | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles, `--shadow-1` to `-3`, `--header-height` and the stacking order `--z-sticky`, `--z-header`, `--z-drawer`, `--z-overlay`, `--z-tooltip` and `--z-toast`.                                                                                                                                                                                                                                                                                                                         |
 | [`base.css`](../packages/theme/src/base.css)               | `rising-base`                      | A reset with zero margins, body and heading type, mono for code, focus rings and selection. A list with a class loses its bullets and indent.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -81,7 +92,7 @@ after the theme gets it. Variants and sizes are attributes on the part:
 Control heights come from `--control-sm`, `--control` and `--control-lg` in
 `tokens.css`.
 
-The site imports `@risinghq/theme` and its `fonts.css` at the top of
+The site imports `@risinghq/ui/theme.css` and its `fonts.css` at the top of
 [`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`. The
 framework demos lay out with `.page` and `.prose`.
 
@@ -152,16 +163,16 @@ canvas marked with `data-scene`, and each package's `tests/ssr` test checks it.
 
 | Package               | Entry                                                             | Builds a component with                                     |
 | --------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- |
-| `@risinghq/ui-react`  | [`index.tsx`](../packages/react/src/index.tsx)                    | `sceneComponent(scene)`, on the `useScene` hook             |
-| `@risinghq/ui-solid`  | [`index.tsx`](../packages/solid/src/index.tsx)                    | `sceneComponent(scene)`, on the `createScene` primitive     |
-| `@risinghq/ui-svelte` | [`SceneCanvas.svelte`](../packages/svelte/src/SceneCanvas.svelte) | `<SceneCanvas {scene}>`, which each scene's component wraps |
-| `@risinghq/ui-vue`    | [`index.ts`](../packages/vue/src/index.ts)                        | `sceneComponent(scene)`, with props typed from the defaults |
+| `@risinghq/ui/react`  | [`index.tsx`](../packages/react/src/index.tsx)                    | `sceneComponent(scene)`, on the `useScene` hook             |
+| `@risinghq/ui/solid`  | [`index.tsx`](../packages/solid/src/index.tsx)                    | `sceneComponent(scene)`, on the `createScene` primitive     |
+| `@risinghq/ui/svelte` | [`SceneCanvas.svelte`](../packages/svelte/src/SceneCanvas.svelte) | `<SceneCanvas {scene}>`, which each scene's component wraps |
+| `@risinghq/ui/vue`    | [`index.ts`](../packages/vue/src/index.ts)                        | `sceneComponent(scene)`, with props typed from the defaults |
 
 Each package has one entry per effect: `./fluid` exports `Fluid`, `./ascii`
 exports `Ascii` and `./shot` exports [`Shot`](#shot).
 
 ```tsx
-import { Fluid } from "@risinghq/ui-react/fluid";
+import { Fluid } from "@risinghq/ui/react/fluid";
 
 <Fluid
   phrase="Hello"
@@ -189,9 +200,10 @@ tests. It sets the node environment so Solid resolves its server build.
 
 ### Shell, layout and element components
 
-`@risinghq/ui-solid` renders the shells and primitives of `@risinghq/theme` as
-components. Each one renders the markup the CSS documents, passes native
-attributes through and merges `class`, so a page composes the frame from parts:
+`@risinghq/ui/solid` renders the shells and primitives of
+`@risinghq/ui/theme.css` as components. Each one renders the markup the CSS
+documents, passes native attributes through and merges `class`, so a page
+composes the frame from parts:
 
 | Entry                                              | Exports                                                                                                                                                                                                                                |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -344,44 +356,6 @@ The adapters render `<div data-shot><div data-shot-set>children</div></div>` and
 call `shoot` on mount. Props named after `shot.defaults` are options; the rest
 go to the frame.
 
-## Registry
-
-Projects take the code from a shadcn registry, not from npm. A project owns the
-files it copies and edits them in place.
-
-```sh
-bunx shadcn@latest add https://ui.rising.sh/r/ascii-react.json
-```
-
-[`scripts/registry.ts`](../scripts/registry.ts) writes one item per unit into
-`apps/site/dist/r` during `bun run build`, plus `registry.json` listing them:
-
-| Item                               | Files                                                                                                                                           | Needs          |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `theme`                            | `index`, `tailwind`, `tokens`, `base`, `layout`, `shell`, `themes`, `elements`, `motion` and `scroll.css`, and `shell.ts`, in `risinghq/theme/` | none           |
-| `theme-fonts`                      | `theme-fonts.css`, in `risinghq/theme/`, and the five font packages                                                                             | `theme`        |
-| `fonts`                            | `fonts.css`, in `risinghq/theme/`, and the two Geist packages                                                                                   | none           |
-| `components`                       | `components.css`, in `risinghq/theme/`                                                                                                          | `theme`        |
-| `ui`                               | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `paint`, `source`, `gl`                                                           | none           |
-| `react` ... `vue`                  | the adapter's entry; Svelte adds `SceneCanvas.svelte`                                                                                           | `ui`           |
-| `fluid`, `ascii`, `dither`, `shot` | the effect's folder                                                                                                                             | `ui`           |
-| `<scene>-<fw>`                     | the scene's component in that framework                                                                                                         | scene, adapter |
-| `shot-<fw>`                        | the `Shot` component in that framework                                                                                                          | `shot`         |
-
-Each item is `registry:lib`. Its `dependencies` name the npm packages it
-installs, such as the two Geist fonts, and its `registryDependencies` name the
-items it needs by URL, so adding `ascii-react` brings `ascii`, `react` and `ui`.
-Every file targets `@lib/risinghq/`, which the shadcn CLI resolves to the `lib`
-alias in the project's `components.json`. The core lands in `risinghq/` and each
-adapter in `risinghq/<fw>/`, the layout of `packages/*/src`.
-
-`rewrite` turns each `@risinghq/ui` import into a relative path to the copied
-file and drops `.ts` and `.tsx` from relative imports, since most projects
-forbid importing them. [`tests/registry.test.ts`](../tests/registry.test.ts)
-checks, for every item, that each relative import resolves to a file in the item
-or the items it needs, and that every other import is a framework or a package
-the set declares.
-
 ## The site
 
 [`apps/site`](../apps/site) is a static Astro build.
@@ -398,9 +372,10 @@ builds every entry from `docs/<source>.mdx`, which holds the page body. A new
 page is one entry in `nav.ts` and one file in [`docs/`](../apps/site/docs).
 
 [`src/layouts/Doc.astro`](../apps/site/src/layouts/Doc.astro) wraps the body in
-the shell from `@risinghq/theme`, with `data-context="app"`, the group name, the
-heading and a lead built from the description. A page with `lead: own` in its
-frontmatter writes its own `div.lead`. From the same registry the layout fills:
+the shell from `@risinghq/ui/theme.css`, with `data-context="app"`, the group
+name, the heading and a lead built from the description. A page with `lead: own`
+in its frontmatter writes its own `div.lead`. From the same registry the layout
+fills:
 
 - the header, with the theme and size-context selects and the search index as
   JSON;

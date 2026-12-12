@@ -3,7 +3,7 @@
 // select or a ?theme= link. The saved values reach <html> before paint from
 // the inline script vite.config.ts writes into <head>; this module wires the
 // controls and the shell.
-import { startShell } from "@risinghq/theme/shell";
+import { startShell } from "@risinghq/ui/theme/shell";
 
 import { startSearch } from "./search.ts";
 

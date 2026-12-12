@@ -1,6 +1,6 @@
 // Kept out of Demo.svelte, where a closing script tag would end its script.
 export const USAGE = `<script>
-  import { Fluid } from "@risinghq/ui-svelte/fluid";
+  import { Fluid } from "@risinghq/ui/svelte/fluid";
 </script>
 
 <Fluid

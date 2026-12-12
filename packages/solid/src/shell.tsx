@@ -1,9 +1,9 @@
-// Solid parts for the shells in @risinghq/theme. Each part renders the markup
+// Solid parts for the shells in the theme. Each part renders the markup
 // shell.css and layout.css document and passes native attributes through, so
 // a page composes the shell from parts and fills it with its own content.
 // AppShell and SiteHeader wire the shell's behaviour while they are mounted.
 
-import { startShell } from "@risinghq/theme/shell";
+import { startShell } from "@risinghq/ui/theme/shell";
 import type { JSX } from "@solidjs/web";
 import { Show, omit, onSettled, type ParentProps } from "solid-js";
 

@@ -3,14 +3,14 @@ import {
   BentoTile,
   Columns,
   SectionHeader,
-} from "@risinghq/ui-solid/layout";
+} from "@risinghq/ui/solid/layout";
 import {
   FooterSection,
   Site,
   SiteFooter,
   SiteHeader,
   SiteLogo,
-} from "@risinghq/ui-solid/shell";
+} from "@risinghq/ui/solid/shell";
 import { render } from "@solidjs/web";
 
 function App() {

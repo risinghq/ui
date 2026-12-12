@@ -3,7 +3,7 @@ import {
   PageHeader,
   SectionHeader,
   Toolbar,
-} from "@risinghq/ui-solid/layout";
+} from "@risinghq/ui/solid/layout";
 import {
   AppShell,
   CollapseButton,
@@ -14,7 +14,7 @@ import {
   SidebarLink,
   SidebarSection,
   Topbar,
-} from "@risinghq/ui-solid/shell";
+} from "@risinghq/ui/solid/shell";
 import { render } from "@solidjs/web";
 import { For, Show, createSignal } from "solid-js";
 

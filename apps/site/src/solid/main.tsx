@@ -1,9 +1,9 @@
-import { Fluid, type FluidStage } from "@risinghq/ui-solid/fluid";
 import { STAGES } from "@risinghq/ui/fluid";
+import { Fluid, type FluidStage } from "@risinghq/ui/solid/fluid";
 import { render } from "@solidjs/web";
 import { Errored, For, createSignal } from "solid-js";
 
-const USAGE = `import { Fluid } from "@risinghq/ui-solid/fluid";
+const USAGE = `import { Fluid } from "@risinghq/ui/solid/fluid";
 
 <Fluid
   phrase="Hello"
@@ -30,7 +30,7 @@ function Demo() {
         />
         <div class="hero-title">
           <p class="tag">
-            <span class="badge">Solid</span> @risinghq/ui-solid
+            <span class="badge">Solid</span> @risinghq/ui/solid
           </p>
           <h1>Fluid</h1>
         </div>

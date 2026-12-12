@@ -1,0 +1,13 @@
+{
+  "name": "svelte-check-runner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ../../packages/svelte/tsconfig.json --fail-on-warnings"
+  },
+  "devDependencies": {
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "~6.0.3"
+  }
+}

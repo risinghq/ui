@@ -1,6 +1,6 @@
 <script lang="ts">
   import { STAGES } from "@risinghq/ui/fluid";
-  import { Fluid, type FluidStage } from "@risinghq/ui-svelte/fluid";
+  import { Fluid, type FluidStage } from "@risinghq/ui/svelte/fluid";
 
   import { USAGE } from "./usage.ts";
 
@@ -17,7 +17,7 @@
     aria-label="A pale fluid gradient with a ripple that follows the typed text"
   />
   <div class="hero-title">
-    <p class="tag"><span class="badge">Svelte</span> @risinghq/ui-svelte</p>
+    <p class="tag"><span class="badge">Svelte</span> @risinghq/ui/svelte</p>
     <h1>Fluid</h1>
   </div>
   <a class="home" href="/">All experiments</a>

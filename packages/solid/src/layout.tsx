@@ -1,4 +1,4 @@
-// Solid parts for the layout classes in @risinghq/theme's layout.css. They set
+// Solid parts for the layout classes in the theme's layout.css. They set
 // structure and spacing only; native attributes pass through to the element.
 
 import type { JSX } from "@solidjs/web";

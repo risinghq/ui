@@ -1,4 +1,4 @@
-// Solid parts for the display elements in @risinghq/theme's elements.css. Each
+// Solid parts for the display elements in the theme's elements.css. Each
 // renders the data-slot markup that file styles; native attributes pass
 // through to the outer element.
 

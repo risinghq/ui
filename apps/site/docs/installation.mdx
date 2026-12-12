@@ -3,37 +3,54 @@ lead: own
 ---
 
 <div class="lead">
-  A site with no build step links two stylesheets. A site with a build adds
-  registry items and owns the code from then on.
+  A project adds the repository as one dependency and imports what it uses.
 </div>
 
-## Hosted stylesheet
-
-`theme.css` holds the tokens, the named themes, the layouts and the component
-styles. `fonts.css` loads Geist and the theme faces.
-
-```html
-<link rel="stylesheet" href="https://ui.rising.sh/fonts.css" />
-<link rel="stylesheet" href="https://ui.rising.sh/theme.css" />
-```
-
-## Registry
-
-Each item is a shadcn registry entry. The files land in `lib/risinghq/` under
-the project's `components.json`.
+## Add the package
 
 ```sh
-bunx shadcn@latest add https://ui.rising.sh/r/theme.json
+bun add github:risinghq/ui
 ```
 
-```sh
-bunx shadcn@latest add https://ui.rising.sh/r/fonts.json
+The entry in `package.json` names the package so imports read
+`@risinghq/ui/...`:
+
+```json
+{
+  "dependencies": {
+    "@risinghq/ui": "github:risinghq/ui"
+  }
+}
 ```
 
-```sh
-bunx shadcn@latest add https://ui.rising.sh/r/theme-fonts.json
+The package ships TypeScript and CSS source. Vite, Astro and Bun compile it with
+the project's own code.
+
+## Import the theme
+
+```css
+@import "@risinghq/ui/theme.css";
+@import "@risinghq/ui/theme/fonts.css";
+@import "@risinghq/ui/theme/components.css";
 ```
 
-```sh
-bunx shadcn@latest add https://ui.rising.sh/r/fluid-react.json
+`theme.css` holds the tokens, the named themes, the layouts and the motion.
+`fonts.css` loads Geist and Geist Mono. `components.css` paints the @ui-sdk
+components.
+
+## Import a component
+
+Each framework has its own path: `@risinghq/ui/react`, `@risinghq/ui/solid`,
+`@risinghq/ui/svelte` and `@risinghq/ui/vue`.
+
+```tsx
+import { Fluid } from "@risinghq/ui/react/fluid";
 ```
+
+## Update
+
+```sh
+bun update @risinghq/ui
+```
+
+`bun.lock` pins the commit, so a project moves only when it updates.

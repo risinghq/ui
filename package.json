@@ -1,37 +1,115 @@
 {
-  "name": "ui",
+  "name": "@risinghq/ui",
   "version": "0.1.0",
-  "private": true,
-  "description": "Effects, motion and components for the web.",
+  "description": "Opinionated components, blocks, effects and motion for risinghq sites, in React, Solid, Svelte and Vue.",
   "license": "MIT",
   "workspaces": [
-    "packages/*",
-    "apps/*"
+    "apps/*",
+    "tools/*"
   ],
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./packages/ui/src/index.ts",
+    "./gl": "./packages/ui/src/gl.ts",
+    "./fluid": "./packages/ui/src/fluid/index.ts",
+    "./ascii": "./packages/ui/src/ascii/index.ts",
+    "./shot": "./packages/ui/src/shot/index.ts",
+    "./dither": "./packages/ui/src/dither/index.ts",
+    "./theme.css": "./packages/theme/src/index.css",
+    "./theme/shell": "./packages/theme/src/shell.ts",
+    "./theme/*": "./packages/theme/src/*",
+    "./react": "./packages/react/src/index.tsx",
+    "./react/*": "./packages/react/src/*.tsx",
+    "./solid": {
+      "solid": "./packages/solid/src/index.tsx",
+      "default": "./packages/solid/src/index.tsx"
+    },
+    "./solid/*": {
+      "solid": "./packages/solid/src/*.tsx",
+      "default": "./packages/solid/src/*.tsx"
+    },
+    "./svelte": {
+      "types": "./packages/svelte/src/index.ts",
+      "svelte": "./packages/svelte/src/index.ts",
+      "default": "./packages/svelte/src/index.ts"
+    },
+    "./svelte/*": {
+      "types": "./packages/svelte/src/*.ts",
+      "svelte": "./packages/svelte/src/*.ts",
+      "default": "./packages/svelte/src/*.ts"
+    },
+    "./vue": "./packages/vue/src/index.ts",
+    "./vue/*": "./packages/vue/src/*.ts"
+  },
   "scripts": {
     "dev": "bun run --cwd apps/site dev",
-    "build": "bun run --cwd apps/site build && bun scripts/registry.ts",
+    "build": "bun run --cwd apps/site build",
     "size": "bun scripts/size.ts",
     "deploy": "bun run build && wrangler deploy",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run --cwd packages/svelte typecheck",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run --cwd tools/svelte-check typecheck",
     "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check",
     "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
     "test": "vitest run",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build && bun run size"
   },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@ui-sdk/core": "0.1.0-beta.25"
+  },
   "devDependencies": {
     "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.5",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "solid-js": "^2.0.5",
     "svelte": "^5.60.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
+    "vue": "^3.5.47",
     "wrangler": "^4.173.1"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.5",
+    "react": "^19",
+    "solid-js": "^2.0.5",
+    "svelte": "^5.29",
+    "tailwindcss": "^4.3.0",
+    "vue": "^3.5"
+  },
+  "peerDependenciesMeta": {
+    "@solidjs/web": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
   }
 }
