@@ -1,4 +1,4 @@
-import { Choosers } from "../../src/components/demos.tsx";
+import { Choosers } from "../../src/solid/demos.tsx";
 
 ## Example
 
@@ -11,10 +11,16 @@ and fall into labelled groups.
 
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+Both take their entries as data: strings, items, groups and separators.
 
-```
-@ui-sdk/react/select
-@ui-sdk/react/menu
+```tsx
+import { Menu } from "@risinghq/ui/solid/menu";
+import { Select } from "@risinghq/ui/solid/select";
+
+<Select label="Role" options={["Owner", "Admin", "Member"]} />;
+<Menu
+  label="Project"
+  items={[{ value: "rename", label: "Rename", shortcut: "R" }]}
+  onAction={(value) => console.log(value)}
+/>;
 ```

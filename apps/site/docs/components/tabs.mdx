@@ -1,4 +1,4 @@
-import { Disclosure } from "../../src/components/demos.tsx";
+import { Disclosure } from "../../src/solid/demos.tsx";
 
 ## Example
 
@@ -11,10 +11,16 @@ together.
 
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+Both take their sections as data.
 
-```
-@ui-sdk/react/tabs
-@ui-sdk/react/accordion
+```tsx
+import { Accordion, Tabs } from "@risinghq/ui/solid/disclosure";
+
+<Tabs
+  label="Settings"
+  items={[
+    { value: "account", label: "Account", content: "Your name and email." },
+    { value: "billing", label: "Billing", content: "Your plan and invoices." },
+  ]}
+/>;
 ```

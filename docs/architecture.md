@@ -207,14 +207,18 @@ tests. It sets the node environment so Solid resolves its server build.
 documents, passes native attributes through and merges `class`, so a page
 composes the frame from parts:
 
-| Entry                                              | Exports                                                                                                                                                                                                                                |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`./shell`](../packages/solid/src/shell.tsx)       | `AppShell` (`frame` `page` or `viewport`), `AppHeader`, `Logo`, `Sidebar`, `SidebarSection`, `SidebarLink`, `CollapseButton`, `MenuButton`, `Main`, `Topbar`, `Panel`, `Site`, `SiteLogo`, `SiteHeader`, `SiteFooter`, `FooterSection` |
-| [`./layout`](../packages/solid/src/layout.tsx)     | `PageHeader`, `SectionHeader`, `Toolbar`, `Columns`, `Split`, `Bento`, `BentoTile`, `CardGrid`                                                                                                                                         |
-| [`./elements`](../packages/solid/src/elements.tsx) | `Badge`, `Status` (`tone`), `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `Stat`, `Table`, `EmptyState`, `Skeleton`, `Spinner`, `Kbd`, `Snippet`, `Note`, `Breadcrumbs`, `DescriptionList`        |
-| [`./docs`](../packages/solid/src/docs.tsx)         | `DocsHeader`, `DocsSidebar`, `DocsPage`, `LinkCards`, `CodeBlock`, `Example` (`html` or `src`), `Swatches`, and the `DocsLink`, `DocsGroup`, `DocsHeading` and `LinkCard` types                                                        |
-| [`./search`](../packages/solid/src/search.tsx)     | `Search` (`items`, `emptyItems`): a command palette in a dialog over ui-sdk `CommandData`, opened by its trigger, Cmd-K, Ctrl-K or `/`, that goes to the chosen item's `value`                                                         |
-| [`./prefs`](../packages/solid/src/prefs.tsx)       | `ThemeSelect`, `ContextSelect`, `SchemeToggle`, on `@risinghq/ui/theme/prefs`                                                                                                                                                          |
+| Entry                                                  | Exports                                                                                                                                                                                                                                |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`./shell`](../packages/solid/src/shell.tsx)           | `AppShell` (`frame` `page` or `viewport`), `AppHeader`, `Logo`, `Sidebar`, `SidebarSection`, `SidebarLink`, `CollapseButton`, `MenuButton`, `Main`, `Topbar`, `Panel`, `Site`, `SiteLogo`, `SiteHeader`, `SiteFooter`, `FooterSection` |
+| [`./layout`](../packages/solid/src/layout.tsx)         | `PageHeader`, `SectionHeader`, `Toolbar`, `Columns`, `Split`, `Bento`, `BentoTile`, `CardGrid`                                                                                                                                         |
+| [`./elements`](../packages/solid/src/elements.tsx)     | `Badge`, `Status` (`tone`), `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `Stat`, `Table`, `EmptyState`, `Skeleton`, `Spinner`, `Kbd`, `Snippet`, `Note`, `Breadcrumbs`, `DescriptionList`        |
+| [`./overlay`](../packages/solid/src/overlay.tsx)       | `Dialog`, `Drawer` (`trigger`, `title`, `description`, `actions`), `DialogClose`, `DrawerClose`, `Popover`, `Tooltip`, `HoverCard`, `Toaster` and `toast`                                                                              |
+| [`./menu`](../packages/solid/src/menu.tsx)             | `Menu` (`label`, `items` as ui-sdk `MenuData`, `onAction`)                                                                                                                                                                             |
+| [`./disclosure`](../packages/solid/src/disclosure.tsx) | `Tabs` and `Accordion`, each over an `items` array, and `Collapsible` (`title`)                                                                                                                                                        |
+| [`./avatar`](../packages/solid/src/avatar.tsx)         | `Avatar` (`name`, `src`): the image, or the initials of `name` until it loads                                                                                                                                                          |
+| [`./docs`](../packages/solid/src/docs.tsx)             | `DocsHeader`, `DocsSidebar`, `DocsPage`, `LinkCards`, `CodeBlock`, `Example` (`html` or `src`), `Demo` (`title`), `Swatches`, and the `DocsLink`, `DocsGroup`, `DocsHeading` and `LinkCard` types                                      |
+| [`./search`](../packages/solid/src/search.tsx)         | `Search` (`items`, `emptyItems`): a command palette in a dialog over ui-sdk `CommandData`, opened by its trigger, Cmd-K, Ctrl-K or `/`, that goes to the chosen item's `value`                                                         |
+| [`./prefs`](../packages/solid/src/prefs.tsx)           | `ThemeSelect`, `ContextSelect`, `SchemeToggle`, on `@risinghq/ui/theme/prefs`                                                                                                                                                          |
 
 `AppShell` and `SiteHeader` call `startShell()` while they are mounted. `Panel`
 with `onClose` renders a close button and calls `onClose` on Escape; the page
@@ -414,9 +418,11 @@ files. A page under `/examples/` restores the shell state with `shellPrePaint`
 in place of the size context.
 
 A component page imports its demo from
-[`src/components/demos.tsx`](../apps/site/src/components/demos.tsx) and places
-it in a `div.demo-slot` as a `client:load` island. Astro renders the demo at
-build time, so the page paints at its final height, and hydrates it in the
+[`src/solid/demos.tsx`](../apps/site/src/solid/demos.tsx), built from
+`@risinghq/ui/solid` parts inside a `Demo`, or from the older React
+[`src/components/demos.tsx`](../apps/site/src/components/demos.tsx). It places
+the demo in a `div.demo-slot` as a `client:load` island. Astro renders the demo
+at build time, so the page paints at its final height, and hydrates it in the
 browser.
 
 The effect pages and the framework demos are full-bleed pages in

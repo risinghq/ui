@@ -77,6 +77,8 @@
     [data-slot="button"],
     [data-slot="dialog-trigger"],
     [data-slot="dialog-close"],
+    [data-slot="drawer-trigger"],
+    [data-slot="drawer-close"],
     [data-slot="popover-trigger"],
     [data-slot="popover-close"],
     [data-slot="menu-trigger"],
@@ -631,6 +633,14 @@
   :is([data-slot="dialog-description"], [data-slot="popover-description"]) {
     color: var(--fg-muted);
     font-size: var(--text-sm);
+  }
+
+  /* The Solid overlays' row of buttons, at the end of the panel. */
+  [data-slot="overlay-actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
   }
 
   /* A close button with only a label sits in the dialog's corner. */
