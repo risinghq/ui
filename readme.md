@@ -38,6 +38,18 @@ typography. A Tailwind v4 site imports its `tailwind.css` in place of
 `tailwindcss` and gets utilities such as `bg-surface`, `text-fg-muted` and `p-4`
 on the same tokens.
 
+Six named themes ship with it: `dusk`, `ember`, `editorial`, `sage`, `oat` and
+`cobalt`. Set `data-theme` on `<html>`, or on any element to theme its subtree,
+and add the `theme-fonts` item for their faces. The kit's component page
+previews each with `?theme=NAME`.
+
+A site that installs nothing links the hosted stylesheets instead:
+
+```html
+<link rel="stylesheet" href="https://ui.rising.sh/fonts.css" />
+<link rel="stylesheet" href="https://ui.rising.sh/theme.css" />
+```
+
 ```sh
 bunx shadcn@latest add https://ui.rising.sh/r/theme.json https://ui.rising.sh/r/fonts.json
 ```

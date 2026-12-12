@@ -1,0 +1,9 @@
+/* The faces the named themes in themes.css use, self-hosted from Fontsource
+   (SIL Open Font License). Import it only when a page uses those themes; the
+   browser fetches a face only when a rule renders with it. Outside every
+   layer, since @font-face is not a cascaded rule. */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/jetbrains-mono";

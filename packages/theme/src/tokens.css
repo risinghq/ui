@@ -1,7 +1,7 @@
 /* The design tokens every risinghq site shares. A site brands itself by
    setting --accent-hue on :root, and --tint above 0 to tint its greys toward
-   --hue; every colour below derives from them, so they must be set on :root,
-   not on a subtree. The layer loses to any unlayered rule, so a site
+   --hue; every colour below derives from them. Set them on :root, or on an
+   element with data-theme to re-theme that subtree. The layer loses to any unlayered rule, so a site
    overrides a token by declaring it. Colours follow color-scheme: set
    `color-scheme: dark` on :root to force the dark palette.
 
@@ -49,8 +49,9 @@
     --space-24: 6rem;
 
     --prose-width: 68ch;
-    --radius-sm: 0.25rem;
     --radius-full: 9999px;
+    /* A theme scales every radius; --radius-control shapes buttons and fields. */
+    --radius-scale: 1;
 
     /* Motion */
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
@@ -58,7 +59,22 @@
     --duration-fast: 100ms;
     --duration: 150ms;
     --duration-slow: 300ms;
+  }
 
+  /* Colour, radius and shadow derive from --hue, --tint, --accent-hue and
+     --radius-scale, so a themed subtree recomputes them. */
+  :root,
+  [data-theme],
+  [data-context] {
+    --radius-sm: calc(0.25rem * var(--radius-scale));
+    --radius-md: calc(var(--radius-base) * var(--radius-scale));
+    --radius-lg: calc(var(--radius-base) * 1.5 * var(--radius-scale));
+    --radius-control: var(--radius-md);
+    --radius-control-sm: var(--radius-sm);
+  }
+
+  :root,
+  [data-theme] {
     /* Scales: 12 steps from background (1) to text (12) */
     --neutral-1: light-dark(
       oklch(0.995 calc(0.003 * var(--tint)) var(--hue)),
@@ -218,8 +234,7 @@
     --page-margin: var(--space-4);
     --section-gap: var(--space-16);
 
-    --radius-md: 0.5rem;
-    --radius-lg: 0.75rem;
+    --radius-base: 0.5rem;
 
     /* Controls: the height of a button, input or select trigger. */
     --control-sm: 1.75rem;
@@ -261,8 +276,7 @@
     --page-margin: var(--space-4);
     --section-gap: var(--space-8);
 
-    --radius-md: 0.375rem;
-    --radius-lg: 0.5rem;
+    --radius-base: 0.375rem;
 
     --control-sm: 1.5rem;
     --control: 1.75rem;

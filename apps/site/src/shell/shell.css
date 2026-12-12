@@ -1,5 +1,6 @@
 @import "@risinghq/theme";
 @import "@risinghq/theme/fonts.css";
+@import "@risinghq/theme/theme-fonts.css";
 @import "@risinghq/theme/components.css";
 
 :root[data-scheme="light"] {

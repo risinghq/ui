@@ -28,7 +28,7 @@
     height: var(--control);
     padding-inline: var(--space-3);
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-control);
     background: var(--surface-raised);
     box-shadow: var(--shadow-1);
     color: var(--fg);
@@ -64,7 +64,7 @@
     &[data-size="sm"] {
       height: var(--control-sm);
       padding-inline: var(--space-2);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-control-sm);
     }
 
     &[data-size="lg"] {
@@ -148,7 +148,7 @@
     height: var(--control);
     padding-inline: var(--space-3);
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-control);
     background: var(--surface-raised);
     color: var(--fg);
     font-size: var(--text-sm);
@@ -188,7 +188,7 @@
     height: var(--control);
     padding-inline: var(--space-3);
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-control);
     background: var(--surface-raised);
     color: var(--fg-muted);
     font-size: var(--text-sm);
@@ -236,6 +236,7 @@
 
   [data-slot="textarea"] {
     height: auto;
+    border-radius: var(--radius-md);
     min-height: 6rem;
     padding-block: var(--space-2);
     resize: vertical;
