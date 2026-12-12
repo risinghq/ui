@@ -38,6 +38,7 @@ a project installs only what its imports use:
 | `@risinghq/ui/theme/components.css`               | `@ui-sdk/core`                                                                                                                                                                               |
 | `@risinghq/ui/react`, `/solid`, `/svelte`, `/vue` | The framework (`react` and `react-dom`, `solid-js` and `@solidjs/web`, `svelte`, `vue`), and for components `@ui-sdk/core` with `@ui-sdk/react`, `/solid`, `/svelte` or `/vue`               |
 | `@risinghq/ui/theme/tailwind.css`                 | `tailwindcss`                                                                                                                                                                                |
+| `@risinghq/ui/vite`                               | `vite`, `lightningcss`                                                                                                                                                                       |
 | `@risinghq/ui/build`                              | `lightningcss`                                                                                                                                                                               |
 
 A project that imports only `theme/tokens.css` and `theme/themes.css` adds
@@ -57,11 +58,26 @@ components.
 
 ## Ship only the CSS a project uses
 
-An app with one look fixes its theme and context at build time.
-`@risinghq/ui/build` is a [lightningcss](https://lightningcss.dev) visitor that
-compiles the theme's `[data-theme]` and `[data-context]` rules into `:root` and
-drops every rule, custom property, `@keyframes` and `@property` the app's markup
-never uses:
+An app with one look fixes its theme and context at build time. In a Vite 8
+project, add the plugin:
+
+```ts
+import { defineConfig } from "vite";
+import { ui } from "@risinghq/ui/vite";
+
+export default defineConfig({
+  plugins: [ui({ theme: "ember", context: "app" })],
+});
+```
+
+It compiles the theme's `[data-theme]` and `[data-context]` rules into `:root`
+in dev and build. In a build it drops from each emitted `.css` file every rule,
+custom property, `@keyframes` and `@property` that no module or HTML page uses.
+Astro takes the same plugin in `vite.plugins`. The project adds `vite` and
+`lightningcss` as dev dependencies.
+
+A build without Vite calls the [lightningcss](https://lightningcss.dev) visitor
+from `@risinghq/ui/build` and names the files that hold its markup:
 
 ```ts
 import { bundleAsync } from "lightningcss";
@@ -81,10 +97,9 @@ const { code } = await bundleAsync({
 });
 ```
 
-The page then sets no `data-theme` or `data-context`. A class or `data-*` value
-counts as used when it appears as a whole word in a `content` file, so write it
-whole in the source, never built by concatenation. The project adds
-`lightningcss` as a dev dependency.
+With either, the page sets no `data-theme` or `data-context`. A class or
+`data-*` value counts as used when it appears as a whole word in the source, so
+write it whole, never built by concatenation.
 
 ## Import a component
 

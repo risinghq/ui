@@ -55,6 +55,11 @@ A named theme sets the whole look: `data-theme="dusk"` (dark, Inter), `ember`
 (neutral product UI, Plex Mono) or `civic` (warm paper, IBM Plex), on `<html>`
 or on any element. Import `@risinghq/ui/theme/theme-fonts.css` for their faces.
 
+An app with one look sets it in the build, not the markup. In a Vite project,
+add `ui({ theme: "dusk", context: "app" })` from `@risinghq/ui/vite` to
+`plugins` and leave `<html>` without `data-theme` or `data-context`. The plugin
+folds the theme into `:root` and drops the CSS the app never uses.
+
 Set `--hue` (0 to 360) on `:root` to tint the palette, and `--accent-hue` for a
 second colour. Colours follow `color-scheme`; a dark-only site sets
 `:root { color-scheme: dark }`. Style with the roles (`--surface`,
