@@ -1,16 +1,14 @@
-<header class="shell-header">
-  <a class="shell-logo" href="/">
+<header class="app-header">
+  <a class="app-logo" href="/">
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <rect x="1" y="1" width="14" height="14" rx="3" />
     </svg>
     risinghq/ui
   </a>
-  <nav class="shell-nav" aria-label="Site">
-    <a href="/#theme">Theme</a>
-    <a href="/components/">Components</a>
-    <a href="/#effects">Effects</a>
-  </nav>
-  <div class="shell-actions">
+  <div class="app-actions">
+    <select data-slot="input" data-theme-select aria-label="Theme">
+      <!--themes-->
+    </select>
     <button
       data-slot="button"
       data-variant="ghost"

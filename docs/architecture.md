@@ -22,14 +22,15 @@ so a site's unlayered CSS always wins. A site imports `fonts.css` beside it for
 Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
 `--font-mono`:
 
-| File                                                       | Layer           | Holds                                                                                                                                                                                                                  |
-| ---------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`fonts.css`](../packages/theme/src/fonts.css)             | none            | The Geist and Geist Mono variable fonts from fontsource. Its own registry item.                                                                                                                                        |
-| [`theme-fonts.css`](../packages/theme/src/theme-fonts.css) | none            | The faces the named themes use: Inter, Source Serif 4, Instrument Sans, Hanken Grotesk and JetBrains Mono. Its own registry item.                                                                                      |
-| [`themes.css`](../packages/theme/src/themes.css)           | `rising-tokens` | The named themes `dusk`, `ember`, `editorial`, `sage`, `oat` and `cobalt`, each a `[data-theme]` block that sets hue, tint, fonts, weights, `--radius-scale`, control shape and a few roles.                           |
-| [`tokens.css`](../packages/theme/src/tokens.css)           | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles and `--shadow-1` to `-3`.                                                                             |
-| [`base.css`](../packages/theme/src/base.css)               | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection.                                                                                                                            |
-| [`layout.css`](../packages/theme/src/layout.css)           | `rising-layout` | The `.site` shell with `.site-header` and `.site-footer`, `.page` (`data-width` `narrow` or `wide`), `.section`, `.stack`, `.cluster`, `.auto-grid`, `.lead`, `.visually-hidden`, and `.prose` for article typography. |
+| File                                                       | Layer           | Holds                                                                                                                                                                                                                                         |
+| ---------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`fonts.css`](../packages/theme/src/fonts.css)             | none            | The Geist and Geist Mono variable fonts from fontsource. Its own registry item.                                                                                                                                                               |
+| [`theme-fonts.css`](../packages/theme/src/theme-fonts.css) | none            | The faces the named themes use: Inter, Source Serif 4, Instrument Sans, Hanken Grotesk and JetBrains Mono. Its own registry item.                                                                                                             |
+| [`themes.css`](../packages/theme/src/themes.css)           | `rising-tokens` | The named themes `dusk`, `ember`, `editorial`, `sage`, `oat` and `cobalt`, each a `[data-theme]` block that sets hue, tint, fonts, weights, `--radius-scale`, control shape and a few roles.                                                  |
+| [`tokens.css`](../packages/theme/src/tokens.css)           | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles and `--shadow-1` to `-3`.                                                                                                    |
+| [`base.css`](../packages/theme/src/base.css)               | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection.                                                                                                                                                   |
+| [`layout.css`](../packages/theme/src/layout.css)           | `rising-layout` | The `.site` shell with `.site-header` and `.site-footer`, `.page` (`data-width` `narrow` or `wide`), `.section`, `.stack`, `.cluster`, `.auto-grid`, `.lead`, `.visually-hidden`, and `.prose` for article typography.                        |
+| [`shell.css`](../packages/theme/src/shell.css)             | `rising-layout` | The application shell: `.app-header` with `.app-logo` and `.app-actions`, and `.app` holding `.app-sidebar` and `.app-main`. The sidebar is sticky and stacks above the content below 48rem. `--header-height` and `--sidebar-width` size it. |
 
 Every colour is `light-dark(oklch(...))` on `--hue`, or `--accent-hue` for the
 accent, so a site retints the whole palette with one variable and switches with
@@ -297,17 +298,17 @@ bunx shadcn@latest add https://ui.rising.sh/r/ascii-react.json
 [`scripts/registry.ts`](../scripts/registry.ts) writes one item per unit into
 `apps/site/dist/r` during `bun run build`, plus `registry.json` listing them:
 
-| Item                     | Files                                                                                  | Needs          |
-| ------------------------ | -------------------------------------------------------------------------------------- | -------------- |
-| `theme`                  | `index`, `tailwind`, `tokens`, `base`, `layout` and `themes.css`, in `risinghq/theme/` | none           |
-| `theme-fonts`            | `theme-fonts.css`, in `risinghq/theme/`, and the five font packages                    | `theme`        |
-| `fonts`                  | `fonts.css`, in `risinghq/theme/`, and the two Geist packages                          | none           |
-| `components`             | `components.css`, in `risinghq/theme/`                                                 | `theme`        |
-| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl`                     | none           |
-| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`                                  | `ui`           |
-| `fluid`, `ascii`, `shot` | the effect's folder                                                                    | `ui`           |
-| `<scene>-<fw>`           | the scene's component in that framework                                                | scene, adapter |
-| `shot-<fw>`              | the `Shot` component in that framework                                                 | `shot`         |
+| Item                     | Files                                                                                           | Needs          |
+| ------------------------ | ----------------------------------------------------------------------------------------------- | -------------- |
+| `theme`                  | `index`, `tailwind`, `tokens`, `base`, `layout`, `shell` and `themes.css`, in `risinghq/theme/` | none           |
+| `theme-fonts`            | `theme-fonts.css`, in `risinghq/theme/`, and the five font packages                             | `theme`        |
+| `fonts`                  | `fonts.css`, in `risinghq/theme/`, and the two Geist packages                                   | none           |
+| `components`             | `components.css`, in `risinghq/theme/`                                                          | `theme`        |
+| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl`                              | none           |
+| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`                                           | `ui`           |
+| `fluid`, `ascii`, `shot` | the effect's folder                                                                             | `ui`           |
+| `<scene>-<fw>`           | the scene's component in that framework                                                         | scene, adapter |
+| `shot-<fw>`              | the `Shot` component in that framework                                                          | `shot`         |
 
 Each item is `registry:lib`. Its `dependencies` name the npm packages it
 installs, such as the two Geist fonts, and its `registryDependencies` name the
@@ -325,11 +326,38 @@ the set declares.
 
 ## The site
 
-[`apps/site`](../apps/site) is a multi-page Vite build.
-[`index.html`](../apps/site/index.html) lists the pages, and each page is
-`/<name>/index.html`. [`vite.config.ts`](../apps/site/vite.config.ts) names
-every page as a build input. Every page shares
-[`src/style.css`](../apps/site/src/style.css) and links back to the index.
+[`apps/site`](../apps/site) is a multi-page Vite build. Each page is
+`/<name>/index.html`, and [`vite.config.ts`](../apps/site/vite.config.ts) names
+every page as a build input.
+
+The documentation pages (`/`, `/installation/`, `/theme/`, `/components/`,
+`/effects/` and `/frameworks/`) set `data-context="app"` and use the shell from
+`@risinghq/theme`. Their markup is:
+
+```html
+<html data-context="app">
+  <body>
+    <!--shell:header-->
+    <div class="app">
+      <!--shell:sidebar-->
+      <main class="app-main">...</main>
+    </div>
+  </body>
+</html>
+```
+
+[`src/shell/nav.ts`](../apps/site/src/shell/nav.ts) lists the groups, pages and
+named themes. The `shell()` plugin in `vite.config.ts` replaces
+`<!--shell:header-->` with [`header.html`](../apps/site/src/shell/header.html)
+and `<!--shell:sidebar-->` with a `nav.app-sidebar` built from `NAV`, marking
+the current page with `aria-current="page"`. A new page is one entry in `nav.ts`
+and one entry in the page list.
+[`src/shell/prefs.ts`](../apps/site/src/shell/prefs.ts) saves the colour scheme
+and the theme to `localStorage` and applies `?theme=`.
+
+The effect pages and the framework demos are full-bleed. They share
+[`src/style.css`](../apps/site/src/style.css), and `/effects/` and
+`/frameworks/` link to them.
 
 An experiment page has a live hero, sticky controls, and steps whose copy says
 what the After Effects artist did and what the web version does.

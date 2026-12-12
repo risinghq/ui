@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-context="app">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,11 +17,11 @@
   </head>
   <body>
     <!--shell:header-->
-    <div class="shell">
+    <div class="app">
       <!--shell:sidebar-->
-      <main class="shell-main" id="root"></main>
+      <main class="app-main" id="root"></main>
     </div>
-    <script type="module" src="/src/shell/scheme.ts"></script>
+    <script type="module" src="/src/shell/prefs.ts"></script>
     <script type="module" src="/src/components/main.tsx"></script>
   </body>
 </html>

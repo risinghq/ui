@@ -281,7 +281,7 @@ type Context = (typeof CONTEXTS)[number];
 
 function initialContext(): Context {
   const asked = new URLSearchParams(location.search).get("context");
-  return asked === "app" ? "app" : "site";
+  return asked === "site" ? "site" : "app";
 }
 
 // Sets the context on <html>, as an app would, so the overlays that portal to
@@ -292,7 +292,7 @@ function ContextSwitch() {
   useEffect(() => {
     document.documentElement.dataset.context = context;
     const url = new URL(location.href);
-    if (context === "site") url.searchParams.delete("context");
+    if (context === "app") url.searchParams.delete("context");
     else url.searchParams.set("context", context);
     history.replaceState(null, "", url);
   }, [context]);
@@ -314,54 +314,6 @@ function ContextSwitch() {
   );
 }
 
-const THEMES = [
-  "rising",
-  "dusk",
-  "ember",
-  "editorial",
-  "sage",
-  "oat",
-  "cobalt",
-] as const;
-type Theme = (typeof THEMES)[number];
-
-function initialTheme(): Theme {
-  const asked = new URLSearchParams(location.search).get("theme");
-  return THEMES.find((name) => name === asked) ?? "rising";
-}
-
-// The default theme sets no attribute. Like the context, the theme goes on
-// <html> so portalled overlays follow it.
-function ThemeSwitch() {
-  const [theme, setTheme] = useState(initialTheme);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "rising") delete root.dataset.theme;
-    else root.dataset.theme = theme;
-    const url = new URL(location.href);
-    if (theme === "rising") url.searchParams.delete("theme");
-    else url.searchParams.set("theme", theme);
-    history.replaceState(null, "", url);
-  }, [theme]);
-
-  return (
-    <div className="row" role="group" aria-label="Theme">
-      {THEMES.map((name) => (
-        <Button
-          key={name}
-          data-size="sm"
-          data-variant={name === theme ? "primary" : undefined}
-          aria-pressed={name === theme}
-          onClick={() => setTheme(name)}
-        >
-          {name}
-        </Button>
-      ))}
-    </div>
-  );
-}
-
 function Page() {
   return (
     <>
@@ -373,7 +325,6 @@ function Page() {
           people read; app sizes suit screens people work in.
         </p>
         <div className="switches">
-          <ThemeSwitch />
           <ContextSwitch />
         </div>
       </div>

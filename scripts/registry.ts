@@ -72,7 +72,7 @@ export function items(): Item[] {
       name: "theme",
       title: "Theme",
       description:
-        "The shared look: colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout classes, article typography, and a Tailwind v4 mapping.",
+        "The shared look: colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout classes, an application shell, article typography, and a Tailwind v4 mapping.",
       needs: [],
       deps: [],
       files: [
@@ -81,6 +81,7 @@ export function items(): Item[] {
         "tokens.css",
         "base.css",
         "layout.css",
+        "shell.css",
         "themes.css",
       ].map((f) => `packages/theme/src/${f}`),
     },
@@ -262,9 +263,14 @@ export function hostedThemeCss(): string {
   const layers = readFileSync(join(THEME_SRC, "index.css"), "utf8").match(
     /^@layer [^{;]*;$/m,
   )![0];
-  const parts = ["tokens", "base", "layout", "themes", "components"].map((n) =>
-    read(`${n}.css`),
-  );
+  const parts = [
+    "tokens",
+    "base",
+    "layout",
+    "shell",
+    "themes",
+    "components",
+  ].map((n) => read(`${n}.css`));
   return `${layers}\n\n${parts.join("\n")}`;
 }
 
