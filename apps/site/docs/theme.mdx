@@ -2,7 +2,7 @@
 lead: own
 ---
 
-import Cards from "../src/shell/Cards.astro";
+import { LinkCards, Swatches } from "@risinghq/ui/solid/docs";
 
 <div class="lead">
   Colour roles for light and dark, a type scale on Geist, a 4 px spacing grid,
@@ -15,7 +15,7 @@ import Cards from "../src/shell/Cards.astro";
 Set `data-theme` on `<html>`, or on any element to theme its subtree. The header
 select applies one to this whole site.
 
-<Cards
+<LinkCards
   items={[
     {
       href: "?theme=dusk",
@@ -60,16 +60,18 @@ select applies one to this whole site.
 
 Components read these roles, never a scale step.
 
-<ul class="tokens">
-  <li style="--swatch: var(--surface)">surface</li>
-  <li style="--swatch: var(--surface-sunken)">surface-sunken</li>
-  <li style="--swatch: var(--border)">border</li>
-  <li style="--swatch: var(--fg-subtle)">fg-subtle</li>
-  <li style="--swatch: var(--fg-muted)">fg-muted</li>
-  <li style="--swatch: var(--primary)">primary</li>
-  <li style="--swatch: var(--accent-fill)">accent-fill</li>
-  <li style="--swatch: var(--danger)">danger</li>
-</ul>
+<Swatches
+  roles={[
+    "surface",
+    "surface-sunken",
+    "border",
+    "fg-subtle",
+    "fg-muted",
+    "primary",
+    "accent-fill",
+    "danger",
+  ]}
+/>
 
 ## Shells
 

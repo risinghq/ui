@@ -1,6 +1,7 @@
 ---
 // The other pages in the current page's group, as cards.
-import Cards from "./Cards.astro";
+import { LinkCards } from "@risinghq/ui/solid/docs";
+
 import { NAV } from "./nav.ts";
 
 const here = Astro.url.pathname;
@@ -11,4 +12,4 @@ const items = group.pages
   .map((p) => ({ href: p.href, title: p.title, text: p.description }));
 ---
 
-<Cards items={items} />
+<LinkCards items={items} />

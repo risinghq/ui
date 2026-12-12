@@ -1,11 +1,13 @@
 // A documentation site: a header with search and the reader's look, a sidebar
-// of page groups, and a page with its pager and contents. DocsHeader is the
+// of page groups, a page with its pager and contents, and the blocks between
+// its prose: link cards, code, examples and swatches. DocsHeader is the
 // one part that needs the browser: hydrate it, and render the rest static
 // inside an AppShell.
 
 import "@risinghq/ui/theme/components.css";
 import "@risinghq/ui/theme/docs.css";
 import { startShell } from "@risinghq/ui/theme/shell";
+import type { JSX } from "@solidjs/web";
 import type { CommandData } from "@ui-sdk/solid/command";
 import { For, onSettled, Show, type ParentProps } from "solid-js";
 
@@ -162,5 +164,107 @@ function Toc(props: { headings: DocsHeading[] }) {
         </For>
       </ul>
     </nav>
+  );
+}
+
+export type LinkCard = {
+  href: string;
+  title: string;
+  text: string;
+  /** A short label on the card's bottom edge, such as a category. */
+  tag?: string;
+};
+
+/** Linked cards in one ruled panel; a short last row stretches to fill. */
+export function LinkCards(props: { items: LinkCard[] }) {
+  return (
+    <ul class="link-cards">
+      <For each={props.items}>
+        {(card) => (
+          <li>
+            <a href={card.href}>
+              <strong>{card.title}</strong>
+              {card.text}
+              <Show when={card.tag}>
+                <small>{card.tag}</small>
+              </Show>
+            </a>
+          </li>
+        )}
+      </For>
+    </ul>
+  );
+}
+
+/** A code block. It scrolls sideways, so it takes focus for the keyboard. */
+export function CodeBlock(props: JSX.HTMLAttributes<HTMLPreElement>) {
+  return <pre tabindex="0" {...props} />;
+}
+
+/** Code longer than this many lines starts collapsed. */
+const OPEN_LINES = 24;
+
+export type ExampleProps = {
+  /** The source the preview runs, shown under it. */
+  code: string;
+  /** The file name over the code. */
+  file?: string;
+  /** Markup placed in the page as the preview. */
+  html?: string;
+  /** A full page shown in a fixed-height frame, so it lays out against its
+   * own viewport. Used when there is no `html`. */
+  src?: string;
+  title?: string;
+};
+
+/** A live preview over the source that draws it. */
+export function Example(props: ExampleProps) {
+  const open = () => props.code.split("\n").length <= OPEN_LINES;
+  return (
+    <div class="example">
+      <Show
+        when={props.html}
+        fallback={
+          // The frame shows a page of the same site, whose module scripts and
+          // stored shell state need its own origin; a sandbox with scripts and
+          // same-origin adds no protection.
+          // oxlint-disable-next-line react/iframe-missing-sandbox
+          <iframe
+            class="example-preview"
+            src={props.src}
+            title={props.title}
+            loading="lazy"
+          />
+        }
+      >
+        {(html) => <div class="example-preview" innerHTML={html()} />}
+      </Show>
+      <details class="example-code" open={open()}>
+        <summary>
+          <span>{props.file ?? "Code"}</span>
+          <Show when={!props.html && props.src}>
+            {(src) => <a href={src()}>Open full page</a>}
+          </Show>
+        </summary>
+        <CodeBlock>
+          <code>{props.code}</code>
+        </CodeBlock>
+      </details>
+    </div>
+  );
+}
+
+/** Colour roles as swatches, each painted from its custom property. */
+export function Swatches(props: { roles: string[] }) {
+  return (
+    <ul class="swatches">
+      <For each={props.roles}>
+        {(role) => (
+          <li style={{ "--swatch": `var(--${role})` }}>
+            <code>{role}</code>
+          </li>
+        )}
+      </For>
+    </ul>
   );
 }

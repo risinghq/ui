@@ -1,5 +1,6 @@
 /* The documentation site that docs.tsx renders: the header search and look
-   controls, and a page of article, pager and contents. */
+   controls, a page of article, pager and contents, and the link cards,
+   examples and swatches between its prose. */
 @layer ui-sdk, rising-tokens, rising-base, rising-sdk, rising-layout, rising-components;
 
 @layer rising-components {
@@ -220,6 +221,167 @@
       color: var(--fg-subtle);
       font-size: var(--text-xs);
       font-weight: var(--weight-regular);
+    }
+  }
+
+  /* Each card draws its right and bottom rule and overlaps the container's
+     edge by 1px, so the list reads as one ruled table. */
+  .link-cards {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    overflow: hidden;
+    list-style: none;
+
+    /* Cards grow to fill their row, so a short last row leaves no empty
+       cell. */
+    & > li {
+      position: relative;
+      display: flex;
+      flex: 1 1 15rem;
+      min-width: 0;
+      margin: 0 -1px -1px 0;
+
+      /* A positioned rule paints above the next card's background. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        pointer-events: none;
+      }
+    }
+
+    & a {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-5);
+      background: var(--surface);
+      color: var(--fg-muted);
+      font-size: var(--text-sm);
+      text-decoration: none;
+      transition: background-color var(--duration-fast) var(--ease-out);
+
+      &:hover {
+        background: color-mix(in oklch, var(--fg) 3%, var(--surface));
+      }
+
+      & strong {
+        color: var(--fg);
+        font-weight: var(--weight-medium);
+      }
+
+      /* The tag sits on the card's bottom edge, level across a row. */
+      & small {
+        margin-block-start: auto;
+        padding-block-start: var(--space-3);
+        color: var(--fg-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+      }
+    }
+  }
+
+  .example {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .example-preview {
+    padding: var(--space-6);
+    background: var(--surface-sunken);
+  }
+
+  iframe.example-preview {
+    display: block;
+    width: 100%;
+    height: 36rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .example-code {
+    border-top: 1px solid var(--border);
+
+    & > summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-5);
+      color: var(--fg-muted);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      /* A chevron before the file name turns when the code opens. */
+      & > span::before {
+        content: "";
+        display: inline-block;
+        inline-size: 0.4em;
+        block-size: 0.4em;
+        margin-inline-end: var(--space-2);
+        border-right: 1px solid currentColor;
+        border-bottom: 1px solid currentColor;
+        rotate: -45deg;
+        translate: 0 -0.1em;
+        transition: rotate var(--duration-fast) var(--ease-out);
+      }
+
+      &:hover {
+        color: var(--fg);
+      }
+    }
+
+    &[open] > summary > span::before {
+      rotate: 45deg;
+    }
+
+    & > pre {
+      max-height: 32rem;
+      margin: 0;
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: var(--text-xs);
+      line-height: 1.6;
+      overflow: auto;
+    }
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+
+    & li {
+      display: grid;
+      gap: var(--space-2);
+      color: var(--fg-muted);
+      font-size: var(--text-xs);
+    }
+
+    & li::before {
+      content: "";
+      height: 3rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--swatch);
     }
   }
 }
