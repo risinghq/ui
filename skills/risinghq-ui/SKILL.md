@@ -24,6 +24,11 @@ Key the entry as `"@risinghq/ui": "github:risinghq/ui"` in `package.json`, so
 imports read `@risinghq/ui/...`. The package ships TypeScript, Svelte and CSS
 source that the project's Vite, Astro or Bun build compiles.
 
+The package brings no dependencies of its own. Add what the imports use: the
+framework, `@ui-sdk/core` with the framework's `@ui-sdk` adapter for components,
+and the font packages `fonts.css` or `theme-fonts.css` import. A missing one
+fails the build with an unresolved import that names it.
+
 | Import path                     | Holds                                            |
 | ------------------------------- | ------------------------------------------------ |
 | `@risinghq/ui`                  | The runtime: mount, scene, clock, motion, source |

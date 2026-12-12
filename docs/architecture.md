@@ -12,9 +12,12 @@ maps each import path to source:
 
 The package exports TypeScript, Svelte and CSS source; the consumer's build
 compiles it. Bun runs no install scripts for a GitHub dependency, so nothing is
-prebuilt. Source inside `packages/` imports its siblings by the package name,
-such as `@risinghq/ui/fluid`, which resolves to the root through the `exports`
-map.
+prebuilt. Every dependency (the frameworks, the `@ui-sdk` packages, the font
+packages, lightningcss and Tailwind) is an optional peer, so a consumer installs
+only what its imports use; the root's dev dependencies hold them all for the
+site and the tests. Source inside `packages/` imports its siblings by the
+package name, such as `@risinghq/ui/fluid`, which resolves to the root through
+the `exports` map.
 
 The root's workspaces are `apps/*` and `tools/*`:
 

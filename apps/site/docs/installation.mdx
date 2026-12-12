@@ -26,6 +26,23 @@ The entry in `package.json` names the package so imports read
 The package ships TypeScript and CSS source. Vite, Astro and Bun compile it with
 the project's own code.
 
+## Add what the imports use
+
+The package brings no dependencies of its own. Each one is an optional peer, so
+a project installs only what its imports use:
+
+| Import                                            | Add                                                                                                                                                                                          |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@risinghq/ui/theme/fonts.css`                    | `@fontsource-variable/geist`, `@fontsource-variable/geist-mono`                                                                                                                              |
+| `@risinghq/ui/theme/theme-fonts.css`              | `@fontsource-variable/inter`, `/source-serif-4`, `/instrument-sans`, `/hanken-grotesk`, `/jetbrains-mono`, `/ibm-plex-sans`, `/bricolage-grotesque`, `/figtree`, `@fontsource/ibm-plex-mono` |
+| `@risinghq/ui/theme/components.css`               | `@ui-sdk/core`                                                                                                                                                                               |
+| `@risinghq/ui/react`, `/solid`, `/svelte`, `/vue` | The framework (`react` and `react-dom`, `solid-js` and `@solidjs/web`, `svelte`, `vue`), and for components `@ui-sdk/core` with `@ui-sdk/react`, `/solid`, `/svelte` or `/vue`               |
+| `@risinghq/ui/theme/tailwind.css`                 | `tailwindcss`                                                                                                                                                                                |
+| `@risinghq/ui/build`                              | `lightningcss`                                                                                                                                                                               |
+
+A project that imports only `theme/tokens.css` and `theme/themes.css` adds
+nothing.
+
 ## Import the theme
 
 ```css
