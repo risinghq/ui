@@ -13,7 +13,10 @@ by pointer or arrow keys.
 
 The shell keeps its state in attributes on `<html>`, and `startShell()` from
 `@risinghq/ui/theme/shell` wires the menu, collapse and panel resize in any
-framework. The collapsed sidebar and the panel width persist across reloads.
+framework. The collapsed sidebar and the panel width persist across reloads. The
+sidebar keeps its scroll position when a link loads the next page, and the
+current link scrolls into view if that position hides it. Inline `shellPrePaint`
+in a `<head>` script so all of this applies before the first paint.
 
 ## Solid
 

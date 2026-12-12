@@ -4,20 +4,20 @@
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import { prefsPrePaint } from "@risinghq/ui/theme/prefs";
-import { shellPrePaint } from "@risinghq/ui/theme/shell";
+import { shellPrePaint, sidebarPrePaint } from "@risinghq/ui/theme/shell";
 
 type Props = {
   title: string;
   description?: string;
   context: "app" | "site";
   // An example keeps the size context its markup sets and restores the shell
-  // state; the docs restore the size context, and their sidebar has no
-  // collapse button to undo a saved collapse.
+  // state; the docs restore the size context and the sidebar scroll, and
+  // their sidebar has no collapse button to undo a saved collapse.
   example?: boolean;
 };
 
 const { title, description, context, example = false } = Astro.props;
-const prePaint = prefsPrePaint({ context: !example }) + (example ? shellPrePaint : "");
+const prePaint = prefsPrePaint({ context: !example }) + (example ? shellPrePaint : sidebarPrePaint);
 ---
 
 <!doctype html>

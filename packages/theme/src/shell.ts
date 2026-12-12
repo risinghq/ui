@@ -9,10 +9,48 @@ const COLLAPSED_KEY = "nav-collapsed";
 const PANEL_KEY = "panel-width";
 const STEP = 16;
 
-/** Restores the saved collapse and panel width. Inline it in a blocking
- * script in <head>, so the shell paints at its saved size instead of
- * shifting once a module script runs. */
-export const shellPrePaint = `try{var r=document.documentElement;if(localStorage.getItem("${COLLAPSED_KEY}")==="1")r.setAttribute("${COLLAPSED}","");var w=Number(localStorage.getItem("${PANEL_KEY}"));if(w>0)r.style.setProperty("--panel-width",w+"px")}catch(e){}`;
+// Each page of a multi-page site renders a new sidebar at the top of its
+// scroll. These two keep its position across the load: one saves it when the
+// page hides, the other puts it back before the first frame and then brings
+// the current link into view if the saved position hides it. Both are
+// self-contained, because sidebarPrePaint inlines their source. A framed
+// document, such as an embedded example, shares the page's sessionStorage, so
+// it neither saves nor reads the position.
+function saveSidebarScroll() {
+  const sidebar = document.querySelector(".app-sidebar");
+  if (!sidebar || self !== top) return;
+  try {
+    sessionStorage.setItem("nav-scroll", String(sidebar.scrollTop));
+  } catch {}
+}
+
+function restoreSidebarScroll() {
+  const sidebar = document.querySelector<HTMLElement>(".app-sidebar");
+  if (!sidebar || sidebar.hasAttribute("data-scroll-restored")) return;
+  sidebar.setAttribute("data-scroll-restored", "");
+  try {
+    if (self === top)
+      sidebar.scrollTop = Number(sessionStorage.getItem("nav-scroll")) || 0;
+  } catch {}
+  const current = sidebar.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!current) return;
+  const box = sidebar.getBoundingClientRect();
+  const link = current.getBoundingClientRect();
+  if (link.top < box.top) sidebar.scrollTop += link.top - box.top;
+  else if (link.bottom > box.bottom)
+    sidebar.scrollTop += link.bottom - box.bottom;
+}
+
+/** Keeps the sidebar's scroll position across page loads. Inline it in a
+ * blocking script in <head>: it restores in the frame callback before the
+ * first paint, once the parser has reached the sidebar. startShell does the
+ * same for a site that does not inline it, after its script runs. */
+export const sidebarPrePaint = `addEventListener("pagehide",${saveSidebarScroll});requestAnimationFrame(${restoreSidebarScroll});`;
+
+/** Restores the saved collapse, panel width and sidebar scroll. Inline it in
+ * a blocking script in <head>, so the shell paints at its saved size instead
+ * of shifting once a module script runs. */
+export const shellPrePaint = `try{var r=document.documentElement;if(localStorage.getItem("${COLLAPSED_KEY}")==="1")r.setAttribute("${COLLAPSED}","");var w=Number(localStorage.getItem("${PANEL_KEY}"));if(w>0)r.style.setProperty("--panel-width",w+"px")}catch(e){}${sidebarPrePaint}`;
 
 const root = () => document.documentElement;
 
@@ -121,7 +159,9 @@ export function startShell(): () => void {
     document.addEventListener("pointerdown", onPointerdown);
     wide = matchMedia("(min-width: 48rem)");
     wide.addEventListener("change", onWide);
+    addEventListener("pagehide", saveSidebarScroll);
   }
+  restoreSidebarScroll();
   setOpen(root().hasAttribute(OPEN));
   for (const toggle of document.querySelectorAll("[data-nav-collapse]")) {
     toggle.setAttribute(
@@ -138,5 +178,6 @@ export function startShell(): () => void {
     document.removeEventListener("keydown", onKeydown);
     document.removeEventListener("pointerdown", onPointerdown);
     wide?.removeEventListener("change", onWide);
+    removeEventListener("pagehide", saveSidebarScroll);
   };
 }
