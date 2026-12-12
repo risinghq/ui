@@ -107,6 +107,7 @@ export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
     Declaration: {
       custom(declaration) {
         const name = declaration.name;
+        if (!name.startsWith("--")) return undefined;
         if (!plan.keepNames.has(name)) return [];
         const frame = frames.at(-1);
         const entry = frame && plan.overridden.get(frame.key)?.get(name);
@@ -264,24 +265,18 @@ function compileSelector(
     } else if (part.type === "pseudo-class" && part.kind === "not") {
       if (part.selectors.some((inner) => isTag(inner, "html")))
         excludesHtml = true;
-      // Dropping an argument would lower the specificity, so only pinned
-      // attributes change. One that does not match stays and matches nothing.
-      out.push({
-        ...part,
-        selectors: part.selectors.map((s) => resolvePinned(s, pinned)),
-      });
+      // An argument that matches nothing excludes nothing, so it may go. With
+      // none left, :not() matches everything but keeps its specificity.
+      const kept = pruneArguments(part.selectors, false, pinned, words);
+      const selectors = kept.length
+        ? kept
+        : part.selectors.map((s) => resolvePinned(s, pinned));
+      out.push({ ...part, selectors });
     } else if (part.type === "pseudo-class" && ANY_OF.has(part.kind)) {
       const inner = (part as { selectors: Selector[] }).selectors;
-      const kept = inner.flatMap((s) => {
-        const compiled = compileSelector(s, pinned, words);
-        return compiled ? [compiled] : [];
-      });
-      if (!kept.length) return null;
-      // Only :where has no specificity of its own to keep.
-      const selectors =
-        part.kind === "where"
-          ? kept
-          : inner.map((s) => resolvePinned(s, pinned));
+      const where = part.kind === "where";
+      const selectors = pruneArguments(inner, where, pinned, words);
+      if (!selectors.length) return null;
       out.push({ ...part, selectors } as SelectorComponent);
     } else {
       if (part.type === "type" && part.name !== "html") {
@@ -302,6 +297,75 @@ function compileSelector(
     }
   }
   return compoundOk() ? out : null;
+}
+
+/**
+ * The live arguments of a selector-list pseudo-class, compiled, or none when
+ * nothing matches. A pseudo-class takes the specificity of its most specific
+ * argument (:where takes none), so a dead argument above the live maximum, or
+ * of a specificity this cannot compute, stays and still matches nothing.
+ */
+function pruneArguments(
+  args: Selector[],
+  where: boolean,
+  pinned: Pinned,
+  words: Words,
+): Selector[] {
+  const compiled = args.map((s) => compileSelector(s, pinned, words));
+  const live = compiled.filter((s): s is Selector => s !== null);
+  if (!live.length || where) return live;
+  const ceiling = live.reduce<Specificity | null>(
+    (max, s) => higher(max, specificity(s)),
+    [0, 0, 0],
+  );
+  return args.flatMap((arg, i) => {
+    const kept = compiled[i];
+    if (kept) return [kept];
+    const own = specificity(arg);
+    return ceiling && own && higher(ceiling, own) === ceiling
+      ? []
+      : [resolvePinned(arg, pinned)];
+  });
+}
+
+type Specificity = [number, number, number];
+
+/** The larger of two specificities, or null when either is unknown. */
+function higher(
+  a: Specificity | null,
+  b: Specificity | null,
+): Specificity | null {
+  if (!a || !b) return null;
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i]! > b[i]! ? a : b;
+  return a;
+}
+
+/** The selector's specificity, or null for a part it cannot weigh, like `&`. */
+function specificity(selector: Selector): Specificity | null {
+  const total: Specificity = [0, 0, 0];
+  for (const part of selector) {
+    if (part.type === "id") total[0]++;
+    else if (part.type === "class" || part.type === "attribute") total[1]++;
+    else if (part.type === "type") total[2]++;
+    else if (part.type === "nesting") return null;
+    else if (part.type === "pseudo-element") {
+      if ("selectors" in part || "names" in part) return null;
+      total[2]++;
+    } else if (part.type === "pseudo-class") {
+      if (part.kind === "where") continue;
+      if (part.kind === "not" || ANY_OF.has(part.kind)) {
+        const args = (part as { selectors: Selector[] }).selectors;
+        const max = args.reduce<Specificity | null>(
+          (m, s) => higher(m, specificity(s)),
+          [0, 0, 0],
+        );
+        if (!max) return null;
+        for (let i = 0; i < 3; i++) total[i] = total[i]! + max[i]!;
+      } else if ("selectors" in part || ("of" in part && part.of)) return null;
+      else total[1]++;
+    }
+  }
+  return total;
 }
 
 /** The selector with each matching pinned attribute, at any depth, as `:root`. */
@@ -400,10 +464,14 @@ function styleSites(
   });
 }
 
+/**
+ * The name of a custom property. lightningcss files every property it does
+ * not parse, such as text-wrap or content, under `custom` too.
+ */
 function customName(declaration: Declared): string | undefined {
-  return declaration.property === "custom"
-    ? (declaration.value as { name: string }).name
-    : undefined;
+  if (declaration.property !== "custom") return undefined;
+  const name = (declaration.value as { name: string }).name;
+  return name.startsWith("--") ? name : undefined;
 }
 
 const isRoot = (selectors: Selector[]) =>
