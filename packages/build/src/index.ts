@@ -1,0 +1,534 @@
+/**
+ * Compiles the kit's style sheet for one app. Pass `uiVisitor` to
+ * lightningcss's `bundle` or `transform` for the sheet that imports
+ * `@risinghq/ui/theme.css`:
+ *
+ *   bundleAsync({ filename, visitor: uiVisitor({ theme: "growth",
+ *     context: "app", content: ["src/**\/*.tsx"] }) })
+ *
+ * The output is the sheet the app would write by hand. The visitor compiles as
+ * if <html> carries `data-theme` and `data-context` with the given values and
+ * no other element carries either. It rewrites those selectors to `:root` and
+ * drops the other themes and contexts, so the markup sets neither attribute.
+ * Then it drops what the app never uses: a selector whose class, `data-*`
+ * attribute or element name appears in no content file, a custom property no
+ * kept declaration reads, a custom property a later `:root` rule in the same
+ * layer sets again, an unused `@keyframes` or `@property`, and every rule or
+ * block left empty.
+ *
+ * A name is used when it appears as a word in a content file, as in
+ * Tailwind's content scan. A class or attribute value built by concatenation
+ * at run time is not seen; write it whole in the source. List every file that
+ * renders markup, including kit components the app renders.
+ */
+import { globSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import type {
+  CustomAtRules,
+  Rule,
+  Selector,
+  SelectorComponent,
+  Visitor,
+} from "lightningcss";
+
+export interface UiCssOptions {
+  /** The theme the app wears; omit for the default look. */
+  theme?: string;
+  /** `app` or `site`; omit for `site`. */
+  context?: string;
+  /** Globs of the files that render markup. */
+  content: string[];
+  /** Directory the globs resolve against; defaults to the working directory. */
+  cwd?: string;
+}
+
+type Words = ReadonlySet<string>;
+type Pinned = ReadonlyMap<string, string | undefined>;
+
+/** Every word in the content files: class names, attribute names and values, tags. */
+export function contentWords(
+  globs: string[],
+  cwd = process.cwd(),
+): Set<string> {
+  const words = new Set<string>();
+  for (const file of globs.flatMap((glob) => globSync(glob, { cwd }))) {
+    const text = readFileSync(join(cwd, file), "utf8");
+    for (const word of text.match(/[\w-]+/g) ?? []) words.add(word);
+  }
+  return words;
+}
+
+/**
+ * The visitor reads the whole sheet once on entry and plans what survives,
+ * then deletes and rewrites single nodes. It never hands a kept declaration
+ * back to lightningcss: its JS AST drops the integer flag on numeric tokens,
+ * so a returned `5%` would print as `5.0%`.
+ */
+export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
+  const words = contentWords(options.content, options.cwd);
+  const pinned: Pinned = new Map([
+    ["data-theme", options.theme],
+    ["data-context", options.context ?? "site"],
+  ]);
+  let plan: Plan = {
+    alive: new Set(),
+    keepNames: new Set(),
+    overridden: new Map(),
+  };
+  const frames: Frame[] = [];
+  return {
+    StyleSheet(sheet) {
+      plan = planSheet(sheet.rules, pinned, words);
+    },
+    Rule(rule) {
+      const key = ruleKey(rule);
+      if (key && !plan.alive.has(key)) return [];
+      if (rule.type === "style")
+        frames.push({ key: key ?? "", seen: new Set(), counts: new Map() });
+      return undefined;
+    },
+    RuleExit(rule) {
+      if (rule.type === "style" && frames.at(-1)?.key === ruleKey(rule))
+        frames.pop();
+      return undefined;
+    },
+    Selector(selector) {
+      const compiled = compileSelector(selector, pinned, words);
+      if (!compiled) return [];
+      const id = JSON.stringify(compiled);
+      const frame = frames.at(-1);
+      if (frame?.seen.has(id)) return [];
+      frame?.seen.add(id);
+      return id === JSON.stringify(selector)
+        ? undefined
+        : withoutNulls(compiled);
+    },
+    Declaration: {
+      custom(declaration) {
+        const name = declaration.name;
+        if (!plan.keepNames.has(name)) return [];
+        const frame = frames.at(-1);
+        const entry = frame && plan.overridden.get(frame.key)?.get(name);
+        if (!frame || !entry) return undefined;
+        const nth = (frame.counts.get(name) ?? 0) + 1;
+        frame.counts.set(name, nth);
+        return isOverridden(entry, nth) ? [] : undefined;
+      },
+    },
+  };
+}
+
+interface Frame {
+  key: string;
+  /** Compiled selectors already kept in this rule. */
+  seen: Set<string>;
+  /** How many declarations of each overridden property this rule has passed. */
+  counts: Map<string, number>;
+}
+
+interface Override {
+  /** Declarations of the property in this rule. */
+  count: number;
+  /** This rule holds the winner, its last declaration of the property. */
+  keepLast: boolean;
+}
+
+interface Plan {
+  /** Location keys of the rules that survive. */
+  alive: Set<string>;
+  /** Custom properties something reads. */
+  keepNames: Set<string>;
+  /** Per rule, the custom properties a later `:root` declaration sets again. */
+  overridden: Map<string, Map<string, Override>>;
+}
+
+const isOverridden = (entry: Override, nth: number) =>
+  !(entry.keepLast && nth === entry.count);
+
+function planSheet(rules: Rule[], pinned: Pinned, words: Words): Plan {
+  const live = pruneRules(rules, pinned, words);
+  const overridden = findOverridden(live);
+  for (const site of styleSites(live)) {
+    const entries = overridden.get(site.key);
+    if (!entries) continue;
+    const counts = new Map<string, number>();
+    site.block.declarations = site.block.declarations.filter((declaration) => {
+      const name = customName(declaration);
+      const entry = name && entries.get(name);
+      if (!name || !entry) return true;
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+      return !isOverridden(entry, counts.get(name)!);
+    });
+  }
+  const keepNames = dropUnusedProperties(live, words);
+  const alive = new Set<string>();
+  walk(dropUnusedAtRules(live, words, keepNames), (rule) => {
+    const key = ruleKey(rule);
+    if (key) alive.add(key);
+  });
+  return { alive, keepNames, overridden };
+}
+
+function ruleKey(rule: Rule): string | undefined {
+  const loc = (
+    rule as {
+      value?: { loc?: { source_index: number; line: number; column: number } };
+    }
+  ).value?.loc;
+  return loc && `${loc.source_index}:${loc.line}:${loc.column}`;
+}
+
+/** Group rules whose children sit in `value.rules`. */
+const GROUPS = new Set([
+  "media",
+  "supports",
+  "layer-block",
+  "container",
+  "scope",
+  "starting-style",
+  "moz-document",
+  "nesting",
+]);
+
+function children(rule: Rule): Rule[] | undefined {
+  if (rule.type === "style") return rule.value.rules ?? [];
+  if (GROUPS.has(rule.type))
+    return (rule as { value: { rules: Rule[] } }).value.rules;
+  return undefined;
+}
+
+const withChildren = (rule: Rule, rules: Rule[]): Rule =>
+  ({ ...rule, value: { ...(rule as { value: object }).value, rules } }) as Rule;
+
+function walk(rules: Rule[], visit: (rule: Rule) => void) {
+  for (const rule of rules) {
+    visit(rule);
+    walk(children(rule) ?? [], visit);
+  }
+}
+
+/** lightningcss reads a missing optional field but rejects some nulls it wrote. */
+function withoutNulls<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(withoutNulls) as T;
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, item]) => item !== null)
+        .map(([key, item]) => [key, withoutNulls(item)]),
+    ) as T;
+  return value;
+}
+
+// Selectors
+
+const ROOT: SelectorComponent = { type: "pseudo-class", kind: "root" };
+/** Pseudo-classes that match when any of their selectors matches. */
+const ANY_OF = new Set(["is", "where", "any", "has"]);
+
+const isTag = (selector: Selector, tag: string) =>
+  selector.length === 1 &&
+  selector[0]?.type === "type" &&
+  selector[0].name === tag;
+
+/**
+ * The selector with pinned attributes resolved to `:root`, or null when it can
+ * match nothing in the app.
+ */
+function compileSelector(
+  selector: Selector,
+  pinned: Pinned,
+  words: Words,
+): Selector | null {
+  const out: SelectorComponent[] = [];
+  // A pinned attribute marks <html> only, so its compound must allow <html>.
+  let pinnedHere = false;
+  let excludesHtml = false;
+  const compoundOk = () => {
+    const ok = !(pinnedHere && excludesHtml);
+    pinnedHere = false;
+    excludesHtml = false;
+    return ok;
+  };
+  for (const part of selector) {
+    if (part.type === "combinator") {
+      if (!compoundOk()) return null;
+      out.push(part);
+    } else if (part.type === "attribute" && pinned.has(part.name)) {
+      const value = pinned.get(part.name);
+      const op = part.operation;
+      if (value === undefined) return null;
+      if (op && !(op.operator === "equal" && op.value === value)) return null;
+      pinnedHere = true;
+      out.push(ROOT);
+    } else if (part.type === "pseudo-class" && part.kind === "not") {
+      if (part.selectors.some((inner) => isTag(inner, "html")))
+        excludesHtml = true;
+      // Dropping an argument would lower the specificity, so only pinned
+      // attributes change. One that does not match stays and matches nothing.
+      out.push({
+        ...part,
+        selectors: part.selectors.map((s) => resolvePinned(s, pinned)),
+      });
+    } else if (part.type === "pseudo-class" && ANY_OF.has(part.kind)) {
+      const inner = (part as { selectors: Selector[] }).selectors;
+      const kept = inner.flatMap((s) => {
+        const compiled = compileSelector(s, pinned, words);
+        return compiled ? [compiled] : [];
+      });
+      if (!kept.length) return null;
+      // Only :where has no specificity of its own to keep.
+      const selectors =
+        part.kind === "where"
+          ? kept
+          : inner.map((s) => resolvePinned(s, pinned));
+      out.push({ ...part, selectors } as SelectorComponent);
+    } else {
+      if (part.type === "type" && part.name !== "html") {
+        if (!words.has(part.name)) return null;
+        excludesHtml = true;
+      }
+      if (part.type === "class" && !words.has(part.name)) return null;
+      if (part.type === "attribute" && part.name.startsWith("data-")) {
+        if (!words.has(part.name)) return null;
+        const op = part.operation;
+        if (
+          op?.operator === "equal" &&
+          op.value.split(/\s+/).some((w) => w && !words.has(w))
+        )
+          return null;
+      }
+      out.push(part);
+    }
+  }
+  return compoundOk() ? out : null;
+}
+
+/** The selector with each matching pinned attribute, at any depth, as `:root`. */
+function resolvePinned(selector: Selector, pinned: Pinned): Selector {
+  return selector.map((part): SelectorComponent => {
+    if (part.type === "attribute" && pinned.has(part.name)) {
+      const value = pinned.get(part.name);
+      const op = part.operation;
+      const matches =
+        value !== undefined &&
+        (!op || (op.operator === "equal" && op.value === value));
+      return matches ? ROOT : part;
+    }
+    const inner = (part as { selectors?: Selector[] }).selectors;
+    if (part.type !== "pseudo-class" || !Array.isArray(inner)) return part;
+    return {
+      ...part,
+      selectors: inner.map((s) => resolvePinned(s, pinned)),
+    } as SelectorComponent;
+  });
+}
+
+function compileSelectors(
+  selectors: Selector[],
+  pinned: Pinned,
+  words: Words,
+): Selector[] {
+  const seen = new Set<string>();
+  return selectors.flatMap((selector) => {
+    const compiled = compileSelector(selector, pinned, words);
+    const id = JSON.stringify(compiled);
+    if (!compiled || seen.has(id)) return [];
+    seen.add(id);
+    return [compiled];
+  });
+}
+
+// Rules
+
+function pruneRules(rules: Rule[], pinned: Pinned, words: Words): Rule[] {
+  return rules.flatMap((rule): Rule[] => {
+    if (rule.type === "style") {
+      const selectors = compileSelectors(rule.value.selectors, pinned, words);
+      if (!selectors.length) return [];
+      const nested = pruneRules(rule.value.rules ?? [], pinned, words);
+      return [{ ...rule, value: { ...rule.value, selectors, rules: nested } }];
+    }
+    const inner = children(rule);
+    if (!inner) return [rule];
+    const nested = pruneRules(inner, pinned, words);
+    return nested.length ? [withChildren(rule, nested)] : [];
+  });
+}
+
+// Custom properties
+
+interface Declared {
+  property: string;
+  value: unknown;
+}
+interface Block {
+  declarations: Declared[];
+  importantDeclarations: Declared[];
+}
+interface StyleSite {
+  key: string;
+  block: Block;
+  selectors: Selector[];
+  layer: string;
+  conditional: boolean;
+}
+
+/** Each style rule with its enclosing layer path and whether a condition wraps it. */
+function styleSites(
+  rules: Rule[],
+  layer = "",
+  conditional = false,
+): StyleSite[] {
+  return rules.flatMap((rule): StyleSite[] => {
+    if (rule.type === "style") {
+      const site = {
+        key: ruleKey(rule) ?? "",
+        block: rule.value.declarations as Block,
+        selectors: rule.value.selectors,
+        layer,
+        conditional,
+      };
+      return [site, ...styleSites(rule.value.rules ?? [], layer, true)];
+    }
+    if (rule.type === "layer-block") {
+      const name = (rule.value.name ?? []).join(".");
+      return styleSites(rule.value.rules, `${layer}/${name}`, conditional);
+    }
+    const inner = children(rule);
+    return inner ? styleSites(inner, layer, true) : [];
+  });
+}
+
+function customName(declaration: Declared): string | undefined {
+  return declaration.property === "custom"
+    ? (declaration.value as { name: string }).name
+    : undefined;
+}
+
+const isRoot = (selectors: Selector[]) =>
+  selectors.length === 1 &&
+  selectors[0]!.length === 1 &&
+  selectors[0]![0]!.type === "pseudo-class" &&
+  selectors[0]![0]!.kind === "root";
+
+/**
+ * The custom properties on `:root` that a later unconditional `:root`
+ * declaration in the same layer sets again: same specificity, same layer, so
+ * the later one always wins.
+ */
+function findOverridden(rules: Rule[]): Plan["overridden"] {
+  const sites = styleSites(rules).filter((site) => isRoot(site.selectors));
+  const winner = new Map<string, number>();
+  sites.forEach((site, index) => {
+    if (site.conditional) return;
+    for (const declaration of site.block.declarations) {
+      const name = customName(declaration);
+      if (name) winner.set(`${site.layer} ${name}`, index);
+    }
+  });
+  const overridden: Plan["overridden"] = new Map();
+  sites.forEach((site, index) => {
+    const important = new Set(site.block.importantDeclarations.map(customName));
+    const counts = new Map<string, number>();
+    for (const declaration of site.block.declarations) {
+      const name = customName(declaration);
+      if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+    for (const [name, count] of counts) {
+      const last = winner.get(`${site.layer} ${name}`);
+      if (last === undefined || last < index || important.has(name)) continue;
+      const keepLast = last === index;
+      if (keepLast && count === 1) continue;
+      if (!overridden.has(site.key)) overridden.set(site.key, new Map());
+      overridden.get(site.key)!.set(name, { count, keepLast });
+    }
+  });
+  return overridden;
+}
+
+/** Collects every `var(--name)` reference inside a value. */
+function collectVars(value: unknown, into: Set<string>) {
+  if (Array.isArray(value)) {
+    for (const item of value) collectVars(item, into);
+  } else if (value && typeof value === "object") {
+    const node = value as {
+      type?: string;
+      value?: { name?: { ident?: string } };
+    };
+    if (node.type === "var" && node.value?.name?.ident)
+      into.add(node.value.name.ident);
+    for (const child of Object.values(value)) collectVars(child, into);
+  }
+}
+
+/**
+ * Drops custom properties nothing reads, repeating until none is left to
+ * drop, and returns the names something reads.
+ */
+function dropUnusedProperties(rules: Rule[], words: Words): Set<string> {
+  const sites = styleSites(rules);
+  for (;;) {
+    const read = new Set([...words].filter((word) => word.startsWith("--")));
+    for (const site of sites) collectVars(site.block, read);
+    walk(rules, (rule) => {
+      if (!children(rule)) collectVars(rule, read);
+    });
+    let dropped = 0;
+    for (const site of sites) {
+      for (const list of ["declarations", "importantDeclarations"] as const) {
+        const before = site.block[list].length;
+        site.block[list] = site.block[list].filter((declaration) => {
+          const name = customName(declaration);
+          return !name || read.has(name);
+        });
+        dropped += before - site.block[list].length;
+      }
+    }
+    if (!dropped) return read;
+  }
+}
+
+/** Every string in a value, where keyframe names appear. */
+function collectStrings(value: unknown, into: Set<string>) {
+  if (typeof value === "string") into.add(value);
+  else if (value && typeof value === "object")
+    for (const child of Object.values(value)) collectStrings(child, into);
+}
+
+/** Drops unused `@keyframes` and `@property`, and every rule left empty. */
+function dropUnusedAtRules(
+  rules: Rule[],
+  words: Words,
+  read: ReadonlySet<string>,
+): Rule[] {
+  const strings = new Set<string>();
+  const vars = new Set(read);
+  for (const site of styleSites(rules)) {
+    collectStrings(site.block, strings);
+    for (const declaration of site.block.declarations) {
+      const name = customName(declaration);
+      if (name) vars.add(name);
+    }
+  }
+  const keep = (list: Rule[]): Rule[] =>
+    list.flatMap((rule): Rule[] => {
+      if (rule.type === "keyframes") {
+        const name = rule.value.name.value;
+        return strings.has(name) || words.has(name) ? [rule] : [];
+      }
+      if (rule.type === "property")
+        return vars.has(rule.value.name) ? [rule] : [];
+      const inner = children(rule);
+      if (!inner) return [rule];
+      const nested = keep(inner);
+      if (rule.type === "style") {
+        const block = rule.value.declarations as Block;
+        const empty =
+          !block.declarations.length && !block.importantDeclarations.length;
+        return empty && !nested.length ? [] : [withChildren(rule, nested)];
+      }
+      return nested.length ? [withChildren(rule, nested)] : [];
+    });
+  return keep(rules);
+}
