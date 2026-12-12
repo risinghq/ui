@@ -4,11 +4,11 @@ The repository root is one package, `@risinghq/ui`. Projects install it from
 GitHub with `bun add github:risinghq/ui`. Its [`package.json`](../package.json)
 maps each import path to source:
 
-| Path                                                            | Import path                                                      | Holds                                                                   |
-| --------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/shot`    | The scene runtime, the shared WebGL2 context and the scenes.            |
-| [`packages/react`](../packages/react), `solid`, `svelte`, `vue` | `@risinghq/ui/react`, `/react/<file>` and the same per framework | One adapter per framework, with a component per scene.                  |
-| [`packages/theme`](../packages/theme)                           | `@risinghq/ui/theme.css`, `/theme/<file>`                        | The design tokens, base element styles, component styles, Tailwind map. |
+| Path                                                            | Import path                                                                   | Holds                                                                                   |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/shot`, `/walkthrough` | The scene runtime, the shared WebGL2 context, the scenes and the walkthrough behaviour. |
+| [`packages/react`](../packages/react), `solid`, `svelte`, `vue` | `@risinghq/ui/react`, `/react/<file>` and the same per framework              | One adapter per framework, with a component per scene.                                  |
+| [`packages/theme`](../packages/theme)                           | `@risinghq/ui/theme.css`, `/theme/<file>`                                     | The design tokens, base element styles, component styles, Tailwind map.                 |
 
 The package exports TypeScript, Svelte and CSS source; the consumer's build
 compiles it. Bun runs no install scripts for a GitHub dependency, so nothing is
@@ -94,8 +94,8 @@ after the theme gets it. Variants and sizes are attributes on the part:
 Control heights come from `--control-sm`, `--control` and `--control-lg` in
 `tokens.css`.
 
-The site imports `@risinghq/ui/theme.css` and its `fonts.css` at the top of
-[`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`.
+The site imports `@risinghq/ui/theme.css` and its font files at the top of
+[`src/shell/shell.css`](../apps/site/src/shell/shell.css).
 
 ## Scenes
 
@@ -382,6 +382,39 @@ The adapters render `<div data-shot><div data-shot-set>children</div></div>` and
 call `shoot` on mount. Props named after `shot.defaults` are options; the rest
 go to the frame.
 
+## Walkthrough
+
+A walkthrough is a list of steps beside a sticky stage. Each step has a figure,
+and the stage shows the figure of the step nearest the reading line.
+
+```tsx
+import { Walkthrough } from "@risinghq/ui/solid/walkthrough";
+
+<Walkthrough
+  label="Breakdown"
+  steps={[
+    { title: "Start", text: "…", pill: "Footage in!", figure: <Fluid /> },
+  ]}
+/>;
+```
+
+[`packages/ui/src/walkthrough.ts`](../packages/ui/src/walkthrough.ts) is the
+behaviour. `walkthrough(root)` finds the parts by `data-slot`: the
+`walkthrough-step` items, one `walkthrough-figure` per step inside the
+`walkthrough-stage`, the `walkthrough-pill` and a `walkthrough-wipe` canvas. On
+scroll and resize, throttled to a frame, it marks the nearest step and its
+figure with `data-active`, sets the pill to the step's text, and covers the swap
+with a square-pixel wipe in the theme's colours. With motion off the figure
+changes at once. It returns a teardown.
+
+[`packages/solid/src/walkthrough.tsx`](../packages/solid/src/walkthrough.tsx)
+renders the parts and runs the behaviour once the root exists. A step's `notes`
+render as labelled asides; a figure with more than one child becomes a 2×2 grid.
+The Walkthrough rules in
+[`components.css`](../packages/theme/src/components.css) lay the steps and the
+sticky stage in two columns, and stack them when the container is narrower than
+40rem.
+
 ## The site
 
 [`apps/site`](../apps/site) is a static Astro build.
@@ -433,20 +466,7 @@ A component page imports its demo from
 `div.demo-slot` as a `client:load` island. Astro renders the demo at build time,
 so the page paints at its final height, and hydrates it in the browser.
 
-The experiment pages are full-bleed pages in
-[`src/pages/`](../apps/site/src/pages). They share
-[`src/style.css`](../apps/site/src/style.css), and the Motion pages link to
-them. `/effects/` redirects to `/motion/`.
-
-An experiment page has a live hero, sticky controls, and steps whose copy says
-what the After Effects artist did and what the web version does.
-[`src/stage.ts`](../apps/site/src/stage.ts) runs the sticky stage beside the
-steps. It shows the figure of the step nearest the reading line, labels it with
-the figure's `data-pill`, and swaps figures behind a square-pixel wipe. With
-motion off the figure changes at once.
-
-[`src/fluid.ts`](../apps/site/src/fluid.ts) mounts the fluid scene on the hero
-and on each figure, and sets their options when a control changes.
+`/effects/` redirects to `/motion/`.
 
 `/frameworks/` holds one island per adapter. Each renders the fluid scene in a
 `.demo-stage` with a phrase field bound to that framework's state:
@@ -498,23 +518,26 @@ values in one signal, passes `changed` to the scene as props, and keeps the
 framework choice in `localStorage` for every playground. Reset puts the controls
 back and leaves the framework alone.
 
-### ASCII (`/hand/`)
+### Effect breakdowns
 
-[`src/hand/main.ts`](../apps/site/src/hand/main.ts) mounts the ascii scene on
-the hero and on each figure, every one on the same source, and sets their
-options when a control changes. A figure's `data-stage` and `data-band` pick
-what it draws. The clip, a loaded photo or the camera becomes the new source
-once it is ready; a newer choice cancels an older one that is still opening.
+The fluid, ascii and shot pages end in a `## Breakdown` section: a
+`client:visible` island that fills the package `Walkthrough` with steps whose
+notes say what the After Effects artist did and what the web version does.
+`/fluid/`, `/hand/` and `/shot/` redirect to those sections.
 
-[`src/hand/camera.ts`](../apps/site/src/hand/camera.ts) is an `AsciiSource` on
-the webcam. It runs MediaPipe's selfie segmenter on each video frame and hands
-out the mirrored frame with a person matte. It keeps handing out frames with
-motion off, since the camera is live input. The segmenter loads on the first
-click of Camera.
+- [`src/solid/FluidWalkthrough.tsx`](../apps/site/src/solid/FluidWalkthrough.tsx)
+  gives each step a `Fluid` at one stage.
+- [`src/solid/AsciiWalkthrough.tsx`](../apps/site/src/solid/AsciiWalkthrough.tsx)
+  draws every figure from one shared source: the clip, the camera or a dropped
+  photo. A source replaces the last one once it is ready, and a newer choice
+  cancels an older one that is still opening.
+  [`src/hand/camera.ts`](../apps/site/src/hand/camera.ts) is the camera source.
+  It runs MediaPipe's selfie segmenter on each video frame and hands out the
+  mirrored frame with a person matte. It keeps handing out frames with motion
+  off, since the camera is live input. The segmenter loads on the first click of
+  Camera.
+- [`src/solid/ShotWalkthrough.tsx`](../apps/site/src/solid/ShotWalkthrough.tsx)
+  films the stat and table examples at each `Shot` stage.
 
-### Cinematic dashboard (`/shot/`)
-
-[`src/shot/main.ts`](../apps/site/src/shot/main.ts) fills every `.shot-set` with
-the dashboard from [`src/shot/dashboard.ts`](../apps/site/src/shot/dashboard.ts)
-and films it, the hero and each figure in its `data-stage`. The controls set
-aperture, focus and speed on every one.
+[`src/solid/notes.ts`](../apps/site/src/solid/notes.ts) builds the After Effects
+and web notes.

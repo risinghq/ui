@@ -27,6 +27,9 @@ export default defineConfig({
   trailingSlash: "always",
   redirects: {
     "/effects/": "/motion/",
+    "/fluid/": "/motion/fluid/#breakdown",
+    "/hand/": "/motion/ascii/#breakdown",
+    "/shot/": "/motion/shot/#breakdown",
     "/react/": "/frameworks/#react",
     "/solid/": "/frameworks/#solid",
     "/svelte/": "/frameworks/#svelte",

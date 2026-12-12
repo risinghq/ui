@@ -2,7 +2,6 @@
 @import "@risinghq/ui/theme/fonts.css";
 @import "@risinghq/ui/theme/theme-fonts.css";
 @import "@risinghq/ui/theme/components.css";
-@import "./tile.css";
 
 :root[data-scheme="light"] {
   color-scheme: light;

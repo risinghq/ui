@@ -1,7 +1,7 @@
 // A subject drawn in glyphs: the background keyed out, the brightness cut into
 // bands, one glyph per band, a blue rim around the silhouette and a swell that
 // follows the pointer. After an After Effects breakdown by easebysrish;
-// ui.rising.sh/hand/ walks through each stage.
+// ui.rising.sh/motion/ascii/ walks through each stage.
 
 import { palette } from "../paint.ts";
 import { defineScene } from "../scene.ts";

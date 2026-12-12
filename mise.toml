@@ -26,9 +26,6 @@ run = "bun run check"
 description = "Load each page in headless Chrome and report errors and overflow"
 run = [
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/'",
-  "cap browser check --serve 'bun run dev' 'http://localhost:{port}/hand/'",
-  "cap browser check --serve 'bun run dev' 'http://localhost:{port}/fluid/'",
-  "cap browser check --serve 'bun run dev' 'http://localhost:{port}/shot/'",
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/components/'",
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/components/overlays/'",
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/layout/app-frame/'",
