@@ -270,22 +270,17 @@ const HOSTED_FONTS = [
 ];
 
 /** The theme as one stylesheet for a site that installs nothing: the layer
- * statement, then each file in cascade order with its imports removed. */
+ * statement, then each file index.css imports and components.css, with their
+ * imports removed. */
 export function hostedThemeCss(): string {
   const read = (name: string) =>
     readFileSync(join(THEME_SRC, name), "utf8").replace(/^@import .*;\n/gm, "");
-  const layers = readFileSync(join(THEME_SRC, "index.css"), "utf8").match(
-    /^@layer [^{;]*;$/m,
-  )![0];
-  const parts = [
-    "tokens",
-    "base",
-    "layout",
-    "shell",
-    "themes",
-    "elements",
-    "components",
-  ].map((n) => read(`${n}.css`));
+  const index = readFileSync(join(THEME_SRC, "index.css"), "utf8");
+  const layers = index.match(/^@layer [^{;]*;$/m)![0];
+  const files = [...index.matchAll(/^@import "\.\/([^"]+)";$/gm)].map(
+    (m) => m[1],
+  );
+  const parts = [...files, "components.css"].map(read);
   return `${layers}\n\n${parts.join("\n")}`;
 }
 
