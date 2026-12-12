@@ -68,6 +68,46 @@ select applies one to this whole site.
   ]}
 />
 
+## Brand themes
+
+Each brand theme rebuilds one of our products on the character tokens below: its
+surface model, control shape, selection and type, as well as its colours.
+
+<LinkCards
+  items={[
+    {
+      href: "?theme=growth",
+      title: "growth",
+      text: "Chip-filled pills with no edge, ring-lifted cards, segmented tabs.",
+      tag: "app",
+    },
+    {
+      href: "?theme=earshot",
+      title: "earshot",
+      text: "Warm paper, thick edges, a ledge under each control, heavy caps.",
+      tag: "app",
+    },
+    {
+      href: "?theme=work360",
+      title: "work360",
+      text: "Dense greys, white cards on an off-white ground, blue selection.",
+      tag: "app",
+    },
+    {
+      href: "?theme=safeapp",
+      title: "safeapp",
+      text: "Grey body, white surfaces, ink primary, Figtree.",
+      tag: "app",
+    },
+    {
+      href: "?theme=rising-sh",
+      title: "rising-sh",
+      text: "White page, black ink, grey pills, flat cards. Light only.",
+      tag: "marketing",
+    },
+  ]}
+/>
+
 ## Character
 
 A theme sets how controls and surfaces behave as well as their colour.
@@ -89,7 +129,9 @@ Components read these tokens; a theme block, or any element, sets them.
 | Token                                                             | Default                                                        | Sets                                                             |
 | ----------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `--edge-width`, `--edge`                                          | `1px`, `--border`                                              | The border of a button and a card.                               |
+| `--control-bg`                                                    | `--surface-raised`                                             | The fill of a button at rest.                                    |
 | `--control-shadow`                                                | `--shadow-1`                                                   | The resting shadow of a button.                                  |
+| `--field-edge`, `--radius-field`                                  | `--border`, `--radius-control`                                 | The border and radius of an input, a textarea and a select.      |
 | `--card-edge`, `--card-shadow`                                    | `--border`, `--shadow-1`                                       | The edge and shadow of a card.                                   |
 | `--ledge`, `--ledge-color`                                        | `0px`, `--border-strong`                                       | A solid offset under a button. A primary button darkens its own. |
 | `--press-scale`                                                   | `0.97`                                                         | The scale of a pressed button.                                   |
@@ -99,8 +141,10 @@ Components read these tokens; a theme block, or any element, sets them.
 | `--density`                                                       | `1`                                                            | Multiplies the three control heights.                            |
 | `--selected-bg`, `--selected-fg`                                  | `--surface-active`, `--fg`                                     | The current item in a sidebar or a list.                         |
 | `--tab-selected-bg`, `--tab-selected-fg`, `--tab-selected-shadow` | `transparent`, `--fg`, a 2px underline                         | The selected tab.                                                |
+| `--tabs-track`, `--tabs-rule`, `--tabs-inset`, `--radius-tab`     | `transparent`, `--border`, `0px`, `0px`                        | The tab list: set a fill, drop the rule and round for segmented. |
 | `--heading-weight`                                                | `--weight-strong`                                              | The weight of `h1` to `h4`.                                      |
-| `--label-transform`, `--label-tracking`                           | `none`, `normal`                                               | Button and field label text.                                     |
+| `--label-weight`                                                  | `--weight-medium`                                              | The weight of a button and a tab label.                          |
+| `--label-transform`, `--label-tracking`                           | `none`, `normal`                                               | Button label text.                                               |
 | `--eyebrow-transform`, `--eyebrow-tracking`                       | `uppercase`, `--tracking-caps`                                 | Sidebar group headings.                                          |
 | `--font-features`                                                 | `normal`                                                       | `font-feature-settings` on the body.                             |
 | `--focus-ring`                                                    | a 1px ring and a 4px halo                                      | The focus mark on a button and a field.                          |

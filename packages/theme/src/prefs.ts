@@ -13,6 +13,11 @@ export const THEMES = [
   "cobalt",
   "ink",
   "civic",
+  "growth",
+  "earshot",
+  "work360",
+  "safeapp",
+  "rising-sh",
 ] as const;
 
 export const CONTEXTS = ["app", "site"] as const;

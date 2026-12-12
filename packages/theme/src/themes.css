@@ -213,6 +213,241 @@
     --shadow-3: 0 12px 32px rgb(0 0 0 / 14%);
   }
 
+  /* The brand themes below rebuild our own products on the character tokens:
+     the surface model, control shape, selection and type of each. */
+
+  /* growth.rising.sh: chip-filled pill controls with no edge, cards lifted by
+     a ring shadow, segmented tabs, Inter. */
+  [data-theme="growth"] {
+    --hue: 250;
+    --accent-hue: 250;
+    --tint: 0;
+    --font-sans:
+      "Inter Variable", "Inter Variable Fallback", ui-sans-serif, system-ui,
+      sans-serif;
+    --font-features: "cv11", "ss01";
+    --weight-medium: 500;
+    --weight-strong: 600;
+    --tracking-tight: -0.02em;
+    --label-tracking: -0.01em;
+    --density: 1.125;
+    --radius-scale: 1.5;
+    --radius-control: var(--radius-full);
+    --radius-control-sm: var(--radius-full);
+    --radius-control-lg: var(--radius-full);
+    --radius-field: 0.75rem;
+    --radius-card: 1.25rem;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --surface: light-dark(#fafafa, #121212);
+    --surface-raised: light-dark(#fff, #202020);
+    --surface-sunken: light-dark(#f2f2f2, #181818);
+    --fg: light-dark(#0d0d0d, #f2f2f2);
+    --fg-muted: light-dark(#666, #a3a3a3);
+    --border: light-dark(#ececec, rgb(255 255 255 / 8%));
+    --border-strong: light-dark(#d4d4d4, #3a3a3d);
+    --primary: light-dark(#17181c, #fff);
+    --primary-hover: light-dark(#2a2a2a, #e8e8e8);
+    --on-primary: light-dark(#fafafa, #0d0d0d);
+    --accent-fill: light-dark(#0073e5, #55cfff);
+    --accent-fill-hover: light-dark(#0062c4, #7fdbff);
+    --accent: light-dark(#0073e5, #55cfff);
+    --on-accent: light-dark(#fff, #0d0d0d);
+    --focus: light-dark(#0073e5, #55cfff);
+    --shadow-1:
+      0 1px 3px 0 light-dark(rgb(0 0 0 / 4%), transparent),
+      inset 0 0 0 1px light-dark(rgb(0 0 0 / 6%), rgb(196 196 196 / 8%)),
+      inset 0 -1px 0 0 light-dark(rgb(0 0 0 / 6%), transparent),
+      inset 0 1px 0 0 light-dark(transparent, rgb(255 255 255 / 4%));
+    --shadow-2:
+      0 4px 42px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 5%),
+      0 0 0 1px light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 8%));
+    --edge-width: 0px;
+    --control-bg: light-dark(#f2f2f2, rgb(255 255 255 / 7%));
+    --control-shadow: 0 0 #0000;
+    --field-edge: var(--border-strong);
+    --card-edge: transparent;
+    --card-shadow: var(--shadow-1);
+    --tabs-track: var(--control-bg);
+    --tabs-rule: transparent;
+    --tabs-inset: 3px;
+    --radius-tab: var(--radius-full);
+    --tab-selected-bg: var(--surface-raised);
+    --tab-selected-shadow: var(--shadow-1);
+  }
+
+  /* earshot.rising.sh: warm paper, thick edges, a solid ledge under each
+     control that a press sinks into, heavy uppercase labels, Bricolage
+     Grotesque. */
+  [data-theme="earshot"] {
+    --hue: 80;
+    --accent-hue: 275;
+    --tint: 0.6;
+    --font-sans:
+      "Bricolage Grotesque Variable", "Bricolage Grotesque Variable Fallback",
+      ui-sans-serif, system-ui, sans-serif;
+    --font-features: "tnum";
+    --weight-medium: 600;
+    --weight-strong: 700;
+    --heading-weight: 800;
+    --label-weight: 800;
+    --label-transform: uppercase;
+    --label-tracking: 0.06em;
+    --density: 1.375;
+    --radius-control: 0.75rem;
+    --radius-control-sm: 0.75rem;
+    --radius-control-lg: 1rem;
+    --radius-field: 0.875rem;
+    --radius-card: 1rem;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --surface: light-dark(#f5f2eb, #111014);
+    --surface-raised: light-dark(#fff, #1b1a1f);
+    --surface-sunken: light-dark(#ece8df, #27262c);
+    --fg: light-dark(#17161a, #f2efe8);
+    --fg-muted: light-dark(#55514b, #b3aea5);
+    --fg-subtle: light-dark(#736e66, #8a857d);
+    --border: light-dark(#dcd6ca, #34323a);
+    --border-strong: light-dark(#c9c1b2, #4a4852);
+    --primary: light-dark(#3b38f0, #8583ff);
+    --primary-hover: light-dark(#302dd8, #9795ff);
+    --on-primary: light-dark(#fff, #0e0d1a);
+    --accent-fill: var(--primary);
+    --accent-fill-hover: var(--primary-hover);
+    --accent: var(--primary);
+    --on-accent: var(--on-primary);
+    --focus: var(--fg);
+    --edge-width: 1.5px;
+    --ledge: 2px;
+    --ledge-color: light-dark(#dcd6ca, #060608);
+    --press-scale: 1;
+    --control-shadow: 0 0 #0000;
+    --card-shadow: 0 0 #0000;
+    --tabs-track: var(--surface-sunken);
+    --tabs-rule: transparent;
+    --tabs-inset: 4px;
+    --radius-tab: 0.625rem;
+    --tab-selected-bg: var(--surface-raised);
+    --tab-selected-shadow: 0 2px 0 light-dark(#c9c1b2, #060608);
+    --selected-bg: var(--surface-raised);
+  }
+
+  /* work360: dense grey product UI on an off-white app ground, white cards,
+     blue-tinted selection, Inter with Plex Mono figures. */
+  [data-theme="work360"] {
+    --hue: 260;
+    --accent-hue: 262;
+    --tint: 0;
+    --font-sans:
+      "Inter Variable", "Inter Variable Fallback", ui-sans-serif, system-ui,
+      sans-serif;
+    --font-mono:
+      "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, Menlo, monospace;
+    --weight-medium: 500;
+    --weight-strong: 600;
+    --tracking-tight: -0.015em;
+    --radius-card: 0.75rem;
+    --surface: light-dark(oklch(0.976 0 0), oklch(0.09 0 0));
+    --surface-raised: light-dark(#fff, oklch(0.145 0 0));
+    --surface-sunken: light-dark(oklch(0.945 0 0), oklch(0.12 0 0));
+    --fg: light-dark(oklch(0.2 0 0), oklch(0.922 0 0));
+    --fg-muted: light-dark(oklch(0.5 0 0), oklch(0.7 0 0));
+    --border: light-dark(oklch(0.922 0 0), oklch(0.24 0 0));
+    --border-strong: light-dark(oklch(0.86 0 0), oklch(0.32 0 0));
+    --primary: light-dark(oklch(0.2 0 0), oklch(0.922 0 0));
+    --primary-hover: light-dark(oklch(0.3 0 0), oklch(0.85 0 0));
+    --on-primary: light-dark(#fff, oklch(0.145 0 0));
+    --accent: light-dark(
+      color(display-p3 0.276 0.384 0.837),
+      color(display-p3 0.58 0.67 1)
+    );
+    --focus: var(--primary);
+    --selected-bg: light-dark(
+      color(display-p3 0.008 0.239 0.886 / 0.067),
+      color(display-p3 0.3 0.5 1 / 0.16)
+    );
+    --selected-fg: var(--accent);
+  }
+
+  /* safeapp.pe: grey body, white surfaces, ink primary, neutral-fill
+     selection, soft two-layer shadows, Figtree. */
+  [data-theme="safeapp"] {
+    --hue: 0;
+    --accent-hue: 0;
+    --tint: 0;
+    --font-sans:
+      "Figtree Variable", "Figtree Variable Fallback", ui-sans-serif, system-ui,
+      sans-serif;
+    --weight-medium: 500;
+    --weight-strong: 600;
+    --heading-weight: 700;
+    --radius-control: 0.625rem;
+    --radius-control-sm: 0.375rem;
+    --radius-control-lg: 0.75rem;
+    --radius-card: 0.75rem;
+    --press-scale: 0.98;
+    --ease-out: cubic-bezier(0.24, 1, 0.4, 1);
+    --surface: light-dark(#f1f1f1, #1b1b1b);
+    --surface-raised: light-dark(#fff, #262626);
+    --surface-hover: light-dark(#0000000d, #ffffff0d);
+    --surface-active: light-dark(#0000001a, #ffffff1a);
+    --fg: light-dark(#171717, #fafafa);
+    --fg-muted: light-dark(#737373, #a3a3a3);
+    --border: light-dark(#ebebeb, #ffffff1a);
+    --border-strong: light-dark(#d4d4d4, #525252);
+    --primary: light-dark(#262626, #ebebeb);
+    --primary-hover: light-dark(#404040, #d4d4d4);
+    --on-primary: light-dark(#fff, #171717);
+    --accent-fill: var(--primary);
+    --accent-fill-hover: var(--primary-hover);
+    --accent: var(--fg);
+    --on-accent: var(--on-primary);
+    --focus: var(--primary);
+    --shadow-1: 0 1px 2px oklch(0 0 0 / 5%);
+    --shadow-2:
+      0 2px 4px oklch(0 0 0 / 5%), 0 4px 8px oklch(0 0 0 / 10%),
+      inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+  }
+
+  /* rising.sh: white page, black ink, grey-filled pill controls with no edge,
+     flat cards, tight Neue Haas Unica. Light only. The face is licensed, so a
+     page without it falls back to Helvetica or Arial. */
+  [data-theme="rising-sh"] {
+    color-scheme: light;
+    --tint: 0;
+    --font-sans:
+      "Neue Haas Unica Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --weight-medium: 500;
+    --weight-strong: 500;
+    --heading-weight: 500;
+    --tracking-tight: -0.025em;
+    --label-tracking: -0.01em;
+    --density: 1.125;
+    --radius-control: var(--radius-full);
+    --radius-control-sm: var(--radius-full);
+    --radius-control-lg: var(--radius-full);
+    --radius-field: 0.75rem;
+    --radius-card: 0.75rem;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --surface: #fff;
+    --surface-raised: #fff;
+    --surface-sunken: #f4f4f4;
+    --fg: #000;
+    --fg-muted: #676767;
+    --border: #e8e8e8;
+    --border-strong: #d0d0d0;
+    --primary: #000;
+    --primary-hover: #333;
+    --on-primary: #fff;
+    --accent-fill: #000;
+    --accent-fill-hover: #333;
+    --accent: #000;
+    --on-accent: #fff;
+    --focus: #000;
+    --edge-width: 0px;
+    --control-bg: #f4f4f4;
+    --control-shadow: 0 0 #0000;
+    --card-shadow: inset 0 0 0 1px var(--border);
+  }
+
   /* A scheme the reader picked, from prefs.ts, wins over a theme's own. */
   :root[data-scheme="light"] {
     color-scheme: light;
