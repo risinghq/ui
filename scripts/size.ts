@@ -17,6 +17,7 @@ const ENTRIES = {
   fluid: "packages/ui/src/fluid/index.ts",
   ascii: "packages/ui/src/ascii/index.ts",
   shot: "packages/ui/src/shot/index.ts",
+  dither: "packages/ui/src/dither/index.ts",
 };
 
 async function measure(entry: string): Promise<number> {

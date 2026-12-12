@@ -22,6 +22,10 @@
     "./shot": {
       "types": "./src/shot.ts",
       "svelte": "./src/shot.ts"
+    },
+    "./dither": {
+      "types": "./src/dither.ts",
+      "svelte": "./src/dither.ts"
     }
   },
   "scripts": {

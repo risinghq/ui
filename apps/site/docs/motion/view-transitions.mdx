@@ -1,0 +1,23 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`document.startViewTransition` animates a DOM change. Each element with a
+`view-transition-name` moves from its old place to its new one.
+
+<Example name="motion-view-transition" />
+
+## Between pages
+
+One rule animates navigation between pages of the same site.
+
+```css
+@view-transition {
+  navigation: auto;
+}
+```
+
+## Timing
+
+The theme times every view transition with `--duration-slow` and `--ease-out`.
+Under reduced motion or `data-motion="off"` the change happens at once.

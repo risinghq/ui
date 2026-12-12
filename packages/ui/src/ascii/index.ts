@@ -5,18 +5,18 @@
 
 import { palette } from "../paint.ts";
 import { defineScene } from "../scene.ts";
+import { urlSource, type Source as AsciiSource } from "../source.ts";
 import { build } from "./build.ts";
 import { drawStage, grid, type AsciiStage } from "./render.ts";
-import { urlSource, type AsciiSource } from "./sources.ts";
 
 export { STAGES, type AsciiStage } from "./render.ts";
 export {
   imageSource,
   urlSource,
   videoSource,
-  type AsciiFrame,
-  type AsciiSource,
-} from "./sources.ts";
+  type SourceFrame as AsciiFrame,
+  type Source as AsciiSource,
+} from "../source.ts";
 
 export type AsciiOptions = {
   /**

@@ -1,9 +1,10 @@
 # ui
 
-Web effects for React, Solid, Svelte and Vue, with one runtime that pauses them
-off screen, holds a still frame under reduced motion and shares one WebGL2
-context per page. The site at [ui.rising.sh](https://ui.rising.sh) runs each
-effect live and walks through how it is made, after breakdowns by
+Web effects, a theme and motion for React, Solid, Svelte and Vue, with one
+runtime that pauses them off screen, holds a still frame under reduced motion
+and shares one WebGL2 context per page. The site at
+[ui.rising.sh](https://ui.rising.sh) runs each effect live and walks through how
+it is made, after breakdowns by
 [easebysrish](https://www.instagram.com/easebysrish/).
 
 A project copies a scene's source from the registry at ui.rising.sh/r and owns
@@ -101,6 +102,20 @@ bunx shadcn@latest add https://ui.rising.sh/r/components.json
 @import "./lib/risinghq/theme/components.css";
 ```
 
+The theme also animates elements by attribute. `data-enter` moves an element in
+when it renders or opens and out when it closes, `data-stagger` does it for each
+child in turn, and `data-reveal` plays as it scrolls into view. Each takes
+`rise`, `scale` or `blur`, or none for a fade:
+
+```html
+<dialog data-enter="scale">...</dialog>
+<ul data-stagger="rise">
+  ...
+</ul>
+```
+
+Nothing moves under reduced motion or with `data-motion="off"` on `<html>`.
+
 ## Effects
 
 [Fluid background](https://ui.rising.sh/fluid/), after
@@ -123,6 +138,14 @@ each framework.
 camera: CSS 3D tilts it, it drifts at one speed through cuts between shots, and
 masked backdrop blurs give it a shallow depth of field. It ships as `shot` and a
 `<Shot>` component in each framework, which wraps the markup it films.
+
+[Dither](https://ui.rising.sh/motion/dither/) draws a video, an image or a
+drifting field in a few tones through an ordered Bayer or noise threshold, in
+ink and paper colours that follow the theme. It ships as the `dither` scene and
+a `<Dither>` component in each framework.
+
+Each effect's page under [Motion](https://ui.rising.sh/motion/) runs it beside
+controls for its options and the code those options produce in each framework.
 
 The registry has the theme and one item per effect and framework, `fluid-react`
 to `shot-vue`; [registry.json](https://ui.rising.sh/r/registry.json) lists them.

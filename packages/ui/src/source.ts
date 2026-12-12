@@ -1,9 +1,10 @@
-// Where the ascii scene's pixels come from. One source can feed many canvases:
-// they all read the same frame object, so the pipeline runs once per frame.
+// Where a scene's pixels come from: a clip, an image or a camera. One source
+// can feed many canvases: they all read the same frame object, so the work on a
+// frame runs once per frame.
 
-import { motionAllowed, onMotionChange } from "../motion.ts";
+import { motionAllowed, onMotionChange } from "./motion.ts";
 
-export type AsciiFrame = {
+export type SourceFrame = {
   image: CanvasImageSource;
   width: number;
   height: number;
@@ -13,14 +14,14 @@ export type AsciiFrame = {
   matte?: { data: Float32Array; width: number; height: number };
 };
 
-export type AsciiSource = {
+export type Source = {
   /** Settles when the first frame can be read; rejects when loading fails. */
   ready: Promise<void>;
   /**
    * The newest frame, or null before the first. It returns the same object
    * until the pixels change, so a frame's identity is its version.
    */
-  frame(): AsciiFrame | null;
+  frame(): SourceFrame | null;
   /**
    * Calls `fn` when a frame arrives that a running frame loop would not pick
    * up, such as a seek finished while motion is off. Returns the unsubscribe.
@@ -32,7 +33,7 @@ export type AsciiSource = {
 const VIDEO = /\.(mp4|webm|mov|m4v|ogv)$/i;
 
 /** A video for a video file's URL, an image for any other. */
-export function urlSource(url: string): AsciiSource {
+export function urlSource(url: string): Source {
   const path = new URL(url, document.baseURI).pathname;
   return VIDEO.test(path) ? videoSource(url) : imageSource(url);
 }
@@ -58,7 +59,7 @@ function listeners() {
 export function videoSource(
   url: string,
   { still = 3 }: { still?: number } = {},
-): AsciiSource {
+): Source {
   const video = document.createElement("video");
   video.muted = true;
   video.loop = true;
@@ -67,7 +68,7 @@ export function videoSource(
   video.crossOrigin = "anonymous";
   video.src = url;
   const frames = listeners();
-  let current: AsciiFrame | null = null;
+  let current: SourceFrame | null = null;
   let loaded = false;
 
   function follow() {
@@ -129,9 +130,9 @@ export function videoSource(
 /** A still image, from a URL or an image already in hand. */
 export function imageSource(
   image: string | HTMLImageElement | ImageBitmap | HTMLCanvasElement,
-): AsciiSource {
+): Source {
   const frames = listeners();
-  let current: AsciiFrame | null = null;
+  let current: SourceFrame | null = null;
 
   function take(img: HTMLImageElement | ImageBitmap | HTMLCanvasElement) {
     const width =

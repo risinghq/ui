@@ -21,6 +21,7 @@ const SOLID = under("src/solid/**", "examples/**", "../../packages/solid/**");
 export default defineConfig({
   site: "https://ui.rising.sh",
   trailingSlash: "always",
+  redirects: { "/effects/": "/motion/" },
   integrations: [
     mdx(),
     react({ include: REACT }),

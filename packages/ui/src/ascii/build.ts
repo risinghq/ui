@@ -2,6 +2,7 @@
 // the same frame object, so the result is cached on that object and the
 // pipeline runs once per frame and setting, however many canvases draw it.
 
+import type { SourceFrame as AsciiFrame } from "../source.ts";
 import {
   extract,
   keyBackground,
@@ -11,7 +12,6 @@ import {
   type Field,
   type Pixels,
 } from "./pipeline.ts";
-import type { AsciiFrame } from "./sources.ts";
 
 /** Everything one frame produces, shared by every stage. */
 export type Built = {

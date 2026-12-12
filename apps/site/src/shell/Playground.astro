@@ -1,0 +1,115 @@
+---
+// A motion effect running live beside the controls bound to its options, over
+// the code that draws it with those options.
+import stats from "../../examples/stat.html?raw";
+import table from "../../examples/table.html?raw";
+import { EFFECTS, initial, type EffectName } from "../motion/effects.ts";
+import { FRAMEWORKS, snippet } from "../motion/snippet.ts";
+
+type Props = { effect: EffectName; label: string };
+
+const { effect: name, label } = Astro.props;
+const effect = EFFECTS[name];
+const id = (key: string) => `${name}-${key.replace(".", "-")}`;
+---
+
+<div class="playground" data-playground={name}>
+  <div class="playground-stage" data-effect={name}>
+    {
+      name === "shot" ? (
+        <div class="shot-frame" data-shot role="img" aria-label={label}>
+          <div class="shot-set stack" data-shot-set>
+            <Fragment set:html={stats} />
+            <Fragment set:html={table} />
+          </div>
+        </div>
+      ) : (
+        <canvas aria-label={label} />
+      )
+    }
+  </div>
+  <form class="playground-controls" aria-label={`${effect.component} options`}>
+    {
+      effect.controls.map((c) => {
+        const value = initial(effect, c);
+        if (c.kind === "toggle")
+          return (
+            <label class="playground-toggle">
+              <input
+                type="checkbox"
+                name={c.key}
+                checked={value === true}
+              />
+              {c.label}
+            </label>
+          );
+        return (
+          <label class="playground-field" for={id(c.key)}>
+            <span>
+              {c.label}
+              {c.kind === "range" && <output for={c.key}>{value}</output>}
+            </span>
+            {c.kind === "select" ? (
+              <select id={id(c.key)} name={c.key} data-slot="select-trigger">
+                {c.choices.map(([v, text]) => (
+                  <option value={v} selected={v === value}>
+                    {text}
+                  </option>
+                ))}
+              </select>
+            ) : c.kind === "range" ? (
+              <input
+                id={id(c.key)}
+                type="range"
+                name={c.key}
+                min={c.min}
+                max={c.max}
+                step={c.step}
+                value={value as number}
+              />
+            ) : (
+              <input
+                id={id(c.key)}
+                type={c.kind}
+                name={c.key}
+                value={value as string}
+                data-slot={c.kind === "text" ? "input" : undefined}
+              />
+            )}
+          </label>
+        );
+      })
+    }
+    <button type="reset" data-slot="button" data-size="sm">
+      Reset
+    </button>
+  </form>
+  <div class="playground-code">
+    <div class="playground-bar">
+      <div class="playground-frameworks" role="radiogroup" aria-label="Framework">
+        {
+          FRAMEWORKS.map(([value, text], i) => (
+            <label>
+              <input
+                type="radio"
+                name={`${name}-framework`}
+                value={value}
+                checked={i === 0}
+                data-framework
+              />
+              {text}
+            </label>
+          ))
+        }
+      </div>
+      <button type="button" data-copy data-slot="button" data-variant="ghost" data-size="sm">
+        Copy
+      </button>
+    </div>
+    <pre tabindex="0"><code>{snippet(effect, effect.base, "vanilla")}</code></pre>
+  </div>
+</div>
+
+<script>
+  import "../motion/playground.ts";
+</script>

@@ -1,0 +1,41 @@
+<div class="cluster">
+  <button data-slot="button" popovertarget="motion-popover">
+    Open popover
+  </button>
+  <button data-slot="button" commandfor="motion-dialog" command="show-modal">
+    Open dialog
+  </button>
+  <button
+    data-slot="button"
+    data-variant="ghost"
+    onclick="
+      const n = document.getElementById('motion-note');
+      n.hidden = !n.hidden;
+    "
+  >
+    Toggle note
+  </button>
+</div>
+<div
+  id="motion-popover"
+  popover
+  data-enter="rise"
+  style="padding: 0; border: 0; background: none"
+>
+  <div data-slot="card">A popover rises in and falls back out.</div>
+</div>
+<dialog
+  id="motion-dialog"
+  data-enter="scale"
+  style="padding: 0; border: 0; background: none"
+>
+  <div data-slot="card">
+    <p>The dialog scales in over a fading backdrop.</p>
+    <button data-slot="button" commandfor="motion-dialog" command="close">
+      Close
+    </button>
+  </div>
+</dialog>
+<div id="motion-note" data-slot="note" data-enter="rise blur" hidden>
+  <p>Hidden content fades back in when hidden comes off.</p>
+</div>

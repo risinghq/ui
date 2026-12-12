@@ -1,0 +1,18 @@
+<div class="stack">
+  <button
+    data-slot="button"
+    data-size="sm"
+    onclick="
+      const l = this.nextElementSibling;
+      l.replaceWith(l.cloneNode(true));
+    "
+  >
+    Replay
+  </button>
+  <div class="stack" data-stagger="rise">
+    <div data-slot="card">Invoice 1042 paid</div>
+    <div data-slot="card">Invoice 1043 sent</div>
+    <div data-slot="card">Invoice 1044 drafted</div>
+    <div data-slot="card">Invoice 1045 drafted</div>
+  </div>
+</div>

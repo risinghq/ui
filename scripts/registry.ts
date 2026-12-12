@@ -50,8 +50,15 @@ const SCENES = {
     title: "ASCII",
     description:
       "A video, image or camera frame drawn as glyphs: the background keyed out, brightness cut into bands, one glyph per band and a rim around the silhouette.",
-    files: ["index.ts", "build.ts", "pipeline.ts", "render.ts", "sources.ts"],
+    files: ["index.ts", "build.ts", "pipeline.ts", "render.ts"],
     component: { svelte: ["ascii.ts", "Ascii.svelte"] },
+  },
+  dither: {
+    title: "Dither",
+    description:
+      "A video, an image or a drifting field drawn in a few tones through an ordered Bayer or noise threshold, with a pointer that lights it.",
+    files: ["index.ts", "shader.ts"],
+    component: { svelte: ["dither.ts", "Dither.svelte"] },
   },
   shot: {
     title: "Shot",
@@ -72,7 +79,7 @@ export function items(): Item[] {
       name: "theme",
       title: "Theme",
       description:
-        "The shared look: colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout primitives, the site and application shells with their behaviour, display elements (badge, status, card, stat, table, empty state, skeleton, spinner, kbd, snippet, note, breadcrumbs, description list), article typography, and a Tailwind v4 mapping.",
+        "The shared look: colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout primitives, the site and application shells with their behaviour, display elements (badge, status, card, stat, table, empty state, skeleton, spinner, kbd, snippet, note, breadcrumbs, description list), article typography, enter, exit, stagger and scroll-reveal motion, and a Tailwind v4 mapping.",
       needs: [],
       deps: [],
       files: [
@@ -85,6 +92,7 @@ export function items(): Item[] {
         "shell.ts",
         "themes.css",
         "elements.css",
+        "motion.css",
       ].map((f) => `packages/theme/src/${f}`),
     },
     {
@@ -124,7 +132,7 @@ export function items(): Item[] {
       name: "ui",
       title: "Scene runtime",
       description:
-        "mount, the shared frame clock, the motion preference, on-screen presence, theme-aware colours and the shared WebGL2 context every scene runs on.",
+        "mount, the shared frame clock, the motion preference, on-screen presence, theme-aware colours, image and video sources, and the shared WebGL2 context every scene runs on.",
       needs: [],
       files: [
         "index.ts",
@@ -133,6 +141,7 @@ export function items(): Item[] {
         "motion.ts",
         "presence.ts",
         "paint.ts",
+        "source.ts",
         "gl.ts",
       ].map((f) => `packages/ui/src/${f}`),
     },
@@ -180,9 +189,12 @@ export function target(path: string): string {
 /** The target each package import resolves to. */
 const ENTRIES: Record<string, string> = {
   "@risinghq/ui": "packages/ui/src/index.ts",
-  "@risinghq/ui/fluid": "packages/ui/src/fluid/index.ts",
-  "@risinghq/ui/ascii": "packages/ui/src/ascii/index.ts",
-  "@risinghq/ui/shot": "packages/ui/src/shot/index.ts",
+  ...Object.fromEntries(
+    Object.keys(SCENES).map((name) => [
+      `@risinghq/ui/${name}`,
+      `packages/ui/src/${name}/index.ts`,
+    ]),
+  ),
 };
 
 /**

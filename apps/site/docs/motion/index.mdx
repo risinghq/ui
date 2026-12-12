@@ -1,0 +1,58 @@
+import Children from "../../src/shell/Children.astro";
+
+## Install
+
+The theme's stylesheet holds the CSS motion. The canvas effects ship in
+`@risinghq/ui` and its framework adapters.
+
+```css
+@import "@risinghq/theme";
+```
+
+```sh
+bun add @risinghq/ui
+```
+
+## Attributes
+
+| Attribute      | Plays                                                        |
+| -------------- | ------------------------------------------------------------ |
+| `data-enter`   | When the element first renders, is shown, opens or closes.   |
+| `data-stagger` | `data-enter` on each child, one after another.               |
+| `data-reveal`  | As the element scrolls through the nearest scroll container. |
+
+The value picks the movement. Empty fades. `rise`, `scale` and `blur` add to the
+fade and combine: `data-enter="rise blur"`.
+
+## Tokens
+
+| Token              | Default                |
+| ------------------ | ---------------------- |
+| `--enter-duration` | `var(--duration-slow)` |
+| `--enter-distance` | `0.75rem`              |
+| `--enter-scale`    | `0.95`                 |
+| `--enter-blur`     | `6px`                  |
+| `--stagger`        | `50ms`                 |
+| `--reveal-range`   | `entry 10% cover 30%`  |
+
+Set a token on any element to change the motion below it.
+
+```css
+.toast {
+  --enter-distance: 1.5rem;
+}
+```
+
+## Reduced motion
+
+Nothing moves under `prefers-reduced-motion: reduce`. A page turns motion off
+for itself with `data-motion="off"` on `<html>`. The canvas effects then draw
+one still frame, and the CSS motion and view transitions end at once.
+
+```html
+<html data-motion="off"></html>
+```
+
+## Pages
+
+<Children />

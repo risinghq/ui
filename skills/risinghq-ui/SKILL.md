@@ -1,12 +1,12 @@
 ---
 name: risinghq-ui
 description:
-  Add a risinghq/ui effect (fluid gradient, ASCII glyphs, cinematic shot of live
-  markup) to a React, Solid, Svelte or Vue project from the ui.rising.sh
-  registry, and set its options; or give a site the shared risinghq theme (Geist
-  type, colour roles, spacing tokens) and the styles for the @ui-sdk components.
-  Use when a project wants one of the effects on ui.rising.sh or the risinghq
-  look.
+  Add a risinghq/ui effect (fluid gradient, ASCII glyphs, dithered picture,
+  cinematic shot of live markup) to a React, Solid, Svelte or Vue project from
+  the ui.rising.sh registry, and set its options; or give a site the shared
+  risinghq theme (Geist type, colour roles, spacing tokens, enter, stagger and
+  scroll-reveal motion) and the styles for the @ui-sdk components. Use when a
+  project wants one of the effects on ui.rising.sh or the risinghq look.
 ---
 
 # risinghq/ui effects
@@ -25,14 +25,14 @@ framework:
 bunx shadcn@latest add https://ui.rising.sh/r/<effect>-<framework>.json
 ```
 
-Effects: `fluid`, `ascii`, `shot`. Frameworks: `react`, `solid`, `svelte`,
-`vue`. `https://ui.rising.sh/r/registry.json` lists every item.
+Effects: `fluid`, `ascii`, `dither`, `shot`. Frameworks: `react`, `solid`,
+`svelte`, `vue`. `https://ui.rising.sh/r/registry.json` lists every item.
 
 The item brings the runtime and the adapter it needs. Files land under the lib
 alias:
 
 ```
-lib/risinghq/            runtime: mount, scene, clock, motion, presence, gl
+lib/risinghq/            runtime: mount, scene, clock, motion, presence, paint, source, gl
 lib/risinghq/<effect>/   the effect
 lib/risinghq/<fw>/       the adapter and one component per effect
 ```
@@ -83,6 +83,18 @@ button or trigger. A checkbox, radio or select indicator left empty gets a drawn
 mark; one with an icon shows the icon.
 
 Complete when a `<Button data-variant="primary">` renders in the accent colour.
+
+## Motion
+
+The theme animates by attribute, with no script. `data-enter` moves an element
+in when it renders or opens and out when it closes; `data-stagger` does it for
+each child in turn; `data-reveal` plays as the element scrolls into view. Each
+takes `rise`, `scale` or `blur`, or none for a fade. Tune them with
+`--enter-duration`, `--enter-distance`, `--enter-scale`, `--enter-blur`,
+`--stagger` and `--reveal-range`. Same-document view transitions take the theme
+timing. All of it stops under reduced motion or `data-motion="off"`.
+
+Complete when a `<dialog data-enter="scale">` scales in on open.
 
 ## Use
 
@@ -137,6 +149,12 @@ A colour option takes any CSS colour, so `colors={["var(--accent-3)", ...]}`
 follows the theme: a new `--hue` on `<html>` or a scheme change redraws the
 scene.
 
+`dither`: `source` (a URL or a `Source`; none draws a drifting field), `pattern`
+(`"bayer-2"`, `"bayer-4"`, `"bayer-8"` or `"noise"`), `cell` (CSS px), `levels`
+(tones, 2 is one bit), `contrast`, `exposure` (-1..1), `ink`, `paper`, `pointer`
+(lights the cells near it), `speed` (field drift, 0 holds), `stage` (`"final"`
+or `tone`, `pixelate`, `quantize`).
+
 `shot`: `shots` (poses: `at` point held at centre, `tilt` X/Y/Z degrees, `zoom`
 where 1 fits the width, `focus` 0..1 across the frame), `hold` (seconds per
 shot), `speed` (drift px/s), `heading` (degrees), `aperture` (blur, 0 is off),
@@ -144,8 +162,9 @@ shot), `speed` (drift px/s), `heading` (degrees), `aperture` (blur, 0 is off),
 
 An ASCII image or video must show the subject on a plain backdrop that reaches
 most of every edge; the scene keys that backdrop out. For a camera or a busy
-backdrop, build an `AsciiSource` whose frames carry a `matte`. Several canvases
-on one `videoSource(url)` or `imageSource(img)` share one decode.
+backdrop, build an `AsciiSource` whose frames carry a `matte`. Several ascii or
+dither canvases on one `videoSource(url)` or `imageSource(img)` share one
+decode.
 
 ## Runtime behaviour
 
