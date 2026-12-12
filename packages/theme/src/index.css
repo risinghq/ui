@@ -2,7 +2,7 @@
    tailwind.css instead. Neither loads font files: import fonts.css for Geist,
    or load the site's own fonts and set --font-sans or --font-body. The layer statement fixes the order before any
    import declares a layer, so components.css lands after layout. */
-@layer ui-sdk, rising-tokens, rising-base, rising-layout, rising-components;
+@layer ui-sdk, rising-tokens, rising-base, rising-sdk, rising-layout, rising-components;
 
 @import "./tokens.css";
 @import "./base.css";
