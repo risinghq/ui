@@ -1,6 +1,6 @@
 // A documentation site: a header with search and the reader's look, a sidebar
 // of page groups, a page with its pager and contents, and the blocks between
-// its prose: link cards, code, examples and swatches. DocsHeader is the
+// its prose: link cards, code, examples, demos and swatches. DocsHeader is the
 // one part that needs the browser: hydrate it, and render the rest static
 // inside an AppShell.
 
@@ -251,6 +251,16 @@ export function Example(props: ExampleProps) {
         </CodeBlock>
       </details>
     </div>
+  );
+}
+
+/** Live components under a label bar that names them. */
+export function Demo(props: ParentProps<{ title: string }>) {
+  return (
+    <section class="demo">
+      <h3>{props.title}</h3>
+      {props.children}
+    </section>
   );
 }
 

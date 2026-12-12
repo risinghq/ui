@@ -1,24 +1,35 @@
-import { Overlays, Toasts } from "../../src/components/demos.tsx";
+import { Overlays } from "../../src/solid/demos.tsx";
 
 ## Example
 
-Dialogs trap focus and close on Escape. Toasts stack in one region at the corner
-of the window.
+Dialogs and drawers trap focus and close on Escape. Toasts stack in one region
+at the corner of the window.
 
 <div class="demo-slot">
   <Overlays client:load />
 </div>
 
-<Toasts client:only="react" />
-
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+Each component takes its title, body and actions as props. Place one `Toaster`
+on the page, then call `toast()` from anywhere.
 
-```
-@ui-sdk/react/dialog
-@ui-sdk/react/popover
-@ui-sdk/react/tooltip
-@ui-sdk/react/toast
+```tsx
+import {
+  Dialog,
+  DialogClose,
+  Drawer,
+  HoverCard,
+  Popover,
+  Toaster,
+  Tooltip,
+  toast,
+} from "@risinghq/ui/solid/overlay";
+
+<Dialog
+  trigger="Open dialog"
+  title="Share link"
+  description="Anyone with this link can view the project."
+  actions={<DialogClose data-variant="primary">Done</DialogClose>}
+/>;
 ```

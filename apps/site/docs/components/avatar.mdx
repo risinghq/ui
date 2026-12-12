@@ -1,4 +1,4 @@
-import { People } from "../../src/components/demos.tsx";
+import { People } from "../../src/solid/demos.tsx";
 
 ## Example
 
@@ -11,11 +11,12 @@ collapsible shows and hides a panel in place.
 
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+An avatar takes a name and an optional image.
 
-```
-@ui-sdk/react/avatar
-@ui-sdk/react/hover-card
-@ui-sdk/react/collapsible
+```tsx
+import { Avatar } from "@risinghq/ui/solid/avatar";
+import { Collapsible } from "@risinghq/ui/solid/disclosure";
+import { HoverCard } from "@risinghq/ui/solid/overlay";
+
+<Avatar name="Ada Lovelace" src="/ada.jpg" />;
 ```
