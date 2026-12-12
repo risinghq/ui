@@ -36,10 +36,11 @@ build compiles it. `bun.lock` pins the commit until `bun update @risinghq/ui`.
 
 - **Theme.** Colour roles for light and dark, a type scale, 4 px spacing,
   control heights, radius, shadow, focus and motion tokens, base element styles
-  and layout classes. Six named themes (`dusk`, `ember`, `editorial`, `sage`,
-  `oat`, `cobalt`) set with `data-theme`. Two size contexts: `site` for pages
-  people read and `app` for screens people work in, set with `data-context`.
-  `@risinghq/ui/theme/tailwind.css` maps the tokens to Tailwind v4 utilities.
+  and layout classes. Eight named themes (`dusk`, `ember`, `editorial`, `sage`,
+  `oat`, `cobalt`, `ink`, `civic`) set with `data-theme`. Two size contexts:
+  `site` for pages people read and `app` for screens people work in, set with
+  `data-context`. `@risinghq/ui/theme/tailwind.css` maps the tokens to Tailwind
+  v4 utilities.
 - **Components.** `@risinghq/ui/theme/components.css` paints the headless
   [@ui-sdk](https://github.com/vercel-labs/ui) components from the tokens in
   every framework, since it targets the `data-slot` attributes each adapter

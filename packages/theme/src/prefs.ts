@@ -11,6 +11,8 @@ export const THEMES = [
   "sage",
   "oat",
   "cobalt",
+  "ink",
+  "civic",
 ] as const;
 
 export const CONTEXTS = ["app", "site"] as const;
