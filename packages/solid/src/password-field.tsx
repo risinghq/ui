@@ -1,0 +1,32 @@
+// A labelled @ui-sdk password input with a show and hide toggle, painted by
+// the theme's components.css. web.css draws the toggle's eye icon.
+
+import "@risinghq/ui/theme/components.css";
+import {
+  PasswordInput,
+  PasswordInputControl,
+  PasswordInputToggle,
+} from "@ui-sdk/solid/password-input";
+import { omit, type ComponentProps } from "solid-js";
+
+import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+
+export type PasswordFieldProps = FrameProps &
+  Omit<
+    ComponentProps<typeof PasswordInput>,
+    "name" | "disabled" | "class" | "children"
+  > & {
+    placeholder?: string;
+  };
+
+export function PasswordField(props: PasswordFieldProps) {
+  const rest = omit(props, ...FRAME_KEYS, "placeholder");
+  return (
+    <FormField {...props}>
+      <PasswordInput {...rest} name={props.name} disabled={props.disabled}>
+        <PasswordInputControl placeholder={props.placeholder} />
+        <PasswordInputToggle />
+      </PasswordInput>
+    </FormField>
+  );
+}

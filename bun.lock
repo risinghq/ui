@@ -13,6 +13,7 @@
         "@fontsource-variable/jetbrains-mono": "^5.3.1",
         "@fontsource-variable/source-serif-4": "^5.3.2",
         "@ui-sdk/core": "0.1.0-beta.25",
+        "@ui-sdk/solid": "0.1.0-beta.25",
       },
       "devDependencies": {
         "@solidjs/vite-plugin": "^3.0.1",
@@ -633,6 +634,8 @@
     "@ui-sdk/core": ["@ui-sdk/core@0.1.0-beta.25", "", {}, "sha512-hKF2mFYdD+nzW8j6M38wXeLPWz/EP1D3DsoXN0XEjnRxTXNgTJvoAiL+MOl7xoqMPqMGQAeKx2shNeRB0xh7yg=="],
 
     "@ui-sdk/react": ["@ui-sdk/react@0.1.0-beta.25", "", { "peerDependencies": { "@types/react": ">=19.2.10", "@ui-sdk/core": "^0.1.0-beta.25", "react": ">=19", "react-dom": ">=19" }, "optionalPeers": ["@types/react"] }, "sha512-v6gJ/VvMJRU0ZjKA6NJ5tqICrembZ4WC8VMY+Yzc+SbnWAZvM3WqKs8v1Q9/UqnWdTaGE4Gfdm8OcgPdfJS+cw=="],
+
+    "@ui-sdk/solid": ["@ui-sdk/solid@0.1.0-beta.25", "", { "peerDependencies": { "@solidjs/web": "^2.0.0", "@ui-sdk/core": "^0.1.0-beta.25", "solid-js": "^2.0.0" } }, "sha512-i14FCV6qxYTUyC5GJdd32rNYm7ixmPwnq8yM4Ajkt7rc/26/YX0YxuGgqjFc8TGkhoNW55uWp8dUxcVx9nK5jw=="],
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
 

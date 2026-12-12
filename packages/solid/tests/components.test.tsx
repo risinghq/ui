@@ -1,0 +1,85 @@
+import { renderToString } from "@solidjs/web";
+import { expect, test } from "vitest";
+
+import { Button } from "../src/button.tsx";
+import { DataTable } from "../src/data-table.tsx";
+import { TextField } from "../src/field.tsx";
+import { OtpField } from "../src/otp-field.tsx";
+
+const html = (render: () => unknown) =>
+  renderToString(render as never).replaceAll(/ data-hk="[^"]*"/g, "");
+
+type Row = { id: string; amount: number };
+const ROWS: Row[] = Array.from({ length: 12 }, (_, i) => ({
+  id: `INV-${i + 1}`,
+  amount: (i * 7) % 12,
+}));
+
+test("a secondary, medium button carries no variant or size attribute", () => {
+  const out = html(() => (
+    <>
+      <Button variant="secondary">Cancel</Button>
+      <Button variant="primary" size="sm">
+        Save
+      </Button>
+    </>
+  ));
+  expect(out).not.toMatch(/data-variant="secondary"|data-size="md"/);
+  expect(out).toMatch(
+    /data-variant="primary"[^>]*data-size="sm"|data-size="sm"[^>]*data-variant="primary"/,
+  );
+});
+
+test("a field with an error shows it and marks the field invalid", () => {
+  const out = html(() => (
+    <TextField label="Email" name="email" error="Enter an email" />
+  ));
+  expect(out).toContain("Email");
+  expect(out).toContain("Enter an email");
+  expect(out).toMatch(/data-invalid/);
+});
+
+test("the data table sorts every row, then shows the first page", () => {
+  const out = html(() => (
+    <DataTable
+      rows={ROWS}
+      label="Invoices"
+      rowKey={(row) => row.id}
+      pageSize={5}
+      defaultSort={{ key: "amount", dir: "descending" }}
+      columns={[
+        { key: "id", header: "Invoice" },
+        { key: "amount", header: "Amount", sort: true, align: "end" },
+      ]}
+    />
+  ));
+  const amounts = [...out.matchAll(/<td data-align="end">(\d+)<\/td>/g)].map(
+    (m) => Number(m[1]),
+  );
+  expect(amounts).toEqual([11, 10, 9, 8, 7]);
+  expect(out).toContain("1–5 of 12");
+  expect(out).toContain('aria-sort="descending"');
+  expect(out).toContain('data-slot="pagination"');
+});
+
+test("the data table shows its empty line when no row is left", () => {
+  const out = html(() => (
+    <DataTable
+      rows={[] as Row[]}
+      label="Invoices"
+      rowKey={(row) => row.id}
+      columns={[{ key: "id", header: "Invoice" }]}
+      empty={() => "No invoices yet."}
+    />
+  ));
+  expect(out).toContain('data-slot="table-empty"');
+  expect(out).toContain("No invoices yet.");
+  expect(out).toContain("0 invoices");
+  expect(out).not.toContain('data-slot="pagination"');
+});
+
+test("the code field splits its slots into groups of three", () => {
+  const out = html(() => <OtpField label="Code" length={6} />);
+  expect(out.match(/data-slot="otp-input-slot"/g)).toHaveLength(6);
+  expect(out.match(/data-slot="otp-input-separator"/g)).toHaveLength(1);
+});

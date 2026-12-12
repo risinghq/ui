@@ -492,6 +492,23 @@
     margin-inline-start: auto;
   }
 
+  /* A column of fields with its buttons last:
+     <form class="form"> fields.. <div class="form-actions"> buttons </div> </form>
+     The buttons sit at the end of the row, the primary one last. */
+  .form {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: 28rem;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding-block-start: var(--space-2);
+  }
+
   /* Fades the start and end of a scrolling row, such as a logo marquee or a
      row of chips, into the background. */
   .fade-edges {
