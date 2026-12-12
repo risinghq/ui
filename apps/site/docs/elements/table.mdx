@@ -16,6 +16,15 @@ numbers.
 import { Table } from "@risinghq/ui/solid/elements";
 ```
 
+## Stacking rows
+
+`data-stack` on the container turns each row into label and value lines when the
+container is under 40rem wide. Each cell names its column in `data-label`. A
+`tfoot` row draws totals under a strong rule, and a `table-detail` span adds a
+muted second line in a cell. The second table below sits in a narrow container.
+
+<Example name="table-stack" />
+
 ## Sheet
 
 `data-variant="sheet"` draws a dense spreadsheet grid. Every cell has a border,

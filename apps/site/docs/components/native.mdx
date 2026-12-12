@@ -1,0 +1,45 @@
+import Example from "../../src/shell/Example.astro";
+
+These parts style native HTML, so a server-rendered page with no script and a
+strict content security policy gets the kit's look. A page that runs a framework
+uses the components instead.
+
+## Select
+
+The `native-select` wrapper draws the chevron. The `select` takes the input's
+look from `data-slot="input"`.
+
+<Example name="native-select" />
+
+## Choice rows
+
+`fieldset data-slot="choices"` puts each native radio or checkbox in a bordered
+row and lifts the checked row.
+
+<Example name="choices" />
+
+## Field and button in a row
+
+`.form-row` puts a button beside a field's input. The field's label, input and
+help text join the row's grid, so the button stays level with the input.
+
+<Example name="form-row" />
+
+## Menu and dialog
+
+`popover` on a `menu-content` or `dialog-content` part opens it from a button's
+`popovertarget`. The browser draws it in the top layer and closes it on Escape
+or an outside click. A form inside a menu, such as sign-out, adds no box. The
+page places a menu: the example uses `position-area` against its button.
+
+<Example name="native-menu" />
+
+<Example name="native-dialog" />
+
+## Link tabs and disabled links
+
+`tabs-list` and `tabs-tab` on a `nav` of links make tabs that load sibling
+pages; `aria-current="page"` marks the open one. A link button whose target the
+page dropped takes `aria-disabled="true"` and no `href`.
+
+<Example name="link-tabs" />

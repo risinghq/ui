@@ -501,6 +501,35 @@
     max-inline-size: 28rem;
   }
 
+  /* One field and its button. The field's rows join the row's grid, so the
+     button stays beside the input whatever text runs under it. */
+  .form-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    max-inline-size: 36rem;
+
+    & > [data-slot="field"] {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+
+    & [data-slot="field-label"] {
+      margin-block-end: var(--space-2);
+    }
+
+    & :is([data-slot="field-description"], [data-slot="field-error"]) {
+      margin-block-start: var(--space-2);
+    }
+
+    & > [data-slot="button"] {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+
   .form-actions {
     display: flex;
     flex-wrap: wrap;

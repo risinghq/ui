@@ -117,7 +117,7 @@
       scale var(--duration-fast) var(--ease-out),
       translate var(--duration-fast) var(--ease-out);
 
-    &:hover:not(:disabled, [data-disabled]) {
+    &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
       background: color-mix(in oklch, var(--fg) 4%, var(--control-bg));
     }
 
@@ -128,7 +128,7 @@
         var(--focus-ring);
     }
 
-    &:active:not(:disabled, [data-disabled]) {
+    &:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
       scale: var(--press-scale);
       translate: 0 var(--press-y);
       box-shadow:
@@ -136,9 +136,15 @@
         var(--control-shadow);
     }
 
-    &:is(:disabled, [data-disabled]) {
+    /* A link button has no disabled state; aria-disabled marks one whose
+       href the page dropped. */
+    &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
       opacity: 0.5;
       cursor: not-allowed;
+    }
+
+    &[data-width="full"] {
+      width: 100%;
     }
 
     &[data-size="sm"] {
@@ -173,7 +179,7 @@
       background: var(--primary);
       color: var(--on-primary);
 
-      &:hover:not(:disabled, [data-disabled]) {
+      &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
         background: var(--primary-hover);
       }
     }
@@ -185,11 +191,11 @@
       border-color: transparent;
       background: transparent;
 
-      &:hover:not(:disabled, [data-disabled]) {
+      &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
         background: var(--surface-hover);
       }
 
-      &:active:not(:disabled, [data-disabled]) {
+      &:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
         background: var(--surface-active);
       }
     }
@@ -197,7 +203,7 @@
     &[data-variant="danger"] {
       color: var(--danger);
 
-      &:hover:not(:disabled, [data-disabled]) {
+      &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
         background: color-mix(in oklch, var(--danger) 10%, var(--surface));
       }
     }
@@ -297,6 +303,89 @@
     &:is(:disabled, [data-disabled]) {
       opacity: 0.5;
       cursor: not-allowed;
+    }
+  }
+
+  /* A native select, for a page with no script: the wrapper draws the
+     chevron, since a select has no pseudo-elements.
+     <div data-slot="native-select"><select data-slot="input">..</select></div> */
+  [data-slot="native-select"] {
+    position: relative;
+
+    & > select {
+      appearance: none;
+      padding-inline-end: calc(var(--space-3) * 2 + 0.5rem);
+      cursor: pointer;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: var(--space-3);
+      inline-size: 0.4rem;
+      block-size: 0.4rem;
+      border-block-end: 1.5px solid var(--fg-muted);
+      border-inline-end: 1.5px solid var(--fg-muted);
+      translate: 0 -70%;
+      rotate: 45deg;
+      pointer-events: none;
+    }
+  }
+
+  /* Choice rows: native radios or checkboxes, one per bordered row, the
+     chosen row lifted.
+     <fieldset data-slot="choices"><legend>..</legend>
+       <label><input type="radio" name=".."> Text</label> ..</fieldset> */
+  [data-slot="choices"] {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    & > legend {
+      margin-block-end: var(--space-2);
+      padding: 0;
+      font-size: var(--text-sm);
+      font-weight: var(--weight-medium);
+      letter-spacing: var(--label-tracking);
+      text-transform: var(--label-transform);
+    }
+
+    & > label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-block-size: var(--control);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-field);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      transition:
+        background var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out);
+
+      &:hover {
+        background: var(--surface-hover);
+      }
+
+      &:has(:checked) {
+        border-color: var(--accent-fill);
+        background: var(--surface-raised);
+        box-shadow: var(--control-shadow);
+      }
+
+      &:has(:focus-visible) {
+        box-shadow: var(--focus-ring);
+      }
+
+      & > input {
+        margin: 0;
+        accent-color: var(--accent-fill);
+      }
     }
   }
 
@@ -516,6 +605,7 @@
     color: var(--fg-muted);
     font-size: var(--text-sm);
     font-weight: var(--label-weight);
+    text-decoration: none;
     cursor: pointer;
     transition: color var(--duration-fast) var(--ease-out);
 
@@ -523,7 +613,8 @@
       color: var(--fg);
     }
 
-    &[data-selected] {
+    /* A tab can be a link to a sibling page; aria-current marks the open one. */
+    &:is([data-selected], [aria-current="page"]) {
       background: var(--tab-selected-bg);
       color: var(--tab-selected-fg);
       box-shadow: var(--tab-selected-shadow);
@@ -774,6 +865,68 @@
     &[data-disabled] {
       opacity: 0.5;
       cursor: not-allowed;
+    }
+  }
+
+  /* The same parts on the native popover attribute, for a page with no
+     script: <div data-slot="menu-content" popover> with button or link
+     items, or <div data-slot="dialog-content" popover role="alertdialog">.
+     The browser opens them from popovertarget and draws the top layer; the
+     page places a menu, which has no anchor. */
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="popover-content"],
+    [data-slot="menu-content"]
+  )[popover] {
+    color: var(--fg);
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out),
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+
+    /* The part's own display beats the browser's rule that hides a closed
+       popover, so the part hides itself. */
+    &:not(:popover-open) {
+      display: none;
+      opacity: 0;
+      scale: 0.96;
+    }
+
+    @starting-style {
+      &:popover-open {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+  }
+
+  [data-slot="dialog-content"][popover]::backdrop {
+    background: color-mix(in oklch, #000 45%, transparent);
+  }
+
+  /* A sign-out form holds one item; the form adds no box. */
+  [data-slot="menu-content"][popover] > form {
+    display: contents;
+  }
+
+  :is(button, a)[data-slot="menu-item"] {
+    width: 100%;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+      background: var(--surface-hover);
+    }
+
+    & > svg {
+      width: 1rem;
+      height: 1rem;
+      color: var(--fg-muted);
     }
   }
 
