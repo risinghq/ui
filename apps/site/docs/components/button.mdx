@@ -1,9 +1,9 @@
-import { Buttons } from "../../src/components/demos.tsx";
+import { Buttons } from "../../src/solid/demos.tsx";
 
 ## Example
 
-`data-variant` is `primary`, `ghost` or `danger`; with none it is the outlined
-default. `data-size` is `sm` or `lg`.
+`variant` is `primary`, `secondary`, `ghost` or `danger`. `size` is `sm`, `md`
+or `lg`.
 
 <div class="demo-slot">
   <Buttons client:load />
@@ -11,9 +11,9 @@ default. `data-size` is `sm` or `lg`.
 
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+```tsx
+import { Button } from "@risinghq/ui/solid/button";
 
-```
-@ui-sdk/react/button
+<Button variant="primary">Publish</Button>;
+<Button size="sm">Small</Button>;
 ```

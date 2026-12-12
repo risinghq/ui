@@ -1,0 +1,111 @@
+// Values on a scale, on @ui-sdk: a slider the user drags, a progress bar for a
+// task and a meter for a reading, each with its label and formatted value.
+
+import "@risinghq/ui/theme/components.css";
+import {
+  Meter as BaseMeter,
+  MeterIndicator,
+  MeterLabel,
+  MeterTrack,
+  MeterValue,
+} from "@ui-sdk/solid/meter";
+import {
+  Progress as BaseProgress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
+} from "@ui-sdk/solid/progress";
+import {
+  Slider as BaseSlider,
+  SliderControl,
+  SliderIndicator,
+  SliderThumb,
+  SliderTrack,
+  SliderValue,
+} from "@ui-sdk/solid/slider";
+
+export type SliderProps = {
+  /** Names the thumb. */
+  label: string;
+  value?: number;
+  defaultValue?: number;
+  onValueChange?: (value: number) => void;
+  /** Runs once a drag or key press ends. */
+  onValueCommit?: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  name?: string;
+  disabled?: boolean;
+  class?: string;
+};
+
+export function Slider(props: SliderProps) {
+  return (
+    <BaseSlider<number>
+      value={props.value}
+      defaultValue={props.defaultValue}
+      onValueChange={(value) => props.onValueChange?.(value)}
+      onValueCommit={(value) => props.onValueCommit?.(value)}
+      min={props.min}
+      max={props.max}
+      step={props.step}
+      name={props.name}
+      disabled={props.disabled}
+      class={props.class}
+    >
+      <SliderValue />
+      <SliderControl>
+        <SliderTrack>
+          <SliderIndicator />
+          <SliderThumb aria-label={props.label} />
+        </SliderTrack>
+      </SliderControl>
+    </BaseSlider>
+  );
+}
+
+export type ProgressProps = {
+  label: string;
+  /** From 0 to 100. `null` shows work of unknown length. */
+  value: number | null;
+  class?: string;
+};
+
+export function Progress(props: ProgressProps) {
+  return (
+    <BaseProgress value={props.value} class={props.class}>
+      <ProgressLabel>{props.label}</ProgressLabel>
+      <ProgressValue />
+      <ProgressTrack>
+        <ProgressIndicator />
+      </ProgressTrack>
+    </BaseProgress>
+  );
+}
+
+export type MeterProps = {
+  label: string;
+  value: number;
+  min?: number;
+  max?: number;
+  class?: string;
+};
+
+export function Meter(props: MeterProps) {
+  return (
+    <BaseMeter
+      value={props.value}
+      min={props.min}
+      max={props.max}
+      class={props.class}
+    >
+      <MeterLabel>{props.label}</MeterLabel>
+      <MeterValue />
+      <MeterTrack>
+        <MeterIndicator />
+      </MeterTrack>
+    </BaseMeter>
+  );
+}

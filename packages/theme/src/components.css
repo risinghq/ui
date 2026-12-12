@@ -1080,6 +1080,12 @@
       z-index: 1;
       background: var(--surface);
     }
+
+    /* The viewport scrolls, so a table container inside must not: the
+       header row sticks to the nearest scroller. */
+    & [data-slot="table-container"] {
+      overflow: visible;
+    }
   }
 
   [data-slot="scroll-area"]:has([data-slot="table"] thead) {
@@ -1097,6 +1103,13 @@
   /* --carousel-width caps the row; slides fill the viewport. */
   [data-slot="carousel"] {
     max-width: var(--carousel-width, 40rem);
+  }
+
+  /* A card slide sets its text at the foot of a fixed-height panel. */
+  [data-slot="carousel-item"] > [data-slot="card"] {
+    justify-content: end;
+    gap: var(--space-1);
+    min-block-size: 10rem;
   }
 
   :is([data-slot="carousel-previous"], [data-slot="carousel-next"]) {

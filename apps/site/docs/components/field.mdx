@@ -1,9 +1,9 @@
-import { Fields } from "../../src/components/demos.tsx";
+import { Fields } from "../../src/solid/demos.tsx";
 
 ## Example
 
-A field ties its label, help text and error to the control. `invalid` shows the
-error and colours the input.
+A field ties its label, help text and error to the control. `error` shows the
+message and colours the input.
 
 <div class="demo-slot">
   <Fields client:load />
@@ -11,11 +11,9 @@ error and colours the input.
 
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+```tsx
+import { TextareaField, TextField } from "@risinghq/ui/solid/field";
 
-```
-@ui-sdk/react/field
-@ui-sdk/react/input
-@ui-sdk/react/textarea
+<TextField label="Email" name="email" error="Enter a full email address." />;
+<TextareaField label="Bio" name="bio" />;
 ```

@@ -11,8 +11,7 @@ import { defineConfig } from "astro/config";
 const under = (...paths: string[]) =>
   paths.map((p) => new URL(p, import.meta.url).pathname);
 const REACT = [
-  ...under("src/components/**", "src/react/**", "../../packages/react/**"),
-  "/src/components/**",
+  ...under("src/react/**", "../../packages/react/**"),
   "/src/react/**",
 ];
 // ui-sdk ships Solid as JSX under its "solid" export condition, so the

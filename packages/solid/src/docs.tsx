@@ -129,7 +129,7 @@ export function DocsPage(props: DocsPageProps) {
 
 function Pager(props: { prev?: DocsLink; next?: DocsLink }) {
   return (
-    <nav class="doc-pager" aria-label="Pages">
+    <nav class="doc-pager" aria-label="Previous and next page">
       <Show when={props.prev} fallback={<span />}>
         {(page) => (
           <a href={page().href} rel="prev">

@@ -1,4 +1,4 @@
-import { Ranges } from "../../src/components/demos.tsx";
+import { Ranges } from "../../src/solid/demos.tsx";
 
 ## Example
 
@@ -11,11 +11,12 @@ has run, and a meter shows a value within a known range.
 
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+```tsx
+import { Meter, Progress, Slider } from "@risinghq/ui/solid/range";
 
+<Slider label="Volume" defaultValue={40} />;
+<Progress label="Exporting" value={60} />;
+<Meter label="Storage used" value={68} />;
 ```
-@ui-sdk/react/slider
-@ui-sdk/react/progress
-@ui-sdk/react/meter
-```
+
+`Progress` takes `value={null}` for a task of unknown length.

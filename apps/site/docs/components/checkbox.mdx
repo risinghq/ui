@@ -1,4 +1,4 @@
-import { Toggles } from "../../src/components/demos.tsx";
+import { Toggles } from "../../src/solid/demos.tsx";
 
 ## Example
 
@@ -10,12 +10,15 @@ Each control sits inside its `label`, so the whole row is the hit target.
 
 ## Import
 
-Each part comes from its own entry, so a page ships only what it uses. The theme
-styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+```tsx
+import { Checkbox, Switch } from "@risinghq/ui/solid/checkbox";
+import { RadioGroup } from "@risinghq/ui/solid/choice";
 
-```
-@ui-sdk/react/checkbox
-@ui-sdk/react/switch
-@ui-sdk/react/radio
-@ui-sdk/react/separator
+<Checkbox defaultChecked>Email me a weekly summary</Checkbox>;
+<Switch>Reduce motion</Switch>;
+<RadioGroup
+  label="Shipping"
+  name="shipping"
+  options={["Standard", "Express"]}
+/>;
 ```

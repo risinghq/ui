@@ -1,4 +1,4 @@
-import { ScrollAreas, ScrollTable } from "../../src/components/demos.tsx";
+import { ScrollAreas, ScrollTable } from "../../src/solid/demos.tsx";
 
 ## Example
 
@@ -11,8 +11,8 @@ down.
   <ScrollAreas client:load />
 </div>
 
-Give the viewport `role="region"` and an `aria-label`, so screen readers name
-it. The viewport takes focus, so keyboard users can scroll it.
+`label` names the viewport for screen readers. The viewport takes focus, so
+keyboard users can scroll it.
 
 ## Tables
 
@@ -38,9 +38,10 @@ The thumb takes the page's `--scrollbar-thumb`, set on the
 
 ## Import
 
-```
-@ui-sdk/react/scroll-area
-```
+```tsx
+import { ScrollArea } from "@risinghq/ui/solid/scroll-area";
 
-The theme styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and
-`@ui-sdk/vue`.
+<ScrollArea label="Release notes" height="16rem">
+  {children}
+</ScrollArea>;
+```
