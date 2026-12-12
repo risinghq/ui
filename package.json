@@ -18,6 +18,7 @@
     "./ascii": "./packages/ui/src/ascii/index.ts",
     "./shot": "./packages/ui/src/shot/index.ts",
     "./dither": "./packages/ui/src/dither/index.ts",
+    "./walkthrough": "./packages/ui/src/walkthrough.ts",
     "./theme.css": "./packages/theme/src/index.css",
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",
@@ -51,7 +52,7 @@
     "size": "bun scripts/size.ts",
     "deploy": "bun run build && wrangler deploy",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run --cwd tools/svelte-check typecheck",
-    "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check",
+    "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check && bun scripts/site-css.ts",
     "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
     "test": "vitest run",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build && bun run size"

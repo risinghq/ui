@@ -1162,6 +1162,217 @@
       outline-offset: 2px;
     }
   }
+
+  /* Walkthrough: the steps in the first column and a sticky stage in the
+     second. In a narrow container the stage sticks on top and the steps
+     scroll beneath it. */
+  [data-slot="walkthrough"] {
+    --walkthrough-top: var(--header-height, 0px);
+    --walkthrough-stage-height: calc(100svh - var(--walkthrough-top));
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-8);
+  }
+
+  [data-slot="walkthrough-steps"] {
+    grid-column: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot="walkthrough-step"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: calc(var(--walkthrough-stage-height) * 0.75);
+    padding-block: var(--space-8);
+    opacity: 0.4;
+    transition: opacity var(--duration-slow) var(--ease-out);
+
+    &[data-active] {
+      opacity: 1;
+    }
+
+    & > h3 {
+      margin: 0;
+      font-size: var(--text-xl);
+      text-wrap: balance;
+    }
+
+    & > p {
+      margin: 0;
+      max-width: 44ch;
+    }
+  }
+
+  [data-slot="walkthrough-number"] {
+    color: var(--accent-fill);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  [data-slot="walkthrough-note"] {
+    padding-inline-start: var(--space-3);
+    border-inline-start: 2px solid var(--border);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+
+    &[data-accent] {
+      border-color: var(--accent-fill);
+    }
+
+    & > b {
+      display: block;
+      color: var(--fg);
+      font-weight: var(--weight-strong);
+    }
+  }
+
+  [data-slot="walkthrough-stage"] {
+    grid-column: 2;
+    align-self: start;
+    position: sticky;
+    top: var(--walkthrough-top);
+    display: grid;
+    place-items: center;
+    height: var(--walkthrough-stage-height);
+  }
+
+  [data-slot="walkthrough-frame"] {
+    position: relative;
+    width: min(100%, var(--walkthrough-stage-height) - var(--space-24));
+    aspect-ratio: 1;
+  }
+
+  [data-slot="walkthrough-figure"] {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    visibility: hidden;
+
+    &[data-active] {
+      visibility: visible;
+    }
+
+    &:has(> :nth-child(2)) {
+      display: grid;
+      grid-template: 1fr 1fr / 1fr 1fr;
+      gap: var(--space-3);
+    }
+
+    & > * {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-md);
+      background: var(--surface-sunken);
+      box-shadow: var(--shadow-2);
+    }
+
+    /* The shot films a set larger than the figure, as a camera frames part
+       of a room. */
+    & > [data-shot] {
+      position: relative;
+      overflow: hidden;
+    }
+
+    & [data-shot-set] {
+      position: absolute;
+      width: 1200px;
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+    }
+  }
+
+  [data-slot="walkthrough-wipe"] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  [data-slot="walkthrough-pill"] {
+    position: absolute;
+    top: calc(-1 * var(--space-3));
+    left: 50%;
+    z-index: 2;
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--surface);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+    box-shadow: var(--shadow-2);
+    translate: -50% -100%;
+
+    &:empty {
+      display: none;
+    }
+
+    &[data-pop] {
+      animation: rising-walkthrough-pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
+    }
+  }
+
+  @container (width < 40rem) {
+    [data-slot="walkthrough-steps"] {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    [data-slot="walkthrough-stage"] {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      z-index: 1;
+      height: auto;
+      padding-block: var(--space-16) var(--space-4);
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+    }
+
+    [data-slot="walkthrough-frame"] {
+      width: min(100%, 40svh);
+    }
+
+    [data-slot="walkthrough-step"] {
+      min-height: 60svh;
+    }
+  }
+
+  :root[data-motion="off"] {
+    & [data-slot="walkthrough-pill"][data-pop] {
+      animation: none;
+    }
+
+    & [data-slot="walkthrough-step"] {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="walkthrough-pill"][data-pop] {
+      animation: none;
+    }
+
+    [data-slot="walkthrough-step"] {
+      transition: none;
+    }
+  }
+}
+
+@keyframes rising-walkthrough-pop {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
 }
 
 @keyframes rising-toast-progress {
