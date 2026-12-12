@@ -5,9 +5,14 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [
     svelte({ configFile: false }),
-    solid({ include: ["packages/solid/**/*.tsx"] }),
+    solid({ include: ["packages/solid/**/*.tsx", /@ui-sdk\/solid\/.+\.jsx$/] }),
   ],
   // An explicit node environment makes the Solid plugin resolve its server
-  // builds; left unset, it adds the browser condition.
-  test: { environment: "node" },
+  // builds; left unset, it adds the browser condition. @ui-sdk/solid ships
+  // JSX under its "solid" condition, so it is inlined to pass through the
+  // Solid compiler instead of loading as an external module.
+  test: {
+    environment: "node",
+    server: { deps: { inline: [/@ui-sdk\/solid/] } },
+  },
 });

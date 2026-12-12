@@ -77,6 +77,24 @@ export function Toolbar(props: ToolbarProps) {
   );
 }
 
+export type FormProps = JSX.FormHTMLAttributes<HTMLFormElement> & {
+  /** The buttons that end the form, the primary one last. */
+  actions?: JSX.Element;
+};
+
+/** A column of fields with its buttons in a row at the end. */
+export function Form(props: FormProps) {
+  const rest = omit(props, "class", "actions", "children");
+  return (
+    <form {...rest} class={["form", props.class]}>
+      {props.children}
+      <Show when={props.actions}>
+        <div class="form-actions">{props.actions}</div>
+      </Show>
+    </form>
+  );
+}
+
 export type ColumnsProps = Attrs<HTMLDivElement> & {
   /** The most columns the row holds; a column drops once each would fall
    * under the --column-min token. */
