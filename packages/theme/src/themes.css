@@ -230,8 +230,12 @@
     --weight-strong: 600;
     --tracking-tight: -0.02em;
     --label-tracking: -0.01em;
-    --density: 1.125;
+    --control-sm: 2rem;
+    --control: 2.25rem;
+    --control-lg: 2.5rem;
     --radius-scale: 1.5;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
     --radius-control: var(--radius-full);
     --radius-control-sm: var(--radius-full);
     --radius-control-lg: var(--radius-full);
@@ -241,8 +245,11 @@
     --surface: light-dark(#fafafa, #121212);
     --surface-raised: light-dark(#fff, #202020);
     --surface-sunken: light-dark(#f2f2f2, #181818);
+    --surface-hover: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 5%));
+    --card-bg: light-dark(#fff, #181818);
     --fg: light-dark(#0d0d0d, #f2f2f2);
     --fg-muted: light-dark(#666, #a3a3a3);
+    --fg-subtle: light-dark(#737373, #8f8f8f);
     --border: light-dark(#ececec, rgb(255 255 255 / 8%));
     --border-strong: light-dark(#d4d4d4, #3a3a3d);
     --primary: light-dark(#17181c, #fff);
@@ -253,18 +260,36 @@
     --accent: light-dark(#0073e5, #55cfff);
     --on-accent: light-dark(#fff, #0d0d0d);
     --focus: light-dark(#0073e5, #55cfff);
+    --accent-soft: light-dark(rgb(0 115 229 / 9%), rgb(85 207 255 / 12%));
+    --success: light-dark(#15803d, #4ade80);
+    --success-soft: light-dark(#ecfdf3, rgb(74 222 128 / 12%));
+    --warning: light-dark(#a35a00, #fbbf24);
+    --warning-soft: light-dark(#fff7e6, rgb(251 191 36 / 12%));
+    --danger: light-dark(#c2261b, #f87171);
+    --danger-soft: light-dark(#fef1f0, rgb(248 113 113 / 12%));
+    --danger-fill: light-dark(#d62b11, #e5484d);
+    --on-danger: #fafafa;
+    --overlay: light-dark(rgb(0 0 0 / 32%), rgb(0 0 0 / 60%));
+    /* A drop under a hairline ring with a darker foot; dark mode adds a lit
+       top edge and a grey ring. */
     --shadow-1:
-      0 1px 3px 0 light-dark(rgb(0 0 0 / 4%), transparent),
-      inset 0 0 0 1px light-dark(rgb(0 0 0 / 6%), rgb(196 196 196 / 8%)),
-      inset 0 -1px 0 0 light-dark(rgb(0 0 0 / 6%), transparent),
-      inset 0 1px 0 0 light-dark(transparent, rgb(255 255 255 / 4%));
+      0 1px 3px 0 rgb(0 0 0 / 4%),
+      inset 0 1px 0 0 light-dark(transparent, rgb(255 255 255 / 4%)),
+      inset 0 0 0 1px rgb(0 0 0 / 6%), inset 0 -1px 0 0 rgb(0 0 0 / 6%),
+      inset 0 0 0 1px light-dark(transparent, rgb(196 196 196 / 8%));
     --shadow-2:
-      0 4px 42px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 5%),
-      0 0 0 1px light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 8%));
+      0 4px 42px 0 light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 24%)),
+      0 2px 6px 0 rgb(0 0 0 / 5%),
+      0 0 0 1px light-dark(rgb(0 0 0 / 6%), transparent),
+      inset 0 1px 0 0 light-dark(transparent, rgb(255 255 255 / 4%)),
+      inset 0 0 0 1px light-dark(transparent, rgb(196 196 196 / 10%));
     --edge-width: 0px;
     --control-bg: light-dark(#f2f2f2, rgb(255 255 255 / 7%));
+    --control-bg-hover: light-dark(#eaeaea, rgb(255 255 255 / 10%));
+    --control-bg-active: light-dark(#e2e2e2, rgb(255 255 255 / 13%));
     --control-shadow: 0 0 #0000;
     --field-edge: var(--border-strong);
+    --field-edge-focus: light-dark(#585858, #a5a5a5);
     --card-edge: transparent;
     --card-shadow: var(--shadow-1);
     --tabs-track: var(--control-bg);
@@ -280,6 +305,15 @@
     --nav-chip-fg: var(--fg-muted);
     --nav-chip-current-bg: var(--primary);
     --nav-chip-current-fg: var(--on-primary);
+  }
+
+  /* A finger needs a bigger target than a mouse. */
+  @media (pointer: coarse) {
+    [data-theme="growth"] {
+      --control-sm: 2.5rem;
+      --control: 2.75rem;
+      --control-lg: 2.75rem;
+    }
   }
 
   /* earshot.rising.sh: warm paper, thick edges, a solid ledge under each
