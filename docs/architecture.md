@@ -480,21 +480,22 @@ An unknown name fails the build. `tsconfig.solid.json` type-checks each
 
 The enter, stagger, reveal and view-transition pages show `motion.css` through
 live examples. Each effect page (`ascii`, `dither`, `fluid`, `shot`) writes
-`<Playground effect="NAME" />`.
-[`Playground.astro`](../apps/site/src/shell/Playground.astro) renders the stage
-(a canvas, or for shot a set of the stat and table examples), a form with one
-field per control, and the code under them in the framework the reader picks.
+`<EffectPlayground client:load effect="NAME" />`, a Solid island in
+[`src/solid/playground.tsx`](../apps/site/src/solid/playground.tsx). It fills
+the package `Playground` from `@risinghq/ui/solid/docs` with the stage (the
+package `Fluid`, `Ascii` or `Dither`, or a `Shot` of the stat and table
+examples), one package field per control, and the code in the framework the
+reader picks.
 
 [`src/motion/effects.ts`](../apps/site/src/motion/effects.ts) lists each
 effect's controls. A control's key names an option, and `colors.0` names one
 item of an array option. `changed` keeps the effect's base options and those
 that differ from the scene's defaults, so the snippet holds only what the reader
 changed. [`src/motion/snippet.ts`](../apps/site/src/motion/snippet.ts) writes
-the code for plain TypeScript and for each adapter.
-[`src/motion/playground.ts`](../apps/site/src/motion/playground.ts) mounts the
-effect, sets every option on each `input` event, rewrites the snippet, and keeps
-the framework choice in `localStorage` for every playground. The framework
-radios sit outside the form, so Reset leaves them alone.
+the code for plain TypeScript and for each adapter. The island keeps the control
+values in one signal, passes `changed` to the scene as props, and keeps the
+framework choice in `localStorage` for every playground. Reset puts the controls
+back and leaves the framework alone.
 
 ### ASCII (`/hand/`)
 

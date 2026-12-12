@@ -210,6 +210,26 @@
     font-size: var(--text-sm);
   }
 
+  /* A slider's label and value share the first row; the track spans below. */
+  [data-slot="field"]:has(> [data-slot="field-label"] + [data-slot="slider"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+
+    & > [data-slot="slider"] {
+      display: contents;
+    }
+
+    &
+      :is(
+        [data-slot="slider-control"],
+        [data-slot="field-description"],
+        [data-slot="field-error"]
+      ) {
+      grid-column: 1 / -1;
+    }
+  }
+
   [data-slot="field-error"] {
     color: var(--danger);
     font-size: var(--text-sm);
@@ -234,6 +254,12 @@
 
     &::placeholder {
       color: var(--fg-subtle);
+    }
+
+    /* The swatch fills the field, inset by a hairline. */
+    &[type="color"] {
+      padding: 2px;
+      cursor: pointer;
     }
 
     &:hover:not(:disabled, [data-disabled], :focus-visible) {

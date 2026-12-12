@@ -1,8 +1,12 @@
-import Playground from "../../src/shell/Playground.astro";
+import { EffectPlayground } from "../../src/solid/playground.tsx";
 
 ## Playground
 
-<Playground effect="fluid" label="A twisted four-colour gradient" />
+<EffectPlayground
+  client:load
+  effect="fluid"
+  label="A twisted four-colour gradient"
+/>
 
 ## Breakdown
 

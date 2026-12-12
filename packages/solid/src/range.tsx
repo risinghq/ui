@@ -25,9 +25,9 @@ import {
   SliderValue,
 } from "@ui-sdk/solid/slider";
 
-export type SliderProps = {
-  /** Names the thumb. */
-  label: string;
+import { FormField, type FrameProps } from "./field.tsx";
+
+export type SliderProps = FrameProps & {
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
@@ -36,33 +36,32 @@ export type SliderProps = {
   min?: number;
   max?: number;
   step?: number;
-  name?: string;
-  disabled?: boolean;
-  class?: string;
+  /** Names the thumb when the field has no visible label. */
+  "aria-label"?: string;
 };
 
+/** The label and the current value share a row above the track. */
 export function Slider(props: SliderProps) {
   return (
-    <BaseSlider<number>
-      value={props.value}
-      defaultValue={props.defaultValue}
-      onValueChange={(value) => props.onValueChange?.(value)}
-      onValueCommit={(value) => props.onValueCommit?.(value)}
-      min={props.min}
-      max={props.max}
-      step={props.step}
-      name={props.name}
-      disabled={props.disabled}
-      class={props.class}
-    >
-      <SliderValue />
-      <SliderControl>
-        <SliderTrack>
-          <SliderIndicator />
-          <SliderThumb aria-label={props.label} />
-        </SliderTrack>
-      </SliderControl>
-    </BaseSlider>
+    <FormField {...props}>
+      <BaseSlider<number>
+        value={props.value}
+        defaultValue={props.defaultValue}
+        onValueChange={(value) => props.onValueChange?.(value)}
+        onValueCommit={(value) => props.onValueCommit?.(value)}
+        min={props.min}
+        max={props.max}
+        step={props.step}
+      >
+        <SliderValue />
+        <SliderControl>
+          <SliderTrack>
+            <SliderIndicator />
+            <SliderThumb aria-label={props["aria-label"]} />
+          </SliderTrack>
+        </SliderControl>
+      </BaseSlider>
+    </FormField>
   );
 }
 
