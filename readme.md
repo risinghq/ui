@@ -116,6 +116,12 @@ child in turn, and `data-reveal` plays as it scrolls into view. Each takes
 
 Nothing moves under reduced motion or with `data-motion="off"` on `<html>`.
 
+Scrolling takes attributes too. `data-scrollbar="thin"` or `"none"` sets a
+scroller's bar, in the theme's colours. `data-sticky` pins a block to the top of
+its scroller and shadows it while stuck. `data-slot="scroll-progress"` is a bar
+that fills as the page scrolls. `components.css` paints the `@ui-sdk` scroll
+area, whose edges fade while content lies past them, and carousel.
+
 ## Effects
 
 [Fluid background](https://ui.rising.sh/fluid/), after

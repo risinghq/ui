@@ -189,6 +189,45 @@ export const NAV: Group[] = [
     ],
   },
   {
+    title: "Scroll",
+    pages: [
+      {
+        title: "Overview",
+        href: "/scroll/",
+        description:
+          "Scrollbars, a scroll area, a carousel, sticky blocks and a progress bar.",
+        source: "scroll/index",
+      },
+      ...generated("scroll", [
+        [
+          "scrollbars",
+          "Scrollbars",
+          "Thin, hidden or native scrollbars in the theme's colours.",
+        ],
+        [
+          "scroll-area",
+          "Scroll area",
+          "A bounded region with its own scrollbar that fades its edges while more content waits.",
+        ],
+        [
+          "carousel",
+          "Carousel",
+          "Slides that page with arrows, dots, swipes and keys.",
+        ],
+        [
+          "sticky",
+          "Sticky",
+          "A header that pins while its section scrolls and shows a shadow once stuck.",
+        ],
+        [
+          "progress",
+          "Scroll progress",
+          "A bar that fills as the page or a container scrolls.",
+        ],
+      ]),
+    ],
+  },
+  {
     title: "Motion",
     pages: [
       {

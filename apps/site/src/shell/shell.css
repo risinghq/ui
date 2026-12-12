@@ -259,6 +259,40 @@ dialog.search {
   }
 }
 
+/* The content of the scroll area and carousel demos. */
+.release {
+  & h4 {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  & small {
+    color: var(--fg-muted);
+    font-weight: var(--weight-regular);
+  }
+
+  & p {
+    margin: var(--space-1) 0 var(--space-4);
+    color: var(--fg-muted);
+  }
+}
+
+.slide {
+  display: grid;
+  align-content: end;
+  gap: var(--space-1);
+  min-block-size: 10rem;
+
+  & h4 {
+    margin: 0;
+  }
+
+  & p {
+    margin: var(--space-1) 0 0;
+    color: var(--fg-muted);
+  }
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

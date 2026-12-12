@@ -79,7 +79,7 @@ export function items(): Item[] {
       name: "theme",
       title: "Theme",
       description:
-        "The shared look: colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout primitives, the site and application shells with their behaviour, display elements (badge, status, card, stat, table, empty state, skeleton, spinner, kbd, snippet, note, breadcrumbs, description list), article typography, enter, exit, stagger and scroll-reveal motion, and a Tailwind v4 mapping.",
+        "The shared look: colour roles for light and dark from one hue, spacing, radius, shadow and motion tokens, base element styles, layout primitives, the site and application shells with their behaviour, display elements (badge, status, card, stat, table, empty state, skeleton, spinner, kbd, snippet, note, breadcrumbs, description list), article typography, enter, exit, stagger and scroll-reveal motion, themed scrollbars, sticky blocks, a scroll progress bar, and a Tailwind v4 mapping.",
       needs: [],
       deps: [],
       files: [
@@ -93,6 +93,7 @@ export function items(): Item[] {
         "themes.css",
         "elements.css",
         "motion.css",
+        "scroll.css",
       ].map((f) => `packages/theme/src/${f}`),
     },
     {

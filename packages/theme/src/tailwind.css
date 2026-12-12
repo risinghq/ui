@@ -15,6 +15,7 @@
 @import "./themes.css";
 @import "./elements.css";
 @import "./motion.css";
+@import "./scroll.css";
 
 @theme inline {
   --font-sans: var(--font-sans);
