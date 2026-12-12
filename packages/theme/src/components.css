@@ -732,7 +732,7 @@
     position: fixed;
     inset: 0;
     z-index: var(--z-overlay);
-    background: color-mix(in oklch, #000 45%, transparent);
+    background: var(--overlay);
   }
 
   [data-slot="dialog-content"] {
@@ -902,7 +902,7 @@
   }
 
   [data-slot="dialog-content"][popover]::backdrop {
-    background: color-mix(in oklch, #000 45%, transparent);
+    background: var(--overlay);
   }
 
   /* A sign-out form holds one item; the form adds no box. */

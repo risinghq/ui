@@ -240,6 +240,16 @@
     --danger: light-dark(oklch(0.55 0.2 25), oklch(0.72 0.17 23));
     --warning: light-dark(oklch(0.62 0.15 70), oklch(0.82 0.14 80));
     --success: light-dark(oklch(0.55 0.14 155), oklch(0.78 0.15 155));
+    /* The tinted ground of a notice or badge in that tone. */
+    --accent-soft: color-mix(in oklch, var(--accent) 10%, transparent);
+    --danger-soft: color-mix(in oklch, var(--danger) 12%, transparent);
+    --warning-soft: color-mix(in oklch, var(--warning) 12%, transparent);
+    --success-soft: color-mix(in oklch, var(--success) 12%, transparent);
+    /* A destructive button's fill and its text. */
+    --danger-fill: var(--danger);
+    --on-danger: #fff;
+    /* The scrim behind a modal dialog. */
+    --overlay: color-mix(in oklch, #000 45%, transparent);
 
     --shadow-1:
       0 2px 4px color-mix(in oklch, #000 4%, transparent),
@@ -260,9 +270,13 @@
        shadow: write 0 0 #0000 for none. */
     --edge: var(--border);
     --control-bg: var(--surface-raised);
+    --control-bg-hover: color-mix(in oklch, var(--fg) 5%, var(--control-bg));
+    --control-bg-active: color-mix(in oklch, var(--fg) 9%, var(--control-bg));
     --field-edge: var(--border);
+    --field-edge-focus: var(--fg-muted);
     --control-shadow: var(--shadow-1);
     --ledge-color: var(--border-strong);
+    --card-bg: var(--surface-raised);
     --card-edge: var(--border);
     --card-shadow: var(--shadow-1);
 
