@@ -81,12 +81,12 @@ Complete when a `<Button data-variant="primary">` renders in the accent colour.
 
 ## Blocks
 
-In Solid, React or Vue, build a screen from blocks before you lay out parts by
-hand. `@risinghq/ui/solid/blocks`, `/react/blocks` and `/vue/blocks` export
-`Dashboard`, `SettingsPage` with `SettingsSection`, and `ListDetail` for an
-app's main column, and `Hero`, `LogoRow`, `Features`, `Pricing` and `FAQ` for a
-landing page, which ends in `SiteFooter` from `/shell`. Each block takes data
-and copy as props.
+In any of the four frameworks, build a screen from blocks before you lay out
+parts by hand. `@risinghq/ui/solid/blocks`, `/react/blocks`, `/svelte/blocks`
+and `/vue/blocks` export `Dashboard`, `SettingsPage` with `SettingsSection`, and
+`ListDetail` for an app's main column, and `Hero`, `LogoRow`, `Features`,
+`Pricing` and `FAQ` for a landing page, which ends in `SiteFooter` from
+`/shell`. Each block takes data and copy as props.
 
 ```tsx
 import { Dashboard } from "@risinghq/ui/solid/blocks";
