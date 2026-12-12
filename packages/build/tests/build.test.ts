@@ -44,6 +44,13 @@ describe("uiVisitor", () => {
     ).toBe(":root{--hue:150;color:var(--hue)}:root .card{padding:1px}");
   });
 
+  it("keeps declarations lightningcss does not parse", () => {
+    const css = `p { text-wrap: pretty; --unused: 1px; scrollbar-width: none }`;
+    expect(compile(css, {}, "<p>")).toBe(
+      "p{text-wrap:pretty;scrollbar-width:none}",
+    );
+  });
+
   it("drops every theme when none is pinned", () => {
     expect(
       compile(`[data-theme] { color: red } a { color: blue }`, {}, "<a>"),
@@ -63,8 +70,22 @@ describe("uiVisitor", () => {
     `;
     const markup = `<button class="used other" data-slot="button" aria-pressed="true">`;
     expect(compile(css, {}, markup)).toBe(
-      ".used{color:red}[data-slot=button]{color:#00f}.used:is(.unused,.other){color:#00f}" +
+      ".used{color:red}[data-slot=button]{color:#00f}.used.other{color:#00f}" +
         ".used:not(.unused){color:green}[aria-pressed=true]{color:red}",
+    );
+  });
+
+  it("keeps a dead argument that sets a pseudo-class's specificity", () => {
+    const css = `
+      :is(#gone, .used) { color: red }
+      :is(.gone, span.used) { color: blue }
+      :not(.used, a.gone) { color: green }
+      :not(.other, .gone) { color: red }
+    `;
+    const markup = `<span class="used other">`;
+    expect(compile(css, {}, markup)).toBe(
+      ":is(#gone,.used){color:red}:is(span.used){color:#00f}" +
+        ":not(.used,a.gone){color:green}:not(.other){color:red}",
     );
   });
 
