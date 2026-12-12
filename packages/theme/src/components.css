@@ -1,11 +1,75 @@
 /* Styles for @ui-sdk components, keyed on the data-slot and state attributes
    every adapter (React, Solid, Svelte, Vue) renders the same way. The
    behaviour comes from @ui-sdk; this file only paints it with the tokens.
-   layer.css declares the ui-sdk layer ahead of every other, so these rules
-   win over it and lose to any unlayered rule a site writes. */
-@layer ui-sdk, rising-tokens, rising-base, rising-layout, rising-components;
+   web.css gives every @ui-sdk component a default look, drawn from its
+   --ui-* tokens; the map below points those at ours. The rules after it
+   repaint the parts our apps use most. Every rule here loses to an
+   unlayered rule a site writes.
+
+   web.css goes into rising-sdk, a layer of ours, rather than its own ui-sdk
+   layer: the adapters inject CSS that declares ui-sdk before any site
+   stylesheet loads, so ui-sdk always comes first, and the element resets in
+   rising-base would then beat every component margin. */
+@layer ui-sdk, rising-tokens, rising-base, rising-sdk, rising-layout, rising-components;
 
 @import "@ui-sdk/core/layer.css";
+@import "@ui-sdk/core/web.css" layer(rising-sdk);
+
+/* web.css also styles bare elements. These replace them: a rule directly in
+   rising-sdk beats the ui-sdk layer web.css nests inside it. */
+@layer rising-sdk {
+  a {
+    color: inherit;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Bare code and kbd stay plain text; a chip would also pad the first line
+     of every code block. */
+  code,
+  kbd {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  :is(a, summary, [data-slot]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+/* In rising-sdk, so it beats the defaults web.css declares in its nested
+   layer. On every context root too, since each value resolves where it is
+   declared and a nested data-context changes --control and --text-sm. */
+@layer rising-sdk {
+  :root,
+  [data-context] {
+    --ui-background: var(--surface);
+    --ui-foreground: var(--fg);
+    --ui-muted: color-mix(in oklch, var(--fg) 6%, var(--surface));
+    --ui-muted-foreground: var(--fg-muted);
+    --ui-border: var(--border);
+    --ui-input: var(--border-strong);
+    --ui-primary: var(--accent-fill);
+    --ui-primary-foreground: var(--on-accent);
+    --ui-destructive: var(--danger);
+    --ui-ring: var(--focus);
+    --ui-ring-border: var(--focus);
+    --ui-overlay: color-mix(in oklch, #000 40%, transparent);
+    --ui-shadow: var(--shadow-2);
+    --ui-radius: var(--radius-control);
+    /* web.css sizes a control at 8 units, so one unit is an eighth of ours. */
+    --ui-spacing: calc(var(--control) / 8);
+    --ui-font-size: var(--text-sm);
+    --ui-line-height: var(--leading-body);
+    --ui-font-sans: var(--font-body);
+    --ui-font-mono: var(--font-mono);
+  }
+}
 
 @layer rising-components {
   /* Buttons, and every trigger or close part that renders as one. */
@@ -207,10 +271,13 @@
 
     &:has(:focus-visible) {
       border-color: var(--focus);
+      outline: none;
       box-shadow: var(--focus-ring);
     }
 
-    & > [data-slot="input"] {
+    & > input {
+      flex: 1;
+      min-width: 0;
       height: 100%;
       padding: 0;
       border: 0;
@@ -350,7 +417,9 @@
     box-shadow: var(--shadow-1);
     transition: translate var(--duration) var(--ease-out);
 
+    /* web.css moves the thumb with an auto margin, which cannot animate. */
     &[data-checked] {
+      margin-inline-start: 0;
       translate: calc(
           var(--switch-width) - var(--thumb) - 2 * var(--switch-pad)
         )
@@ -467,22 +536,8 @@
     text-align: start;
     cursor: pointer;
 
-    /* A trigger without an icon of its own gets a drawn chevron. */
-    &:not(:has(> svg))::after {
-      content: "";
-      flex-shrink: 0;
-      width: 0.5rem;
-      height: 0.5rem;
-      margin-top: -0.25rem;
-      border: solid var(--fg-muted);
-      border-width: 0 1.5px 1.5px 0;
-      rotate: 45deg;
+    &::after {
       transition: rotate var(--duration) var(--ease-out);
-    }
-
-    &[data-open]::after {
-      margin-top: 0.25rem;
-      rotate: 225deg;
     }
 
     & > svg {
@@ -588,6 +643,15 @@
     background: transparent;
     box-shadow: none;
     color: var(--fg-muted);
+
+    /* web.css draws this icon on toast-close but not on dialog-close. */
+    &:not(:has(svg))::before {
+      content: "";
+      width: 1rem;
+      height: 1rem;
+      background: currentColor;
+      mask: var(--ui-icon-x) center / contain no-repeat;
+    }
   }
 
   :is(
@@ -722,17 +786,6 @@
     min-width: 12rem;
     text-align: start;
     cursor: pointer;
-
-    &::after {
-      content: "";
-      flex-shrink: 0;
-      width: 0.4rem;
-      height: 0.4rem;
-      margin-top: -0.2rem;
-      border: solid var(--fg-muted);
-      border-width: 0 1.5px 1.5px 0;
-      rotate: 45deg;
-    }
   }
 
   [data-slot="select-value"] {

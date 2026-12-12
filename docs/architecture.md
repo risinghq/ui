@@ -56,7 +56,7 @@ its own from the tokens above it.
 [`tailwind.css`](../packages/theme/src/tailwind.css) imports Tailwind and the
 three layered files and maps the tokens into `@theme inline`. Its first line
 orders the layers
-`theme, ui-sdk, rising-tokens, base, rising-base, rising-layout, rising-components, components, utilities`:
+`theme, ui-sdk, rising-tokens, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities`:
 the mapping writes `--font-sans: var(--font-sans)` into Tailwind's `theme`
 layer, and `rising-tokens` comes after it and wins.
 
@@ -66,10 +66,15 @@ layer, and `rising-tokens` comes after it and wins.
 its state as `data-*` attributes (`data-checked`, `data-open`,
 `data-highlighted`) the same way in each framework, so one file styles the
 React, Solid, Svelte and Vue components. The file imports
-`@ui-sdk/core/layer.css`, which puts the library's own rules in the `ui-sdk`
-layer. `index.css` and `tailwind.css` declare `ui-sdk` first and
-`rising-components` last, so a site that imports `components.css` after the
-theme gets that order. Variants and sizes are attributes on the part:
+`@ui-sdk/core/web.css`, the library's own styles for every part, into the
+`rising-sdk` layer, which sits after `rising-base` so the reset's zero margins
+never beat a component rule. web.css nests its rules in a `ui-sdk` layer inside
+`rising-sdk`, so a rule written directly in `rising-sdk` wins over them:
+`components.css` maps the `--ui-*` variables web.css reads onto the theme roles
+there, and replaces web.css's styles for bare `a`, `code`, `kbd` and focus
+rings. The `rising-components` rules then paint each part. `index.css` and
+`tailwind.css` declare the full order, so a site that imports `components.css`
+after the theme gets it. Variants and sizes are attributes on the part:
 `data-variant` `primary`, `ghost` or `danger`, and `data-size` `sm` or `lg`.
 Control heights come from `--control-sm`, `--control` and `--control-lg` in
 `tokens.css`.

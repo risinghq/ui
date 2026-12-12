@@ -5,6 +5,7 @@
   --demo-pad: var(--space-5);
 
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-4);
   padding: 0 var(--demo-pad) var(--demo-pad);

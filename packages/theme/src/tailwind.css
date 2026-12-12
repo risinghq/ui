@@ -1,11 +1,11 @@
 /* The theme for a Tailwind v4 site: import this in place of "tailwindcss".
    The layer order puts the tokens after Tailwind's theme layer, the base
-   styles and the components.css styles before its utilities, and @ui-sdk's
-   own layer under all of them. Tailwind writes
+   styles and the components.css styles before its utilities, and web.css
+   (rising-sdk) after both resets, so a reset never beats a component rule. Tailwind writes
    `--font-sans: var(--font-sans)` into its theme layer for every mapping
    below; that cycle is harmless only because rising-tokens comes later and
    wins. */
-@layer theme, ui-sdk, rising-tokens, base, rising-base, rising-layout, rising-components, components, utilities;
+@layer theme, ui-sdk, rising-tokens, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @import "tailwindcss";
 @import "./tokens.css";

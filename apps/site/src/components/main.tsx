@@ -5,8 +5,35 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from "@ui-sdk/react/accordion";
+import { Avatar, AvatarFallback } from "@ui-sdk/react/avatar";
 import { Button } from "@ui-sdk/react/button";
 import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@ui-sdk/react/collapsible";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@ui-sdk/react/combobox";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from "@ui-sdk/react/command";
 import {
   Dialog,
   DialogBackdrop,
@@ -17,11 +44,25 @@ import {
   DialogTrigger,
 } from "@ui-sdk/react/dialog";
 import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@ui-sdk/react/drawer";
+import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
 } from "@ui-sdk/react/field";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@ui-sdk/react/hover-card";
 import { Input } from "@ui-sdk/react/input";
 import {
   Menu,
@@ -34,6 +75,22 @@ import {
   MenuTrigger,
 } from "@ui-sdk/react/menu";
 import {
+  Meter,
+  MeterIndicator,
+  MeterLabel,
+  MeterTrack,
+  MeterValue,
+} from "@ui-sdk/react/meter";
+import {
+  Pagination,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationList,
+  PaginationNext,
+  PaginationPrevious,
+} from "@ui-sdk/react/pagination";
+import {
   Popover,
   PopoverClose,
   PopoverContent,
@@ -41,7 +98,19 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@ui-sdk/react/popover";
+import {
+  Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
+} from "@ui-sdk/react/progress";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control";
 import {
   Select,
   SelectContent,
@@ -52,6 +121,14 @@ import {
   SelectValue,
 } from "@ui-sdk/react/select";
 import { Separator } from "@ui-sdk/react/separator";
+import {
+  Slider,
+  SliderControl,
+  SliderIndicator,
+  SliderThumb,
+  SliderTrack,
+  SliderValue,
+} from "@ui-sdk/react/slider";
 import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Textarea } from "@ui-sdk/react/textarea";
@@ -64,6 +141,7 @@ import {
   ToastTitle,
   toast,
 } from "@ui-sdk/react/toast";
+import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -210,7 +288,7 @@ function Overlays() {
             <div className="row">
               <DialogClose data-variant="primary">Done</DialogClose>
             </div>
-            <DialogClose aria-label="Close">×</DialogClose>
+            <DialogClose aria-label="Close" />
           </DialogContent>
         </Dialog>
         <Popover>
@@ -276,6 +354,225 @@ function Disclosure() {
   );
 }
 
+const FRAMEWORKS = [
+  "Astro",
+  "Next.js",
+  "Nuxt",
+  "Remix",
+  "SolidStart",
+  "SvelteKit",
+];
+
+function Search() {
+  const [group, setGroup] = useState<HTMLDivElement | null>(null);
+  return (
+    <section className="demo" id="search">
+      <h2>Combobox and command</h2>
+      <Field>
+        <FieldLabel>Framework</FieldLabel>
+        <Combobox>
+          <div ref={setGroup} data-slot="input-group">
+            <ComboboxInput placeholder="Pick a framework" />
+            <ComboboxTrigger aria-label="Show frameworks" />
+          </div>
+          <ComboboxContent anchor={group}>
+            <ComboboxEmpty>No framework matches.</ComboboxEmpty>
+            <ComboboxList>
+              {FRAMEWORKS.map((name) => (
+                <ComboboxItem
+                  key={name}
+                  value={name.toLowerCase()}
+                  label={name}
+                >
+                  {name}
+                  <ComboboxItemIndicator />
+                </ComboboxItem>
+              ))}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </Field>
+      <Command>
+        <CommandInput
+          aria-label="Search commands"
+          placeholder="Type a command"
+        />
+        <CommandEmpty>No command matches.</CommandEmpty>
+        <CommandList>
+          <CommandGroup>
+            <CommandGroupLabel>Invoices</CommandGroupLabel>
+            <CommandItem value="new-invoice" shortcut="mod+n">
+              <span>New invoice</span>
+              <CommandShortcut />
+            </CommandItem>
+            <CommandItem value="export">
+              <span>Export to CSV</span>
+            </CommandItem>
+          </CommandGroup>
+          <CommandSeparator />
+          <CommandGroup>
+            <CommandGroupLabel>Settings</CommandGroupLabel>
+            <CommandItem value="billing" shortcut="mod+b">
+              <span>Billing</span>
+              <CommandShortcut />
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    </section>
+  );
+}
+
+function Choices() {
+  return (
+    <section className="demo" id="choices">
+      <h2>Segmented control and toggle</h2>
+      <Field>
+        <FieldLabel>View</FieldLabel>
+        <SegmentedControl defaultValue="list">
+          <SegmentedControlIndicator />
+          <SegmentedControlItem value="list">List</SegmentedControlItem>
+          <SegmentedControlItem value="board">Board</SegmentedControlItem>
+          <SegmentedControlItem value="calendar">Calendar</SegmentedControlItem>
+        </SegmentedControl>
+      </Field>
+      <div className="row">
+        <Toggle defaultPressed>Pinned</Toggle>
+        <ToggleGroup aria-label="Text style" multiple>
+          <Toggle value="bold" aria-label="Bold">
+            <b>B</b>
+          </Toggle>
+          <Toggle value="italic" aria-label="Italic">
+            <i>I</i>
+          </Toggle>
+          <Toggle value="underline" aria-label="Underline">
+            <u>U</u>
+          </Toggle>
+        </ToggleGroup>
+      </div>
+    </section>
+  );
+}
+
+function Ranges() {
+  return (
+    <section className="demo" id="ranges">
+      <h2>Slider, progress and meter</h2>
+      <Slider defaultValue={40}>
+        <SliderValue />
+        <SliderControl>
+          <SliderTrack>
+            <SliderIndicator />
+            <SliderThumb aria-label="Volume" />
+          </SliderTrack>
+        </SliderControl>
+      </Slider>
+      <Progress value={60}>
+        <ProgressLabel>Exporting</ProgressLabel>
+        <ProgressValue />
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+      <Meter value={68}>
+        <MeterLabel>Storage used</MeterLabel>
+        <MeterValue />
+        <MeterTrack>
+          <MeterIndicator />
+        </MeterTrack>
+      </Meter>
+    </section>
+  );
+}
+
+const PEOPLE = ["Ada Lovelace", "Grace Hopper", "Alan Turing"];
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .join("");
+}
+
+function People() {
+  return (
+    <section className="demo" id="people">
+      <h2>Avatar, hover card and collapsible</h2>
+      <div className="row">
+        {PEOPLE.map((name) => (
+          <Avatar key={name}>
+            <AvatarFallback>
+              <span aria-hidden="true">{initials(name)}</span>
+              <span data-slot="visually-hidden">{name}</span>
+            </AvatarFallback>
+          </Avatar>
+        ))}
+        <HoverCard>
+          <HoverCardTrigger href="#people">@ada</HoverCardTrigger>
+          <HoverCardContent>
+            <strong>Ada Lovelace</strong>
+            <p>Wrote the first published program, for the Analytical Engine.</p>
+          </HoverCardContent>
+        </HoverCard>
+      </div>
+      <Collapsible>
+        <CollapsibleTrigger>Order 4189: 3 items</CollapsibleTrigger>
+        <CollapsiblePanel>
+          Linen shirt, canvas tote and wool socks.
+        </CollapsiblePanel>
+      </Collapsible>
+    </section>
+  );
+}
+
+function Navigation() {
+  return (
+    <section className="demo" id="navigation">
+      <h2>Pagination and drawer</h2>
+      <Pagination aria-label="Pages" pageCount={10}>
+        <PaginationList>
+          {({ items }) => (
+            <>
+              <PaginationItem>
+                <PaginationPrevious aria-label="Previous page" />
+              </PaginationItem>
+              {items.map((item, index) => (
+                <PaginationItem
+                  key={typeof item === "number" ? item : `gap-${index}`}
+                >
+                  {typeof item === "number" ? (
+                    <PaginationLink page={item} />
+                  ) : (
+                    <PaginationEllipsis>…</PaginationEllipsis>
+                  )}
+                </PaginationItem>
+              ))}
+              <PaginationItem>
+                <PaginationNext aria-label="Next page" />
+              </PaginationItem>
+            </>
+          )}
+        </PaginationList>
+      </Pagination>
+      <div className="row">
+        <Drawer>
+          <DrawerTrigger>Open drawer</DrawerTrigger>
+          <DrawerBackdrop />
+          <DrawerContent>
+            <DrawerTitle>Filters</DrawerTitle>
+            <DrawerDescription>
+              Narrow the list by status and date.
+            </DrawerDescription>
+            <div className="row">
+              <DrawerClose data-variant="primary">Apply</DrawerClose>
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </div>
+    </section>
+  );
+}
+
 const CONTEXTS = ["site", "app"] as const;
 type Context = (typeof CONTEXTS)[number];
 
@@ -335,6 +632,11 @@ function Page() {
         <Choosers />
         <Overlays />
         <Disclosure />
+        <Search />
+        <Choices />
+        <Ranges />
+        <People />
+        <Navigation />
       </div>
       <ToastRegion toaster={toast}>
         {() => (
@@ -344,7 +646,7 @@ function Page() {
               <ToastDescription />
             </div>
             <ToastAction />
-            <ToastClose aria-label="Dismiss">×</ToastClose>
+            <ToastClose aria-label="Dismiss" />
           </Toast>
         )}
       </ToastRegion>
