@@ -1,0 +1,32 @@
+<div data-slot="table-container">
+  <table data-slot="table">
+    <thead>
+      <tr>
+        <th>Invoice</th>
+        <th>Customer</th>
+        <th>Status</th>
+        <th data-align="end">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#table">INV-1042</a></td>
+        <td>Northwind</td>
+        <td><span data-slot="badge" data-tone="success">Paid</span></td>
+        <td data-align="end">$1,200.00</td>
+      </tr>
+      <tr>
+        <td><a href="#table">INV-1041</a></td>
+        <td>Globex</td>
+        <td><span data-slot="badge" data-tone="warning">Overdue</span></td>
+        <td data-align="end">$860.00</td>
+      </tr>
+      <tr>
+        <td><a href="#table">INV-1040</a></td>
+        <td>Initech</td>
+        <td><span data-slot="badge">Draft</span></td>
+        <td data-align="end">$310.50</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

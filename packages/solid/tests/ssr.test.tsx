@@ -2,6 +2,7 @@ import { renderToString } from "@solidjs/web";
 import { expect, test } from "vitest";
 
 import { Ascii } from "../src/ascii.tsx";
+import { Badge, Breadcrumbs, Stat } from "../src/elements.tsx";
 import { Fluid } from "../src/fluid.tsx";
 import { Shot } from "../src/shot.tsx";
 
@@ -32,4 +33,26 @@ test("renders the shot frame around its set, options kept off the DOM", () => {
   expect(html.replaceAll(/ data-hk="[^"]*"/g, "")).toBe(
     '<div class="hero" aria-label="Shot" data-shot><div data-shot-set><p>set</p></div></div>',
   );
+});
+
+test("renders the element markup elements.css keys on", () => {
+  const html = renderToString(() => (
+    <>
+      <Badge tone="neutral">Draft</Badge>
+      <Badge tone="success">Paid</Badge>
+      <Stat label="Revenue" value="$10" />
+      <Breadcrumbs
+        items={[
+          { label: "Billing", href: "/billing" },
+          { label: "Invoices", href: "/invoices" },
+        ]}
+      />
+    </>
+  )).replaceAll(/ data-hk="[^"]*"/g, "");
+  // A neutral badge carries no data-tone: the CSS styles :not([data-tone]).
+  expect(html).toContain('<span data-slot="badge">Draft</span>');
+  expect(html).toContain('<span data-slot="badge" data-tone="success">');
+  expect(html).not.toContain("stat-delta");
+  expect(html).toContain('<a href="/billing">');
+  expect(html).toContain('<a href="/invoices" aria-current="page">');
 });

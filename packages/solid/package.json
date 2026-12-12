@@ -29,6 +29,10 @@
     "./layout": {
       "solid": "./src/layout.tsx",
       "default": "./src/layout.tsx"
+    },
+    "./elements": {
+      "solid": "./src/elements.tsx",
+      "default": "./src/elements.tsx"
     }
   },
   "devDependencies": {
