@@ -1,0 +1,20 @@
+import { Choosers } from "../../src/components/demos.tsx";
+
+## Example
+
+Both open a list anchored to their trigger. Items take a shortcut at their end
+and fall into labelled groups.
+
+<div class="demo-slot">
+  <Choosers client:load />
+</div>
+
+## Import
+
+Each part comes from its own entry, so a page ships only what it uses. The theme
+styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+
+```
+@ui-sdk/react/select
+@ui-sdk/react/menu
+```

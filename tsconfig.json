@@ -17,7 +17,7 @@
     "packages/*/tests",
     "apps/*/src",
     "apps/*/tests",
-    "apps/*/vite.config.ts",
+    "apps/*/astro.config.ts",
     "scripts",
     "tests"
   ],

@@ -1,0 +1,16 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+Six columns of tiles. A tile spans two unless `data-span` says 3, 4 or 6, and
+one row unless `data-rows="2"`. Tiles stack under 48rem.
+
+<Example name="bento" />
+
+## Solid
+
+`@risinghq/ui-solid/layout` renders the same markup.
+
+```ts
+import { Bento, BentoTile } from "@risinghq/ui-solid/layout";
+```

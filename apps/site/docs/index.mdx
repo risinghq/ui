@@ -1,0 +1,48 @@
+---
+lead: own
+---
+
+import Cards from "../src/shell/Cards.astro";
+
+<div class="lead">
+  The shared look of every risinghq site: a theme, styled components and web
+  effects for React, Solid, Svelte and Vue. A site links the hosted stylesheet
+  or copies what it needs from the registry.
+</div>
+
+## Start
+
+<Cards
+  items={[
+    {
+      href: "/installation/",
+      title: "Installation",
+      text: "Link the hosted stylesheet or add registry items.",
+    },
+    {
+      href: "/theme/",
+      title: "Theme",
+      text: "Tokens, named themes and the site and app contexts.",
+    },
+    {
+      href: "/layout/",
+      title: "Layout",
+      text: "Headers, toolbars, grids and the site and app shells.",
+    },
+    {
+      href: "/components/",
+      title: "Components",
+      text: "Every styled component, in site and app sizes.",
+    },
+    {
+      href: "/effects/",
+      title: "Effects",
+      text: "ASCII, fluid and cinematic demos.",
+    },
+    {
+      href: "/frameworks/",
+      title: "Frameworks",
+      text: "React, Solid, Svelte and Vue adapters.",
+    },
+  ]}
+/>

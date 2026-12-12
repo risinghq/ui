@@ -1,0 +1,17 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+The first child holds the title and a line of copy. Any later child is an action
+row; it wraps under the title when the row runs out of space. `data-divided`
+adds a rule under it.
+
+<Example name="page-header" />
+
+## Solid
+
+`@risinghq/ui-solid/layout` renders the same markup.
+
+```ts
+import { PageHeader } from "@risinghq/ui-solid/layout";
+```

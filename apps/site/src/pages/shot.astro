@@ -1,0 +1,195 @@
+---
+import "../style.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Cinematic dashboard, broken down</title>
+    <meta
+      name="description"
+      content="An After Effects cinematic dashboard showcase rebuilt for the browser: live HTML tilted in 3D, drifting through cuts, behind a depth-of-field lens."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%232f8cff'/></svg>"
+    />
+  </head>
+  <body>
+    <header class="hero shot-hero">
+      <div
+        id="hero"
+        class="shot-frame"
+        data-stage="final"
+        role="img"
+        aria-label="A dashboard tilted in 3D, drifting past the camera with a shallow focus"
+      >
+        <div class="shot-set"></div>
+      </div>
+      <div class="hero-title">
+        <p class="tag"><span class="badge">Web</span> Breakdown</p>
+        <h1>Shot</h1>
+      </div>
+      <a class="home" href="/">All experiments</a>
+      <p class="hero-hint">Live HTML, not a video.</p>
+      <a class="hero-next" href="#steps">How it is built</a>
+    </header>
+
+    <nav class="controls" aria-label="Settings">
+      <label class="field">
+        Aperture
+        <input
+          id="aperture"
+          type="range"
+          min="0"
+          max="80"
+          step="1"
+          value="36"
+        />
+        <output id="aperture-out">36</output>
+      </label>
+      <label class="field">
+        Focus distance
+        <input
+          id="focus"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.45"
+        />
+        <output id="focus-out">0.45</output>
+      </label>
+      <label class="field">
+        Speed
+        <input id="speed" type="range" min="0" max="60" step="1" value="16" />
+        <output id="speed-out">16</output>
+      </label>
+    </nav>
+
+    <main id="steps">
+      <article class="step">
+        <div class="copy">
+          <p class="num">01</p>
+          <h2>Design the screens</h2>
+          <p>
+            The shots are of a real interface, so it starts as a flat design: a
+            sidebar, stat cards, a traffic chart and a table of deploys.
+          </p>
+          <p class="ae">
+            <b>After Effects</b> Assets exported as SVG at 2 to 3 times their
+            size, so they stay sharp when the camera pushes in.
+          </p>
+          <p class="web">
+            <b>Web</b> The screen is plain HTML and SVG at 1440 by 900. The
+            browser draws text and vectors again at the size they end up on
+            screen, so a close-up stays sharp with no export at all.
+          </p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="copy">
+          <p class="num">02</p>
+          <h2>Find the angle</h2>
+          <p>
+            Tilting the screen away from the camera gives it depth. The angles
+            are tried by eye until the shot looks crisp.
+          </p>
+          <p class="ae">
+            <b>After Effects</b> A 3D layer with X, Y and Z Orientation, seen by
+            a camera.
+          </p>
+          <p class="web">
+            <b>Web</b> The frame sets a CSS perspective and the screen turns by
+            rotateX, rotateY and rotateZ around the point the shot holds at the
+            centre. Each shot is a pose: that point, three angles and a zoom.
+          </p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="copy">
+          <p class="num">03</p>
+          <h2>Keep it moving</h2>
+          <p>
+            Every shot drifts in one straight line at one speed, and the cut to
+            the next shot keeps that speed, so the whole piece reads as one
+            continuous move.
+          </p>
+          <p class="ae">
+            <b>After Effects</b> Linear keyframes on position, with the velocity
+            kept the same across scenes.
+          </p>
+          <p class="web">
+            <b>Web</b> Position is speed times time along one heading, centred
+            so the shot passes its own point halfway through. One shared clock
+            drives every shot on the page and stops when none is visible.
+          </p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="copy">
+          <p class="num">04</p>
+          <h2>Pull focus</h2>
+          <p>
+            A shallow depth of field keeps one band of the screen sharp and lets
+            the rest fall away, which is what makes it look filmed.
+          </p>
+          <p class="ae">
+            <b>After Effects</b> The camera's lens blur: Depth of Field on, with
+            Aperture and Focus Distance.
+          </p>
+          <p class="web">
+            <b>Web</b> A tilted plane gets farther away in a straight line
+            across the screen. Five layers of backdrop blur, each twice the one
+            before, are masked by gradients to the bands of that line where
+            their blur is the right one. Try the sliders above.
+          </p>
+        </div>
+      </article>
+
+      <div class="stage">
+        <div class="frame">
+          <figure data-pill="Designed!">
+            <div class="shot-frame" data-stage="flat">
+              <div class="shot-set"></div>
+            </div>
+          </figure>
+          <figure data-pill="Tilted!">
+            <div class="shot-frame" data-stage="tilt">
+              <div class="shot-set"></div>
+            </div>
+          </figure>
+          <figure data-pill="Moving!">
+            <div class="shot-frame" data-stage="drift">
+              <div class="shot-set"></div>
+            </div>
+          </figure>
+          <figure data-pill="Final Result!">
+            <div class="shot-frame" data-stage="final">
+              <div class="shot-set"></div>
+            </div>
+          </figure>
+          <canvas class="wipe" aria-hidden="true"></canvas>
+          <p class="pill" aria-hidden="true"></p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>
+        After an After Effects breakdown by
+        <a href="https://www.instagram.com/p/Dc5m7T5FKJm/">easebysrish</a>. CSS
+        3D transforms and backdrop filters, no canvas.
+      </p>
+    </footer>
+    <script>
+      import "../shot/main.ts";
+    </script>
+  </body>
+</html>

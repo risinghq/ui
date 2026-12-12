@@ -10,8 +10,8 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "cd apps/site && vite",
-    "build": "cd apps/site && vite build && cd ../.. && bun scripts/registry.ts",
+    "dev": "bun run --cwd apps/site dev",
+    "build": "bun run --cwd apps/site build && bun scripts/registry.ts",
     "size": "bun scripts/size.ts",
     "deploy": "bun run build && wrangler deploy",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run --cwd packages/svelte typecheck",

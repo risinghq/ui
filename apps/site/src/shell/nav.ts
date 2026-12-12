@@ -1,6 +1,6 @@
 // The docs navigation: one list drives the sidebar, the pager, the search
-// index and the pages. Each page is built from docs/<source>.html inside the
-// shared page template.
+// index and the pages. Each page renders docs/<source>.mdx inside the Doc
+// layout.
 export type Page = {
   title: string;
   href: string;
@@ -13,10 +13,9 @@ export type Page = {
 export type Group = {
   title: string;
   pages: Page[];
-  // Generated pages in the group load these on top of the shell.
-  style?: string;
-  script?: string;
 };
+
+export type Entry = Page & { group: Group };
 
 const generated = (
   base: string,
@@ -105,7 +104,6 @@ export const NAV: Group[] = [
   },
   {
     title: "Elements",
-    script: "/src/elements/main.ts",
     pages: [
       {
         title: "Overview",
@@ -147,8 +145,6 @@ export const NAV: Group[] = [
   },
   {
     title: "Components",
-    style: "/src/components/page.css",
-    script: "/src/components/main.tsx",
     pages: [
       {
         title: "Overview",
@@ -211,6 +207,14 @@ export const NAV: Group[] = [
     ],
   },
 ];
+
+export const ENTRIES: Entry[] = NAV.flatMap((group) =>
+  group.pages.map((page) => ({ ...page, group })),
+);
+
+// An overview takes its group's name as its heading.
+export const heading = (e: Entry) =>
+  e.heading ?? (e.source.endsWith("/index") ? e.group.title : e.title);
 
 export const THEMES = [
   "rising",

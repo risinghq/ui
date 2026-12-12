@@ -1,0 +1,21 @@
+import { Toggles } from "../../src/components/demos.tsx";
+
+## Example
+
+Each control sits inside its `label`, so the whole row is the hit target.
+
+<div class="demo-slot">
+  <Toggles client:load />
+</div>
+
+## Import
+
+Each part comes from its own entry, so a page ships only what it uses. The theme
+styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+
+```
+@ui-sdk/react/checkbox
+@ui-sdk/react/switch
+@ui-sdk/react/radio
+@ui-sdk/react/separator
+```

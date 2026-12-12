@@ -1,0 +1,31 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`AppShell frame="viewport"` fills the window and scrolls each column on its own.
+`Sidebar` collapses to a rail with `CollapseButton` and becomes a sheet under
+48rem. `Topbar` stays pinned over `Main`, and `Panel` is resized from its handle
+by pointer or arrow keys.
+
+<Example name="app-frame" />
+
+## Behaviour
+
+The shell keeps its state in attributes on `<html>`, and `startShell()` from
+`@risinghq/theme/shell` wires the menu, collapse and panel resize in any
+framework. The collapsed sidebar and the panel width persist across reloads.
+
+## Solid
+
+`@risinghq/ui-solid/shell` renders the same markup.
+
+```ts
+import {
+  AppShell,
+  Sidebar,
+  CollapseButton,
+  Topbar,
+  Main,
+  Panel,
+} from "@risinghq/ui-solid/shell";
+```

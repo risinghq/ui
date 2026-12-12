@@ -1,0 +1,17 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+A command on one line with a copy button at its end, and keys in a keycap. The
+plain HTML snippet needs a click handler for its button; the Solid `Snippet`
+carries its own.
+
+<Example name="snippet" />
+
+## Solid
+
+`@risinghq/ui-solid/elements` renders the same markup.
+
+```ts
+import { Snippet, Kbd } from "@risinghq/ui-solid/elements";
+```

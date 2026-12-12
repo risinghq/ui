@@ -1,0 +1,46 @@
+---
+// The document around every themed page: the docs and the framed examples.
+// The pre-paint script restores the reader's theme before the first paint.
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import { shellPrePaint } from "@risinghq/theme/shell";
+
+import { contextPrePaint, themePrePaint } from "../shell/head.ts";
+
+type Props = {
+  title: string;
+  description?: string;
+  context: "app" | "site";
+  // An example restores the shell state; the docs restore the size context.
+  example?: boolean;
+};
+
+const { title, description, context, example = false } = Astro.props;
+const prePaint = themePrePaint + (example ? shellPrePaint : contextPrePaint);
+---
+
+<!doctype html>
+<html lang="en" data-context={context}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='1' width='14' height='14' rx='3' fill='%23222'/></svg>"
+    />
+    <script is:inline set:html={prePaint} />
+    {
+      /* Every docs page sets inline code in running text, where a late swap
+         from the fallback face rewraps the line. Preloading the two Latin
+         files starts them with the HTML instead of after the CSS. */
+    }
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

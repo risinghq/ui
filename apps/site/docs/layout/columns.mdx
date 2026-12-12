@@ -1,0 +1,17 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+Up to `--columns` equal columns (2 by default, `data-columns="3"` or `"4"`). A
+column drops as soon as each would fall under `--column-min`, with no media
+query, so the grid fits whatever box holds it.
+
+<Example name="columns" />
+
+## Solid
+
+`@risinghq/ui-solid/layout` renders the same markup.
+
+```ts
+import { Columns } from "@risinghq/ui-solid/layout";
+```

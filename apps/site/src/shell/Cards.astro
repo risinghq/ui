@@ -1,0 +1,23 @@
+---
+// A grid of linked cards. The items come in as data because MDX wraps the
+// text of a multi-line HTML block in a paragraph, which joins the title and
+// the text that `.cards a` lays out as separate lines.
+type Card = { href: string; title: string; text: string; tag?: string };
+type Props = { items: Card[] };
+
+const { items } = Astro.props;
+---
+
+<ul class="cards">
+  {
+    items.map((card) => (
+      <li>
+        <a href={card.href}>
+          <strong>{card.title}</strong>
+          {card.text}
+          {card.tag && <small>{card.tag}</small>}
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,39 @@
+---
+lead: own
+---
+
+<div class="lead">
+  A site with no build step links two stylesheets. A site with a build adds
+  registry items and owns the code from then on.
+</div>
+
+## Hosted stylesheet
+
+`theme.css` holds the tokens, the named themes, the layouts and the component
+styles. `fonts.css` loads Geist and the theme faces.
+
+```html
+<link rel="stylesheet" href="https://ui.rising.sh/fonts.css" />
+<link rel="stylesheet" href="https://ui.rising.sh/theme.css" />
+```
+
+## Registry
+
+Each item is a shadcn registry entry. The files land in `lib/risinghq/` under
+the project's `components.json`.
+
+```sh
+bunx shadcn@latest add https://ui.rising.sh/r/theme.json
+```
+
+```sh
+bunx shadcn@latest add https://ui.rising.sh/r/fonts.json
+```
+
+```sh
+bunx shadcn@latest add https://ui.rising.sh/r/theme-fonts.json
+```
+
+```sh
+bunx shadcn@latest add https://ui.rising.sh/r/fluid-react.json
+```
