@@ -361,38 +361,52 @@ the set declares.
 
 ## The site
 
-[`apps/site`](../apps/site) is a multi-page Vite build. Each page is
-`/<name>/index.html`, and [`vite.config.ts`](../apps/site/vite.config.ts) names
-every page as a build input.
+[`apps/site`](../apps/site) is a multi-page Vite build.
+[`vite.config.ts`](../apps/site/vite.config.ts) names every page as a build
+input.
 
-The documentation pages (`/`, `/installation/`, `/theme/`, `/layout/`,
-`/elements/`, `/components/`, `/effects/` and `/frameworks/`) set
-`data-context="app"` and use the shell from `@risinghq/theme`. Their markup is:
+### Documentation pages
 
-```html
-<html data-context="app">
-  <body>
-    <!--shell:header-->
-    <div class="app">
-      <!--shell:sidebar-->
-      <main class="app-main">...</main>
-    </div>
-  </body>
-</html>
-```
+[`src/shell/nav.ts`](../apps/site/src/shell/nav.ts) is the one registry of
+documentation pages. Each entry has a title, an href, a description and a
+`source`. The `docs()` plugin in
+[`plugins/docs.ts`](../apps/site/plugins/docs.ts) builds every entry from
+`docs/<source>.html`, a fragment that holds the page body. The page's
+`index.html` exists only as a module id, served by the plugin in dev and build.
+A new page is one entry in `nav.ts` and one fragment in
+[`docs/`](../apps/site/docs).
 
-[`src/shell/nav.ts`](../apps/site/src/shell/nav.ts) lists the groups, pages and
-named themes. The `shell()` plugin in `vite.config.ts` replaces
-`<!--shell:header-->` with [`header.html`](../apps/site/src/shell/header.html)
-and `<!--shell:sidebar-->` with a `nav.app-sidebar` built from `NAV`, marking
-the current page with `aria-current="page"`. A new page is one entry in `nav.ts`
-and one entry in the page list. The `head()` plugin adds an inline script to
-every `data-context="app"` page that sets `data-theme` and `data-scheme` from
-`?theme=` and `localStorage` before the first paint, and a preload for the Geist
-and Geist Mono latin font files. A page under `/examples/` gets `shellPrePaint`
-in the same script. [`src/shell/prefs.ts`](../apps/site/src/shell/prefs.ts)
-wires the theme select, the scheme toggle and the menu button, and saves the
-choices to `localStorage`.
+The plugin wraps the fragment in the shell from `@risinghq/theme`, with
+`data-context="app"`, the group name, the heading and a lead built from the
+description unless the fragment opens with its own `p.lead`. From the same
+registry it fills:
+
+- the header, from [`header.html`](../apps/site/src/shell/header.html), with the
+  theme and size-context selects and the search index as JSON;
+- the sidebar, marking the current page with `aria-current="page"`;
+- the table of contents, from each `section.doc-section[id]` heading and each
+  `h3[id]`, when the page has two or more;
+- the previous and next links, in registry order;
+- `<!--shell:children-->` on a group overview, as cards for the group's pages.
+
+The `head()` plugin adds an inline script that sets `data-theme`, `data-scheme`
+and `data-context` from the query string and `localStorage` before the first
+paint, and a preload for the Geist and Geist Mono latin font files. A page under
+`/examples/` gets `shellPrePaint` in place of the context.
+[`src/shell/prefs.ts`](../apps/site/src/shell/prefs.ts) wires the selects, the
+scheme toggle and the menu button, and saves the choices to `localStorage`.
+[`src/shell/search.ts`](../apps/site/src/shell/search.ts) opens a `dialog` on
+the search button, Cmd-K, Ctrl-K or `/`, filters the index, and moves through
+the results with the arrow keys. It renders into the `command` slots of
+`@ui-sdk/core/web.css` without a framework.
+
+A component page writes `<div class="demo-slot" data-demo="SLUG"></div>`.
+[`src/components/demos.tsx`](../apps/site/src/components/demos.tsx) holds the
+React demo for each slug. At build time the plugin renders each slot through
+[`src/components/render.tsx`](../apps/site/src/components/render.tsx), so the
+page paints at its final height, and
+[`src/components/main.tsx`](../apps/site/src/components/main.tsx) hydrates the
+slots in the browser.
 
 The effect pages and the framework demos are full-bleed. They share
 [`src/style.css`](../apps/site/src/style.css), and `/effects/` and
@@ -448,13 +462,6 @@ the webcam. It runs MediaPipe's selfie segmenter on each video frame and hands
 out the mirrored frame with a person matte. It keeps handing out frames with
 motion off, since the camera is live input. The segmenter loads on the first
 click of Camera.
-
-### Components (`/components/`)
-
-[`src/components/main.tsx`](../apps/site/src/components/main.tsx) renders each
-styled @ui-sdk component from `@ui-sdk/react`, with a toggle between light and
-dark. [`src/components/page.css`](../apps/site/src/components/page.css) imports
-the theme and `components.css`.
 
 ### Cinematic dashboard (`/shot/`)
 

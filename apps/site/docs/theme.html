@@ -1,0 +1,84 @@
+<p class="lead">
+  Colour roles for light and dark, a type scale on Geist, a 4 px spacing grid,
+  page widths and layout classes. A site brands itself by setting
+  <code>--accent-hue</code> on <code>:root</code>; <code>--tint</code> tints the
+  greys toward <code>--hue</code>.
+</p>
+
+<section class="doc-section" id="themes">
+  <h2>Named themes</h2>
+  <p>
+    Set <code>data-theme</code> on <code>&lt;html&gt;</code>, or on any element
+    to theme its subtree. The header select applies one to this whole site.
+  </p>
+  <ul class="cards">
+    <li>
+      <a href="?theme=dusk">
+        <strong>dusk</strong>
+        Dark, violet, Inter with hairline borders.
+        <small>app</small>
+      </a>
+    </li>
+    <li>
+      <a href="?theme=ember">
+        <strong>ember</strong>
+        Warm paper, orange primary and pill controls.
+        <small>marketing</small>
+      </a>
+    </li>
+    <li>
+      <a href="?theme=editorial">
+        <strong>editorial</strong>
+        Serif body, brick accent and flat surfaces.
+        <small>articles</small>
+      </a>
+    </li>
+    <li>
+      <a href="?theme=sage">
+        <strong>sage</strong>
+        Paper greens with a lemongrass accent.
+        <small>marketing</small>
+      </a>
+    </li>
+    <li>
+      <a href="?theme=oat">
+        <strong>oat</strong>
+        Oatmeal surface, electric blue and pills.
+        <small>marketing</small>
+      </a>
+    </li>
+    <li>
+      <a href="?theme=cobalt">
+        <strong>cobalt</strong>
+        Cool greys and a saturated cobalt primary.
+        <small>app</small>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<section class="doc-section" id="roles">
+  <h2>Colour roles</h2>
+  <p>Components read these roles, never a scale step.</p>
+  <ul class="tokens">
+    <li style="--swatch: var(--surface)">surface</li>
+    <li style="--swatch: var(--surface-sunken)">surface-sunken</li>
+    <li style="--swatch: var(--border)">border</li>
+    <li style="--swatch: var(--fg-subtle)">fg-subtle</li>
+    <li style="--swatch: var(--fg-muted)">fg-muted</li>
+    <li style="--swatch: var(--primary)">primary</li>
+    <li style="--swatch: var(--accent-fill)">accent-fill</li>
+    <li style="--swatch: var(--danger)">danger</li>
+  </ul>
+</section>
+
+<section class="doc-section" id="shell">
+  <h2>Shells</h2>
+  <p>
+    <code>data-context="app"</code> on <code>&lt;html&gt;</code> sets compact
+    sizes for the app shell; <code>data-context="site"</code>
+    sets roomy sizes for the site shell. Both shells, and the layout classes
+    that go inside them, are on the
+    <a href="/layout/">Layout</a> page.
+  </p>
+</section>
