@@ -1,8 +1,8 @@
-import { Fluid, type FluidStage } from "@risinghq/ui-react/fluid";
 import { STAGES } from "@risinghq/ui/fluid";
+import { Fluid, type FluidStage } from "@risinghq/ui/react/fluid";
 import { StrictMode, useState } from "react";
 
-const USAGE = `import { Fluid } from "@risinghq/ui-react/fluid";
+const USAGE = `import { Fluid } from "@risinghq/ui/react/fluid";
 
 <Fluid
   phrase="Hello"
@@ -29,7 +29,7 @@ function Demo() {
         />
         <div className="hero-title">
           <p className="tag">
-            <span className="badge">React</span> @risinghq/ui-react
+            <span className="badge">React</span> @risinghq/ui/react
           </p>
           <h1>Fluid</h1>
         </div>

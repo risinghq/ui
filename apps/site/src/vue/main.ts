@@ -1,9 +1,9 @@
-import { Fluid, type FluidStage } from "@risinghq/ui-vue/fluid";
 import { STAGES } from "@risinghq/ui/fluid";
+import { Fluid, type FluidStage } from "@risinghq/ui/vue/fluid";
 import { createApp, defineComponent, h, ref } from "vue";
 
 const USAGE = `<script setup>
-import { Fluid } from "@risinghq/ui-vue/fluid";
+import { Fluid } from "@risinghq/ui/vue/fluid";
 </script>
 
 <template>
@@ -35,7 +35,7 @@ const Demo = defineComponent(() => {
       h("div", { class: "hero-title" }, [
         h("p", { class: "tag" }, [
           h("span", { class: "badge" }, "Vue"),
-          " @risinghq/ui-vue",
+          " @risinghq/ui/vue",
         ]),
         h("h1", "Fluid"),
       ]),

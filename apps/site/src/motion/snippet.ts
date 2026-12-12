@@ -73,7 +73,7 @@ import { ${name} } from "@risinghq/ui/${name}";
 mount(${name}, canvas${opts ? `, ${opts}` : ""});`;
   }
 
-  const from = `@risinghq/ui-${framework}/${name}`;
+  const from = `@risinghq/ui/${framework}/${name}`;
   if (framework === "svelte") {
     return `<script>
   import { ${component} } from "${from}";

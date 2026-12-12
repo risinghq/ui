@@ -1,7 +1,7 @@
-@import "@risinghq/theme";
-@import "@risinghq/theme/fonts.css";
-@import "@risinghq/theme/theme-fonts.css";
-@import "@risinghq/theme/components.css";
+@import "@risinghq/ui/theme.css";
+@import "@risinghq/ui/theme/fonts.css";
+@import "@risinghq/ui/theme/theme-fonts.css";
+@import "@risinghq/ui/theme/components.css";
 @import "./tile.css";
 
 :root[data-scheme="light"] {

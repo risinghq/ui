@@ -1,5 +1,5 @@
-@import "@risinghq/theme";
-@import "@risinghq/theme/fonts.css";
+@import "@risinghq/ui/theme.css";
+@import "@risinghq/ui/theme/fonts.css";
 
 /* The site is dark on every device; the theme's tokens follow. */
 :root {

@@ -44,8 +44,7 @@ export const NAV: Group[] = [
         title: "Installation",
         href: "/installation/",
         source: "installation",
-        description:
-          "Link the hosted stylesheet or add the theme from the shadcn registry.",
+        description: "Add the repository as a dependency and import the theme.",
       },
       {
         title: "Theme",

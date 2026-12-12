@@ -9,14 +9,14 @@ bun run dev
 `bun run dev` serves the site with hot reload. [mise.toml](../mise.toml) pins
 Bun and Node.
 
-| Command          | Does                                                                            |
-| ---------------- | ------------------------------------------------------------------------------- |
-| `mise run check` | Everything below, then loads each page in headless Chrome.                      |
-| `bun run check`  | Lint, typecheck, test, build and the size check.                                |
-| `bun run build`  | Builds the site into `apps/site/dist` and the registry into `apps/site/dist/r`. |
-| `bun run size`   | Compares each core entry's minified gzip size with `size-budget.json`.          |
-| `bun run fix`    | Applies oxlint fixes and oxfmt.                                                 |
-| `bun run deploy` | Builds and publishes to ui.rising.sh.                                           |
+| Command          | Does                                                                   |
+| ---------------- | ---------------------------------------------------------------------- |
+| `mise run check` | Everything below, then loads each page in headless Chrome.             |
+| `bun run check`  | Lint, typecheck, test, build and the size check.                       |
+| `bun run build`  | Builds the site into `apps/site/dist`.                                 |
+| `bun run size`   | Compares each core entry's minified gzip size with `size-budget.json`. |
+| `bun run fix`    | Applies oxlint fixes and oxfmt.                                        |
+| `bun run deploy` | Builds and publishes to ui.rising.sh.                                  |
 
 ## Size budgets
 
