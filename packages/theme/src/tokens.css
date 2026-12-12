@@ -22,8 +22,12 @@
     --tint: 0;
 
     /* Type */
-    --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+    --font-sans:
+      "Geist Variable", "Geist Variable Fallback", ui-sans-serif, system-ui,
+      sans-serif;
+    --font-mono:
+      "Geist Mono Variable", "Geist Mono Variable Fallback", ui-monospace,
+      Menlo, monospace;
     --font-body: var(--font-sans);
     --font-display: var(--font-sans);
 
@@ -48,7 +52,9 @@
     --space-16: 4rem;
     --space-24: 6rem;
 
-    --prose-width: 68ch;
+    /* In rem, not ch: a ch measure resolves against the loaded face, so the
+       column would change width when the web font replaces its fallback. */
+    --prose-width: 42rem;
     --radius-full: 9999px;
     /* A theme scales every radius; --radius-control shapes buttons and fields. */
     --radius-scale: 1;

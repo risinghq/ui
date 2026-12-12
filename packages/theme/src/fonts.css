@@ -3,3 +3,26 @@
    @font-face is not a cascaded rule. */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+
+/* Metric-matched fallbacks: a local face scaled to the web font's width and
+   vertical metrics, so text keeps its size and line breaks when the web font
+   arrives. tokens.css lists each one after its web font. Arimo, Cousine and
+   Tinos, and the Liberation faces, share Arial's, Courier New's and Times New
+   Roman's metrics. */
+@font-face {
+  font-family: "Geist Variable Fallback";
+  src: local("Arial"), local("Arimo"), local("Liberation Sans");
+  size-adjust: 104.76%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Mono Variable Fallback";
+  src: local("Courier New"), local("Cousine"), local("Liberation Mono");
+  size-adjust: 99.98%;
+  ascent-override: 100.52%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}

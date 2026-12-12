@@ -30,8 +30,7 @@
 }
 
 .doc-section {
-  margin-block-start: var(--space-16);
-  scroll-margin-block-start: calc(var(--header-height) + var(--space-6));
+  margin-block-start: var(--space-12);
 
   & > h2 {
     font-size: var(--text-xl);
@@ -64,11 +63,10 @@
 }
 
 /* Each card draws its right and bottom rule and overlaps the container's edge
-   by 1px, so the grid reads as one ruled table and a short last row leaves no
-   filled gap. */
+   by 1px, so the list reads as one ruled table. */
 .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -76,9 +74,12 @@
   list-style: none;
   padding: 0;
 
+  /* Cards grow to fill their row, so a short last row leaves no empty cell. */
   & > li {
+    min-width: 0;
     position: relative;
     display: flex;
+    flex: 1 1 15rem;
     margin: 0 -1px -1px 0;
 
     /* A positioned rule paints above the next card's background. */
@@ -94,9 +95,9 @@
   }
 
   & a {
-    display: grid;
+    display: flex;
     flex: 1;
-    align-content: start;
+    flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-5);
     background: var(--surface);
@@ -114,8 +115,10 @@
       font-weight: var(--weight-medium);
     }
 
+    /* The tag sits on the card's bottom edge, level across a row. */
     & small {
-      margin-block-start: var(--space-3);
+      margin-block-start: auto;
+      padding-block-start: var(--space-3);
       color: var(--fg-subtle);
       font-family: var(--font-mono);
       font-size: var(--text-xs);
