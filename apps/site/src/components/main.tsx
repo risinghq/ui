@@ -314,6 +314,54 @@ function ContextSwitch() {
   );
 }
 
+const THEMES = [
+  "rising",
+  "dusk",
+  "ember",
+  "editorial",
+  "sage",
+  "oat",
+  "cobalt",
+] as const;
+type Theme = (typeof THEMES)[number];
+
+function initialTheme(): Theme {
+  const asked = new URLSearchParams(location.search).get("theme");
+  return THEMES.find((name) => name === asked) ?? "rising";
+}
+
+// The default theme sets no attribute. Like the context, the theme goes on
+// <html> so portalled overlays follow it.
+function ThemeSwitch() {
+  const [theme, setTheme] = useState(initialTheme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "rising") delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    const url = new URL(location.href);
+    if (theme === "rising") url.searchParams.delete("theme");
+    else url.searchParams.set("theme", theme);
+    history.replaceState(null, "", url);
+  }, [theme]);
+
+  return (
+    <div className="row" role="group" aria-label="Theme">
+      {THEMES.map((name) => (
+        <Button
+          key={name}
+          data-size="sm"
+          data-variant={name === theme ? "primary" : undefined}
+          aria-pressed={name === theme}
+          onClick={() => setTheme(name)}
+        >
+          {name}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 function Page() {
   return (
     <>
@@ -324,7 +372,10 @@ function Page() {
           these parts in React, Solid, Svelte and Vue. Site sizes suit pages
           people read; app sizes suit screens people work in.
         </p>
-        <ContextSwitch />
+        <div className="switches">
+          <ThemeSwitch />
+          <ContextSwitch />
+        </div>
       </div>
       <div className="demo-grid">
         <Buttons />

@@ -48,6 +48,12 @@ for Tailwind v4. For the default Geist type, also add
 `https://ui.rising.sh/r/fonts.json` and import `fonts.css`. A site with its own
 type loads its fonts and sets `--font-body`, `--font-display` and `--font-mono`.
 
+A named theme sets the whole look: `data-theme="dusk"` (dark, Inter), `ember`
+(warm, pill controls), `editorial` (serif body), `sage`, `oat` or `cobalt`, on
+`<html>` or on any element. Add `https://ui.rising.sh/r/theme-fonts.json` for
+their faces. A site with no build step links `https://ui.rising.sh/theme.css`
+and `https://ui.rising.sh/fonts.css` instead of copying files.
+
 Set `--hue` (0 to 360) on `:root` to tint the palette, and `--accent-hue` for a
 second colour. Colours follow `color-scheme`; a dark-only site sets
 `:root { color-scheme: dark }`. Style with the roles (`--surface`,

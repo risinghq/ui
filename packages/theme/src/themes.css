@@ -1,0 +1,140 @@
+/* Named themes. Set data-theme="name" on <html> or on any subtree. A theme is
+   a design language: it sets fonts, weights, radii, shadows and colour roles
+   on top of the shared tokens, and leaves sizes to data-context. The default
+   look, with no data-theme, is `rising`.
+
+   Each block sits after tokens.css, so it wins over the base tokens on the
+   same element, and sets only what differs. Fonts load from theme-fonts.css. */
+@layer rising-tokens {
+  /* Dark, indigo, hairline borders. After Linear and Cerebral Valley. */
+  [data-theme="dusk"] {
+    color-scheme: dark;
+    --hue: 270;
+    --accent-hue: 275;
+    --tint: 1;
+    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
+    --weight-medium: 510;
+    --weight-strong: 590;
+    --tracking-tight: -0.022em;
+    --radius-scale: 0.8;
+    --surface: oklch(0.155 0.012 270);
+    --surface-raised: oklch(0.2 0.015 270);
+    --border: color-mix(in oklch, white 8%, transparent);
+    --border-strong: color-mix(in oklch, white 16%, transparent);
+    --shadow-1: none;
+    --shadow-2: 0 8px 24px color-mix(in oklch, #000 40%, transparent);
+    --shadow-3: 0 24px 64px color-mix(in oklch, #000 60%, transparent);
+  }
+
+  /* Warm light, orange primary, pill controls. After Firecrawl. */
+  [data-theme="ember"] {
+    --hue: 60;
+    --accent-hue: 40;
+    --tint: 0.3;
+    --weight-strong: 500;
+    --radius-scale: 1.2;
+    --radius-control: var(--radius-full);
+    --radius-control-sm: var(--radius-full);
+    --surface: light-dark(oklch(0.985 0.002 80), var(--neutral-1));
+    --accent-fill: oklch(0.68 0.2 40);
+    --accent-fill-hover: oklch(0.63 0.2 40);
+    --accent: light-dark(oklch(0.55 0.19 40), oklch(0.76 0.16 45));
+    --on-accent: #fff;
+    --primary: var(--accent-fill);
+    --primary-hover: var(--accent-fill-hover);
+    --on-primary: #fff;
+    --focus: var(--accent-fill);
+    --shadow-1:
+      0 1px 2px color-mix(in oklch, #000 6%, transparent),
+      inset 0 -1px 0 color-mix(in oklch, #000 4%, transparent);
+  }
+
+  /* Serif reading text, sans headings, brick accent, square corners. After
+     Founders' Stack and The Browser. */
+  [data-theme="editorial"] {
+    --hue: 85;
+    --accent-hue: 35;
+    --tint: 1;
+    --font-body: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+    --font-display:
+      "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
+    --weight-strong: 700;
+    --tracking-tight: -0.03em;
+    --radius-scale: 0.3;
+    --surface: light-dark(oklch(0.985 0.008 85), var(--neutral-1));
+    --surface-raised: light-dark(oklch(0.995 0.004 85), var(--neutral-3));
+    --accent-fill: oklch(0.5 0.19 35);
+    --accent: light-dark(oklch(0.5 0.19 35), oklch(0.78 0.14 45));
+    --shadow-1: none;
+    --shadow-2: 0 2px 8px color-mix(in oklch, #000 10%, transparent);
+  }
+
+  /* Paper and moss: green-tinted greys, lemongrass accent. After Superlogical
+     and Spade. */
+  [data-theme="sage"] {
+    --hue: 130;
+    --accent-hue: 130;
+    --tint: 1.2;
+    --weight-regular: 350;
+    --weight-medium: 450;
+    --weight-strong: 500;
+    --radius-scale: 0.5;
+    --surface: light-dark(oklch(0.97 0.005 110), oklch(0.16 0.012 130));
+    --surface-raised: light-dark(oklch(0.99 0.004 110), var(--neutral-3));
+    --accent-fill: oklch(0.86 0.19 135);
+    --accent-fill-hover: oklch(0.81 0.19 135);
+    --accent: light-dark(oklch(0.45 0.14 135), oklch(0.86 0.18 135));
+    --on-accent: oklch(0.2 0.05 135);
+    --focus: light-dark(oklch(0.55 0.15 135), oklch(0.86 0.19 135));
+    --shadow-1: none;
+  }
+
+  /* Oatmeal, near-black pills, electric blue links. After Auxia. */
+  [data-theme="oat"] {
+    --hue: 95;
+    --accent-hue: 265;
+    --tint: 1;
+    --font-sans:
+      "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+    --weight-medium: 500;
+    --weight-strong: 500;
+    --tracking-tight: -0.03em;
+    --radius-scale: 1.5;
+    --radius-control: var(--radius-full);
+    --radius-control-sm: var(--radius-full);
+    --surface: light-dark(oklch(0.955 0.02 100), var(--neutral-1));
+    --surface-raised: light-dark(oklch(0.985 0.01 100), var(--neutral-3));
+    --accent-fill: oklch(0.47 0.28 265);
+    --accent-fill-hover: oklch(0.42 0.28 265);
+    --accent: light-dark(oklch(0.47 0.28 265), oklch(0.75 0.14 265));
+    --on-accent: #fff;
+    --shadow-1: none;
+    --shadow-2: 0 2px 8px color-mix(in oklch, #000 8%, transparent);
+  }
+
+  /* Cool paper, cobalt primary, tight tracking, flat. After Vessa. */
+  [data-theme="cobalt"] {
+    --hue: 250;
+    --accent-hue: 270;
+    --tint: 0.8;
+    --font-sans:
+      "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+    --weight-medium: 500;
+    --weight-strong: 500;
+    --tracking-tight: -0.04em;
+    --radius-scale: 0.8;
+    --surface: light-dark(oklch(0.96 0.005 255), var(--neutral-1));
+    --surface-raised: light-dark(oklch(0.99 0.003 255), var(--neutral-3));
+    --accent-fill: oklch(0.45 0.27 268);
+    --accent-fill-hover: oklch(0.4 0.27 268);
+    --accent: light-dark(oklch(0.45 0.27 268), oklch(0.75 0.14 268));
+    --on-accent: #fff;
+    --primary: var(--accent-fill);
+    --primary-hover: var(--accent-fill-hover);
+    --on-primary: #fff;
+    --shadow-1: none;
+    --shadow-2: 0 2px 8px color-mix(in oklch, #000 8%, transparent);
+  }
+}

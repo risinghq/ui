@@ -81,7 +81,23 @@ export function items(): Item[] {
         "tokens.css",
         "base.css",
         "layout.css",
+        "themes.css",
       ].map((f) => `packages/theme/src/${f}`),
+    },
+    {
+      name: "theme-fonts",
+      title: "Theme fonts",
+      description:
+        "Inter, Source Serif 4, Instrument Sans, Hanken Grotesk and JetBrains Mono, the faces the named themes (dusk, ember, editorial, sage, oat, cobalt) use, self-hosted from Fontsource.",
+      needs: ["theme"],
+      deps: [
+        "@fontsource-variable/inter",
+        "@fontsource-variable/source-serif-4",
+        "@fontsource-variable/instrument-sans",
+        "@fontsource-variable/hanken-grotesk",
+        "@fontsource-variable/jetbrains-mono",
+      ],
+      files: ["packages/theme/src/theme-fonts.css"],
     },
     {
       name: "fonts",
@@ -227,6 +243,41 @@ export function registryJson(list: Item[]) {
   };
 }
 
+const THEME_SRC = join(ROOT, "packages/theme/src");
+const HOSTED_FONTS = [
+  "geist",
+  "geist-mono",
+  "inter",
+  "source-serif-4",
+  "instrument-sans",
+  "hanken-grotesk",
+  "jetbrains-mono",
+];
+
+/** The theme as one stylesheet for a site that installs nothing: the layer
+ * statement, then each file in cascade order with its imports removed. */
+export function hostedThemeCss(): string {
+  const read = (name: string) =>
+    readFileSync(join(THEME_SRC, name), "utf8").replace(/^@import .*;\n/gm, "");
+  const layers = readFileSync(join(THEME_SRC, "index.css"), "utf8").match(
+    /^@layer [^{;]*;$/m,
+  )![0];
+  const parts = ["tokens", "base", "layout", "themes", "components"].map((n) =>
+    read(`${n}.css`),
+  );
+  return `${layers}\n\n${parts.join("\n")}`;
+}
+
+/** The faces the theme and its named themes use, from the Fontsource CDN. */
+export function hostedFontsCss(): string {
+  return (
+    HOSTED_FONTS.map(
+      (f) =>
+        `@import url("https://cdn.jsdelivr.net/npm/@fontsource-variable/${f}/index.css");`,
+    ).join("\n") + "\n"
+  );
+}
+
 /** Writes registry.json and one file per item into `out`. */
 export async function writeRegistry(out: string) {
   const list = items();
@@ -235,6 +286,9 @@ export async function writeRegistry(out: string) {
     writeFile(join(out, name), `${JSON.stringify(data, null, 2)}\n`);
   await write("registry.json", registryJson(list));
   await Promise.all(list.map((i) => write(`${i.name}.json`, itemJson(i))));
+  const site = join(out, "..");
+  await writeFile(join(site, "theme.css"), hostedThemeCss());
+  await writeFile(join(site, "fonts.css"), hostedFontsCss());
   return list.length;
 }
 

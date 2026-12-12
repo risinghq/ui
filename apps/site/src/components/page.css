@@ -41,6 +41,12 @@
   gap: var(--space-2);
 }
 
+.switches {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
 .form {
   display: grid;
   gap: var(--space-4);

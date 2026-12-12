@@ -22,12 +22,14 @@ so a site's unlayered CSS always wins. A site imports `fonts.css` beside it for
 Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
 `--font-mono`:
 
-| File                                             | Layer           | Holds                                                                                                                                                                                                                  |
-| ------------------------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`fonts.css`](../packages/theme/src/fonts.css)   | none            | The Geist and Geist Mono variable fonts from fontsource. Its own registry item.                                                                                                                                        |
-| [`tokens.css`](../packages/theme/src/tokens.css) | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles and `--shadow-1` to `-3`.                                                                             |
-| [`base.css`](../packages/theme/src/base.css)     | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection.                                                                                                                            |
-| [`layout.css`](../packages/theme/src/layout.css) | `rising-layout` | The `.site` shell with `.site-header` and `.site-footer`, `.page` (`data-width` `narrow` or `wide`), `.section`, `.stack`, `.cluster`, `.auto-grid`, `.lead`, `.visually-hidden`, and `.prose` for article typography. |
+| File                                                       | Layer           | Holds                                                                                                                                                                                                                  |
+| ---------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`fonts.css`](../packages/theme/src/fonts.css)             | none            | The Geist and Geist Mono variable fonts from fontsource. Its own registry item.                                                                                                                                        |
+| [`theme-fonts.css`](../packages/theme/src/theme-fonts.css) | none            | The faces the named themes use: Inter, Source Serif 4, Instrument Sans, Hanken Grotesk and JetBrains Mono. Its own registry item.                                                                                      |
+| [`themes.css`](../packages/theme/src/themes.css)           | `rising-tokens` | The named themes `dusk`, `ember`, `editorial`, `sage`, `oat` and `cobalt`, each a `[data-theme]` block that sets hue, tint, fonts, weights, `--radius-scale`, control shape and a few roles.                           |
+| [`tokens.css`](../packages/theme/src/tokens.css)           | `rising-tokens` | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles and `--shadow-1` to `-3`.                                                                             |
+| [`base.css`](../packages/theme/src/base.css)               | `rising-base`   | A reset with zero margins, body and heading type, mono for code, focus rings and selection.                                                                                                                            |
+| [`layout.css`](../packages/theme/src/layout.css)           | `rising-layout` | The `.site` shell with `.site-header` and `.site-footer`, `.page` (`data-width` `narrow` or `wide`), `.section`, `.stack`, `.cluster`, `.auto-grid`, `.lead`, `.visually-hidden`, and `.prose` for article typography. |
 
 Every colour is `light-dark(oklch(...))` on `--hue`, or `--accent-hue` for the
 accent, so a site retints the whole palette with one variable and switches with
@@ -37,12 +39,16 @@ accent, so a site retints the whole palette with one variable and switches with
 The size tokens (type scale, leading, page widths and margin, section gap,
 `--radius-md` and `-lg`, control heights) sit in a second rule on
 `:root, [data-context="site"]`, and `[data-context="app"]` redeclares each of
-them after it. Colours stay on `:root` only, so a nested context never resets a
-site's `--hue`, `--accent-hue` or `--tint`. A context declares final values, not
-values derived from another token, because a custom property resolves its
-`var()` where it is declared and inherits the result. `base.css` sets
-`font-size` and `line-height` again on a context element below `<html>`, since
-`body` resolved its own from the tokens above it.
+them after it. Colours and roles sit on `:root, [data-theme]`, and the radius
+derivations on `:root, [data-theme], [data-context]`, so a theme element
+recomputes them from its own `--hue`, `--accent-hue`, `--tint` and
+`--radius-scale`. A context sets `--radius-base` and never resets those inputs.
+`--radius-control` and `--radius-control-sm` shape buttons and fields; a pill
+theme sets both to `--radius-full`. A context declares final values, not values
+derived from another token, because a custom property resolves its `var()` where
+it is declared and inherits the result. `base.css` sets `font-size` and
+`line-height` again on a context element below `<html>`, since `body` resolved
+its own from the tokens above it.
 
 [`tailwind.css`](../packages/theme/src/tailwind.css) imports Tailwind and the
 three layered files and maps the tokens into `@theme inline`. Its first line
@@ -291,16 +297,17 @@ bunx shadcn@latest add https://ui.rising.sh/r/ascii-react.json
 [`scripts/registry.ts`](../scripts/registry.ts) writes one item per unit into
 `apps/site/dist/r` during `bun run build`, plus `registry.json` listing them:
 
-| Item                     | Files                                                                        | Needs          |
-| ------------------------ | ---------------------------------------------------------------------------- | -------------- |
-| `theme`                  | `index`, `tailwind`, `tokens`, `base` and `layout.css`, in `risinghq/theme/` | none           |
-| `fonts`                  | `fonts.css`, in `risinghq/theme/`, and the two Geist packages                | none           |
-| `components`             | `components.css`, in `risinghq/theme/`                                       | `theme`        |
-| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl`           | none           |
-| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`                        | `ui`           |
-| `fluid`, `ascii`, `shot` | the effect's folder                                                          | `ui`           |
-| `<scene>-<fw>`           | the scene's component in that framework                                      | scene, adapter |
-| `shot-<fw>`              | the `Shot` component in that framework                                       | `shot`         |
+| Item                     | Files                                                                                  | Needs          |
+| ------------------------ | -------------------------------------------------------------------------------------- | -------------- |
+| `theme`                  | `index`, `tailwind`, `tokens`, `base`, `layout` and `themes.css`, in `risinghq/theme/` | none           |
+| `theme-fonts`            | `theme-fonts.css`, in `risinghq/theme/`, and the five font packages                    | `theme`        |
+| `fonts`                  | `fonts.css`, in `risinghq/theme/`, and the two Geist packages                          | none           |
+| `components`             | `components.css`, in `risinghq/theme/`                                                 | `theme`        |
+| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl`                     | none           |
+| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`                                  | `ui`           |
+| `fluid`, `ascii`, `shot` | the effect's folder                                                                    | `ui`           |
+| `<scene>-<fw>`           | the scene's component in that framework                                                | scene, adapter |
+| `shot-<fw>`              | the `Shot` component in that framework                                                 | `shot`         |
 
 Each item is `registry:lib`. Its `dependencies` name the npm packages it
 installs, such as the two Geist fonts, and its `registryDependencies` name the
