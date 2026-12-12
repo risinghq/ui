@@ -1,0 +1,35 @@
+import Children from "../../src/shell/Children.astro";
+
+## Install
+
+The theme's stylesheet holds every scroll style. Scrollbars, sticky blocks and
+the progress bar are attributes and need no JavaScript. The scroll area and
+carousel are `@ui-sdk` components the theme paints.
+
+```css
+@import "@risinghq/theme";
+```
+
+## Attributes
+
+| Markup                        | Gives                                                    |
+| ----------------------------- | -------------------------------------------------------- |
+| `data-scrollbar`              | A thin, hidden or native scrollbar on any scroller.      |
+| `data-sticky`                 | A block that pins to the top and shows when it is stuck. |
+| `data-slot="scroll-progress"` | A bar that fills as the page or a container scrolls.     |
+
+Content that moves as it scrolls into view is [scroll reveal](/motion/reveal/),
+in Motion.
+
+The [scroll area](/scroll/scroll-area/) and [carousel](/scroll/carousel/) pages
+show the two components.
+
+## Browser support
+
+The progress bar needs scroll timelines and the stuck shadow needs scroll-state
+queries. A browser that lacks one leaves that part out. Scrolling and sticking
+work everywhere.
+
+## Pages
+
+<Children />

@@ -1,0 +1,37 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`data-sticky` pins a block to the top of its scroller while its parent is in
+view. Wrap one element in it. That element gets a background, and a rule and
+shadow below it while it is stuck.
+
+<Example name="scroll-sticky" />
+
+Each header above sticks only while its own section scrolls past, so the next
+section's header pushes it away.
+
+## Offset
+
+`--sticky-top` sets how far from the top the block stops. Use it to clear a
+fixed site header.
+
+```css
+[data-sticky] {
+  --sticky-top: 4rem;
+}
+```
+
+## Background
+
+The stuck element covers what scrolls under it with `--sticky-background`, which
+defaults to `var(--surface)`. Match it to the surface the block sits on.
+
+```css
+.sidebar [data-sticky] {
+  --sticky-background: var(--surface-sunken);
+}
+```
+
+Table header rows stick on their own inside a
+[scroll area](/scroll/scroll-area/#tables).

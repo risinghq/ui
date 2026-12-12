@@ -96,6 +96,19 @@ timing. All of it stops under reduced motion or `data-motion="off"`.
 
 Complete when a `<dialog data-enter="scale">` scales in on open.
 
+## Scroll
+
+`data-scrollbar="thin" | "none" | "auto"` sets a scroller's bar; the theme
+colours every bar with `--scrollbar-thumb`. `data-sticky` on a wrapper pins its
+child to the top of the scroller, offset by `--sticky-top`, and shadows it while
+stuck. `<div data-slot="scroll-progress" aria-hidden="true">` fills as the page
+scrolls, or its nearest scroller with `data-scroll="nearest"`. For a bounded
+region with fading edges use the `@ui-sdk` `ScrollArea`, sized by
+`--scroll-area-height`; for slides use `Carousel`. `components.css` paints both.
+
+Complete when a `ScrollArea` with more content than its height fades its bottom
+edge.
+
 ## Use
 
 Every prop named after a scene option sets that option; every other prop goes to

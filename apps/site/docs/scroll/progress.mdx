@@ -1,0 +1,31 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+A scroll progress bar fills from left to right as its scroller moves from top to
+bottom. It moves only when the reader scrolls.
+
+<Example name="scroll-progress" />
+
+## Page progress
+
+Without `data-scroll`, the bar is fixed across the top of the window and tracks
+the page. Place it once, near the top of `<body>`.
+
+```html
+<div data-slot="scroll-progress" aria-hidden="true"></div>
+```
+
+## Container progress
+
+With `data-scroll="nearest"`, the bar tracks its nearest scroller and sticks to
+its top. Make it the scroller's first child.
+
+## Tokens
+
+| Token                      | Default |
+| -------------------------- | ------- |
+| `--scroll-progress-height` | `3px`   |
+
+The bar takes `--accent` as its colour. A browser without scroll timelines hides
+it.

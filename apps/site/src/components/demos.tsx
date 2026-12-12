@@ -7,6 +7,16 @@ import {
 } from "@ui-sdk/react/accordion";
 import { Avatar, AvatarFallback } from "@ui-sdk/react/avatar";
 import { Button } from "@ui-sdk/react/button";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselIndicator,
+  CarouselIndicatorGroup,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CarouselViewport,
+} from "@ui-sdk/react/carousel";
 import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
 import {
   Collapsible,
@@ -106,6 +116,13 @@ import {
   ProgressValue,
 } from "@ui-sdk/react/progress";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
+import {
+  ScrollArea,
+  ScrollAreaContent,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from "@ui-sdk/react/scroll-area";
 import {
   SegmentedControl,
   SegmentedControlIndicator,
@@ -587,5 +604,122 @@ export function Toasts() {
         </Toast>
       )}
     </ToastRegion>
+  );
+}
+
+const releases = [
+  [
+    "v2.4.0",
+    "Dec 2",
+    "Tables keep their header row in view while they scroll.",
+  ],
+  ["v2.3.2", "Nov 21", "Toasts pause their timers while the window is hidden."],
+  ["v2.3.1", "Nov 12", "Dialogs return focus to the button that opened them."],
+  ["v2.3.0", "Oct 30", "Menus open on Arrow Down and skip disabled items."],
+  ["v2.2.4", "Oct 18", "Sliders snap to the nearest step past either end."],
+  ["v2.2.3", "Oct 6", "Date pickers keep the month when the locale changes."],
+  [
+    "v2.2.2",
+    "Sep 24",
+    "Tooltips wait a moment before moving to a new trigger.",
+  ],
+  ["v2.2.0", "Sep 9", "Comboboxes load their options while you type."],
+] as const;
+
+export function ScrollAreas() {
+  return (
+    <ScrollArea style={{ "--scroll-area-height": "16rem" } as object}>
+      <ScrollAreaViewport role="region" aria-label="Release notes">
+        <ScrollAreaContent>
+          {releases.map(([version, date, text]) => (
+            <article key={version} className="release">
+              <h4>
+                {version} <small>{date}</small>
+              </h4>
+              <p>{text}</p>
+            </article>
+          ))}
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
+      <ScrollAreaScrollbar orientation="vertical">
+        <ScrollAreaThumb />
+      </ScrollAreaScrollbar>
+    </ScrollArea>
+  );
+}
+
+const invoices = [
+  ["INV-1042", "Northwind", "$1,200.00"],
+  ["INV-1041", "Globex", "$860.00"],
+  ["INV-1040", "Initech", "$310.50"],
+  ["INV-1039", "Umbrella", "$2,045.00"],
+  ["INV-1038", "Hooli", "$99.00"],
+  ["INV-1037", "Stark", "$4,310.00"],
+  ["INV-1036", "Wayne", "$725.25"],
+  ["INV-1035", "Acme", "$1,080.00"],
+  ["INV-1034", "Soylent", "$415.75"],
+  ["INV-1033", "Cyberdyne", "$3,600.00"],
+] as const;
+
+export function ScrollTable() {
+  return (
+    <ScrollArea style={{ "--scroll-area-height": "13rem" } as object}>
+      <ScrollAreaViewport role="region" aria-label="Invoices">
+        <table data-slot="table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Customer</th>
+              <th data-align="end">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {invoices.map(([id, customer, amount]) => (
+              <tr key={id}>
+                <td>{id}</td>
+                <td>{customer}</td>
+                <td data-align="end">{amount}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollAreaViewport>
+      <ScrollAreaScrollbar orientation="vertical">
+        <ScrollAreaThumb />
+      </ScrollAreaScrollbar>
+    </ScrollArea>
+  );
+}
+
+const plans = [
+  ["Starter", "One project and a shared inbox."],
+  ["Team", "Ten projects, roles and an audit log."],
+  ["Business", "Single sign-on and a support line."],
+  ["Enterprise", "Your own region and a named engineer."],
+] as const;
+
+export function Carousels() {
+  return (
+    <Carousel aria-label="Plans">
+      <CarouselPrevious aria-label="Previous plan" />
+      <CarouselViewport>
+        <CarouselContent>
+          {plans.map(([name, text]) => (
+            <CarouselItem key={name}>
+              <div data-slot="card" className="slide">
+                <h4>{name}</h4>
+                <p>{text}</p>
+              </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+      </CarouselViewport>
+      <CarouselNext aria-label="Next plan" />
+      <CarouselIndicatorGroup aria-label="Choose a plan">
+        {plans.map(([name], page) => (
+          <CarouselIndicator key={name} page={page + 1} aria-label={name} />
+        ))}
+      </CarouselIndicatorGroup>
+    </Carousel>
   );
 }

@@ -18,6 +18,7 @@
     "./themes.css": "./src/themes.css",
     "./elements.css": "./src/elements.css",
     "./motion.css": "./src/motion.css",
+    "./scroll.css": "./src/scroll.css",
     "./fonts.css": "./src/fonts.css",
     "./theme-fonts.css": "./src/theme-fonts.css",
     "./components.css": "./src/components.css"

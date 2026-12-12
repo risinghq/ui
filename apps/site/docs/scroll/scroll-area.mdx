@@ -1,0 +1,46 @@
+import { ScrollAreas, ScrollTable } from "../../src/components/demos.tsx";
+
+## Example
+
+A scroll area scrolls inside a fixed height and draws its own thin scrollbar,
+which shows while you hover or scroll. Each edge fades while more content lies
+past it: the bottom fades from the start, and the top fades in once you scroll
+down.
+
+<div class="demo-slot">
+  <ScrollAreas client:load />
+</div>
+
+Give the viewport `role="region"` and an `aria-label`, so screen readers name
+it. The viewport takes focus, so keyboard users can scroll it.
+
+## Tables
+
+A table inside a scroll area keeps its header row in view, and the top edge does
+not fade over it.
+
+<div class="demo-slot">
+  <ScrollTable client:load />
+</div>
+
+## Tokens
+
+Set these on the scroll area.
+
+| Token                      | Default              | Sets                                      |
+| -------------------------- | -------------------- | ----------------------------------------- |
+| `--scroll-area-height`     | none                 | The height. Or give it a height directly. |
+| `--scroll-area-fade`       | `var(--space-8)`     | How far each edge fades. `0px` turns off. |
+| `--scroll-area-fade-start` | `--scroll-area-fade` | The top fade alone.                       |
+
+The thumb takes the page's `--scrollbar-thumb`, set on the
+[Scrollbars](/scroll/scrollbars/) page.
+
+## Import
+
+```
+@ui-sdk/react/scroll-area
+```
+
+The theme styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and
+`@ui-sdk/vue`.

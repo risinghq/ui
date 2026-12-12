@@ -1,0 +1,41 @@
+import { Carousels } from "../../src/components/demos.tsx";
+
+## Example
+
+A carousel shows one slide at a time. The arrows step through the slides, the
+dots jump to one, and a swipe or a drag moves between them. Arrow keys move
+between slides while the carousel has focus.
+
+<div class="demo-slot">
+  <Carousels client:load />
+</div>
+
+Give the carousel an `aria-label`, an `aria-label` on each arrow, and one on the
+dot group and on each dot, so screen readers name them.
+
+## Options
+
+| Prop             | Does                                                                      |
+| ---------------- | ------------------------------------------------------------------------- |
+| `loop`           | Steps from the last slide back to the first.                              |
+| `orientation`    | `"vertical"` stacks the slides and turns the arrows.                      |
+| `slidesPerPage`  | How many slides one step moves. Size the slides in CSS to show that many. |
+| `defaultPlaying` | Rotates on its own until the user takes over. Never under reduced motion. |
+| `page`           | Controls the page, from 1, with `onPageChange`.                           |
+
+## Tokens
+
+| Token              | Default | Sets                      |
+| ------------------ | ------- | ------------------------- |
+| `--carousel-width` | `40rem` | The widest the row grows. |
+
+The current dot takes `--accent`.
+
+## Import
+
+```
+@ui-sdk/react/carousel
+```
+
+The theme styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and
+`@ui-sdk/vue`.

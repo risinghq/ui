@@ -1,0 +1,91 @@
+/* Scrolling: themed scrollbars, sticky blocks that mark when they are stuck,
+   and a scroll progress bar. Markup:
+
+   <html data-scrollbar="thin">
+   <div data-sticky> <header>..</header> </div>
+   <div data-slot="scroll-progress" aria-hidden="true"></div>
+
+   The stuck mark needs scroll-state queries and the progress bar needs scroll
+   timelines; where a browser lacks one, that part is left out and the
+   scrolling still works. The scroll area and carousel are @ui-sdk components,
+   painted in components.css. */
+
+@layer rising-base {
+  :root {
+    --scrollbar-thumb: color-mix(in oklch, var(--fg) 28%, transparent);
+    --scrollbar-track: transparent;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  [data-scrollbar="thin"] {
+    scrollbar-width: thin;
+  }
+
+  /* Hides the bar; the element still scrolls by wheel, touch and keys. */
+  [data-scrollbar="none"] {
+    scrollbar-width: none;
+  }
+
+  [data-scrollbar="auto"] {
+    scrollbar-width: auto;
+  }
+}
+
+@layer rising-components {
+  /* Sticks to the top of its scroller, past --sticky-top. Its child gets a
+     rule below it while it is stuck. */
+  [data-sticky] {
+    position: sticky;
+    inset-block-start: var(--sticky-top, 0);
+    z-index: 2;
+    container-type: scroll-state;
+
+    & > * {
+      background: var(--sticky-background, var(--surface));
+      transition: box-shadow var(--duration-fast) var(--ease-out);
+    }
+  }
+
+  @container scroll-state(stuck: top) {
+    [data-sticky] > * {
+      box-shadow:
+        0 1px 0 var(--border),
+        var(--shadow-1);
+    }
+  }
+
+  /* A bar across the top of the window that fills as the page scrolls. With
+     data-scroll="nearest" it tracks its nearest scroller and sticks to its
+     top instead. */
+  [data-slot="scroll-progress"] {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    [data-slot="scroll-progress"] {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      display: block;
+      block-size: var(--scroll-progress-height, 3px);
+      background: var(--accent);
+      transform-origin: 0 50%;
+      animation: scroll-progress linear both;
+      animation-timeline: scroll(root block);
+
+      &[data-scroll="nearest"] {
+        position: sticky;
+        animation-timeline: scroll(nearest block);
+      }
+    }
+  }
+
+  @keyframes scroll-progress {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+}

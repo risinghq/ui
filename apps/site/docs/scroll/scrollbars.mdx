@@ -1,0 +1,32 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`data-scrollbar` sets the width of the scrollbar on the element that scrolls.
+`none` hides the bar; the element still scrolls by wheel, touch and keys.
+
+<Example name="scroll-scrollbars" />
+
+## Whole page
+
+Put the attribute on `<html>` to style the page's own scrollbar.
+
+```html
+<html data-scrollbar="thin"></html>
+```
+
+## Colours
+
+Every scrollbar takes its colours from two tokens. The thumb is the text colour
+at 28% and the track is transparent.
+
+| Token               | Default                                           |
+| ------------------- | ------------------------------------------------- |
+| `--scrollbar-thumb` | `color-mix(in oklch, var(--fg) 28%, transparent)` |
+| `--scrollbar-track` | `transparent`                                     |
+
+```css
+:root {
+  --scrollbar-thumb: var(--accent);
+}
+```

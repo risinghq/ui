@@ -82,7 +82,9 @@
     [data-slot="menu-trigger"],
     [data-slot="tooltip-trigger"],
     [data-slot="toast-action"],
-    [data-slot="toast-close"]
+    [data-slot="toast-close"],
+    [data-slot="carousel-previous"],
+    [data-slot="carousel-next"]
   ) {
     display: inline-flex;
     flex-shrink: 0;
@@ -1002,6 +1004,113 @@
 
     &[data-paused] {
       animation-play-state: paused;
+    }
+  }
+
+  /* Sized by --scroll-area-height or a height of the site's own. */
+  [data-slot="scroll-area"] {
+    --scroll-area-fade: var(--space-8);
+    block-size: var(--scroll-area-height);
+    border-color: var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  /* Fades each edge while content lies past it. The root's overflow
+     variables do not inherit, so the viewport takes them with inherit. Until
+     the script registers them they are unset, the mask is invalid, and no
+     edge fades. --scroll-area-fade-start: 0 keeps a sticky header sharp. */
+  [data-slot="scroll-area-viewport"] {
+    --scroll-area-overflow-y-start: inherit;
+    --scroll-area-overflow-y-end: inherit;
+    --scroll-area-overflow-x-start: inherit;
+    --scroll-area-overflow-x-end: inherit;
+    --fade-y-start: min(
+      var(--scroll-area-fade-start, var(--scroll-area-fade)),
+      var(--scroll-area-overflow-y-start)
+    );
+    --fade-y-end: min(
+      var(--scroll-area-fade),
+      var(--scroll-area-overflow-y-end)
+    );
+    --fade-x-start: min(
+      var(--scroll-area-fade),
+      var(--scroll-area-overflow-x-start)
+    );
+    --fade-x-end: min(
+      var(--scroll-area-fade),
+      var(--scroll-area-overflow-x-end)
+    );
+    overscroll-behavior: contain;
+    outline-offset: -2px;
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent,
+        #000 var(--fade-y-start),
+        #000 calc(100% - var(--fade-y-end)),
+        transparent
+      ),
+      linear-gradient(
+        to right,
+        transparent,
+        #000 var(--fade-x-start),
+        #000 calc(100% - var(--fade-x-end)),
+        transparent
+      );
+    mask-composite: intersect;
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+    }
+
+    & [data-slot="table"] thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface);
+    }
+  }
+
+  [data-slot="scroll-area"]:has([data-slot="table"] thead) {
+    --scroll-area-fade-start: 0px;
+  }
+
+  [data-slot="scroll-area-thumb"] {
+    background: var(--scrollbar-thumb, var(--border-strong));
+
+    &[data-dragging] {
+      background: var(--fg-muted);
+    }
+  }
+
+  /* --carousel-width caps the row; slides fill the viewport. */
+  [data-slot="carousel"] {
+    max-width: var(--carousel-width, 40rem);
+  }
+
+  :is([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
+    width: var(--control);
+    padding: 0;
+    border-radius: var(--radius-full);
+  }
+
+  [data-slot="carousel-indicator"] {
+    border-color: var(--border-strong);
+    background: transparent;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      width var(--duration-fast) var(--ease-out);
+
+    &[data-selected] {
+      width: 1.25rem;
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
     }
   }
 }
