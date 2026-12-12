@@ -1,0 +1,62 @@
+import { Polaroids } from "../../src/solid/demos.tsx";
+
+## Example
+
+A polaroid is a photo on white paper with a short caption. A stack fans several
+of them in a pile. A pointer drags any photo off the pile and lifts it to the
+top. Once every photo has moved away, a button slides them back.
+
+<div class="demo-slot">
+  <Polaroids client:load />
+</div>
+
+## Import
+
+```tsx
+import { Polaroid, PolaroidStack } from "@risinghq/ui/solid/motifs";
+
+<Polaroid src="/team.jpg" alt="The team at the offsite" caption="2026" />;
+<PolaroidStack
+  label="Offsite"
+  photos={[
+    { src: "/a.jpg", alt: "Breakfast", caption: "day 1" },
+    { src: "/b.jpg", alt: "The hike", tilt: 4, x: "3rem" },
+  ]}
+/>;
+```
+
+`tilt` sets a photo's rest angle in degrees. In a stack, `x` and `y` offset a
+photo from the pile's corner. Unset values fan the pile.
+
+## Tokens
+
+| Token              | Default            | Sets                |
+| ------------------ | ------------------ | ------------------- |
+| `--polaroid-width` | `6.5rem`           | The photo's width.  |
+| `--polaroid-paper` | `#fff`             | The paper colour.   |
+| `--polaroid-ink`   | `#3b3b3b`          | The caption colour. |
+| `--polaroid-font`  | `var(--font-sans)` | The caption font.   |
+
+## Markup
+
+Without a framework, write the markup and start the behaviour on the stack.
+`fanned(i)` from the same module returns the `--tilt`, `--x` and `--y` for the
+i-th photo.
+
+```html
+<div data-slot="polaroid-stack" role="group" aria-label="Offsite">
+  <figure data-slot="polaroid" style="--tilt: -7deg; --x: 0rem; --y: 0rem">
+    <img src="/a.jpg" alt="Breakfast" draggable="false" />
+    <figcaption>day 1</figcaption>
+  </figure>
+  <button data-slot="polaroid-restack" aria-label="Put the photos back" hidden>
+    ↺
+  </button>
+</div>
+```
+
+```ts
+import { polaroidStack } from "@risinghq/ui/polaroids";
+
+const stop = polaroidStack(element);
+```

@@ -4,6 +4,7 @@ import { renderToString } from "vue/server-renderer";
 
 import { Ascii } from "../src/ascii.ts";
 import { Fluid } from "../src/fluid.ts";
+import { PolaroidStack, WordRotator } from "../src/motifs.ts";
 import { Shot } from "../src/shot.ts";
 
 test("renders a bare canvas on the server, options kept off the DOM", async () => {
@@ -44,4 +45,24 @@ test("renders the shot frame around its set, options kept off the DOM", async ()
   expect(await renderToString(app)).toBe(
     '<div data-shot class="hero" aria-label="Shot"><div data-shot-set><p>set</p></div></div>',
   );
+});
+
+test("renders motifs with the hooks the theme and cores read", async () => {
+  const app = createSSRApp({
+    render: () => [
+      h(WordRotator, { words: ["fast", "kind"] }),
+      h(PolaroidStack, {
+        label: "Trip",
+        photos: [
+          { src: "/a.jpg", alt: "A" },
+          { src: "/b.jpg", alt: "B", tilt: 2 },
+        ],
+      }),
+    ],
+  });
+  const html = await renderToString(app);
+  expect(html).toMatch(/data-slot="rotator-word" data-current[^>]*>fast</);
+  expect(html).toMatch(/--tilt: ?-7deg; ?--x: ?0rem; ?--y: ?0rem/);
+  expect(html).toMatch(/--tilt: ?2deg; ?--x: ?2\.5rem; ?--y: ?1\.1rem/);
+  expect(html).toMatch(/data-slot="polaroid-restack"[^>]*hidden/);
 });

@@ -1,0 +1,25 @@
+import Children from "../../src/shell/Children.astro";
+
+## Install
+
+The theme's stylesheet paints the motifs. The behaviour ships in
+`@risinghq/ui/rotator` and `@risinghq/ui/polaroids`, and each framework path
+wraps both, such as `@risinghq/ui/solid/motifs`.
+
+```css
+@import "@risinghq/ui/theme.css";
+```
+
+## Spreadsheet grid
+
+The sheet table is a variant of the [table](/elements/table/#sheet): dense rows,
+a pinned first column and a control that shows on row hover.
+
+## Reduced motion
+
+Under `prefers-reduced-motion: reduce`, or `data-motion="off"` on `<html>`, the
+rotator's words cross-fade in place and a restack puts the photos back at once.
+
+## Pages
+
+<Children />

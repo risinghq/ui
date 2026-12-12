@@ -19,6 +19,8 @@
     "./shot": "./packages/ui/src/shot/index.ts",
     "./dither": "./packages/ui/src/dither/index.ts",
     "./walkthrough": "./packages/ui/src/walkthrough.ts",
+    "./rotator": "./packages/ui/src/rotator.ts",
+    "./polaroids": "./packages/ui/src/polaroids.ts",
     "./theme.css": "./packages/theme/src/index.css",
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",

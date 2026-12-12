@@ -40,6 +40,8 @@ export type DataTableProps<Row> = {
   actions?: (selected: string[], clear: () => void) => Child;
   /** Shown in place of rows when none match. */
   empty?: (query: string) => Child;
+  /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
+  variant?: "sheet";
 };
 
 function compare(a: unknown, b: unknown): number {
@@ -70,6 +72,7 @@ const Table = defineComponent({
       (selected: string[], clear: () => void) => Child
     >,
     empty: Function as PropType<(query: string) => Child>,
+    variant: String as PropType<"sheet">,
   },
   setup(props) {
     const query = ref("");
@@ -255,10 +258,15 @@ const Table = defineComponent({
       return h("div", { "data-slot": "data-table" }, [
         toolbar,
         h("div", { "data-slot": "table-container" }, [
-          h("table", { "data-slot": "table", "aria-label": label }, [
-            head,
-            body,
-          ]),
+          h(
+            "table",
+            {
+              "data-slot": "table",
+              "data-variant": props.variant,
+              "aria-label": label,
+            },
+            [head, body],
+          ),
         ]),
         h("div", { class: "toolbar" }, [
           h("span", { "data-slot": "table-count" }, range),

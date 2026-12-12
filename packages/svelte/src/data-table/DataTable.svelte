@@ -34,6 +34,8 @@
     actions?: Snippet<[string[], () => void]>;
     /** Shown in place of rows when none match. */
     empty?: Snippet<[string]>;
+    /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
+    variant?: "sheet";
   };
 
   function compare(a: unknown, b: unknown): number {
@@ -62,6 +64,7 @@
     selectable = false,
     actions,
     empty,
+    variant,
   }: DataTableProps<Row> = $props();
 
   let query = $state("");
@@ -139,7 +142,7 @@
     </div>
   {/if}
   <div data-slot="table-container">
-    <table data-slot="table" aria-label={label}>
+    <table data-slot="table" data-variant={variant} aria-label={label}>
       <thead>
         <tr>
           {#if selectable}

@@ -47,6 +47,8 @@ export type DataTableProps<Row> = {
   actions?: (selected: string[], clear: () => void) => JSX.Element;
   /** Shown in place of rows when none match. */
   empty?: (query: string) => JSX.Element;
+  /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
+  variant?: "sheet";
 };
 
 function compare(a: unknown, b: unknown): number {
@@ -147,7 +149,11 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         </div>
       </Show>
       <div data-slot="table-container">
-        <table data-slot="table" aria-label={props.label}>
+        <table
+          data-slot="table"
+          data-variant={props.variant}
+          aria-label={props.label}
+        >
           <thead>
             <tr>
               <Show when={props.selectable}>
