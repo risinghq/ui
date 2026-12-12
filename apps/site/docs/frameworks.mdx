@@ -2,39 +2,77 @@
 lead: own
 ---
 
-import { LinkCards } from "@risinghq/ui/solid/docs";
+import ReactFluid from "../src/react/FluidDemo.tsx";
+import { FluidDemo as SolidFluid } from "../src/solid/FluidDemo.tsx";
+import SvelteFluid from "../src/svelte/FluidDemo.svelte";
+import VueFluid from "../src/vue/FluidDemo.ts";
 
 <div class="lead">
   One runtime pauses each scene off screen, holds a still frame under reduced
   motion and shares one WebGL2 context per page. Each adapter wraps it for one
-  framework.
+  framework. Type in a field below to change that scene's phrase through the
+  framework's own state.
 </div>
 
-<LinkCards
-  items={[
-    {
-      href: "/react/",
-      title: "React",
-      text: "Driven by React state.",
-      tag: "@risinghq/ui/react",
-    },
-    {
-      href: "/solid/",
-      title: "Solid",
-      text: "Driven by signals.",
-      tag: "@risinghq/ui/solid",
-    },
-    {
-      href: "/svelte/",
-      title: "Svelte",
-      text: "Bound to runes.",
-      tag: "@risinghq/ui/svelte",
-    },
-    {
-      href: "/vue/",
-      title: "Vue",
-      text: "Driven by refs.",
-      tag: "@risinghq/ui/vue",
-    },
-  ]}
-/>
+## React
+
+<div class="demo-slot">
+  <ReactFluid client:visible />
+</div>
+
+```tsx
+import { Fluid } from "@risinghq/ui/react/fluid";
+
+const [phrase, setPhrase] = useState("Hello");
+
+<Fluid phrase={phrase} wave={0.41} aria-label="A fluid gradient" />;
+```
+
+## Solid
+
+<div class="demo-slot">
+  <SolidFluid client:visible />
+</div>
+
+```tsx
+import { Fluid } from "@risinghq/ui/solid/fluid";
+
+const [phrase, setPhrase] = createSignal("Hello");
+
+<Fluid phrase={phrase()} wave={0.41} aria-label="A fluid gradient" />;
+```
+
+## Svelte
+
+<div class="demo-slot">
+  <SvelteFluid client:visible />
+</div>
+
+```svelte
+<script>
+  import { Fluid } from "@risinghq/ui/svelte/fluid";
+
+  let phrase = $state("Hello");
+</script>
+
+<Fluid {phrase} wave={0.41} aria-label="A fluid gradient" />
+```
+
+## Vue
+
+<div class="demo-slot">
+  <VueFluid client:visible />
+</div>
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { Fluid } from "@risinghq/ui/vue/fluid";
+
+const phrase = ref("Hello");
+</script>
+
+<template>
+  <Fluid :phrase="phrase" :wave="0.41" aria-label="A fluid gradient" />
+</template>
+```
