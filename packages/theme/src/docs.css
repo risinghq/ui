@@ -389,6 +389,93 @@
     }
   }
 
+  .playground {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+
+    @media (width < 48rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .playground-stage {
+    position: relative;
+    height: 22rem;
+    overflow: hidden;
+    background: var(--surface-sunken);
+
+    & > canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* The shot films a set larger than the stage, as a camera frames part of
+       a room. */
+    & > [data-shot] {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    & [data-shot-set] {
+      position: absolute;
+      width: 1200px;
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+    }
+  }
+
+  .playground-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-height: 22rem;
+    padding: var(--space-4);
+    border-inline-start: 1px solid var(--border);
+    overflow-y: auto;
+
+    @media (width < 48rem) {
+      max-height: none;
+      border-inline-start: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    & > button {
+      align-self: start;
+      margin-top: auto;
+    }
+  }
+
+  .playground-code {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border);
+
+    & > pre {
+      max-height: 24rem;
+      margin: 0;
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: var(--text-xs);
+      line-height: 1.6;
+      overflow: auto;
+    }
+  }
+
+  .playground-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+  }
+
   .swatches {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));

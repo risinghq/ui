@@ -231,14 +231,6 @@ export function initial(effect: Effect, control: Control): Value {
   return value as Value;
 }
 
-/** What a control holds, read from its form field. */
-export function read(control: Control, field: HTMLInputElement): Value {
-  if (control.kind === "toggle") return field.checked;
-  if (control.kind === "range") return Number(field.value);
-  if (control.kind === "select" && field.value === "") return null;
-  return field.value;
-}
-
 /**
  * The options that differ from the scene's defaults, with the effect's base
  * options first. An array option is given whole once any item changes.

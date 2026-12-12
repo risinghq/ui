@@ -1,8 +1,9 @@
-import Playground from "../../src/shell/Playground.astro";
+import { EffectPlayground } from "../../src/solid/playground.tsx";
 
 ## Playground
 
-<Playground
+<EffectPlayground
+  client:load
   effect="dither"
   label="A drifting field drawn in two dithered tones"
 />

@@ -1,8 +1,12 @@
-import Playground from "../../src/shell/Playground.astro";
+import { EffectPlayground } from "../../src/solid/playground.tsx";
 
 ## Playground
 
-<Playground effect="ascii" label="A hand redrawn in ASCII glyphs" />
+<EffectPlayground
+  client:load
+  effect="ascii"
+  label="A hand redrawn in ASCII glyphs"
+/>
 
 ## Breakdown
 

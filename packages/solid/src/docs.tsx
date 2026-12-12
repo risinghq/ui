@@ -9,8 +9,10 @@ import "@risinghq/ui/theme/docs.css";
 import { startShell } from "@risinghq/ui/theme/shell";
 import type { JSX } from "@solidjs/web";
 import type { CommandData } from "@ui-sdk/solid/command";
-import { For, onSettled, Show, type ParentProps } from "solid-js";
+import { createSignal, For, onSettled, Show, type ParentProps } from "solid-js";
 
+import { Button } from "./button.tsx";
+import { SegmentedControl, type Choice } from "./choice.tsx";
 import { ContextSelect, SchemeToggle, ThemeSelect } from "./prefs.tsx";
 import { Search } from "./search.tsx";
 import {
@@ -261,6 +263,71 @@ export function Demo(props: ParentProps<{ title: string }>) {
       <h3>{props.title}</h3>
       {props.children}
     </section>
+  );
+}
+
+/** Copies `text()` to the clipboard and says so for a moment. */
+export function CopyButton(props: { text: () => string }) {
+  const [copied, setCopied] = createSignal(false);
+  const copy = async () => {
+    await navigator.clipboard.writeText(props.text());
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <Button variant="ghost" size="sm" onClick={copy}>
+      {copied() ? "Copied" : "Copy"}
+    </Button>
+  );
+}
+
+export type PlaygroundProps = {
+  /** The live effect. */
+  stage: JSX.Element;
+  /** Fields bound to the effect's options. */
+  controls: JSX.Element;
+  /** Names the form that holds the controls. */
+  label: string;
+  /** Puts every control back to its first value. */
+  onReset: () => void;
+  /** The source that draws the effect as the controls set it. */
+  code: string;
+  /** Languages the code can be shown in. */
+  languages: Choice[];
+  language: string;
+  onLanguageChange: (language: string) => void;
+};
+
+/** A live effect beside its controls, over the code that draws it. */
+export function Playground(props: PlaygroundProps) {
+  return (
+    <div class="playground">
+      <div class="playground-stage">{props.stage}</div>
+      <form
+        class="playground-controls"
+        aria-label={props.label}
+        onSubmit={(e) => e.preventDefault()}
+      >
+        {props.controls}
+        <Button size="sm" onClick={() => props.onReset()}>
+          Reset
+        </Button>
+      </form>
+      <div class="playground-code">
+        <div class="playground-bar">
+          <SegmentedControl
+            aria-label="Language"
+            options={props.languages}
+            value={props.language}
+            onValueChange={(v) => v && props.onLanguageChange(v)}
+          />
+          <CopyButton text={() => props.code} />
+        </div>
+        <CodeBlock>
+          <code>{props.code}</code>
+        </CodeBlock>
+      </div>
+    </div>
   );
 }
 

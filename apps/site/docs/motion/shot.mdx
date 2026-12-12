@@ -1,8 +1,12 @@
-import Playground from "../../src/shell/Playground.astro";
+import { EffectPlayground } from "../../src/solid/playground.tsx";
 
 ## Playground
 
-<Playground effect="shot" label="Kit stats and a table filmed in 3D" />
+<EffectPlayground
+  client:load
+  effect="shot"
+  label="Kit stats and a table filmed in 3D"
+/>
 
 ## How it works
 
