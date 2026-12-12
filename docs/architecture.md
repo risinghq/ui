@@ -202,12 +202,16 @@ tests. It sets the node environment so Solid resolves its server build.
 
 ### Shell, layout and element components
 
-`@risinghq/ui/solid` and `@risinghq/ui/react` render the shells and primitives
-of `@risinghq/ui/theme.css` as components. Each one renders the markup the CSS
-documents, passes native attributes through and merges `class` (`className` in
-React), so a page composes the frame from parts. The table links the Solid
-files; [`packages/react/src`](../packages/react/src) holds a file of the same
-name with the same exports and props:
+`@risinghq/ui/solid`, `@risinghq/ui/react` and `@risinghq/ui/vue` render the
+shells and primitives of `@risinghq/ui/theme.css` as components. Each one
+renders the markup the CSS documents, passes native attributes through and
+merges `class` (`className` in React), so a page composes the frame from parts.
+The table links the Solid files; [`packages/react/src`](../packages/react/src)
+and [`packages/vue/src`](../packages/vue/src) hold a file of the same name with
+the same exports and props. The Vue files are render functions in plain `.ts`,
+so `tsc` checks them without a Vue compiler. Vue takes children as the default
+slot, and a prop that holds markup, such as `actions` or `stage`, also as a
+named slot:
 
 | Entry                                                    | Exports                                                                                                                                                                                                                                |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

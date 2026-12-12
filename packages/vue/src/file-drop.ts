@@ -1,0 +1,57 @@
+// A labelled @ui-sdk file input with a drop zone and a file list, painted by
+// web.css through the theme's components.css. web.css styles the zone's plain
+// paragraphs and the item's plain spans, so they carry no data-slot.
+
+import "@risinghq/ui/theme/components.css";
+import {
+  FileInput,
+  FileInputDropzone,
+  FileInputItem,
+  FileInputItemRemove,
+  FileInputList,
+  FileInputTrigger,
+  formatFileSize,
+} from "@ui-sdk/vue/file-input";
+import { h } from "vue";
+
+import { component, type Child, type PropsOf } from "./component.ts";
+import { frame, splitFrame, type FrameProps } from "./field.ts";
+import { Upload } from "./icons.ts";
+
+export type FileDropProps = FrameProps &
+  Omit<PropsOf<typeof FileInput>, "name" | "disabled" | "class" | "title"> & {
+    /** The zone's first line. */
+    title?: Child;
+    /** The zone's second line, such as accepted types and size. */
+    hint?: Child;
+    /** The browse button's text. */
+    trigger?: Child;
+  };
+
+export const FileDrop = component<FileDropProps>(
+  (props) => {
+    const { frame: f, control } = splitFrame(props);
+    const { title, hint, trigger, ...input } = control;
+    return frame(
+      f,
+      h(FileInput, { ...input, name: f.name, disabled: f.disabled }, () => [
+        h(FileInputDropzone, () => [
+          h(Upload),
+          h("p", [title ?? "Drop files here"]),
+          hint ? h("p", [hint]) : null,
+          h(FileInputTrigger, () => [trigger ?? "Browse files"]),
+        ]),
+        h(FileInputList, () => [
+          h(FileInputItem, null, {
+            default: ({ state }: { state: { file: File } }) => [
+              h("span", state.file.name),
+              h("span", formatFileSize(state.file.size)),
+              h(FileInputItemRemove),
+            ],
+          }),
+        ]),
+      ]),
+    );
+  },
+  ["disabled"],
+);
