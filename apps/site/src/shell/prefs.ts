@@ -2,7 +2,9 @@
 // device until the toggle picks one, and the theme comes from the header
 // select or a ?theme= link. The saved values reach <html> before paint from
 // the inline script vite.config.ts writes into <head>; this module wires the
-// controls.
+// controls and the shell.
+import { startShell } from "@risinghq/theme/shell";
+
 const root = document.documentElement;
 
 function scheme(): "light" | "dark" {
@@ -33,21 +35,4 @@ if (select) {
   select.addEventListener("change", () => applyTheme(select.value));
 }
 
-// Below the sidebar breakpoint the contents open from the header's menu
-// button; following a link or pressing Escape closes them.
-const menu = document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
-if (menu) {
-  const setOpen = (open: boolean) => {
-    root.toggleAttribute("data-nav-open", open);
-    menu.setAttribute("aria-expanded", String(open));
-  };
-  menu.addEventListener("click", () =>
-    setOpen(!root.hasAttribute("data-nav-open")),
-  );
-  addEventListener("keydown", (e) => {
-    if (e.key === "Escape") setOpen(false);
-  });
-  for (const link of document.querySelectorAll(".app-sidebar a")) {
-    link.addEventListener("click", () => setOpen(false));
-  }
-}
+startShell();

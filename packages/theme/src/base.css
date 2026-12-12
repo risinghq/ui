@@ -85,6 +85,13 @@
     text-underline-offset: 0.2em;
   }
 
+  /* A list given a class is a layout, not prose: it drops its bullets. */
+  :where(ul, ol)[class] {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
   ::selection {
     background: var(--accent-5);
     color: var(--fg);

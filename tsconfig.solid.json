@@ -7,7 +7,8 @@
   "include": [
     "packages/solid/src",
     "packages/solid/tests",
-    "apps/site/src/solid"
+    "apps/site/src/solid",
+    "apps/site/examples"
   ],
   "exclude": []
 }

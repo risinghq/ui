@@ -12,6 +12,7 @@ export const NAV = [
     title: "Design",
     pages: [
       { title: "Theme", href: "/theme/" },
+      { title: "Layout", href: "/layout/" },
       { title: "Components", href: "/components/" },
     ],
   },

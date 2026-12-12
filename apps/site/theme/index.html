@@ -7,7 +7,7 @@
     <title>Theme · risinghq/ui</title>
     <meta
       name="description"
-      content="The risinghq tokens, six named themes and the application shell."
+      content="The risinghq tokens, six named themes and the two contexts."
     />
     <link rel="stylesheet" href="/src/shell/shell.css" />
   </head>
@@ -94,15 +94,13 @@
           </section>
 
           <section class="doc-section" id="shell">
-            <h2>Application shell</h2>
+            <h2>Shells</h2>
             <p>
-              This site is built on it. Set <code>data-context="app"</code> on
-              <code>&lt;html&gt;</code> for compact sizes, then use
-              <code>.app-header</code>, <code>.app</code>,
-              <code>.app-sidebar</code> and <code>.app-main</code>. Below 48rem
-              a <code>.app-menu</code> button in the header opens the sidebar as
-              a panel: toggle <code>data-nav-open</code> on
-              <code>&lt;html&gt;</code>.
+              <code>data-context="app"</code> on <code>&lt;html&gt;</code> sets
+              compact sizes for the app shell; <code>data-context="site"</code>
+              sets roomy sizes for the site shell. Both shells, and the layout
+              classes that go inside them, are on the
+              <a href="/layout/">Layout</a> page.
             </p>
           </section>
         </article>

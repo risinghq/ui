@@ -60,6 +60,7 @@
         "solid-js": "^2.0.5",
       },
       "peerDependencies": {
+        "@risinghq/theme": "workspace:*",
         "@risinghq/ui": "workspace:*",
         "@solidjs/web": "^2.0.5",
         "solid-js": "^2.0.5",

@@ -1,7 +1,7 @@
 {
   "name": "@risinghq/ui-solid",
   "version": "0.1.0",
-  "description": "Solid components for @risinghq/ui scenes.",
+  "description": "Solid components for @risinghq/ui scenes and the @risinghq/theme shells and layout.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -21,6 +21,14 @@
     "./shot": {
       "solid": "./src/shot.tsx",
       "default": "./src/shot.tsx"
+    },
+    "./shell": {
+      "solid": "./src/shell.tsx",
+      "default": "./src/shell.tsx"
+    },
+    "./layout": {
+      "solid": "./src/layout.tsx",
+      "default": "./src/layout.tsx"
     }
   },
   "devDependencies": {
@@ -28,6 +36,7 @@
     "solid-js": "^2.0.5"
   },
   "peerDependencies": {
+    "@risinghq/theme": "workspace:*",
     "@risinghq/ui": "workspace:*",
     "@solidjs/web": "^2.0.5",
     "solid-js": "^2.0.5"

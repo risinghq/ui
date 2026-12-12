@@ -59,6 +59,17 @@
     /* A theme scales every radius; --radius-control shapes buttons and fields. */
     --radius-scale: 1;
 
+    --header-height: 3.5rem;
+
+    /* Stacking: one scale, so a sticky bar, the header, a drawer, an overlay
+       and a toast land in the same order on every site. */
+    --z-sticky: 10;
+    --z-header: 20;
+    --z-drawer: 30;
+    --z-overlay: 50;
+    --z-tooltip: 60;
+    --z-toast: 100;
+
     /* Motion */
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
