@@ -1,6 +1,7 @@
+import type { CommandData } from "@ui-sdk/solid/command";
 import type { MarkdownHeading } from "astro";
 
-import { ENTRIES, type Entry, heading } from "./nav.ts";
+import { ENTRIES, type Entry, heading, NAV } from "./nav.ts";
 
 type Doc = {
   Content: (props: Record<string, unknown>) => unknown;
@@ -23,18 +24,32 @@ export const contents = (e: Entry) =>
     .getHeadings()
     .filter((h) => h.depth === 2 || h.depth === 3);
 
-// Every page and section, for the search dialog. It is small enough to inline
-// in each page, so search opens with no request.
-export function searchIndex() {
-  const items = ENTRIES.flatMap((e) => [
-    { title: heading(e), group: e.group.title, href: e.href },
-    ...contents(e)
-      .filter((h) => h.slug !== "example")
-      .map((h) => ({
-        title: h.text,
-        group: heading(e),
-        href: `${e.href}#${h.slug}`,
-      })),
-  ]);
-  return JSON.stringify(items).replaceAll("<", "\\u003c");
-}
+// The pages by group, which search suggests before the reader types.
+export const searchPages: CommandData = NAV.map((group) => ({
+  type: "group",
+  label: group.title,
+  items: group.pages.map((p) => ({
+    value: p.href,
+    label: heading(ENTRIES.find((e) => e.href === p.href)!),
+  })),
+}));
+
+// Every page, and each page's sections under its heading. It is small enough
+// to inline in each page, so search opens with no request.
+export const searchItems: CommandData = [
+  ...searchPages,
+  ...ENTRIES.flatMap((e) => {
+    const sections = contents(e).filter((h) => h.slug !== "example");
+    if (!sections.length) return [];
+    return [
+      {
+        type: "group" as const,
+        label: heading(e),
+        items: sections.map((h) => ({
+          value: `${e.href}#${h.slug}`,
+          label: h.text,
+        })),
+      },
+    ];
+  }),
+];

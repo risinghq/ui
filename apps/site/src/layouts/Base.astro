@@ -3,20 +3,21 @@
 // The pre-paint script restores the reader's theme before the first paint.
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import { prefsPrePaint } from "@risinghq/ui/theme/prefs";
 import { shellPrePaint } from "@risinghq/ui/theme/shell";
-
-import { contextPrePaint, themePrePaint } from "../shell/head.ts";
 
 type Props = {
   title: string;
   description?: string;
   context: "app" | "site";
-  // An example restores the shell state; the docs restore the size context.
+  // An example keeps the size context its markup sets and restores the shell
+  // state; the docs restore the size context, and their sidebar has no
+  // collapse button to undo a saved collapse.
   example?: boolean;
 };
 
 const { title, description, context, example = false } = Astro.props;
-const prePaint = themePrePaint + (example ? shellPrePaint : contextPrePaint);
+const prePaint = prefsPrePaint({ context: !example }) + (example ? shellPrePaint : "");
 ---
 
 <!doctype html>

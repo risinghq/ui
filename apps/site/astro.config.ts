@@ -15,7 +15,12 @@ const REACT = [
   "/src/components/**",
   "/src/react/**",
 ];
-const SOLID = under("src/solid/**", "examples/**", "../../packages/solid/**");
+// ui-sdk ships Solid as JSX under its "solid" export condition, so the
+// renderer compiles it for the server as well as the browser.
+const SOLID = [
+  ...under("src/solid/**", "examples/**", "../../packages/solid/**"),
+  "**/@ui-sdk/solid/dist/solid/**",
+];
 
 // `cap browser check --serve` picks a free port and passes it in PORT.
 export default defineConfig({
@@ -36,6 +41,8 @@ export default defineConfig({
   },
   vite: {
     server: { strictPort: !!process.env.PORT },
+    // Node would load ui-sdk's browser build; Vite compiles its JSX instead.
+    ssr: { noExternal: ["@ui-sdk/solid"] },
   },
   devToolbar: { enabled: false },
 });
