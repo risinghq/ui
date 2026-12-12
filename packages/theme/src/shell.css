@@ -35,6 +35,9 @@
    - --panel-width: the side panel's width, clamped to --panel-min and
      --panel-max. Under 64rem the panel overlays the main column.
 
+   data-nav="row" on .app replaces the phone sheet with a row of pills under
+   the header, for a page with no script.
+
    The sidebar marks the open page with aria-current="page". A site sets
    --app-width to cap the shell. The layer loses to every unlayered rule. */
 @layer rising-layout {
@@ -496,6 +499,60 @@
         visibility: visible;
         transition: opacity var(--duration) var(--ease-out);
       }
+    }
+
+    /* data-nav="row" on .app keeps the sidebar in the page as a row of
+       pills that scrolls sideways under the header, with no script. */
+    .app[data-nav="row"] {
+      flex-direction: column;
+
+      &::after {
+        content: none;
+      }
+
+      & > .app-sidebar {
+        position: sticky;
+        inset: var(--_top) auto auto;
+        z-index: var(--z-header);
+        flex-direction: row;
+        width: auto;
+        height: auto;
+        padding: var(--space-2) var(--page-margin);
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--shell-rule);
+        visibility: visible;
+        translate: none;
+        scrollbar-width: none;
+
+        & > :is(header, footer),
+        & h2,
+        & ul ul,
+        & svg {
+          display: none;
+        }
+
+        & :is(section, ul) {
+          display: flex;
+          flex: none;
+          gap: var(--space-1);
+        }
+
+        & section + section {
+          margin: 0 0 0 var(--space-1);
+        }
+
+        & a {
+          min-height: var(--control-sm);
+          padding-inline: var(--space-3);
+          border-radius: var(--radius-full);
+        }
+      }
+    }
+
+    :root:has(.app[data-nav="row"]) .app-menu {
+      display: none;
     }
   }
 }

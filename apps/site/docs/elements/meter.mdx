@@ -1,0 +1,13 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+A native `<meter>`, so it needs no script and no inline style, and screen
+readers announce its value. `low`, `high` and `optimum` set its state: the
+accent fill in range, warning past one bound, danger past both. A `meter-labels`
+row sits under it.
+
+<Example name="meter" />
+
+`optimum="0"` with `low` and `high` near the maximum makes a budget meter, which
+warns as it fills.

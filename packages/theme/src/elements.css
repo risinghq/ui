@@ -1,6 +1,6 @@
 /* Static display elements that need no behaviour library: badge, status,
    card, stat, table, empty state, skeleton, spinner, kbd, snippet, note,
-   breadcrumbs and description list. Each is keyed on data-slot, like the
+   breadcrumbs, description list, list, meter and divider. Each is keyed on data-slot, like the
    @ui-sdk parts in components.css, so plain HTML, a server template or any
    framework renders it. Markup:
 
@@ -23,6 +23,9 @@
      A spreadsheet grid: <table data-slot="table" data-variant="sheet">
      A control shown on row hover: <button data-slot="button" data-row-action>
      No rows: <td colspan=".." data-slot="table-empty">; a range: data-slot="table-count"
+     A muted second line in a cell: <span data-slot="table-detail">
+     Rows that stack on a narrow container: <div data-slot="table-container" data-stack>
+       with <td data-label="Column"> on each cell
    <div data-slot="empty">
      <div data-slot="empty-icon"><svg>..</svg></div>
      <h3 data-slot="empty-title">..</h3> <p data-slot="empty-description">..</p>
@@ -33,6 +36,16 @@
    <kbd data-slot="kbd">⌘K</kbd>
    <div data-slot="snippet"> <code>bun add ..</code> <button data-slot="button">..</button> </div>
    <div data-slot="note" data-tone="warning" role="note"> <strong>..</strong> <p>..</p> </div>
+     An action at its end: <div data-slot="note-action"> <a data-slot="button">..</a> </div>
+   <ul data-slot="list">
+     <li data-slot="list-item">
+       <div data-slot="list-text"> <strong>..</strong> <span>..</span> </div>
+       <div data-slot="list-end">..</div>
+     </li>
+   </ul>
+   <meter data-slot="meter" min="0" max="100" low="80" high="95" optimum="0" value="42"></meter>
+   <div data-slot="meter-labels"> <span>..</span> <span>..</span> </div>
+   <div data-slot="divider">or</div>
    <nav data-slot="breadcrumbs" aria-label="Breadcrumb">
      <ol> <li><a>..</a></li> <li><a aria-current="page">..</a></li> </ol>
    </nav>
@@ -233,6 +246,18 @@
       text-align: end;
     }
 
+    & tfoot :is(th, td) {
+      border-top: 1px solid var(--border-strong);
+      font-weight: var(--weight-strong);
+    }
+
+    /* A second, muted line under a cell's main text. */
+    & [data-slot="table-detail"] {
+      display: block;
+      color: var(--fg-muted);
+      font-weight: var(--weight-regular);
+    }
+
     & tbody tr[data-selected] {
       background: var(--surface-active);
     }
@@ -350,6 +375,58 @@
         [data-slot="table-select"] + :is(th, td)
       ) {
       box-shadow: 6px 0 8px -6px color-mix(in oklch, var(--fg) 25%, transparent);
+    }
+  }
+
+  /* A stacking table turns each row into a card of label and value lines
+     when its container is narrow. Each cell names its column in data-label. */
+  [data-slot="table-container"][data-stack] {
+    container: table / inline-size;
+  }
+
+  @container table (width < 40rem) {
+    [data-stack] > [data-slot="table"] {
+      & thead {
+        display: none;
+      }
+
+      & :is(tbody, tfoot, tr) {
+        display: block;
+      }
+
+      & tr {
+        padding-block: var(--space-2);
+      }
+
+      & :is(th, td) {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: first baseline;
+        column-gap: var(--space-4);
+        padding-block: var(--space-1);
+        border: 0;
+        white-space: normal;
+        text-align: end;
+      }
+
+      & :is(th, td)[data-label]::before {
+        content: attr(data-label);
+        color: var(--fg-muted);
+        font-weight: var(--weight-regular);
+        text-align: start;
+      }
+
+      & :is(th, td):not([data-label]) {
+        grid-template-columns: 1fr;
+      }
+
+      & [data-label] > [data-slot="table-detail"] {
+        grid-column: 2;
+      }
+
+      & tfoot tr {
+        border-top: 1px solid var(--border-strong);
+      }
     }
   }
 
@@ -565,6 +642,23 @@
     & > p {
       color: var(--fg-muted);
     }
+
+    /* An action sits at the end, beside the text. */
+    &:has(> [data-slot="note-action"]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: var(--space-4);
+
+      & > :not([data-slot="note-action"]) {
+        grid-column: 1;
+      }
+    }
+
+    & > [data-slot="note-action"] {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
   }
 
   [data-slot="breadcrumbs"] > ol {
@@ -636,6 +730,145 @@
         grid-template-columns: 1fr;
         gap: var(--space-1);
       }
+    }
+  }
+
+  /* Rows of text with an end slot, separated by inset rules that hide beside
+     a hovered row. */
+  [data-slot="list"] {
+    display: grid;
+    margin: 0 calc(var(--space-3) * -1);
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot="list-item"] {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    min-block-size: calc(var(--control) + var(--space-4));
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    transition: background var(--duration-fast) var(--ease-out);
+
+    & + &::before {
+      content: "";
+      position: absolute;
+      inset: 0 var(--space-3) auto;
+      border-top: 1px solid var(--border);
+    }
+
+    &:hover,
+    &:hover + &::before {
+      background: var(--surface-hover);
+      border-color: transparent;
+    }
+  }
+
+  [data-slot="list-text"] {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+
+    & > span {
+      color: var(--fg-muted);
+    }
+  }
+
+  [data-slot="list-end"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--fg-muted);
+  }
+
+  /* A native meter. low, high and optimum pick its state, and each state has
+     a tone. Each engine's state selector sits in its own rule, since one
+     unknown selector drops a whole list. */
+  [data-slot="meter"] {
+    --meter-fill: var(--accent-fill);
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 0.5rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--border);
+    overflow: hidden;
+
+    &::-webkit-meter-inner-element {
+      display: block;
+      block-size: 100%;
+    }
+
+    &::-webkit-meter-bar {
+      block-size: 100%;
+      border: 0;
+      border-radius: inherit;
+      background: var(--border);
+    }
+
+    &::-webkit-meter-optimum-value,
+    &::-webkit-meter-suboptimum-value,
+    &::-webkit-meter-even-less-good-value {
+      block-size: 100%;
+      border-radius: inherit;
+      background: var(--meter-fill);
+    }
+
+    &::-moz-meter-bar {
+      border-radius: inherit;
+      background: var(--meter-fill);
+    }
+  }
+
+  [data-slot="meter"]:-moz-meter-sub-optimum {
+    --meter-fill: var(--warning);
+  }
+
+  [data-slot="meter"]:-moz-meter-sub-sub-optimum {
+    --meter-fill: var(--danger);
+  }
+
+  [data-slot="meter"]::-webkit-meter-suboptimum-value {
+    background: var(--warning);
+  }
+
+  [data-slot="meter"]::-webkit-meter-even-less-good-value {
+    background: var(--danger);
+  }
+
+  [data-slot="meter-labels"] {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-block-start: var(--space-2);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A rule across the column; with text, the text sits between two rules. */
+  [data-slot="divider"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--fg-subtle);
+    font-size: var(--text-xs);
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid var(--border);
+    }
+
+    &:empty {
+      gap: 0;
     }
   }
 
