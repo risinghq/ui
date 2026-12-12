@@ -1,0 +1,21 @@
+import { Ranges } from "../../src/components/demos.tsx";
+
+## Example
+
+A slider sets a value by pointer or arrow keys. Progress reports how far a task
+has run, and a meter shows a value within a known range.
+
+<div class="demo-slot">
+  <Ranges client:load />
+</div>
+
+## Import
+
+Each part comes from its own entry, so a page ships only what it uses. The theme
+styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+
+```
+@ui-sdk/react/slider
+@ui-sdk/react/progress
+@ui-sdk/react/meter
+```

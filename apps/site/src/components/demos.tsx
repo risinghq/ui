@@ -143,9 +143,10 @@ import {
 } from "@ui-sdk/react/toast";
 import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
-import { type JSX, useState } from "react";
+import { useState } from "react";
 
-function Buttons() {
+// Each component page imports its demo and renders it as an island.
+export function Buttons() {
   return (
     <section className="demo" id="controls">
       <h3>Button</h3>
@@ -165,7 +166,7 @@ function Buttons() {
   );
 }
 
-function Fields() {
+export function Fields() {
   return (
     <section className="demo">
       <h3>Field, input and textarea</h3>
@@ -189,7 +190,7 @@ function Fields() {
   );
 }
 
-function Toggles() {
+export function Toggles() {
   return (
     <section className="demo">
       <h3>Checkbox, radio and switch</h3>
@@ -225,7 +226,7 @@ function Toggles() {
 
 const ROLES = ["Viewer", "Editor", "Admin"];
 
-function Choosers() {
+export function Choosers() {
   return (
     <section className="demo">
       <h3>Select and menu</h3>
@@ -267,7 +268,7 @@ function Choosers() {
   );
 }
 
-function Overlays() {
+export function Overlays() {
   return (
     <section className="demo" id="overlays">
       <h3>Dialog, popover, tooltip and toast</h3>
@@ -321,7 +322,7 @@ function Overlays() {
   );
 }
 
-function Disclosure() {
+export function Disclosure() {
   return (
     <section className="demo" id="disclosure">
       <h3>Tabs and accordion</h3>
@@ -362,7 +363,7 @@ const FRAMEWORKS = [
   "SvelteKit",
 ];
 
-function Search() {
+export function Search() {
   const [group, setGroup] = useState<HTMLDivElement | null>(null);
   return (
     <section className="demo" id="search">
@@ -422,7 +423,7 @@ function Search() {
   );
 }
 
-function Choices() {
+export function Choices() {
   return (
     <section className="demo" id="choices">
       <h3>Segmented control and toggle</h3>
@@ -453,7 +454,7 @@ function Choices() {
   );
 }
 
-function Ranges() {
+export function Ranges() {
   return (
     <section className="demo" id="ranges">
       <h3>Slider, progress and meter</h3>
@@ -493,7 +494,7 @@ function initials(name: string) {
     .join("");
 }
 
-function People() {
+export function People() {
   return (
     <section className="demo" id="people">
       <h3>Avatar, hover card and collapsible</h3>
@@ -524,7 +525,7 @@ function People() {
   );
 }
 
-function Navigation() {
+export function Navigation() {
   return (
     <section className="demo" id="navigation">
       <h3>Pagination and drawer</h3>
@@ -571,22 +572,6 @@ function Navigation() {
     </section>
   );
 }
-
-// Each component page holds a <div data-demo="SLUG"> for its demo.
-// The demo for each `data-demo` slot on a component page.
-export const DEMOS: Record<string, () => JSX.Element> = {
-  button: Buttons,
-  field: Fields,
-  checkbox: Toggles,
-  select: Choosers,
-  overlays: Overlays,
-  tabs: Disclosure,
-  combobox: Search,
-  "segmented-control": Choices,
-  slider: Ranges,
-  avatar: People,
-  pagination: Navigation,
-};
 
 export function Toasts() {
   return (

@@ -1,0 +1,78 @@
+---
+lead: own
+---
+
+import Cards from "../src/shell/Cards.astro";
+
+<div class="lead">
+  Colour roles for light and dark, a type scale on Geist, a 4 px spacing grid,
+  page widths and layout classes. A site brands itself by setting `--accent-hue`
+  on `:root`; `--tint` tints the greys toward `--hue`.
+</div>
+
+## Named themes
+
+Set `data-theme` on `<html>`, or on any element to theme its subtree. The header
+select applies one to this whole site.
+
+<Cards
+  items={[
+    {
+      href: "?theme=dusk",
+      title: "dusk",
+      text: "Dark, violet, Inter with hairline borders.",
+      tag: "app",
+    },
+    {
+      href: "?theme=ember",
+      title: "ember",
+      text: "Warm paper, orange primary and pill controls.",
+      tag: "marketing",
+    },
+    {
+      href: "?theme=editorial",
+      title: "editorial",
+      text: "Serif body, brick accent and flat surfaces.",
+      tag: "articles",
+    },
+    {
+      href: "?theme=sage",
+      title: "sage",
+      text: "Paper greens with a lemongrass accent.",
+      tag: "marketing",
+    },
+    {
+      href: "?theme=oat",
+      title: "oat",
+      text: "Oatmeal surface, electric blue and pills.",
+      tag: "marketing",
+    },
+    {
+      href: "?theme=cobalt",
+      title: "cobalt",
+      text: "Cool greys and a saturated cobalt primary.",
+      tag: "app",
+    },
+  ]}
+/>
+
+## Colour roles
+
+Components read these roles, never a scale step.
+
+<ul class="tokens">
+  <li style="--swatch: var(--surface)">surface</li>
+  <li style="--swatch: var(--surface-sunken)">surface-sunken</li>
+  <li style="--swatch: var(--border)">border</li>
+  <li style="--swatch: var(--fg-subtle)">fg-subtle</li>
+  <li style="--swatch: var(--fg-muted)">fg-muted</li>
+  <li style="--swatch: var(--primary)">primary</li>
+  <li style="--swatch: var(--accent-fill)">accent-fill</li>
+  <li style="--swatch: var(--danger)">danger</li>
+</ul>
+
+## Shells
+
+`data-context="app"` on `<html>` sets compact sizes for the app shell;
+`data-context="site"` sets roomy sizes for the site shell. Both shells, and the
+layout classes that go inside them, are on the [Layout](/layout/) page.

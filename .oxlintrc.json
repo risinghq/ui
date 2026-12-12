@@ -9,5 +9,11 @@
   "rules": {
     "react/react-in-jsx-scope": "off"
   },
+  "overrides": [
+    {
+      "files": ["**/*.astro"],
+      "rules": { "import/no-unassigned-import": "off" }
+    }
+  ],
   "ignorePatterns": ["**/node_modules/**", "**/dist/**"]
 }

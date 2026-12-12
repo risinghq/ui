@@ -1,0 +1,26 @@
+---
+import "../style.css";
+
+import Demo from "../react/Demo.tsx";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Fluid in React</title>
+    <meta
+      name="description"
+      content="The fluid background as a React component from @risinghq/ui-react."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%23b9d3fb'/></svg>"
+    />
+  </head>
+  <body>
+    <Demo client:only="react" />
+  </body>
+</html>

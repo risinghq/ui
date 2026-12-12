@@ -1,0 +1,20 @@
+---
+// Every page in NAV, rendered from docs/<source>.mdx.
+import Doc from "../layouts/Doc.astro";
+import { docOf } from "../shell/docs.ts";
+import { ENTRIES, type Entry } from "../shell/nav.ts";
+
+export function getStaticPaths() {
+  return ENTRIES.map((entry) => ({
+    params: { slug: entry.href.slice(1, -1) || undefined },
+    props: { entry },
+  }));
+}
+
+type Props = { entry: Entry };
+
+const { entry } = Astro.props;
+const { Content } = docOf(entry);
+---
+
+<Doc entry={entry}><Content /></Doc>

@@ -1,0 +1,20 @@
+import { Search } from "../../src/components/demos.tsx";
+
+## Example
+
+A combobox filters a list as the reader types and keeps one value. A command
+runs an action from a filtered list.
+
+<div class="demo-slot">
+  <Search client:load />
+</div>
+
+## Import
+
+Each part comes from its own entry, so a page ships only what it uses. The theme
+styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+
+```
+@ui-sdk/react/combobox
+@ui-sdk/react/command
+```

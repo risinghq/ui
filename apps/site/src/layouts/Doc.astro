@@ -1,0 +1,164 @@
+---
+// A docs page: the header, the sidebar from NAV, the article with its pager,
+// and the page's contents beside it.
+import "../shell/shell.css";
+
+import { contents, docOf, searchIndex } from "../shell/docs.ts";
+import { CONTEXTS, ENTRIES, type Entry, heading, NAV, THEMES } from "../shell/nav.ts";
+import Base from "./Base.astro";
+
+type Props = { entry: Entry };
+
+const { entry } = Astro.props;
+const here = entry.href;
+const title = here === "/" ? heading(entry) : `${heading(entry)} · risinghq/ui`;
+const ownLead = docOf(entry).frontmatter.lead === "own";
+const toc = contents(entry);
+const i = ENTRIES.indexOf(entry);
+const prev = ENTRIES[i - 1];
+const next = ENTRIES[i + 1];
+const label = (v: string) => (v === "app" ? "App" : v === "site" ? "Site" : v);
+---
+
+<Base title={title} description={entry.description} context="app">
+  <header class="app-header">
+    <button
+      class="app-menu"
+      type="button"
+      data-nav-toggle
+      aria-expanded="false"
+      aria-label="Contents"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d="M2 4.5h12M2 8h12M2 11.5h12"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"></path>
+      </svg>
+    </button>
+    <a class="app-logo" href="/">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1" y="1" width="14" height="14" rx="3"></rect>
+      </svg>
+      risinghq/ui
+    </a>
+    <div class="app-actions">
+      <button class="search-open" type="button" data-search-open>
+        Search
+        <kbd data-slot="kbd">/</kbd>
+      </button>
+      <select data-slot="input" data-context-select aria-label="Size context">
+        {CONTEXTS.map((v) => <option value={v}>{label(v)}</option>)}
+      </select>
+      <select data-slot="input" data-theme-select aria-label="Theme">
+        {THEMES.map((v) => <option value={v}>{v}</option>)}
+      </select>
+      <button
+        data-slot="button"
+        data-variant="ghost"
+        data-size="sm"
+        type="button"
+        data-scheme-toggle
+        aria-label="Toggle colour scheme"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle
+            cx="8"
+            cy="8"
+            r="6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"></circle>
+          <path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"></path>
+        </svg>
+      </button>
+      <a data-slot="button" data-size="sm" href="https://github.com/risinghq/ui">GitHub</a>
+    </div>
+  </header>
+  <dialog class="search" aria-label="Search the docs">
+    <div data-slot="command">
+      <input
+        data-slot="command-input"
+        type="search"
+        placeholder="Search the docs"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="search-results"
+        aria-autocomplete="list"
+        autocomplete="off"
+      />
+      <ul data-slot="command-list" id="search-results" role="listbox"></ul>
+    </div>
+  </dialog>
+  <script is:inline type="application/json" id="search-index" set:html={searchIndex()} />
+  <div class="app">
+    <nav class="app-sidebar" aria-label="Contents">
+      {
+        NAV.map((group) => (
+          <section>
+            <h2>{group.title}</h2>
+            <ul>
+              {group.pages.map((p) => (
+                <li>
+                  <a href={p.href} aria-current={p.href === here ? "page" : undefined}>
+                    {p.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </nav>
+    <main class="app-main">
+      <div class="doc-page">
+        <article class="doc">
+          <p class="doc-group">{entry.group.title}</p>
+          <h1>{heading(entry)}</h1>
+          {!ownLead && <p class="lead">{entry.description}</p>}
+          <slot />
+          <nav class="doc-pager" aria-label="Pages">
+            {
+              prev ? (
+                <a href={prev.href} rel="prev">
+                  <small>Previous</small>
+                  {heading(prev)}
+                </a>
+              ) : (
+                <span />
+              )
+            }
+            {
+              next && (
+                <a href={next.href} rel="next">
+                  <small>Next</small>
+                  {heading(next)}
+                </a>
+              )
+            }
+          </nav>
+        </article>
+        {
+          toc.length >= 2 && (
+            <nav class="doc-toc" aria-label="On this page">
+              <p>On this page</p>
+              <ul>
+                {toc.map((h) => (
+                  <li data-level={h.depth === 3 ? "3" : undefined}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </div>
+    </main>
+  </div>
+</Base>
+
+<script>
+  import "../shell/prefs.ts";
+  import "../elements/main.ts";
+</script>

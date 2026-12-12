@@ -11,8 +11,8 @@ The repository is a bun workspace:
 | [`scripts`](../scripts)                                         | The registry build and the size check.                                       |
 | [`skills/risinghq-ui`](../skills/risinghq-ui)                   | The agent skill for installing and using the scenes.                         |
 
-Packages export their TypeScript source; the site's Vite build compiles it.
-Projects get the source through the [registry](#registry).
+Packages export their TypeScript source; the site's build compiles it. Projects
+get the source through the [registry](#registry).
 
 ## Theme
 
@@ -81,7 +81,7 @@ Control heights come from `--control-sm`, `--control` and `--control-lg` in
 
 The site imports `@risinghq/theme` and its `fonts.css` at the top of
 [`src/style.css`](../apps/site/src/style.css) and sets `color-scheme: dark`. The
-index and the framework demos lay out with `.page` and `.prose`.
+framework demos lay out with `.page` and `.prose`.
 
 ## Scenes
 
@@ -361,38 +361,42 @@ the set declares.
 
 ## The site
 
-[`apps/site`](../apps/site) is a multi-page Vite build.
-[`vite.config.ts`](../apps/site/vite.config.ts) names every page as a build
-input.
+[`apps/site`](../apps/site) is a static Astro build.
+[`astro.config.ts`](../apps/site/astro.config.ts) adds MDX and the React, Solid,
+Svelte and Vue renderers. React compiles `src/components/`, `src/react/` and
+`packages/react`; Solid compiles `src/solid/`, `examples/` and `packages/solid`.
 
 ### Documentation pages
 
 [`src/shell/nav.ts`](../apps/site/src/shell/nav.ts) is the one registry of
 documentation pages. Each entry has a title, an href, a description and a
-`source`. The `docs()` plugin in
-[`plugins/docs.ts`](../apps/site/plugins/docs.ts) builds every entry from
-`docs/<source>.html`, a fragment that holds the page body. The page's
-`index.html` exists only as a module id, served by the plugin in dev and build.
-A new page is one entry in `nav.ts` and one fragment in
-[`docs/`](../apps/site/docs).
+`source`. [`src/pages/[...slug].astro`](../apps/site/src/pages/[...slug].astro)
+builds every entry from `docs/<source>.mdx`, which holds the page body. A new
+page is one entry in `nav.ts` and one file in [`docs/`](../apps/site/docs).
 
-The plugin wraps the fragment in the shell from `@risinghq/theme`, with
-`data-context="app"`, the group name, the heading and a lead built from the
-description unless the fragment opens with its own `p.lead`. From the same
-registry it fills:
+[`src/layouts/Doc.astro`](../apps/site/src/layouts/Doc.astro) wraps the body in
+the shell from `@risinghq/theme`, with `data-context="app"`, the group name, the
+heading and a lead built from the description. A page with `lead: own` in its
+frontmatter writes its own `div.lead`. From the same registry the layout fills:
 
-- the header, from [`header.html`](../apps/site/src/shell/header.html), with the
-  theme and size-context selects and the search index as JSON;
+- the header, with the theme and size-context selects and the search index as
+  JSON;
 - the sidebar, marking the current page with `aria-current="page"`;
-- the table of contents, from each `section.doc-section[id]` heading and each
-  `h3[id]`, when the page has two or more;
-- the previous and next links, in registry order;
-- `<!--shell:children-->` on a group overview, as cards for the group's pages.
+- the table of contents, from the page's markdown `##` and `###` headings, when
+  it has two or more;
+- the previous and next links, in registry order.
 
-The `head()` plugin adds an inline script that sets `data-theme`, `data-scheme`
-and `data-context` from the query string and `localStorage` before the first
-paint, and a preload for the Geist and Geist Mono latin font files. A page under
-`/examples/` gets `shellPrePaint` in place of the context.
+A page imports its parts from `src/shell/`:
+[`Cards.astro`](../apps/site/src/shell/Cards.astro) takes the cards as an
+`items` array, and [`Children.astro`](../apps/site/src/shell/Children.astro)
+shows the other pages of the current group as cards.
+
+[`src/layouts/Base.astro`](../apps/site/src/layouts/Base.astro) is the document
+around every themed page. Its inline script from
+[`src/shell/head.ts`](../apps/site/src/shell/head.ts) sets `data-theme`,
+`data-scheme` and `data-context` from the query string and `localStorage` before
+the first paint, and it preloads the Geist and Geist Mono latin font files. A
+page under `/examples/` gets `shellPrePaint` in place of the context.
 [`src/shell/prefs.ts`](../apps/site/src/shell/prefs.ts) wires the selects, the
 scheme toggle and the menu button, and saves the choices to `localStorage`.
 [`src/shell/search.ts`](../apps/site/src/shell/search.ts) opens a `dialog` on
@@ -400,15 +404,14 @@ the search button, Cmd-K, Ctrl-K or `/`, filters the index, and moves through
 the results with the arrow keys. It renders into the `command` slots of
 `@ui-sdk/core/web.css` without a framework.
 
-A component page writes `<div class="demo-slot" data-demo="SLUG"></div>`.
-[`src/components/demos.tsx`](../apps/site/src/components/demos.tsx) holds the
-React demo for each slug. At build time the plugin renders each slot through
-[`src/components/render.tsx`](../apps/site/src/components/render.tsx), so the
-page paints at its final height, and
-[`src/components/main.tsx`](../apps/site/src/components/main.tsx) hydrates the
-slots in the browser.
+A component page imports its demo from
+[`src/components/demos.tsx`](../apps/site/src/components/demos.tsx) and places
+it in a `div.demo-slot` as a `client:load` island. Astro renders the demo at
+build time, so the page paints at its final height, and hydrates it in the
+browser.
 
-The effect pages and the framework demos are full-bleed. They share
+The effect pages and the framework demos are full-bleed pages in
+[`src/pages/`](../apps/site/src/pages). They share
 [`src/style.css`](../apps/site/src/style.css), and `/effects/` and
 `/frameworks/` link to them.
 
@@ -423,7 +426,7 @@ motion off the figure changes at once.
 and on each figure, and sets their options when a control changes. The framework
 demos at `/react/`, `/solid/`, `/svelte/` and `/vue/` show the same hero as a
 component from each adapter, with controls bound to that framework's state:
-[`src/react.tsx`](../apps/site/src/react.tsx),
+[`src/react/Demo.tsx`](../apps/site/src/react/Demo.tsx),
 [`src/solid/main.tsx`](../apps/site/src/solid/main.tsx),
 [`src/svelte/Demo.svelte`](../apps/site/src/svelte/Demo.svelte) and
 [`src/vue/main.ts`](../apps/site/src/vue/main.ts). The Vue demo uses render
@@ -434,15 +437,15 @@ static assets on ui.rising.sh.
 
 ### Live examples (`/layout/`, `/elements/`)
 
-A documentation page writes `<!--example:NAME-->`, and the `examples()` plugin
-in `vite.config.ts` replaces it from [`examples/`](../apps/site/examples) with
-the example and its source, so one file is both:
+A documentation page writes `<Example name="NAME" />`, and
+[`Example.astro`](../apps/site/src/shell/Example.astro) shows the example from
+[`examples/`](../apps/site/examples) with its source, so one file is both:
 
 - `examples/NAME.html` is a fragment. It renders inline in a `.preview` box
   above a `pre` that holds the same file.
-- `examples/NAME/` is a page with `index.html` and `app.tsx`, built as its own
-  input. It renders in an `iframe`, since a shell owns the window and `<html>`,
-  with a link to the full page and `app.tsx` below it.
+- `examples/NAME/app.tsx` is a Solid app, mounted by the page
+  `src/pages/examples/NAME.astro`. It renders in an `iframe`, since a shell owns
+  the window and `<html>`, with a link to the full page and `app.tsx` below it.
   [`sync.ts`](../apps/site/examples/sync.ts) keeps the frame on the theme and
   scheme the reader picks on the page.
 

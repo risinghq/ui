@@ -1,0 +1,14 @@
+---
+// The other pages in the current page's group, as cards.
+import Cards from "./Cards.astro";
+import { NAV } from "./nav.ts";
+
+const here = Astro.url.pathname;
+const group = NAV.find((g) => g.pages.some((p) => p.href === here));
+if (!group) throw new Error(`${here} is in no group`);
+const items = group.pages
+  .filter((p) => p.href !== here)
+  .map((p) => ({ href: p.href, title: p.title, text: p.description }));
+---
+
+<Cards items={items} />

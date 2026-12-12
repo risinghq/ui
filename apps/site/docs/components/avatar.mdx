@@ -1,0 +1,21 @@
+import { People } from "../../src/components/demos.tsx";
+
+## Example
+
+An avatar falls back to initials. A hover card opens on hover or focus, and a
+collapsible shows and hides a panel in place.
+
+<div class="demo-slot">
+  <People client:load />
+</div>
+
+## Import
+
+Each part comes from its own entry, so a page ships only what it uses. The theme
+styles the same parts from `@ui-sdk/solid`, `@ui-sdk/svelte` and `@ui-sdk/vue`.
+
+```
+@ui-sdk/react/avatar
+@ui-sdk/react/hover-card
+@ui-sdk/react/collapsible
+```
