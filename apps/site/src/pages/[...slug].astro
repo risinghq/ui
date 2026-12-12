@@ -1,8 +1,9 @@
 ---
 // Every page in NAV, rendered from docs/<source>.mdx.
+import { CodeBlock } from "@risinghq/ui/solid/docs";
+
 import Doc from "../layouts/Doc.astro";
 import { docOf } from "../shell/docs.ts";
-import Pre from "../shell/Pre.astro";
 import { ENTRIES, type Entry } from "../shell/nav.ts";
 
 export function getStaticPaths() {
@@ -18,4 +19,4 @@ const { entry } = Astro.props;
 const { Content } = docOf(entry);
 ---
 
-<Doc entry={entry}><Content components={{ pre: Pre }} /></Doc>
+<Doc entry={entry}><Content components={{ pre: CodeBlock }} /></Doc>

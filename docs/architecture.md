@@ -212,7 +212,7 @@ composes the frame from parts:
 | [`./shell`](../packages/solid/src/shell.tsx)       | `AppShell` (`frame` `page` or `viewport`), `AppHeader`, `Logo`, `Sidebar`, `SidebarSection`, `SidebarLink`, `CollapseButton`, `MenuButton`, `Main`, `Topbar`, `Panel`, `Site`, `SiteLogo`, `SiteHeader`, `SiteFooter`, `FooterSection` |
 | [`./layout`](../packages/solid/src/layout.tsx)     | `PageHeader`, `SectionHeader`, `Toolbar`, `Columns`, `Split`, `Bento`, `BentoTile`, `CardGrid`                                                                                                                                         |
 | [`./elements`](../packages/solid/src/elements.tsx) | `Badge`, `Status` (`tone`), `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `Stat`, `Table`, `EmptyState`, `Skeleton`, `Spinner`, `Kbd`, `Snippet`, `Note`, `Breadcrumbs`, `DescriptionList`        |
-| [`./docs`](../packages/solid/src/docs.tsx)         | `DocsHeader`, `DocsSidebar`, `DocsPage`, and the `DocsLink`, `DocsGroup` and `DocsHeading` types                                                                                                                                       |
+| [`./docs`](../packages/solid/src/docs.tsx)         | `DocsHeader`, `DocsSidebar`, `DocsPage`, `LinkCards`, `CodeBlock`, `Example` (`html` or `src`), `Swatches`, and the `DocsLink`, `DocsGroup`, `DocsHeading` and `LinkCard` types                                                        |
 | [`./search`](../packages/solid/src/search.tsx)     | `Search` (`items`, `emptyItems`): a command palette in a dialog over ui-sdk `CommandData`, opened by its trigger, Cmd-K, Ctrl-K or `/`, that goes to the chosen item's `value`                                                         |
 | [`./prefs`](../packages/solid/src/prefs.tsx)       | `ThemeSelect`, `ContextSelect`, `SchemeToggle`, on `@risinghq/ui/theme/prefs`                                                                                                                                                          |
 
@@ -225,7 +225,8 @@ from its button.
 the look controls and the repository link. It is the one part to hydrate.
 `DocsSidebar` and `DocsPage` render static around the page body. The controls
 start at the server's defaults and read `<html>` once the page settles, so
-hydration matches the server markup.
+hydration matches the server markup. `Example` shows its code in a native
+`<details>`, open when the code is 24 lines or fewer, so it needs no script.
 
 ```tsx
 <AppShell frame="viewport">
@@ -398,10 +399,13 @@ the layout fills:
   it has two or more;
 - the previous and next links, in registry order.
 
-A page imports its parts from `src/shell/`:
-[`Cards.astro`](../apps/site/src/shell/Cards.astro) takes the cards as an
-`items` array, and [`Children.astro`](../apps/site/src/shell/Children.astro)
-shows the other pages of the current group as cards.
+A page imports `LinkCards` and `Swatches` from `@risinghq/ui/solid/docs`, and
+the markdown code blocks render as its `CodeBlock`. Two Astro parts in
+`src/shell/` feed it the site's data:
+[`Children.astro`](../apps/site/src/shell/Children.astro) shows the other pages
+of the current group as `LinkCards`, and
+[`Example.astro`](../apps/site/src/shell/Example.astro) reads
+`examples/NAME.html` or `examples/NAME/app.tsx` into an `Example`.
 
 [`src/layouts/Base.astro`](../apps/site/src/layouts/Base.astro) is the document
 around every themed page. Its inline script is `prefsPrePaint` from

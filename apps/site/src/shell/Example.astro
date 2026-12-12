@@ -1,7 +1,8 @@
 ---
-// A live preview over the source that draws it, both from one file.
-// examples/NAME.html is markup placed in the page; examples/NAME/ is a full
-// page shown in a fixed-height frame, with its app.tsx as the source.
+// The kit's Example, fed from one file: examples/NAME.html is markup placed in
+// the page, and examples/NAME/ is a full page whose app.tsx is the source.
+import { Example } from "@risinghq/ui/solid/docs";
+
 const FRAGMENTS = import.meta.glob<string>("../../examples/*.html", {
   query: "?raw",
   import: "default",
@@ -23,23 +24,13 @@ if (!fragment && !app) throw new Error(`no example named ${name}`);
 
 {
   fragment ? (
-    <div class="example">
-      <div class="preview" set:html={fragment} />
-      <pre tabindex="0"><code>{fragment}</code></pre>
-    </div>
+    <Example html={fragment} code={fragment} file={`${name}.html`} />
   ) : (
-    <div class="example">
-      <iframe
-        class="preview"
-        src={`/examples/${name}/`}
-        title={`${name} example`}
-        loading="lazy"
-      />
-      <p class="example-bar">
-        <span>app.tsx</span>
-        <a href={`/examples/${name}/`}>Open full page</a>
-      </p>
-      <pre tabindex="0"><code>{app}</code></pre>
-    </div>
+    <Example
+      src={`/examples/${name}/`}
+      title={`${name} example`}
+      code={app ?? ""}
+      file="app.tsx"
+    />
   )
 }
