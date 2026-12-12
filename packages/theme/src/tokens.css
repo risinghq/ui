@@ -102,6 +102,7 @@
     --radius-control: var(--radius-md);
     --radius-control-sm: var(--radius-sm);
     --radius-control-lg: var(--radius-control);
+    --radius-field: var(--radius-control);
     --radius-card: var(--radius-lg);
     --control-sm: calc(var(--control-sm-base) * var(--density));
     --control: calc(var(--control-base) * var(--density));
@@ -258,6 +259,8 @@
        these with the ledge in one box-shadow, so a shadow token is always a
        shadow: write 0 0 #0000 for none. */
     --edge: var(--border);
+    --control-bg: var(--surface-raised);
+    --field-edge: var(--border);
     --control-shadow: var(--shadow-1);
     --ledge-color: var(--border-strong);
     --card-edge: var(--border);
@@ -266,11 +269,17 @@
     /* The selected item in a nav, a segmented control or a list. */
     --selected-bg: var(--surface-active);
     --selected-fg: var(--fg);
-    /* The selected tab: an underline by default. */
+    /* The selected tab: an underline by default. A segmented look sets a
+       track fill, drops the rule, insets the tabs and rounds them. */
     --tab-selected-bg: transparent;
     --tab-selected-fg: var(--fg);
     --tab-selected-shadow: inset 0 -2px var(--fg);
+    --tabs-track: transparent;
+    --tabs-rule: var(--border);
+    --tabs-inset: 0px;
+    --radius-tab: 0px;
 
+    --label-weight: var(--weight-medium);
     --heading-weight: var(--weight-strong);
     --eyebrow-tracking: var(--tracking-caps);
   }
