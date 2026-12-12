@@ -9,7 +9,8 @@
     ".": "./src/index.tsx",
     "./fluid": "./src/fluid.tsx",
     "./ascii": "./src/ascii.tsx",
-    "./shot": "./src/shot.tsx"
+    "./shot": "./src/shot.tsx",
+    "./dither": "./src/dither.tsx"
   },
   "devDependencies": {
     "react": "^19.3.1",

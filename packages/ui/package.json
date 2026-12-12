@@ -10,6 +10,7 @@
     "./gl": "./src/gl.ts",
     "./fluid": "./src/fluid/index.ts",
     "./ascii": "./src/ascii/index.ts",
-    "./shot": "./src/shot/index.ts"
+    "./shot": "./src/shot/index.ts",
+    "./dither": "./src/dither/index.ts"
   }
 }

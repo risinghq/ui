@@ -1,0 +1,19 @@
+import Playground from "../../src/shell/Playground.astro";
+
+## Playground
+
+<Playground
+  effect="dither"
+  label="A drifting field drawn in two dithered tones"
+/>
+
+## How it works
+
+The shader cuts the canvas into square cells and reads each cell's brightness.
+It compares the brightness with a threshold from an ordered Bayer matrix, or
+from noise, and picks one of `levels` tones between `ink` and `paper`. `stage`
+stops the breakdown early: `tone` shows the brightness, `pixelate` the cells and
+`quantize` the flat tones before the threshold.
+
+With no `source` it dithers a slow drifting field. `source` takes the same
+values as [ASCII](/motion/ascii/).

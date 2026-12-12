@@ -1,0 +1,176 @@
+/* Motion keyed on attributes: data-enter animates an element in when it first
+   renders or is shown, and out when it is hidden, closed or dismissed;
+   data-stagger does the same for each child in turn; data-reveal plays as the
+   element scrolls into view. The value picks the movement: empty fades, and
+   rise, scale and blur add to it ("rise blur"). Nothing moves under
+   prefers-reduced-motion: reduce or with data-motion="off" on <html>. */
+@layer rising-base {
+  :root {
+    --enter-duration: var(--duration-slow);
+    --enter-distance: 0.75rem;
+    --enter-scale: 0.95;
+    --enter-blur: 6px;
+    --stagger: 50ms;
+    --reveal-range: entry 10% cover 30%;
+  }
+
+  :is([data-enter], [data-reveal], [data-stagger] > *) {
+    --from-translate: 0 0;
+    --from-scale: 1;
+    --from-filter: blur(0);
+  }
+
+  :is([data-enter~="rise"], [data-reveal~="rise"], [data-stagger~="rise"] > *) {
+    --from-translate: 0 var(--enter-distance);
+  }
+
+  :is(
+    [data-enter~="scale"],
+    [data-reveal~="scale"],
+    [data-stagger~="scale"] > *
+  ) {
+    --from-scale: var(--enter-scale);
+  }
+
+  :is([data-enter~="blur"], [data-reveal~="blur"], [data-stagger~="blur"] > *) {
+    --from-filter: blur(var(--enter-blur));
+  }
+
+  /* --i counts a child's place in its list from 0. The nth-child rules cover
+     a browser without sibling-index() up to twelve children. */
+  [data-stagger] > * {
+    --i: 0;
+  }
+  [data-stagger] > :nth-child(2) {
+    --i: 1;
+  }
+  [data-stagger] > :nth-child(3) {
+    --i: 2;
+  }
+  [data-stagger] > :nth-child(4) {
+    --i: 3;
+  }
+  [data-stagger] > :nth-child(5) {
+    --i: 4;
+  }
+  [data-stagger] > :nth-child(6) {
+    --i: 5;
+  }
+  [data-stagger] > :nth-child(7) {
+    --i: 6;
+  }
+  [data-stagger] > :nth-child(8) {
+    --i: 7;
+  }
+  [data-stagger] > :nth-child(9) {
+    --i: 8;
+  }
+  [data-stagger] > :nth-child(10) {
+    --i: 9;
+  }
+  [data-stagger] > :nth-child(11) {
+    --i: 10;
+  }
+  [data-stagger] > :nth-child(n + 12) {
+    --i: 11;
+  }
+  @supports (order: sibling-index()) {
+    [data-stagger] > * {
+      --i: calc(sibling-index() - 1);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) {
+      & :is([data-enter], [data-stagger] > *) {
+        transition-property:
+          opacity, translate, scale, filter, display, overlay;
+        transition-duration: var(--enter-duration);
+        transition-timing-function: var(--ease-out);
+        transition-behavior: allow-discrete;
+
+        @starting-style {
+          opacity: 0;
+          translate: var(--from-translate);
+          scale: var(--from-scale);
+          filter: var(--from-filter);
+        }
+      }
+
+      & [data-stagger] > * {
+        transition-delay: calc(var(--i) * var(--stagger));
+      }
+
+      /* The state an element leaves to. The display and overlay transitions
+         keep it rendered, and in the top layer, until the others end. */
+      &
+        [data-enter]:is(
+          [hidden],
+          dialog:not([open]),
+          [popover]:not(:popover-open)
+        ) {
+        opacity: 0;
+        translate: var(--from-translate);
+        scale: var(--from-scale);
+        filter: var(--from-filter);
+        transition-timing-function: var(--ease-in-out);
+      }
+
+      & [data-enter]::backdrop {
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--enter-duration);
+        transition-behavior: allow-discrete;
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
+
+      &
+        [data-enter]:is(
+          dialog:not([open]),
+          [popover]:not(:popover-open)
+        )::backdrop {
+        opacity: 0;
+      }
+
+      @supports (animation-timeline: view()) {
+        & [data-reveal] {
+          animation: rising-reveal linear both;
+          animation-timeline: view();
+          animation-range: var(--reveal-range);
+        }
+      }
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: var(--duration-slow);
+      animation-timing-function: var(--ease-out);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="off"]::view-transition-group(*),
+  :root[data-motion="off"]::view-transition-old(*),
+  :root[data-motion="off"]::view-transition-new(*) {
+    animation: none;
+  }
+
+  @keyframes rising-reveal {
+    from {
+      opacity: 0;
+      translate: var(--from-translate);
+      scale: var(--from-scale);
+      filter: var(--from-filter);
+    }
+  }
+}

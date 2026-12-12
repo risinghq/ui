@@ -17,8 +17,8 @@ get the source through the [registry](#registry).
 ## Theme
 
 [`packages/theme`](../packages/theme) is CSS only.
-[`index.css`](../packages/theme/src/index.css) imports the three layered files,
-so a site's unlayered CSS always wins. A site imports `fonts.css` beside it for
+[`index.css`](../packages/theme/src/index.css) imports the layered files, so a
+site's unlayered CSS always wins. A site imports `fonts.css` beside it for
 Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
 `--font-mono`:
 
@@ -32,6 +32,7 @@ Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
 | [`layout.css`](../packages/theme/src/layout.css)           | `rising-layout`     | The `.site` shell with `.site-header` and `.site-footer`, `.page` (`data-width` `narrow` or `wide`), `.section`, `.stack`, `.cluster`, `.auto-grid`, the primitives `.columns`, `.split`, `.bento`, `.card-grid`, `.page-header`, `.section-header`, `.toolbar` and `.fade-edges`, `.lead`, `.visually-hidden`, and `.prose` for article typography.                                                                                                                                                                                                                                             |
 | [`shell.css`](../packages/theme/src/shell.css)             | `rising-layout`     | The application shell: `.app-header` with `.app-logo` and `.app-actions`, and `.app` holding `.app-sidebar`, `.app-main` with an optional `.app-topbar`, and an optional `.app-panel` behind a resize `.app-panel-handle`. By default the page scrolls below the header; `data-frame="viewport"` fills the window and scrolls each column on its own. From 48rem `data-nav-collapsed` on `<html>` shrinks the sidebar to a rail of icons; below it the sidebar is a sheet, open while `<html>` has `data-nav-open`. `--panel-width` sizes the panel, which overlays the main column under 64rem. |
 | [`shell.ts`](../packages/theme/src/shell.ts)               | none                | The `./shell` export. `startShell()` wires the menu button, the collapse button and the panel handle with listeners on `document`, saves the collapse and panel width to `localStorage`, and returns a function that unwires it. Calls are counted, so each component may call it. `shellPrePaint` is the inline `<head>` script that restores the saved state before the first paint.                                                                                                                                                                                                           |
+| [`motion.css`](../packages/theme/src/motion.css)           | `rising-base`       | Motion keyed on attributes. `data-enter` animates an element in when it renders or opens and out when it closes, through `@starting-style` and `transition-behavior: allow-discrete`; `data-stagger` does the same for each child, delayed by `--stagger` times its place; `data-reveal` runs on a `view()` timeline as the element scrolls in. The value is empty for a fade or holds `rise`, `scale` and `blur`. It also times view transitions. Nothing moves under `prefers-reduced-motion: reduce` or `data-motion="off"`.                                                                  |
 | [`elements.css`](../packages/theme/src/elements.css)       | `rising-components` | Display elements keyed on `data-slot`: `badge` and `status`, `card` with its header, title, description, content and footer, `stat`, `table-container` and `table`, `empty`, `skeleton`, `spinner`, `kbd`, `snippet`, `note`, `breadcrumbs` and `description-list`. `data-tone` (`accent`, `success`, `warning` or `danger`) colours a badge, status, note or stat delta.                                                                                                                                                                                                                        |
 
 Every colour is `light-dark(oklch(...))` on `--hue`, or `--accent-hue` for the
@@ -54,8 +55,8 @@ it is declared and inherits the result. `base.css` sets `font-size` and
 its own from the tokens above it.
 
 [`tailwind.css`](../packages/theme/src/tailwind.css) imports Tailwind and the
-three layered files and maps the tokens into `@theme inline`. Its first line
-orders the layers
+layered files and maps the tokens into `@theme inline`. Its first line orders
+the layers
 `theme, ui-sdk, rising-tokens, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities`:
 the mapping writes `--font-sans: var(--font-sans)` into Tailwind's `theme`
 layer, and `rising-tokens` comes after it and wins.
@@ -255,13 +256,14 @@ flowchart LR
   rim --> draw
 ```
 
-[`sources.ts`](../packages/ui/src/ascii/sources.ts) defines `AsciiSource`. It
-hands out the current `AsciiFrame` and calls its listeners when a new frame is
-ready, so a scene redraws only then. A new frame is a new object. `videoSource`
-plays a clip muted and looped; when motion is off it pauses on its `still`
-second and resumes when motion returns. `imageSource` takes a URL, an image, a
-bitmap or a canvas. A `source` option given as a URL opens one source per
-canvas; a source object can feed many canvases.
+[`source.ts`](../packages/ui/src/source.ts) defines `Source`, which the ascii
+and dither scenes share and re-export. It hands out the current `SourceFrame`
+and calls its listeners when a new frame is ready, so a scene redraws only then.
+A new frame is a new object. `videoSource` plays a clip muted and looped; when
+motion is off it pauses on its `still` second and resumes when motion returns.
+`imageSource` takes a URL, an image, a bitmap or a canvas. A `source` option
+given as a URL opens one source per canvas; a source object can feed many
+canvases.
 
 [`build.ts`](../packages/ui/src/ascii/build.ts) runs the pipeline on a frame at
 a 360 px working size. It uses the frame's matte when it has one and keys the
@@ -285,6 +287,26 @@ canvas: the source, the keyed frame, a band matte, a glyph tile, a matted tile
 or the final stack. Glyphs are white sprites cached per glyph and size. In the
 final stack, a glyph's opacity follows its cell's level, and rows rise in from
 the bottom when a source starts unless `reveal` is off or motion is off.
+
+## Dither
+
+[`packages/ui/src/dither/index.ts`](../packages/ui/src/dither/index.ts) is the
+dither scene. It draws a source, or a slow drifting noise field when `source` is
+null, in `levels` tones between `ink` and `paper`. One fragment shader,
+[`shader.ts`](../packages/ui/src/dither/shader.ts), cuts the canvas into square
+cells of `cell` CSS pixels and compares each cell's brightness with a threshold
+from a Bayer matrix of size 2, 4 or 8, or from noise. `u_stage` stops it after
+the tone, the cells or the flat tones, for the breakdown. The source is cropped
+to cover the canvas. `ink` and `paper` take any CSS colour, theme variables
+included, and are re-read when the theme changes. The pointer lights the cells
+around it while it is over the canvas.
+
+```ts
+import { mount } from "@risinghq/ui";
+import { dither } from "@risinghq/ui/dither";
+
+mount(dither, canvas, { source: "/hand.mp4", pattern: "bayer-8", levels: 3 });
+```
 
 ## Shot
 
@@ -333,17 +355,17 @@ bunx shadcn@latest add https://ui.rising.sh/r/ascii-react.json
 [`scripts/registry.ts`](../scripts/registry.ts) writes one item per unit into
 `apps/site/dist/r` during `bun run build`, plus `registry.json` listing them:
 
-| Item                     | Files                                                                                                                       | Needs          |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `theme`                  | `index`, `tailwind`, `tokens`, `base`, `layout`, `shell`, `themes` and `elements.css`, and `shell.ts`, in `risinghq/theme/` | none           |
-| `theme-fonts`            | `theme-fonts.css`, in `risinghq/theme/`, and the five font packages                                                         | `theme`        |
-| `fonts`                  | `fonts.css`, in `risinghq/theme/`, and the two Geist packages                                                               | none           |
-| `components`             | `components.css`, in `risinghq/theme/`                                                                                      | `theme`        |
-| `ui`                     | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `gl`                                                          | none           |
-| `react` ... `vue`        | the adapter's entry; Svelte adds `SceneCanvas.svelte`                                                                       | `ui`           |
-| `fluid`, `ascii`, `shot` | the effect's folder                                                                                                         | `ui`           |
-| `<scene>-<fw>`           | the scene's component in that framework                                                                                     | scene, adapter |
-| `shot-<fw>`              | the `Shot` component in that framework                                                                                      | `shot`         |
+| Item                               | Files                                                                                                                                 | Needs          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `theme`                            | `index`, `tailwind`, `tokens`, `base`, `layout`, `shell`, `themes`, `elements` and `motion.css`, and `shell.ts`, in `risinghq/theme/` | none           |
+| `theme-fonts`                      | `theme-fonts.css`, in `risinghq/theme/`, and the five font packages                                                                   | `theme`        |
+| `fonts`                            | `fonts.css`, in `risinghq/theme/`, and the two Geist packages                                                                         | none           |
+| `components`                       | `components.css`, in `risinghq/theme/`                                                                                                | `theme`        |
+| `ui`                               | the runtime: `index`, `scene`, `clock`, `motion`, `presence`, `paint`, `source`, `gl`                                                 | none           |
+| `react` ... `vue`                  | the adapter's entry; Svelte adds `SceneCanvas.svelte`                                                                                 | `ui`           |
+| `fluid`, `ascii`, `dither`, `shot` | the effect's folder                                                                                                                   | `ui`           |
+| `<scene>-<fw>`                     | the scene's component in that framework                                                                                               | scene, adapter |
+| `shot-<fw>`                        | the `Shot` component in that framework                                                                                                | `shot`         |
 
 Each item is `registry:lib`. Its `dependencies` name the npm packages it
 installs, such as the two Geist fonts, and its `registryDependencies` name the
@@ -412,8 +434,8 @@ browser.
 
 The effect pages and the framework demos are full-bleed pages in
 [`src/pages/`](../apps/site/src/pages). They share
-[`src/style.css`](../apps/site/src/style.css), and `/effects/` and
-`/frameworks/` link to them.
+[`src/style.css`](../apps/site/src/style.css), and the Motion pages and
+`/frameworks/` link to them. `/effects/` redirects to `/motion/`.
 
 An experiment page has a live hero, sticky controls, and steps whose copy says
 what the After Effects artist did and what the web version does.
@@ -451,6 +473,26 @@ A documentation page writes `<Example name="NAME" />`, and
 
 An unknown name fails the build. `tsconfig.solid.json` type-checks each
 `app.tsx` against the components it imports.
+
+### Motion playgrounds (`/motion/`)
+
+The enter, stagger, reveal and view-transition pages show `motion.css` through
+live examples. Each effect page (`ascii`, `dither`, `fluid`, `shot`) writes
+`<Playground effect="NAME" />`.
+[`Playground.astro`](../apps/site/src/shell/Playground.astro) renders the stage
+(a canvas, or for shot a set of the stat and table examples), a form with one
+field per control, and the code under them in the framework the reader picks.
+
+[`src/motion/effects.ts`](../apps/site/src/motion/effects.ts) lists each
+effect's controls. A control's key names an option, and `colors.0` names one
+item of an array option. `changed` keeps the effect's base options and those
+that differ from the scene's defaults, so the snippet holds only what the reader
+changed. [`src/motion/snippet.ts`](../apps/site/src/motion/snippet.ts) writes
+the code for plain TypeScript and for each adapter.
+[`src/motion/playground.ts`](../apps/site/src/motion/playground.ts) mounts the
+effect, sets every option on each `input` event, rewrites the snippet, and keeps
+the framework choice in `localStorage` for every playground. The framework
+radios sit outside the form, so Reset leaves them alone.
 
 ### ASCII (`/hand/`)
 

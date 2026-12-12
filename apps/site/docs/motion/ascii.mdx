@@ -1,0 +1,25 @@
+import Playground from "../../src/shell/Playground.astro";
+
+## Playground
+
+<Playground effect="ascii" label="A hand redrawn in ASCII glyphs" />
+
+## Breakdown
+
+[The walkthrough](/hand/) builds the effect one stage at a time, and runs it on
+your photo or your webcam.
+
+## Sources
+
+`source` takes the URL of a video or an image. `videoSource` and `imageSource`
+build a source by hand, and `imageSource` also takes an image, a bitmap or a
+canvas already in hand. `dither` takes the same sources.
+
+```ts
+import { mount } from "@risinghq/ui";
+import { ascii, imageSource } from "@risinghq/ui/ascii";
+
+const [file] = input.files;
+const bitmap = await createImageBitmap(file);
+mount(ascii, canvas, { source: imageSource(bitmap) });
+```

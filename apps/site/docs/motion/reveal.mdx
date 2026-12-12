@@ -1,0 +1,22 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`data-reveal` ties the movement to scroll position, so it plays forward as the
+element scrolls in and backward as it scrolls out.
+
+<Example name="motion-reveal" />
+
+## Range
+
+The animation runs on a `view()` timeline over `--reveal-range`. The default
+starts when the element is 10% into view and ends when it covers 30% of the
+scroll container.
+
+```css
+.chart {
+  --reveal-range: entry 0% entry 100%;
+}
+```
+
+A browser without scroll-driven animations shows the element still.

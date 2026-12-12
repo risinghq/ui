@@ -22,6 +22,10 @@
       "solid": "./src/shot.tsx",
       "default": "./src/shot.tsx"
     },
+    "./dither": {
+      "solid": "./src/dither.tsx",
+      "default": "./src/dither.tsx"
+    },
     "./shell": {
       "solid": "./src/shell.tsx",
       "default": "./src/shell.tsx"

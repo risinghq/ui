@@ -1,0 +1,21 @@
+<div class="stack">
+  <button
+    data-slot="button"
+    data-size="sm"
+    onclick="
+      const l = this.nextElementSibling;
+      const move = () => l.append(l.firstElementChild);
+      document.startViewTransition
+        ? document.startViewTransition(move)
+        : move();
+    "
+  >
+    Rotate
+  </button>
+  <div class="cluster">
+    <span data-slot="badge" style="view-transition-name: rotate-a">Draft</span>
+    <span data-slot="badge" style="view-transition-name: rotate-b">Sent</span>
+    <span data-slot="badge" style="view-transition-name: rotate-c">Paid</span>
+    <span data-slot="badge" style="view-transition-name: rotate-d">Late</span>
+  </div>
+</div>

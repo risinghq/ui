@@ -1,0 +1,20 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`data-enter` animates a popover, a dialog and a `hidden` element both ways. The
+buttons open the popover and dialog with `popovertarget` and `commandfor`, so
+they need no script.
+
+<Example name="motion-enter" />
+
+## How it works
+
+The element transitions from the movement's start state under `@starting-style`.
+Its exit state applies while it is `hidden`, a closed `<dialog>` or a closed
+popover. `display` and `overlay` transition with
+`transition-behavior: allow-discrete`, so the element stays rendered, and in the
+top layer, until it has faded out. A dialog's `::backdrop` fades with it.
+
+An element that renders with the page plays its entrance on load. Leave
+`data-enter` off content that should be still on arrival.

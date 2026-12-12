@@ -38,7 +38,7 @@ export const NAV: Group[] = [
         href: "/",
         source: "index",
         description:
-          "The shared look of every risinghq site: a theme, layout, elements, components and effects.",
+          "The shared look of every risinghq site: a theme, layout, elements, components and motion.",
       },
       {
         title: "Installation",
@@ -189,15 +189,49 @@ export const NAV: Group[] = [
     ],
   },
   {
-    title: "Experiments",
+    title: "Motion",
     pages: [
       {
-        title: "Effects",
-        href: "/effects/",
-        source: "effects",
+        title: "Overview",
+        href: "/motion/",
         description:
-          "Web effects that run live and walk through how they are made.",
+          "CSS motion keyed on attributes, and canvas effects with live controls. Nothing moves under reduced motion.",
+        source: "motion/index",
       },
+      ...generated("motion", [
+        [
+          "enter-exit",
+          "Enter and exit",
+          "Popovers, dialogs and hidden content that animate in and out.",
+        ],
+        ["stagger", "Stagger", "A list whose items enter one after another."],
+        [
+          "reveal",
+          "Scroll reveal",
+          "Content that moves in as it scrolls into view.",
+        ],
+        [
+          "view-transitions",
+          "View transitions",
+          "DOM changes and page navigations that animate between states.",
+        ],
+        ["ascii", "ASCII", "A video or an image redrawn in glyphs."],
+        [
+          "dither",
+          "Dither",
+          "A picture drawn in a few tones through a Bayer matrix or noise.",
+        ],
+        [
+          "fluid",
+          "Fluid background",
+          "A twisted four-colour gradient with a ripple under the caret.",
+        ],
+        [
+          "shot",
+          "Cinematic shot",
+          "Live markup filmed in 3D through a shallow depth of field.",
+        ],
+      ]),
       {
         title: "Frameworks",
         href: "/frameworks/",
