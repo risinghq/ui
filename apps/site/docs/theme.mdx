@@ -68,6 +68,48 @@ select applies one to this whole site.
   ]}
 />
 
+## Character
+
+A theme sets how controls and surfaces behave as well as their colour.
+Components read these tokens; a theme block, or any element, sets them.
+
+```css
+[data-theme="arcade"] {
+  --edge-width: 0px;
+  --ledge: 4px;
+  --control-shadow: 0 0 #0000;
+  --press-scale: 1;
+  --radius-control: var(--radius-full);
+  --density: 1.15;
+  --label-transform: uppercase;
+  --label-tracking: 0.04em;
+}
+```
+
+| Token                                                             | Default                                                        | Sets                                                             |
+| ----------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `--edge-width`, `--edge`                                          | `1px`, `--border`                                              | The border of a button and a card.                               |
+| `--control-shadow`                                                | `--shadow-1`                                                   | The resting shadow of a button.                                  |
+| `--card-edge`, `--card-shadow`                                    | `--border`, `--shadow-1`                                       | The edge and shadow of a card.                                   |
+| `--ledge`, `--ledge-color`                                        | `0px`, `--border-strong`                                       | A solid offset under a button. A primary button darkens its own. |
+| `--press-scale`                                                   | `0.97`                                                         | The scale of a pressed button.                                   |
+| `--press-y`                                                       | `--ledge`                                                      | How far a pressed button sinks.                                  |
+| `--radius-control-sm`, `--radius-control`, `--radius-control-lg`  | `--radius-sm`, `--radius-md`, `--radius-control`               | The radius of each control size.                                 |
+| `--radius-card`                                                   | `--radius-lg`                                                  | The radius of a card.                                            |
+| `--density`                                                       | `1`                                                            | Multiplies the three control heights.                            |
+| `--selected-bg`, `--selected-fg`                                  | `--surface-active`, `--fg`                                     | The current item in a sidebar or a list.                         |
+| `--tab-selected-bg`, `--tab-selected-fg`, `--tab-selected-shadow` | `transparent`, `--fg`, a 2px underline                         | The selected tab.                                                |
+| `--heading-weight`                                                | `--weight-strong`                                              | The weight of `h1` to `h4`.                                      |
+| `--label-transform`, `--label-tracking`                           | `none`, `normal`                                               | Button and field label text.                                     |
+| `--eyebrow-transform`, `--eyebrow-tracking`                       | `uppercase`, `--tracking-caps`                                 | Sidebar group headings.                                          |
+| `--font-features`                                                 | `normal`                                                       | `font-feature-settings` on the body.                             |
+| `--focus-ring`                                                    | a 1px ring and a 4px halo                                      | The focus mark on a button and a field.                          |
+| `--focus-width`, `--focus-offset`                                 | `2px`, `2px`                                                   | The focus outline on every other element.                        |
+| `--ease-out`, `--ease-in-out`                                     | `cubic-bezier(0.2, 0, 0, 1)`, `cubic-bezier(0.65, 0, 0.35, 1)` | The easing of every transition.                                  |
+
+A shadow token always holds a shadow, because a button lists it beside the
+ledge: write `0 0 #0000` for none.
+
 ## Colour roles
 
 Components read these roles, never a scale step.
