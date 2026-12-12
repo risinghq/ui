@@ -17,6 +17,16 @@ Key the dependency as `@risinghq/ui` in `package.json`, so imports read
 { "dependencies": { "@risinghq/ui": "github:risinghq/ui" } }
 ```
 
+The package brings no dependencies of its own. A project adds what its imports
+use: the framework, `@ui-sdk/core` with the framework's `@ui-sdk` adapter for
+components, and the font packages its theme files import. The example below
+needs:
+
+```sh
+bun add react react-dom @ui-sdk/core @ui-sdk/react \
+  @fontsource-variable/geist @fontsource-variable/geist-mono
+```
+
 ```css
 @import "@risinghq/ui/theme.css";
 @import "@risinghq/ui/theme/fonts.css";
