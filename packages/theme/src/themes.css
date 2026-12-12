@@ -149,6 +149,70 @@
     --shadow-2: 0 2px 8px color-mix(in oklch, #000 8%, transparent);
   }
 
+  /* Neutral grey product UI, near-black primary, navy accent, Plex Mono
+     figures. After Vercel Geist; the dashboards and docs in our repos. */
+  [data-theme="ink"] {
+    --hue: 265;
+    --accent-hue: 265;
+    --tint: 0;
+    --font-sans:
+      "Inter Variable", "Inter Variable Fallback", ui-sans-serif, system-ui,
+      sans-serif;
+    --font-mono:
+      "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, Menlo, monospace;
+    --weight-medium: 500;
+    --weight-strong: 600;
+    --tracking-tight: -0.02em;
+    --radius-scale: 0.7;
+    --surface: light-dark(#f9f9f9, #191919);
+    --surface-raised: light-dark(#fff, #171717);
+    --fg: light-dark(#333, #ebebeb);
+    --primary: light-dark(#171717, #fbfbfb);
+    --primary-hover: light-dark(#383838, #d6d6d6);
+    --on-primary: light-dark(#fff, #171717);
+    --accent-fill: light-dark(#293b64, #a9b8dc);
+    --accent-fill-hover: light-dark(#1f2d4d, #c2cde6);
+    --accent: light-dark(#293b64, #a9b8dc);
+    --on-accent: light-dark(#fff, #171717);
+    --focus: light-dark(#293b64, #a9b8dc);
+    --shadow-1:
+      0 2px 4px light-dark(#0000000a, transparent),
+      0 0 4px light-dark(#00000014, transparent);
+  }
+
+  /* Warm paper, IBM Plex throughout, navy accent that turns teal in the dark,
+     flat cards. After the civic data and news sites in our repos. */
+  [data-theme="civic"] {
+    --hue: 70;
+    --accent-hue: 250;
+    --tint: 0.4;
+    --font-sans:
+      "IBM Plex Sans Variable", "IBM Plex Sans Variable Fallback",
+      ui-sans-serif, system-ui, sans-serif;
+    --font-mono:
+      "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, Menlo, monospace;
+    --weight-medium: 500;
+    --weight-strong: 600;
+    --tracking-tight: -0.01em;
+    --radius-scale: 0.4;
+    --surface: light-dark(#f6f5f2, #1c1917);
+    --surface-raised: light-dark(#fff, #272321);
+    --border: light-dark(
+      color-mix(in oklch, var(--fg) 12%, var(--surface)),
+      #363230
+    );
+    --fg: light-dark(#1c1f23, #ece9e4);
+    --fg-muted: light-dark(#6b7178, #a8a29e);
+    --accent-fill: light-dark(#1f3f63, #59cfcf);
+    --accent-fill-hover: light-dark(#16304d, #7ad9d9);
+    --accent: light-dark(#1f3f63, #59cfcf);
+    --on-accent: light-dark(#fff, #10201f);
+    --focus: light-dark(#1f3f63, #59cfcf);
+    --shadow-1: none;
+    --shadow-2: 0 4px 14px rgb(0 0 0 / 10%);
+    --shadow-3: 0 12px 32px rgb(0 0 0 / 14%);
+  }
+
   /* A scheme the reader picked, from prefs.ts, wins over a theme's own. */
   :root[data-scheme="light"] {
     color-scheme: light;

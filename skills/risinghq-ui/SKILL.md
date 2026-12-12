@@ -46,9 +46,9 @@ for plain CSS, or `@risinghq/ui/theme/tailwind.css` in place of
 sets `--font-body`, `--font-display` and `--font-mono`.
 
 A named theme sets the whole look: `data-theme="dusk"` (dark, Inter), `ember`
-(warm, pill controls), `editorial` (serif body), `sage`, `oat` or `cobalt`, on
-`<html>` or on any element. Import `@risinghq/ui/theme/theme-fonts.css` for
-their faces.
+(warm, pill controls), `editorial` (serif body), `sage`, `oat`, `cobalt`, `ink`
+(neutral product UI, Plex Mono) or `civic` (warm paper, IBM Plex), on `<html>`
+or on any element. Import `@risinghq/ui/theme/theme-fonts.css` for their faces.
 
 Set `--hue` (0 to 360) on `:root` to tint the palette, and `--accent-hue` for a
 second colour. Colours follow `color-scheme`; a dark-only site sets
