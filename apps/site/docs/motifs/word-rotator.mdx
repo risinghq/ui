@@ -1,0 +1,51 @@
+import { Rotators } from "../../src/solid/demos.tsx";
+
+## Example
+
+The rotator shows one word at a time in a line of copy. Each word rises in as
+the last one leaves. The slot is as wide as the longest word, so the line never
+shifts. Screen readers read the whole list once.
+
+<div class="demo-slot">
+  <Rotators client:load />
+</div>
+
+## Import
+
+```tsx
+import { WordRotator } from "@risinghq/ui/solid/motifs";
+
+<h1>
+  One kit for <WordRotator words={["schools", "labs", "shops"]} />
+</h1>;
+```
+
+`interval` sets the milliseconds each word shows. It defaults to 3000. The
+rotator runs only while it is on screen in a visible tab.
+
+## Tokens
+
+| Token                | Default | Sets                               |
+| -------------------- | ------- | ---------------------------------- |
+| `--rotator-distance` | `0.6em` | How far a word travels in and out. |
+
+## Markup
+
+Without a framework, write the markup and start the behaviour on it.
+
+```html
+<span data-slot="rotator">
+  <span class="visually-hidden">schools, labs, shops</span>
+  <span data-slot="rotator-track" aria-hidden="true">
+    <span data-slot="rotator-word" data-current>schools</span>
+    <span data-slot="rotator-word">labs</span>
+    <span data-slot="rotator-word">shops</span>
+  </span>
+</span>
+```
+
+```ts
+import { rotator } from "@risinghq/ui/rotator";
+
+const stop = rotator(element, 3000);
+```

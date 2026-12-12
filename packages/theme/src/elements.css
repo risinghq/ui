@@ -20,6 +20,8 @@
    <div data-slot="table-container"> <table data-slot="table">..</table> </div>
      A sortable header: <th aria-sort="ascending"><button data-slot="table-sort">
      A selected row: <tr data-selected>; its checkbox cell: data-slot="table-select"
+     A spreadsheet grid: <table data-slot="table" data-variant="sheet">
+     A control shown on row hover: <button data-slot="button" data-row-action>
      No rows: <td colspan=".." data-slot="table-empty">; a range: data-slot="table-count"
    <div data-slot="empty">
      <div data-slot="empty-icon"><svg>..</svg></div>
@@ -244,6 +246,110 @@
       padding-block: var(--space-12);
       color: var(--fg-muted);
       text-align: center;
+    }
+
+    /* A row action, such as an open button, shows on row hover or focus on
+       a device that hovers, and always on touch. It is an attribute, so it
+       sits on a kit button. */
+    @media (hover: hover) {
+      & [data-row-action] {
+        opacity: 0;
+        transition: opacity var(--duration) var(--ease-out);
+      }
+
+      & tbody tr:is(:hover, :focus-within) [data-row-action] {
+        opacity: 1;
+      }
+    }
+  }
+
+  /* The sheet variant is a dense spreadsheet grid: a hairline round every
+     cell, a sticky header and a sticky first column (after the select
+     column when there is one). The collapsed border model drops borders on
+     sticky cells, so the sheet separates them and paints each cell opaque;
+     a row tint layers over the cell paint through --row-tint. */
+  [data-slot="table"][data-variant="sheet"] {
+    --sheet-select: 2.5rem;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    & :is(th, td) {
+      block-size: var(--control-sm);
+      padding-block: 0;
+      padding-inline: var(--space-2);
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(var(--row-tint, transparent) 0 0)
+        var(--surface-raised);
+    }
+
+    & :is(th, td):not(:last-child) {
+      border-inline-end: 1px solid var(--border);
+    }
+
+    /* A small button is as tall as a sheet row; a row action sits inside it. */
+    & [data-row-action] {
+      height: calc(var(--control-sm) - var(--space-1));
+    }
+
+    & thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-sunken);
+    }
+
+    & tbody tr:last-child > td {
+      border-bottom: 0;
+    }
+
+    & tbody tr:is(:hover, [data-selected]) {
+      background: none;
+    }
+
+    & tbody tr:hover {
+      --row-tint: var(--surface-hover);
+    }
+
+    & tbody tr[data-selected] {
+      --row-tint: var(--surface-active);
+    }
+
+    & :is(th, td):first-child,
+    & [data-slot="table-select"] + :is(th, td) {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+    }
+
+    & thead :is(th:first-child, [data-slot="table-select"] + th) {
+      z-index: 3;
+    }
+
+    & [data-slot="table-select"] {
+      box-sizing: border-box;
+      inline-size: var(--sheet-select);
+      min-inline-size: var(--sheet-select);
+      padding-inline: 0;
+      text-align: center;
+    }
+
+    & [data-slot="table-select"] + :is(th, td) {
+      inset-inline-start: var(--sheet-select);
+    }
+  }
+
+  /* The pinned column casts a shadow once the sheet scrolls sideways. */
+  [data-slot="table-container"]:has(> [data-variant="sheet"]) {
+    container-type: scroll-state;
+  }
+
+  @container scroll-state(scrollable: inline-start) {
+    [data-variant="sheet"]
+      :is(
+        :is(th, td):first-child:not([data-slot="table-select"]),
+        [data-slot="table-select"] + :is(th, td)
+      ) {
+      box-shadow: 6px 0 8px -6px color-mix(in oklch, var(--fg) 25%, transparent);
     }
   }
 

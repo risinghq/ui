@@ -25,6 +25,7 @@ import {
 import { TextareaField, TextField } from "@risinghq/ui/solid/field";
 import { Form, Toolbar } from "@risinghq/ui/solid/layout";
 import { Menu } from "@risinghq/ui/solid/menu";
+import { PolaroidStack, WordRotator } from "@risinghq/ui/solid/motifs";
 import {
   Dialog,
   DialogClose,
@@ -424,5 +425,31 @@ export function Carousels() {
         ),
       }))}
     />
+  );
+}
+
+export function Rotators() {
+  return (
+    <p style={{ "font-size": "var(--text-xl)", margin: 0 }}>
+      One kit for{" "}
+      <strong>
+        <WordRotator words={["schools", "labs", "shops", "clinics"]} />
+      </strong>
+    </p>
+  );
+}
+
+export function Polaroids() {
+  return (
+    <div style={{ "padding-block": "var(--space-6)" }}>
+      <PolaroidStack
+        label="Hand study"
+        photos={[
+          { src: "/photos/hand-1.jpg", alt: "A hand turning", caption: "1s" },
+          { src: "/photos/hand-3.jpg", alt: "An open palm", caption: "3s" },
+          { src: "/photos/hand-5.jpg", alt: "A hand closing", caption: "5s" },
+        ]}
+      />
+    </div>
   );
 }

@@ -15,3 +15,28 @@ numbers.
 ```ts
 import { Table } from "@risinghq/ui/solid/elements";
 ```
+
+## Sheet
+
+`data-variant="sheet"` draws a dense spreadsheet grid. Every cell has a border,
+the header sticks to the top, and the first column stays pinned when the grid
+scrolls sideways. A `data-slot="table-select"` cell holds a row checkbox and
+pins with the column after it. `data-selected` tints a row. A control with
+`data-row-action` shows when its row is hovered or holds focus, on a device that
+hovers.
+
+<Example name="table-sheet" />
+
+The data table takes the same look with `variant="sheet"`.
+
+```tsx
+import { DataTable } from "@risinghq/ui/solid/data-table";
+
+<DataTable
+  variant="sheet"
+  label="Customers"
+  columns={columns}
+  rows={rows}
+  rowKey={(row) => row.id}
+/>;
+```

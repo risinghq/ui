@@ -1,0 +1,184 @@
+/* Motifs: small signature pieces a page repeats, painted here and moved by
+   @risinghq/ui/rotator and @risinghq/ui/polaroids.
+
+   <span data-slot="rotator">
+     <span class="visually-hidden">Schools, labs, shops</span>
+     <span data-slot="rotator-track" aria-hidden="true">
+       <span data-slot="rotator-word" data-current>Schools</span> ..
+     </span>
+   </span>
+   <figure data-slot="polaroid" style="--tilt: -7deg">
+     <img src=".." alt=".." draggable="false" /> <figcaption>..</figcaption>
+   </figure>
+   <div data-slot="polaroid-stack">
+     ..polaroids, each with --x and --y to fan the pile
+     <button data-slot="polaroid-restack" hidden aria-label="..">..</button>
+   </div> */
+@layer rising-components {
+  /* Word rotator. Every word sits in one grid cell, so the slot is as wide
+     as the longest word and the line never shifts. */
+  [data-slot="rotator"] {
+    display: inline-block;
+    vertical-align: bottom;
+  }
+
+  [data-slot="rotator-track"] {
+    display: inline-grid;
+    overflow: hidden;
+  }
+
+  [data-slot="rotator-word"] {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    opacity: 0;
+    translate: 0 var(--rotator-distance, 0.6em);
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      translate var(--duration-slow) var(--ease-out);
+
+    &[data-current] {
+      opacity: 1;
+      translate: 0;
+    }
+
+    &[data-leaving] {
+      translate: 0 calc(-1 * var(--rotator-distance, 0.6em));
+    }
+
+    /* A word waiting its turn returns below the line unseen. */
+    &:not([data-current], [data-leaving]) {
+      transition: none;
+    }
+  }
+
+  /* Polaroid */
+  [data-slot="polaroid"] {
+    --tilt: 0deg;
+    position: relative;
+    inline-size: var(--polaroid-width, 6.5rem);
+    margin: 0;
+    padding: 0.375rem 0.375rem 1.625rem;
+    border-radius: 2px;
+    background: var(--polaroid-paper, #fff);
+    rotate: var(--tilt);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.04),
+      0 1px 1px rgb(0 0 0 / 0.06),
+      0 4px 10px -2px rgb(0 0 0 / 0.14);
+    transition:
+      rotate var(--duration-slow) var(--ease-out),
+      translate var(--duration-slow) var(--ease-out),
+      box-shadow var(--duration-slow) var(--ease-out);
+
+    & img {
+      display: block;
+      inline-size: 100%;
+      aspect-ratio: 1;
+      border-radius: 1px;
+      background: color-mix(in oklch, var(--polaroid-ink, #3b3b3b) 12%, #fff);
+      object-fit: cover;
+    }
+
+    & figcaption {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      display: grid;
+      place-items: center;
+      block-size: 1.625rem;
+      color: var(--polaroid-ink, #3b3b3b);
+      font-family: var(--polaroid-font, var(--font-sans));
+      font-size: 0.6875rem;
+      line-height: 1;
+      rotate: -2deg;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="polaroid"]:is(:hover, [data-dragging]) {
+      rotate: 0deg;
+      translate: 0 -2px;
+      box-shadow:
+        0 0 0 1px rgb(0 0 0 / 0.04),
+        0 1px 1px rgb(0 0 0 / 0.06),
+        0 14px 28px -8px rgb(0 0 0 / 0.24);
+    }
+  }
+
+  /* Polaroid stack. The photos share one grid cell; their margins fan the
+     pile and grow the cell, so the stack's box holds every photo. */
+  [data-slot="polaroid-stack"] {
+    display: inline-grid;
+
+    & > [data-slot="polaroid"] {
+      grid-area: 1 / 1;
+      margin-inline-start: var(--x, 0);
+      margin-block-start: var(--y, 0);
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-touch-callout: none;
+
+      &[data-dragging] {
+        cursor: grabbing;
+      }
+    }
+  }
+
+  [data-slot="polaroid-restack"] {
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    grid-area: 1 / 1;
+    place-self: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--control-bg);
+    color: var(--fg);
+    cursor: pointer;
+    animation: polaroid-restack-in var(--duration-slow) var(--ease-out) both;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      background: var(--control-bg-hover, var(--surface-hover));
+    }
+  }
+
+  @keyframes polaroid-restack-in {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+
+  /* Reduced motion: words cross-fade in place and photos stop easing. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="rotator-word"] {
+      translate: 0;
+      transition-property: opacity;
+    }
+
+    [data-slot="polaroid"],
+    [data-slot="polaroid-restack"] {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  :root[data-motion="off"] {
+    & [data-slot="rotator-word"] {
+      translate: 0;
+      transition-property: opacity;
+    }
+
+    & :is([data-slot="polaroid"], [data-slot="polaroid-restack"]) {
+      transition: none;
+      animation: none;
+    }
+  }
+}

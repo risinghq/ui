@@ -312,6 +312,30 @@ export const NAV: Group[] = [
       },
     ],
   },
+  {
+    title: "Motifs",
+    pages: [
+      {
+        title: "Overview",
+        href: "/motifs/",
+        description:
+          "Signature pieces a project repeats: a word rotator, polaroid photos and a spreadsheet grid.",
+        source: "motifs/index",
+      },
+      ...generated("motifs", [
+        [
+          "word-rotator",
+          "Word rotator",
+          "One word in a line that cycles through a list in place.",
+        ],
+        [
+          "polaroids",
+          "Polaroids",
+          "Photos on paper in a fanned pile that a pointer drags apart.",
+        ],
+      ]),
+    ],
+  },
 ];
 
 export const ENTRIES: Entry[] = NAV.flatMap((group) =>

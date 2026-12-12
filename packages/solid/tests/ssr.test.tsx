@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { Ascii } from "../src/ascii.tsx";
 import { Badge, Breadcrumbs, Stat } from "../src/elements.tsx";
 import { Fluid } from "../src/fluid.tsx";
+import { PolaroidStack, WordRotator } from "../src/motifs.tsx";
 import { Shot } from "../src/shot.tsx";
 
 test("renders a bare canvas on the server, options kept off the DOM", () => {
@@ -55,4 +56,23 @@ test("renders the element markup elements.css keys on", () => {
   expect(html).not.toContain("stat-delta");
   expect(html).toContain('<a href="/billing">');
   expect(html).toContain('<a href="/invoices" aria-current="page">');
+});
+
+test("renders motifs with the hooks the theme and cores read", () => {
+  const html = renderToString(() => (
+    <>
+      <WordRotator words={["fast", "kind"]} />
+      <PolaroidStack
+        label="Trip"
+        photos={[
+          { src: "/a.jpg", alt: "A" },
+          { src: "/b.jpg", alt: "B", tilt: 2 },
+        ]}
+      />
+    </>
+  )).replaceAll(/ data-hk="[^"]*"/g, "");
+  expect(html).toMatch(/data-slot="rotator-word" data-current[^>]*>fast</);
+  expect(html).toMatch(/--tilt: ?-7deg; ?--x: ?0rem; ?--y: ?0rem/);
+  expect(html).toMatch(/--tilt: ?2deg; ?--x: ?2\.5rem; ?--y: ?1\.1rem/);
+  expect(html).toMatch(/data-slot="polaroid-restack"[^>]*hidden/);
 });

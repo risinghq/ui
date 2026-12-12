@@ -46,6 +46,8 @@ export type DataTableProps<Row> = {
   actions?: (selected: string[], clear: () => void) => ReactNode;
   /** Shown in place of rows when none match. */
   empty?: (query: string) => ReactNode;
+  /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
+  variant?: "sheet";
 };
 
 function compare(a: unknown, b: unknown): number {
@@ -65,6 +67,7 @@ export function DataTable<Row>({
   selectable,
   actions,
   empty,
+  variant,
 }: DataTableProps<Row>) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
@@ -146,7 +149,7 @@ export function DataTable<Row>({
         </div>
       ) : null}
       <div data-slot="table-container">
-        <table data-slot="table" aria-label={label}>
+        <table data-slot="table" data-variant={variant} aria-label={label}>
           <thead>
             <tr>
               {selectable ? (

@@ -1,0 +1,82 @@
+<div data-slot="table-container" style="max-inline-size: 22rem">
+  <table data-slot="table" data-variant="sheet">
+    <thead>
+      <tr>
+        <th data-slot="table-select">
+          <input type="checkbox" aria-label="Select all" />
+        </th>
+        <th>Customer</th>
+        <th>Plan</th>
+        <th>Seats</th>
+        <th data-align="end">MRR</th>
+        <th>Region</th>
+        <th><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-selected>
+        <td data-slot="table-select">
+          <input type="checkbox" aria-label="Select Northwind" checked />
+        </td>
+        <td>Northwind</td>
+        <td>Team</td>
+        <td>12</td>
+        <td data-align="end">$480</td>
+        <td>us-east</td>
+        <td>
+          <button
+            type="button"
+            data-slot="button"
+            data-size="sm"
+            data-variant="ghost"
+            data-row-action
+          >
+            Open
+          </button>
+        </td>
+      </tr>
+      <tr>
+        <td data-slot="table-select">
+          <input type="checkbox" aria-label="Select Globex" />
+        </td>
+        <td>Globex</td>
+        <td>Business</td>
+        <td>40</td>
+        <td data-align="end">$2,000</td>
+        <td>eu-west</td>
+        <td>
+          <button
+            type="button"
+            data-slot="button"
+            data-size="sm"
+            data-variant="ghost"
+            data-row-action
+          >
+            Open
+          </button>
+        </td>
+      </tr>
+      <tr>
+        <td data-slot="table-select">
+          <input type="checkbox" aria-label="Select Initech" />
+        </td>
+        <td>Initech</td>
+        <td>Starter</td>
+        <td>3</td>
+        <td data-align="end">$45</td>
+        <td>sa-east</td>
+        <td>
+          <button
+            type="button"
+            data-slot="button"
+            data-size="sm"
+            data-variant="ghost"
+            data-row-action
+          >
+            Open
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 
 import { Ascii } from "../src/ascii.tsx";
 import { Fluid } from "../src/fluid.tsx";
+import { PolaroidStack, WordRotator } from "../src/motifs.tsx";
 import { Shot } from "../src/shot.tsx";
 
 // Runs in Node, where a module that reads window at import time would throw
@@ -32,4 +33,23 @@ test("renders the shot frame around its set, options kept off the DOM", () => {
   expect(html).toBe(
     '<div class="hero" aria-label="Shot" data-shot=""><div data-shot-set=""><p>set</p></div></div>',
   );
+});
+
+test("renders motifs with the hooks the theme and cores read", () => {
+  const html = renderToString(
+    <>
+      <WordRotator words={["fast", "kind"]} />
+      <PolaroidStack
+        label="Trip"
+        photos={[
+          { src: "/a.jpg", alt: "A" },
+          { src: "/b.jpg", alt: "B", tilt: 2 },
+        ]}
+      />
+    </>,
+  );
+  expect(html).toMatch(/data-slot="rotator-word" data-current[^>]*>fast</);
+  expect(html).toMatch(/--tilt: ?-7deg; ?--x: ?0rem; ?--y: ?0rem/);
+  expect(html).toMatch(/--tilt: ?2deg; ?--x: ?2\.5rem; ?--y: ?1\.1rem/);
+  expect(html).toMatch(/data-slot="polaroid-restack"[^>]*hidden/);
 });
