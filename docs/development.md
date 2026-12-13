@@ -17,7 +17,7 @@ Bun and Node.
 | `bun run build:lib` | Builds the `./build` and `./vite` entries into `packages/build/dist`.  |
 | `bun run size`      | Compares each core entry's minified gzip size with `size-budget.json`. |
 | `bun run fix`       | Applies oxlint fixes and oxfmt.                                        |
-| `bun run deploy`    | Builds and publishes to ui.rising.sh.                                  |
+| `bun run deploy`    | Builds and publishes to ui.rising.sh. A push to `master` runs it.      |
 
 ## Size budgets
 
