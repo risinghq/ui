@@ -69,6 +69,9 @@ as JavaScript.
   `@risinghq/ui/<effect>` and a component at
   `@risinghq/ui/<framework>/<effect>`. Fluid, ASCII and Shot follow breakdowns
   by [easebysrish](https://www.instagram.com/easebysrish/).
+- **Adoption.** `ui migrate` renames a project's tokens to the kit's names, and
+  `ui diff` compares its pages before and after at zero pixel tolerance
+  ([Adopt](https://ui.rising.sh/adopt/)).
 
 [Installation](https://ui.rising.sh/installation/) lists every import path.
 [Architecture](docs/architecture.md) maps the source and the scene runtime.

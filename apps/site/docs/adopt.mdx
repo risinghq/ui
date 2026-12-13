@@ -1,0 +1,98 @@
+---
+lead: own
+---
+
+<div class="lead">
+  A project moves onto the kit in two commands: one renames its tokens to the
+  kit's names, the other proves the pages look the same.
+</div>
+
+## Rename the project's tokens
+
+Write a JSON map from the project's custom property names to the kit's:
+
+```json
+{
+  "--bg": "--surface",
+  "--surface": "--card-bg",
+  "--text": "--fg",
+  "--line": "--border"
+}
+```
+
+Run it without `--write` first. It prints every rename and changes nothing:
+
+```sh
+bunx ui migrate --map tokens.json
+```
+
+```
+src/Nav.tsx:12 --text -> --fg
+src/app.css:4 --bg -> --surface
+src/app.css:5 --surface -> --card-bg
+would rename 3 names in 2 files
+```
+
+Then apply it:
+
+```sh
+bunx ui migrate --map tokens.json --write
+```
+
+The command renames every occurrence of a mapped name, in declarations, `var()`
+reads, `setProperty` calls and Tailwind arbitrary values. It renames in one
+pass, so a map can swap two names. It refuses a target name the project already
+declares and does not rename away, since that would merge two tokens.
+
+| Option       | Effect                                                             |
+| ------------ | ------------------------------------------------------------------ |
+| `--map file` | The JSON map. The leading `--` of each name is optional.           |
+| `[dir...]`   | The folders to rename in, relative to the root. Defaults to `src`. |
+| `--root dir` | The project root. Defaults to the current folder.                  |
+| `--write`    | Writes the changes.                                                |
+
+It reads `.css`, `.ts`, `.tsx`, `.js`, `.jsx`, `.astro`, `.html`, `.mdx`,
+`.svelte` and `.vue` files, and skips `node_modules`, `dist` and `.git`.
+
+## Prove the pages did not change
+
+Serve the project before and after the change, then compare them:
+
+```sh
+bunx ui diff http://localhost:4000 http://localhost:4001 / /pricing /settings
+```
+
+```
+/ desk light: 0 px
+/pricing desk light: 0 px
+/settings desk light: 12 px
+...
+FAIL 1 of 12 shots differ; images in /tmp/ui-diff
+```
+
+Each page is shot full length at a desk (1366 by 900) and a phone (390 by 844)
+viewport, in light and dark, with reduced motion, after the network is idle and
+the fonts have loaded. A pixel counts when any channel differs. The command
+exits 0 only when every shot is identical. For each shot that differs it writes
+the before, after and diff images, with the changed pixels in red.
+
+| Option                | Effect                                                          |
+| --------------------- | --------------------------------------------------------------- |
+| `[path...]`           | The pages to compare. Defaults to `/`.                          |
+| `--pages file.json`   | More pages: an array of paths or `{ "path", "click" }` objects. |
+| `--cookie name=value` | A cookie for both servers, such as a session. Repeatable.       |
+| `--out dir`           | Where the images go. Defaults to `ui-diff` in the temp folder.  |
+
+`click` names a selector clicked after load, so a page can be shot with its menu
+or dialog open:
+
+```json
+["/", { "path": "/ads", "click": "[popovertarget]" }]
+```
+
+The diff runs on Playwright, an optional peer:
+
+```sh
+bun add -d playwright
+bunx playwright install chromium-headless-shell
+```

@@ -59,6 +59,14 @@ export const NAV: Group[] = [
         source: "frameworks",
         description: "The effects as React, Solid, Svelte and Vue components.",
       },
+      {
+        title: "Adopt",
+        heading: "Adopt the kit",
+        href: "/adopt/",
+        source: "adopt",
+        description:
+          "Rename a project's tokens to the kit's and prove its pages look the same.",
+      },
     ],
   },
   {

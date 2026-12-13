@@ -25,4 +25,5 @@ jobs:
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium-headless-shell
       - run: bun run check

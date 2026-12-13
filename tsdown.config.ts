@@ -7,6 +7,7 @@ export default defineConfig({
   entry: {
     index: "packages/build/src/index.ts",
     vite: "packages/build/src/vite.ts",
+    cli: "packages/build/src/cli.ts",
   },
   outDir: "packages/build/dist",
   tsconfig: "packages/build/tsconfig.json",
