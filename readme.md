@@ -62,10 +62,10 @@ as JavaScript.
 - **Motion.** `data-enter`, `data-stagger` and `data-reveal` animate elements by
   attribute; `data-scrollbar`, `data-sticky` and `scroll-progress` style
   scrolling. Nothing moves under reduced motion or `data-motion="off"`.
-- **Effects.** [Fluid](https://ui.rising.sh/motion/fluid/),
-  [ASCII](https://ui.rising.sh/motion/ascii/),
-  [Dither](https://ui.rising.sh/motion/dither/) and
-  [Shot](https://ui.rising.sh/motion/shot/), each a scene at
+- **Effects.** [Fluid](https://ui.rising.sh/effects/fluid/),
+  [ASCII](https://ui.rising.sh/effects/ascii/),
+  [Dither](https://ui.rising.sh/effects/dither/) and
+  [Shot](https://ui.rising.sh/effects/shot/), each a scene at
   `@risinghq/ui/<effect>` and a component at
   `@risinghq/ui/<framework>/<effect>`. Fluid, ASCII and Shot follow breakdowns
   by [easebysrish](https://www.instagram.com/easebysrish/).

@@ -34,4 +34,9 @@ defaults to `var(--surface)`. Match it to the surface the block sits on.
 ```
 
 Table header rows stick on their own inside a
-[scroll area](/scroll/scroll-area/#tables).
+[scroll area](/components/scroll-area/#tables).
+
+## Browser support
+
+The stuck rule and shadow need scroll-state queries. A browser that lacks them
+leaves them out; the block still sticks.

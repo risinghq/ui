@@ -6,6 +6,7 @@ import "../shell/shell.css";
 import { DocsHeader, DocsPage, DocsSidebar } from "@risinghq/ui/solid/docs";
 import { AppShell, Main } from "@risinghq/ui/solid/shell";
 
+import { cost, kilobytes } from "../shell/cost.ts";
 import { contents, docOf, searchItems, searchPages } from "../shell/docs.ts";
 import { ENTRIES, type Entry, heading, NAV } from "../shell/nav.ts";
 import Base from "./Base.astro";
@@ -17,6 +18,7 @@ const title = entry.href === "/" ? heading(entry) : `${heading(entry)} · rising
 const ownLead = docOf(entry).frontmatter.lead === "own";
 const i = ENTRIES.indexOf(entry);
 const link = (e: Entry | undefined) => e && { title: heading(e), href: e.href };
+const css = await cost(entry);
 ---
 
 <Base title={title} description={entry.description} context="app">
@@ -38,6 +40,9 @@ const link = (e: Entry | undefined) => e && { title: heading(e), href: e.href };
         prev={link(ENTRIES[i - 1])}
         next={link(ENTRIES[i + 1])}
         headings={contents(entry)}
+        note={css === undefined
+          ? undefined
+          : `This page's examples add ${kilobytes(css)} of CSS, gzipped, to an app built with the kit's Vite plugin.`}
       >
         <slot />
       </DocsPage>

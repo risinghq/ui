@@ -115,6 +115,8 @@ export type DocsPageProps = {
   group: string;
   title: string;
   lead?: string;
+  /** A line in small print under the lead, such as the page's byte cost. */
+  note?: string;
   prev?: DocsLink;
   next?: DocsLink;
   /** The page's h2 and h3; the contents column shows from two. */
@@ -128,6 +130,7 @@ export function DocsPage({
   group,
   title,
   lead,
+  note,
   prev,
   next,
   headings = NO_HEADINGS,
@@ -139,6 +142,7 @@ export function DocsPage({
         <p className="doc-group">{group}</p>
         <h1>{title}</h1>
         {lead ? <p className="lead">{lead}</p> : null}
+        {note ? <p className="doc-note">{note}</p> : null}
         {children}
         <Pager prev={prev} next={next} />
       </article>

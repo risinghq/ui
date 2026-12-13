@@ -1,0 +1,29 @@
+import Children from "../../src/shell/Children.astro";
+
+## Contexts
+
+Every value comes from the tokens, so the same markup is compact in the app
+context and roomy in the site context. Switch the context in the header to see
+each pattern in both.
+
+## Install
+
+The theme's stylesheet holds the layout classes and the blocks.
+`@risinghq/ui/solid/layout` and `@risinghq/ui/solid/shell` render the layout
+classes as components, and `@risinghq/ui/solid/blocks` renders the blocks.
+
+```css
+@import "@risinghq/ui/theme.css";
+```
+
+```ts
+import { Dashboard, Hero, Pricing } from "@risinghq/ui/solid/blocks";
+```
+
+App blocks fill a `Main` in the app frame. Site blocks each make one section of
+a landing page and carry their own page width. The site footer is `SiteFooter`
+from the site shell.
+
+## Patterns
+
+<Children />

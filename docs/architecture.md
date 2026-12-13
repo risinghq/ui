@@ -125,11 +125,13 @@ pinned selectors.
 
 [`packages/build/src/vite.ts`](../packages/build/src/vite.ts) is the `./vite`
 export. Its `transform` hook runs after Vite compiles a sheet, and folds any
-sheet that names `data-theme` or `data-context` with `prune: false`. The same
-hook, with `transformIndexHtml`, collects the words of every other module and
-page. `generateBundle` then prunes each emitted `.css` file against those words
-plus the `var()` reads of the other emitted sheets, so a property one chunk sets
-and another reads stays.
+sheet that names `data-theme` or `data-context` with `prune: false`. It keeps
+the last result per sheet across plugin instances, so Astro's environments and
+repeated builds in one process compile each sheet once. `renderChunk` and
+`transformIndexHtml` collect the words of every tree-shaken chunk and page.
+`generateBundle` then prunes each emitted `.css` file against those words plus
+the `var()` reads of the other emitted sheets, so a property one chunk sets and
+another reads stays.
 
 [`packages/build/src/fold.ts`](../packages/build/src/fold.ts) then inlines each
 constant token. A token folds when the sheet sets it once, in a `:root` rule
@@ -490,10 +492,11 @@ bundles in place of the browser build.
 ### Documentation pages
 
 [`src/shell/nav.ts`](../apps/site/src/shell/nav.ts) is the one registry of
-documentation pages. Each entry has a title, an href, a description and a
-`source`. [`src/pages/[...slug].astro`](../apps/site/src/pages/[...slug].astro)
-builds every entry from `docs/<source>.mdx`, which holds the page body. A new
-page is one entry in `nav.ts` and one file in [`docs/`](../apps/site/docs).
+documentation pages, in five groups: Start, Foundations, Components, Patterns
+and Effects. Each entry has a title, an href, a description and a `source`.
+[`src/pages/[...slug].astro`](../apps/site/src/pages/[...slug].astro) builds
+every entry from `docs/<source>.mdx`, which holds the page body. A new page is
+one entry in `nav.ts` and one file in [`docs/`](../apps/site/docs).
 
 [`src/layouts/Doc.astro`](../apps/site/src/layouts/Doc.astro) builds the page
 from `@risinghq/ui/solid/docs` and `/shell`, with `data-context="app"`, the
@@ -507,7 +510,17 @@ the layout fills:
 - the sidebar, marking the current page with `aria-current="page"`;
 - the table of contents, from the page's markdown `##` and `###` headings, when
   it has two or more;
-- the previous and next links, in registry order.
+- the previous and next links, in registry order;
+- the page's CSS cost, from
+  [`src/shell/cost.ts`](../apps/site/src/shell/cost.ts).
+
+`cost.ts` builds an app from the page's examples and demo with Vite, Solid and
+the kit's plugin, and builds one with the theme alone. The page shows the
+gzipped difference between the two style sheets. A page with no examples shows
+no cost. Each page is its own build, because tree-shaking decides which kit
+rules survive. The first page rendered starts every page's build on a pool of
+worker threads, one per core, which run
+[`src/shell/cost-worker.ts`](../apps/site/src/shell/cost-worker.ts) from source.
 
 A page imports `LinkCards` and `Swatches` from `@risinghq/ui/solid/docs`, and
 the markdown code blocks render as its `CodeBlock`. Two Astro parts in
@@ -523,13 +536,15 @@ around every themed page. Its inline script is `prefsPrePaint` from
 files. A page under `/examples/` restores the shell state with `shellPrePaint`
 in place of the size context.
 
-A component page imports its demo from
-[`src/solid/demos.tsx`](../apps/site/src/solid/demos.tsx), built from
+A component page imports its demo from its own file in
+[`src/solid/demos/`](../apps/site/src/solid/demos), built from
 `@risinghq/ui/solid` parts inside a `Demo`. It places the demo in a
 `div.demo-slot` as a `client:load` island. Astro renders the demo at build time,
 so the page paints at its final height, and hydrates it in the browser.
 
-`/effects/` redirects to `/motion/`.
+The pages under `/layout/`, `/blocks/`, `/elements/`, `/motifs/`, `/motion/` and
+`/scroll/` redirect to their place in the five groups, listed in
+`astro.config.ts`.
 
 `/frameworks/` holds one island per adapter. Each renders the fluid scene in a
 `.demo-stage` with a phrase field bound to that framework's state:
@@ -543,7 +558,7 @@ render functions, so `tsc` checks it without a Vue compiler. `/react/`,
 The Worker in [`wrangler.jsonc`](../wrangler.jsonc) serves `apps/site/dist` as
 static assets on ui.rising.sh.
 
-### Live examples (`/layout/`, `/elements/`)
+### Live examples
 
 A documentation page writes `<Example name="NAME" />`, and
 [`Example.astro`](../apps/site/src/shell/Example.astro) shows the example from
@@ -560,7 +575,7 @@ A documentation page writes `<Example name="NAME" />`, and
 An unknown name fails the build. `tsconfig.solid.json` type-checks each
 `app.tsx` against the components it imports.
 
-### Motion playgrounds (`/motion/`)
+### Effect playgrounds (`/effects/`)
 
 The enter, stagger, reveal and view-transition pages show `motion.css` through
 live examples. Each effect page (`ascii`, `dither`, `fluid`, `shot`) writes

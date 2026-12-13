@@ -2,8 +2,8 @@ import Children from "../../src/shell/Children.astro";
 
 ## Install
 
-The theme's stylesheet holds the CSS motion. The canvas effects ship in
-`@risinghq/ui` and its framework paths, such as `@risinghq/ui/react/fluid`.
+The theme's stylesheet holds the foundations: the tokens, the base styles,
+scrollbars and the CSS motion. They need no JavaScript.
 
 ```css
 @import "@risinghq/ui/theme.css";
@@ -11,16 +11,18 @@ The theme's stylesheet holds the CSS motion. The canvas effects ship in
 
 ## Attributes
 
-| Attribute      | Plays                                                        |
-| -------------- | ------------------------------------------------------------ |
-| `data-enter`   | When the element first renders, is shown, opens or closes.   |
-| `data-stagger` | `data-enter` on each child, one after another.               |
-| `data-reveal`  | As the element scrolls through the nearest scroll container. |
+| Attribute        | Gives                                                             |
+| ---------------- | ----------------------------------------------------------------- |
+| `data-enter`     | Motion when the element first renders, is shown, opens or closes. |
+| `data-stagger`   | `data-enter` on each child, one after another.                    |
+| `data-reveal`    | Motion as the element scrolls through its scroll container.       |
+| `data-scrollbar` | A thin, hidden or native scrollbar on any scroller.               |
 
-The value picks the movement. Empty fades. `rise`, `scale` and `blur` add to the
-fade and combine: `data-enter="rise blur"`.
+The motion value picks the movement. Empty fades. `rise`, `scale` and `blur` add
+to the fade and combine: `data-enter="rise blur"`.
+[Scroll reveal](/effects/reveal/) shows `data-reveal`.
 
-## Tokens
+## Motion tokens
 
 | Token              | Default                |
 | ------------------ | ---------------------- |
@@ -49,6 +51,6 @@ one still frame, and the CSS motion and view transitions end at once.
 <html data-motion="off"></html>
 ```
 
-## Pages
+## Foundations
 
 <Children />

@@ -60,6 +60,18 @@ describe("ui vite plugin", () => {
     );
   });
 
+  it("drops the rules only a tree-shaken export names", async () => {
+    const root = app(SHEET, `import { late } from "./lib.ts";\nlate();`);
+    writeFileSync(
+      join(root, "lib.ts"),
+      `export const late = () => { document.body.className = "late"; };\n` +
+        `export const ghost = () => { document.body.className = "ghost"; };\n`,
+    );
+    expect(await builtCss(root, { theme: "dusk" })).toBe(
+      ".card{color:oklch(50% .1 270)}.late{color:#00f}",
+    );
+  });
+
   it("keeps a token a script sets as a var()", async () => {
     const root = app(SHEET, `document.body.style.setProperty("--hue", "10");`);
     expect(await builtCss(root, { theme: "dusk" })).toBe(

@@ -9,8 +9,8 @@
  * `uiVisitor` does, so the markup sets neither attribute. In a build, each
  * emitted `.css` file then loses the rules, custom properties and keyframes
  * nothing uses, and `foldConstants` inlines the tokens nothing overrides. The
- * words come from every module and HTML page the build transformed, so no
- * content globs are needed. The build warns when a text role in a sheet falls
+ * words come from every rendered chunk and HTML page, so no content globs are
+ * needed. The build warns when a text role in a sheet falls
  * below WCAG AA contrast (`checkContrast`). Dev keeps every rule and token.
  */
 import { transform } from "lightningcss";
@@ -31,6 +31,20 @@ const CSS = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
 const NOT_A_SHEET = /[?&](?:raw|url|worker|sharedworker)\b/;
 const PINNED = /data-(?:theme|context)/;
 const WORD = /[\w-]+/g;
+
+// Pinning is a pure function of the options and the sheet. Astro's client and
+// server environments, and every build one process runs, compile the same
+// sheets, so the last result for each sheet is shared across plugin instances.
+const pinnedSheets = new Map<string, { code: string; css: string }>();
+
+function pin(id: string, code: string, options: UiPluginOptions): string {
+  const key = JSON.stringify([options.theme, options.context, id]);
+  const last = pinnedSheets.get(key);
+  if (last?.code === code) return last.css;
+  const css = compile(id, code, { ...options, prune: false }, false);
+  pinnedSheets.set(key, { code, css });
+  return css;
+}
 
 function compile(
   filename: string,
@@ -63,17 +77,23 @@ export function ui(options: UiPluginOptions = {}): Plugin {
     // A normal-order transform runs after Vite's CSS compile and before the
     // sheet becomes a module, so it sees plain CSS.
     transform(code, id) {
-      if (NOT_A_SHEET.test(id)) return null;
-      if (!CSS.test(id)) {
-        addWords(code);
-        return null;
-      }
+      if (NOT_A_SHEET.test(id) || !CSS.test(id)) return null;
       if (!PINNED.test(code)) return null;
-      const css = compile(id, code, { ...options, prune: false }, false);
-      return { code: css, map: null };
+      return { code: pin(id, code, options), map: null };
     },
-    transformIndexHtml(html) {
-      addWords(html);
+    // Words come from the tree-shaken chunks, not the transformed modules: a
+    // barrel import transforms a whole library whose unused parts would
+    // otherwise keep their rules.
+    renderChunk(code) {
+      addWords(code);
+      return null;
+    },
+    // A pre hook runs while Vite parses the page, before any generateBundle.
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        addWords(html);
+      },
     },
     generateBundle(_, bundle) {
       const sheets = Object.values(bundle).filter(

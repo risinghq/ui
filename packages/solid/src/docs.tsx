@@ -103,6 +103,8 @@ export type DocsPageProps = ParentProps<{
   group: string;
   title: string;
   lead?: string;
+  /** A line in small print under the lead, such as the page's byte cost. */
+  note?: string;
   prev?: DocsLink;
   next?: DocsLink;
   /** The page's h2 and h3; the contents column shows from two. */
@@ -118,6 +120,9 @@ export function DocsPage(props: DocsPageProps) {
         <h1>{props.title}</h1>
         <Show when={props.lead}>
           <p class="lead">{props.lead}</p>
+        </Show>
+        <Show when={props.note}>
+          <p class="doc-note">{props.note}</p>
         </Show>
         {props.children}
         <Pager prev={props.prev} next={props.next} />

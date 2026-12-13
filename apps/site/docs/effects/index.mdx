@@ -1,0 +1,32 @@
+import Children from "../../src/shell/Children.astro";
+
+## Install
+
+The theme's stylesheet paints the effects. The canvas effects ship in
+`@risinghq/ui` and its framework paths, such as `@risinghq/ui/react/fluid`. The
+motifs' behaviour ships in `@risinghq/ui/rotator` and `@risinghq/ui/polaroids`,
+and each framework path wraps both, such as `@risinghq/ui/solid/motifs`.
+
+```css
+@import "@risinghq/ui/theme.css";
+```
+
+## Spreadsheet grid
+
+The sheet table is a variant of the [table](/components/table/#sheet): dense
+rows, a pinned first column and a control that shows on row hover.
+
+## Browser support
+
+Scroll progress needs scroll timelines. A browser that lacks them leaves the bar
+out, and the page scrolls as usual.
+
+## Reduced motion
+
+Under `prefers-reduced-motion: reduce`, or `data-motion="off"` on `<html>`, the
+canvas effects draw one still frame, the rotator's words cross-fade in place and
+a restack puts the photos back at once.
+
+## Effects
+
+<Children />
