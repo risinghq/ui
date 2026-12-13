@@ -38,6 +38,7 @@
     "./theme.css": "./packages/theme/src/index.css",
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",
+    "./theme/docs": "./packages/theme/src/docs.ts",
     "./theme/*": "./packages/theme/src/*",
     "./build": {
       "types": "./packages/build/dist/index.d.mts",

@@ -6,6 +6,7 @@
 
 import "@risinghq/ui/theme/components.css";
 import "@risinghq/ui/theme/docs.css";
+import { fitExamples } from "@risinghq/ui/theme/docs";
 import { startShell } from "@risinghq/ui/theme/shell";
 import type { CommandData } from "@ui-sdk/react/command";
 import {
@@ -52,6 +53,7 @@ export function DocsHeader({
 }: DocsHeaderProps) {
   useEffect(() => {
     startShell();
+    fitExamples();
   }, []);
   return (
     <AppHeader>
@@ -227,8 +229,8 @@ export type ExampleProps = {
   file?: string;
   /** Markup placed in the page as the preview. */
   html?: string;
-  /** A full page shown in a fixed-height frame, so it lays out against its
-   * own viewport. Used when there is no `html`. */
+  /** A full page in a browser frame, laid out against its own viewport and
+   * scaled to the column by fitExamples. Used when there is no `html`. */
   src?: string;
   title?: string;
 };
@@ -243,16 +245,24 @@ export function Example({ code, file, html, src, title }: ExampleProps) {
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
-        // The frame shows a page of the same site, whose module scripts and
-        // stored shell state need its own origin; a sandbox with scripts and
-        // same-origin adds no protection.
-        // oxlint-disable-next-line react/iframe-missing-sandbox
-        <iframe
-          className="example-preview"
-          src={src}
-          title={title}
-          loading="lazy"
-        />
+        <>
+          <div className="example-bar">
+            <span>{src}</span>
+            <a href={src}>Open full page</a>
+          </div>
+          <div className="example-viewport">
+            {/* The frame shows a page of the same site, whose module scripts
+                and stored shell state need its own origin; a sandbox with
+                scripts and same-origin adds no protection. */}
+            {/* oxlint-disable-next-line react/iframe-missing-sandbox */}
+            <iframe
+              className="example-frame"
+              src={src}
+              title={title}
+              loading="lazy"
+            />
+          </div>
+        </>
       )}
       <details
         className="example-code"
@@ -260,7 +270,6 @@ export function Example({ code, file, html, src, title }: ExampleProps) {
       >
         <summary>
           <span>{file ?? "Code"}</span>
-          {!html && src ? <a href={src}>Open full page</a> : null}
         </summary>
         <CodeBlock>
           <code>{code}</code>

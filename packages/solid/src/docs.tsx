@@ -6,6 +6,7 @@
 
 import "@risinghq/ui/theme/components.css";
 import "@risinghq/ui/theme/docs.css";
+import { fitExamples } from "@risinghq/ui/theme/docs";
 import { startShell } from "@risinghq/ui/theme/shell";
 import type { JSX } from "@solidjs/web";
 import type { CommandData } from "@ui-sdk/solid/command";
@@ -39,7 +40,10 @@ export type DocsHeaderProps = {
 };
 
 export function DocsHeader(props: DocsHeaderProps) {
-  onSettled(() => startShell());
+  onSettled(() => {
+    startShell();
+    fitExamples();
+  });
   return (
     <AppHeader>
       <Logo href="/">
@@ -218,8 +222,8 @@ export type ExampleProps = {
   file?: string;
   /** Markup placed in the page as the preview. */
   html?: string;
-  /** A full page shown in a fixed-height frame, so it lays out against its
-   * own viewport. Used when there is no `html`. */
+  /** A full page in a browser frame, laid out against its own viewport and
+   * scaled to the column by fitExamples. Used when there is no `html`. */
   src?: string;
   title?: string;
 };
@@ -232,16 +236,24 @@ export function Example(props: ExampleProps) {
       <Show
         when={props.html}
         fallback={
-          // The frame shows a page of the same site, whose module scripts and
-          // stored shell state need its own origin; a sandbox with scripts and
-          // same-origin adds no protection.
-          // oxlint-disable-next-line react/iframe-missing-sandbox
-          <iframe
-            class="example-preview"
-            src={props.src}
-            title={props.title}
-            loading="lazy"
-          />
+          <>
+            <div class="example-bar">
+              <span>{props.src}</span>
+              <a href={props.src}>Open full page</a>
+            </div>
+            <div class="example-viewport">
+              {/* The frame shows a page of the same site, whose module
+                  scripts and stored shell state need its own origin; a
+                  sandbox with scripts and same-origin adds no protection. */}
+              {/* oxlint-disable-next-line react/iframe-missing-sandbox */}
+              <iframe
+                class="example-frame"
+                src={props.src}
+                title={props.title}
+                loading="lazy"
+              />
+            </div>
+          </>
         }
       >
         {(html) => <div class="example-preview" innerHTML={html()} />}
@@ -249,9 +261,6 @@ export function Example(props: ExampleProps) {
       <details class="example-code" open={open()}>
         <summary>
           <span>{props.file ?? "Code"}</span>
-          <Show when={!props.html && props.src}>
-            {(src) => <a href={src()}>Open full page</a>}
-          </Show>
         </summary>
         <CodeBlock>
           <code>{props.code}</code>
