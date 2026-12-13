@@ -66,6 +66,13 @@ custom property, `@keyframes` and `@property` that no module or HTML page uses.
 Astro takes the same plugin in `vite.plugins`. The project adds `vite` and
 `lightningcss` as dev dependencies.
 
+A static generator that renders its pages outside the Vite bundle names its
+templates, so the classes they use count:
+
+```ts
+ui({ content: ["src/**/*.tsx"] });
+```
+
 A build without Vite calls the [lightningcss](https://lightningcss.dev) visitor
 from `@risinghq/ui/build` and names the files that hold its markup:
 

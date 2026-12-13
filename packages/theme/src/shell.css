@@ -49,6 +49,11 @@
     --panel-max: 40rem;
     --topbar-height: 2.75rem;
     --tabbar-height: 3.5rem;
+  }
+
+  /* An anchor jump stops below the sticky header that covers the viewport's
+     top; a page without one keeps the browser's default. */
+  :root:has(.site-header, .app-header) {
     scroll-padding-block-start: calc(var(--header-height) + var(--space-4));
   }
 
