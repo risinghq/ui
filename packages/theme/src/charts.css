@@ -1,0 +1,469 @@
+/* Charts and data displays keyed on data-slot. The Solid and React charts
+   render this markup from @risinghq/ui/chart; the bar list and the tracker are
+   plain HTML. Every position is a custom property holding a fraction of the
+   plot, so the markup scales with its box and the server renders it final.
+   Markup:
+
+   <figure data-slot="chart">
+     <figcaption data-slot="chart-header">
+       <p data-slot="chart-title">..</p> <p data-slot="chart-description">..</p>
+       <p data-slot="chart-legend"> <span style="--series: ..">..</span> </p>
+     </figcaption>
+     <div data-slot="chart-body">
+       <div data-slot="chart-y"> <span style="--at: 0.5">20k</span> </div>
+       <div data-slot="chart-plot" role="img" aria-label=".." tabindex="0">
+         <span data-slot="chart-rule" style="--at: 0.5"></span>
+         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+           <path data-slot="chart-line" style="--series: var(--chart-1)" d=".." />
+         </svg>
+         <span data-slot="chart-bar" style="--x: ..; --w: ..; --y0: ..; --y1: ..">
+       </div>
+       <div data-slot="chart-labels"> <span style="--at: 0.8">Series</span> </div>
+       <div data-slot="chart-x"> <span style="--at: 0">Jan</span> </div>
+     </div>
+     <p data-slot="chart-source">..</p>
+   </figure>
+   <span data-slot="sparkline"> <svg viewBox="0 0 100 100" ..>..</svg> </span>
+   <ol data-slot="bar-list">
+     <li style="--share: 0.8"> <span data-slot="bar-list-name">..</span>
+       <span data-slot="bar-list-value">..</span> </li>
+   </ol>
+   <div data-slot="tracker" role="img" aria-label="..">
+     <span data-tone="success" title=".."></span>
+   </div> */
+@layer rising-components {
+  [data-slot="chart"] {
+    --chart-height: 16rem;
+
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    min-inline-size: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="chart-header"] {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  [data-slot="chart-title"] {
+    margin: 0;
+    color: var(--fg);
+    font-size: var(--text-base);
+    font-weight: var(--weight-strong);
+    text-wrap: balance;
+  }
+
+  [data-slot="chart-description"],
+  [data-slot="chart-source"] {
+    margin: 0;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  [data-slot="chart-source"] {
+    color: var(--fg-subtle);
+    font-size: var(--text-xs);
+  }
+
+  /* A bar chart with several series names them here; a line chart labels
+     each line at its end instead. */
+  [data-slot="chart-legend"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+
+    & > span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+
+      &::before {
+        content: "";
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 2px;
+        background: var(--series);
+      }
+    }
+  }
+
+  /* The y labels, the plot and the direct labels share a row as tall as the
+     chart; the x labels sit under the plot. Each label column stacks its
+     labels in one cell, so it is as wide as its widest label. */
+  [data-slot="chart-body"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: var(--chart-height) auto;
+    color: var(--chart-axis);
+    font-size: var(--text-xs);
+    line-height: 1;
+  }
+
+  :is([data-slot="chart-y"], [data-slot="chart-labels"]) {
+    display: grid;
+
+    & > span {
+      grid-area: 1 / 1;
+      align-self: end;
+      translate: 0 calc(50% - var(--at) * var(--chart-height));
+      white-space: nowrap;
+    }
+  }
+
+  [data-slot="chart-y"] {
+    padding-inline-end: var(--space-2);
+
+    & > span {
+      justify-self: end;
+    }
+  }
+
+  [data-slot="chart-labels"] {
+    padding-inline-start: var(--space-2);
+  }
+
+  [data-slot="chart-labels"] > span {
+    color: var(--series, var(--fg-muted));
+    font-weight: var(--weight-medium);
+
+    &[data-context] {
+      color: var(--fg-subtle);
+      font-weight: var(--weight-regular);
+    }
+  }
+
+  [data-slot="chart-x"] {
+    position: relative;
+    grid-column: 2;
+    block-size: 1.75em;
+
+    & > span {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: calc(var(--at) * 100%);
+      translate: -50% 0;
+      white-space: nowrap;
+    }
+    & > [data-edge="start"] {
+      translate: 0 0;
+    }
+    & > [data-edge="end"] {
+      translate: -100% 0;
+    }
+    /* The ticks are picked for a full-width plot; a phone-width one keeps
+       every other inner label so they never touch. */
+    @container (inline-size < 24rem) {
+      & > span:nth-child(even):not([data-edge="end"]) {
+        display: none;
+      }
+    }
+  }
+
+  [data-slot="chart-plot"] {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    outline: none;
+    touch-action: pan-y;
+
+    &:focus-visible {
+      border-radius: var(--radius-sm);
+      box-shadow: var(--focus-ring);
+    }
+
+    & > svg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
+  }
+
+  [data-slot="chart-rule"] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--at) * 100%);
+    border-block-start: 1px solid var(--chart-grid);
+
+    &[data-zero] {
+      border-color: var(--chart-axis);
+    }
+  }
+
+  [data-slot="chart-reference"] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--at) * 100%);
+    border-block-start: 1px dashed var(--fg-muted);
+
+    & > span {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-end: var(--space-1);
+      color: var(--fg-muted);
+      font-weight: var(--weight-medium);
+    }
+  }
+
+  [data-slot="chart-band"] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc((1 - var(--y1)) * 100%) calc(var(--y0) * 100%);
+    background: var(--chart-band);
+
+    & > span {
+      position: absolute;
+      inset: var(--space-2) auto auto var(--space-2);
+      color: var(--fg-muted);
+    }
+  }
+
+  :is([data-slot="chart-line"], [data-slot="chart-area"]) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  [data-slot="chart-line"] {
+    fill: none;
+    stroke: var(--series);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+
+    &[data-context] {
+      stroke-width: 1.5px;
+    }
+  }
+
+  [data-slot="chart-area"] {
+    fill: color-mix(in oklch, var(--series) 14%, transparent);
+    stroke: none;
+  }
+
+  [data-slot="chart-bar"] {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * 100%);
+    inset-block-end: calc(var(--y0) * 100%);
+    inline-size: max(1px, calc(var(--w) * 100% - 1px));
+    block-size: calc((var(--y1) - var(--y0)) * 100%);
+    border-radius: 2px 2px 0 0;
+    background: var(--series);
+    transition: opacity var(--duration-fast) var(--ease-out);
+
+    &[data-negative] {
+      border-radius: 0 0 2px 2px;
+    }
+    [data-slot="chart-plot"][data-active] &:not([data-active]) {
+      opacity: 0.4;
+    }
+  }
+
+  /* The hover and keyboard readout: a rule at the label, a dot on each line
+     and a card listing the values. */
+  [data-slot="chart-cursor"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--at) * 100%);
+    border-inline-start: 1px solid var(--chart-axis);
+    pointer-events: none;
+  }
+
+  [data-slot="chart-dot"] {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * 100%);
+    inset-block-end: calc(var(--y) * 100%);
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    translate: -50% 50%;
+    border-radius: var(--radius-full);
+    background: var(--series);
+    box-shadow: 0 0 0 2px var(--surface);
+    pointer-events: none;
+  }
+
+  [data-slot="chart-readout"] {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--at) * 100%);
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: var(--space-1) var(--space-4);
+    min-inline-size: 9rem;
+    margin-inline-start: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-2);
+    color: var(--fg);
+    font-size: var(--text-xs);
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+
+    &[data-side="start"] {
+      translate: -100% 0;
+      margin-inline-start: calc(var(--space-3) * -1);
+    }
+
+    & > p {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: var(--fg-muted);
+    }
+
+    & > span:nth-of-type(odd) {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--fg-muted);
+
+      &::before {
+        content: "";
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 2px;
+        background: var(--series);
+      }
+    }
+    & > span:nth-of-type(even) {
+      justify-self: end;
+      font-weight: var(--weight-medium);
+    }
+  }
+
+  /* A line, area or column chart with no axes, sized by its container. The
+     dot marks the last value. */
+  [data-slot="sparkline"] {
+    --series: var(--chart-1);
+
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 2rem;
+
+    & > svg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
+
+    & rect {
+      fill: var(--series);
+    }
+
+    & > [data-slot="chart-dot"] {
+      inline-size: 0.375rem;
+      block-size: 0.375rem;
+      box-shadow: none;
+    }
+
+    & > [data-slot="chart-reference"] {
+      border-color: var(--chart-axis);
+    }
+
+    /* Word-sized inside running text. */
+    :is(p, li) > & {
+      display: inline-block;
+      inline-size: 4em;
+      block-size: 1em;
+      vertical-align: -0.125em;
+      margin-inline: 0.25em;
+    }
+  }
+
+  [data-slot="stat-chart"] {
+    grid-column: 1 / -1;
+    margin-block-start: var(--space-2);
+  }
+
+  /* Ranked rows, each with a bar as long as its value's share of the
+     largest. A bar never drops under 2% so a small value still shows. */
+  [data-slot="bar-list"] {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+
+    & > li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-4);
+      isolation: isolate;
+    }
+  }
+
+  [data-slot="bar-list-name"] {
+    position: relative;
+    padding: var(--space-1) var(--space-2);
+    overflow: hidden;
+    color: var(--fg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: max(2%, calc(var(--share) * 100%));
+      border-radius: var(--radius-sm);
+      background: color-mix(in oklch, var(--chart-1) 18%, transparent);
+    }
+
+    &:is(a) {
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  [data-slot="bar-list-value"] {
+    color: var(--fg-muted);
+  }
+
+  /* A row of periods coloured by state, such as daily uptime. */
+  [data-slot="tracker"] {
+    display: flex;
+    gap: 2px;
+    block-size: 2rem;
+
+    & > span {
+      --tone: var(--chart-context);
+
+      flex: 1;
+      min-inline-size: 2px;
+      border-radius: 2px;
+      background: var(--tone);
+
+      &[data-tone="success"] {
+        --tone: var(--success);
+      }
+      &[data-tone="warning"] {
+        --tone: var(--warning);
+      }
+      &[data-tone="danger"] {
+        --tone: var(--danger);
+      }
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+  }
+}

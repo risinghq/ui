@@ -149,6 +149,16 @@ export const NAV: Group[] = [
         ["status", "Status", "A coloured dot before a label."],
         ["card", "Card", "A raised box with a header, content and footer."],
         ["stat", "Stat", "A label, a value and how it moved."],
+        [
+          "chart",
+          "Line and bar chart",
+          "Values over time or by category, with a readout on hover and keys.",
+        ],
+        [
+          "sparkline",
+          "Sparkline, bar list and tracker",
+          "A word-sized chart, ranked rows and a row of states.",
+        ],
         ["table", "Table", "Rows of data that scroll sideways on their own."],
         ["list", "List", "Rows of text with a badge, value or action."],
         [
