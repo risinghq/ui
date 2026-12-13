@@ -124,11 +124,16 @@
       background-color var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out),
       box-shadow var(--duration-fast) var(--ease-out),
-      scale var(--duration-fast) var(--ease-out),
-      translate var(--duration-fast) var(--ease-out);
+      scale var(--duration-slow) var(--ease-out),
+      translate var(--duration-slow) var(--ease-out);
 
     &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
       background: color-mix(in oklch, var(--fg) 4%, var(--control-bg));
+    }
+
+    /* The press lands at once and the release settles slowly. */
+    &:active {
+      transition-duration: var(--duration-fast);
     }
 
     &:focus-visible {
@@ -731,11 +736,28 @@
     transition:
       opacity var(--duration) var(--ease-out),
       scale var(--duration) var(--ease-out),
-      translate var(--duration) var(--ease-out);
+      translate var(--duration) var(--ease-out),
+      filter var(--duration) var(--ease-out);
 
     &:is([data-starting-style], [data-ending-style]) {
       opacity: 0;
     }
+
+    /* A popup leaves faster than it came, accelerating away. */
+    &[data-ending-style] {
+      transition-duration: var(--duration-fast);
+      transition-timing-function: var(--ease-in);
+    }
+  }
+
+  /* A surface comes into focus as it opens: a 2px blur clears with the scale. */
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="popover-content"],
+    [data-slot="menu-content"],
+    [data-slot="select-content"]
+  ):is([data-starting-style], [data-ending-style]) {
+    filter: blur(2px);
   }
 
   [data-slot="dialog-backdrop"] {

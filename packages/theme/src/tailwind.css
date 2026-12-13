@@ -42,6 +42,7 @@
   --shadow-3: var(--shadow-3);
 
   --ease-out: var(--ease-out);
+  --ease-in: var(--ease-in);
   --ease-in-out: var(--ease-in-out);
 
   --color-surface: var(--surface);

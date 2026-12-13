@@ -42,9 +42,35 @@ export function getScheme(): Scheme {
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function setScheme(scheme: Scheme) {
-  root().dataset.scheme = scheme;
-  save("scheme", scheme);
+/** Sets the scheme. Given the point the reader clicked, the new scheme
+ * spreads from it in a view transition; motion.css draws the circle. */
+export function setScheme(scheme: Scheme, from?: { x: number; y: number }) {
+  const apply = () => {
+    root().dataset.scheme = scheme;
+    save("scheme", scheme);
+  };
+  const still =
+    root().dataset.motion === "off" ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!from || still || !document.startViewTransition) return apply();
+  const r = root();
+  const radius = Math.hypot(
+    Math.max(from.x, innerWidth - from.x),
+    Math.max(from.y, innerHeight - from.y),
+  );
+  r.style.setProperty("--scheme-x", `${from.x}px`);
+  r.style.setProperty("--scheme-y", `${from.y}px`);
+  r.style.setProperty("--scheme-r", `${radius}px`);
+  r.dataset.schemeSwitch = "";
+  document.startViewTransition(apply).finished.finally(() => {
+    delete r.dataset.schemeSwitch;
+  });
+}
+
+/** The centre of an element, for setScheme's origin. */
+export function centreOf(el: Element) {
+  const box = el.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 }
 
 export function getContext(): Context {
