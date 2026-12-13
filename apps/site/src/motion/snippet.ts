@@ -3,11 +3,9 @@
 import type { Effect } from "./effects.ts";
 
 export const FRAMEWORKS = [
-  ["vanilla", "TypeScript"],
-  ["react", "React"],
   ["solid", "Solid"],
-  ["svelte", "Svelte"],
-  ["vue", "Vue"],
+  ["react", "React"],
+  ["vanilla", "TypeScript"],
 ] as const;
 
 export type Framework = (typeof FRAMEWORKS)[number][0];
@@ -22,32 +20,23 @@ function object(options: Record<string, unknown>): string {
   return line.length <= 60 ? line : `{\n  ${parts.join(",\n  ")},\n}`;
 }
 
-type Attr = (key: string, value: unknown) => string;
-
 // String props stay plain attributes; every other value is an expression.
-const jsx: Attr = (k, v) =>
+const attr = (k: string, v: unknown): string =>
   typeof v === "string" ? `${k}=${literal(v)}` : `${k}={${literal(v)}}`;
-
-const vue: Attr = (k, v) =>
-  typeof v === "string"
-    ? `${k}=${literal(v)}`
-    : `:${k}='${literal(v).replaceAll("'", "&#39;")}'`;
 
 function tag(
   name: string,
   options: Record<string, unknown>,
-  attr: Attr,
   children: string | null,
-  indent = "",
 ): string {
   const attrs = Object.entries(options).map(([k, v]) => attr(k, v));
   const inline = `<${name}${attrs.map((a) => ` ${a}`).join("")}`;
   const open =
-    inline.length + indent.length <= 60
+    inline.length <= 60
       ? inline
-      : `<${name}\n${attrs.map((a) => `${indent}  ${a}`).join("\n")}\n${indent}`;
+      : `<${name}\n${attrs.map((a) => `  ${a}`).join("\n")}\n`;
   if (children === null) return `${open}${open === inline ? " " : ""}/>`;
-  return `${open}>\n${indent}  ${children}\n${indent}</${name}>`;
+  return `${open}>\n  ${children}\n</${name}>`;
 }
 
 /** The snippet for `effect` with `options`, in `framework`. */
@@ -74,23 +63,7 @@ mount(${name}, canvas${opts ? `, ${opts}` : ""});`;
   }
 
   const from = `@risinghq/ui/${framework}/${name}`;
-  if (framework === "svelte") {
-    return `<script>
-  import { ${component} } from "${from}";
-</script>
-
-${tag(component, options, jsx, isShot ? "<Dashboard />" : null)}`;
-  }
-  if (framework === "vue") {
-    return `<script setup>
-import { ${component} } from "${from}";
-</script>
-
-<template>
-  ${tag(component, options, vue, children, "  ")}
-</template>`;
-  }
   return `import { ${component} } from "${from}";
 
-${tag(component, options, jsx, children)}`;
+${tag(component, options, children)}`;
 }

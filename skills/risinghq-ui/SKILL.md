@@ -2,9 +2,9 @@
 name: risinghq-ui
 description:
   Add a risinghq/ui effect (fluid gradient, ASCII glyphs, dithered picture,
-  cinematic shot of live markup) to a React, Solid, Svelte or Vue project from
-  the @risinghq/ui package, and set its options; or give a site the shared
-  risinghq theme (Geist type, colour roles, spacing tokens, enter, stagger and
+  cinematic shot of live markup) to a Solid or React project from the
+  @risinghq/ui package, and set its options; or give a site the shared risinghq
+  theme (Geist type, colour roles, spacing tokens, enter, stagger and
   scroll-reveal motion) and the styles for the @ui-sdk components. Use when a
   project wants one of the effects on ui.rising.sh or the risinghq look.
 ---
@@ -20,8 +20,8 @@ imports both from the `@risinghq/ui` package and does not copy its files.
 bun add @risinghq/ui
 ```
 
-The package ships TypeScript, Svelte and CSS source that the project's Vite,
-Astro or Bun build compiles.
+The package ships TypeScript and CSS source that the project's Vite, Astro or
+Bun build compiles.
 
 The package brings no dependencies of its own. Add what the imports use: the
 framework, `@ui-sdk/core` with the framework's `@ui-sdk` adapter for components,
@@ -36,8 +36,7 @@ fails the build with an unresolved import that names it.
 | `@risinghq/ui/theme.css`        | The theme                                        |
 | `@risinghq/ui/theme/<file>.css` | One theme file, such as `fonts.css`              |
 
-Effects: `fluid`, `ascii`, `dither`, `shot`. Frameworks: `react`, `solid`,
-`svelte`, `vue`.
+Effects: `fluid`, `ascii`, `dither`, `shot`. Frameworks: `solid`, `react`.
 
 Complete when the import below typechecks and the page shows the canvas.
 
@@ -80,8 +79,8 @@ resolves in devtools.
 ## Components
 
 `@risinghq/ui/theme/components.css` styles the headless `@ui-sdk` components
-(`@ui-sdk/react`, `/solid`, `/svelte` or `/vue`). Import it right after the
-theme. Use the components unstyled and set variants as attributes:
+(`@ui-sdk/solid` or `@ui-sdk/react`). Import it right after the theme. Use the
+components unstyled and set variants as attributes:
 `data-variant="primary" | "ghost" | "danger"` and `data-size="sm" | "lg"` on a
 button or trigger. A checkbox, radio or select indicator left empty gets a drawn
 mark; one with an icon shows the icon.
@@ -90,12 +89,12 @@ Complete when a `<Button data-variant="primary">` renders in the accent colour.
 
 ## Blocks
 
-In any of the four frameworks, build a screen from blocks before you lay out
-parts by hand. `@risinghq/ui/solid/blocks`, `/react/blocks`, `/svelte/blocks`
-and `/vue/blocks` export `Dashboard`, `SettingsPage` with `SettingsSection`, and
-`ListDetail` for an app's main column, and `Hero`, `LogoRow`, `Features`,
-`Pricing` and `FAQ` for a landing page, which ends in `SiteFooter` from
-`/shell`. Each block takes data and copy as props.
+Build a screen from blocks before you lay out parts by hand.
+`@risinghq/ui/solid/blocks` and `/react/blocks` export `Dashboard`,
+`SettingsPage` with `SettingsSection`, and `ListDetail` for an app's main
+column, and `Hero`, `LogoRow`, `Features`, `Pricing` and `FAQ` for a landing
+page, which ends in `SiteFooter` from `/shell`. Each block takes data and copy
+as props.
 
 ```tsx
 import { Dashboard } from "@risinghq/ui/solid/blocks";
@@ -139,18 +138,13 @@ the `<canvas>`. Size the canvas with CSS; the scene sizes its backing store to
 the box, capped by `maxWidth`. Give it an `aria-label`.
 
 ```tsx
-import { Fluid } from "@risinghq/ui/react/fluid";
+import { Fluid } from "@risinghq/ui/solid/fluid";
 
-<Fluid
-  phrase="Hello"
-  wave={0.41}
-  className="hero"
-  aria-label="A fluid gradient"
-/>;
+<Fluid phrase="Hello" wave={0.41} class="hero" aria-label="A fluid gradient" />;
 ```
 
 ```tsx
-import { Ascii } from "@risinghq/ui/react/ascii";
+import { Ascii } from "@risinghq/ui/solid/ascii";
 
 <Ascii source="/hand.mp4" cols={60} aria-label="A hand drawn in glyphs" />;
 ```
@@ -159,15 +153,14 @@ import { Ascii } from "@risinghq/ui/react/ascii";
 size such as 1440 by 900. Size the frame with CSS.
 
 ```tsx
-import { Shot } from "@risinghq/ui/react/shot";
+import { Shot } from "@risinghq/ui/solid/shot";
 
-<Shot aperture={28} className="hero" role="img" aria-label="Our dashboard">
-  <Dashboard style={{ width: 1440, height: 900 }} />
+<Shot aperture={28} class="hero" role="img" aria-label="Our dashboard">
+  <Dashboard style={{ width: "1440px", height: "900px" }} />
 </Shot>;
 ```
 
-Solid takes `class`. Svelte imports from `@risinghq/ui/svelte/<scene>` and binds
-the element with `bind:canvas`. Vue passes options as props.
+React imports from `@risinghq/ui/react/<scene>` and takes `className`.
 
 ## Options
 

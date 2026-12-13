@@ -4,15 +4,15 @@ The repository root is one package, `@risinghq/ui`, published to npm. Projects
 install it with `bun add @risinghq/ui`. Its [`package.json`](../package.json)
 maps each import path to source:
 
-| Path                                                            | Import path                                                                   | Holds                                                                                   |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/shot`, `/walkthrough` | The scene runtime, the shared WebGL2 context, the scenes and the walkthrough behaviour. |
-| [`packages/react`](../packages/react), `solid`, `svelte`, `vue` | `@risinghq/ui/react`, `/react/<file>` and the same per framework              | One adapter per framework, with a component per scene.                                  |
-| [`packages/theme`](../packages/theme)                           | `@risinghq/ui/theme.css`, `/theme/<file>`                                     | The design tokens, base element styles, component styles, Tailwind map.                 |
+| Path                                           | Import path                                                                   | Holds                                                                                   |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [`packages/ui`](../packages/ui)                | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/shot`, `/walkthrough` | The scene runtime, the shared WebGL2 context, the scenes and the walkthrough behaviour. |
+| [`packages/solid`](../packages/solid), `react` | `@risinghq/ui/solid`, `/solid/<file>` and the same for React                  | One adapter per framework, with a component per scene.                                  |
+| [`packages/theme`](../packages/theme)          | `@risinghq/ui/theme.css`, `/theme/<file>`                                     | The design tokens, base element styles, component styles, Tailwind map.                 |
 
-The package exports TypeScript, Svelte and CSS source; the consumer's build
-compiles it. The `./build` and `./vite` entries are the exception: they run in
-Node from the consumer's `node_modules`, where Node strips no types, so
+The package exports TypeScript and CSS source; the consumer's build compiles it.
+The `./build` and `./vite` entries are the exception: they run in Node from the
+consumer's `node_modules`, where Node strips no types, so
 [`tsdown.config.ts`](../tsdown.config.ts) compiles them to `packages/build/dist`
 when the package is packed. Every dependency (the frameworks, the `@ui-sdk`
 packages, the font packages, lightningcss and Tailwind) is an optional peer, so
@@ -21,14 +21,13 @@ them all for the site and the tests. Source inside `packages/` imports its
 siblings by the package name, such as `@risinghq/ui/fluid`, which resolves to
 the root through the `exports` map.
 
-The root's workspaces are `apps/*` and `tools/*`:
+The root's one workspace is `apps/*`:
 
-| Path                                          | Holds                                                                              |
-| --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [`apps/site`](../apps/site)                   | The ui.rising.sh site. It depends on `@risinghq/ui` through `workspace:*`.         |
-| [`tools/svelte-check`](../tools/svelte-check) | `svelte-check` with the TypeScript 6 it needs, apart from the root's TypeScript 7. |
-| [`scripts`](../scripts)                       | The size check.                                                                    |
-| [`skills/risinghq-ui`](../skills/risinghq-ui) | The agent skill for installing and using the package.                              |
+| Path                                          | Holds                                                                      |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| [`apps/site`](../apps/site)                   | The ui.rising.sh site. It depends on `@risinghq/ui` through `workspace:*`. |
+| [`scripts`](../scripts)                       | The size check.                                                            |
+| [`skills/risinghq-ui`](../skills/risinghq-ui) | The agent skill for installing and using the package.                      |
 
 ## Theme
 
@@ -85,20 +84,19 @@ layer, and `rising-tokens` comes after it and wins.
 [@ui-sdk](https://github.com/vercel-labs/ui) components in the
 `rising-components` layer. @ui-sdk gives every part a `data-slot` attribute and
 its state as `data-*` attributes (`data-checked`, `data-open`,
-`data-highlighted`) the same way in each framework, so one file styles the
-React, Solid, Svelte and Vue components. The file imports
-`@ui-sdk/core/web.css`, the library's own styles for every part, into the
-`rising-sdk` layer, which sits after `rising-base` so the reset's zero margins
-never beat a component rule. web.css nests its rules in a `ui-sdk` layer inside
-`rising-sdk`, so a rule written directly in `rising-sdk` wins over them:
-`components.css` maps the `--ui-*` variables web.css reads onto the theme roles
-there, and replaces web.css's styles for bare `a`, `code`, `kbd` and focus
-rings. The `rising-components` rules then paint each part. `index.css` and
-`tailwind.css` declare the full order, so a site that imports `components.css`
-after the theme gets it. Variants and sizes are attributes on the part:
-`data-variant` `primary`, `ghost` or `danger`, and `data-size` `sm` or `lg`.
-Control heights come from `--control-sm`, `--control` and `--control-lg` in
-`tokens.css`.
+`data-highlighted`) the same way in each framework, so one file styles the Solid
+and React components. The file imports `@ui-sdk/core/web.css`, the library's own
+styles for every part, into the `rising-sdk` layer, which sits after
+`rising-base` so the reset's zero margins never beat a component rule. web.css
+nests its rules in a `ui-sdk` layer inside `rising-sdk`, so a rule written
+directly in `rising-sdk` wins over them: `components.css` maps the `--ui-*`
+variables web.css reads onto the theme roles there, and replaces web.css's
+styles for bare `a`, `code`, `kbd` and focus rings. The `rising-components`
+rules then paint each part. `index.css` and `tailwind.css` declare the full
+order, so a site that imports `components.css` after the theme gets it. Variants
+and sizes are attributes on the part: `data-variant` `primary`, `ghost` or
+`danger`, and `data-size` `sm` or `lg`. Control heights come from
+`--control-sm`, `--control` and `--control-lg` in `tokens.css`.
 
 The site imports `@risinghq/ui/theme.css` and its font files at the top of
 [`src/shell/shell.css`](../apps/site/src/shell/shell.css).
@@ -229,63 +227,40 @@ removed later, takes its default through `resolveOptions` in
 remounts the scene when it changes. On the server each component renders a bare
 canvas marked with `data-scene`, and each package's `tests/ssr` test checks it.
 
-| Package               | Entry                                                             | Builds a component with                                     |
-| --------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- |
-| `@risinghq/ui/react`  | [`index.tsx`](../packages/react/src/index.tsx)                    | `sceneComponent(scene)`, on the `useScene` hook             |
-| `@risinghq/ui/solid`  | [`index.tsx`](../packages/solid/src/index.tsx)                    | `sceneComponent(scene)`, on the `createScene` primitive     |
-| `@risinghq/ui/svelte` | [`SceneCanvas.svelte`](../packages/svelte/src/SceneCanvas.svelte) | `<SceneCanvas {scene}>`, which each scene's component wraps |
-| `@risinghq/ui/vue`    | [`index.ts`](../packages/vue/src/index.ts)                        | `sceneComponent(scene)`, with props typed from the defaults |
+| Package              | Entry                                          | Builds a component with                                 |
+| -------------------- | ---------------------------------------------- | ------------------------------------------------------- |
+| `@risinghq/ui/solid` | [`index.tsx`](../packages/solid/src/index.tsx) | `sceneComponent(scene)`, on the `createScene` primitive |
+| `@risinghq/ui/react` | [`index.tsx`](../packages/react/src/index.tsx) | `sceneComponent(scene)`, on the `useScene` hook         |
 
 Each package has one entry per effect: `./fluid` exports `Fluid`, `./ascii`
 exports `Ascii` and `./shot` exports [`Shot`](#shot).
 
 ```tsx
-import { Fluid } from "@risinghq/ui/react/fluid";
+import { Fluid } from "@risinghq/ui/solid/fluid";
 
-<Fluid
-  phrase="Hello"
-  wave={0.41}
-  className="hero"
-  aria-label="A fluid gradient"
-/>;
+<Fluid phrase="Hello" wave={0.41} class="hero" aria-label="A fluid gradient" />;
 ```
 
 ### Type checking
 
-`bun run typecheck` runs three checks, because each framework types its markup
+`bun run typecheck` runs two checks, because each framework types its JSX
 differently:
 
-- `tsc` on [`tsconfig.json`](../tsconfig.json): the core, React, Vue and the
-  site.
+- `tsc` on [`tsconfig.json`](../tsconfig.json): the core, React and the site.
 - `tsc -p` [`tsconfig.solid.json`](../tsconfig.solid.json): Solid, whose JSX
   compiles against `@solidjs/web`.
-- `svelte-check` in `packages/svelte`, which also covers the site's Svelte demo.
-  svelte-check needs the TypeScript JS API, which TypeScript 7 does not ship, so
-  `packages/svelte` pins TypeScript 6 for it while the rest of the repo uses 7.
 
-[`vitest.config.ts`](../vitest.config.ts) compiles Svelte and Solid for the
-tests. It sets the node environment so Solid resolves its server build.
+[`vitest.config.ts`](../vitest.config.ts) compiles Solid for the tests. It sets
+the node environment so Solid resolves its server build.
 
 ### Shell, layout and element components
 
-`@risinghq/ui/solid`, `@risinghq/ui/react`, `@risinghq/ui/svelte` and
-`@risinghq/ui/vue` render the shells and primitives of `@risinghq/ui/theme.css`
-as components. Each one renders the markup the CSS documents, passes native
-attributes through and merges `class` (`className` in React), so a page composes
-the frame from parts. The table links the Solid files;
-[`packages/react/src`](../packages/react/src),
-[`packages/svelte/src`](../packages/svelte/src) and
-[`packages/vue/src`](../packages/vue/src) hold a file of the same name with the
-same exports and props. The Vue files are render functions in plain `.ts`, so
-`tsc` checks them without a Vue compiler. Vue takes children as the default
-slot, and a prop that holds markup, such as `actions` or `stage`, also as a
-named slot.
-
-Each Svelte entry in the table re-exports one `.svelte` file per component from
-a folder of the same name. A prop that holds markup takes a string or a snippet.
-A prop that renders per item, such as a `DataTable` column's `cell` or
-`ListDetail`'s `label` and `detail`, takes a snippet only, since Svelte cannot
-tell a snippet from a plain function. `LogoRow` takes its logos as a `logos`
+`@risinghq/ui/solid` and `@risinghq/ui/react` render the shells and primitives
+of `@risinghq/ui/theme.css` as components. Each one renders the markup the CSS
+documents, passes native attributes through and merges `class` (`className` in
+React), so a page composes the frame from parts. The table links the Solid
+files; [`packages/react/src`](../packages/react/src) holds a file of the same
+name with the same exports and props. `LogoRow` takes its logos as a `logos`
 array, and `SidebarLink` takes a `label` string, which is also its tooltip on
 the collapsed rail:
 
@@ -502,9 +477,9 @@ sticky stage in two columns, and stack them when the container is narrower than
 ## The site
 
 [`apps/site`](../apps/site) is a static Astro build.
-[`astro.config.ts`](../apps/site/astro.config.ts) adds MDX and the React, Solid,
-Svelte and Vue renderers. React compiles `src/react/` and `packages/react`;
-Solid compiles `src/solid/`, `examples/`, `packages/solid` and the JSX that
+[`astro.config.ts`](../apps/site/astro.config.ts) adds MDX and the Solid and
+React renderers. React compiles `src/react/` and `packages/react`; Solid
+compiles `src/solid/`, `examples/`, `packages/solid` and the JSX that
 `@ui-sdk/solid` ships under its `solid` export condition, which the server build
 bundles in place of the browser build.
 
@@ -567,12 +542,9 @@ The pages under `/layout/`, `/blocks/`, `/elements/`, `/motifs/`, `/motion/` and
 
 `/frameworks/` holds one island per adapter. Each renders the fluid scene in a
 `.demo-stage` with a phrase field bound to that framework's state:
-[`src/react/FluidDemo.tsx`](../apps/site/src/react/FluidDemo.tsx),
-[`src/solid/FluidDemo.tsx`](../apps/site/src/solid/FluidDemo.tsx),
-[`src/svelte/FluidDemo.svelte`](../apps/site/src/svelte/FluidDemo.svelte) and
-[`src/vue/FluidDemo.ts`](../apps/site/src/vue/FluidDemo.ts). The Vue island uses
-render functions, so `tsc` checks it without a Vue compiler. `/react/`,
-`/solid/`, `/svelte/` and `/vue/` redirect to its sections.
+[`src/solid/FluidDemo.tsx`](../apps/site/src/solid/FluidDemo.tsx) and
+[`src/react/FluidDemo.tsx`](../apps/site/src/react/FluidDemo.tsx). `/solid/` and
+`/react/` redirect to its sections.
 
 The Worker in [`wrangler.jsonc`](../wrangler.jsonc) serves `apps/site/dist` as
 static assets on ui.rising.sh.

@@ -1,5 +1,5 @@
 /* Styles for @ui-sdk components, keyed on the data-slot and state attributes
-   every adapter (React, Solid, Svelte, Vue) renders the same way. The
+   every adapter (Solid, React) renders the same way. The
    behaviour comes from @ui-sdk; this file only paints it with the tokens.
    web.css gives every @ui-sdk component a default look, drawn from its
    --ui-* tokens; the map below points those at ours. The rules after it
