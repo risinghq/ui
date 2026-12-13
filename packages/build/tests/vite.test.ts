@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { build, createServer, type Rolldown } from "vite";
+import { build, createLogger, createServer, type Rolldown } from "vite";
 import { describe, expect, it } from "vitest";
 
 import { ui, type UiPluginOptions } from "../src/vite.ts";
@@ -31,10 +31,17 @@ function app(css: string, script = ""): string {
   return root;
 }
 
-async function builtCss(root: string, options: UiPluginOptions) {
+async function builtCss(
+  root: string,
+  options: UiPluginOptions,
+  warnings: string[] = [],
+) {
+  const logger = createLogger("silent");
+  logger.warn = (message) => warnings.push(message);
   const out = (await build({
     root,
     configFile: false,
+    customLogger: logger,
     logLevel: "silent",
     plugins: [ui(options)],
     build: { write: false },
@@ -49,7 +56,14 @@ describe("ui vite plugin", () => {
   it("builds the sheet for the pinned theme with only what the app uses", async () => {
     const root = app(SHEET, `document.body.className = "late";`);
     expect(await builtCss(root, { theme: "dusk" })).toBe(
-      ":root{--hue:270}.card{color:oklch(.5 .1 var(--hue))}.late{color:#00f}",
+      ".card{color:oklch(50% .1 270)}.late{color:#00f}",
+    );
+  });
+
+  it("keeps a token a script sets as a var()", async () => {
+    const root = app(SHEET, `document.body.style.setProperty("--hue", "10");`);
+    expect(await builtCss(root, { theme: "dusk" })).toBe(
+      ":root{--hue:270}.card{color:oklch(.5 .1 var(--hue))}",
     );
   });
 
@@ -85,7 +99,19 @@ describe("ui vite plugin", () => {
     const css = await builtCss(root, { theme: "dusk" });
     expect(css).not.toContain("data-theme");
     expect(css).toBe(
-      "@layer rising-tokens{:root{color-scheme:light dark}:root{color-scheme:dark;--surface:oklch(15.5% .012 270)}}.card{background:var(--surface)}",
+      "@layer rising-tokens{:root{color-scheme:light dark;color-scheme:dark}}.card{background:oklch(15.5% .012 270)}",
+    );
+  });
+
+  it("warns when a sheet's text falls below AA contrast", async () => {
+    const root = app(
+      `:root { --surface: #fff; --fg: #999; }
+       .card { color: var(--fg); background: var(--surface); }`,
+    );
+    const warnings: string[] = [];
+    await builtCss(root, {}, warnings);
+    expect(warnings.join("\n")).toContain(
+      "--fg on --surface is 2.85:1 in light, below 4.5:1",
     );
   });
 });

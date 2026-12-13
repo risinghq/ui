@@ -32,6 +32,14 @@ import type {
   Visitor,
 } from "lightningcss";
 
+export {
+  CONTRAST_PAIRS,
+  type ContrastFailure,
+  type ContrastPair,
+  checkContrast,
+} from "./contrast.ts";
+export { type FoldOptions, foldConstants } from "./fold.ts";
+
 export interface UiCssOptions {
   /** The theme the app wears; omit for the default look. */
   theme?: string;
