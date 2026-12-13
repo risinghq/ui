@@ -15,7 +15,9 @@ type Props = { entry: Entry };
 
 const { entry } = Astro.props;
 const title = entry.href === "/" ? heading(entry) : `${heading(entry)} · risinghq/ui`;
-const ownLead = docOf(entry).frontmatter.lead === "own";
+const { frontmatter } = docOf(entry);
+const ownLead = frontmatter.lead === "own";
+const home = frontmatter.page === "home";
 const i = ENTRIES.indexOf(entry);
 const link = (e: Entry | undefined) => e && { title: heading(e), href: e.href };
 const css = await cost(entry);
@@ -33,6 +35,11 @@ const css = await cost(entry);
   <AppShell>
     <DocsSidebar groups={NAV} current={entry.href} />
     <Main>
+      {home ? (
+        <article class="doc-home">
+          <slot />
+        </article>
+      ) : (
       <DocsPage
         group={entry.group.title}
         title={heading(entry)}
@@ -46,6 +53,7 @@ const css = await cost(entry);
       >
         <slot />
       </DocsPage>
+      )}
     </Main>
   </AppShell>
 </Base>

@@ -1,16 +1,168 @@
 ---
-lead: own
+page: home
 ---
 
 import { LinkCards } from "@risinghq/ui/solid/docs";
 
-<div class="lead">
-  The shared look of every risinghq site: a theme, styled components and motion
-  for Solid and React, in one package. Its Vite plugin keeps only what a page
-  uses, so the kit adds no bytes a project's own CSS would not.
-</div>
+<header class="docs-hero">
+  <p class="docs-eyebrow">risinghq/ui · Solid and React</p>
+  <h1>The shared look of every risinghq site</h1>
+  <div class="lead">
+    A theme, styled components and motion in one package. Its Vite plugin keeps
+    only what a page uses, so the kit adds no bytes a project's own CSS would
+    not.
+  </div>
+  <div class="docs-hero-actions">
+    <div data-slot="snippet">
+      <code>bun add @risinghq/ui</code>
+      <button data-slot="button" data-variant="ghost" data-size="sm">
+        Copy
+      </button>
+    </div>
+    <a data-slot="button" data-variant="primary" href="/installation/">
+      Install
+    </a>
+    <a data-slot="button" href="/components/">
+      Browse components
+    </a>
+  </div>
+</header>
 
-## Start
+<section class="specimens" aria-label="Parts of the kit">
+  <figure data-span="3">
+    <figcaption>
+      <a href="/components/button/">Button</a>
+      <span>4 variants</span>
+    </figcaption>
+    <div class="cluster">
+      <button data-slot="button" data-variant="primary">
+        Publish
+      </button>
+      <button data-slot="button">Preview</button>
+      <button data-slot="button" data-variant="ghost">
+        Cancel
+      </button>
+      <button data-slot="button" data-variant="danger">
+        Delete
+      </button>
+    </div>
+  </figure>
+  <figure data-span="3">
+    <figcaption>
+      <a href="/components/badge/">Badge and status</a>
+      <span>5 tones</span>
+    </figcaption>
+    <div class="stack" style="--stack-gap: var(--space-4)">
+      <div class="cluster">
+        <span data-slot="badge">Draft</span>
+        <span data-slot="badge" data-tone="accent">
+          New
+        </span>
+        <span data-slot="badge" data-tone="success">
+          Paid
+        </span>
+        <span data-slot="badge" data-tone="warning">
+          Overdue
+        </span>
+        <span data-slot="badge" data-tone="danger">
+          Failed
+        </span>
+      </div>
+      <div class="cluster">
+        <span data-slot="status" data-tone="success">
+          Live
+        </span>
+        <span data-slot="status" data-tone="warning">
+          Building
+        </span>
+        <span data-slot="status" data-tone="danger">
+          Down
+        </span>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>
+      <a href="/components/field/">Field</a>
+    </figcaption>
+    <div data-slot="field">
+      <label data-slot="field-label" for="home-email">
+        Invite by email
+      </label>
+      <input
+        data-slot="input"
+        id="home-email"
+        type="email"
+        placeholder="name@example.com"
+      />
+      <p data-slot="field-description">The link works for 7 days.</p>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>
+      <a href="/components/meter/">Meter</a>
+    </figcaption>
+    <div style="inline-size: 100%">
+      <meter
+        data-slot="meter"
+        min="0"
+        max="2000"
+        low="1600"
+        high="1900"
+        optimum="0"
+        value="1720"
+      ></meter>
+      <div data-slot="meter-labels">
+        <span>$1,720 spent</span>
+        <span>$2,000 budget</span>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>
+      <a href="/components/native/">Native controls</a>
+    </figcaption>
+    <fieldset data-slot="choices">
+      <legend>Report</legend>
+      <label>
+        <input type="radio" name="home-report" value="weekly" checked />
+        <span>Every Monday</span>
+      </label>
+      <label>
+        <input type="radio" name="home-report" value="monthly" />
+        <span>Monthly</span>
+      </label>
+    </fieldset>
+  </figure>
+  <figure data-span="6">
+    <figcaption>
+      <a href="/components/stat/">Stat</a>
+    </figcaption>
+    <div class="columns" data-columns="3" style="inline-size: 100%">
+      <div data-slot="stat">
+        <p data-slot="stat-label">Revenue</p>
+        <p data-slot="stat-value">$48,210</p>
+        <p data-slot="stat-delta" data-trend="up">
+          +12.4% this month
+        </p>
+      </div>
+      <div data-slot="stat">
+        <p data-slot="stat-label">Refunds</p>
+        <p data-slot="stat-value">$1,904</p>
+        <p data-slot="stat-delta" data-trend="down">
+          +3.1% this month
+        </p>
+      </div>
+      <div data-slot="stat">
+        <p data-slot="stat-label">Customers</p>
+        <p data-slot="stat-value">1,284</p>
+        <p data-slot="stat-delta">No change</p>
+      </div>
+    </div>
+  </figure>
+</section>
+
+## Sections
 
 <LinkCards
   items={[
