@@ -44,10 +44,10 @@
     --accent-fill: oklch(0.68 0.2 40);
     --accent-fill-hover: oklch(0.63 0.2 40);
     --accent: light-dark(oklch(0.55 0.19 40), oklch(0.76 0.16 45));
-    --on-accent: #fff;
+    --on-accent: oklch(0.2 0.04 40);
     --primary: var(--accent-fill);
     --primary-hover: var(--accent-fill-hover);
-    --on-primary: #fff;
+    --on-primary: oklch(0.2 0.04 40);
     --focus: var(--accent-fill);
     --shadow-1:
       0 1px 2px color-mix(in oklch, #000 6%, transparent),
@@ -75,6 +75,7 @@
     --surface: light-dark(oklch(0.985 0.008 85), var(--neutral-1));
     --surface-raised: light-dark(oklch(0.995 0.004 85), var(--neutral-3));
     --accent-fill: oklch(0.5 0.19 35);
+    --on-accent: #fff;
     --accent: light-dark(oklch(0.5 0.19 35), oklch(0.78 0.14 45));
     --shadow-1: 0 0 #0000;
     --shadow-2: 0 2px 8px color-mix(in oklch, #000 10%, transparent);
