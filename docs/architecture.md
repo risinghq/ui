@@ -1,7 +1,7 @@
 # Architecture
 
-The repository root is one package, `@risinghq/ui`. Projects install it from
-GitHub with `bun add github:risinghq/ui`. Its [`package.json`](../package.json)
+The repository root is one package, `@risinghq/ui`, published to npm. Projects
+install it with `bun add @risinghq/ui`. Its [`package.json`](../package.json)
 maps each import path to source:
 
 | Path                                                            | Import path                                                                   | Holds                                                                                   |
@@ -11,13 +11,15 @@ maps each import path to source:
 | [`packages/theme`](../packages/theme)                           | `@risinghq/ui/theme.css`, `/theme/<file>`                                     | The design tokens, base element styles, component styles, Tailwind map.                 |
 
 The package exports TypeScript, Svelte and CSS source; the consumer's build
-compiles it. Bun runs no install scripts for a GitHub dependency, so nothing is
-prebuilt. Every dependency (the frameworks, the `@ui-sdk` packages, the font
-packages, lightningcss and Tailwind) is an optional peer, so a consumer installs
-only what its imports use; the root's dev dependencies hold them all for the
-site and the tests. Source inside `packages/` imports its siblings by the
-package name, such as `@risinghq/ui/fluid`, which resolves to the root through
-the `exports` map.
+compiles it. The `./build` and `./vite` entries are the exception: they run in
+Node from the consumer's `node_modules`, where Node strips no types, so
+[`tsdown.config.ts`](../tsdown.config.ts) compiles them to `packages/build/dist`
+when the package is packed. Every dependency (the frameworks, the `@ui-sdk`
+packages, the font packages, lightningcss and Tailwind) is an optional peer, so
+a consumer installs only what its imports use; the root's dev dependencies hold
+them all for the site and the tests. Source inside `packages/` imports its
+siblings by the package name, such as `@risinghq/ui/fluid`, which resolves to
+the root through the `exports` map.
 
 The root's workspaces are `apps/*` and `tools/*`:
 

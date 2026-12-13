@@ -9,14 +9,15 @@ bun run dev
 `bun run dev` serves the site with hot reload. [mise.toml](../mise.toml) pins
 Bun and Node.
 
-| Command          | Does                                                                   |
-| ---------------- | ---------------------------------------------------------------------- |
-| `mise run check` | Everything below, then loads each page in headless Chrome.             |
-| `bun run check`  | Lint, typecheck, test, build and the size check.                       |
-| `bun run build`  | Builds the site into `apps/site/dist`.                                 |
-| `bun run size`   | Compares each core entry's minified gzip size with `size-budget.json`. |
-| `bun run fix`    | Applies oxlint fixes and oxfmt.                                        |
-| `bun run deploy` | Builds and publishes to ui.rising.sh.                                  |
+| Command             | Does                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| `mise run check`    | Everything below, then loads each page in headless Chrome.             |
+| `bun run check`     | Lint, typecheck, test, build and the size check.                       |
+| `bun run build`     | Builds the site into `apps/site/dist`.                                 |
+| `bun run build:lib` | Builds the `./build` and `./vite` entries into `packages/build/dist`.  |
+| `bun run size`      | Compares each core entry's minified gzip size with `size-budget.json`. |
+| `bun run fix`       | Applies oxlint fixes and oxfmt.                                        |
+| `bun run deploy`    | Builds and publishes to ui.rising.sh.                                  |
 
 ## Size budgets
 
@@ -24,3 +25,16 @@ Bun and Node.
 Vite, minifies and gzips each, and fails when one grows more than 3% over
 [`size-budget.json`](../size-budget.json). When the growth is intended, run
 `bun run size --update` and commit the new budget.
+
+## Releasing
+
+Set the new `version` in `package.json`, merge it to `master`, then push a
+matching tag:
+
+```sh
+git tag v0.0.2 && git push origin v0.0.2
+```
+
+[`release.yml`](../.github/workflows/release.yml) checks that the tag matches
+the version, runs `bun run check` and publishes to npm with trusted publishing.
+The workflow holds no npm token.
