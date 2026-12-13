@@ -29,6 +29,7 @@ export interface ContrastFailure extends ContrastPair {
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { fg: "--fg", bg: "--surface", min: 4.5 },
   { fg: "--fg-muted", bg: "--surface", min: 4.5 },
+  { fg: "--fg-subtle", bg: "--surface", min: 4.5 },
   { fg: "--accent", bg: "--surface", min: 4.5 },
   { fg: "--danger", bg: "--surface", min: 4.5 },
   { fg: "--on-primary", bg: "--primary", min: 4.5 },

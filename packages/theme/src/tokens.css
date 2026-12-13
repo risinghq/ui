@@ -221,7 +221,12 @@
     --surface-active: color-mix(in oklch, var(--fg) 9%, transparent);
     --fg: var(--neutral-12);
     --fg-muted: var(--neutral-11);
-    --fg-subtle: var(--neutral-9);
+    /* Captions set at 12px, so the role clears 4.5:1 on the sunken ground,
+       not only the 3:1 a neutral-9 border step gives. */
+    --fg-subtle: light-dark(
+      oklch(0.54 calc(0.018 * var(--tint)) var(--hue)),
+      var(--neutral-9)
+    );
     --border: color-mix(in oklch, var(--fg) 9%, var(--surface));
     --border-strong: color-mix(in oklch, var(--fg) 18%, var(--surface));
     /* The primary action is ink, not colour; the accent marks links, focus
