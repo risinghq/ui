@@ -76,8 +76,11 @@
   /* A docs page: the article, and its contents in a sticky column beside it
      once the main column has room for both. A container query cannot style
      the container itself, so the query reads the main column. */
-  .app-main:has(> .doc-page) {
+  .app-main:is(:has(> .doc-page), :has(> .doc-home)) {
     container: doc / inline-size;
+    /* The app context's flat margin crowds prose against the sidebar rule; a
+       docs page widens it with the viewport. */
+    padding-inline: clamp(var(--page-margin), 4vw, var(--space-12));
   }
 
   .doc-page {
@@ -187,6 +190,37 @@
     }
   }
 
+  /* A reference table in the prose: ruled rows, start-aligned heads. */
+  .doc > table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+
+    & th {
+      color: var(--fg-subtle);
+      font-weight: var(--weight-medium);
+      text-align: start;
+    }
+
+    & :is(th, td) {
+      padding: var(--space-2) var(--space-3);
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    & :is(th, td):first-child {
+      padding-inline-start: 0;
+    }
+
+    & td:not(:last-child) {
+      color: var(--fg);
+    }
+
+    & td:last-child {
+      color: var(--fg-muted);
+    }
+  }
+
   .doc > :is(h1, h2, h3) {
     text-wrap: balance;
   }
@@ -211,10 +245,6 @@
 
   /* The home page writes its own hero and spans the main column, which has
      no contents column beside it. */
-  .app-main:has(> .doc-home) {
-    container: doc / inline-size;
-  }
-
   .doc-home {
     max-width: 72rem;
 
@@ -318,6 +348,11 @@
     .specimens > :is(*, [data-span]) {
       grid-column: 1 / -1;
       min-height: 0;
+
+      /* Stacked cells line their parts up under the caption. */
+      & > :not(figcaption) {
+        justify-self: start;
+      }
     }
   }
 
