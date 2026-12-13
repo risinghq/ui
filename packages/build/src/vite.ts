@@ -2,7 +2,7 @@
  * The kit as a Vite plugin. It works on Vite 8 with Rolldown, and in Astro
  * through `vite.plugins`:
  *
- *   plugins: [ui({ theme: "growth", context: "app" })]
+ *   plugins: [ui({ theme: "dusk", context: "app" })]
  *
  * In dev and build, every compiled style sheet that names `data-theme` or
  * `data-context` is compiled as if <html> wore the given values, as
