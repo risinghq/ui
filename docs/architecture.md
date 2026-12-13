@@ -128,24 +128,28 @@ trip prints `5%` as `5.0%`. With `prune: false` the visitor only rewrites the
 pinned selectors.
 
 [`packages/build/src/vite.ts`](../packages/build/src/vite.ts) is the `./vite`
-export. Its `transform` hook runs after Vite compiles a sheet, and folds any
-sheet that names `data-theme` or `data-context` with `prune: false`. It keeps
-the last result per sheet across plugin instances, so Astro's environments and
-repeated builds in one process compile each sheet once. `renderChunk` collects
-the words of every tree-shaken chunk, and `transformIndexHtml` the words of each
-page's markup: tag names, attribute names, attribute values other than URLs and
-prose such as `alt` or `title`, and inline scripts and styles. Text between tags
-does not count. `generateBundle` then prunes each emitted `.css` file against
-those words plus the `var()` reads of the other emitted sheets, so a property
-one chunk sets and another reads stays.
+export. Its `load` hook fails the build on a sheet imported with `?url`, `?raw`
+or `?inline`: such a sheet reaches the page through a script, outside the HTML
+Vite links, and its rules are never pruned. Its `transform` hook runs after Vite
+compiles a sheet, and folds any sheet that names `data-theme` or `data-context`
+with `prune: false`. It keeps the last result per sheet across plugin instances,
+so Astro's environments and repeated builds in one process compile each sheet
+once. `renderChunk` collects the words of every tree-shaken chunk, and
+`transformIndexHtml` the words of each page's markup: tag names, attribute
+names, attribute values other than URLs and prose such as `alt` or `title`, and
+inline scripts and styles. Text between tags does not count. `generateBundle`
+then prunes each emitted `.css` file against those words plus the `var()` reads
+of the other emitted sheets, so a property one chunk sets and another reads
+stays.
 
 [`packages/build/src/fold.ts`](../packages/build/src/fold.ts) then inlines each
 constant token. A token folds when the sheet sets it once, in a `:root` rule
 under nothing but `@layer`, to a value with no `var()`, and no script, markup or
-other sheet names it. A read glued to an identifier, such as `var(--n)px`,
-stays. The sheet is minified again so lightningcss computes the `calc()` and
-colour the literal makes. A token whose reads would grow the sheet stays a
-`var()`. Before folding, `generateBundle` warns for each text role in
+other sheet names it. A value that would join the word next to its read, as
+`var(--n)px` would, is inlined with a space before that word. The sheet is
+minified again so lightningcss computes the `calc()` and colour the literal
+makes. A token whose reads would grow the sheet stays a `var()`. Before folding,
+`generateBundle` warns for each text role in
 [`packages/build/src/contrast.ts`](../packages/build/src/contrast.ts) that falls
 below WCAG AA in a colour scheme the sheet allows.
 [`packages/build/src/scan.ts`](../packages/build/src/scan.ts) holds the

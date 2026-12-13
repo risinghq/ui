@@ -135,6 +135,31 @@ describe("ui vite plugin", () => {
     );
   });
 
+  it.each(["url", "raw", "inline"])(
+    "fails a build that imports a sheet with ?%s",
+    async (query) => {
+      const root = app(
+        SHEET,
+        `import sheet from "./app.css?${query}";\nconsole.log(sheet);`,
+      );
+      await expect(builtCss(root, {})).rejects.toThrow(
+        `app.css is imported with ?${query}. Import it as a plain module`,
+      );
+    },
+  );
+
+  it("builds a page whose inline style Vite proxies with ?inline-css", async () => {
+    const root = app(SHEET);
+    writeFileSync(
+      join(root, "index.html"),
+      `<main class="card" style="color: red"></main><style>.card { margin: 0 }</style>` +
+        `<script type="module" src="/main.ts"></script>`,
+    );
+    expect(await builtCss(root, {})).toBe(
+      ".card{color:oklch(.5 .1 var(--hue))}",
+    );
+  });
+
   it("warns when a sheet's text falls below AA contrast", async () => {
     const root = app(
       `:root { --surface: #fff; --fg: #999; }

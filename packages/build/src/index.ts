@@ -86,14 +86,14 @@ export function contentWords(
  * so a returned `5%` would print as `5.0%`.
  */
 export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
-  const words =
-    options.prune === false
-      ? new EveryWord()
-      : (options.words ?? contentWords(options.content ?? [], options.cwd));
   const pinned: Pinned = new Map([
     ["data-theme", options.theme],
     ["data-context", options.context ?? "site"],
   ]);
+  const prune = options.prune !== false;
+  const words = !prune
+    ? new EveryWord()
+    : (options.words ?? contentWords(options.content ?? [], options.cwd));
   let plan: Plan = {
     alive: new Set(),
     keepNames: new Set(),
@@ -101,22 +101,28 @@ export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
     shadowed: new Map(),
   };
   const frames: Frame[] = [];
+  const enter = (rule: Rule) => {
+    const key = ruleKey(rule);
+    if (key && !plan.alive.has(key)) return [];
+    if (rule.type === "style")
+      frames.push({ key: key ?? "", seen: new Set(), counts: new Map() });
+    return undefined;
+  };
+  const exit = (rule: Rule) => {
+    if (rule.type === "style" && frames.at(-1)?.key === ruleKey(rule))
+      frames.pop();
+    return undefined;
+  };
   return {
     StyleSheet(sheet) {
       plan = planSheet(sheet.rules, pinned, words);
     },
-    Rule(rule) {
-      const key = ruleKey(rule);
-      if (key && !plan.alive.has(key)) return [];
-      if (rule.type === "style")
-        frames.push({ key: key ?? "", seen: new Set(), counts: new Map() });
-      return undefined;
-    },
-    RuleExit(rule) {
-      if (rule.type === "style" && frames.at(-1)?.key === ruleKey(rule))
-        frames.pop();
-      return undefined;
-    },
+    // lightningcss hands a rule visitor each group rule with its whole
+    // subtree, which costs several parses on a sheet nested in `@layer`.
+    // Without pruning only style rules die, and a group they leave empty
+    // goes in the next minify.
+    Rule: prune ? enter : { style: enter },
+    RuleExit: prune ? exit : { style: exit },
     Selector(selector) {
       const compiled = compileSelector(selector, pinned, words);
       if (!compiled) return [];
