@@ -10,8 +10,10 @@
  * emitted `.css` file then loses the rules, custom properties and keyframes
  * nothing uses, and `foldConstants` inlines the tokens nothing overrides. The
  * words come from every rendered chunk, the markup of every HTML page, and the
- * `content` files when markup renders outside the bundle. The build warns when a text role in a sheet falls
- * below WCAG AA contrast (`checkContrast`). Dev keeps every rule and token.
+ * `content` files when markup renders outside the bundle. The build warns when
+ * a text role in a sheet falls below WCAG AA contrast (`checkContrast`). Dev
+ * keeps every rule and token. A sheet imported with `?url`, `?raw` or
+ * `?inline` fails the build: every sheet enters as a plain import.
  */
 import { transform } from "lightningcss";
 import type { Plugin } from "vite";
@@ -33,7 +35,9 @@ export interface UiPluginOptions {
 }
 
 const CSS = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
-const NOT_A_SHEET = /[?&](?:raw|url|worker|sharedworker)\b/;
+// Queries that hand a sheet to a script as a URL or a string. Such a sheet
+// skips the HTML Vite links and keeps rules the kit cannot see used.
+const SIDE_DOOR = /[?&](?:url|raw|inline)(?=&|=|$)/;
 const PINNED = /data-(?:theme|context)/;
 const WORD = /[\w-]+/g;
 const COMMENT = /<!--[\s\S]*?-->/g;
@@ -135,10 +139,23 @@ export function ui(options: UiPluginOptions = {}): Plugin {
         words.add(word);
       }
     },
+    // A pre load runs before Vite's CSS plugin turns the query into a module.
+    load: {
+      order: "pre",
+      handler(id) {
+        if (!CSS.test(id) || !SIDE_DOOR.test(id)) return null;
+        const file = id.slice(0, id.indexOf("?"));
+        this.error(
+          `${file} is imported with ${id.slice(id.indexOf("?"))}. ` +
+            `Import it as a plain module, \`import "./${file.split("/").pop()}"\`, ` +
+            `so Vite links it in the page and the ui plugin prunes it.`,
+        );
+      },
+    },
     // A normal-order transform runs after Vite's CSS compile and before the
     // sheet becomes a module, so it sees plain CSS.
     transform(code, id) {
-      if (NOT_A_SHEET.test(id) || !CSS.test(id)) return null;
+      if (!CSS.test(id)) return null;
       if (!PINNED.test(code)) return null;
       return { code: pin(id, code, options), map: null };
     },
