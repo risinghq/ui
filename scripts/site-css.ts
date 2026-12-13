@@ -8,7 +8,7 @@ import { join, relative } from "node:path";
 const ROOT = join(import.meta.dirname, "..");
 const SITE = join(ROOT, "apps/site");
 const SKIP = new Set(["node_modules", "dist", ".astro", "public"]);
-const MARKUP = /\.(astro|html|mdx|svelte|tsx|vue)$/;
+const MARKUP = /\.(astro|html|mdx|tsx)$/;
 
 function* files(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

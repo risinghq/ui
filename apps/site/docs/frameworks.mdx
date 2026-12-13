@@ -4,8 +4,6 @@ lead: own
 
 import ReactFluid from "../src/react/FluidDemo.tsx";
 import { FluidDemo as SolidFluid } from "../src/solid/FluidDemo.tsx";
-import SvelteFluid from "../src/svelte/FluidDemo.svelte";
-import VueFluid from "../src/vue/FluidDemo.ts";
 
 <div class="lead">
   One runtime pauses each scene off screen, holds a still frame under reduced
@@ -13,20 +11,6 @@ import VueFluid from "../src/vue/FluidDemo.ts";
   framework. Type in a field below to change that scene's phrase through the
   framework's own state.
 </div>
-
-## React
-
-<div class="demo-slot">
-  <ReactFluid client:visible />
-</div>
-
-```tsx
-import { Fluid } from "@risinghq/ui/react/fluid";
-
-const [phrase, setPhrase] = useState("Hello");
-
-<Fluid phrase={phrase} wave={0.41} aria-label="A fluid gradient" />;
-```
 
 ## Solid
 
@@ -42,37 +26,16 @@ const [phrase, setPhrase] = createSignal("Hello");
 <Fluid phrase={phrase()} wave={0.41} aria-label="A fluid gradient" />;
 ```
 
-## Svelte
+## React
 
 <div class="demo-slot">
-  <SvelteFluid client:visible />
+  <ReactFluid client:visible />
 </div>
 
-```svelte
-<script>
-  import { Fluid } from "@risinghq/ui/svelte/fluid";
+```tsx
+import { Fluid } from "@risinghq/ui/react/fluid";
 
-  let phrase = $state("Hello");
-</script>
+const [phrase, setPhrase] = useState("Hello");
 
-<Fluid {phrase} wave={0.41} aria-label="A fluid gradient" />
-```
-
-## Vue
-
-<div class="demo-slot">
-  <VueFluid client:visible />
-</div>
-
-```vue
-<script setup>
-import { ref } from "vue";
-import { Fluid } from "@risinghq/ui/vue/fluid";
-
-const phrase = ref("Hello");
-</script>
-
-<template>
-  <Fluid :phrase="phrase" :wave="0.41" aria-label="A fluid gradient" />
-</template>
+<Fluid phrase={phrase} wave={0.41} aria-label="A fluid gradient" />;
 ```

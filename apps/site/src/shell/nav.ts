@@ -57,7 +57,7 @@ export const NAV: Group[] = [
         title: "Frameworks",
         href: "/frameworks/",
         source: "frameworks",
-        description: "The effects as React, Solid, Svelte and Vue components.",
+        description: "The effects as Solid and React components.",
       },
       {
         title: "Adopt",

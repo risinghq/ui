@@ -1,8 +1,6 @@
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import solid from "@astrojs/solid-js";
-import svelte from "@astrojs/svelte";
-import vue from "@astrojs/vue";
 import { defineConfig } from "astro/config";
 
 // Two JSX frameworks share the site, so each compiles only its own files.
@@ -91,16 +89,8 @@ export default defineConfig({
     "/shot/": "/effects/shot/#breakdown",
     "/react/": "/frameworks/#react",
     "/solid/": "/frameworks/#solid",
-    "/svelte/": "/frameworks/#svelte",
-    "/vue/": "/frameworks/#vue",
   },
-  integrations: [
-    mdx(),
-    react({ include: REACT }),
-    solid({ include: SOLID }),
-    svelte(),
-    vue(),
-  ],
+  integrations: [mdx(), react({ include: REACT }), solid({ include: SOLID })],
   // Code blocks take the theme's colours, not a highlighter's.
   markdown: { syntaxHighlight: false },
   server: {

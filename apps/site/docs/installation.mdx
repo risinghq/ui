@@ -20,16 +20,16 @@ the project's own code.
 The package brings no dependencies of its own. Each one is an optional peer, so
 a project installs only what its imports use:
 
-| Import                                            | Add                                                                                                                                                                                          |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@risinghq/ui/theme/fonts.css`                    | `@fontsource-variable/geist`, `@fontsource-variable/geist-mono`                                                                                                                              |
-| `@risinghq/ui/theme/theme-fonts.css`              | `@fontsource-variable/inter`, `/source-serif-4`, `/instrument-sans`, `/hanken-grotesk`, `/jetbrains-mono`, `/ibm-plex-sans`, `/bricolage-grotesque`, `/figtree`, `@fontsource/ibm-plex-mono` |
-| `@risinghq/ui/theme/components.css`               | `@ui-sdk/core`                                                                                                                                                                               |
-| `@risinghq/ui/react`, `/solid`, `/svelte`, `/vue` | The framework (`react` and `react-dom`, `solid-js` and `@solidjs/web`, `svelte`, `vue`), and for components `@ui-sdk/core` with `@ui-sdk/react`, `/solid`, `/svelte` or `/vue`               |
-| `@risinghq/ui/theme/tailwind.css`                 | `tailwindcss`                                                                                                                                                                                |
-| `@risinghq/ui/vite`                               | `vite`, `lightningcss`                                                                                                                                                                       |
-| `@risinghq/ui/build`                              | `lightningcss`                                                                                                                                                                               |
-| `ui diff` (the command)                           | `playwright`                                                                                                                                                                                 |
+| Import                               | Add                                                                                                                                                                                          |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@risinghq/ui/theme/fonts.css`       | `@fontsource-variable/geist`, `@fontsource-variable/geist-mono`                                                                                                                              |
+| `@risinghq/ui/theme/theme-fonts.css` | `@fontsource-variable/inter`, `/source-serif-4`, `/instrument-sans`, `/hanken-grotesk`, `/jetbrains-mono`, `/ibm-plex-sans`, `/bricolage-grotesque`, `/figtree`, `@fontsource/ibm-plex-mono` |
+| `@risinghq/ui/theme/components.css`  | `@ui-sdk/core`                                                                                                                                                                               |
+| `@risinghq/ui/solid`, `/react`       | The framework (`solid-js` and `@solidjs/web`, or `react` and `react-dom`), and for components `@ui-sdk/core` with `@ui-sdk/solid` or `@ui-sdk/react`                                         |
+| `@risinghq/ui/theme/tailwind.css`    | `tailwindcss`                                                                                                                                                                                |
+| `@risinghq/ui/vite`                  | `vite`, `lightningcss`                                                                                                                                                                       |
+| `@risinghq/ui/build`                 | `lightningcss`                                                                                                                                                                               |
+| `ui diff` (the command)              | `playwright`                                                                                                                                                                                 |
 
 A project that imports only `theme/tokens.css` and `theme/themes.css` adds
 nothing.
@@ -93,11 +93,10 @@ write it whole, never built by concatenation.
 
 ## Import a component
 
-Each framework has its own path: `@risinghq/ui/react`, `@risinghq/ui/solid`,
-`@risinghq/ui/svelte` and `@risinghq/ui/vue`.
+Each framework has its own path: `@risinghq/ui/solid` and `@risinghq/ui/react`.
 
 ```tsx
-import { Fluid } from "@risinghq/ui/react/fluid";
+import { Fluid } from "@risinghq/ui/solid/fluid";
 ```
 
 ## Update
