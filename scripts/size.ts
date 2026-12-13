@@ -18,6 +18,7 @@ const ENTRIES = {
   ascii: "packages/ui/src/ascii/index.ts",
   shot: "packages/ui/src/shot/index.ts",
   dither: "packages/ui/src/dither/index.ts",
+  chart: "packages/ui/src/chart.ts",
 };
 
 async function measure(entry: string): Promise<number> {

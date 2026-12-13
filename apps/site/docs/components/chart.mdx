@@ -1,0 +1,71 @@
+import { BarCharts, LineCharts } from "../../src/solid/demos/chart.tsx";
+
+## Example
+
+`LineChart` draws values over an ordered axis, such as weeks. `BarChart` draws
+columns from zero, one group per label. Hover the plot, or focus it and press
+the arrow keys, Home or End, to read every series at one label.
+
+<div class="demo-slot">
+  <LineCharts client:load />
+</div>
+
+<div class="demo-slot">
+  <BarCharts client:load />
+</div>
+
+## Reading the chart
+
+- A line chart with several series names each line at its end, so the eye never
+  travels to a legend. Labels that would touch are pushed apart.
+- A bar chart with several series names them in a legend under the title.
+- `highlight` draws one series in the accent and greys the rest, for a chart
+  that makes one point.
+- `references` draws a dashed rule with a label, such as a goal. `bands` shades
+  a range, such as a target zone.
+- `null` is a missing period. A line breaks there; a bar is left out.
+- `zero` keeps 0 on a line chart's scale. Bars always keep it, and a negative
+  bar hangs below the zero rule.
+- `unit` is `%`, `$` or a word such as `ms`. `decimals` sets the digits in the
+  readout and the data table.
+
+The server renders the final layout: every position is a fraction of the plot in
+a custom property, so the chart needs no measuring and scales with its box. Set
+`--chart-height` on the chart for a taller or shorter plot. Screen readers get
+the title as the plot's name, a table of every value, and the reading as the
+keys move.
+
+## Colour
+
+The palette holds six colours, `--chart-1` to `--chart-6`. `--chart-1` is the
+accent, and the rest turn with the accent's hue, so a theme recolours every
+chart. A series takes the colour of its place in the list; `color: 3` on a
+series picks a slot.
+
+## Solid
+
+```tsx
+import { BarChart, LineChart } from "@risinghq/ui/solid/chart";
+
+<LineChart
+  title="Signups"
+  labels={["Oct", "Nov", "Dec"]}
+  series={[{ name: "Search", values: [420, 510, 640] }]}
+  references={[{ value: 600, label: "Goal" }]}
+/>;
+```
+
+## React
+
+`@risinghq/ui/react/chart` exports the same components with the same props.
+
+## Geometry
+
+`@risinghq/ui/chart` holds the scale, ticks, paths and readout with no renderer,
+for a chart the components do not cover.
+
+```ts
+import { lineChart, ticks } from "@risinghq/ui/chart";
+
+ticks(3, 97); // [0, 25, 50, 75, 100]
+```

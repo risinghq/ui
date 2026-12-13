@@ -56,9 +56,18 @@ export type StatProps = ComponentProps<"div"> & {
   delta?: ReactNode;
   /** Colours the delta: up is success, down is danger. */
   trend?: "up" | "down";
+  /** A chart under the numbers, such as a Sparkline. */
+  chart?: ReactNode;
 };
 
-export function Stat({ label, value, delta, trend, ...rest }: StatProps) {
+export function Stat({
+  label,
+  value,
+  delta,
+  trend,
+  chart,
+  ...rest
+}: StatProps) {
   return (
     <div {...rest} data-slot="stat">
       <p data-slot="stat-label">{label}</p>
@@ -68,6 +77,7 @@ export function Stat({ label, value, delta, trend, ...rest }: StatProps) {
           {delta}
         </p>
       ) : null}
+      {chart ? <div data-slot="stat-chart">{chart}</div> : null}
     </div>
   );
 }

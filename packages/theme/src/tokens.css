@@ -256,6 +256,34 @@
     --on-danger: light-dark(#fff, oklch(0.17 0.02 25));
     /* The scrim behind a modal dialog. */
     --overlay: color-mix(in oklch, #000 45%, transparent);
+    /* Chart series. The first is the accent; the rest step round the hue
+       wheel from it at one lightness, so no series outweighs another.
+       Context series, the ones a highlight greys out, take --chart-context. */
+    --chart-1: var(--accent-9);
+    --chart-2: light-dark(
+      oklch(0.6 0.13 calc(var(--accent-hue) + 150)),
+      oklch(0.74 0.12 calc(var(--accent-hue) + 150))
+    );
+    --chart-3: light-dark(
+      oklch(0.66 0.14 calc(var(--accent-hue) + 70)),
+      oklch(0.8 0.13 calc(var(--accent-hue) + 70))
+    );
+    --chart-4: light-dark(
+      oklch(0.6 0.14 calc(var(--accent-hue) + 220)),
+      oklch(0.74 0.13 calc(var(--accent-hue) + 220))
+    );
+    --chart-5: light-dark(
+      oklch(0.6 0.15 calc(var(--accent-hue) + 290)),
+      oklch(0.74 0.14 calc(var(--accent-hue) + 290))
+    );
+    --chart-6: light-dark(
+      oklch(0.64 0.12 calc(var(--accent-hue) + 110)),
+      oklch(0.78 0.11 calc(var(--accent-hue) + 110))
+    );
+    --chart-context: var(--neutral-8);
+    --chart-grid: var(--border);
+    --chart-axis: var(--fg-subtle);
+    --chart-band: color-mix(in oklch, var(--fg) 4%, transparent);
 
     --shadow-1:
       0 2px 4px color-mix(in oklch, #000 4%, transparent),

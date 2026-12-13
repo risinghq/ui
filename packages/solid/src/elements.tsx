@@ -67,10 +67,12 @@ export type StatProps = Attrs<HTMLDivElement> & {
   delta?: JSX.Element;
   /** Colours the delta: up is success, down is danger. */
   trend?: "up" | "down";
+  /** A chart under the numbers, such as a Sparkline. */
+  chart?: JSX.Element;
 };
 
 export function Stat(props: StatProps) {
-  const rest = omit(props, "label", "value", "delta", "trend");
+  const rest = omit(props, "label", "value", "delta", "trend", "chart");
   return (
     <div {...rest} data-slot="stat">
       <p data-slot="stat-label">{props.label}</p>
@@ -79,6 +81,9 @@ export function Stat(props: StatProps) {
         <p data-slot="stat-delta" data-trend={props.trend}>
           {props.delta}
         </p>
+      </Show>
+      <Show when={props.chart}>
+        <div data-slot="stat-chart">{props.chart}</div>
       </Show>
     </div>
   );

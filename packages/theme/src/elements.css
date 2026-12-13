@@ -168,6 +168,7 @@
   [data-slot="stat"] {
     display: grid;
     grid-template-columns: auto 1fr;
+    align-content: start;
     align-items: baseline;
     column-gap: var(--space-2);
     row-gap: var(--space-1);
