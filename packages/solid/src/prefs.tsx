@@ -4,6 +4,7 @@
 // where the pre-paint script has already put the saved value.
 
 import {
+  centreOf,
   CONTEXTS,
   getContext,
   getScheme,
@@ -71,7 +72,12 @@ export function SchemeToggle() {
       data-size="sm"
       type="button"
       aria-label="Toggle colour scheme"
-      onClick={() => setScheme(getScheme() === "dark" ? "light" : "dark")}
+      onClick={(event) =>
+        setScheme(
+          getScheme() === "dark" ? "light" : "dark",
+          centreOf(event.currentTarget),
+        )
+      }
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <circle

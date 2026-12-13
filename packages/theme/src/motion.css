@@ -149,6 +149,25 @@
       animation-duration: var(--duration-slow);
       animation-timing-function: var(--ease-out);
     }
+
+    /* setScheme draws the new scheme as a circle growing from the control
+       the reader pressed, over the old one held still. */
+    :root[data-scheme-switch]::view-transition-old(root) {
+      animation: none;
+    }
+
+    :root[data-scheme-switch]::view-transition-new(root) {
+      animation: rising-scheme 500ms var(--ease-in-out);
+    }
+  }
+
+  @keyframes rising-scheme {
+    from {
+      clip-path: circle(0 at var(--scheme-x) var(--scheme-y));
+    }
+    to {
+      clip-path: circle(var(--scheme-r) at var(--scheme-x) var(--scheme-y));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
