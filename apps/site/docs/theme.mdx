@@ -68,6 +68,23 @@ select applies one to this whole site.
   ]}
 />
 
+## A project's own theme
+
+A project that has its own look sets its tokens in its own sheet, after the
+kit's, in the same layer. It needs no `data-theme` attribute.
+
+```css
+@import "@risinghq/ui/theme.css";
+
+@layer rising-tokens {
+  :root {
+    --hue: 150;
+    --accent-hue: 150;
+    --radius-control: var(--radius-full);
+  }
+}
+```
+
 ## Character
 
 A theme sets how controls and surfaces behave as well as their colour.
