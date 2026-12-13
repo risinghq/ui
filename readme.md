@@ -52,7 +52,8 @@ build compiles it. `bun.lock` pins the commit until `bun update @risinghq/ui`.
   `data-context`. `@risinghq/ui/theme/tailwind.css` maps the tokens to Tailwind
   v4 utilities. The `@risinghq/ui/vite` plugin, or the `@risinghq/ui/build`
   lightningcss visitor, fixes the theme and context at build time and drops the
-  CSS an app never uses.
+  CSS an app never uses. The plugin then inlines the tokens nothing overrides
+  and warns when a text colour falls below WCAG AA contrast.
 - **Components.** `@risinghq/ui/theme/components.css` paints the headless
   [@ui-sdk](https://github.com/vercel-labs/ui) components from the tokens in
   every framework, since it targets the `data-slot` attributes each adapter

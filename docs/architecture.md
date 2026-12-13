@@ -129,6 +129,18 @@ page. `generateBundle` then prunes each emitted `.css` file against those words
 plus the `var()` reads of the other emitted sheets, so a property one chunk sets
 and another reads stays.
 
+[`packages/build/src/fold.ts`](../packages/build/src/fold.ts) then inlines each
+constant token. A token folds when the sheet sets it once, in a `:root` rule
+under nothing but `@layer`, to a value with no `var()`, and no script, markup or
+other sheet names it. A read glued to an identifier, such as `var(--n)px`,
+stays. The sheet is minified again so lightningcss computes the `calc()` and
+colour the literal makes. A token whose reads would grow the sheet stays a
+`var()`. Before folding, `generateBundle` warns for each text role in
+[`packages/build/src/contrast.ts`](../packages/build/src/contrast.ts) that falls
+below WCAG AA in a colour scheme the sheet allows.
+[`packages/build/src/scan.ts`](../packages/build/src/scan.ts) holds the
+minified-CSS scanner both use.
+
 ## Scenes
 
 A scene says what one frame of a canvas looks like. `mount` owns everything
