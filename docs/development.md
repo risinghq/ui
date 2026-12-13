@@ -29,10 +29,10 @@ Vite, minifies and gzips each, and fails when one grows more than 3% over
 ## Releasing
 
 Set the new `version` in `package.json`, merge it to `master`, then push a
-matching tag:
+matching annotated tag:
 
 ```sh
-git tag v0.0.2 && git push origin v0.0.2
+git tag -m v0.0.3 v0.0.3 && git push origin v0.0.3
 ```
 
 [`release.yml`](../.github/workflows/release.yml) checks that the tag matches
