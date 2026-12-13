@@ -12,9 +12,10 @@
  * drops the other themes and contexts, so the markup sets neither attribute.
  * Then it drops what the app never uses: a selector whose class, `data-*`
  * attribute or element name appears in no content file, a custom property no
- * kept declaration reads, a custom property a later `:root` rule in the same
- * layer sets again, an unused `@keyframes` or `@property`, and every rule or
- * block left empty.
+ * kept declaration reads, a `:root` custom property a later `:root` rule in
+ * the same layer or an unlayered `:root` rule sets again, a layered
+ * declaration an unlayered rule sets over on every element it matches, an
+ * unused `@keyframes` or `@property`, and every rule or block left empty.
  *
  * A name is used when it appears as a word in a content file, as in
  * Tailwind's content scan. A class or attribute value built by concatenation
@@ -97,6 +98,7 @@ export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
     alive: new Set(),
     keepNames: new Set(),
     overridden: new Map(),
+    shadowed: new Map(),
   };
   const frames: Frame[] = [];
   return {
@@ -126,18 +128,20 @@ export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
         ? undefined
         : withoutNulls(compiled);
     },
-    Declaration: {
-      custom(declaration) {
-        const name = declaration.name;
-        if (!name.startsWith("--")) return undefined;
-        if (!plan.keepNames.has(name)) return [];
-        const frame = frames.at(-1);
-        const entry = frame && plan.overridden.get(frame.key)?.get(name);
-        if (!frame || !entry) return undefined;
-        const nth = (frame.counts.get(name) ?? 0) + 1;
-        frame.counts.set(name, nth);
-        return isOverridden(entry, nth) ? [] : undefined;
-      },
+    Declaration(declaration) {
+      const frame = frames.at(-1);
+      const property = propertyName(declaration);
+      if (property)
+        return frame && plan.shadowed.get(frame.key)?.has(property)
+          ? []
+          : undefined;
+      const name = (declaration.value as { name: string }).name;
+      if (!plan.keepNames.has(name)) return [];
+      const entry = frame && plan.overridden.get(frame.key)?.get(name);
+      if (!frame || !entry) return undefined;
+      const nth = (frame.counts.get(name) ?? 0) + 1;
+      frame.counts.set(name, nth);
+      return isOverridden(entry, nth) ? [] : undefined;
     },
   };
 }
@@ -164,6 +168,8 @@ interface Plan {
   keepNames: Set<string>;
   /** Per rule, the custom properties a later `:root` declaration sets again. */
   overridden: Map<string, Map<string, Override>>;
+  /** Per layered rule, the properties an unlayered rule always sets over it. */
+  shadowed: Map<string, Set<string>>;
 }
 
 const isOverridden = (entry: Override, nth: number) =>
@@ -184,6 +190,14 @@ function planSheet(rules: Rule[], pinned: Pinned, words: Words): Plan {
       return !isOverridden(entry, counts.get(name)!);
     });
   }
+  const shadowed = findShadowed(live);
+  for (const site of styleSites(live)) {
+    const properties = shadowed.get(site.key);
+    if (!properties) continue;
+    site.block.declarations = site.block.declarations.filter(
+      (declaration) => !properties.has(propertyName(declaration) ?? ""),
+    );
+  }
   const keepNames =
     words instanceof EveryWord
       ? new EveryWord()
@@ -193,7 +207,7 @@ function planSheet(rules: Rule[], pinned: Pinned, words: Words): Plan {
     const key = ruleKey(rule);
     if (key) alive.add(key);
   });
-  return { alive, keepNames, overridden };
+  return { alive, keepNames, overridden, shadowed };
 }
 
 function ruleKey(rule: Rule): string | undefined {
@@ -506,18 +520,22 @@ const isRoot = (selectors: Selector[]) =>
   selectors[0]![0]!.kind === "root";
 
 /**
- * The custom properties on `:root` that a later unconditional `:root`
- * declaration in the same layer sets again: same specificity, same layer, so
- * the later one always wins.
+ * The custom properties on `:root` that an unconditional `:root` declaration
+ * always beats. A later one in the same layer wins on order at the same
+ * specificity. An unlayered one wins over every layered normal declaration,
+ * whatever condition wraps it.
  */
 function findOverridden(rules: Rule[]): Plan["overridden"] {
   const sites = styleSites(rules).filter((site) => isRoot(site.selectors));
   const winner = new Map<string, number>();
+  const unlayered = new Set<string>();
   sites.forEach((site, index) => {
     if (site.conditional) return;
     for (const declaration of site.block.declarations) {
       const name = customName(declaration);
-      if (name) winner.set(`${site.layer} ${name}`, index);
+      if (!name) continue;
+      winner.set(`${site.layer} ${name}`, index);
+      if (site.layer === "") unlayered.add(name);
     }
   });
   const overridden: Plan["overridden"] = new Map();
@@ -529,6 +547,12 @@ function findOverridden(rules: Rule[]): Plan["overridden"] {
       if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
     }
     for (const [name, count] of counts) {
+      if (important.has(name)) continue;
+      if (site.layer !== "" && unlayered.has(name)) {
+        if (!overridden.has(site.key)) overridden.set(site.key, new Map());
+        overridden.get(site.key)!.set(name, { count, keepLast: false });
+        continue;
+      }
       const last = winner.get(`${site.layer} ${name}`);
       if (last === undefined || last < index || important.has(name)) continue;
       const keepLast = last === index;
@@ -538,6 +562,101 @@ function findOverridden(rules: Rule[]): Plan["overridden"] {
     }
   });
   return overridden;
+}
+
+// Shadowed declarations
+
+/** A declaration's property with its vendor prefix, or undefined for a custom property. */
+function propertyName(declaration: {
+  property: string;
+  value: unknown;
+}): string | undefined {
+  if (declaration.property === "custom") {
+    const name = (declaration.value as { name: string }).name;
+    return name.startsWith("--") ? undefined : name;
+  }
+  const id = (
+    declaration.property === "unparsed"
+      ? (declaration.value as { propertyId: object }).propertyId
+      : declaration
+  ) as { property: string; vendorPrefix?: string[] };
+  const prefix = id.vendorPrefix?.join(",");
+  return prefix ? `${id.property} ${prefix}` : id.property;
+}
+
+/** A compound's parts, with `html` as `:root`, which is the same element. */
+const compoundParts = (parts: SelectorComponent[]) =>
+  new Set(
+    parts.map((part) =>
+      JSON.stringify(
+        part.type === "type" && part.name === "html" ? ROOT : part,
+      ),
+    ),
+  );
+
+/**
+ * Whether every element `target` matches also matches `winner`: the winner is
+ * one compound, and the target's last compound holds each of its parts.
+ */
+function covers(winner: Selector, target: Selector): boolean {
+  if (JSON.stringify(winner) === JSON.stringify(target)) return true;
+  const last = target.findLastIndex((part) => part.type === "combinator");
+  const subject = target.slice(last + 1);
+  const pseudo = (parts: SelectorComponent[]) =>
+    parts.some((part) => part.type === "pseudo-element");
+  if (winner.some((part) => part.type === "combinator")) return false;
+  if (pseudo(winner) || pseudo(subject)) return false;
+  const have = compoundParts(subject);
+  return [...compoundParts(winner)].every((part) => have.has(part));
+}
+
+/**
+ * The normal declarations in layered rules that an unconditional, unlayered
+ * rule sets over on every element they match. Unlayered normal declarations
+ * beat layered ones whatever their specificity. Nothing is shadowed when an
+ * unlayered declaration says `revert-layer`, which hands back to the layers.
+ */
+function findShadowed(rules: Rule[]): Plan["shadowed"] {
+  const sites = styleSites(rules);
+  const unlayered = sites.filter((site) => site.layer === "");
+  if (
+    unlayered.some((site) =>
+      JSON.stringify(site.block).includes("revert-layer"),
+    )
+  )
+    return new Map();
+  const winners = new Map<string, Selector[]>();
+  for (const site of unlayered) {
+    if (site.conditional) continue;
+    const block = site.block;
+    for (const declaration of [
+      ...block.declarations,
+      ...block.importantDeclarations,
+    ]) {
+      const name = propertyName(declaration);
+      if (!name) continue;
+      winners.set(name, [...(winners.get(name) ?? []), ...site.selectors]);
+    }
+  }
+  const shadowed: Plan["shadowed"] = new Map();
+  for (const site of sites) {
+    if (site.layer === "") continue;
+    const important = new Set(
+      site.block.importantDeclarations.map(propertyName),
+    );
+    for (const declaration of site.block.declarations) {
+      const name = propertyName(declaration);
+      if (!name || important.has(name)) continue;
+      const over = winners.get(name) ?? [];
+      const beaten = site.selectors.every((target) =>
+        over.some((winner) => covers(winner, target)),
+      );
+      if (!beaten) continue;
+      if (!shadowed.has(site.key)) shadowed.set(site.key, new Set());
+      shadowed.get(site.key)!.add(name);
+    }
+  }
+  return shadowed;
 }
 
 /** Collects every `var(--name)` reference inside a value. */

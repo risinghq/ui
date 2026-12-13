@@ -3,7 +3,7 @@
  * rule path, and `var()` reads. The fold and the contrast check work on text
  * because lightningcss's JS AST loses number formatting (see index.ts).
  */
-import { type Targets, transform } from "lightningcss";
+import { Features, type Targets, transform } from "lightningcss";
 
 export interface Definition {
   name: string;
@@ -28,12 +28,18 @@ export const ROOT_IN_LAYERS = /^(?:@layer [\w.-]+\n)*:root$/;
 
 const NAME = /^--[\w-]+/;
 
+/**
+ * Minifies a sheet lightningcss has already lowered for `targets`. The
+ * `light-dark()` lowering stays off: it adds its `--lightningcss-*` switches to
+ * every `color-scheme` rule on each pass, so a second pass would repeat them.
+ */
 export function minify(css: string, targets?: Targets): string {
   return transform({
     filename: "scan.css",
     code: Buffer.from(css),
     minify: true,
     targets,
+    exclude: Features.LightDark,
   }).code.toString();
 }
 
@@ -157,7 +163,9 @@ export function reads(css: string): Read[] {
 
 /**
  * Replaces each outermost `var()` that `valueOf` resolves. A read it leaves
- * alone keeps its text, with the reads inside its fallback still replaced.
+ * alone keeps its text, with the reads inside its fallback still replaced. A
+ * value that would run into a neighbouring word gets a space, since the
+ * browser substitutes tokens and never joins two into one.
  */
 export function substitute(
   text: string,
@@ -169,11 +177,19 @@ export function substitute(
     if (read.start < at) continue;
     const value = valueOf(read);
     if (value === undefined) continue;
-    out += text.slice(at, read.start) + value;
+    const before = text.slice(at, read.start);
+    const joinsBefore =
+      WORD.test(before.at(-1) ?? out.at(-1) ?? "") && WORD.test(value[0] ?? "");
+    const joinsAfter =
+      WORD.test(value.at(-1) ?? "") && WORD.test(text[read.end] ?? "");
+    out += `${before}${joinsBefore ? " " : ""}${value}${joinsAfter ? " " : ""}`;
     at = read.end;
   }
   return out + text.slice(at);
 }
+
+/** Characters that join into one token with a neighbour: idents and numbers. */
+const WORD = /[\w-]/;
 
 /** The two arguments of the last `fn(` call in the text, and its span. */
 export function lastCall(

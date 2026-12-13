@@ -112,8 +112,14 @@ sheet once and plans which rules and custom properties live:
    class, type or `data-*` name the content files never name is dead. Arguments
    of `:not()`, `:is()` and `:has()` stay, so specificity holds.
 2. A `:root` custom property that a later unconditional `:root` rule in the same
-   layer sets again is dropped.
-3. Custom properties nothing reads are dropped until none is left, then unused
+   layer sets again is dropped, and so is a layered one that an unconditional,
+   unlayered `:root` rule sets.
+3. A normal declaration in a layered rule is dropped when an unconditional,
+   unlayered rule sets the same property on every element the rule matches: the
+   same selector, or one compound the rule's last compound contains, such as
+   `h1` over `.hero h1`. No declaration drops while any unlayered value is
+   `revert-layer`.
+4. Custom properties nothing reads are dropped until none is left, then unused
    `@keyframes`, `@property` and empty rules.
 
 The `Rule`, `Selector` and `Declaration.custom` visitors then delete what the
@@ -125,11 +131,13 @@ pinned selectors.
 export. Its `transform` hook runs after Vite compiles a sheet, and folds any
 sheet that names `data-theme` or `data-context` with `prune: false`. It keeps
 the last result per sheet across plugin instances, so Astro's environments and
-repeated builds in one process compile each sheet once. `renderChunk` and
-`transformIndexHtml` collect the words of every tree-shaken chunk and page.
-`generateBundle` then prunes each emitted `.css` file against those words plus
-the `var()` reads of the other emitted sheets, so a property one chunk sets and
-another reads stays.
+repeated builds in one process compile each sheet once. `renderChunk` collects
+the words of every tree-shaken chunk, and `transformIndexHtml` the words of each
+page's markup: tag names, attribute names, attribute values other than URLs and
+prose such as `alt` or `title`, and inline scripts and styles. Text between tags
+does not count. `generateBundle` then prunes each emitted `.css` file against
+those words plus the `var()` reads of the other emitted sheets, so a property
+one chunk sets and another reads stays.
 
 [`packages/build/src/fold.ts`](../packages/build/src/fold.ts) then inlines each
 constant token. A token folds when the sheet sets it once, in a `:root` rule
