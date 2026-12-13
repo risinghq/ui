@@ -6,7 +6,9 @@ import { ENTRIES, type Entry, heading, NAV } from "./nav.ts";
 type Doc = {
   Content: (props: Record<string, unknown>) => unknown;
   getHeadings: () => MarkdownHeading[];
-  frontmatter: { lead?: "own" };
+  /** `lead: own` drops the description lead; `page: home` drops the page
+      frame, so the page writes its own hero. Astro reserves `layout`. */
+  frontmatter: { lead?: "own"; page?: "home" };
 };
 
 const DOCS = import.meta.glob<Doc>("../../docs/**/*.mdx", { eager: true });
