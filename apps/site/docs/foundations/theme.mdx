@@ -18,52 +18,28 @@ select applies one to this whole site.
 <LinkCards
   items={[
     {
-      href: "?theme=dusk",
-      title: "dusk",
-      text: "Dark, violet, Inter with hairline borders.",
+      href: "?theme=console",
+      title: "console",
+      text: "Dense controls, tabular Inter, and the main pane raised on a sunken shell.",
       tag: "app",
     },
     {
-      href: "?theme=ember",
-      title: "ember",
-      text: "Warm paper, orange primary and pill controls.",
-      tag: "marketing",
-    },
-    {
-      href: "?theme=editorial",
-      title: "editorial",
-      text: "Serif body, brick accent and flat surfaces.",
-      tag: "articles",
-    },
-    {
-      href: "?theme=sage",
-      title: "sage",
-      text: "Paper greens with a lemongrass accent.",
-      tag: "marketing",
-    },
-    {
-      href: "?theme=oat",
-      title: "oat",
-      text: "Oatmeal surface, electric blue and pills.",
-      tag: "marketing",
-    },
-    {
-      href: "?theme=cobalt",
-      title: "cobalt",
-      text: "Cool greys and a saturated cobalt primary.",
-      tag: "app",
-    },
-    {
-      href: "?theme=ink",
-      title: "ink",
-      text: "Neutral greys, near-black primary, navy accent, Plex Mono.",
-      tag: "app",
-    },
-    {
-      href: "?theme=civic",
-      title: "civic",
-      text: "Warm paper, IBM Plex, navy accent that turns teal in the dark.",
+      href: "?theme=ledger",
+      title: "ledger",
+      text: "Warm paper, IBM Plex with serif headings, flat cards and a rule on the selected row.",
       tag: "data",
+    },
+    {
+      href: "?theme=stage",
+      title: "stage",
+      text: "Instrument Sans set tight, pill controls, borderless cards and room to breathe.",
+      tag: "marketing",
+    },
+    {
+      href: "?theme=arcade",
+      title: "arcade",
+      text: "Bricolage headings, uppercase labels, inked edges and buttons on a ledge.",
+      tag: "playful",
     },
   ]}
 />
@@ -92,12 +68,13 @@ Components read these tokens; a theme block, or any element, sets them.
 
 ```css
 [data-theme="arcade"] {
-  --edge-width: 0px;
-  --ledge: 4px;
+  --edge-width: 1.5px;
+  --edge: color-mix(in oklch, var(--fg) 70%, var(--surface));
+  --ledge: 3px;
+  --ledge-color: var(--edge);
   --control-shadow: 0 0 #0000;
   --press-scale: 1;
-  --radius-control: var(--radius-full);
-  --density: 1.15;
+  --density: 1.1;
   --label-transform: uppercase;
   --label-tracking: 0.04em;
 }

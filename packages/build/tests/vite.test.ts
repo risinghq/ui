@@ -11,8 +11,8 @@ import { ui, type UiPluginOptions } from "../src/vite.ts";
 const theme = fileURLToPath(new URL("../../theme/src/", import.meta.url));
 
 const SHEET = `
-  [data-theme="dusk"] { --hue: 270; }
-  [data-theme="ember"] { --hue: 60; }
+  [data-theme="console"] { --hue: 270; }
+  [data-theme="stage"] { --hue: 60; }
   :root { --unused: 1px; }
   .card { color: oklch(0.5 0.1 var(--hue)); }
   .ghost { color: red; }
@@ -55,7 +55,7 @@ async function builtCss(
 describe("ui vite plugin", () => {
   it("builds the sheet for the pinned theme with only what the app uses", async () => {
     const root = app(SHEET, `document.body.className = "late";`);
-    expect(await builtCss(root, { theme: "dusk" })).toBe(
+    expect(await builtCss(root, { theme: "console" })).toBe(
       ".card{color:oklch(50% .1 270)}.late{color:#00f}",
     );
   });
@@ -67,14 +67,14 @@ describe("ui vite plugin", () => {
       `export const late = () => { document.body.className = "late"; };\n` +
         `export const ghost = () => { document.body.className = "ghost"; };\n`,
     );
-    expect(await builtCss(root, { theme: "dusk" })).toBe(
+    expect(await builtCss(root, { theme: "console" })).toBe(
       ".card{color:oklch(50% .1 270)}.late{color:#00f}",
     );
   });
 
   it("keeps a token a script sets as a var()", async () => {
     const root = app(SHEET, `document.body.style.setProperty("--hue", "10");`);
-    expect(await builtCss(root, { theme: "dusk" })).toBe(
+    expect(await builtCss(root, { theme: "console" })).toBe(
       ":root{--hue:270}.card{color:oklch(.5 .1 var(--hue))}",
     );
   });
@@ -85,7 +85,7 @@ describe("ui vite plugin", () => {
       root,
       configFile: false,
       logLevel: "silent",
-      plugins: [ui({ theme: "ember" })],
+      plugins: [ui({ theme: "stage" })],
       server: { middlewareMode: true, ws: false },
     });
     try {
@@ -108,10 +108,10 @@ describe("ui vite plugin", () => {
       `@import "${kit("tokens.css")}";\n@import "${kit("themes.css")}";\n` +
         `.card { background: var(--surface); }`,
     );
-    const css = await builtCss(root, { theme: "dusk" });
+    const css = await builtCss(root, { theme: "console" });
     expect(css).not.toContain("data-theme");
     expect(css).toBe(
-      "@layer rising-tokens{:root{color-scheme:light dark;color-scheme:dark}}.card{background:oklch(15.5% .012 270)}",
+      "@layer rising-tokens{:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--neutral-1:var(--lightningcss-light,oklch(99.5% .0009 255))var(--lightningcss-dark,oklch(16.5% .0036 255));--surface:var(--lightningcss-light,#fff)var(--lightningcss-dark,var(--neutral-1))}@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial}}}.card{background:var(--surface)}",
     );
   });
 

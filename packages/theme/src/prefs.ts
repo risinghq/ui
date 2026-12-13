@@ -5,14 +5,10 @@
 
 export const THEMES = [
   "rising",
-  "dusk",
-  "ember",
-  "editorial",
-  "sage",
-  "oat",
-  "cobalt",
-  "ink",
-  "civic",
+  "console",
+  "ledger",
+  "stage",
+  "arcade",
 ] as const;
 
 export const CONTEXTS = ["app", "site"] as const;

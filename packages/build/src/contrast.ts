@@ -40,21 +40,33 @@ type Rgba = [number, number, number, number];
 
 const NUMBER = /-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/gi;
 
-/** The last `:root` value of every custom property, with `var()` resolved. */
-function rootTokens(css: string): Map<string, string> {
+/**
+ * The last `:root` value of every custom property in `scheme`, with `var()`
+ * resolved. A target without `light-dark()` makes lightningcss lower it to
+ * `var(--lightningcss-light,A)var(--lightningcss-dark,B)` and flip the two
+ * toggles per scheme: the active one is unset, so its fallback applies, and
+ * the other is empty. The toggles are set here the way that scheme sets them.
+ */
+function rootTokens(css: string, scheme: Scheme): Map<string, string> {
   const raw = new Map<string, string>();
   for (const def of definitions(css))
     if (ROOT_IN_LAYERS.test(def.rule)) raw.set(def.name, def.value);
+  raw.delete(`--lightningcss-${scheme}`);
+  raw.set(`--lightningcss-${scheme === "light" ? "dark" : "light"}`, "");
   const resolved = new Map<string, string>();
+  const resolveText = (text: string, seen: Set<string>): string =>
+    substitute(text, (read) => {
+      const inner = resolve(read.name, seen);
+      if (inner !== undefined) return inner;
+      return read.fallback === undefined
+        ? undefined
+        : resolveText(read.fallback, seen);
+    });
   const resolve = (name: string, seen: Set<string>): string | undefined => {
     if (resolved.has(name)) return resolved.get(name);
     const value = raw.get(name);
     if (value === undefined || seen.has(name)) return undefined;
-    const next = new Set(seen).add(name);
-    const out = substitute(value, (read) => {
-      const inner = resolve(read.name, next);
-      return inner ?? read.fallback;
-    });
+    const out = resolveText(value, new Set(seen).add(name));
     resolved.set(name, out);
     return out;
   };
@@ -172,9 +184,9 @@ export function checkContrast(
   pairs: readonly ContrastPair[] = CONTRAST_PAIRS,
 ): ContrastFailure[] {
   const sheet = minify(css);
-  const tokens = rootTokens(sheet);
   const failures: ContrastFailure[] = [];
   for (const scheme of schemes(sheet)) {
+    const tokens = rootTokens(sheet, scheme);
     const colorOf = (name: string) => {
       const value = tokens.get(name);
       return value === undefined ? undefined : color(inScheme(value, scheme));
