@@ -40,14 +40,15 @@ as JavaScript.
 
 - **Theme.** Colour roles for light and dark, a type scale, 4 px spacing,
   control heights, radius, shadow, focus and motion tokens, base element styles
-  and layout classes. Eight named themes (`dusk`, `ember`, `editorial`, `sage`,
-  `oat`, `cobalt`, `ink`, `civic`) set with `data-theme`. Two size contexts:
-  `site` for pages people read and `app` for screens people work in, set with
-  `data-context`. `@risinghq/ui/theme/tailwind.css` maps the tokens to Tailwind
-  v4 utilities. The `@risinghq/ui/vite` plugin, or the `@risinghq/ui/build`
-  lightningcss visitor, fixes the theme and context at build time and drops the
-  CSS an app never uses. The plugin then inlines the tokens nothing overrides
-  and warns when a text colour falls below WCAG AA contrast.
+  and layout classes. Four named themes set with `data-theme`: `console` for
+  product apps, `ledger` for data, `stage` for marketing and `arcade` for
+  playful products. Two size contexts: `site` for pages people read and `app`
+  for screens people work in, set with `data-context`.
+  `@risinghq/ui/theme/tailwind.css` maps the tokens to Tailwind v4 utilities.
+  The `@risinghq/ui/vite` plugin, or the `@risinghq/ui/build` lightningcss
+  visitor, fixes the theme and context at build time and drops the CSS an app
+  never uses. The plugin then inlines the tokens nothing overrides and warns
+  when a text colour falls below WCAG AA contrast.
 - **Components.** `@risinghq/ui/theme/components.css` paints the headless
   [@ui-sdk](https://github.com/vercel-labs/ui) components from the tokens in
   every framework, since it targets the `data-slot` attributes each adapter

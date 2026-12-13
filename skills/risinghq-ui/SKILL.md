@@ -48,13 +48,14 @@ for plain CSS, or `@risinghq/ui/theme/tailwind.css` in place of
 `@risinghq/ui/theme/fonts.css`. A site with its own type loads its fonts and
 sets `--font-body`, `--font-display` and `--font-mono`.
 
-A named theme sets the whole look: `data-theme="dusk"` (dark, Inter), `ember`
-(warm, pill controls), `editorial` (serif body), `sage`, `oat`, `cobalt`, `ink`
-(neutral product UI, Plex Mono) or `civic` (warm paper, IBM Plex), on `<html>`
-or on any element. Import `@risinghq/ui/theme/theme-fonts.css` for their faces.
+A named theme sets the whole look: `data-theme="console"` (dense product UI,
+Inter), `ledger` (data and long reads, IBM Plex with serif headings), `stage`
+(marketing, pill controls) or `arcade` (playful, inked edges and ledges), on
+`<html>` or on any element. Import `@risinghq/ui/theme/theme-fonts.css` for
+their faces.
 
 An app with one look sets it in the build, not the markup. In a Vite project,
-add `ui({ theme: "dusk", context: "app" })` from `@risinghq/ui/vite` to
+add `ui({ theme: "console", context: "app" })` from `@risinghq/ui/vite` to
 `plugins` and leave `<html>` without `data-theme` or `data-context`. The plugin
 folds the theme into `:root` and drops the CSS the app never uses.
 

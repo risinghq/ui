@@ -6,14 +6,11 @@
       "name": "@risinghq/ui",
       "devDependencies": {
         "@fontsource-variable/bricolage-grotesque": "^5.3.2",
-        "@fontsource-variable/figtree": "^5.3.1",
         "@fontsource-variable/geist": "^5.3.0",
         "@fontsource-variable/geist-mono": "^5.3.0",
-        "@fontsource-variable/hanken-grotesk": "^5.3.1",
         "@fontsource-variable/ibm-plex-sans": "^5.3.1",
         "@fontsource-variable/instrument-sans": "^5.3.1",
         "@fontsource-variable/inter": "^5.3.1",
-        "@fontsource-variable/jetbrains-mono": "^5.3.1",
         "@fontsource-variable/source-serif-4": "^5.3.2",
         "@fontsource/ibm-plex-mono": "^5.3.2",
         "@solidjs/vite-plugin": "^3.0.1",
@@ -39,14 +36,11 @@
       },
       "peerDependencies": {
         "@fontsource-variable/bricolage-grotesque": "^5.3.2",
-        "@fontsource-variable/figtree": "^5.3.1",
         "@fontsource-variable/geist": "^5.3.0",
         "@fontsource-variable/geist-mono": "^5.3.0",
-        "@fontsource-variable/hanken-grotesk": "^5.3.1",
         "@fontsource-variable/ibm-plex-sans": "^5.3.1",
         "@fontsource-variable/instrument-sans": "^5.3.1",
         "@fontsource-variable/inter": "^5.3.1",
-        "@fontsource-variable/jetbrains-mono": "^5.3.1",
         "@fontsource-variable/source-serif-4": "^5.3.2",
         "@fontsource/ibm-plex-mono": "^5.3.2",
         "@solidjs/web": "^2.0.5",
@@ -62,14 +56,11 @@
       },
       "optionalPeers": [
         "@fontsource-variable/bricolage-grotesque",
-        "@fontsource-variable/figtree",
         "@fontsource-variable/geist",
         "@fontsource-variable/geist-mono",
-        "@fontsource-variable/hanken-grotesk",
         "@fontsource-variable/ibm-plex-sans",
         "@fontsource-variable/instrument-sans",
         "@fontsource-variable/inter",
-        "@fontsource-variable/jetbrains-mono",
         "@fontsource-variable/source-serif-4",
         "@fontsource/ibm-plex-mono",
         "@solidjs/web",
@@ -271,21 +262,15 @@
 
     "@fontsource-variable/bricolage-grotesque": ["@fontsource-variable/bricolage-grotesque@5.3.2", "", {}, "sha512-Q4zdPkiFwxUc4xSvYU5fUrmBErcyiB/Il1ovE91Esz5GG/IzVHRK5GJsYmc/TINqlWnoM8UVqJkpjP7x2awYIQ=="],
 
-    "@fontsource-variable/figtree": ["@fontsource-variable/figtree@5.3.1", "", {}, "sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw=="],
-
     "@fontsource-variable/geist": ["@fontsource-variable/geist@5.3.1", "", {}, "sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w=="],
 
     "@fontsource-variable/geist-mono": ["@fontsource-variable/geist-mono@5.3.1", "", {}, "sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw=="],
-
-    "@fontsource-variable/hanken-grotesk": ["@fontsource-variable/hanken-grotesk@5.3.1", "", {}, "sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA=="],
 
     "@fontsource-variable/ibm-plex-sans": ["@fontsource-variable/ibm-plex-sans@5.3.1", "", {}, "sha512-q1+RXYULMId4Bi579nef8g5v1frmpfniMguOQrVzENha/xDrXlwP2WNl6hkZuNm0lLfHKHIaxVpZX85TKnaoyw=="],
 
     "@fontsource-variable/instrument-sans": ["@fontsource-variable/instrument-sans@5.3.1", "", {}, "sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A=="],
 
     "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.1", "", {}, "sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ=="],
-
-    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
 
     "@fontsource-variable/source-serif-4": ["@fontsource-variable/source-serif-4@5.3.2", "", {}, "sha512-Ln8jJcT7PsLnzDs2t3VdebJxi6VLGaRdHSpeuKq5rAj3i4hBLloJtC66t087eMi3SolETmmXKEh8XsmdmLopAg=="],
 

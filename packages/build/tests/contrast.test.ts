@@ -25,23 +25,37 @@ describe("checkContrast", () => {
     expect(checkContrast(css)).toEqual([]);
   });
 
-  it("checks each scheme and lays translucent text over its ground", () => {
-    const css = `:root {
-      color-scheme: light dark;
-      --surface: light-dark(#fff, #111);
-      --fg: light-dark(#000, #222);
-      --fg-muted: rgb(0 0 0 / 0.4);
-    }`;
-    const failures = checkContrast(css).map(({ fg, scheme, ratio }) => [
+  const schemed = `:root {
+    color-scheme: light dark;
+    --surface: light-dark(#fff, #111);
+    --fg: light-dark(#000, #222);
+    --fg-muted: rgb(0 0 0 / 0.4);
+  }`;
+  const summary = (css: string) =>
+    checkContrast(css).map(({ fg, scheme, ratio }) => [
       fg,
       scheme,
       Number(ratio.toFixed(2)),
     ]);
-    // 40% black over white is #999, 2.85; over #111 it is #0a0a0a, 1.05.
-    expect(failures).toEqual([
-      ["--fg-muted", "light", 2.85],
-      ["--fg", "dark", 1.19],
-      ["--fg-muted", "dark", 1.05],
-    ]);
+  // 40% black over white is #999, 2.85; over #111 it is #0a0a0a, 1.05.
+  const expected = [
+    ["--fg-muted", "light", 2.85],
+    ["--fg", "dark", 1.19],
+    ["--fg-muted", "dark", 1.05],
+  ];
+
+  it("checks each scheme and lays translucent text over its ground", () => {
+    expect(summary(schemed)).toEqual(expected);
+  });
+
+  it("reads light-dark() that an older target lowered to variables", () => {
+    const lowered = transform({
+      filename: "lowered.css",
+      code: Buffer.from(schemed),
+      minify: true,
+      targets: { chrome: 100 << 16 },
+    }).code.toString();
+    expect(lowered).toContain("--lightningcss-dark");
+    expect(summary(lowered)).toEqual(expected);
   });
 });

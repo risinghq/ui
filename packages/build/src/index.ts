@@ -3,7 +3,7 @@
  * lightningcss's `bundle` or `transform` for the sheet that imports
  * `@risinghq/ui/theme.css`:
  *
- *   bundleAsync({ filename, visitor: uiVisitor({ theme: "dusk",
+ *   bundleAsync({ filename, visitor: uiVisitor({ theme: "console",
  *     context: "app", content: ["src/**\/*.tsx"] }) })
  *
  * The output is the sheet the app would write by hand. The visitor compiles as

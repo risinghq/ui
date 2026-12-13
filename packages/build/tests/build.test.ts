@@ -34,7 +34,7 @@ describe("uiVisitor", () => {
   it("resolves the pinned theme and context to :root and drops the others", () => {
     const css = `
       [data-theme="growth"] { --hue: 150; color: var(--hue); }
-      [data-theme="ember"] { --hue: 30; color: var(--hue); }
+      [data-theme="stage"] { --hue: 30; color: var(--hue); }
       [data-context="app"] .card { padding: 1px; }
       [data-context="site"] .card { padding: 2px; }
       [data-context]:not(html) { font-size: 1rem; }
