@@ -1,0 +1,155 @@
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { main } from "../src/commands.ts";
+
+async function run(...argv: string[]) {
+  const lines: string[] = [];
+  const code = await main(argv, (line) => lines.push(line));
+  return { code, lines };
+}
+
+function page(body: string) {
+  return `<!doctype html><style>body{margin:0;background:#fff}i{position:absolute;width:1px;height:1px;background:#000}</style>${body}`;
+}
+
+async function serve(pages: Record<string, string>): Promise<Server> {
+  const server = createServer((request, response) => {
+    const body = pages[request.url ?? ""];
+    response.writeHead(body ? 200 : 404, { "content-type": "text/html" });
+    response.end(body ?? "");
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  return server;
+}
+
+const url = (server: Server) =>
+  `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+
+describe("ui diff", () => {
+  let before: Server;
+  let after: Server;
+  beforeAll(async () => {
+    before = await serve({ "/same": page(""), "/dot": page("") });
+    after = await serve({
+      "/same": page(""),
+      "/dot": page('<i style="left:9px;top:9px"></i>'),
+    });
+  });
+  afterAll(() => {
+    before.close();
+    after.close();
+  });
+
+  it("passes identical pages and counts each differing pixel", async () => {
+    const out = mkdtempSync(join(tmpdir(), "ui-diff-"));
+    const { code, lines } = await run(
+      "diff",
+      url(before),
+      url(after),
+      "/same",
+      "/dot",
+      "--out",
+      out,
+    );
+    expect(code).toBe(1);
+    expect(lines.filter((line) => line.startsWith("/same"))).toEqual([
+      "/same desk light: 0 px",
+      "/same phone light: 0 px",
+      "/same desk dark: 0 px",
+      "/same phone dark: 0 px",
+    ]);
+    expect(
+      lines
+        .filter((line) => line.startsWith("/dot"))
+        .every((l) => l.endsWith(": 1 px")),
+    ).toBe(true);
+    expect(existsSync(join(out, "dot-desk-light-diff.png"))).toBe(true);
+    expect(existsSync(join(out, "same-desk-light-diff.png"))).toBe(false);
+  }, 60_000);
+
+  it("fails a page that does not load", async () => {
+    const { code, lines } = await run(
+      "diff",
+      url(before),
+      url(after),
+      "/missing",
+    );
+    expect(code).toBe(2);
+    expect(lines[0]).toMatch(/\/missing answered 404/);
+  }, 60_000);
+});
+
+describe("ui migrate", () => {
+  function project(files: Record<string, string>) {
+    const root = mkdtempSync(join(tmpdir(), "ui-migrate-"));
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(join(root, path, ".."), { recursive: true });
+      writeFileSync(join(root, path), text);
+    }
+    return root;
+  }
+
+  it("swaps names in one pass and leaves the files alone without --write", async () => {
+    const root = project({
+      "map.json": JSON.stringify({ bg: "surface", "--surface": "--card-bg" }),
+      "src/app.css":
+        ":root { --bg: #fff; --surface: #eee; --bg-strong: #000; }\n.a { color: var(--bg); }",
+      "src/App.tsx": 'el.style.setProperty("--surface", x);',
+      "node_modules/x/a.css": ".a { color: var(--bg); }",
+    });
+    const map = join(root, "map.json");
+    const dry = await run("migrate", "--map", map, "--root", root);
+    expect(dry.code).toBe(0);
+    expect(dry.lines).toEqual([
+      "src/App.tsx:1 --surface -> --card-bg",
+      "src/app.css:1 --bg -> --surface",
+      "src/app.css:1 --surface -> --card-bg",
+      "src/app.css:2 --bg -> --surface",
+      "would rename 4 names in 2 files",
+    ]);
+    expect(readFileSync(join(root, "src/app.css"), "utf8")).toContain(
+      "--bg: #fff",
+    );
+
+    await run("migrate", "--map", map, "--root", root, "--write");
+    expect(readFileSync(join(root, "src/app.css"), "utf8")).toBe(
+      ":root { --surface: #fff; --card-bg: #eee; --bg-strong: #000; }\n.a { color: var(--surface); }",
+    );
+    expect(readFileSync(join(root, "src/App.tsx"), "utf8")).toContain(
+      '"--card-bg"',
+    );
+    expect(readFileSync(join(root, "node_modules/x/a.css"), "utf8")).toContain(
+      "var(--bg)",
+    );
+  });
+
+  it("refuses to merge a token into one the project already declares", async () => {
+    const root = project({
+      "map.json": JSON.stringify({ bg: "surface" }),
+      "src/app.css": ":root { --bg: #fff; --surface: #eee; }",
+    });
+    const { code, lines } = await run(
+      "migrate",
+      "--map",
+      join(root, "map.json"),
+      "--root",
+      root,
+    );
+    expect(code).toBe(2);
+    expect(lines).toEqual([
+      "ui migrate: the project already declares --surface",
+    ]);
+  });
+});

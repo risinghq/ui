@@ -29,6 +29,7 @@ jobs:
           "$GITHUB_REF_NAME"
 
       - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium-headless-shell
       - run: bun run check
       # prepack builds packages/build/dist with tsdown. A version already on
       # npm is skipped, so a re-run of the tag passes.

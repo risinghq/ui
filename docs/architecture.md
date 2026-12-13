@@ -145,6 +145,25 @@ below WCAG AA in a colour scheme the sheet allows.
 [`packages/build/src/scan.ts`](../packages/build/src/scan.ts) holds the
 minified-CSS scanner both use.
 
+### Commands
+
+The `ui` binary is [`packages/build/src/cli.ts`](../packages/build/src/cli.ts),
+which hands its arguments to `main` in
+[`packages/build/src/commands.ts`](../packages/build/src/commands.ts). `main`
+returns the exit code, so tests call it directly.
+
+[`packages/build/src/migrate.ts`](../packages/build/src/migrate.ts) collects
+every source file under the given folders, then rewrites each line with one
+regular expression over custom property names. Each name is looked up in the map
+once, so renames never chain. It refuses a target that a file declares and the
+map does not rename away.
+
+[`packages/build/src/diff.ts`](../packages/build/src/diff.ts) imports Playwright
+on first use. It opens one browser context per viewport and colour scheme and
+shoots each page on both servers. Byte-equal PNGs count as 0 px. Otherwise a
+second page decodes both into an `OffscreenCanvas`, counts the pixels with any
+channel different and draws the diff image.
+
 ## Scenes
 
 A scene says what one frame of a canvas looks like. `mount` owns everything

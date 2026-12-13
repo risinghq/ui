@@ -8,6 +8,9 @@
     "type": "git",
     "url": "git+https://github.com/risinghq/ui.git"
   },
+  "bin": {
+    "ui": "packages/build/dist/cli.mjs"
+  },
   "workspaces": [
     "apps/*",
     "tools/*"
@@ -112,6 +115,7 @@
     "lightningcss": "^1.33.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
+    "playwright": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "solid-js": "^2.0.5",
@@ -142,6 +146,7 @@
     "@ui-sdk/svelte": "0.1.0-beta.25",
     "@ui-sdk/vue": "0.1.0-beta.25",
     "lightningcss": "^1.30",
+    "playwright": "^1.50",
     "react": "^19",
     "solid-js": "^2.0.5",
     "svelte": "^5.29",
@@ -202,6 +207,9 @@
       "optional": true
     },
     "lightningcss": {
+      "optional": true
+    },
+    "playwright": {
       "optional": true
     },
     "react": {
