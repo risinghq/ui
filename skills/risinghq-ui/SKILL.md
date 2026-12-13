@@ -17,12 +17,11 @@ imports both from the `@risinghq/ui` package and does not copy its files.
 ## Install
 
 ```sh
-bun add github:risinghq/ui
+bun add @risinghq/ui
 ```
 
-Key the entry as `"@risinghq/ui": "github:risinghq/ui"` in `package.json`, so
-imports read `@risinghq/ui/...`. The package ships TypeScript, Svelte and CSS
-source that the project's Vite, Astro or Bun build compiles.
+The package ships TypeScript, Svelte and CSS source that the project's Vite,
+Astro or Bun build compiles.
 
 The package brings no dependencies of its own. Add what the imports use: the
 framework, `@ui-sdk/core` with the framework's `@ui-sdk` adapter for components,
@@ -216,5 +215,5 @@ decode.
 
 ## Updating
 
-`bun.lock` pins the commit. `bun update @risinghq/ui` moves to the latest
-`master`.
+`bun.lock` pins the version. `bun update @risinghq/ui` moves to the latest
+release in the `package.json` range.

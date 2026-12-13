@@ -7,14 +7,7 @@ reduced motion and shares one WebGL2 context per page. The site at
 [ui.rising.sh](https://ui.rising.sh) runs each piece live.
 
 ```sh
-bun add github:risinghq/ui
-```
-
-Key the dependency as `@risinghq/ui` in `package.json`, so imports read
-`@risinghq/ui/...`:
-
-```json
-{ "dependencies": { "@risinghq/ui": "github:risinghq/ui" } }
+bun add @risinghq/ui
 ```
 
 The package brings no dependencies of its own. A project adds what its imports
@@ -39,8 +32,9 @@ import { Fluid } from "@risinghq/ui/react/fluid";
 <Fluid phrase="Hello" wave={0.41} aria-label="A fluid gradient" />;
 ```
 
-The package ships TypeScript and CSS source; the project's Vite, Astro or Bun
-build compiles it. `bun.lock` pins the commit until `bun update @risinghq/ui`.
+The components and theme ship as TypeScript and CSS source; the project's Vite,
+Astro or Bun build compiles them. The Vite plugin at `@risinghq/ui/vite` ships
+as JavaScript.
 
 ## Features
 

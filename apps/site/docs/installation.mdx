@@ -9,18 +9,7 @@ lead: own
 ## Add the package
 
 ```sh
-bun add github:risinghq/ui
-```
-
-The entry in `package.json` names the package so imports read
-`@risinghq/ui/...`:
-
-```json
-{
-  "dependencies": {
-    "@risinghq/ui": "github:risinghq/ui"
-  }
-}
+bun add @risinghq/ui
 ```
 
 The package ships TypeScript and CSS source. Vite, Astro and Bun compile it with
@@ -116,4 +105,5 @@ import { Fluid } from "@risinghq/ui/react/fluid";
 bun update @risinghq/ui
 ```
 
-`bun.lock` pins the commit, so a project moves only when it updates.
+`bun.lock` pins the version, so a project moves only when it updates. An update
+stays within the range in `package.json`.

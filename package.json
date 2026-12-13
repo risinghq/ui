@@ -1,11 +1,25 @@
 {
   "name": "@risinghq/ui",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "Opinionated components, blocks, effects and motion for risinghq sites, in React, Solid, Svelte and Vue.",
+  "homepage": "https://ui.rising.sh",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/risinghq/ui.git"
+  },
   "workspaces": [
     "apps/*",
     "tools/*"
+  ],
+  "files": [
+    "packages/build/dist",
+    "packages/react/src",
+    "packages/solid/src",
+    "packages/svelte/src",
+    "packages/theme/src",
+    "packages/ui/src",
+    "packages/vue/src"
   ],
   "type": "module",
   "sideEffects": [
@@ -25,8 +39,14 @@
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",
     "./theme/*": "./packages/theme/src/*",
-    "./build": "./packages/build/src/index.ts",
-    "./vite": "./packages/build/src/vite.ts",
+    "./build": {
+      "types": "./packages/build/dist/index.d.mts",
+      "default": "./packages/build/dist/index.mjs"
+    },
+    "./vite": {
+      "types": "./packages/build/dist/vite.d.mts",
+      "default": "./packages/build/dist/vite.mjs"
+    },
     "./react": "./packages/react/src/index.tsx",
     "./react/*": "./packages/react/src/*.tsx",
     "./solid": {
@@ -50,16 +70,21 @@
     "./vue": "./packages/vue/src/index.ts",
     "./vue/*": "./packages/vue/src/*.ts"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "bun run --cwd apps/site dev",
     "build": "bun run --cwd apps/site build",
+    "build:lib": "tsdown",
+    "prepack": "tsdown",
     "size": "bun scripts/size.ts",
     "deploy": "bun run build && wrangler deploy",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run --cwd tools/svelte-check typecheck",
     "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check && bun scripts/site-css.ts",
     "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
     "test": "vitest run",
-    "check": "bun run lint && bun run typecheck && bun run test && bun run build && bun run size"
+    "check": "bun run lint && bun run typecheck && bun run test && bun run build:lib && bun run build && bun run size"
   },
   "devDependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
@@ -91,6 +116,7 @@
     "react-dom": "^19.3.1",
     "solid-js": "^2.0.5",
     "svelte": "^5.60.2",
+    "tsdown": "^0.23.10",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
