@@ -9,8 +9,8 @@
  * `uiVisitor` does, so the markup sets neither attribute. In a build, each
  * emitted `.css` file then loses the rules, custom properties and keyframes
  * nothing uses, and `foldConstants` inlines the tokens nothing overrides. The
- * words come from every rendered chunk and HTML page, so no content globs are
- * needed. The build warns when a text role in a sheet falls
+ * words come from every rendered chunk and HTML page, and from the `content`
+ * files when markup renders outside the bundle. The build warns when a text role in a sheet falls
  * below WCAG AA contrast (`checkContrast`). Dev keeps every rule and token.
  */
 import { transform } from "lightningcss";
@@ -18,13 +18,18 @@ import type { Plugin } from "vite";
 
 import { checkContrast } from "./contrast.ts";
 import { foldConstants, varDefinitions, varReads } from "./fold.ts";
-import { uiVisitor } from "./index.ts";
+import { contentWords, uiVisitor } from "./index.ts";
 
 export interface UiPluginOptions {
   /** The theme the app wears; omit for the default look. */
   theme?: string;
   /** `app` or `site`; omit for `site`. */
   context?: string;
+  /**
+   * Globs, against Vite's root, of files whose markup the bundle never
+   * renders, such as a static generator's templates built after the sheet.
+   */
+  content?: string[];
 }
 
 const CSS = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
@@ -66,6 +71,7 @@ export function ui(options: UiPluginOptions = {}): Plugin {
     for (const word of text.match(WORD) ?? []) words.add(word);
   };
   let minify = true;
+  let root = process.cwd();
   return {
     name: "risinghq-ui",
     // The kit ships TypeScript source, so a server build must compile it, and
@@ -73,6 +79,12 @@ export function ui(options: UiPluginOptions = {}): Plugin {
     config: () => ({ ssr: { noExternal: ["@risinghq/ui"] } }),
     configResolved(config) {
       minify = config.build.cssMinify !== false;
+      root = config.root;
+    },
+    buildStart() {
+      for (const word of contentWords(options.content ?? [], root)) {
+        words.add(word);
+      }
     },
     // A normal-order transform runs after Vite's CSS compile and before the
     // sheet becomes a module, so it sees plain CSS.
