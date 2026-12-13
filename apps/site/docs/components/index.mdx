@@ -2,14 +2,24 @@ import Children from "../../src/shell/Children.astro";
 
 ## Install
 
-`@risinghq/ui/theme/components.css` loads the @ui-sdk base styles under the
-theme and paints each part from the tokens. Site sizes suit pages people read;
-app sizes suit screens people work in.
+The theme's stylesheet paints the display parts, and
+`@risinghq/ui/theme/components.css` paints the @ui-sdk parts from the same
+tokens. Site sizes suit pages people read; app sizes suit screens people work
+in.
 
 ```css
 @import "@risinghq/ui/theme.css";
 @import "@risinghq/ui/theme/components.css";
 ```
+
+In Solid, `@risinghq/ui/solid/elements` renders each display part as a
+component. The Vite plugin keeps only the rules a page's markup names, so an
+unused component costs no bytes.
+
+## Tones
+
+Components that take a colour read `data-tone`: `accent`, `success`, `warning`
+or `danger`. With none they are neutral.
 
 ## Components
 

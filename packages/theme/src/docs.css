@@ -155,7 +155,13 @@
       font-size: var(--text-lg);
     }
 
-    & > p:not(.lead, .doc-group) {
+    & > .doc-note {
+      margin-block-start: var(--space-2);
+      color: var(--fg-subtle);
+      font-size: var(--text-sm);
+    }
+
+    & > p:not(.lead, .doc-group, .doc-note) {
       margin-block-start: var(--space-2);
       color: var(--fg-muted);
     }

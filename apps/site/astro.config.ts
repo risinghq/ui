@@ -21,15 +21,74 @@ const SOLID = [
   "**/@ui-sdk/solid/dist/solid/**",
 ];
 
+// Pages that moved to another group. The old overview leads to the new one,
+// and the last `moved` call for an overview wins.
+const moved = (from: string, to: string, slugs: string[]) => ({
+  [from]: to,
+  ...Object.fromEntries(slugs.map((s) => [`${from}${s}/`, `${to}${s}/`])),
+});
+
 // `cap browser check --serve` picks a free port and passes it in PORT.
 export default defineConfig({
   site: "https://ui.rising.sh",
   trailingSlash: "always",
   redirects: {
-    "/effects/": "/motion/",
-    "/fluid/": "/motion/fluid/#breakdown",
-    "/hand/": "/motion/ascii/#breakdown",
-    "/shot/": "/motion/shot/#breakdown",
+    ...moved("/layout/", "/patterns/", [
+      "page-header",
+      "section-header",
+      "toolbar",
+      "columns",
+      "split",
+      "bento",
+      "card-grid",
+      "site-shell",
+      "app-frame",
+    ]),
+    ...moved("/blocks/", "/patterns/", [
+      "dashboard",
+      "settings",
+      "list-detail",
+      "landing",
+    ]),
+    ...moved("/elements/", "/components/", [
+      "badge",
+      "status",
+      "card",
+      "stat",
+      "table",
+      "empty",
+      "loading",
+      "snippet",
+      "note",
+      "breadcrumbs",
+      "description-list",
+      "list",
+      "meter",
+      "divider",
+    ]),
+    ...moved("/motifs/", "/effects/", ["word-rotator", "polaroids"]),
+    ...moved("/motion/", "/effects/", [
+      "reveal",
+      "ascii",
+      "dither",
+      "fluid",
+      "shot",
+    ]),
+    ...moved("/motion/", "/foundations/", [
+      "enter-exit",
+      "stagger",
+      "view-transitions",
+    ]),
+    "/scroll/": "/foundations/scrollbars/",
+    "/scroll/scrollbars/": "/foundations/scrollbars/",
+    "/scroll/scroll-area/": "/components/scroll-area/",
+    "/scroll/carousel/": "/components/carousel/",
+    "/scroll/sticky/": "/patterns/sticky/",
+    "/scroll/progress/": "/effects/progress/",
+    "/theme/": "/foundations/theme/",
+    "/fluid/": "/effects/fluid/#breakdown",
+    "/hand/": "/effects/ascii/#breakdown",
+    "/shot/": "/effects/shot/#breakdown",
     "/react/": "/frameworks/#react",
     "/solid/": "/frameworks/#solid",
     "/svelte/": "/frameworks/#svelte",
