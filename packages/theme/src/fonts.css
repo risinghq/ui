@@ -6,15 +6,17 @@
 
 /* Metric-matched fallbacks: a local face scaled to the web font's width and
    vertical metrics, so text keeps its size and line breaks when the web font
-   arrives. tokens.css lists each one after its web font. Arimo, Cousine and
+   arrives. size-adjust is the mean ratio of rendered widths over the
+   docs site's own text at weight 400, in Chrome with the real local faces;
+   each override is the web font's metric divided by it. tokens.css lists each one after its web font. Arimo, Cousine and
    Tinos, and the Liberation faces, share Arial's, Courier New's and Times New
    Roman's metrics. */
 @font-face {
   font-family: "Geist Variable Fallback";
   src: local("Arial"), local("Arimo"), local("Liberation Sans");
-  size-adjust: 104.76%;
-  ascent-override: 95.94%;
-  descent-override: 28.16%;
+  size-adjust: 102.48%;
+  ascent-override: 98.07%;
+  descent-override: 28.78%;
   line-gap-override: 0%;
 }
 
