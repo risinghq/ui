@@ -80,6 +80,18 @@ describe("ui vite plugin", () => {
     );
   });
 
+  it("drops the rules only a page's copy or links name", async () => {
+    const root = app(SHEET);
+    writeFileSync(
+      join(root, "index.html"),
+      `<!-- late --><main class="card" title="late">ghost <a href="/ghost">late</a></main>` +
+        `<script type="module" src="/main.ts"></script>`,
+    );
+    expect(await builtCss(root, { theme: "console" })).toBe(
+      ".card{color:oklch(50% .1 270)}",
+    );
+  });
+
   it("keeps a token a script sets as a var()", async () => {
     const root = app(SHEET, `document.body.style.setProperty("--hue", "10");`);
     expect(await builtCss(root, { theme: "console" })).toBe(

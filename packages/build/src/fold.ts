@@ -12,19 +12,22 @@
  *   reads it;
  * - no `@property` registers it, since a registered property computes where
  *   it is set;
- * - its value resolves to tokens with no `var()` and is not a CSS-wide
- *   keyword;
- * - no read touches an identifier character, so substitution cannot join two
- *   tokens into one;
+ * - its value resolves to tokens with no `var()`, is empty, or is `initial`,
+ *   and is no other CSS-wide keyword;
  * - inlining it makes the sheet shorter.
  *
  * A custom property substitutes as tokens, so text substitution of a
  * `var()`-free value is the same as the browser's. Relative values such as
  * `em`, `%`, `currentColor` and `light-dark()` resolve at the reader in both.
+ * A property set to `initial` is guaranteed-invalid, so its reads take their
+ * fallback, as they would with no declaration at all. lightningcss's
+ * `light-dark()` polyfill switches on such a pair, so a sheet that pins one
+ * `color-scheme` folds to that scheme's colours.
  */
 import type { Targets } from "lightningcss";
 
 import {
+  type Read,
   ROOT_IN_LAYERS,
   definitions,
   minify,
@@ -39,14 +42,7 @@ export interface FoldOptions {
   targets?: Targets;
 }
 
-const KEYWORDS = new Set([
-  "initial",
-  "inherit",
-  "unset",
-  "revert",
-  "revert-layer",
-]);
-const IDENT = /[\w-]/;
+const KEYWORDS = new Set(["inherit", "unset", "revert", "revert-layer"]);
 
 export function foldConstants(css: string, options: FoldOptions = {}): string {
   const sheet = minify(css, options.targets);
@@ -58,15 +54,6 @@ export function foldConstants(css: string, options: FoldOptions = {}): string {
   );
   const count = new Map<string, number>();
   for (const def of defs) count.set(def.name, (count.get(def.name) ?? 0) + 1);
-  const joinsToken = new Set(
-    allReads
-      .filter(
-        (read) =>
-          IDENT.test(sheet[read.start - 1] ?? "") ||
-          IDENT.test(sheet[read.end] ?? ""),
-      )
-      .map((read) => read.name),
-  );
 
   const candidates = new Map<string, string>();
   for (const def of defs) {
@@ -75,10 +62,8 @@ export function foldConstants(css: string, options: FoldOptions = {}): string {
       ROOT_IN_LAYERS.test(def.rule) &&
       !keep.has(def.name) &&
       !registered.has(def.name) &&
-      !joinsToken.has(def.name) &&
       !/!important$/i.test(def.value) &&
-      !KEYWORDS.has(def.value.toLowerCase()) &&
-      def.value !== ""
+      !KEYWORDS.has(def.value.toLowerCase())
     )
       candidates.set(def.name, def.value);
   }
@@ -90,9 +75,11 @@ export function foldConstants(css: string, options: FoldOptions = {}): string {
     if (resolved.has(name)) return resolved.get(name);
     if (resolving.has(name) || !candidates.has(name)) return undefined;
     resolving.add(name);
-    const value = substitute(candidates.get(name)!, (read) =>
-      resolve(read.name),
-    );
+    const raw = candidates.get(name)!;
+    const value =
+      raw.toLowerCase() === "initial"
+        ? INVALID
+        : substitute(raw, readOf(resolve));
     resolving.delete(name);
     if (/var\(/i.test(value)) return undefined;
     resolved.set(name, value);
@@ -103,9 +90,15 @@ export function foldConstants(css: string, options: FoldOptions = {}): string {
   for (const def of defs) {
     const value = candidates.has(def.name) ? resolve(def.name) : undefined;
     if (value === undefined) continue;
+    const once = readOf((name) => (name === def.name ? value : undefined));
     const readBytes = allReads
       .filter((read) => read.name === def.name)
-      .reduce((sum, read) => sum + read.end - read.start - value.length, 0);
+      .reduce((sum, read) => {
+        const text = once(read);
+        return (
+          sum + (text === undefined ? 0 : read.end - read.start - text.length)
+        );
+      }, 0);
     if (readBytes + def.end - def.start > 0) folded.set(def.name, value);
   }
   if (folded.size === 0) return sheet;
@@ -119,9 +112,30 @@ export function foldConstants(css: string, options: FoldOptions = {}): string {
   }
   out += sheet.slice(at);
   return minify(
-    substitute(out, (read) => folded.get(read.name)),
+    substitute(
+      out,
+      readOf((name) => folded.get(name)),
+    ),
     options.targets,
   );
+}
+
+/** Marks a property set to `initial`, whose reads take their fallback. */
+const INVALID = "\u0000";
+
+/**
+ * The text a `var()` read becomes, given each name's value: the value, or the
+ * fallback for a guaranteed-invalid name. Undefined leaves the read as it is.
+ */
+function readOf(
+  valueOf: (name: string) => string | undefined,
+): (read: Read) => string | undefined {
+  const read = (r: Read): string | undefined => {
+    const value = valueOf(r.name);
+    if (value !== INVALID) return value;
+    return r.fallback === undefined ? undefined : substitute(r.fallback, read);
+  };
+  return read;
 }
 
 /** The custom property names a sheet reads with `var()`. */

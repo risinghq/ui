@@ -16,6 +16,21 @@ describe("foldConstants", () => {
     );
   });
 
+  it("resolves the light-dark polyfill a pinned color-scheme switches", () => {
+    // lightningcss lowers light-dark(#00f, #88f) under color-scheme: dark to this.
+    const css = `
+      @layer tokens { :root {
+        --accent: var(--lightningcss-light, #00f)var(--lightningcss-dark, #88f);
+      } }
+      :root { --lightningcss-light: ; --lightningcss-dark: initial; color-scheme: dark; }
+      a { color: var(--accent); outline: 1px solid var(--off); }
+      .b { --off: initial; }
+    `;
+    expect(foldConstants(css, { targets: { safari: 15 << 16 } })).toBe(
+      "@layer tokens;:root{color-scheme:dark}a{color:#88f;outline:1px solid var(--off)}.b{--off:initial}",
+    );
+  });
+
   it("keeps a token that another rule, scheme or condition sets", () => {
     const css = `
       :root { --a: 1px; --b: 2px; --c: 3px; }
@@ -48,9 +63,9 @@ describe("foldConstants", () => {
     expect(foldConstants(css)).toContain("--shadow:");
   });
 
-  it("keeps a token a read would join to the next identifier", () => {
-    const css = `:root{--n:2}.a{width:calc(var(--n)px)}`;
-    expect(foldConstants(css)).toContain("--n:2");
+  it("keeps a folded value apart from the word next to it", () => {
+    const css = `:root{--n:2;--g:solid}.a{border:var(--n)px var(--g)red}`;
+    expect(foldConstants(css)).toBe(".a{border:2 px solid red}");
   });
 
   it("keeps the ads app's built sheet within its byte budget", () => {

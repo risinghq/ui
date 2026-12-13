@@ -123,6 +123,57 @@ describe("uiVisitor", () => {
     );
   });
 
+  it("drops a layered declaration an unlayered rule always sets over", () => {
+    const css = `
+      @layer base {
+        html { color-scheme: light dark; }
+        h1, h2 { font-weight: 600; line-height: 1.25; }
+        .hero h1 { font-size: 3rem; color: red; }
+        .lead { color: gray !important; max-width: 40ch; }
+        .lead::first-line { color: blue; }
+      }
+      :root { color-scheme: dark; }
+      h1 { font-weight: 500; font-size: 4rem; }
+      h2 { font-weight: 500; }
+      @media (width < 30rem) { h1 { line-height: 1; } }
+      .lead { color: black; max-width: 30ch; }
+    `;
+    expect(compile(css, {}, `<h1 class="hero"><h2><p class="lead">`)).toBe(
+      "@layer base{h1,h2{line-height:1.25}.hero h1{color:red}" +
+        ".lead{color:gray!important}.lead:first-line{color:#00f}}" +
+        ":root{color-scheme:dark}h1{font-size:4rem;font-weight:500}h2{font-weight:500}" +
+        "@media (width<30rem){h1{line-height:1}}.lead{color:#000;max-width:30ch}",
+    );
+  });
+
+  it("keeps layered declarations when an unlayered one reverts to the layers", () => {
+    const css = `
+      @layer base { h1 { font-weight: 600; } }
+      h1 { font-weight: 500; }
+      .x { color: revert-layer; }
+    `;
+    expect(compile(css, {}, `<h1 class="x">`)).toBe(
+      "@layer base{h1{font-weight:600}}h1{font-weight:500}.x{color:revert-layer}",
+    );
+  });
+
+  it("drops a layered :root custom property an unlayered :root rule sets", () => {
+    const css = `
+      @layer tokens {
+        :root { --gray: #888; --fg: var(--gray); --bg: #fff; --line: #ccc !important; }
+        @media (prefers-color-scheme: dark) { :root { --fg: #eee; } }
+      }
+      :root { --fg: #111; --line: #000; }
+      @media print { :root { --bg: #ffe; } }
+      .x { color: var(--fg); background: var(--bg); border-color: var(--line); }
+    `;
+    expect(compile(css, {}, `<p class="x">`)).toBe(
+      "@layer tokens{:root{--bg:#fff;--line:#ccc!important}}" +
+        ":root{--fg:#111;--line:#000}@media print{:root{--bg:#ffe}}" +
+        ".x{color:var(--fg);background:var(--bg);border-color:var(--line)}",
+    );
+  });
+
   it("prints kept values exactly as written", () => {
     const css = `[data-theme="growth"] { --border: color-mix(in oklch, var(--fg) 9%, red); --fg: #000; }
       .x { border-color: var(--border); }`;

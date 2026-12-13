@@ -9,8 +9,8 @@
  * `uiVisitor` does, so the markup sets neither attribute. In a build, each
  * emitted `.css` file then loses the rules, custom properties and keyframes
  * nothing uses, and `foldConstants` inlines the tokens nothing overrides. The
- * words come from every rendered chunk and HTML page, and from the `content`
- * files when markup renders outside the bundle. The build warns when a text role in a sheet falls
+ * words come from every rendered chunk, the markup of every HTML page, and the
+ * `content` files when markup renders outside the bundle. The build warns when a text role in a sheet falls
  * below WCAG AA contrast (`checkContrast`). Dev keeps every rule and token.
  */
 import { transform } from "lightningcss";
@@ -36,6 +36,55 @@ const CSS = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
 const NOT_A_SHEET = /[?&](?:raw|url|worker|sharedworker)\b/;
 const PINNED = /data-(?:theme|context)/;
 const WORD = /[\w-]+/g;
+const COMMENT = /<!--[\s\S]*?-->/g;
+const RAW_TEXT = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi;
+const TAG = /<([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+const ATTRIBUTE =
+  /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+// Attributes that hold a URL or prose, which no selector matches by word.
+const PROSE = new Set([
+  "action",
+  "alt",
+  "aria-description",
+  "aria-label",
+  "aria-roledescription",
+  "aria-valuetext",
+  "cite",
+  "content",
+  "formaction",
+  "href",
+  "placeholder",
+  "poster",
+  "src",
+  "srcset",
+  "title",
+]);
+
+/**
+ * The words a page's markup can match: tag names, attribute names, attribute
+ * values other than URLs and prose, and every word of an inline script or
+ * style. Text between tags is skipped, so a class named like an English word
+ * stays dead when only the copy says it.
+ */
+function markupWords(html: string): string[] {
+  const words: string[] = [];
+  const add = (text: string) => words.push(...(text.match(WORD) ?? []));
+  const tags = html
+    .replace(COMMENT, "")
+    .replace(RAW_TEXT, (_, name, attributes, body) => {
+      add(body);
+      return `<${name}${attributes}>`;
+    });
+  for (const [, name, attributes] of tags.matchAll(TAG)) {
+    words.push(name!.toLowerCase());
+    for (const [, key, ...values] of attributes!.matchAll(ATTRIBUTE)) {
+      words.push(key!.toLowerCase());
+      if (!PROSE.has(key!.toLowerCase()))
+        add(values.find((v) => v !== undefined) ?? "");
+    }
+  }
+  return words;
+}
 
 // Pinning is a pure function of the options and the sheet. Astro's client and
 // server environments, and every build one process runs, compile the same
@@ -104,7 +153,7 @@ export function ui(options: UiPluginOptions = {}): Plugin {
     transformIndexHtml: {
       order: "pre",
       handler(html) {
-        addWords(html);
+        for (const word of markupWords(html)) words.add(word);
       },
     },
     generateBundle(_, bundle) {
