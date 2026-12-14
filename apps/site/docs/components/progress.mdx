@@ -1,0 +1,19 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/progress/basic.tsx";
+import Indeterminate from "../../src/solid/demos/progress/indeterminate.tsx";
+
+## Determinate
+
+Progress reports how far a task has run, from 0 to 100.
+
+<Live name="progress/basic">
+  <Basic client:load />
+</Live>
+
+## Indeterminate
+
+`value={null}` marks a task of unknown length.
+
+<Live name="progress/indeterminate">
+  <Indeterminate client:load />
+</Live>

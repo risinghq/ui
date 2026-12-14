@@ -1,0 +1,20 @@
+---
+// The kit's Example around a live Solid island: demos/NAME.tsx is both the
+// component in the slot and the source shown under it.
+import { Example } from "@risinghq/ui/solid/docs";
+
+const SOURCES = import.meta.glob<string>("../solid/demos/*/*.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+type Props = { name: string };
+
+const { name } = Astro.props;
+const code = SOURCES[`../solid/demos/${name}.tsx`]?.trimEnd();
+if (!code) throw new Error(`no demo named ${name}`);
+const preview = await Astro.slots.render("default");
+---
+
+<Example html={preview} code={code} file={`${name.split("/")[1]}.tsx`} />

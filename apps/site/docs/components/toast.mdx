@@ -1,0 +1,12 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/toast/basic.tsx";
+
+## Toast
+
+Toasts stack in one region at the corner of the window. Place one `Toaster` on
+the page, then call `toast()` from anywhere. It takes a title, an optional
+`description` and an `action`.
+
+<Live name="toast/basic">
+  <Basic client:load />
+</Live>

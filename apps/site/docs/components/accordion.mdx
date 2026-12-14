@@ -1,0 +1,19 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/accordion/basic.tsx";
+import Multiple from "../../src/solid/demos/accordion/multiple.tsx";
+
+## Single
+
+Items open one at a time. `defaultValue` lists the items open at first.
+
+<Live name="accordion/basic">
+  <Basic client:load />
+</Live>
+
+## Multiple
+
+With `multiple`, any number of items stay open together.
+
+<Live name="accordion/multiple">
+  <Multiple client:load />
+</Live>

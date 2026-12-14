@@ -1,0 +1,20 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/toggle/basic.tsx";
+import Group from "../../src/solid/demos/toggle/group.tsx";
+
+## Toggle
+
+A button that stays pressed. `defaultPressed` sets its first state.
+
+<Live name="toggle/basic">
+  <Basic client:load />
+</Live>
+
+## Toggle group
+
+A row of toggles. One stays pressed at a time, or any number with `multiple`. An
+icon-only item takes an `aria-label`.
+
+<Live name="toggle/group">
+  <Group client:load />
+</Live>

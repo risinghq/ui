@@ -1,22 +1,21 @@
-import { Navigation } from "../../src/solid/demos/pagination.tsx";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/pagination/basic.tsx";
+import Links from "../../src/solid/demos/pagination/links.tsx";
 
-## Example
+## Buttons
 
-Pagination marks the current page and folds long runs into an ellipsis. A drawer
-slides in from the edge of the window.
+Pagination marks the current page and folds long runs into an ellipsis. With
+`onPageChange`, each page is a button and the page state is yours.
 
-<div class="demo-slot">
-  <Navigation client:load />
-</div>
+<Live name="pagination/basic">
+  <Basic client:load />
+</Live>
 
-## Import
+## Links
 
-```tsx
-import { Pagination } from "@risinghq/ui/solid/pagination";
+With `getHref`, each page is a link, so the page lives in the URL and works
+without script.
 
-<Pagination pageCount={10} onPageChange={(page) => console.log(page)} />;
-<Pagination pageCount={10} getHref={(page) => `?page=${page}`} />;
-```
-
-The drawer comes from `@risinghq/ui/solid/overlay`, on the
-[Overlays](/components/overlays/) page.
+<Live name="pagination/links">
+  <Links client:load />
+</Live>

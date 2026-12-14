@@ -1,0 +1,12 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/menu/basic.tsx";
+
+## Actions
+
+A menu opens a list of commands anchored to its trigger. `items` takes items,
+groups and separators, and an item takes a shortcut at its end. `onAction`
+receives the chosen item's value.
+
+<Live name="menu/basic">
+  <Basic client:load />
+</Live>

@@ -1,19 +1,29 @@
-import { Fields } from "../../src/solid/demos/field.tsx";
+import Live from "../../src/shell/Live.astro";
+import Error from "../../src/solid/demos/field/error.tsx";
+import Text from "../../src/solid/demos/field/text.tsx";
+import Textarea from "../../src/solid/demos/field/textarea.tsx";
 
-## Example
+## Text field
 
-A field ties its label, help text and error to the control. `error` shows the
-message and colours the input.
+A field ties its label, help text and error to the control. `description` sits
+under the label.
 
-<div class="demo-slot">
-  <Fields client:load />
-</div>
+<Live name="field/text">
+  <Text client:load />
+</Live>
 
-## Import
+## Error
 
-```tsx
-import { TextareaField, TextField } from "@risinghq/ui/solid/field";
+`error` shows the message and colours the input.
 
-<TextField label="Email" name="email" error="Enter a full email address." />;
-<TextareaField label="Bio" name="bio" />;
-```
+<Live name="field/error">
+  <Error client:load />
+</Live>
+
+## Textarea
+
+`TextareaField` takes the same props for text over several lines.
+
+<Live name="field/textarea">
+  <Textarea client:load />
+</Live>

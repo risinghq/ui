@@ -1,32 +1,11 @@
-import { Choices } from "../../src/solid/demos/segmented-control.tsx";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/segmented-control/basic.tsx";
 
-## Example
+## Options
 
-A segmented control picks one of a few options with a sliding indicator. A
-toggle group holds buttons that stay pressed.
+A segmented control picks one of a few options with a sliding indicator.
+`defaultValue` picks the first one.
 
-<div class="demo-slot">
-  <Choices client:load />
-</div>
-
-## Import
-
-```tsx
-import {
-  SegmentedControl,
-  Toggle,
-  ToggleGroup,
-} from "@risinghq/ui/solid/choice";
-
-<SegmentedControl
-  label="View"
-  defaultValue="List"
-  options={["List", "Board"]}
-/>;
-<Toggle>Pinned</Toggle>;
-<ToggleGroup
-  label="Text style"
-  multiple
-  items={[{ value: "bold", label: "B", "aria-label": "Bold" }]}
-/>;
-```
+<Live name="segmented-control/basic">
+  <Basic client:load />
+</Live>

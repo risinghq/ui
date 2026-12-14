@@ -1,0 +1,14 @@
+import Example from "../../src/shell/Example.astro";
+
+## Ranked rows
+
+Rows ranked by value, each behind a bar as long as its share of the top row. It
+is plain HTML: `--share` on each row is its value over the largest. A name can
+be a link.
+
+<Example name="bar-list" />
+
+## Solid
+
+`BarList` from `@risinghq/ui/solid/chart` sorts the items and sets the shares.
+React's comes from `@risinghq/ui/react/chart`.
