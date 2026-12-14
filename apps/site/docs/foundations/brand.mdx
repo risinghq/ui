@@ -1,0 +1,73 @@
+---
+lead: own
+---
+
+import { BrandSheet } from "@risinghq/ui/solid/docs";
+
+<div class="lead">
+  A brand is a token sheet in the project's own repository. The sheet below
+  draws whatever theme is active here, so switch it with the header select or
+  `?theme=`. A project mounts `<BrandSheet />` on one of its own pages and gets
+  its own guide.
+</div>
+
+<BrandSheet />
+
+## Declaring a brand
+
+A project writes its brand once, after the kit's sheet, in `rising-tokens`.
+[A project's own theme](/foundations/theme#a-projects-own-theme) shows where the
+sheet goes. The named themes are examples of finished brands; a project does not
+set `data-theme`.
+
+```css
+@import "@risinghq/ui/theme.css";
+
+@layer rising-tokens {
+  :root {
+    /* colour */
+    --hue: 40;
+    --tint: 0.25;
+    --accent-hue: 25;
+
+    /* type */
+    --font-display: "Fraunces", Georgia, serif;
+    --heading-weight: 500;
+    --tracking-tight: -0.03em;
+
+    /* shape */
+    --radius-control: var(--radius-full);
+    --radius-card: 0.25rem;
+
+    /* surfaces and density */
+    --card-shadow: none;
+    --density: 0.9;
+
+    /* motion */
+    --ease-out: cubic-bezier(0.2, 0.9, 0.1, 1);
+  }
+}
+```
+
+Each group sets one axis of the brand:
+
+| Axis    | Tokens                                                   | Range on real sites                               |
+| ------- | -------------------------------------------------------- | ------------------------------------------------- |
+| Ground  | `--hue`, `--tint`                                        | Cool grey, warm paper, plain white, dark first.   |
+| Accent  | `--accent-hue`                                           | One hue, or the ground's hue for no accent.       |
+| Display | `--font-display`, `--heading-weight`, `--tracking-tight` | Grotesk or serif, 400 to 800, 0 to -0.06em.       |
+| Labels  | `--font-mono`, `--eyebrow-transform`                     | Mono caps, or sentence case in the body face.     |
+| Buttons | `--radius-control`                                       | Pill or rectangle, set apart from cards.          |
+| Cards   | `--radius-card`, `--card-edge`, `--card-shadow`          | Hairline, ring and shadow, or flat fill.          |
+| Density | `--density`                                              | Control height scales; spacing stays on the grid. |
+| Motion  | `--ease-out`, `--ease-in-out`, `--duration`              | Quiet, moderate, or springy.                      |
+
+The [Character](/foundations/theme#character) table lists every token a theme
+can set and what reads it.
+
+## Voice
+
+Tokens carry the look; the copy carries the voice. Write a brand's voice next to
+its sheet as three short rules: who speaks, how long a sentence runs, and which
+words the brand never uses. Keep button labels as verbs and headings as
+statements in every brand.

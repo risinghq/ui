@@ -10,6 +10,7 @@ import { fitExamples } from "@risinghq/ui/theme/docs";
 import { startShell } from "@risinghq/ui/theme/shell";
 import type { CommandData } from "@ui-sdk/react/command";
 import {
+  Fragment,
   useEffect,
   useState,
   type ComponentProps,
@@ -365,6 +366,204 @@ export function Playground({
           <code>{code}</code>
         </CodeBlock>
       </div>
+    </div>
+  );
+}
+
+const BRAND_ROLES = [
+  "surface",
+  "surface-raised",
+  "surface-sunken",
+  "border",
+  "border-strong",
+  "fg",
+  "fg-muted",
+  "fg-subtle",
+  "primary",
+  "accent",
+  "accent-fill",
+  "accent-soft",
+  "success",
+  "warning",
+  "danger",
+];
+const BRAND_SCALES: [name: string, steps: number][] = [
+  ["accent", 12],
+  ["neutral", 12],
+  ["chart", 6],
+];
+const BRAND_TYPE: [role: string, sample: string][] = [
+  ["display", "Ship the quiet parts"],
+  ["title", "A heading for a section"],
+  ["subtitle", "A heading inside a card"],
+  ["body", "Body copy sits at the base size and line height."],
+  ["muted", "Muted text explains a field or a figure."],
+  ["eyebrow", "Group label"],
+  ["mono", "bun add @risinghq/ui"],
+];
+const BRAND_RADII = [
+  "radius-control-sm",
+  "radius-control",
+  "radius-field",
+  "radius-chip",
+  "radius-tab",
+  "radius-card",
+  "radius-shell",
+];
+const BRAND_SURFACES = ["card", "raised", "sunken", "shadow-2", "shadow-3"];
+const BRAND_EASES = ["ease-out", "ease-in", "ease-in-out"];
+const BRAND_SPACE = [1, 2, 3, 4, 6, 8, 12, 16, 24];
+
+const swatch = (value: string) => ({ "--swatch": value }) as CSSProperties;
+
+/** A section of the brand sheet: a label beside its specimens. */
+function BrandRow({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="brand-row">
+      <h3>{title}</h3>
+      <div>{children}</div>
+    </section>
+  );
+}
+
+/**
+ * The page's brand drawn from its tokens: colour, type, shape, surfaces,
+ * controls, motion and spacing. It reads the cascade where it is placed, so a
+ * project that mounts it shows its own tokens.
+ */
+export function BrandSheet() {
+  return (
+    <div className="brand-sheet">
+      <BrandRow title="Colour">
+        <Swatches roles={BRAND_ROLES} />
+        {BRAND_SCALES.map(([name, steps]) => (
+          <ol key={name} className="brand-scale" aria-label={`${name} scale`}>
+            {Array.from({ length: steps }, (_, i) => i + 1).map((step) => (
+              <li key={step} style={swatch(`var(--${name}-${step})`)}>
+                <code>{step}</code>
+              </li>
+            ))}
+          </ol>
+        ))}
+      </BrandRow>
+      <BrandRow title="Type">
+        <dl className="brand-type">
+          {BRAND_TYPE.map(([role, sample]) => (
+            <Fragment key={role}>
+              <dt>{role}</dt>
+              <dd data-role={role}>{sample}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      </BrandRow>
+      <BrandRow title="Shape">
+        <ul className="brand-tiles">
+          {BRAND_RADII.map((radius) => (
+            <li
+              key={radius}
+              style={{ "--tile-radius": `var(--${radius})` } as CSSProperties}
+            >
+              <code>{radius}</code>
+            </li>
+          ))}
+        </ul>
+      </BrandRow>
+      <BrandRow title="Surfaces">
+        <ul className="brand-tiles">
+          {BRAND_SURFACES.map((surface) => (
+            <li key={surface} data-surface={surface}>
+              <code>{surface}</code>
+            </li>
+          ))}
+        </ul>
+      </BrandRow>
+      <BrandRow title="Controls">
+        <div className="brand-controls" inert>
+          <div className="cluster">
+            <button data-slot="button" data-variant="primary">
+              Save
+            </button>
+            <button data-slot="button">Cancel</button>
+            <button data-slot="button" data-variant="outline">
+              Export
+            </button>
+            <button data-slot="button" data-variant="ghost">
+              Skip
+            </button>
+            <button data-slot="button" data-variant="danger">
+              Delete
+            </button>
+          </div>
+          <div className="cluster">
+            <button data-slot="button" data-size="sm">
+              Small
+            </button>
+            <button data-slot="button">Default</button>
+            <button data-slot="button" data-size="lg">
+              Large
+            </button>
+          </div>
+          <div className="cluster">
+            <input data-slot="input" placeholder="Search invoices" />
+            <span data-slot="checkbox" data-checked="">
+              <span data-slot="checkbox-indicator" data-checked="" />
+            </span>
+            <span data-slot="switch" data-checked="">
+              <span data-slot="switch-thumb" data-checked="" />
+            </span>
+          </div>
+          <div data-slot="tabs-list">
+            <button data-slot="tabs-tab" data-selected="">
+              Overview
+            </button>
+            <button data-slot="tabs-tab">Activity</button>
+            <button data-slot="tabs-tab">Settings</button>
+          </div>
+          <ul className="brand-nav">
+            <li aria-current="page">Invoices</li>
+            <li>Customers</li>
+          </ul>
+          <div className="cluster">
+            <span data-slot="badge">Draft</span>
+            <span data-slot="badge" data-tone="accent">
+              New
+            </span>
+            <span data-slot="badge" data-tone="success">
+              Paid
+            </span>
+            <span data-slot="badge" data-tone="warning">
+              Overdue
+            </span>
+            <span data-slot="badge" data-tone="danger">
+              Failed
+            </span>
+          </div>
+        </div>
+      </BrandRow>
+      <BrandRow title="Motion">
+        <ul className="brand-motion" tabIndex={0} aria-label="Easing curves">
+          {BRAND_EASES.map((ease) => (
+            <li
+              key={ease}
+              style={{ "--track-ease": `var(--${ease})` } as CSSProperties}
+            >
+              <code>{ease}</code>
+            </li>
+          ))}
+        </ul>
+      </BrandRow>
+      <BrandRow title="Spacing">
+        <ul className="brand-space">
+          {BRAND_SPACE.map((step) => (
+            <li
+              key={step}
+              style={{ "--step": `var(--space-${step})` } as CSSProperties}
+            >
+              <code>{step}</code>
+            </li>
+          ))}
+        </ul>
+      </BrandRow>
     </div>
   );
 }

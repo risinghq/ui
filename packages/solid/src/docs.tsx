@@ -345,6 +345,207 @@ export function Playground(props: PlaygroundProps) {
   );
 }
 
+const BRAND_ROLES = [
+  "surface",
+  "surface-raised",
+  "surface-sunken",
+  "border",
+  "border-strong",
+  "fg",
+  "fg-muted",
+  "fg-subtle",
+  "primary",
+  "accent",
+  "accent-fill",
+  "accent-soft",
+  "success",
+  "warning",
+  "danger",
+];
+const BRAND_SCALES: [name: string, steps: number][] = [
+  ["accent", 12],
+  ["neutral", 12],
+  ["chart", 6],
+];
+const BRAND_TYPE: [role: string, sample: string][] = [
+  ["display", "Ship the quiet parts"],
+  ["title", "A heading for a section"],
+  ["subtitle", "A heading inside a card"],
+  ["body", "Body copy sits at the base size and line height."],
+  ["muted", "Muted text explains a field or a figure."],
+  ["eyebrow", "Group label"],
+  ["mono", "bun add @risinghq/ui"],
+];
+const BRAND_RADII = [
+  "radius-control-sm",
+  "radius-control",
+  "radius-field",
+  "radius-chip",
+  "radius-tab",
+  "radius-card",
+  "radius-shell",
+];
+const BRAND_SURFACES = ["card", "raised", "sunken", "shadow-2", "shadow-3"];
+const BRAND_EASES = ["ease-out", "ease-in", "ease-in-out"];
+const BRAND_SPACE = [1, 2, 3, 4, 6, 8, 12, 16, 24];
+
+/** A section of the brand sheet: a label beside its specimens. */
+function BrandRow(props: ParentProps<{ title: string }>) {
+  return (
+    <section class="brand-row">
+      <h3>{props.title}</h3>
+      <div>{props.children}</div>
+    </section>
+  );
+}
+
+/**
+ * The page's brand drawn from its tokens: colour, type, shape, surfaces,
+ * controls, motion and spacing. It reads the cascade where it is placed, so a
+ * project that mounts it shows its own tokens.
+ */
+export function BrandSheet() {
+  return (
+    <div class="brand-sheet">
+      <BrandRow title="Colour">
+        <Swatches roles={BRAND_ROLES} />
+        <For each={BRAND_SCALES}>
+          {([name, steps]) => (
+            <ol class="brand-scale" aria-label={`${name} scale`}>
+              <For each={Array.from({ length: steps }, (_, i) => i + 1)}>
+                {(step) => (
+                  <li style={{ "--swatch": `var(--${name}-${step})` }}>
+                    <code>{step}</code>
+                  </li>
+                )}
+              </For>
+            </ol>
+          )}
+        </For>
+      </BrandRow>
+      <BrandRow title="Type">
+        <dl class="brand-type">
+          <For each={BRAND_TYPE}>
+            {([role, sample]) => (
+              <>
+                <dt>{role}</dt>
+                <dd data-role={role}>{sample}</dd>
+              </>
+            )}
+          </For>
+        </dl>
+      </BrandRow>
+      <BrandRow title="Shape">
+        <ul class="brand-tiles">
+          <For each={BRAND_RADII}>
+            {(radius) => (
+              <li style={{ "--tile-radius": `var(--${radius})` }}>
+                <code>{radius}</code>
+              </li>
+            )}
+          </For>
+        </ul>
+      </BrandRow>
+      <BrandRow title="Surfaces">
+        <ul class="brand-tiles">
+          <For each={BRAND_SURFACES}>
+            {(surface) => (
+              <li data-surface={surface}>
+                <code>{surface}</code>
+              </li>
+            )}
+          </For>
+        </ul>
+      </BrandRow>
+      <BrandRow title="Controls">
+        <div class="brand-controls" inert>
+          <div class="cluster">
+            <button data-slot="button" data-variant="primary">
+              Save
+            </button>
+            <button data-slot="button">Cancel</button>
+            <button data-slot="button" data-variant="outline">
+              Export
+            </button>
+            <button data-slot="button" data-variant="ghost">
+              Skip
+            </button>
+            <button data-slot="button" data-variant="danger">
+              Delete
+            </button>
+          </div>
+          <div class="cluster">
+            <button data-slot="button" data-size="sm">
+              Small
+            </button>
+            <button data-slot="button">Default</button>
+            <button data-slot="button" data-size="lg">
+              Large
+            </button>
+          </div>
+          <div class="cluster">
+            <input data-slot="input" placeholder="Search invoices" />
+            <span data-slot="checkbox" data-checked>
+              <span data-slot="checkbox-indicator" data-checked />
+            </span>
+            <span data-slot="switch" data-checked>
+              <span data-slot="switch-thumb" data-checked />
+            </span>
+          </div>
+          <div data-slot="tabs-list">
+            <button data-slot="tabs-tab" data-selected>
+              Overview
+            </button>
+            <button data-slot="tabs-tab">Activity</button>
+            <button data-slot="tabs-tab">Settings</button>
+          </div>
+          <ul class="brand-nav">
+            <li aria-current="page">Invoices</li>
+            <li>Customers</li>
+          </ul>
+          <div class="cluster">
+            <span data-slot="badge">Draft</span>
+            <span data-slot="badge" data-tone="accent">
+              New
+            </span>
+            <span data-slot="badge" data-tone="success">
+              Paid
+            </span>
+            <span data-slot="badge" data-tone="warning">
+              Overdue
+            </span>
+            <span data-slot="badge" data-tone="danger">
+              Failed
+            </span>
+          </div>
+        </div>
+      </BrandRow>
+      <BrandRow title="Motion">
+        <ul class="brand-motion" tabindex="0" aria-label="Easing curves">
+          <For each={BRAND_EASES}>
+            {(ease) => (
+              <li style={{ "--track-ease": `var(--${ease})` }}>
+                <code>{ease}</code>
+              </li>
+            )}
+          </For>
+        </ul>
+      </BrandRow>
+      <BrandRow title="Spacing">
+        <ul class="brand-space">
+          <For each={BRAND_SPACE}>
+            {(step) => (
+              <li style={{ "--step": `var(--space-${step})` }}>
+                <code>{step}</code>
+              </li>
+            )}
+          </For>
+        </ul>
+      </BrandRow>
+    </div>
+  );
+}
+
 /** Colour roles as swatches, each painted from its custom property. */
 export function Swatches(props: { roles: string[] }) {
   return (

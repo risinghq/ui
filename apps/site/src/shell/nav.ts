@@ -83,6 +83,11 @@ export const NAV: Group[] = [
           "The tokens, the named themes and the two contexts.",
         ],
         [
+          "brand",
+          "Brand",
+          "A project's brand as one token sheet, drawn as a style guide.",
+        ],
+        [
           "scrollbars",
           "Scrollbars",
           "Thin, hidden or native scrollbars in the theme's colours.",
