@@ -811,7 +811,8 @@
   :is([data-slot="dialog-title"], [data-slot="popover-title"]) {
     font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: var(--weight-strong);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
     line-height: var(--leading-heading);
   }
 

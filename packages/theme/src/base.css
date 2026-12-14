@@ -48,7 +48,9 @@
   h4 {
     font-family: var(--font-display);
     font-weight: var(--heading-weight);
+    letter-spacing: var(--heading-tracking);
     line-height: var(--leading-heading);
+    text-box: var(--heading-trim);
     text-wrap: balance;
   }
 

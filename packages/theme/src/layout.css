@@ -452,7 +452,8 @@
 
     & h1 {
       font-size: var(--text-3xl);
-      letter-spacing: var(--tracking-tight);
+      font-weight: var(--display-weight);
+      letter-spacing: var(--display-tracking);
     }
 
     &[data-divided] {
@@ -466,7 +467,8 @@
 
     & h2 {
       font-size: var(--text-xl);
-      letter-spacing: var(--tracking-tight);
+      font-weight: var(--display-weight);
+      letter-spacing: var(--display-tracking);
     }
   }
 

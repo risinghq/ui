@@ -284,7 +284,8 @@
       max-width: 18ch;
       font-family: var(--font-display);
       font-size: var(--text-display);
-      letter-spacing: var(--tracking-tight);
+      font-weight: var(--display-weight);
+      letter-spacing: var(--display-tracking);
       line-height: 1.05;
       text-wrap: balance;
     }
@@ -425,7 +426,8 @@
 
     & h3 {
       font-size: var(--text-base);
-      font-weight: var(--weight-strong);
+      font-weight: var(--title-weight);
+      letter-spacing: var(--title-tracking);
     }
 
     & p {
@@ -490,8 +492,8 @@
     & .feature h3 {
       font-family: var(--font-display);
       font-size: var(--text-2xl);
-      font-weight: var(--heading-weight);
-      letter-spacing: var(--tracking-tight);
+      font-weight: var(--display-weight);
+      letter-spacing: var(--display-tracking);
     }
   }
 
@@ -543,7 +545,8 @@
 
     & h3 {
       font-size: var(--text-base);
-      font-weight: var(--weight-strong);
+      font-weight: var(--title-weight);
+      letter-spacing: var(--title-tracking);
     }
 
     & p {
@@ -619,8 +622,8 @@
       max-width: 22ch;
       font-family: var(--font-display);
       font-size: var(--text-3xl);
-      font-weight: var(--heading-weight);
-      letter-spacing: var(--tracking-tight);
+      font-weight: var(--display-weight);
+      letter-spacing: var(--display-tracking);
       line-height: 1.1;
       text-wrap: balance;
     }
@@ -708,7 +711,8 @@
       align-items: center;
       gap: var(--space-2);
       font-size: var(--text-base);
-      font-weight: var(--weight-strong);
+      font-weight: var(--title-weight);
+      letter-spacing: var(--title-tracking);
     }
 
     & > p {
@@ -738,8 +742,8 @@
       font-family: var(--font-display);
       font-size: var(--text-3xl);
       font-variant-numeric: tabular-nums;
-      font-weight: var(--weight-strong);
-      letter-spacing: var(--tracking-tight);
+      font-weight: var(--display-weight);
+      letter-spacing: var(--display-tracking);
       line-height: 1;
     }
   }

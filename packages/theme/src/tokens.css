@@ -90,6 +90,9 @@
     --label-transform: none;
     --label-tracking: normal;
     --eyebrow-transform: uppercase;
+    /* text-box on h1 to h4: trim-both cap alphabetic drops the space above
+       the cap height and below the baseline. */
+    --heading-trim: normal;
     --focus-width: 2px;
     --focus-offset: 2px;
   }
@@ -348,8 +351,17 @@
     --tabs-inset: 0px;
     --radius-tab: 0px;
 
-    --label-weight: var(--weight-medium);
+    /* Type roles: a role carries a brand's type personality, and the scale
+       carries size. display is a page's large lines (hero, page title,
+       price, stat); heading is h1 to h4; title names a card, dialog or
+       feature; label names a control. */
+    --display-weight: var(--heading-weight);
+    --display-tracking: var(--tracking-tight);
     --heading-weight: var(--weight-strong);
+    --heading-tracking: normal;
+    --title-weight: var(--weight-strong);
+    --title-tracking: normal;
+    --label-weight: var(--weight-medium);
     --eyebrow-tracking: var(--tracking-caps);
   }
 
