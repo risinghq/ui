@@ -1,4 +1,4 @@
-// Motifs: a word rotator and polaroid photos, painted by the theme's
+// Motifs: a word rotator, polaroid photos and a marquee, painted by the theme's
 // motifs.css. The behaviour is @risinghq/ui/rotator and
 // @risinghq/ui/polaroids.
 
@@ -142,6 +142,47 @@ export function PolaroidStack({
           <path d="M3 3v5h5" />
         </svg>
       </button>
+    </div>
+  );
+}
+
+export type MarqueeProps = {
+  children: ReactNode;
+  /** Names the row for assistive tech. */
+  label?: string;
+  /** Slides the row the other way. */
+  reverse?: boolean;
+  className?: string;
+  style?: CSSProperties;
+};
+
+/**
+ * A row that slides in a loop and pauses under the pointer or focus. The
+ * children render twice; the copy, hidden from assistive tech and focus,
+ * closes the loop. Under reduced motion the row holds still and scrolls.
+ */
+export function Marquee({
+  children,
+  label,
+  reverse,
+  className,
+  style,
+}: MarqueeProps) {
+  return (
+    <div
+      data-slot="marquee"
+      role={label ? "group" : undefined}
+      aria-label={label}
+      data-direction={reverse ? "reverse" : undefined}
+      className={className}
+      style={style}
+    >
+      <div data-slot="marquee-track">
+        <div data-slot="marquee-group">{children}</div>
+        <div data-slot="marquee-group" aria-hidden="true" inert>
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

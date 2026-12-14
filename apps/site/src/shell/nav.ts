@@ -364,6 +364,11 @@ export const NAV: Group[] = [
           "Polaroids",
           "Photos on paper in a fanned pile that a pointer drags apart.",
         ],
+        [
+          "marquee",
+          "Marquee",
+          "A row of items that slides in a loop, in CSS alone.",
+        ],
       ]),
     ],
   },

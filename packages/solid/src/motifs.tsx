@@ -1,4 +1,4 @@
-// Motifs: a word rotator and polaroid photos, painted by the theme's
+// Motifs: a word rotator, polaroid photos and a marquee, painted by the theme's
 // motifs.css. The behaviour is @risinghq/ui/rotator and
 // @risinghq/ui/polaroids.
 
@@ -145,5 +145,41 @@ function RestackIcon(): JSX.Element {
       <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
       <path d="M3 3v5h5" />
     </svg>
+  );
+}
+
+export type MarqueeProps = {
+  children: JSX.Element;
+  /** Names the row for assistive tech. */
+  label?: string;
+  /** Slides the row the other way. */
+  reverse?: boolean;
+  class?: string;
+  style?: JSX.CSSProperties;
+};
+
+/**
+ * A row that slides in a loop and pauses under the pointer or focus. The
+ * children render twice; the copy, hidden from assistive tech and focus,
+ * closes the loop. Under reduced motion the row holds still and scrolls.
+ */
+export function Marquee(props: MarqueeProps): JSX.Element {
+  return (
+    <div
+      data-slot="marquee"
+      role={props.label ? "group" : undefined}
+      aria-label={props.label}
+      data-direction={props.reverse ? "reverse" : undefined}
+      class={props.class}
+      style={props.style}
+    >
+      <div data-slot="marquee-track">
+        {/* Each read of props.children builds fresh nodes for its group. */}
+        <div data-slot="marquee-group">{props.children}</div>
+        <div data-slot="marquee-group" aria-hidden="true" inert>
+          {props.children}
+        </div>
+      </div>
+    </div>
   );
 }

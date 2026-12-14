@@ -1,0 +1,53 @@
+import { Marquees } from "../../src/solid/demos/marquee.tsx";
+
+## Example
+
+A marquee slides a row of items in a loop: customer names, logos, short quotes.
+It pauses under the pointer and while anything inside has keyboard focus. Under
+reduced motion the row holds still and scrolls by hand.
+
+<div class="demo-slot">
+  <Marquees client:load />
+</div>
+
+The motion is CSS alone, so the row costs no script. The children render twice;
+the copy closes the loop and is hidden from assistive tech and focus.
+
+## Import
+
+```tsx
+import { Marquee } from "@risinghq/ui/solid/motifs";
+
+<Marquee label="Customers">
+  <img src="/northwind.svg" alt="Northwind" />
+  <img src="/halcyon.svg" alt="Halcyon" />
+</Marquee>;
+```
+
+`label` names the row. `reverse` slides it the other way. React takes the same
+props from `@risinghq/ui/react/motifs`, with `className`.
+
+## Tokens
+
+| Token                | Default  | Sets                                    |
+| -------------------- | -------- | --------------------------------------- |
+| `--marquee-duration` | `40s`    | The time one full loop takes.           |
+| `--marquee-gap`      | `2.5rem` | The space between items.                |
+| `--marquee-fade`     | `3rem`   | How far the edges fade while it slides. |
+
+## Markup
+
+Without a framework, write both groups. No script is needed.
+
+```html
+<div data-slot="marquee" role="group" aria-label="Customers">
+  <div data-slot="marquee-track">
+    <div data-slot="marquee-group">..items</div>
+    <div data-slot="marquee-group" aria-hidden="true" inert>
+      ..the same items
+    </div>
+  </div>
+</div>
+```
+
+`data-direction="reverse"` on the root slides the row the other way.

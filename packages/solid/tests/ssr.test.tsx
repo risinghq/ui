@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import { Ascii } from "../src/ascii.tsx";
 import { Badge, Breadcrumbs, Stat } from "../src/elements.tsx";
 import { Fluid } from "../src/fluid.tsx";
-import { PolaroidStack, WordRotator } from "../src/motifs.tsx";
+import { Marquee, PolaroidStack, WordRotator } from "../src/motifs.tsx";
 import { Shot } from "../src/shot.tsx";
 import { Video, VideoEmbed } from "../src/video.tsx";
 
@@ -76,6 +76,17 @@ test("renders motifs with the hooks the theme and cores read", () => {
   expect(html).toMatch(/--tilt: ?-7deg; ?--x: ?0rem; ?--y: ?0rem/);
   expect(html).toMatch(/--tilt: ?2deg; ?--x: ?2\.5rem; ?--y: ?1\.1rem/);
   expect(html).toMatch(/data-slot="polaroid-restack"[^>]*hidden/);
+});
+
+test("renders the marquee items twice, the copy hidden and inert", () => {
+  const html = renderToString(() => (
+    <Marquee label="Customers">
+      <a href="/n">Northwind</a>
+    </Marquee>
+  )).replaceAll(/ data-hk="[^"]*"/g, "");
+  expect(html).toMatch(/role="group" aria-label="Customers"/);
+  expect(html.match(/<a href="\/n">Northwind<\/a>/g)).toHaveLength(2);
+  expect(html).toMatch(/data-slot="marquee-group" aria-hidden="true" inert/);
 });
 
 test("renders video without fetching it and the embed without its frame", () => {
