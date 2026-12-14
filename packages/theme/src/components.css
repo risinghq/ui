@@ -704,6 +704,39 @@
     font-size: var(--text-sm);
   }
 
+  /* Rotating tabs (@risinghq/ui/tabs): the mark's animationend selects the
+     next tab, so with motion off nothing runs and nothing advances. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"])
+      [data-slot="tabs"][data-cycle]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"][data-selected]::after {
+      content: "";
+      position: absolute;
+      inset-inline: var(--space-3);
+      inset-block-end: 2px;
+      height: 2px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      transform-origin: left;
+      animation: rising-tabs-progress var(--tabs-interval, 5s) linear both;
+      animation-play-state: paused;
+    }
+
+    :root:not([data-motion="off"])
+      [data-slot="tabs"][data-cycle="running"]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"][data-selected]::after {
+      animation-play-state: running;
+    }
+  }
+
+  @keyframes rising-tabs-progress {
+    from {
+      scale: 0 1;
+    }
+  }
+
   /* Accordion */
 
   [data-slot="accordion-item"] {

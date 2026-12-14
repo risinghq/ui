@@ -1,5 +1,5 @@
 /* Motifs: small signature pieces a page repeats, painted here and moved by
-   @risinghq/ui/rotator and @risinghq/ui/polaroids.
+   @risinghq/ui/rotator, @risinghq/ui/polaroids and @risinghq/ui/ticker.
 
    <span data-slot="rotator">
      <span class="visually-hidden">Schools, labs, shops</span>
@@ -19,8 +19,19 @@
        <div data-slot="marquee-group">..items</div>
        <div data-slot="marquee-group" aria-hidden="true" inert>..the same items</div>
      </div>
-   </div> */
+   </div>
+   <span data-slot="ticker">
+     <span class="visually-hidden">12,400</span>
+     <span data-slot="ticker-value" aria-hidden="true">12,400</span>
+   </span> */
 @layer rising-components {
+  /* Number ticker (@risinghq/ui/ticker). Even-width digits keep the count
+     from jittering. */
+  [data-slot="ticker"] {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* Word rotator. Every word sits in one grid cell, so the slot is as wide
      as the longest word and the line never shifts. */
   [data-slot="rotator"] {

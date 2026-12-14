@@ -2,6 +2,7 @@
 // theme's components.css.
 
 import "@risinghq/ui/theme/components.css";
+import { cycleTabs } from "@risinghq/ui/tabs";
 import {
   Accordion as BaseAccordion,
   AccordionHeader,
@@ -20,7 +21,7 @@ import {
   TabsPanel,
   TabsTab,
 } from "@ui-sdk/react/tabs";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export type TabItem = {
   value: string;
@@ -36,7 +37,16 @@ export type TabsProps = {
   defaultValue?: string;
   onValueChange?: (value: string | null) => void;
   orientation?: "horizontal" | "vertical";
+  /**
+   * Milliseconds each tab shows before the next is selected. Rotation holds
+   * on hover and focus and stops once the reader picks a tab.
+   */
+  interval?: number;
 };
+
+function attachCycle(el: HTMLDivElement | null) {
+  return el ? cycleTabs(el) : undefined;
+}
 
 export function Tabs({
   items,
@@ -45,6 +55,7 @@ export function Tabs({
   defaultValue,
   onValueChange,
   orientation,
+  interval,
 }: TabsProps) {
   return (
     <BaseTabs
@@ -52,6 +63,12 @@ export function Tabs({
       defaultValue={defaultValue ?? items[0]?.value}
       onValueChange={(v) => onValueChange?.(v)}
       orientation={orientation}
+      style={
+        interval
+          ? ({ "--tabs-interval": `${interval}ms` } as CSSProperties)
+          : undefined
+      }
+      ref={interval ? attachCycle : undefined}
     >
       <TabsList aria-label={label}>
         {items.map((item) => (

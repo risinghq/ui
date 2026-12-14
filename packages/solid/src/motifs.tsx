@@ -1,6 +1,7 @@
-// Motifs: a word rotator, polaroid photos and a marquee, painted by the theme's
-// motifs.css. The behaviour is @risinghq/ui/rotator and
-// @risinghq/ui/polaroids.
+// Motifs: a word rotator, polaroid photos, a marquee, a number ticker and a
+// word reveal, painted by the theme's motifs.css and motion.css. The
+// behaviour is @risinghq/ui/rotator, @risinghq/ui/polaroids and
+// @risinghq/ui/ticker.
 
 import {
   polaroidStack,
@@ -8,7 +9,8 @@ import {
   type PolaroidPlace,
 } from "@risinghq/ui/polaroids";
 import { rotator } from "@risinghq/ui/rotator";
-import type { JSX } from "@solidjs/web";
+import { ticker } from "@risinghq/ui/ticker";
+import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 
 export type WordRotatorProps = {
@@ -181,5 +183,95 @@ export function Marquee(props: MarqueeProps): JSX.Element {
         </div>
       </div>
     </div>
+  );
+}
+
+export type NumberTickerProps = {
+  value: number;
+  /** Where the count starts. Defaults to 0. */
+  from?: number;
+  /** Milliseconds the count takes. Defaults to 1200. */
+  duration?: number;
+  /** Fixed, so the server and the browser print the same digits. */
+  locale?: string;
+  format?: Intl.NumberFormatOptions;
+  class?: string;
+};
+
+/**
+ * A number that counts up once it is on screen. The page renders the final
+ * value, which is what assistive tech and a reader with motion off get.
+ */
+export function NumberTicker(props: NumberTickerProps): JSX.Element {
+  const formatter = createMemo(
+    () => new Intl.NumberFormat(props.locale ?? "en-US", props.format),
+  );
+  const text = createMemo(() => formatter().format(props.value));
+  const [root, setRoot] = createSignal<HTMLElement>();
+  createEffect(
+    () => ({
+      el: root(),
+      value: props.value,
+      from: props.from,
+      duration: props.duration,
+      format: formatter(),
+    }),
+    ({ el, value, ...options }) =>
+      el ? ticker(el, value, options) : undefined,
+  );
+
+  // ticker() rewrites the text, so a new value renders a new element.
+  return <>{renderTicker(text(), props.class, setRoot)}</>;
+}
+
+function renderTicker(
+  text: string,
+  className: string | undefined,
+  ref: (el: HTMLElement) => void,
+): JSX.Element {
+  return (
+    <span data-slot="ticker" class={className} ref={ref}>
+      <span class="visually-hidden">{text}</span>
+      <span data-slot="ticker-value" aria-hidden="true">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+export type WordRevealProps = {
+  text: string;
+  as?: "h1" | "h2" | "h3" | "p" | "span";
+  /** The data-reveal movement each word adds: "rise", "blur", "rise blur". */
+  movement?: string;
+  class?: string;
+};
+
+/**
+ * Text whose words rise in turn as it scrolls into view, with no script.
+ * Assistive tech reads the sentence whole.
+ */
+export function WordReveal(props: WordRevealProps): JSX.Element {
+  const words = createMemo(() => props.text.split(/\s+/).filter(Boolean));
+  return (
+    <Dynamic
+      component={props.as ?? "p"}
+      data-reveal={`words ${props.movement ?? "rise"}`.trim()}
+      class={props.class}
+    >
+      <span class="visually-hidden">{props.text}</span>
+      <span aria-hidden="true">
+        <For each={words()}>
+          {(word, i) => (
+            <>
+              {i() > 0 ? " " : null}
+              <span data-word="" style={{ "--i": i() }}>
+                {word}
+              </span>
+            </>
+          )}
+        </For>
+      </span>
+    </Dynamic>
   );
 }

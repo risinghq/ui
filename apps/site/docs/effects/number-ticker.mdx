@@ -1,0 +1,54 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/number-ticker/basic.tsx";
+
+## Example
+
+A ticker counts up to its value once it is half on screen, then stops. The page
+renders the final value, so a reader without script or with motion off sees the
+number as it is. Screen readers read the final value only. Digits keep an even
+width, and the ticker holds its final width while it counts, so the line never
+shifts.
+
+<Live name="number-ticker/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { NumberTicker } from "@risinghq/ui/solid/motifs";
+
+<NumberTicker value={12400} />;
+<NumberTicker value={0.968} format={{ style: "percent" }} />;
+```
+
+| Prop       | Default   | Sets                                             |
+| ---------- | --------- | ------------------------------------------------ |
+| `value`    |           | The number the count ends on.                    |
+| `from`     | `0`       | The number the count starts on.                  |
+| `duration` | `1200`    | Milliseconds the count takes.                    |
+| `locale`   | `"en-US"` | The locale that formats each step.               |
+| `format`   |           | `Intl.NumberFormat` options, such as a currency. |
+
+The locale is fixed rather than read from the browser, so the server and the
+browser print the same digits.
+
+## Markup
+
+Without a framework, write the final value twice and start the behaviour on the
+root. The formatter must print the same text as the markup.
+
+```html
+<span data-slot="ticker">
+  <span class="visually-hidden">12,400</span>
+  <span data-slot="ticker-value" aria-hidden="true">12,400</span>
+</span>
+```
+
+```ts
+import { ticker } from "@risinghq/ui/ticker";
+
+const stop = ticker(element, 12400, {
+  format: new Intl.NumberFormat("en-US"),
+});
+```

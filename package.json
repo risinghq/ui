@@ -33,6 +33,8 @@
     "./shot": "./packages/ui/src/shot/index.ts",
     "./dither": "./packages/ui/src/dither/index.ts",
     "./walkthrough": "./packages/ui/src/walkthrough.ts",
+    "./tabs": "./packages/ui/src/tabs.ts",
+    "./ticker": "./packages/ui/src/ticker.ts",
     "./contents": "./packages/ui/src/contents.ts",
     "./rotator": "./packages/ui/src/rotator.ts",
     "./polaroids": "./packages/ui/src/polaroids.ts",

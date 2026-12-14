@@ -2,7 +2,8 @@
    renders or is shown, and out when it is hidden, closed or dismissed;
    data-stagger does the same for each child in turn; data-reveal plays as the
    element scrolls into view. The value picks the movement: empty fades, and
-   rise, scale and blur add to it ("rise blur"). Nothing moves under
+   rise, scale and blur add to it ("rise blur"). data-reveal="words" plays
+   on each [data-word] child in turn, ordered by its --i. Nothing moves under
    prefers-reduced-motion: reduce or with data-motion="off" on <html>.
    data-scrub runs --scrub from 0 to 1 as the element crosses
    --scrub-range of its scroller, for the element's own rules to read. With
@@ -21,6 +22,7 @@
     --enter-blur: 6px;
     --stagger: 50ms;
     --reveal-range: entry 10% cover 30%;
+    --word-step: 2%;
     --scrub-range: contain;
   }
 
@@ -149,6 +151,21 @@
           animation: rising-reveal linear both;
           animation-timeline: view();
           animation-range: var(--reveal-range);
+        }
+
+        /* "words" moves each [data-word] child instead of the element,
+           each --word-step of the crossing after the word before it. */
+        & [data-reveal~="words"] {
+          animation: none;
+          view-timeline-name: --rising-words;
+        }
+
+        & [data-reveal~="words"] [data-word] {
+          display: inline-block;
+          animation: rising-reveal linear both;
+          animation-timeline: --rising-words;
+          animation-range: cover calc(5% + var(--i, 0) * var(--word-step)) cover
+            calc(25% + var(--i, 0) * var(--word-step));
         }
 
         & [data-scrub] {

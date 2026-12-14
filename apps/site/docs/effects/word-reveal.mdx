@@ -1,0 +1,49 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/word-reveal/basic.tsx";
+
+## Example
+
+A word reveal moves each word of a line in turn as the line scrolls into view.
+It runs on the scroll timeline with no script, plays backward as the line
+scrolls out, and screen readers read the sentence whole.
+
+<Live name="word-reveal/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { WordReveal } from "@risinghq/ui/solid/motifs";
+
+<WordReveal as="h2" text="One kit for every brand" movement="rise blur" />;
+```
+
+`as` picks the element and defaults to `p`. `movement` takes the
+[scroll reveal](/effects/reveal/) movements and defaults to `rise`.
+
+## Tokens
+
+| Token          | Default | Sets                                            |
+| -------------- | ------- | ----------------------------------------------- |
+| `--word-step`  | `2%`    | How much later in the crossing each word moves. |
+| `--enter-blur` | `6px`   | How blurred a word starts with `blur`.          |
+
+## Markup
+
+Without a framework, add `words` to `data-reveal` and number each word with
+`--i` from 0. Keep the spaces between the word spans.
+
+```html
+<h2 data-reveal="words rise">
+  <span class="visually-hidden">One kit for</span>
+  <span aria-hidden="true">
+    <span data-word style="--i: 0">One</span>
+    <span data-word style="--i: 1">kit</span>
+    <span data-word style="--i: 2">for</span>
+  </span>
+</h2>
+```
+
+Under reduced motion, with `data-motion="off"` on `<html>`, or in a browser
+without scroll-driven animations, the words show still.
