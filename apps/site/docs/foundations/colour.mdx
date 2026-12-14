@@ -1,4 +1,5 @@
 import { Scales, Swatches } from "@risinghq/ui/solid/docs";
+import Example from "../../src/shell/Example.astro";
 
 ## Ground and accent
 
@@ -27,6 +28,21 @@ colour value.
 Each colour holds a light and a dark value in `light-dark()`, so it follows
 `color-scheme`. The theme sets `color-scheme: light dark`, which follows the
 reader's system. Set `color-scheme: dark` on `:root` to force the dark palette.
+`data-scheme="light"` or `data-scheme="dark"` on an element flips its subtree
+and paints it with `--surface` and `--fg`.
+
+## Section grounds
+
+`data-ground` on an element recomputes both scales and every role from the hue
+tokens it sets, and paints it with its own `--surface` and `--fg`. Text,
+borders, accent badges, meters and the components inside take the band's
+colours. Set `--accent-hue` on it too: the default `var(--hue)` resolved on
+`:root`.
+
+<Example name="section-ground" />
+
+A saturated band reads `background: var(--accent-fill)` with
+`data-scheme="dark"`, so its text and controls take the dark palette.
 
 ## Scales
 

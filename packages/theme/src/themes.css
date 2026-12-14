@@ -21,7 +21,8 @@
 }
 
 @layer rising-base {
-  [data-scheme]:not(:root) {
+  [data-scheme]:not(:root),
+  [data-ground] {
     color: var(--fg);
     background-color: var(--surface);
   }

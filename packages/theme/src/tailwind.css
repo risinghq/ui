@@ -24,6 +24,7 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-display: var(--font-display);
+  --font-accent: var(--font-accent);
 
   --text-xs: var(--text-xs);
   --text-sm: var(--text-sm);

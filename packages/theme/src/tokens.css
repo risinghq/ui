@@ -1,8 +1,10 @@
 /* The design tokens every risinghq site shares. A site brands itself by
    setting --accent-hue on :root, and --tint above 0 to tint its greys toward
    --hue; every colour below derives from them. Set them on :root, or on an
-   element with data-theme to re-theme that subtree. The layer loses to any unlayered rule, so a site
-   overrides a token by declaring it. Colours follow color-scheme: set
+   element with data-theme or data-ground to re-colour that subtree. Such an
+   element sets --accent-hue itself, because var(--hue) resolved on :root. The
+   layer loses to any unlayered rule, so a site overrides a token by declaring
+   it. Colours follow color-scheme: set
    `color-scheme: dark` on :root to force the dark palette.
 
    Sizes come in two contexts. `site` is the default: fluid headings, roomy
@@ -122,7 +124,8 @@
   }
 
   :root,
-  [data-theme] {
+  [data-theme],
+  [data-ground] {
     /* Scales: 12 steps from background (1) to text (12) */
     --neutral-1: light-dark(
       oklch(0.995 calc(0.003 * var(--tint)) var(--hue)),
