@@ -92,10 +92,12 @@ Complete when a `<Button data-variant="primary">` renders in the accent colour.
 
 Build a screen from blocks before you lay out parts by hand.
 `@risinghq/ui/solid/blocks` and `/react/blocks` export `Dashboard`,
-`SettingsPage` with `SettingsSection`, and `ListDetail` for an app's main
-column, and `Hero`, `LogoRow`, `Features`, `Pricing` and `FAQ` for a landing
-page, which ends in `SiteFooter` from `/shell`. Each block takes data and copy
-as props.
+`SettingsPage` with `SettingsSection` and `SettingsRow`, and `ListDetail` for an
+app's main column, and `Hero`, `LogoRow`, `Features`, `Steps`, `Testimonials`,
+`Pricing`, `FAQ` and `CallToAction` for a landing page, which ends in
+`SiteFooter` from `/shell`. Each block takes data and copy as props. `Hero`
+takes `layout` (`stack`, `split`, `cover`) and `Features` takes `layout="rows"`,
+so pages of one brand can take different shapes.
 
 ```tsx
 import { Dashboard } from "@risinghq/ui/solid/blocks";

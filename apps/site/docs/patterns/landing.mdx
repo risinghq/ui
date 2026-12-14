@@ -2,15 +2,40 @@ import Example from "../../src/shell/Example.astro";
 
 ## Example
 
-A landing page is the site shell around site blocks: `Hero`, `LogoRow`,
-`Features`, `Pricing` and `FAQ`, then `SiteFooter`.
+A landing page is the site shell around site blocks, then `SiteFooter`. This one
+sells a product: a split hero with a product shot, then `LogoRow`, `Features`,
+`Steps`, `Testimonials`, `Pricing`, `FAQ` and `CallToAction`.
 
 <Example name="landing" />
 
+## Archetypes
+
+Landing pages differ more in structure than in colour. The blocks take a layout
+for each common shape, and the brand's tokens do the rest.
+
+| Archetype    | Hero             | Body                                    |
+| ------------ | ---------------- | --------------------------------------- |
+| Product      | `layout="split"` | Features grid, steps, pricing, FAQ.     |
+| Cover        | `layout="cover"` | Features rows with photos, quotes.      |
+| Editorial    | `align="start"`  | Features rows without media, one quote. |
+| Announcement | `align="center"` | One section and a call to action.       |
+
+The cover archetype opens on a full-bleed image:
+
+<Example name="landing-cover" />
+
 ## Hero
 
-`Hero` takes an `eyebrow`, a `title`, a `lead`, `actions` and an optional
-`media` slot for a screenshot. `align="center"` centres the copy.
+`Hero` takes an `eyebrow`, a `title`, a `lead`, `actions` and a `media` slot for
+a screenshot, video or illustration. `align="center"` centres the copy. The
+title's size is the `--text-display` token, so each brand sets how loud its hero
+is.
+
+| `layout` | Media                                                        |
+| -------- | ------------------------------------------------------------ |
+| `stack`  | Under the copy. The default.                                 |
+| `split`  | Beside the copy from 56rem, under it below.                  |
+| `cover`  | Behind the copy, filling the section, under a surface scrim. |
 
 ## Logo row
 
@@ -20,7 +45,19 @@ optional `label`. A logo takes its colour on hover.
 ## Features
 
 `Features` takes a `title`, a `description` and `items`, each with an optional
-`icon`, a `title` and a `text`.
+`icon`, a `title`, a `text` and a `media`. The default layout is a grid of short
+items. `layout="rows"` gives each item a row with its `media` beside the text,
+alternating sides from 48rem.
+
+## Steps
+
+`Steps` numbers its `items`, each a `title` and a `text`, in a row that wraps.
+
+## Testimonials
+
+`Testimonials` sets each item's `quote` in a card with its `name`, `role` and
+optional `avatar`. The cards flow in up to three columns. The `title` is
+optional.
 
 ## Pricing
 
@@ -32,3 +69,8 @@ an outline and its `badge`.
 
 `FAQ` puts its heading beside an accordion of `items`, each a `question` and an
 `answer`. The two stack under 56rem.
+
+## Call to action
+
+`CallToAction` closes the page: a `title`, an optional `lead` and `actions` in a
+centred panel.

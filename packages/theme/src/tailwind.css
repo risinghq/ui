@@ -33,6 +33,7 @@
   --text-2xl: var(--text-2xl);
   --text-3xl: var(--text-3xl);
   --text-4xl: var(--text-4xl);
+  --text-display: var(--text-display);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);

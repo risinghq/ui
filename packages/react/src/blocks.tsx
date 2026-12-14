@@ -138,6 +138,33 @@ export function SettingsSection({
   );
 }
 
+export type SettingsRowProps = Omit<ComponentProps<"div">, "title"> & {
+  label: ReactNode;
+  description?: ReactNode;
+  /** The id of the control, so the label focuses it. */
+  htmlFor?: string;
+};
+
+/** One setting that applies at once: its label and description, then its control. */
+export function SettingsRow({
+  className,
+  label,
+  description,
+  htmlFor,
+  children,
+  ...rest
+}: SettingsRowProps) {
+  return (
+    <div {...rest} className={cx("settings-row", className)}>
+      <div className="settings-row-text">
+        <label htmlFor={htmlFor}>{label}</label>
+        {description ? <p>{description}</p> : null}
+      </div>
+      <div className="settings-row-control">{children}</div>
+    </div>
+  );
+}
+
 export type ListDetailProps<T> = Omit<ComponentProps<"div">, "children"> & {
   items: T[];
   /** A stable key per item; it names the selection. */
@@ -236,9 +263,11 @@ export type HeroProps = Omit<ComponentProps<"section">, "title"> & {
   lead?: ReactNode;
   /** Buttons or links, the primary one first. */
   actions?: ReactNode;
-  /** A screenshot or video under the copy. */
+  /** A screenshot, video or illustration. */
   media?: ReactNode;
   align?: "start" | "center";
+  /** Where the media sits: under the copy, beside it, or behind it. */
+  layout?: "stack" | "split" | "cover";
 };
 
 /** The section that opens a landing page. */
@@ -250,6 +279,7 @@ export function Hero({
   actions,
   media,
   align,
+  layout,
   ...rest
 }: HeroProps) {
   return (
@@ -257,12 +287,15 @@ export function Hero({
       {...rest}
       className={cx("hero", className)}
       data-align={align === "center" ? "center" : undefined}
+      data-layout={layout && layout !== "stack" ? layout : undefined}
     >
       <div className="page">
-        {eyebrow ? <p className="hero-eyebrow">{eyebrow}</p> : null}
-        <h1>{title}</h1>
-        {lead ? <p className="lead">{lead}</p> : null}
-        {actions ? <div className="cluster">{actions}</div> : null}
+        <div className="hero-copy">
+          {eyebrow ? <p className="hero-eyebrow">{eyebrow}</p> : null}
+          <h1>{title}</h1>
+          {lead ? <p className="lead">{lead}</p> : null}
+          {actions ? <div className="cluster">{actions}</div> : null}
+        </div>
         {media ? <div className="hero-media">{media}</div> : null}
       </div>
     </section>
@@ -273,38 +306,161 @@ export type Feature = {
   icon?: ReactNode;
   title: ReactNode;
   text: ReactNode;
+  /** A screenshot or illustration; shown in the rows layout. */
+  media?: ReactNode;
 };
 
 export type FeaturesProps = Omit<ComponentProps<"section">, "title"> &
   Heading & {
     items: Feature[];
+    /** A grid of short items, or one row per item beside its media. */
+    layout?: "grid" | "rows";
   };
 
-/** A heading over a grid of short features, each with an optional icon. */
+/** A heading over short features, in a grid or in alternating rows. */
 export function Features({
   className,
   title,
   description,
   items,
+  layout,
   ...rest
 }: FeaturesProps) {
+  const rows = layout === "rows";
   return (
-    <section {...rest} className={cx("features", className)}>
+    <section
+      {...rest}
+      className={cx("features", className)}
+      data-layout={rows ? "rows" : undefined}
+    >
       <div className="page">
         <SectionHeader title={title} description={description} />
         <ul className="features-grid">
           {items.map((item, i) => (
             <li key={i} className="feature">
-              {item.icon ? (
-                <span className="feature-icon" aria-hidden="true">
-                  {item.icon}
-                </span>
+              <div className="feature-text">
+                {item.icon ? (
+                  <span className="feature-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                ) : null}
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+              {rows && item.media ? (
+                <div className="feature-media">{item.media}</div>
               ) : null}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export type Step = { title: ReactNode; text: ReactNode };
+
+export type StepsProps = Omit<ComponentProps<"section">, "title"> &
+  Heading & {
+    items: Step[];
+  };
+
+/** A heading over numbered steps, in order across or down the page. */
+export function Steps({
+  className,
+  title,
+  description,
+  items,
+  ...rest
+}: StepsProps) {
+  return (
+    <section {...rest} className={cx("steps", className)}>
+      <div className="page">
+        <SectionHeader title={title} description={description} />
+        <ol className="steps-list">
+          {items.map((item, i) => (
+            <li key={i} className="step">
               <h3>{item.title}</h3>
               <p>{item.text}</p>
             </li>
           ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+export type Testimonial = {
+  quote: ReactNode;
+  name: ReactNode;
+  /** The person's role and company. */
+  role?: ReactNode;
+  avatar?: ReactNode;
+};
+
+export type TestimonialsProps = Omit<ComponentProps<"section">, "title"> &
+  Partial<Heading> & {
+    items: Testimonial[];
+  };
+
+/** Quotes from customers in a wall of cards. */
+export function Testimonials({
+  className,
+  title,
+  description,
+  items,
+  ...rest
+}: TestimonialsProps) {
+  return (
+    <section {...rest} className={cx("testimonials", className)}>
+      <div className="page">
+        {title ? (
+          <SectionHeader title={title} description={description} />
+        ) : null}
+        <ul className="testimonials-list">
+          {items.map((item, i) => (
+            <li key={i}>
+              <figure className="testimonial">
+                <blockquote>{item.quote}</blockquote>
+                <figcaption>
+                  {item.avatar}
+                  <span>
+                    <strong>{item.name}</strong>
+                    {item.role ? <span>{item.role}</span> : null}
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+export type CallToActionProps = Omit<ComponentProps<"section">, "title"> & {
+  title: ReactNode;
+  lead?: ReactNode;
+  /** Buttons or links, the primary one first. */
+  actions: ReactNode;
+};
+
+/** The closing band of a landing page: one line and its actions. */
+export function CallToAction({
+  className,
+  title,
+  lead,
+  actions,
+  ...rest
+}: CallToActionProps) {
+  return (
+    <section {...rest} className={cx("cta", className)}>
+      <div className="page">
+        <div className="cta-panel">
+          <h2>{title}</h2>
+          {lead ? <p>{lead}</p> : null}
+          <div className="cluster">{actions}</div>
+        </div>
       </div>
     </section>
   );

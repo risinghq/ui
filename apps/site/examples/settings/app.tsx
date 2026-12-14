@@ -1,4 +1,8 @@
-import { SettingsPage, SettingsSection } from "@risinghq/ui/solid/blocks";
+import {
+  SettingsPage,
+  SettingsRow,
+  SettingsSection,
+} from "@risinghq/ui/solid/blocks";
 import { Button } from "@risinghq/ui/solid/button";
 import { Switch } from "@risinghq/ui/solid/checkbox";
 import { TextField } from "@risinghq/ui/solid/field";
@@ -37,17 +41,36 @@ function App() {
         <SettingsSection
           id="notifications"
           title="Notifications"
-          description="Email the team when an invoice changes."
-          action={
-            <Button type="submit" variant="primary" size="sm">
-              Save
-            </Button>
-          }
+          description="Each change applies at once."
           onSubmit={save}
         >
-          <Switch defaultChecked>Invoice paid</Switch>
-          <Switch defaultChecked>Invoice overdue</Switch>
-          <Switch>Weekly summary</Switch>
+          <SettingsRow
+            label="Invoice paid"
+            description="Email the team when a customer pays."
+            for="notify-paid"
+          >
+            <Switch id="notify-paid" defaultChecked />
+          </SettingsRow>
+          <SettingsRow
+            label="Invoice overdue"
+            description="Email the invoice's owner on the day it falls due."
+            for="notify-overdue"
+          >
+            <Switch id="notify-overdue" defaultChecked />
+          </SettingsRow>
+          <SettingsRow
+            label="Summary"
+            description="A digest of what came in and what is due."
+            for="notify-summary"
+          >
+            <div data-slot="native-select">
+              <select data-slot="input" id="notify-summary" name="summary">
+                <option>Weekly</option>
+                <option>Daily</option>
+                <option>Never</option>
+              </select>
+            </div>
+          </SettingsRow>
         </SettingsSection>
         <SettingsSection
           id="danger"
