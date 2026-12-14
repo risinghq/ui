@@ -385,7 +385,7 @@ const BRAND_RADII = [
   "radius-card",
   "radius-shell",
 ];
-const BRAND_SURFACES = ["card", "raised", "sunken", "shadow-2", "shadow-3"];
+const BRAND_SURFACES = ["card", "raised", "sunken", "popover", "modal"];
 const BRAND_EASES = ["ease-out", "ease-in", "ease-in-out"];
 const BRAND_SPACE = [1, 2, 3, 4, 6, 8, 12, 16, 24];
 

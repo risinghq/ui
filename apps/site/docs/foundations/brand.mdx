@@ -2,16 +2,17 @@
 lead: own
 ---
 
-import { BrandSheet } from "@risinghq/ui/solid/docs";
+import { BrandPlayground } from "../../src/solid/brand-playground.tsx";
 
 <div class="lead">
   A brand is a token sheet in the project's own repository. The sheet below
   draws whatever theme is active here, so switch it with the header select or
-  `?theme=`. A project mounts `<BrandSheet />` on one of its own pages and gets
-  its own guide.
+  `?theme=`. The controls restyle this whole page, and the code under them is
+  the sheet that gives the same result. A project mounts `<BrandSheet />` on one
+  of its own pages and gets its own guide.
 </div>
 
-<BrandSheet />
+<BrandPlayground client:load />
 
 ## Declaring a brand
 

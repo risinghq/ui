@@ -1,0 +1,51 @@
+diff --git a/dist/slider.js b/dist/slider.js
+index 201fb7a6e444a5dfaae29e6a71dc492b6346def0..bfaad1d3622d5709c3358dc335f3a92e013ea141 100644
+--- a/dist/slider.js
++++ b/dist/slider.js
+@@ -7,7 +7,7 @@ import { spread as _$spread } from "@solidjs/web";
+ import { mergeProps as _$mergeProps } from "@solidjs/web";
+ import { runHydrationEvents as _$runHydrationEvents } from "@solidjs/web";
+ import { slider } from "@ui-sdk/core/slider";
+-import { createContext, merge, omit, Show, useContext } from "solid-js";
++import { createContext, createMemo, merge, omit, Show, useContext } from "solid-js";
+ import { joinField, useFieldControl, useFieldControlId, withLabel } from "./field-context.js";
+ import { createParts, usePart } from "./use-primitive.js";
+ import { createSliderController } from "@ui-sdk/core/slider";
+@@ -27,10 +27,10 @@ function withAfter(children, after) {
+ function Slider(props) {
+   const field = useFieldControl();
+   const controlId = useFieldControlId();
+-  const range = () => {
++  const range = createMemo(() => {
+     const shape = props.value ?? props.defaultValue;
+     return Array.isArray(shape) && shape.length > 1;
+-  };
++  });
+   const root = merge(props, {
+     get disabled() {
+       return props.disabled || field?.disabled();
+diff --git a/dist/solid/slider.jsx b/dist/solid/slider.jsx
+index d500cef188fe5c49f40f555a3489018a239ef90f..2f8f8aa7ca173c212fe8200e6c6b62f6eba1a051 100644
+--- a/dist/solid/slider.jsx
++++ b/dist/solid/slider.jsx
+@@ -4,6 +4,7 @@ import {
+ } from "@ui-sdk/core/slider";
+ import {
+   createContext,
++  createMemo,
+   merge,
+   omit,
+   Show,
+@@ -32,10 +33,10 @@ function withAfter(children, after) {
+ function Slider(props) {
+   const field = useFieldControl();
+   const controlId = useFieldControlId();
+-  const range = () => {
++  const range = createMemo(() => {
+     const shape = props.value ?? props.defaultValue;
+     return Array.isArray(shape) && shape.length > 1;
+-  };
++  });
+   const root = merge(
+     props,
+     {

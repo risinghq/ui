@@ -181,5 +181,8 @@
     "vite": {
       "optional": true
     }
+  },
+  "patchedDependencies": {
+    "@ui-sdk/solid@0.1.0-beta.25": "patches/@ui-sdk%2Fsolid@0.1.0-beta.25.patch"
   }
 }
