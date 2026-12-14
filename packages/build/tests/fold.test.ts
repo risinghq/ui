@@ -16,6 +16,16 @@ describe("foldConstants", () => {
     );
   });
 
+  it("inlines a token after a license comment that opens the sheet", () => {
+    const css = `/*! Font (OFL-1.1). */
+      @layer tokens { :root { --gap: .5rem; } }
+      .a { gap: var(--gap); }
+    `;
+    expect(foldConstants(css)).toBe(
+      "/*! Font (OFL-1.1). */\n@layer tokens;.a{gap:.5rem}",
+    );
+  });
+
   it("resolves the light-dark polyfill a pinned color-scheme switches", () => {
     // lightningcss lowers light-dark(#00f, #88f) under color-scheme: dark to this.
     const css = `

@@ -42,6 +42,7 @@ const CSS = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
 const SIDE_DOOR = /[?&](?:url|raw|inline)(?=&|=|$)/;
 const PINNED = /data-(?:theme|context)/;
 const WORD = /[\w-]+/g;
+const LICENSE = /\/\*![\s\S]*?\*\//g;
 const COMMENT = /<!--[\s\S]*?-->/g;
 const RAW_TEXT = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi;
 const TAG = /<([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
@@ -122,12 +123,20 @@ function compile(
   options: Parameters<typeof uiVisitor>[0],
   minify: boolean,
 ): string {
-  return transform({
+  const css = transform({
     filename,
     code: Buffer.from(code),
     minify,
     visitor: uiVisitor(options),
   }).code.toString();
+  return keepLicenses(code, css);
+}
+
+// Lightningcss keeps a `/*!` comment only when it opens the sheet, and Vite
+// hoists the kit's `@layer` statement above a project's leading comment.
+function keepLicenses(code: string, css: string): string {
+  const dropped = (code.match(LICENSE) ?? []).filter((c) => !css.includes(c));
+  return dropped.length ? `${dropped.join("\n")}\n${css}` : css;
 }
 
 export function ui(options: UiPluginOptions = {}): Plugin {
