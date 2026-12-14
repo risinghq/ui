@@ -171,4 +171,26 @@ describe("ui vite plugin", () => {
       "--fg on --surface is 2.85:1 in light, below 4.5:1",
     );
   });
+
+  it("warns when a brand sets kit tokens in rising-tokens", async () => {
+    const root = app(
+      `@import "${theme}tokens.css";
+       @layer rising-tokens { :root { --radius-control: 2px; --brand: 1; } }`,
+    );
+    const warnings: string[] = [];
+    await builtCss(root, { context: "app" }, warnings);
+    expect(warnings.join("\n")).toContain(
+      "sets --radius-control again on :root in rising-tokens",
+    );
+  });
+
+  it("does not warn on the kit's own sheets or a brand in rising-brand", async () => {
+    const root = app(
+      `@import "${theme}index.css";
+       @layer rising-brand { :root, [data-context] { --radius-control: 2px; } }`,
+    );
+    const warnings: string[] = [];
+    await builtCss(root, { context: "app" }, warnings);
+    expect(warnings.join("\n")).not.toContain("rising-tokens");
+  });
 });
