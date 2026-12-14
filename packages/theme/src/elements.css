@@ -789,8 +789,9 @@
 
   /* A native meter. low, high and optimum pick its state, and each state has
      a tone. Each engine's state selector sits in its own rule, since one
-     unknown selector drops a whole list. */
-  [data-slot="meter"] {
+     unknown selector drops a whole list. The element type keeps these off
+     the @ui-sdk Meter, a div that shares the slot name. */
+  meter[data-slot="meter"] {
     --meter-fill: var(--accent-fill);
     appearance: none;
     display: block;
@@ -827,19 +828,19 @@
     }
   }
 
-  [data-slot="meter"]:-moz-meter-sub-optimum {
+  meter[data-slot="meter"]:-moz-meter-sub-optimum {
     --meter-fill: var(--warning);
   }
 
-  [data-slot="meter"]:-moz-meter-sub-sub-optimum {
+  meter[data-slot="meter"]:-moz-meter-sub-sub-optimum {
     --meter-fill: var(--danger);
   }
 
-  [data-slot="meter"]::-webkit-meter-suboptimum-value {
+  meter[data-slot="meter"]::-webkit-meter-suboptimum-value {
     background: var(--warning);
   }
 
-  [data-slot="meter"]::-webkit-meter-even-less-good-value {
+  meter[data-slot="meter"]::-webkit-meter-even-less-good-value {
     background: var(--danger);
   }
 

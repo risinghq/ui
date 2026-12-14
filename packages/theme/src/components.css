@@ -237,6 +237,19 @@
     gap: var(--space-2);
   }
 
+  /* Layout compositions that restyle a component. They sit in this layer
+     because a rising-layout rule loses to the component's own rule. */
+  .form-row > [data-slot="field"] {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .toolbar > [data-slot="input"][type="search"] {
+    width: min(100%, 16rem);
+  }
+
   :is([data-slot="field-label"], [data-slot="select-label"]) {
     font-size: var(--text-sm);
     font-weight: var(--weight-medium);
@@ -506,13 +519,17 @@
   }
 
   /* An empty indicator draws its own mark; one holding an icon shows it. */
-  [data-slot="checkbox-indicator"][data-checked]:empty {
-    width: 0.3125rem;
-    height: 0.5625rem;
-    margin-top: -0.125rem;
-    border: solid currentColor;
-    border-width: 0 2px 2px 0;
-    rotate: 45deg;
+  /* A mask, not a rotated border box: rotated 2px borders render as a bent
+     smear at fractional zoom. */
+  :is(
+    [data-slot="checkbox-indicator"][data-checked],
+    [data-slot="select-item-indicator"]
+  ):empty {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.25 5 8.75 9.5 3.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
   [data-slot="checkbox-indicator"][data-indeterminate]:empty {
@@ -979,12 +996,7 @@
   }
 
   [data-slot="select-item-indicator"]:empty {
-    width: 0.375rem;
-    height: 0.625rem;
-    margin-top: -0.125rem;
-    border: solid var(--accent);
-    border-width: 0 2px 2px 0;
-    rotate: 45deg;
+    color: var(--accent);
   }
 
   :is([data-slot="menu-group-label"], [data-slot="select-group-label"]) {
