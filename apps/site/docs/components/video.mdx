@@ -1,0 +1,99 @@
+import { Videos } from "../../src/solid/demos/video.tsx";
+
+## Example
+
+`Video` is a muted, decorative loop. It plays only while it is on screen in a
+visible tab, and its button pauses or plays it. Under reduced motion or
+save-data it holds on its poster until the reader presses play.
+
+`VideoEmbed` shows a poster and a play button. A click adds the player's iframe,
+so a third-party player loads nothing until the reader asks for it.
+
+<div class="demo-slot">
+  <Videos client:load />
+</div>
+
+## Options
+
+| Prop     | On           | Does                                                  |
+| -------- | ------------ | ----------------------------------------------------- |
+| `src`    | both         | The clip, or the player's embed URL.                  |
+| `poster` | both         | The still shown before the clip or the player loads.  |
+| `label`  | `Video`      | Names the pause button. Defaults to "Pause video".    |
+| `title`  | `VideoEmbed` | Names the play button and the player frame. Required. |
+
+`VideoEmbed` adds `autoplay=1` to `src`, so the player starts on the click that
+loaded it. Use an embed URL, such as
+`https://www.youtube-nocookie.com/embed/ID`.
+
+## Tokens
+
+| Token            | Default            | Sets                          |
+| ---------------- | ------------------ | ----------------------------- |
+| `--video-ratio`  | `16 / 9`           | The box's aspect ratio.       |
+| `--video-radius` | `var(--radius-lg)` | The corner radius of the box. |
+
+The play button takes `--accent-fill`.
+
+## Import
+
+```tsx
+import { Video, VideoEmbed } from "@risinghq/ui/solid/video";
+
+<Video src="/loop.mp4" poster="/loop.jpg" />;
+<VideoEmbed
+  src="https://www.youtube-nocookie.com/embed/ID"
+  title="the product tour"
+  poster="/tour.jpg"
+/>;
+```
+
+React takes the same props from `@risinghq/ui/react/video`, with `className`.
+
+## Markup
+
+Without a framework, write the markup and start the behaviour on each root.
+
+```html
+<div data-slot="video">
+  <video
+    src="/loop.mp4"
+    poster="/loop.jpg"
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-hidden="true"
+  ></video>
+  <button
+    type="button"
+    data-slot="video-toggle"
+    aria-label="Pause video"
+    aria-pressed="false"
+  >
+    …
+  </button>
+</div>
+
+<div
+  data-slot="video-embed"
+  data-src="https://www.youtube-nocookie.com/embed/ID"
+  data-title="the product tour"
+>
+  <img src="/tour.jpg" alt="" loading="lazy" />
+  <button
+    type="button"
+    data-slot="video-embed-play"
+    aria-label="Play the product tour"
+  >
+    …
+  </button>
+</div>
+```
+
+```ts
+import { embed, video } from "@risinghq/ui/video";
+
+const stop = video(element);
+const stopEmbed = embed(other);
+```

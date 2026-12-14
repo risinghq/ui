@@ -36,6 +36,7 @@
     "./rotator": "./packages/ui/src/rotator.ts",
     "./polaroids": "./packages/ui/src/polaroids.ts",
     "./chart": "./packages/ui/src/chart.ts",
+    "./video": "./packages/ui/src/video.ts",
     "./theme.css": "./packages/theme/src/index.css",
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",

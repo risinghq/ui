@@ -243,6 +243,11 @@ export const NAV: Group[] = [
         ["toggle", "Toggle", "Buttons that stay pressed."],
         ["tooltip", "Tooltip", "A hint on hover or focus."],
         ["tracker", "Tracker", "A row of periods coloured by state."],
+        [
+          "video",
+          "Video",
+          "A muted loop that plays on screen, and a player that loads on click.",
+        ],
       ]),
     ],
   },
