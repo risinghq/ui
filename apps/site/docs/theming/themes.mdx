@@ -1,0 +1,101 @@
+---
+lead: own
+---
+
+import { LinkCards } from "@risinghq/ui/solid/docs";
+
+<div class="lead">
+  A theme is a set of token values. The kit ships four named themes, and a
+  project declares its own in its brand sheet. A context sets the sizes for an
+  app or a site under either.
+</div>
+
+## Named themes
+
+Set `data-theme` on `<html>`, or on any element to theme its subtree. The header
+select applies one to this whole site.
+
+<LinkCards
+  items={[
+    {
+      href: "?theme=console",
+      title: "console",
+      text: "Dense controls, tabular Inter, and the main pane raised on a sunken shell.",
+      tag: "app",
+    },
+    {
+      href: "?theme=ledger",
+      title: "ledger",
+      text: "Warm paper, IBM Plex with serif headings, flat cards and a rule on the selected row.",
+      tag: "data",
+    },
+    {
+      href: "?theme=stage",
+      title: "stage",
+      text: "Instrument Sans set tight, pill controls, borderless cards and room to breathe.",
+      tag: "marketing",
+    },
+    {
+      href: "?theme=arcade",
+      title: "arcade",
+      text: "Bricolage headings, uppercase labels, inked edges and buttons on a ledge.",
+      tag: "playful",
+    },
+  ]}
+/>
+
+## A project's own theme
+
+A project that has its own look sets its tokens in its own sheet, after the
+kit's import, in the `rising-brand` layer. It needs no `data-theme` attribute.
+[Declaring a brand](/theming/brand/#declaring-a-brand) lists the axes.
+
+```css
+@import "@risinghq/ui/theme.css";
+
+@layer rising-brand {
+  :root,
+  [data-context] {
+    --hue: 150;
+    --accent-hue: 150;
+    --radius-control: var(--radius-full);
+  }
+}
+```
+
+## Character
+
+A theme sets how controls and surfaces behave as well as their colour.
+Components read these tokens; a theme block, or any element, sets them.
+
+```css
+[data-theme="arcade"] {
+  --edge-width: 1.5px;
+  --edge: color-mix(in oklch, var(--fg) 70%, var(--surface));
+  --ledge: 3px;
+  --ledge-color: var(--edge);
+  --control-shadow: 0 0 #0000;
+  --press-scale: 1;
+  --density: 1.1;
+  --label-transform: uppercase;
+  --label-tracking: 0.04em;
+}
+```
+
+Each token belongs to a foundation, and that page lists its default and what
+reads it:
+
+- [Colour](/foundations/colour/): the hue, the tint, the roles and focus.
+- [Typography](/foundations/typography/): the faces, the scale and the type
+  roles.
+- [Space and radius](/foundations/space/): density, page widths and every
+  radius.
+- [Surfaces](/foundations/surfaces/): the materials, the ledge and press,
+  selection and the app shell.
+- [Motion](/foundations/motion/): the easing curves and durations.
+
+## Contexts
+
+`data-context="app"` on `<html>` sets compact sizes for the app shell;
+`data-context="site"` sets roomy sizes for the site shell. Both shells, and the
+layout classes that go inside them, are on the [Patterns](/patterns/) page.

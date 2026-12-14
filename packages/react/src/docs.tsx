@@ -436,46 +436,16 @@ export function BrandSheet() {
     <div className="brand-sheet">
       <BrandRow title="Colour">
         <Swatches roles={BRAND_ROLES} />
-        {BRAND_SCALES.map(([name, steps]) => (
-          <ol key={name} className="brand-scale" aria-label={`${name} scale`}>
-            {Array.from({ length: steps }, (_, i) => i + 1).map((step) => (
-              <li key={step} style={swatch(`var(--${name}-${step})`)}>
-                <code>{step}</code>
-              </li>
-            ))}
-          </ol>
-        ))}
+        <Scales />
       </BrandRow>
       <BrandRow title="Type">
-        <dl className="brand-type">
-          {BRAND_TYPE.map(([role, sample]) => (
-            <Fragment key={role}>
-              <dt>{role}</dt>
-              <dd data-role={role}>{sample}</dd>
-            </Fragment>
-          ))}
-        </dl>
+        <TypeRoles />
       </BrandRow>
       <BrandRow title="Shape">
-        <ul className="brand-tiles">
-          {BRAND_RADII.map((radius) => (
-            <li
-              key={radius}
-              style={{ "--tile-radius": `var(--${radius})` } as CSSProperties}
-            >
-              <code>{radius}</code>
-            </li>
-          ))}
-        </ul>
+        <Radii />
       </BrandRow>
       <BrandRow title="Surfaces">
-        <ul className="brand-tiles">
-          {BRAND_SURFACES.map((surface) => (
-            <li key={surface} data-surface={surface}>
-              <code>{surface}</code>
-            </li>
-          ))}
-        </ul>
+        <SurfaceTiles />
       </BrandRow>
       <BrandRow title="Controls">
         <div className="brand-controls" inert>
@@ -541,30 +511,100 @@ export function BrandSheet() {
         </div>
       </BrandRow>
       <BrandRow title="Motion">
-        <ul className="brand-motion" tabIndex={0} aria-label="Easing curves">
-          {BRAND_EASES.map((ease) => (
-            <li
-              key={ease}
-              style={{ "--track-ease": `var(--${ease})` } as CSSProperties}
-            >
-              <code>{ease}</code>
-            </li>
-          ))}
-        </ul>
+        <Eases />
       </BrandRow>
       <BrandRow title="Spacing">
-        <ul className="brand-space">
-          {BRAND_SPACE.map((step) => (
-            <li
-              key={step}
-              style={{ "--step": `var(--space-${step})` } as CSSProperties}
-            >
-              <code>{step}</code>
-            </li>
-          ))}
-        </ul>
+        <SpaceSteps />
       </BrandRow>
     </div>
+  );
+}
+
+/** The accent, neutral and chart scales, one swatch per step. */
+export function Scales() {
+  return BRAND_SCALES.map(([name, steps]) => (
+    <ol key={name} className="brand-scale" aria-label={`${name} scale`}>
+      {Array.from({ length: steps }, (_, i) => i + 1).map((step) => (
+        <li key={step} style={swatch(`var(--${name}-${step})`)}>
+          <code>{step}</code>
+        </li>
+      ))}
+    </ol>
+  ));
+}
+
+/** A sample line in each type role. */
+export function TypeRoles() {
+  return (
+    <dl className="brand-type">
+      {BRAND_TYPE.map(([role, sample]) => (
+        <Fragment key={role}>
+          <dt>{role}</dt>
+          <dd data-role={role}>{sample}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
+/** A tile in each component radius. */
+export function Radii() {
+  return (
+    <ul className="brand-tiles">
+      {BRAND_RADII.map((radius) => (
+        <li
+          key={radius}
+          style={{ "--tile-radius": `var(--${radius})` } as CSSProperties}
+        >
+          <code>{radius}</code>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A tile in each surface material. */
+export function SurfaceTiles() {
+  return (
+    <ul className="brand-tiles">
+      {BRAND_SURFACES.map((surface) => (
+        <li key={surface} data-surface={surface}>
+          <code>{surface}</code>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A dot per easing curve that crosses its track on hover or focus. */
+export function Eases() {
+  return (
+    <ul className="brand-motion" tabIndex={0} aria-label="Easing curves">
+      {BRAND_EASES.map((ease) => (
+        <li
+          key={ease}
+          style={{ "--track-ease": `var(--${ease})` } as CSSProperties}
+        >
+          <code>{ease}</code>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A bar per spacing step. */
+export function SpaceSteps() {
+  return (
+    <ul className="brand-space">
+      {BRAND_SPACE.map((step) => (
+        <li
+          key={step}
+          style={{ "--step": `var(--space-${step})` } as CSSProperties}
+        >
+          <code>{step}</code>
+        </li>
+      ))}
+    </ul>
   );
 }
 

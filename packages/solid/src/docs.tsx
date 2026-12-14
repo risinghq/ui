@@ -409,53 +409,16 @@ export function BrandSheet() {
     <div class="brand-sheet">
       <BrandRow title="Colour">
         <Swatches roles={BRAND_ROLES} />
-        <For each={BRAND_SCALES}>
-          {([name, steps]) => (
-            <ol class="brand-scale" aria-label={`${name} scale`}>
-              <For each={Array.from({ length: steps }, (_, i) => i + 1)}>
-                {(step) => (
-                  <li style={{ "--swatch": `var(--${name}-${step})` }}>
-                    <code>{step}</code>
-                  </li>
-                )}
-              </For>
-            </ol>
-          )}
-        </For>
+        <Scales />
       </BrandRow>
       <BrandRow title="Type">
-        <dl class="brand-type">
-          <For each={BRAND_TYPE}>
-            {([role, sample]) => (
-              <>
-                <dt>{role}</dt>
-                <dd data-role={role}>{sample}</dd>
-              </>
-            )}
-          </For>
-        </dl>
+        <TypeRoles />
       </BrandRow>
       <BrandRow title="Shape">
-        <ul class="brand-tiles">
-          <For each={BRAND_RADII}>
-            {(radius) => (
-              <li style={{ "--tile-radius": `var(--${radius})` }}>
-                <code>{radius}</code>
-              </li>
-            )}
-          </For>
-        </ul>
+        <Radii />
       </BrandRow>
       <BrandRow title="Surfaces">
-        <ul class="brand-tiles">
-          <For each={BRAND_SURFACES}>
-            {(surface) => (
-              <li data-surface={surface}>
-                <code>{surface}</code>
-              </li>
-            )}
-          </For>
-        </ul>
+        <SurfaceTiles />
       </BrandRow>
       <BrandRow title="Controls">
         <div class="brand-controls" inert>
@@ -521,28 +484,107 @@ export function BrandSheet() {
         </div>
       </BrandRow>
       <BrandRow title="Motion">
-        <ul class="brand-motion" tabindex="0" aria-label="Easing curves">
-          <For each={BRAND_EASES}>
-            {(ease) => (
-              <li style={{ "--track-ease": `var(--${ease})` }}>
-                <code>{ease}</code>
-              </li>
-            )}
-          </For>
-        </ul>
+        <Eases />
       </BrandRow>
       <BrandRow title="Spacing">
-        <ul class="brand-space">
-          <For each={BRAND_SPACE}>
+        <SpaceSteps />
+      </BrandRow>
+    </div>
+  );
+}
+
+/** The accent, neutral and chart scales, one swatch per step. */
+export function Scales() {
+  return (
+    <For each={BRAND_SCALES}>
+      {([name, steps]) => (
+        <ol class="brand-scale" aria-label={`${name} scale`}>
+          <For each={Array.from({ length: steps }, (_, i) => i + 1)}>
             {(step) => (
-              <li style={{ "--step": `var(--space-${step})` }}>
+              <li style={{ "--swatch": `var(--${name}-${step})` }}>
                 <code>{step}</code>
               </li>
             )}
           </For>
-        </ul>
-      </BrandRow>
-    </div>
+        </ol>
+      )}
+    </For>
+  );
+}
+
+/** A sample line in each type role. */
+export function TypeRoles() {
+  return (
+    <dl class="brand-type">
+      <For each={BRAND_TYPE}>
+        {([role, sample]) => (
+          <>
+            <dt>{role}</dt>
+            <dd data-role={role}>{sample}</dd>
+          </>
+        )}
+      </For>
+    </dl>
+  );
+}
+
+/** A tile in each component radius. */
+export function Radii() {
+  return (
+    <ul class="brand-tiles">
+      <For each={BRAND_RADII}>
+        {(radius) => (
+          <li style={{ "--tile-radius": `var(--${radius})` }}>
+            <code>{radius}</code>
+          </li>
+        )}
+      </For>
+    </ul>
+  );
+}
+
+/** A tile in each surface material. */
+export function SurfaceTiles() {
+  return (
+    <ul class="brand-tiles">
+      <For each={BRAND_SURFACES}>
+        {(surface) => (
+          <li data-surface={surface}>
+            <code>{surface}</code>
+          </li>
+        )}
+      </For>
+    </ul>
+  );
+}
+
+/** A dot per easing curve that crosses its track on hover or focus. */
+export function Eases() {
+  return (
+    <ul class="brand-motion" tabindex="0" aria-label="Easing curves">
+      <For each={BRAND_EASES}>
+        {(ease) => (
+          <li style={{ "--track-ease": `var(--${ease})` }}>
+            <code>{ease}</code>
+          </li>
+        )}
+      </For>
+    </ul>
+  );
+}
+
+/** A bar per spacing step. */
+export function SpaceSteps() {
+  return (
+    <ul class="brand-space">
+      <For each={BRAND_SPACE}>
+        {(step) => (
+          <li style={{ "--step": `var(--space-${step})` }}>
+            <code>{step}</code>
+          </li>
+        )}
+      </For>
+    </ul>
   );
 }
 

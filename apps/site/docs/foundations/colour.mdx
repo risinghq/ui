@@ -1,0 +1,107 @@
+import { Scales, Swatches } from "@risinghq/ui/solid/docs";
+
+## Ground and accent
+
+Every colour derives from three tokens. A brand sets them; nothing else needs a
+colour value.
+
+| Token          | Default      | Sets                                               |
+| -------------- | ------------ | -------------------------------------------------- |
+| `--hue`        | `250`        | The hue the greys lean toward.                     |
+| `--tint`       | `0`          | How far the greys lean: `0` neutral, `1` tinted.   |
+| `--accent-hue` | `var(--hue)` | The hue of links, focus, checked state and charts. |
+
+```css
+@layer rising-brand {
+  :root,
+  [data-context] {
+    --hue: 40;
+    --tint: 0.25;
+    --accent-hue: 25;
+  }
+}
+```
+
+## Light and dark
+
+Each colour holds a light and a dark value in `light-dark()`, so it follows
+`color-scheme`. The theme sets `color-scheme: light dark`, which follows the
+reader's system. Set `color-scheme: dark` on `:root` to force the dark palette.
+
+## Scales
+
+The neutral and accent scales run in 12 steps from the page (1) to text (12).
+The six chart series follow them.
+
+<Scales />
+
+## Roles
+
+Components read roles, never a scale step. A theme that moves a role moves every
+component that reads it.
+
+<Swatches
+  roles={[
+    "surface",
+    "surface-raised",
+    "surface-sunken",
+    "border",
+    "border-strong",
+    "fg",
+    "fg-muted",
+    "fg-subtle",
+    "primary",
+    "accent",
+    "accent-fill",
+    "accent-soft",
+  ]}
+/>
+
+| Role                                   | Default                       | Paints                                                   |
+| -------------------------------------- | ----------------------------- | -------------------------------------------------------- |
+| `--surface`                            | white, `--neutral-1` in dark  | The page.                                                |
+| `--surface-raised`                     | white, `--neutral-3` in dark  | A card, a control, a popover.                            |
+| `--surface-sunken`                     | `--neutral-2`                 | A well below the page: a code block, a table head.       |
+| `--surface-hover`, `--surface-active`  | `--fg` at 5% and 9%           | A hover and a press fill, on any surface.                |
+| `--fg`, `--fg-muted`, `--fg-subtle`    | `--neutral-12`, `11`, about 9 | Text, secondary text, captions.                          |
+| `--border`, `--border-strong`          | `--fg` at 9% and 18%          | Rules and edges.                                         |
+| `--primary`, `--primary-hover`         | `--fg`                        | The primary button: ink, not colour.                     |
+| `--on-primary`                         | `--surface`                   | Text on the primary button.                              |
+| `--accent`                             | `--accent-11`                 | Links and accent text.                                   |
+| `--accent-fill`, `--accent-fill-hover` | `--accent-9`, `--accent-10`   | Checked controls and accent fills.                       |
+| `--on-accent`                          | white, dark in dark           | Text on an accent fill.                                  |
+| `--accent-soft`                        | `--accent` at 10%             | The tinted ground of an accent badge or notice.          |
+| `--overlay`                            | black at 45%                  | The scrim behind a dialog, a drawer and a sidebar sheet. |
+
+## Tones
+
+<Swatches
+  roles={[
+    "success",
+    "warning",
+    "danger",
+    "success-soft",
+    "warning-soft",
+    "danger-soft",
+  ]}
+/>
+
+`--success`, `--warning` and `--danger` hold fixed hues, so a status reads the
+same in every brand. Each has a `-soft` ground for a notice or a badge.
+`--danger-fill` and `--on-danger` paint a destructive button.
+
+## Focus
+
+| Token                             | Default                   | Draws                                     |
+| --------------------------------- | ------------------------- | ----------------------------------------- |
+| `--focus`                         | `--accent-9`              | The focus colour.                         |
+| `--focus-ring`                    | a 1px ring and a 4px halo | The focus mark on a button and a field.   |
+| `--focus-width`, `--focus-offset` | `2px`, `2px`              | The focus outline on every other element. |
+
+## Charts
+
+`--chart-1` is the accent. The other five step round the hue wheel from it at
+one lightness, so no series outweighs another. `--chart-context` greys out the
+series a highlight leaves behind; `--chart-grid`, `--chart-axis` and
+`--chart-band` draw the frame. The [chart](/components/chart/) page shows them
+in use.

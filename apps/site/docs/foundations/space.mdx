@@ -1,0 +1,62 @@
+import { Radii, SpaceSteps } from "@risinghq/ui/solid/docs";
+
+## Spacing
+
+Space sits on a 4px grid: `--space-1` is `0.25rem` and `--space-24` is `6rem`.
+The steps are 1 to 6, 8, 10, 12, 16 and 24.
+
+<SpaceSteps />
+
+## Page
+
+Each [context](/theming/themes/#contexts) sets the page's widths and rhythm.
+
+| Token           | Site                         | App         |
+| --------------- | ---------------------------- | ----------- |
+| `--page-width`  | `76rem`                      | `none`      |
+| `--page-narrow` | `48rem`                      | `40rem`     |
+| `--page-wide`   | `90rem`                      | `none`      |
+| `--page-margin` | `--space-4` to `--space-8`   | `--space-4` |
+| `--section-gap` | `--space-16` to `--space-24` | `--space-8` |
+
+`--prose-width` (`42rem`) caps a column of reading text, and `--header-height`
+(`3.5rem`) is the sticky header's height.
+
+## Controls and density
+
+A button, an input and a select trigger share three heights. `--density`
+multiplies all three, so a theme makes every control denser or roomier at once.
+Spacing stays on the grid. The heights at `--density: 1`:
+
+| Token          | Site      | App       |
+| -------------- | --------- | --------- |
+| `--control-sm` | `1.75rem` | `1.5rem`  |
+| `--control`    | `2rem`    | `1.75rem` |
+| `--control-lg` | `2.5rem`  | `2rem`    |
+
+## Radius
+
+`--radius-md` is the context's base radius (`0.5rem` on a site, `0.375rem` in an
+app), `--radius-lg` is one and a half times it and `--radius-sm` is `0.25rem`.
+All three multiply by `--radius-scale`. A theme scales every radius with
+`--radius-scale`, and rounds one kind of element with its own token.
+`--radius-full` makes a pill.
+
+<Radii />
+
+| Token                                                            | Default                                          | Rounds                            |
+| ---------------------------------------------------------------- | ------------------------------------------------ | --------------------------------- |
+| `--radius-control-sm`, `--radius-control`, `--radius-control-lg` | `--radius-sm`, `--radius-md`, `--radius-control` | Each control size.                |
+| `--radius-field`                                                 | `--radius-control`                               | An input, a textarea, a select.   |
+| `--radius-card`                                                  | `--radius-lg`                                    | A card.                           |
+| `--radius-popover`, `--radius-modal`                             | `--radius-md`, `--radius-lg`                     | A popover and a dialog.           |
+| `--radius-chip`                                                  | `--radius-sm`                                    | A nav icon chip.                  |
+| `--radius-tab`                                                   | `0px`                                            | A tab.                            |
+| `--radius-shell`                                                 | `0px`                                            | An inset app shell's main column. |
+
+## Stacking
+
+One z-index scale puts a sticky bar, the header, a drawer, an overlay, a tooltip
+and a toast in the same order on every site: `--z-sticky` (10), `--z-header`
+(20), `--z-drawer` (30), `--z-overlay` (50), `--z-tooltip` (60) and `--z-toast`
+(100).

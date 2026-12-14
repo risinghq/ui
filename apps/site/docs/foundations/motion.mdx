@@ -1,0 +1,102 @@
+import { Eases } from "@risinghq/ui/solid/docs";
+import Example from "../../src/shell/Example.astro";
+
+## Easing and duration
+
+Every transition in the kit takes one of three curves and one of three
+durations. Hover the curves to compare them.
+
+<Eases />
+
+| Token           | Default                          | For                          |
+| --------------- | -------------------------------- | ---------------------------- |
+| `--ease-out`    | `cubic-bezier(0.2, 0, 0, 1)`     | Entering and resting motion. |
+| `--ease-in`     | `cubic-bezier(0.4, 0, 1, 1)`     | A popup leaving.             |
+| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | A move between two places.   |
+
+The durations are `--duration-fast` (`100ms`), `--duration` (`150ms`) and
+`--duration-slow` (`300ms`).
+
+## Enter and exit
+
+`data-enter` animates a popover, a dialog and a `hidden` element both ways. The
+buttons open the popover and dialog with `popovertarget` and `commandfor`, so
+they need no script.
+
+<Example name="motion-enter" />
+
+The value picks the movement. Empty fades. `rise`, `scale` and `blur` add to the
+fade and combine: `data-enter="rise blur"`.
+
+The element transitions from the movement's start state under `@starting-style`.
+Its exit state applies while it is `hidden`, a closed `<dialog>` or a closed
+popover. `display` and `overlay` transition with
+`transition-behavior: allow-discrete`, so the element stays rendered, and in the
+top layer, until it has faded out. A dialog's `::backdrop` fades with it.
+
+An element that renders with the page plays its entrance on load. Leave
+`data-enter` off content that should be still on arrival.
+
+## Stagger
+
+Each child of a `data-stagger` list enters `--stagger` after the one before it.
+Replay inserts a fresh copy of the list.
+
+<Example name="motion-stagger" />
+
+A child's delay is its place in the list times `--stagger`. Browsers with
+`sibling-index()` count every child. Others count the first twelve, and the rest
+enter with the twelfth.
+
+## Motion tokens
+
+| Token              | Default                |
+| ------------------ | ---------------------- |
+| `--enter-duration` | `var(--duration-slow)` |
+| `--enter-distance` | `0.75rem`              |
+| `--enter-scale`    | `0.95`                 |
+| `--enter-blur`     | `6px`                  |
+| `--stagger`        | `50ms`                 |
+| `--reveal-range`   | `entry 10% cover 30%`  |
+
+Set a token on any element to change the motion below it.
+[Scroll reveal](/effects/reveal/) shows `data-reveal` and `--reveal-range`.
+
+```css
+.toast {
+  --enter-distance: 1.5rem;
+}
+
+[data-stagger] {
+  --stagger: 80ms;
+}
+```
+
+## View transitions
+
+`document.startViewTransition` animates a DOM change. Each element with a
+`view-transition-name` moves from its old place to its new one.
+
+<Example name="motion-view-transition" />
+
+One rule animates navigation between pages of the same site.
+
+```css
+@view-transition {
+  navigation: auto;
+}
+```
+
+The theme times every view transition with `--duration-slow` and `--ease-out`.
+
+## Reduced motion
+
+Nothing moves under `prefers-reduced-motion: reduce`: the three durations drop
+to `0ms`, in a layer after a brand's, so a brand's own durations stop too. A
+page turns motion off for itself with `data-motion="off"` on `<html>`. The
+canvas effects then draw one still frame, and the CSS motion and view
+transitions end at once.
+
+```html
+<html data-motion="off"></html>
+```

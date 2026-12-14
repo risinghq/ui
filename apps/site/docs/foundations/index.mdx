@@ -9,6 +9,23 @@ scrollbars and the CSS motion. They need no JavaScript.
 @import "@risinghq/ui/theme.css";
 ```
 
+## Token layers
+
+Tokens build on each other in four layers. A brand sets the lowest layer that
+gives it the look it wants, and everything above follows.
+
+| Layer    | Holds                                                        | Example                           |
+| -------- | ------------------------------------------------------------ | --------------------------------- |
+| Scale    | The raw steps: twelve greys and accents, text sizes, space.  | `--accent-9`, `--space-4`         |
+| Role     | What a value is for. Components read roles, never a step.    | `--accent-fill`, `--fg-muted`     |
+| Material | One kind of surface or type: its fill, edge, shadow, weight. | `--card-shadow`, `--title-weight` |
+| Brand    | A project's values for any of the above, in `rising-brand`.  | `--hue: 150`                      |
+
+[Colour](/foundations/colour/), [Typography](/foundations/typography/),
+[Space and radius](/foundations/space/), [Surfaces](/foundations/surfaces/) and
+[Motion](/foundations/motion/) list the tokens of each layer.
+[Brand](/theming/brand/) shows how a project declares its own.
+
 ## Attributes
 
 | Attribute        | Gives                                                             |
@@ -17,39 +34,12 @@ scrollbars and the CSS motion. They need no JavaScript.
 | `data-stagger`   | `data-enter` on each child, one after another.                    |
 | `data-reveal`    | Motion as the element scrolls through its scroll container.       |
 | `data-scrollbar` | A thin, hidden or native scrollbar on any scroller.               |
+| `data-theme`     | A named [theme](/theming/themes/) on the element's subtree.       |
+| `data-context`   | App or site sizes on the element's subtree.                       |
+| `data-motion`    | `off` on `<html>` stops CSS motion and view transitions.          |
 
-The motion value picks the movement. Empty fades. `rise`, `scale` and `blur` add
-to the fade and combine: `data-enter="rise blur"`.
+[Motion](/foundations/motion/) covers the motion values.
 [Scroll reveal](/effects/reveal/) shows `data-reveal`.
-
-## Motion tokens
-
-| Token              | Default                |
-| ------------------ | ---------------------- |
-| `--enter-duration` | `var(--duration-slow)` |
-| `--enter-distance` | `0.75rem`              |
-| `--enter-scale`    | `0.95`                 |
-| `--enter-blur`     | `6px`                  |
-| `--stagger`        | `50ms`                 |
-| `--reveal-range`   | `entry 10% cover 30%`  |
-
-Set a token on any element to change the motion below it.
-
-```css
-.toast {
-  --enter-distance: 1.5rem;
-}
-```
-
-## Reduced motion
-
-Nothing moves under `prefers-reduced-motion: reduce`. A page turns motion off
-for itself with `data-motion="off"` on `<html>`. The canvas effects then draw
-one still frame, and the CSS motion and view transitions end at once.
-
-```html
-<html data-motion="off"></html>
-```
 
 ## Foundations
 
