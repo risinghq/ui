@@ -1,0 +1,81 @@
+/* Media: a looping video and a third-party player behind a facade, moved by
+   @risinghq/ui/video.
+
+   <div data-slot="video">
+     <video muted loop playsinline preload="none" poster=".." src=".."></video>
+     <button data-slot="video-toggle" aria-label="Pause video" aria-pressed="false">
+       <svg data-icon="pause">..</svg> <svg data-icon="play">..</svg>
+     </button>
+   </div>
+   <div data-slot="video-embed" data-src=".." data-title="..">
+     <img src=".." alt="" />
+     <button data-slot="video-embed-play" aria-label="Play ..">..</button>
+   </div> */
+@layer rising-components {
+  [data-slot="video"],
+  [data-slot="video-embed"] {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--video-ratio, 16 / 9);
+    border-radius: var(--video-radius, var(--radius-lg));
+    background: var(--neutral-3);
+  }
+
+  [data-slot="video"] > video,
+  [data-slot="video-embed"] > :is(img, iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+
+  [data-slot="video-toggle"],
+  [data-slot="video-embed-play"] {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  [data-slot="video-toggle"] {
+    inset-inline-end: var(--space-3);
+    inset-block-end: var(--space-3);
+    width: 2rem;
+    height: 2rem;
+    color: #fff;
+    background: oklch(0 0 0 / 0.55);
+  }
+
+  [data-slot="video-toggle"][aria-pressed="true"] [data-icon="pause"],
+  [data-slot="video-toggle"]:not([aria-pressed="true"]) [data-icon="play"] {
+    display: none;
+  }
+
+  [data-slot="video-embed-play"] {
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: 4rem;
+    height: 4rem;
+    color: var(--on-accent);
+    background: var(--accent-fill);
+    box-shadow: var(--shadow-2);
+    transition: scale var(--duration-fast) var(--ease-out);
+  }
+
+  [data-slot="video-embed-play"]:hover {
+    scale: 1.06;
+  }
+
+  [data-slot="video-embed-play"] svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  [data-slot="video-embed"][data-playing] > :is(img, button) {
+    visibility: hidden;
+  }
+}

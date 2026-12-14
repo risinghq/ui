@@ -19,6 +19,7 @@ const ENTRIES = {
   shot: "packages/ui/src/shot/index.ts",
   dither: "packages/ui/src/dither/index.ts",
   chart: "packages/ui/src/chart.ts",
+  video: "packages/ui/src/video.ts",
 };
 
 async function measure(entry: string): Promise<number> {

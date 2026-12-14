@@ -5,6 +5,7 @@ import { Ascii } from "../src/ascii.tsx";
 import { Fluid } from "../src/fluid.tsx";
 import { PolaroidStack, WordRotator } from "../src/motifs.tsx";
 import { Shot } from "../src/shot.tsx";
+import { Video, VideoEmbed } from "../src/video.tsx";
 
 // Runs in Node, where a module that reads window at import time would throw
 // before the test starts.
@@ -52,4 +53,18 @@ test("renders motifs with the hooks the theme and cores read", () => {
   expect(html).toMatch(/--tilt: ?-7deg; ?--x: ?0rem; ?--y: ?0rem/);
   expect(html).toMatch(/--tilt: ?2deg; ?--x: ?2\.5rem; ?--y: ?1\.1rem/);
   expect(html).toMatch(/data-slot="polaroid-restack"[^>]*hidden/);
+});
+
+test("renders video without fetching it and the embed without its frame", () => {
+  const html = renderToString(
+    <>
+      <Video src="/a.mp4" poster="/a.jpg" />
+      <VideoEmbed src="https://v.test/e?id=1" title="Tour" poster="/t.jpg" />
+    </>,
+  );
+  expect(html).toMatch(/<video[^>]*preload="none"/);
+  expect(html).toMatch(/data-slot="video-toggle"[^>]*aria-pressed="false"/);
+  expect(html).toContain('data-src="https://v.test/e?id=1"');
+  expect(html).toContain('aria-label="Play Tour"');
+  expect(html).not.toContain("<iframe");
 });
