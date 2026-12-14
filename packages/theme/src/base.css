@@ -54,6 +54,13 @@
     text-wrap: balance;
   }
 
+  /* --font-accent has no default: unset, the declaration is invalid at
+     computed-value time and the face inherits, so nothing changes. */
+  :is(h1, h2, h3, h4) em,
+  [data-face="accent"] {
+    font-family: var(--font-accent);
+  }
+
   p,
   li {
     text-wrap: pretty;

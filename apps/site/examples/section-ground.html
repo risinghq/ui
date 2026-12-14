@@ -1,0 +1,38 @@
+<div class="stack" style="--stack-gap: var(--space-4)">
+  <section
+    data-ground
+    style="
+      --hue: 150;
+      --tint: 1;
+      --accent-hue: 150;
+      background: var(--accent-2);
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+    "
+  >
+    <h3>A tinted band</h3>
+    <p>Its greys, its accent and the controls inside derive from hue 150.</p>
+    <div class="cluster">
+      <span data-slot="badge" data-tone="accent">New</span>
+      <meter data-slot="meter" aria-label="Progress" value="0.6"></meter>
+    </div>
+  </section>
+  <section
+    data-ground
+    data-scheme="dark"
+    style="
+      --hue: 280;
+      --tint: 1;
+      --accent-hue: 330;
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+    "
+  >
+    <h3>A dark band</h3>
+    <p>data-scheme flips it to the dark palette of its own hues.</p>
+    <div class="cluster">
+      <span data-slot="badge" data-tone="accent">New</span>
+      <meter data-slot="meter" aria-label="Progress" value="0.6"></meter>
+    </div>
+  </section>
+</div>

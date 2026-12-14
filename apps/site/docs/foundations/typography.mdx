@@ -1,4 +1,5 @@
 import { TypeRoles } from "@risinghq/ui/solid/docs";
+import Example from "../../src/shell/Example.astro";
 
 ## Faces
 
@@ -9,6 +10,14 @@ import { TypeRoles } from "@risinghq/ui/solid/docs";
 | `--font-body`     | `--font-sans` | Body text.                           |
 | `--font-display`  | `--font-sans` | Display lines, headings and titles.  |
 | `--font-features` | `normal`      | `font-feature-settings` on the body. |
+| `--font-accent`   | unset         | Emphasis inside a heading.           |
+
+`--font-accent` is a third face, often a serif or a script, for the emphasised
+words of a heading. It paints an `em` inside `h1` to `h4` and any element with
+`data-face="accent"`; Tailwind reads it as `font-accent`. Unset, those keep the
+face they inherit.
+
+<Example name="accent-face" />
 
 ## Scale
 

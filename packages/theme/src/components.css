@@ -43,10 +43,13 @@
 }
 
 /* In rising-sdk, so it beats the defaults web.css declares in its nested
-   layer. On every context root too, since each value resolves where it is
-   declared and a nested data-context changes --control and --text-sm. */
+   layer. On every theme, ground and context root too, since each value
+   resolves where it is declared: a nested theme or ground changes the colour
+   roles, a nested data-context changes --control and --text-sm. */
 @layer rising-sdk {
   :root,
+  [data-theme],
+  [data-ground],
   [data-context] {
     --ui-background: var(--surface);
     --ui-foreground: var(--fg);
