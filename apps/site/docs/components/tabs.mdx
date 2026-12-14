@@ -1,26 +1,11 @@
-import { Disclosure } from "../../src/solid/demos/tabs.tsx";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/tabs/basic.tsx";
 
-## Example
+## Panels
 
-An indicator slides between tabs. Accordion items open one at a time or
-together.
+Tabs show one panel at a time, and an indicator slides between them. `items`
+takes each tab's value, label and content.
 
-<div class="demo-slot">
-  <Disclosure client:load />
-</div>
-
-## Import
-
-Both take their sections as data.
-
-```tsx
-import { Accordion, Tabs } from "@risinghq/ui/solid/disclosure";
-
-<Tabs
-  label="Settings"
-  items={[
-    { value: "account", label: "Account", content: "Your name and email." },
-    { value: "billing", label: "Billing", content: "Your plan and invoices." },
-  ]}
-/>;
-```
+<Live name="tabs/basic">
+  <Basic client:load />
+</Live>

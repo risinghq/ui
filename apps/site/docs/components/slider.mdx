@@ -1,22 +1,20 @@
-import { Ranges } from "../../src/solid/demos/slider.tsx";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/slider/basic.tsx";
+import Steps from "../../src/solid/demos/slider/steps.tsx";
 
-## Example
+## Value
 
-A slider sets a value by pointer or arrow keys. Progress reports how far a task
-has run, and a meter shows a value within a known range.
+A slider sets a value by pointer or arrow keys, from 0 to 100 unless `min` and
+`max` say otherwise.
 
-<div class="demo-slot">
-  <Ranges client:load />
-</div>
+<Live name="slider/basic">
+  <Basic client:load />
+</Live>
 
-## Import
+## Steps
 
-```tsx
-import { Meter, Progress, Slider } from "@risinghq/ui/solid/range";
+`step` sets how far one key press moves it. `description` sits under the label.
 
-<Slider label="Volume" defaultValue={40} />;
-<Progress label="Exporting" value={60} />;
-<Meter label="Storage used" value={68} />;
-```
-
-`Progress` takes `value={null}` for a task of unknown length.
+<Live name="slider/steps">
+  <Steps client:load />
+</Live>

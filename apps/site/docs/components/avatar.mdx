@@ -1,22 +1,11 @@
-import { People } from "../../src/solid/demos/avatar.tsx";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/avatar/basic.tsx";
 
-## Example
+## Initials
 
-An avatar falls back to initials. A hover card opens on hover or focus, and a
-collapsible shows and hides a panel in place.
+An avatar takes a `name` and an optional image in `src`. With no image, or one
+that fails to load, it falls back to initials.
 
-<div class="demo-slot">
-  <People client:load />
-</div>
-
-## Import
-
-An avatar takes a name and an optional image.
-
-```tsx
-import { Avatar } from "@risinghq/ui/solid/avatar";
-import { Collapsible } from "@risinghq/ui/solid/disclosure";
-import { HoverCard } from "@risinghq/ui/solid/overlay";
-
-<Avatar name="Ada Lovelace" src="/ada.jpg" />;
-```
+<Live name="avatar/basic">
+  <Basic client:load />
+</Live>

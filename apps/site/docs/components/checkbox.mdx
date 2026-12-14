@@ -1,24 +1,11 @@
-import { Toggles } from "../../src/solid/demos/checkbox.tsx";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/checkbox/basic.tsx";
 
-## Example
+## States
 
-Each control sits inside its `label`, so the whole row is the hit target.
+A checkbox sits inside its `label`, so the whole row is the hit target.
+`defaultChecked` sets its first state.
 
-<div class="demo-slot">
-  <Toggles client:load />
-</div>
-
-## Import
-
-```tsx
-import { Checkbox, Switch } from "@risinghq/ui/solid/checkbox";
-import { RadioGroup } from "@risinghq/ui/solid/choice";
-
-<Checkbox defaultChecked>Email me a weekly summary</Checkbox>;
-<Switch>Reduce motion</Switch>;
-<RadioGroup
-  label="Shipping"
-  name="shipping"
-  options={["Standard", "Express"]}
-/>;
-```
+<Live name="checkbox/basic">
+  <Basic client:load />
+</Live>

@@ -1,0 +1,15 @@
+import Example from "../../src/shell/Example.astro";
+
+## States
+
+A row of periods coloured by state, such as daily uptime. Each span takes
+`data-tone` of `success`, `warning` or `danger`, or none for a period with no
+data, and a `title` read on hover. The row's `aria-label` sums it up for a
+screen reader.
+
+<Example name="tracker" />
+
+## Solid
+
+`Tracker` from `@risinghq/ui/solid/chart` renders the same markup. React's comes
+from `@risinghq/ui/react/chart`.

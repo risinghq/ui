@@ -1,0 +1,12 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/command/basic.tsx";
+
+## Palette
+
+A command runs an action from a list the reader filters as they type. Items fall
+into labelled groups. `empty` is shown when nothing matches, and `onAction`
+receives the chosen value.
+
+<Live name="command/basic">
+  <Basic client:load />
+</Live>

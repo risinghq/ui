@@ -17,9 +17,10 @@ import { ENTRIES, type Entry } from "./nav.ts";
 
 const SITE = fileURLToPath(root);
 const EXAMPLE = /<Example\s+name="([^"]+)"/g;
+const LIVE = /<Live\s+name="([^"]+)"/g;
 const BASE = `import "@risinghq/ui/theme.css";\nimport "@risinghq/ui/theme/components.css";\n`;
 
-/** The modules a page shows: its example files and its demo. */
+/** The modules a page shows: its example files and its demos. */
 function sources(e: Entry): string[] {
   const mdx = readFileSync(`${SITE}docs/${e.source}.mdx`, "utf8");
   const found = [...mdx.matchAll(EXAMPLE)].map(([, name]) => {
@@ -28,6 +29,8 @@ function sources(e: Entry): string[] {
       ? `${fragment}?raw`
       : `${SITE}examples/${name}/app.tsx`;
   });
+  for (const [, name] of mdx.matchAll(LIVE))
+    found.push(`${SITE}src/solid/demos/${name}.tsx`);
   const demo = `${SITE}src/solid/demos/${basename(e.source)}.tsx`;
   if (existsSync(demo)) found.push(demo);
   return found;

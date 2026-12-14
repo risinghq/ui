@@ -1,26 +1,20 @@
-import { Choosers } from "../../src/solid/demos/select.tsx";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/select/basic.tsx";
+import Groups from "../../src/solid/demos/select/groups.tsx";
 
-## Example
+## Options
 
-Both open a list anchored to their trigger. Items take a shortcut at their end
-and fall into labelled groups.
+A select opens a list anchored to its trigger and keeps one value. `options`
+takes its entries as data: strings, items, groups and separators.
 
-<div class="demo-slot">
-  <Choosers client:load />
-</div>
+<Live name="select/basic">
+  <Basic client:load />
+</Live>
 
-## Import
+## Groups
 
-Both take their entries as data: strings, items, groups and separators.
+Items fall into labelled groups. `defaultValue` picks the first value.
 
-```tsx
-import { Menu } from "@risinghq/ui/solid/menu";
-import { Select } from "@risinghq/ui/solid/select";
-
-<Select label="Role" options={["Owner", "Admin", "Member"]} />;
-<Menu
-  label="Project"
-  items={[{ value: "rename", label: "Rename", shortcut: "R" }]}
-  onAction={(value) => console.log(value)}
-/>;
-```
+<Live name="select/groups">
+  <Groups client:load />
+</Live>

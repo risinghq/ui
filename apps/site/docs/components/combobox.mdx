@@ -1,26 +1,12 @@
-import { Search } from "../../src/solid/demos/combobox.tsx";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/combobox/basic.tsx";
 
-## Example
+## Search
 
-A combobox filters a list as the reader types and keeps one value. A command
-runs an action from a filtered list.
+A combobox filters a list as the reader types and keeps one value. `options`
+takes strings, items, groups and separators. `empty` is shown when nothing
+matches.
 
-<div class="demo-slot">
-  <Search client:load />
-</div>
-
-## Import
-
-Both take their entries as data: strings, items, groups and separators.
-
-```tsx
-import { Combobox } from "@risinghq/ui/solid/combobox";
-import { Command } from "@risinghq/ui/solid/command";
-
-<Combobox label="Framework" options={["Astro", "SolidStart", "SvelteKit"]} />;
-<Command
-  label="Search commands"
-  items={[{ value: "new-invoice", label: "New invoice", shortcut: "mod+n" }]}
-  onAction={(value) => console.log(value)}
-/>;
-```
+<Live name="combobox/basic">
+  <Basic client:load />
+</Live>

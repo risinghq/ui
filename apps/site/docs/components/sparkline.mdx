@@ -1,45 +1,23 @@
-import Example from "../../src/shell/Example.astro";
-import { Sparklines } from "../../src/solid/demos/sparkline.tsx";
+import Live from "../../src/shell/Live.astro";
+import Inline from "../../src/solid/demos/sparkline/inline.tsx";
+import InStat from "../../src/solid/demos/sparkline/stat.tsx";
 
-## Sparkline
+## In a stat
 
 A word-sized chart with no axes, as wide as its box. `kind` is `line`, `area` or
 `bar`. `reference` draws a dashed rule, such as a target. Set `--series` on it
-for another colour. With no `label` it is hidden from screen readers, so put the
-number it shows in the text beside it. A `Stat` takes one in its `chart` slot.
+for another colour. A `Stat` takes one in its `chart` slot.
 
-<div class="demo-slot">
-  <Sparklines client:load />
-</div>
+<Live name="sparkline/stat">
+  <InStat client:load />
+</Live>
 
-```tsx
-import { Sparkline } from "@risinghq/ui/solid/chart";
-import { Stat } from "@risinghq/ui/solid/elements";
+## Inline
 
-<Stat
-  label="Revenue"
-  value="$48,210"
-  chart={<Sparkline values={[31, 36, 48]} />}
-/>;
-```
+In running text it takes a `label`. With no `label` it is hidden from screen
+readers, so put the number it shows in the text beside it. The React component
+comes from `@risinghq/ui/react/chart`.
 
-## Bar list
-
-Rows ranked by value, each behind a bar as long as its share of the top row. It
-is plain HTML: `--share` on each row is its value over the largest. A name can
-be a link. `BarList` from `@risinghq/ui/solid/chart` sorts the items and sets
-the shares.
-
-<Example name="bar-list" />
-
-## Tracker
-
-A row of periods coloured by state, such as daily uptime. Each span takes
-`data-tone` of `success`, `warning` or `danger`, or none for a period with no
-data, and a `title` read on hover. The row's `aria-label` sums it up for a
-screen reader. `Tracker` from `@risinghq/ui/solid/chart` renders the same
-markup.
-
-<Example name="tracker" />
-
-The React components come from `@risinghq/ui/react/chart`.
+<Live name="sparkline/inline">
+  <Inline client:load />
+</Live>

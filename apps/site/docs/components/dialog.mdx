@@ -1,0 +1,21 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/dialog/basic.tsx";
+import Confirm from "../../src/solid/demos/dialog/confirm.tsx";
+
+## Dialog
+
+A dialog traps focus and closes on Escape. It takes its title, body and actions
+as props. `DialogClose` is a button that closes it.
+
+<Live name="dialog/basic">
+  <Basic client:load />
+</Live>
+
+## Confirm
+
+A destructive action asks first. `variant` styles the trigger, and the
+confirming button takes `data-variant="danger"`.
+
+<Live name="dialog/confirm">
+  <Confirm client:load />
+</Live>

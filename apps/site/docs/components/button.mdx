@@ -1,20 +1,31 @@
-import { Buttons } from "../../src/solid/demos/button.tsx";
+import Live from "../../src/shell/Live.astro";
+import Pending from "../../src/solid/demos/button/pending.tsx";
+import Sizes from "../../src/solid/demos/button/sizes.tsx";
+import Variants from "../../src/solid/demos/button/variants.tsx";
 
-## Example
+## Variants
 
-`variant` is `primary`, `secondary`, `ghost` or `danger`. `size` is `sm`, `md`
-or `lg`. `data-width="full"` fills the row. A link button has no `disabled`, so
-one without a target takes `aria-disabled="true"`.
+`variant` is `primary`, `secondary`, `ghost` or `danger`. `secondary` is the
+default.
 
-<div class="demo-slot">
-  <Buttons client:load />
-</div>
+<Live name="button/variants">
+  <Variants client:load />
+</Live>
 
-## Import
+## Sizes
 
-```tsx
-import { Button } from "@risinghq/ui/solid/button";
+`size` is `sm`, `md` or `lg`. `data-width="full"` fills the row.
 
-<Button variant="primary">Publish</Button>;
-<Button size="sm">Small</Button>;
-```
+<Live name="button/sizes">
+  <Sizes client:load />
+</Live>
+
+## Pending and disabled
+
+An `onClick` that returns a Promise keeps the button pending until it settles,
+so a form cannot submit twice. A link button has no `disabled`, so one without a
+target takes `aria-disabled="true"`.
+
+<Live name="button/pending">
+  <Pending client:load />
+</Live>

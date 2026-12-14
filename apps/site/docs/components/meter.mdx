@@ -1,6 +1,8 @@
 import Example from "../../src/shell/Example.astro";
+import Live from "../../src/shell/Live.astro";
+import Solid from "../../src/solid/demos/meter/solid.tsx";
 
-## Example
+## Native
 
 A native `<meter>`, so it needs no script and no inline style, and screen
 readers announce its value. `low`, `high` and `optimum` set its state: the
@@ -11,3 +13,11 @@ row sits under it.
 
 `optimum="0"` with `low` and `high` near the maximum makes a budget meter, which
 warns as it fills.
+
+## Solid
+
+`Meter` shows a value within a known range, with its label and value above it.
+
+<Live name="meter/solid">
+  <Solid client:load />
+</Live>
