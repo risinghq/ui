@@ -21,3 +21,13 @@ start and an `action` at the end, so every setting saves on its own.
 | `action`      | element | The submit button, in the footer.      |
 
 Other props, such as `id` and `onSubmit`, pass to the `<form>`.
+
+## Rows
+
+A setting that applies the moment it changes, such as a switch or a choice from
+a list, goes in a `SettingsRow` inside a section with no `action`. The row puts
+its `label` and `description` at the start and its control at the end, with a
+rule between rows. Pass the control's id as `for` so the label focuses it.
+
+Use a section with an `action` when the input needs checking before it saves,
+such as a name or an address, or when several fields save together.

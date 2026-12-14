@@ -133,6 +133,29 @@ export function SettingsSection(props: SettingsSectionProps) {
   );
 }
 
+export type SettingsRowProps = Omit<Attrs<HTMLDivElement>, "title"> & {
+  label: JSX.Element;
+  description?: JSX.Element;
+  /** The id of the control, so the label focuses it. */
+  for?: string;
+};
+
+/** One setting that applies at once: its label and description, then its control. */
+export function SettingsRow(props: SettingsRowProps) {
+  const rest = omit(props, "class", "label", "description", "for", "children");
+  return (
+    <div {...rest} class={["settings-row", props.class]}>
+      <div class="settings-row-text">
+        <label for={props.for}>{props.label}</label>
+        <Show when={props.description}>
+          <p>{props.description}</p>
+        </Show>
+      </div>
+      <div class="settings-row-control">{props.children}</div>
+    </div>
+  );
+}
+
 export type ListDetailProps<T> = Omit<Attrs<HTMLDivElement>, "children"> & {
   items: T[];
   /** A stable key per item; it names the selection. */
@@ -239,9 +262,11 @@ export type HeroProps = Omit<Attrs<HTMLElement>, "title"> & {
   lead?: JSX.Element;
   /** Buttons or links, the primary one first. */
   actions?: JSX.Element;
-  /** A screenshot or video under the copy. */
+  /** A screenshot, video or illustration. */
   media?: JSX.Element;
   align?: "start" | "center";
+  /** Where the media sits: under the copy, beside it, or behind it. */
+  layout?: "stack" | "split" | "cover";
 };
 
 /** The section that opens a landing page. */
@@ -255,24 +280,30 @@ export function Hero(props: HeroProps) {
     "actions",
     "media",
     "align",
+    "layout",
   );
   return (
     <section
       {...rest}
       class={["hero", props.class]}
       data-align={props.align === "center" ? "center" : undefined}
+      data-layout={
+        props.layout && props.layout !== "stack" ? props.layout : undefined
+      }
     >
       <div class="page">
-        <Show when={props.eyebrow}>
-          <p class="hero-eyebrow">{props.eyebrow}</p>
-        </Show>
-        <h1>{props.title}</h1>
-        <Show when={props.lead}>
-          <p class="lead">{props.lead}</p>
-        </Show>
-        <Show when={props.actions}>
-          <div class="cluster">{props.actions}</div>
-        </Show>
+        <div class="hero-copy">
+          <Show when={props.eyebrow}>
+            <p class="hero-eyebrow">{props.eyebrow}</p>
+          </Show>
+          <h1>{props.title}</h1>
+          <Show when={props.lead}>
+            <p class="lead">{props.lead}</p>
+          </Show>
+          <Show when={props.actions}>
+            <div class="cluster">{props.actions}</div>
+          </Show>
+        </div>
         <Show when={props.media}>
           <div class="hero-media">{props.media}</div>
         </Show>
@@ -285,35 +316,149 @@ export type Feature = {
   icon?: JSX.Element;
   title: JSX.Element;
   text: JSX.Element;
+  /** A screenshot or illustration; shown in the rows layout. */
+  media?: JSX.Element;
 };
 
 export type FeaturesProps = Omit<Attrs<HTMLElement>, "title"> &
   Heading & {
     items: Feature[];
+    /** A grid of short items, or one row per item beside its media. */
+    layout?: "grid" | "rows";
   };
 
-/** A heading over a grid of short features, each with an optional icon. */
+/** A heading over short features, in a grid or in alternating rows. */
 export function Features(props: FeaturesProps) {
-  const rest = omit(props, "class", "title", "description", "items");
+  const rest = omit(props, "class", "title", "description", "items", "layout");
   return (
-    <section {...rest} class={["features", props.class]}>
+    <section
+      {...rest}
+      class={["features", props.class]}
+      data-layout={props.layout === "rows" ? "rows" : undefined}
+    >
       <div class="page">
         <SectionHeader title={props.title} description={props.description} />
         <ul class="features-grid">
           <For each={props.items}>
             {(item) => (
               <li class="feature">
-                <Show when={item.icon}>
-                  <span class="feature-icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
+                <div class="feature-text">
+                  <Show when={item.icon}>
+                    <span class="feature-icon" aria-hidden="true">
+                      {item.icon}
+                    </span>
+                  </Show>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+                <Show when={props.layout === "rows" && item.media}>
+                  <div class="feature-media">{item.media}</div>
                 </Show>
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export type Step = { title: JSX.Element; text: JSX.Element };
+
+export type StepsProps = Omit<Attrs<HTMLElement>, "title"> &
+  Heading & {
+    items: Step[];
+  };
+
+/** A heading over numbered steps, in order across or down the page. */
+export function Steps(props: StepsProps) {
+  const rest = omit(props, "class", "title", "description", "items");
+  return (
+    <section {...rest} class={["steps", props.class]}>
+      <div class="page">
+        <SectionHeader title={props.title} description={props.description} />
+        <ol class="steps-list">
+          <For each={props.items}>
+            {(item) => (
+              <li class="step">
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
               </li>
             )}
           </For>
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+export type Testimonial = {
+  quote: JSX.Element;
+  name: JSX.Element;
+  /** The person's role and company. */
+  role?: JSX.Element;
+  avatar?: JSX.Element;
+};
+
+export type TestimonialsProps = Omit<Attrs<HTMLElement>, "title"> &
+  Partial<Heading> & {
+    items: Testimonial[];
+  };
+
+/** Quotes from customers in a wall of cards. */
+export function Testimonials(props: TestimonialsProps) {
+  const rest = omit(props, "class", "title", "description", "items");
+  return (
+    <section {...rest} class={["testimonials", props.class]}>
+      <div class="page">
+        <Show when={props.title}>
+          <SectionHeader title={props.title} description={props.description} />
+        </Show>
+        <ul class="testimonials-list">
+          <For each={props.items}>
+            {(item) => (
+              <li>
+                <figure class="testimonial">
+                  <blockquote>{item.quote}</blockquote>
+                  <figcaption>
+                    <Show when={item.avatar}>{item.avatar}</Show>
+                    <span>
+                      <strong>{item.name}</strong>
+                      <Show when={item.role}>
+                        <span>{item.role}</span>
+                      </Show>
+                    </span>
+                  </figcaption>
+                </figure>
+              </li>
+            )}
+          </For>
         </ul>
+      </div>
+    </section>
+  );
+}
+
+export type CallToActionProps = Omit<Attrs<HTMLElement>, "title"> & {
+  title: JSX.Element;
+  lead?: JSX.Element;
+  /** Buttons or links, the primary one first. */
+  actions: JSX.Element;
+};
+
+/** The closing band of a landing page: one line and its actions. */
+export function CallToAction(props: CallToActionProps) {
+  const rest = omit(props, "class", "title", "lead", "actions");
+  return (
+    <section {...rest} class={["cta", props.class]}>
+      <div class="page">
+        <div class="cta-panel">
+          <h2>{props.title}</h2>
+          <Show when={props.lead}>
+            <p>{props.lead}</p>
+          </Show>
+          <div class="cluster">{props.actions}</div>
+        </div>
       </div>
     </section>
   );

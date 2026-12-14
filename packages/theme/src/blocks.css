@@ -1,11 +1,13 @@
 /* Blocks: whole sections of a page, composed from the layout classes and the
    elements. App blocks (.dashboard, .settings, .list-detail) fill a Main;
-   site blocks (.hero, .features, .logo-row, .pricing, .faq) each stand as one
-   section of a marketing page and carry their own .page width.
+   site blocks (.hero, .features, .steps, .testimonials, .logo-row, .pricing,
+   .faq, .cta) each stand as one section of a marketing page and carry their
+   own .page width.
 
    <section class="hero">
-     <div class="page"> <p class="hero-eyebrow">..</p> <h1>..</h1>
-       <p class="lead">..</p> <div class="cluster">..buttons</div> </div>
+     <div class="page"> <div class="hero-copy"> <p class="hero-eyebrow">..</p>
+       <h1>..</h1> <p class="lead">..</p> <div class="cluster">..</div> </div>
+       <div class="hero-media">..</div> </div>
    </section>
 
    Blocks sit in rising-components after elements.css, so a block rule beats
@@ -120,6 +122,57 @@
       color: var(--fg-muted);
       font-size: var(--text-sm);
     }
+
+    & > [data-slot="card-content"]:has(> .settings-row) {
+      justify-items: stretch;
+      gap: 0;
+    }
+  }
+
+  /* A setting that applies at once: text at the start, its control at the
+     end, hairlines between rows. It wraps under the text when narrow. */
+  .settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    padding-block: var(--space-4);
+
+    & + .settings-row {
+      border-block-start: 1px solid var(--border);
+    }
+
+    &:first-child {
+      padding-block-start: 0;
+    }
+
+    &:last-child {
+      padding-block-end: 0;
+    }
+  }
+
+  .settings-row-text {
+    display: flex;
+    flex: 1 1 16rem;
+    flex-direction: column;
+    gap: var(--space-1);
+
+    & > label {
+      font-weight: var(--label-weight);
+    }
+
+    & > p {
+      color: var(--fg-muted);
+      font-size: var(--text-sm);
+    }
+  }
+
+  .settings-row-control {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   /* A list beside the item it selects. Under 40rem of its own width it shows
@@ -215,6 +268,8 @@
 
   /* Site blocks */
 
+  /* The copy sits in .hero-copy; data-layout places the media under it
+     (default), beside it (split) or behind it (cover). */
   .hero {
     padding-block: var(--section-gap);
 
@@ -228,7 +283,7 @@
     & h1 {
       max-width: 18ch;
       font-family: var(--font-display);
-      font-size: var(--text-4xl);
+      font-size: var(--text-display);
       letter-spacing: var(--tracking-tight);
       line-height: 1.05;
       text-wrap: balance;
@@ -238,17 +293,25 @@
       max-width: 40ch;
     }
 
-    & > .page > .cluster {
-      margin-block-start: var(--space-2);
-    }
-
     &[data-align="center"] > .page {
       align-items: center;
       text-align: center;
 
-      & > .cluster {
+      & .hero-copy > .cluster {
         justify-content: center;
       }
+    }
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    align-items: inherit;
+    gap: var(--space-5);
+
+    & > .cluster {
+      margin-block-start: var(--space-2);
     }
   }
 
@@ -273,10 +336,76 @@
     }
   }
 
+  @media (width >= 56rem) {
+    .hero[data-layout="split"] > .page {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: center;
+      gap: var(--space-12);
+      text-align: start;
+
+      & .hero-copy {
+        align-items: flex-start;
+      }
+
+      & .hero-copy > .cluster {
+        justify-content: flex-start;
+      }
+
+      & > .hero-media {
+        margin-block-start: 0;
+      }
+    }
+  }
+
+  /* The media fills the section behind the copy, under a scrim of the page
+     surface so the copy keeps its contrast in every theme. */
+  .hero[data-layout="cover"] {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: center;
+    min-block-size: min(80svh, 48rem);
+
+    & > .page > .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+
+      & > * {
+        width: 100%;
+        height: 100%;
+      }
+
+      & > :is(img, video) {
+        object-fit: cover;
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          color-mix(in oklab, var(--surface) 55%, transparent),
+          color-mix(in oklab, var(--surface) 70%, transparent) 70%,
+          var(--surface)
+        );
+      }
+    }
+  }
+
   .features,
   .pricing,
   .faq,
-  .logo-row {
+  .logo-row,
+  .steps,
+  .testimonials,
+  .cta {
     padding-block: calc(var(--section-gap) / 2);
   }
 
@@ -318,6 +447,192 @@
     & > svg {
       width: 1.125rem;
       height: 1.125rem;
+    }
+  }
+
+  /* In the grid the text wrapper drops out of the box tree; in rows it is
+     the column beside the media. */
+  .feature-text {
+    display: contents;
+  }
+
+  .feature-media {
+    overflow: hidden;
+    border: var(--edge-width) solid var(--card-edge);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+    box-shadow: var(--card-shadow);
+
+    & > :is(img, video, picture) {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  .features[data-layout="rows"] {
+    & .features-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+
+    & .feature {
+      gap: var(--space-6);
+    }
+
+    & .feature-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      max-inline-size: 42rem;
+    }
+
+    & .feature h3 {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      font-weight: var(--heading-weight);
+      letter-spacing: var(--tracking-tight);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .features[data-layout="rows"] .feature:has(> .feature-media) {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      gap: var(--space-12);
+
+      &:nth-child(even) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+        & > .feature-media {
+          grid-row: 1;
+          grid-column: 1;
+        }
+      }
+    }
+  }
+
+  /* Numbered steps: the list counts, so each number is its own position. */
+  .steps-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-8) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--border);
+    counter-increment: step;
+
+    &::before {
+      content: counter(step, decimal-leading-zero);
+      margin-block-end: var(--space-2);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    & h3 {
+      font-size: var(--text-base);
+      font-weight: var(--weight-strong);
+    }
+
+    & p {
+      color: var(--fg-muted);
+    }
+  }
+
+  /* Quotes flow into balanced columns, so quotes of any length pack. */
+  .testimonials-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      display: grid;
+    }
+  }
+
+  .testimonial {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin: 0;
+    padding: var(--space-6);
+    border: var(--edge-width) solid var(--card-edge);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+    box-shadow: var(--card-shadow);
+
+    & blockquote {
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    & figcaption {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--text-sm);
+
+      & > span {
+        display: flex;
+        flex-direction: column;
+      }
+
+      & strong {
+        font-weight: var(--weight-strong);
+      }
+
+      & span span {
+        color: var(--fg-muted);
+      }
+    }
+  }
+
+  /* The closing band: a raised panel, centred. */
+  .cta-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-16) var(--space-6);
+    border: var(--edge-width) solid var(--card-edge);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+    box-shadow: var(--card-shadow);
+    text-align: center;
+
+    & h2 {
+      max-width: 22ch;
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      font-weight: var(--heading-weight);
+      letter-spacing: var(--tracking-tight);
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+
+    & > p {
+      max-width: 48ch;
+      color: var(--fg-muted);
+    }
+
+    & > .cluster {
+      justify-content: center;
+      margin-block-start: var(--space-2);
     }
   }
 

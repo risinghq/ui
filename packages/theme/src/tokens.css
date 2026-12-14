@@ -108,6 +108,8 @@
     --control-sm: calc(var(--control-sm-base) * var(--density));
     --control: calc(var(--control-base) * var(--density));
     --control-lg: calc(var(--control-lg-base) * var(--density));
+    /* The size of a page's one display line: a hero title. */
+    --text-display: var(--text-4xl);
     /* A press sinks a ledged control by its whole ledge. */
     --press-y: var(--ledge);
   }
