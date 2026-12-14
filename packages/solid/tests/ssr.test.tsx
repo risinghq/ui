@@ -3,9 +3,16 @@ import { expect, test } from "vitest";
 
 import { Ascii } from "../src/ascii.tsx";
 import { Contents } from "../src/contents.tsx";
+import { Tabs } from "../src/disclosure.tsx";
 import { Badge, Breadcrumbs, Stat } from "../src/elements.tsx";
 import { Fluid } from "../src/fluid.tsx";
-import { Marquee, PolaroidStack, WordRotator } from "../src/motifs.tsx";
+import {
+  Marquee,
+  NumberTicker,
+  PolaroidStack,
+  WordReveal,
+  WordRotator,
+} from "../src/motifs.tsx";
 import { NavigationMenu } from "../src/navigation-menu.tsx";
 import { Shot } from "../src/shot.tsx";
 import { Video, VideoEmbed } from "../src/video.tsx";
@@ -120,6 +127,33 @@ test("renders contents with no link marked until the browser measures", () => {
   expect(html).toMatch(/<nav[^>]*data-slot="contents"/);
   expect(html).toMatch(/data-level="3"[^>]*><a[^>]*href="#invoices"/);
   expect(html).not.toMatch(/aria-current/);
+});
+
+test("renders a ticker's final value and a word reveal's words in order", () => {
+  const html = renderToString(() => (
+    <>
+      <NumberTicker value={12400} />
+      <WordReveal as="h2" text="Ship it fast" />
+    </>
+  )).replaceAll(/ data-hk="[^"]*"/g, "");
+  expect(html).toMatch(/data-slot="ticker-value"[^>]*>12,400</);
+  expect(html).toMatch(/<h2[^>]*data-reveal="words rise"/);
+  expect(html).toMatch(/class="visually-hidden"[^>]*>Ship it fast</);
+  expect(html).toMatch(/style="--i:\s?2;?"[^>]*>fast</);
+});
+
+test("renders rotating tabs with their interval", () => {
+  const html = renderToString(() => (
+    <Tabs
+      label="Plans"
+      interval={4000}
+      items={[
+        { value: "a", label: "A", content: "a" },
+        { value: "b", label: "B", content: "b" },
+      ]}
+    />
+  ));
+  expect(html).toMatch(/--tabs-interval:\s?4000ms/);
 });
 
 test("renders video without fetching it and the embed without its frame", () => {

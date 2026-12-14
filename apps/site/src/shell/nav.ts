@@ -384,6 +384,16 @@ export const NAV: Group[] = [
           "Marquee",
           "A row of items that slides in a loop, in CSS alone.",
         ],
+        [
+          "number-ticker",
+          "Number ticker",
+          "A number that counts up to its value once it is on screen.",
+        ],
+        [
+          "word-reveal",
+          "Word reveal",
+          "A line whose words move in turn as it scrolls into view.",
+        ],
       ]),
     ],
   },

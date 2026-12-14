@@ -1,6 +1,7 @@
-// Motifs: a word rotator, polaroid photos and a marquee, painted by the theme's
-// motifs.css. The behaviour is @risinghq/ui/rotator and
-// @risinghq/ui/polaroids.
+// Motifs: a word rotator, polaroid photos, a marquee, a number ticker and a
+// word reveal, painted by the theme's motifs.css and motion.css. The
+// behaviour is @risinghq/ui/rotator, @risinghq/ui/polaroids and
+// @risinghq/ui/ticker.
 
 import {
   polaroidStack,
@@ -8,7 +9,13 @@ import {
   type PolaroidPlace,
 } from "@risinghq/ui/polaroids";
 import { rotator } from "@risinghq/ui/rotator";
-import { useCallback, type CSSProperties, type ReactNode } from "react";
+import { ticker } from "@risinghq/ui/ticker";
+import {
+  Fragment,
+  useCallback,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 export type WordRotatorProps = {
   words: string[];
@@ -184,5 +191,95 @@ export function Marquee({
         </div>
       </div>
     </div>
+  );
+}
+
+export type NumberTickerProps = {
+  value: number;
+  /** Where the count starts. Defaults to 0. */
+  from?: number;
+  /** Milliseconds the count takes. Defaults to 1200. */
+  duration?: number;
+  /** Fixed, so the server and the browser print the same digits. */
+  locale?: string;
+  format?: Intl.NumberFormatOptions;
+  className?: string;
+};
+
+/**
+ * A number that counts up once it is on screen. The page renders the final
+ * value, which is what assistive tech and a reader with motion off get.
+ */
+export function NumberTicker({
+  value,
+  from = 0,
+  duration,
+  locale = "en-US",
+  format,
+  className,
+}: NumberTickerProps) {
+  const options = JSON.stringify(format ?? {});
+  const text = new Intl.NumberFormat(locale, format).format(value);
+  const attach = useCallback(
+    (el: HTMLElement) =>
+      ticker(el, value, {
+        from,
+        duration,
+        format: new Intl.NumberFormat(locale, JSON.parse(options)),
+      }),
+    [value, from, duration, locale, options],
+  );
+  return (
+    // ticker() rewrites the text, so a new value remounts it.
+    <span
+      key={`${text} ${from} ${duration}`}
+      data-slot="ticker"
+      className={className}
+      ref={attach}
+    >
+      <span className="visually-hidden">{text}</span>
+      <span data-slot="ticker-value" aria-hidden="true">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+export type WordRevealProps = {
+  text: string;
+  as?: "h1" | "h2" | "h3" | "p" | "span";
+  /** The data-reveal movement each word adds: "rise", "blur", "rise blur". */
+  movement?: string;
+  className?: string;
+};
+
+/**
+ * Text whose words rise in turn as it scrolls into view, with no script.
+ * Assistive tech reads the sentence whole.
+ */
+export function WordReveal({
+  text,
+  as: Tag = "p",
+  movement = "rise",
+  className,
+}: WordRevealProps) {
+  const words = text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word, i) => ({ word, i, id: `${i} ${word}` }));
+  return (
+    <Tag data-reveal={`words ${movement}`.trim()} className={className}>
+      <span className="visually-hidden">{text}</span>
+      <span aria-hidden="true">
+        {words.map(({ word, i, id }) => (
+          <Fragment key={id}>
+            {i > 0 && " "}
+            <span data-word="" style={{ "--i": i } as CSSProperties}>
+              {word}
+            </span>
+          </Fragment>
+        ))}
+      </span>
+    </Tag>
   );
 }

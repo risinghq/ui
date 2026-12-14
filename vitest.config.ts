@@ -12,5 +12,8 @@ export default defineConfig({
   test: {
     environment: "node",
     server: { deps: { inline: [/@ui-sdk\/solid/] } },
+    // The browser tests launch Chromium, which alone takes seconds on a
+    // loaded host.
+    testTimeout: 15_000,
   },
 });

@@ -1,5 +1,6 @@
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/tabs/basic.tsx";
+import Rotating from "../../src/solid/demos/tabs/rotating.tsx";
 
 ## Panels
 
@@ -9,3 +10,24 @@ takes each tab's value, label and content.
 <Live name="tabs/basic">
   <Basic client:load />
 </Live>
+
+## Rotating tabs
+
+`interval` selects the next tab after that many milliseconds, and a mark fills
+under the selected tab until it does. The rotation holds while the pointer or
+focus is in the tabs and while they are off screen. It stops for good once the
+reader picks a tab. With motion off, no mark runs and the tabs stay put.
+
+<Live name="tabs/rotating">
+  <Rotating client:load />
+</Live>
+
+Without a framework, start the behaviour on the tabs root and set
+`--tabs-interval` on it.
+
+```ts
+import { cycleTabs } from "@risinghq/ui/tabs";
+
+element.style.setProperty("--tabs-interval", "4000ms");
+const stop = cycleTabs(element);
+```

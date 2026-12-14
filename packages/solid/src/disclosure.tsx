@@ -2,6 +2,7 @@
 // theme's components.css.
 
 import "@risinghq/ui/theme/components.css";
+import { cycleTabs } from "@risinghq/ui/tabs";
 import type { JSX } from "@solidjs/web";
 import {
   Accordion as BaseAccordion,
@@ -21,7 +22,7 @@ import {
   TabsPanel,
   TabsTab,
 } from "@ui-sdk/solid/tabs";
-import { For } from "solid-js";
+import { For, createEffect, createSignal } from "solid-js";
 
 export type TabItem = {
   value: string;
@@ -37,15 +38,32 @@ export type TabsProps = {
   defaultValue?: string;
   onValueChange?: (value: string | null) => void;
   orientation?: "horizontal" | "vertical";
+  /**
+   * Milliseconds each tab shows before the next is selected. Rotation holds
+   * on hover and focus and stops once the reader picks a tab.
+   */
+  interval?: number;
 };
 
 export function Tabs(props: TabsProps) {
+  const [root, setRoot] = createSignal<HTMLElement>();
+  createEffect(
+    () => ({ el: root(), on: Boolean(props.interval) }),
+    ({ el, on }) => (el && on ? cycleTabs(el) : undefined),
+  );
+
   return (
     <BaseTabs
       value={props.value}
       defaultValue={props.defaultValue ?? props.items[0]?.value}
       onValueChange={(value) => props.onValueChange?.(value)}
       orientation={props.orientation}
+      style={
+        props.interval
+          ? { "--tabs-interval": `${props.interval}ms` }
+          : undefined
+      }
+      ref={setRoot}
     >
       <TabsList aria-label={props.label}>
         <For each={props.items}>
