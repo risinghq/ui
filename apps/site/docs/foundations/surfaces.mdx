@@ -1,0 +1,53 @@
+import { SurfaceTiles } from "@risinghq/ui/solid/docs";
+
+## Shadows
+
+`--shadow-1` rests under a card and a button, `--shadow-2` floats a popover and
+`--shadow-3` lifts a dialog. A shadow token always holds a shadow, because a
+button lists it beside the ledge: write `0 0 #0000` for none.
+
+## Materials
+
+A material is the fill, edge, shadow and radius of one kind of surface.
+Components read the material, so a theme restyles every card or every popover
+from one place.
+
+<SurfaceTiles />
+
+| Token                                                | Default                                      | Sets                                                                  |
+| ---------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| `--edge-width`, `--edge`                             | `1px`, `--border`                            | The border of a button and a card.                                    |
+| `--control-bg`                                       | `--surface-raised`                           | The fill of a button at rest.                                         |
+| `--control-shadow`                                   | `--shadow-1`                                 | The resting shadow of a button.                                       |
+| `--field-edge`, `--field-edge-focus`                 | `--border`, `--fg-muted`                     | The border of an input, a textarea and a select, at rest and focused. |
+| `--card-bg`, `--card-edge`, `--card-shadow`          | `--surface-raised`, `--border`, `--shadow-1` | A card.                                                               |
+| `--popover-bg`, `--popover-edge`, `--popover-shadow` | `--surface-raised`, `--border`, `--shadow-2` | A popover, a menu, a select list, a toast and a chart tooltip.        |
+| `--modal-bg`, `--modal-edge`, `--modal-shadow`       | `--surface-raised`, `--border`, `--shadow-3` | A dialog.                                                             |
+
+A theme picks a surface model with these tokens: a border (the default), a ring
+(no edge and a 1px shadow ring), a ledge, or flat (none of them).
+
+## Ledge and press
+
+| Token                      | Default                  | Sets                                                             |
+| -------------------------- | ------------------------ | ---------------------------------------------------------------- |
+| `--ledge`, `--ledge-color` | `0px`, `--border-strong` | A solid offset under a button. A primary button darkens its own. |
+| `--press-scale`            | `0.97`                   | The scale of a pressed button.                                   |
+| `--press-y`                | `--ledge`                | How far a pressed button sinks.                                  |
+
+## Selection
+
+| Token                                                             | Default                                | Sets                                                             |
+| ----------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------- |
+| `--selected-bg`, `--selected-fg`, `--selected-shadow`             | `--surface-active`, `--fg`, none       | The current item in a sidebar or a list.                         |
+| `--tab-selected-bg`, `--tab-selected-fg`, `--tab-selected-shadow` | `transparent`, `--fg`, a 2px underline | The selected tab.                                                |
+| `--tabs-track`, `--tabs-rule`, `--tabs-inset`                     | `transparent`, `--border`, `0px`       | The tab list: set a fill, drop the rule and round for segmented. |
+
+## App shell
+
+The sidebar and panel sit on `--shell-ground`, split from the main column by
+`--shell-rule`. An inset shell sets `--shell-inset` and `--radius-shell`, so the
+main column, on `--shell-main-bg` with `--shell-main-shadow`, reads as a card on
+the ground. A nav icon sits in a chip when `--nav-chip-pad` is above 0; the
+`--nav-chip-*` colours paint it. The [app frame](/patterns/app-frame/) shows the
+shell.

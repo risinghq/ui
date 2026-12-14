@@ -1,0 +1,51 @@
+import { TypeRoles } from "@risinghq/ui/solid/docs";
+
+## Faces
+
+| Token             | Default       | Sets                                 |
+| ----------------- | ------------- | ------------------------------------ |
+| `--font-sans`     | Geist         | The kit's sans face.                 |
+| `--font-mono`     | Geist Mono    | Code.                                |
+| `--font-body`     | `--font-sans` | Body text.                           |
+| `--font-display`  | `--font-sans` | Display lines, headings and titles.  |
+| `--font-features` | `normal`      | `font-feature-settings` on the body. |
+
+## Scale
+
+The scale carries size. Each [context](/theming/themes/#contexts) sets its own
+values: the site context is fluid and roomy, the app context fixed and compact.
+
+| Token               | Site                  | App         |
+| ------------------- | --------------------- | ----------- |
+| `--text-xs`         | `0.75rem`             | `0.75rem`   |
+| `--text-sm`         | `0.875rem`            | `0.8125rem` |
+| `--text-base`       | `1rem`                | `0.875rem`  |
+| `--text-lg`         | `1.125rem`            | `1rem`      |
+| `--text-xl`         | `1.375rem`            | `1.125rem`  |
+| `--text-2xl`        | `1.5rem` to `2rem`    | `1.25rem`   |
+| `--text-3xl`        | `2rem` to `3.25rem`   | `1.5rem`    |
+| `--text-4xl`        | `2.5rem` to `4.75rem` | `2rem`      |
+| `--leading-heading` | `1.25`                | `1.3`       |
+| `--leading-body`    | `1.6`                 | `1.5`       |
+
+`--text-display` is the size of a page's one display line, `--text-4xl` by
+default. `--leading-tight` (`1.1`), `--tracking-tight` (`-0.02em`) and
+`--tracking-caps` (`0.06em`) hold the same in both contexts. The weights are
+`--weight-regular` (400), `--weight-medium` (500) and `--weight-strong` (600).
+
+## Roles
+
+A role carries a brand's type personality: its weight, tracking and case. The
+lines below take the roles of the theme in force.
+
+<TypeRoles />
+
+| Token                                       | Default                                | Sets                                                                         |
+| ------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
+| `--display-weight`, `--display-tracking`    | `--heading-weight`, `--tracking-tight` | A hero title, a page title, a section title, a price and a stat value.       |
+| `--heading-weight`, `--heading-tracking`    | `--weight-strong`, `normal`            | `h1` to `h4`.                                                                |
+| `--heading-trim`                            | `normal`                               | `text-box` on `h1` to `h4`; `trim-both cap alphabetic` trims to the letters. |
+| `--title-weight`, `--title-tracking`        | `--weight-strong`, `normal`            | The title of a card, a dialog, a popover, an empty state and a feature.      |
+| `--label-weight`                            | `--weight-medium`                      | The weight of a button and a tab label.                                      |
+| `--label-transform`, `--label-tracking`     | `none`, `normal`                       | A button label, a field label and a fieldset legend.                         |
+| `--eyebrow-transform`, `--eyebrow-tracking` | `uppercase`, `--tracking-caps`         | An eyebrow, a link card label and a sidebar group heading.                   |

@@ -74,37 +74,56 @@ export const NAV: Group[] = [
     pages: [
       overview(
         "foundations",
-        "The tokens, base styles, scrollbars and CSS motion every page gets.",
+        "The tokens, base styles, scrollbars and CSS motion every page gets, by layer.",
       ),
       ...generated("foundations", [
         [
-          "theme",
-          "Theme",
-          "The tokens, the named themes and the two contexts.",
+          "colour",
+          "Colour",
+          "The ground and accent hues, the scales, the roles and focus.",
         ],
         [
-          "brand",
-          "Brand",
-          "A project's brand as one token sheet, drawn as a style guide.",
+          "typography",
+          "Typography",
+          "The faces, the type scale per context and the type roles.",
+        ],
+        [
+          "space",
+          "Space and radius",
+          "The spacing grid, page widths, control heights, radii and stacking.",
+        ],
+        [
+          "surfaces",
+          "Surfaces",
+          "Shadows, the materials of each surface, the ledge, selection and the shell.",
+        ],
+        [
+          "motion",
+          "Motion",
+          "Easing and duration, enter and exit, stagger and view transitions.",
         ],
         [
           "scrollbars",
           "Scrollbars",
           "Thin, hidden or native scrollbars in the theme's colours.",
         ],
-        [
-          "enter-exit",
-          "Enter and exit",
-          "Popovers, dialogs and hidden content that animate in and out.",
-        ],
-        ["stagger", "Stagger", "A list whose items enter one after another."],
-        [
-          "view-transitions",
-          "View transitions",
-          "DOM changes and page navigations that animate between states.",
-        ],
       ]),
     ],
+  },
+  {
+    title: "Theming",
+    pages: generated("theming", [
+      [
+        "themes",
+        "Themes",
+        "The named themes, a project's own theme and the two contexts.",
+      ],
+      [
+        "brand",
+        "Brand",
+        "A project's brand as one token sheet, drawn as a style guide.",
+      ],
+    ]),
   },
   {
     title: "Components",
