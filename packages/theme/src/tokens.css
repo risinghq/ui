@@ -110,6 +110,8 @@
     --radius-control-lg: var(--radius-control);
     --radius-field: var(--radius-control);
     --radius-card: var(--radius-lg);
+    --radius-popover: var(--radius-md);
+    --radius-modal: var(--radius-lg);
     --control-sm: calc(var(--control-sm-base) * var(--density));
     --control: calc(var(--control-base) * var(--density));
     --control-lg: calc(var(--control-lg-base) * var(--density));
@@ -320,6 +322,14 @@
     --card-bg: var(--surface-raised);
     --card-edge: var(--border);
     --card-shadow: var(--shadow-1);
+    /* popover: a surface that floats over the page (popover, menu, select,
+       toast, chart tooltip). modal: a dialog over a backdrop. */
+    --popover-bg: var(--surface-raised);
+    --popover-edge: var(--border);
+    --popover-shadow: var(--shadow-2);
+    --modal-bg: var(--surface-raised);
+    --modal-edge: var(--border);
+    --modal-shadow: var(--shadow-3);
 
     /* The selected item in a nav, a segmented control or a list. */
     --selected-bg: var(--surface-active);
