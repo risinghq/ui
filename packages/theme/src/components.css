@@ -1525,6 +1525,60 @@
     }
   }
 
+  /* Contents: links to a page's sections on a rule. The current section's
+     link, marked by @risinghq/ui/contents, darkens and carries an accent bar
+     over the rule. */
+  [data-slot="contents"] {
+    font-size: var(--text-sm);
+
+    & > p {
+      color: var(--fg);
+      font-weight: var(--weight-medium);
+    }
+
+    & ul {
+      display: grid;
+      gap: var(--space-2);
+      margin-block-start: var(--space-3);
+      padding: 0;
+      border-inline-start: 1px solid var(--border);
+      list-style: none;
+    }
+
+    & li {
+      padding-inline-start: var(--space-3);
+    }
+
+    & li[data-level="3"] {
+      padding-inline-start: var(--space-6);
+    }
+
+    & a {
+      position: relative;
+      display: block;
+      color: var(--fg-muted);
+      text-decoration: none;
+      transition: color var(--duration-fast) var(--ease-out);
+
+      &:hover,
+      &[aria-current] {
+        color: var(--fg);
+      }
+
+      &[aria-current]::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(-1 * var(--space-3) - 1px);
+        border-inline-start: 2px solid var(--accent);
+      }
+    }
+
+    & li[data-level="3"] a[aria-current]::before {
+      inset-inline-start: calc(-1 * var(--space-6) - 1px);
+    }
+  }
+
   /* Walkthrough: the steps in the first column and a sticky stage in the
      second. In a narrow container the stage sticks on top and the steps
      scroll beneath it. */

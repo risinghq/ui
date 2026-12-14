@@ -1,0 +1,48 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/contents/basic.tsx";
+
+## Example
+
+Contents lists a page's sections and marks the one the reader is in with
+`aria-current="location"`. A section is reached once its heading passes the top
+third of its scroller, and the current section is the last one reached. The rail
+on the right of this page is the same component.
+
+<Live name="contents/basic">
+  <Basic client:load />
+</Live>
+
+## Items
+
+Each item links to an element id on the page. `level: 3` indents a subsection.
+`label` names the rail and heads it, and defaults to "On this page".
+
+```tsx
+import { Contents } from "@risinghq/ui/react/contents";
+
+<Contents
+  items={[
+    { href: "#plans", label: "Plans" },
+    { href: "#invoices", label: "Invoices", level: 3 },
+  ]}
+/>;
+```
+
+The rail watches the nearest scrolling ancestor of the first section, or the
+window when there is none. Pin it beside the page with `position: sticky`.
+
+## Any framework
+
+`contents(nav)` from `@risinghq/ui/contents` marks the current link in any
+markup with the same shape, and returns the teardown. It reads the links once,
+so call it again when they change.
+
+```html
+<nav data-slot="contents" aria-label="On this page">
+  <p>On this page</p>
+  <ul>
+    <li><a href="#plans">Plans</a></li>
+    <li data-level="3"><a href="#invoices">Invoices</a></li>
+  </ul>
+</nav>
+```

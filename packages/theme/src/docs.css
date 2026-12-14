@@ -45,33 +45,6 @@
       display: block;
       max-height: calc(100dvh - var(--header-height) - var(--space-16));
       overflow-y: auto;
-      font-size: var(--text-sm);
-
-      & > p {
-        color: var(--fg);
-        font-weight: var(--weight-medium);
-      }
-
-      & ul {
-        display: grid;
-        gap: var(--space-2);
-        margin-block-start: var(--space-3);
-        padding: 0;
-        list-style: none;
-      }
-
-      & li[data-level="3"] {
-        padding-inline-start: var(--space-3);
-      }
-
-      & a {
-        color: var(--fg-muted);
-        text-decoration: none;
-
-        &:hover {
-          color: var(--fg);
-        }
-      }
     }
   }
 

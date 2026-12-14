@@ -56,6 +56,37 @@
     backdrop-filter: blur(12px);
   }
 
+  /* data-scroll="lift" starts the header flat on the page, with no fill or
+     rule, and brings both in over the first --space-8 of scroll.
+     data-scroll="hide" slides it away while the reader scrolls down and back
+     on the way up; startShell sets data-header-hidden. */
+  @supports (animation-timeline: scroll()) {
+    .site-header[data-scroll~="lift"] {
+      animation: rising-header-lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--space-8);
+    }
+
+    :root[data-nav-open] .site-header[data-scroll~="lift"] {
+      animation: none;
+    }
+  }
+
+  .site-header[data-scroll~="hide"] {
+    transition: translate var(--duration) var(--ease-out);
+  }
+
+  :root[data-header-hidden] .site-header[data-scroll~="hide"] {
+    translate: 0 -100%;
+  }
+
+  @keyframes rising-header-lift {
+    from {
+      border-bottom-color: transparent;
+      background: transparent;
+    }
+  }
+
   .site-logo {
     display: inline-flex;
     flex-shrink: 0;

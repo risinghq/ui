@@ -3,7 +3,16 @@
    data-stagger does the same for each child in turn; data-reveal plays as the
    element scrolls into view. The value picks the movement: empty fades, and
    rise, scale and blur add to it ("rise blur"). Nothing moves under
-   prefers-reduced-motion: reduce or with data-motion="off" on <html>. */
+   prefers-reduced-motion: reduce or with data-motion="off" on <html>.
+   data-scrub runs --scrub from 0 to 1 as the element crosses
+   --scrub-range of its scroller, for the element's own rules to read. With
+   motion off, or no scroll-driven animations, --scrub stays 1. */
+@property --scrub {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 @layer rising-base {
   :root {
     --enter-duration: var(--duration-slow);
@@ -12,6 +21,7 @@
     --enter-blur: 6px;
     --stagger: 50ms;
     --reveal-range: entry 10% cover 30%;
+    --scrub-range: contain;
   }
 
   :is([data-enter], [data-reveal], [data-stagger] > *) {
@@ -140,6 +150,12 @@
           animation-timeline: view();
           animation-range: var(--reveal-range);
         }
+
+        & [data-scrub] {
+          animation: rising-scrub linear both;
+          animation-timeline: view();
+          animation-range: var(--scrub-range);
+        }
       }
     }
 
@@ -182,6 +198,15 @@
   :root[data-motion="off"]::view-transition-old(*),
   :root[data-motion="off"]::view-transition-new(*) {
     animation: none;
+  }
+
+  @keyframes rising-scrub {
+    from {
+      --scrub: 0;
+    }
+    to {
+      --scrub: 1;
+    }
   }
 
   @keyframes rising-reveal {

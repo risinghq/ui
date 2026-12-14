@@ -273,6 +273,9 @@ export type SiteHeaderProps = ComponentProps<"header"> & {
    * below 48rem. */
   links?: ReactNode;
   actions?: ReactNode;
+  /** "lift" starts the header flat and fills it in over the first scroll;
+   * "hide" slides it away on scroll down and back on scroll up. */
+  scroll?: "lift" | "hide" | "lift hide";
 };
 
 /** The marketing header, first inside Site. */
@@ -281,11 +284,16 @@ export function SiteHeader({
   logo,
   links,
   actions,
+  scroll,
   ...rest
 }: SiteHeaderProps) {
   useShell();
   return (
-    <header {...rest} className={cx("site-header", className)}>
+    <header
+      {...rest}
+      className={cx("site-header", className)}
+      data-scroll={scroll}
+    >
       {logo}
       {links ? <ul className="site-links">{links}</ul> : null}
       {actions ? <div className="site-actions">{actions}</div> : null}

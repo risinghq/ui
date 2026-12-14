@@ -1,5 +1,6 @@
 // Behaviour for the shells in shell.css and layout.css: the menu button,
-// the sidebar collapse and the panel resize. Every listener sits on the
+// the sidebar collapse, the panel resize and a site header that hides on
+// scroll. Every listener sits on the
 // document, so markup a framework renders after the call works too, and all
 // state is an attribute or a custom property on <html>.
 
@@ -146,7 +147,39 @@ function onWide(e: MediaQueryListEvent) {
   if (e.matches) setOpen(false);
 }
 
+const HIDDEN = "data-header-hidden";
+const HIDE_HEADER = '.site-header[data-scroll~="hide"]';
+/** Scroll smaller than this, in pixels, leaves the header as it is. */
+const SCROLL_SLACK = 4;
+let lastY = 0;
+let frame = 0;
+
+// The header stays while the menu is open, while it holds focus and over its
+// own height at the top of the page.
+function updateHeader() {
+  frame = 0;
+  const header = document.querySelector<HTMLElement>(HIDE_HEADER);
+  const y = scrollY;
+  if (!header || Math.abs(y - lastY) < SCROLL_SLACK) return;
+  const stays =
+    y <= header.offsetHeight ||
+    root().hasAttribute(OPEN) ||
+    header.contains(document.activeElement);
+  root().toggleAttribute(HIDDEN, y > lastY && !stays);
+  lastY = y;
+}
+
+function onScroll() {
+  frame ||= requestAnimationFrame(updateHeader);
+}
+
+function onFocusin(e: FocusEvent) {
+  if (e.target instanceof Element && e.target.closest(HIDE_HEADER))
+    root().removeAttribute(HIDDEN);
+}
+
 let users = 0;
+let hides = false;
 let wide: MediaQueryList | undefined;
 
 /** Wires the shell and returns a function that unwires it. Each component
@@ -160,6 +193,12 @@ export function startShell(): () => void {
     wide = matchMedia("(min-width: 48rem)");
     wide.addEventListener("change", onWide);
     addEventListener("pagehide", saveSidebarScroll);
+  }
+  if (!hides && document.querySelector(HIDE_HEADER)) {
+    hides = true;
+    lastY = scrollY;
+    addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("focusin", onFocusin);
   }
   restoreSidebarScroll();
   setOpen(root().hasAttribute(OPEN));
@@ -179,5 +218,13 @@ export function startShell(): () => void {
     document.removeEventListener("pointerdown", onPointerdown);
     wide?.removeEventListener("change", onWide);
     removeEventListener("pagehide", saveSidebarScroll);
+    if (hides) {
+      hides = false;
+      removeEventListener("scroll", onScroll);
+      document.removeEventListener("focusin", onFocusin);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      root().removeAttribute(HIDDEN);
+    }
   };
 }

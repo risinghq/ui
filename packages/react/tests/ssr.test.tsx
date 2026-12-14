@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { expect, test } from "vitest";
 
 import { Ascii } from "../src/ascii.tsx";
+import { Contents } from "../src/contents.tsx";
 import { Fluid } from "../src/fluid.tsx";
 import { Marquee, PolaroidStack, WordRotator } from "../src/motifs.tsx";
 import { NavigationMenu } from "../src/navigation-menu.tsx";
@@ -84,6 +85,20 @@ test("renders closed navigation panels with their links in the HTML", () => {
     /data-slot="navigation-menu-content"[^>]*hidden=""[^>]*><ul><li><a href="\/invoices"/,
   );
   expect(html).toMatch(/<a href="\/pricing"[^>]*aria-current="page"/);
+});
+
+test("renders contents with no link marked until the browser measures", () => {
+  const html = renderToString(
+    <Contents
+      items={[
+        { href: "#plans", label: "Plans" },
+        { href: "#invoices", label: "Invoices", level: 3 },
+      ]}
+    />,
+  );
+  expect(html).toMatch(/<nav data-slot="contents" aria-label="On this page"/);
+  expect(html).toMatch(/<li data-level="3"><a href="#invoices">/);
+  expect(html).not.toMatch(/aria-current/);
 });
 
 test("renders video without fetching it and the embed without its frame", () => {
