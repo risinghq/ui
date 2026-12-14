@@ -60,7 +60,7 @@
     --ui-ring: var(--focus);
     --ui-ring-border: var(--focus);
     --ui-overlay: var(--overlay);
-    --ui-shadow: var(--shadow-2);
+    --ui-shadow: var(--popover-shadow);
     --ui-radius: var(--radius-control);
     /* web.css sizes a control at 8 units, so one unit is an eighth of ours. */
     --ui-spacing: calc(var(--control) / 8);
@@ -797,10 +797,10 @@
     margin: auto;
     padding: var(--space-6);
     overflow-y: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-3);
+    border: 1px solid var(--modal-edge);
+    border-radius: var(--radius-modal);
+    background: var(--modal-bg);
+    box-shadow: var(--modal-shadow);
     outline: none;
 
     &:is([data-starting-style], [data-ending-style]) {
@@ -865,10 +865,10 @@
     min-width: max(10rem, var(--anchor-width, 0px));
     max-height: var(--available-height);
     overflow-y: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-2);
+    border: 1px solid var(--popover-edge);
+    border-radius: var(--radius-popover);
+    background: var(--popover-bg);
+    box-shadow: var(--popover-shadow);
     outline: none;
     transform-origin: var(--transform-origin);
 
@@ -1116,10 +1116,10 @@
     height: var(--toast-height);
     overflow: hidden;
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-2);
+    border: 1px solid var(--popover-edge);
+    border-radius: var(--radius-popover);
+    background: var(--popover-bg);
+    box-shadow: var(--popover-shadow);
     font-size: var(--text-sm);
     user-select: none;
     translate: calc(var(--toast-swipe-x, 0px) + var(--exit-x, 0px))
