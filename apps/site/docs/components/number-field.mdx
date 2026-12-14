@@ -1,0 +1,31 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/number-field/basic.tsx";
+import Format from "../../src/solid/demos/number-field/format.tsx";
+import Scrub from "../../src/solid/demos/number-field/scrub.tsx";
+
+## Range
+
+A number field holds a count with its stepper buttons. `min` and `max` clamp the
+value, and the arrow keys step it.
+
+<Live name="number-field/basic">
+  <Basic client:load />
+</Live>
+
+## Format
+
+`format` takes `Intl.NumberFormat` options, so the field shows a price or a
+percent while it holds a plain number. `step` sets how far each press moves.
+
+<Live name="number-field/format">
+  <Format client:load />
+</Live>
+
+## Scrub
+
+With `scrub`, dragging the label sideways changes the value. `steppers={false}`
+drops the buttons for a compact row.
+
+<Live name="number-field/scrub">
+  <Scrub client:load />
+</Live>

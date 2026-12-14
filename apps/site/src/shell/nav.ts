@@ -144,6 +144,11 @@ export const NAV: Group[] = [
           "Description list",
           "Label and value pairs, one per row.",
         ],
+        [
+          "data-table",
+          "Data table",
+          "A table that sorts, searches, pages and selects rows.",
+        ],
         ["dialog", "Dialog", "A window over the page that holds focus."],
         ["divider", "Divider", "A rule, with or without a word."],
         ["drawer", "Drawer", "A sheet that slides in from the edge."],
@@ -157,6 +162,7 @@ export const NAV: Group[] = [
           "Field",
           "A labelled input or textarea with its help text and error.",
         ],
+        ["file-drop", "File drop", "Files dropped on a zone or picked."],
         ["hover-card", "Hover card", "A preview that opens on hover or focus."],
         ["kbd", "Kbd", "The keys to press, in keycaps."],
         ["list", "List", "Rows of text with a badge, value or action."],
@@ -168,6 +174,17 @@ export const NAV: Group[] = [
           "Select, choices, menu and dialog on plain HTML, for pages with no script.",
         ],
         ["note", "Note", "A callout with an optional title, in any tone."],
+        [
+          "number-field",
+          "Number field",
+          "A number with steppers, limits and a format.",
+        ],
+        ["otp-field", "OTP field", "A one-time code, one slot per character."],
+        [
+          "password-field",
+          "Password field",
+          "A password with a button that shows it.",
+        ],
         [
           "pagination",
           "Pagination",
@@ -181,6 +198,7 @@ export const NAV: Group[] = [
           "Scroll area",
           "A bounded region with its own scrollbar that fades its edges while more content waits.",
         ],
+        ["search", "Search", "A site search that opens on / or Ctrl K."],
         [
           "segmented-control",
           "Segmented control",
@@ -197,6 +215,11 @@ export const NAV: Group[] = [
         ["switch", "Switch", "A setting that turns on or off at once."],
         ["table", "Table", "Rows of data that scroll sideways on their own."],
         ["tabs", "Tabs", "Panels shown one at a time."],
+        [
+          "theme-select",
+          "Theme select",
+          "The reader's theme, colour scheme and size context.",
+        ],
         ["toast", "Toast", "A short message in the corner of the window."],
         ["toggle", "Toggle", "Buttons that stay pressed."],
         ["tooltip", "Tooltip", "A hint on hover or focus."],

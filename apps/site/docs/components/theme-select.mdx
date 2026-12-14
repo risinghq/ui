@@ -1,0 +1,21 @@
+## Reader preferences
+
+The controls in this site's header are the components. `ThemeSelect` picks the
+theme, `SchemeToggle` switches light and dark, and `ContextSelect` picks the
+site or app sizes. Each saves the choice, and the pre-paint script applies it
+before the next page draws.
+
+```tsx
+import {
+  ContextSelect,
+  SchemeToggle,
+  ThemeSelect,
+} from "@risinghq/ui/solid/prefs";
+
+<ThemeSelect />
+<ContextSelect />
+<SchemeToggle />
+```
+
+Render them in a hydrated island. Each starts at the server's default and reads
+the saved value once the page settles.

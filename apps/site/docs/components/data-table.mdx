@@ -1,0 +1,22 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/data-table/basic.tsx";
+import Sheet from "../../src/solid/demos/data-table/sheet.tsx";
+
+## Sort, search and select
+
+A data table sorts by a column header, filters with `search`, and pages with
+`pageSize`. `selectable` adds a checkbox to each row, and `actions` renders the
+buttons for the selected rows.
+
+<Live name="data-table/basic">
+  <Basic client:load />
+</Live>
+
+## Sheet
+
+`variant="sheet"` gives the table the look of a spreadsheet, as the
+[table](/components/table/) shows in plain markup.
+
+<Live name="data-table/sheet">
+  <Sheet client:load />
+</Live>
