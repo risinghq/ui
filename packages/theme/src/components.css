@@ -10,7 +10,7 @@
    layer: the adapters inject CSS that declares ui-sdk before any site
    stylesheet loads, so ui-sdk always comes first, and the element resets in
    rising-base would then beat every component margin. */
-@layer ui-sdk, rising-tokens, rising-base, rising-sdk, rising-layout, rising-components;
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @import "@ui-sdk/core/layer.css";
 @import "@ui-sdk/core/web.css" layer(rising-sdk);
@@ -59,7 +59,7 @@
     --ui-destructive: var(--danger);
     --ui-ring: var(--focus);
     --ui-ring-border: var(--focus);
-    --ui-overlay: color-mix(in oklch, #000 40%, transparent);
+    --ui-overlay: var(--overlay);
     --ui-shadow: var(--shadow-2);
     --ui-radius: var(--radius-control);
     /* web.css sizes a control at 8 units, so one unit is an eighth of ours. */

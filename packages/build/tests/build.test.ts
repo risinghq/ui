@@ -105,7 +105,7 @@ describe("uiVisitor", () => {
     );
   });
 
-  it("drops a :root custom property a later :root rule in the same layer sets again", () => {
+  it("drops a :root custom property a later :root rule in the same or a later layer sets again", () => {
     const css = `
       @layer tokens {
         :root { --gap: 1px; --pad: 1px; }
@@ -117,9 +117,24 @@ describe("uiVisitor", () => {
       .x { gap: var(--gap); padding: var(--pad); }
     `;
     expect(compile(css, { context: "app" }, `<p class="x">`)).toBe(
-      "@layer tokens{:root{--pad:1px}:root{--gap:3px}" +
-        "@media (width>60rem){:root{--pad:4px}}}" +
+      "@layer tokens{:root{--gap:3px}}" +
         "@layer other{:root{--pad:9px}}.x{gap:var(--gap);padding:var(--pad)}",
+    );
+  });
+
+  it("compiles a brand layer onto :root and drops what it sets again", () => {
+    const css = `
+      @layer tokens, brand;
+      @layer brand {
+        [data-theme="x"], [data-theme="x"] [data-context] { --hue: 2; }
+        [data-theme="y"] { --hue: 3; }
+      }
+      @layer tokens { :root { --hue: 1; --pad: 1px; } }
+      .x { color: hsl(var(--hue) 50% 50%); padding: var(--pad); }
+    `;
+    expect(compile(css, { theme: "x", context: "app" }, `<p class="x">`)).toBe(
+      "@layer tokens{:root{--pad:1px}}@layer brand{:root{--hue:2}}" +
+        ".x{color:hsl(var(--hue) 50% 50%);padding:var(--pad)}",
     );
   });
 

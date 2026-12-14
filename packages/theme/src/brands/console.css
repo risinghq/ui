@@ -1,0 +1,29 @@
+/* Dense product apps: tables, forms and record pages used all day. Cool greys,
+   Inter with tabular figures, compact controls, colour-only press, an
+   accent-tinted selection, and the main column inset as a card on a sunken
+   ground. */
+@layer rising-brand {
+  [data-theme="console"],
+  [data-theme="console"] [data-context] {
+    --hue: 255;
+    --accent-hue: 255;
+    --tint: 0.3;
+    --font-sans:
+      "Inter Variable", "Inter Variable Fallback", ui-sans-serif, system-ui,
+      sans-serif;
+    --font-mono:
+      "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, Menlo, monospace;
+    --font-features: "cv11", "ss01", "tnum";
+    --tracking-tight: -0.015em;
+    --radius-scale: 0.7;
+    --density: 0.875;
+    --press-scale: 1;
+    --selected-bg: var(--accent-soft);
+    --selected-fg: var(--accent);
+    --shell-ground: var(--surface-sunken);
+    --shell-main-bg: var(--surface-raised);
+    --shell-main-shadow: 0 0 0 1px var(--border);
+    --shell-inset: 0 var(--space-2) var(--space-2) 0;
+    --radius-shell: var(--radius-lg);
+  }
+}

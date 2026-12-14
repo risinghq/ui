@@ -1,147 +1,28 @@
-/* Named themes. Set data-theme="name" on <html> or on any subtree. A theme is
-   a design language: it sets fonts, weights, colour roles and the character
-   axes in tokens.css (surface model, control shape, density, press, selection,
-   labels, shell), and leaves sizes to data-context. The default look, with no
-   data-theme, is `rising`.
+/* The kit's brands. Set data-theme="name" on <html> or on any subtree. A brand
+   is a design language: it sets fonts, weights, colour roles and the character
+   axes in tokens.css, and leaves sizes to data-context. The default look, with
+   no data-theme, is `rising`. Each brand file stands alone, so a project can
+   import one brand in place of this file. Fonts load from theme-fonts.css. */
+@import "./brands/console.css";
+@import "./brands/ledger.css";
+@import "./brands/stage.css";
+@import "./brands/arcade.css";
 
-   Each block sits after tokens.css, so it wins over the base tokens on the
-   same element, and sets only what differs. Fonts load from theme-fonts.css. */
-@layer rising-tokens {
-  /* Dense product apps: tables, forms and record pages used all day. Cool
-     greys, Inter with tabular figures, compact controls, colour-only press,
-     an accent-tinted selection, and the main column inset as a card on a
-     sunken ground. */
-  [data-theme="console"] {
-    --hue: 255;
-    --accent-hue: 255;
-    --tint: 0.3;
-    --font-sans:
-      "Inter Variable", "Inter Variable Fallback", ui-sans-serif, system-ui,
-      sans-serif;
-    --font-mono:
-      "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, Menlo, monospace;
-    --font-features: "cv11", "ss01", "tnum";
-    --tracking-tight: -0.015em;
-    --radius-scale: 0.7;
-    --density: 0.875;
-    --press-scale: 1;
-    --selected-bg: var(--accent-soft);
-    --selected-fg: var(--accent);
-    --shell-ground: var(--surface-sunken);
-    --shell-main-bg: var(--surface-raised);
-    --shell-main-shadow: 0 0 0 1px var(--border);
-    --shell-inset: 0 var(--space-2) var(--space-2) 0;
-    --radius-shell: var(--radius-lg);
-  }
-
-  /* Data and long reads: charts, tables and articles. Warm paper, IBM Plex
-     with tabular figures, Source Serif headings, navy that turns teal in the
-     dark, flat surfaces split by rules, and a bar marking the selection. */
-  [data-theme="ledger"] {
-    --hue: 70;
-    --accent-hue: 250;
-    --tint: 0.4;
-    --font-sans:
-      "IBM Plex Sans Variable", "IBM Plex Sans Variable Fallback",
-      ui-sans-serif, system-ui, sans-serif;
-    --font-display:
-      "Source Serif 4 Variable", "Source Serif 4 Variable Fallback", ui-serif,
-      Georgia, serif;
-    --font-mono:
-      "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, Menlo, monospace;
-    --font-features: "tnum";
-    --tracking-tight: -0.01em;
-    --radius-scale: 0.35;
-    --surface: light-dark(oklch(0.975 0.006 85), oklch(0.18 0.006 60));
-    --surface-raised: light-dark(#fff, oklch(0.22 0.007 60));
-    --accent: light-dark(oklch(0.38 0.09 250), oklch(0.8 0.11 195));
-    --accent-fill: var(--accent);
-    --accent-fill-hover: light-dark(oklch(0.31 0.08 250), oklch(0.86 0.09 195));
-    --on-accent: light-dark(#fff, oklch(0.2 0.03 195));
-    --focus: var(--accent);
-    --shadow-1: 0 0 #0000;
-    --shadow-2: 0 4px 14px color-mix(in oklch, #000 10%, transparent);
-    --selected-bg: transparent;
-    --selected-fg: var(--accent);
-    --selected-shadow: inset 2px 0 var(--accent);
-  }
-
-  /* Marketing pages: a few big statements and one action. Warm neutrals,
-     Instrument Sans at light weights and tight tracking, roomy pill controls,
-     flat filled cards, no press, and a slow settle on every transition. */
-  [data-theme="stage"] {
-    --hue: 40;
-    --accent-hue: 25;
-    --tint: 0.25;
-    --font-sans:
-      "Instrument Sans Variable", "Instrument Sans Variable Fallback",
-      ui-sans-serif, system-ui, sans-serif;
-    --weight-strong: 500;
-    --tracking-tight: -0.035em;
-    --radius-scale: 1.4;
-    --radius-control: var(--radius-full);
-    --radius-control-sm: var(--radius-full);
-    --radius-field: var(--radius-lg);
-    --density: 1.1;
-    --press-scale: 1;
-    --shadow-1: 0 0 #0000;
-    --card-bg: var(--surface-sunken);
-    --card-edge: transparent;
-    --selected-bg: transparent;
-    --selected-shadow: inset 0 -1px var(--fg);
-    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* Playful products: games, quizzes and kids' tools. Bricolage headings,
-     uppercase tracked labels, thick ink edges, controls that sink onto a
-     solid ledge, radii that grow with size, a raised segment for the
-     selected tab and item, and a magenta primary. */
-  [data-theme="arcade"] {
-    --hue: 285;
-    --accent-hue: 330;
-    --tint: 0.5;
-    --font-display:
-      "Bricolage Grotesque Variable", "Bricolage Grotesque Variable Fallback",
-      ui-sans-serif, system-ui, sans-serif;
-    --weight-strong: 700;
-    --heading-weight: 800;
-    --label-weight: 700;
-    --label-transform: uppercase;
-    --label-tracking: 0.04em;
-    --radius-scale: 1.2;
-    --radius-control-sm: var(--radius-md);
-    --radius-control: var(--radius-lg);
-    --radius-control-lg: calc(var(--radius-lg) * 1.5);
-    --density: 1.1;
-    --edge-width: 1.5px;
-    --edge: color-mix(in oklch, var(--fg) 70%, var(--surface));
-    --field-edge: var(--edge);
-    --card-edge: var(--edge);
-    --ledge: 3px;
-    --ledge-color: var(--edge);
-    --press-scale: 1;
-    --control-shadow: 0 0 #0000;
-    --card-shadow: 0 4px 0 var(--ledge-color);
-    --primary: var(--accent-fill);
-    --primary-hover: var(--accent-fill-hover);
-    --on-primary: var(--on-accent);
-    --selected-bg: var(--surface-raised);
-    --selected-shadow: 0 2px 0 var(--ledge-color);
-    --tabs-track: var(--surface-sunken);
-    --tabs-rule: transparent;
-    --tabs-inset: 4px;
-    --radius-tab: var(--radius-md);
-    --tab-selected-bg: var(--surface-raised);
-    --tab-selected-shadow: 0 2px 0 var(--ledge-color);
-    --duration-fast: 80ms;
-  }
-
-  /* A scheme the reader picked, from prefs.ts, wins over a theme's own. */
-  :root[data-scheme="light"] {
+/* A scheme set on an element flips its subtree, and on <html> it is the scheme
+   the reader picked, from prefs.ts, which wins over a brand's own. */
+@layer rising-brand {
+  [data-scheme="light"] {
     color-scheme: light;
   }
 
-  :root[data-scheme="dark"] {
+  [data-scheme="dark"] {
     color-scheme: dark;
+  }
+}
+
+@layer rising-base {
+  [data-scheme]:not(:root) {
+    color: var(--fg);
+    background-color: var(--surface);
   }
 }

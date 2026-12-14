@@ -12,6 +12,8 @@
    data-context="site" to return to the default inside it. A context sets its
    final tokens itself, because a token derived on :root keeps the value it
    resolved there. */
+@layer rising-tokens, rising-brand, rising-base;
+
 @layer rising-tokens {
   :root {
     color-scheme: light dark;
@@ -256,7 +258,7 @@
     /* A destructive button's fill and its text. */
     --danger-fill: var(--danger);
     --on-danger: light-dark(#fff, oklch(0.17 0.02 25));
-    /* The scrim behind a modal dialog. */
+    /* The scrim behind a modal dialog, a drawer and the sidebar sheet. */
     --overlay: color-mix(in oklch, #000 45%, transparent);
     /* Chart series. The first is the accent; the rest step round the hue
        wheel from it at one lightness, so no series outweighs another.
@@ -418,9 +420,14 @@
     --control-base: 1.75rem;
     --control-lg-base: 2rem;
   }
+}
 
+/* In a layer after rising-brand, so a brand's durations stop too. */
+@layer rising-base {
   @media (prefers-reduced-motion: reduce) {
-    :root {
+    :root,
+    [data-theme],
+    [data-context] {
       --duration-fast: 0ms;
       --duration: 0ms;
       --duration-slow: 0ms;
