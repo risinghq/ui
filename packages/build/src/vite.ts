@@ -129,14 +129,9 @@ function compile(
     minify,
     visitor: uiVisitor(options),
   }).code.toString();
-  return keepLicenses(code, css);
-}
-
-// Lightningcss keeps a `/*!` comment only when it opens the sheet, and Vite
-// hoists the kit's `@layer` statement above a project's leading comment.
-function keepLicenses(code: string, css: string): string {
-  const dropped = (code.match(LICENSE) ?? []).filter((c) => !css.includes(c));
-  return dropped.length ? `${dropped.join("\n")}\n${css}` : css;
+  // Minifying keeps only a `/*!` comment that opens the sheet. A bundle ships
+  // no comments; notices live in the project's files.
+  return minify ? css.replace(LICENSE, "").trimStart() : css;
 }
 
 export function ui(options: UiPluginOptions = {}): Plugin {

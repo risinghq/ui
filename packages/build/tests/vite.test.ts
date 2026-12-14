@@ -184,14 +184,12 @@ describe("ui vite plugin", () => {
     );
   });
 
-  it("keeps a project's license comment above the kit's layer statement", async () => {
-    const root = app(
-      `/*! Font (OFL-1.1). */
-       @import "${theme}tokens.css";
-       .card { color: var(--text); }`,
-    );
+  it("ships no license comment in the bundle", async () => {
+    const root = app(`/*! Font (OFL-1.1). */
+       .card { color: red; }`);
     const css = await builtCss(root, { context: "app" });
-    expect(css.startsWith("/*! Font (OFL-1.1). */")).toBe(true);
+    expect(css).not.toContain("/*");
+    expect(css).toContain(".card");
   });
 
   it("does not warn on the kit's own sheets or a brand in rising-brand", async () => {
