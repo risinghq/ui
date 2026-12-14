@@ -1,0 +1,21 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/otp-field/basic.tsx";
+import Groups from "../../src/solid/demos/otp-field/groups.tsx";
+
+## Code
+
+A one-time code field has one slot per character. Pasting a code fills every
+slot, and the phone's keyboard offers the code from a text message.
+
+<Live name="otp-field/basic">
+  <Basic client:load />
+</Live>
+
+## Groups
+
+`length` sets the slot count and `group` the slots between separators. `pattern`
+takes `"digits"`, `"letters"`, `"alphanumeric"` or a `RegExp`.
+
+<Live name="otp-field/groups">
+  <Groups client:load />
+</Live>

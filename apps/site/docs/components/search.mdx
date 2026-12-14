@@ -1,0 +1,26 @@
+## Site search
+
+The search in this site's header is the component. It opens on `/` or
+
+<kbd>Ctrl</kbd> <kbd>K</kbd>, filters its items as the reader types, and goes to
+the URL of the item they pick. With the search empty it shows `emptyItems`.
+
+```tsx
+import { Search } from "@risinghq/ui/solid/search";
+
+<Search
+  items={[
+    {
+      type: "group",
+      label: "Components",
+      items: [
+        { value: "/components/button/", label: "Button" },
+        { value: "/components/dialog/", label: "Dialog" },
+      ],
+    },
+  ]}
+  placeholder="Search the docs"
+/>;
+```
+
+A page holds one search, because the shortcuts belong to the whole page.

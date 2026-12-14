@@ -1,0 +1,12 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/file-drop/basic.tsx";
+
+## Files
+
+A file drop takes files dropped on it or picked from its button. `accept`,
+`maxSize` and `maxFiles` reject a file before it is added, and `hint` tells the
+reader the limits.
+
+<Live name="file-drop/basic">
+  <Basic client:load />
+</Live>
