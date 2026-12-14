@@ -17,6 +17,7 @@ function App() {
   return (
     <Site>
       <SiteHeader
+        scroll="lift hide"
         logo={<SiteLogo href="#">Acme</SiteLogo>}
         links={
           <>

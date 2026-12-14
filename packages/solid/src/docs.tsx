@@ -6,6 +6,7 @@
 
 import "@risinghq/ui/theme/components.css";
 import "@risinghq/ui/theme/docs.css";
+import { contents } from "@risinghq/ui/contents";
 import { fitExamples } from "@risinghq/ui/theme/docs";
 import { startShell } from "@risinghq/ui/theme/shell";
 import type { JSX } from "@solidjs/web";
@@ -14,6 +15,7 @@ import { createSignal, For, onSettled, Show, type ParentProps } from "solid-js";
 
 import { Button } from "./button.tsx";
 import { SegmentedControl, type Choice } from "./choice.tsx";
+import { Contents } from "./contents.tsx";
 import { ContextSelect, SchemeToggle, ThemeSelect } from "./prefs.tsx";
 import { Search } from "./search.tsx";
 import {
@@ -43,6 +45,8 @@ export function DocsHeader(props: DocsHeaderProps) {
   onSettled(() => {
     startShell();
     fitExamples();
+    const toc = document.querySelector<HTMLElement>(".doc-toc");
+    return toc ? contents(toc) : undefined;
   });
   return (
     <AppHeader>
@@ -161,20 +165,17 @@ function Pager(props: { prev?: DocsLink; next?: DocsLink }) {
   );
 }
 
+// DocsHeader marks the current heading, since the page renders static.
 function Toc(props: { headings: DocsHeading[] }) {
   return (
-    <nav class="doc-toc" aria-label="On this page">
-      <p>On this page</p>
-      <ul>
-        <For each={props.headings}>
-          {(h) => (
-            <li data-level={h.depth === 3 ? "3" : undefined}>
-              <a href={`#${h.slug}`}>{h.text}</a>
-            </li>
-          )}
-        </For>
-      </ul>
-    </nav>
+    <Contents
+      class="doc-toc"
+      items={props.headings.map((h) => ({
+        href: `#${h.slug}`,
+        label: h.text,
+        level: h.depth === 3 ? 3 : 2,
+      }))}
+    />
   );
 }
 

@@ -265,14 +265,21 @@ export type SiteHeaderProps = Attrs<HTMLElement> & {
    * below 48rem. */
   links?: JSX.Element;
   actions?: JSX.Element;
+  /** "lift" starts the header flat and fills it in over the first scroll;
+   * "hide" slides it away on scroll down and back on scroll up. */
+  scroll?: "lift" | "hide" | "lift hide";
 };
 
 /** The marketing header, first inside Site. */
 export function SiteHeader(props: SiteHeaderProps) {
   useShell();
-  const rest = omit(props, "class", "logo", "links", "actions");
+  const rest = omit(props, "class", "logo", "links", "actions", "scroll");
   return (
-    <header {...rest} class={["site-header", props.class]}>
+    <header
+      {...rest}
+      class={["site-header", props.class]}
+      data-scroll={props.scroll}
+    >
       {props.logo}
       <Show when={props.links}>
         <ul class="site-links">{props.links}</ul>

@@ -6,6 +6,7 @@
 
 import "@risinghq/ui/theme/components.css";
 import "@risinghq/ui/theme/docs.css";
+import { contents } from "@risinghq/ui/contents";
 import { fitExamples } from "@risinghq/ui/theme/docs";
 import { startShell } from "@risinghq/ui/theme/shell";
 import type { CommandData } from "@ui-sdk/react/command";
@@ -20,6 +21,7 @@ import {
 
 import { Button } from "./button.tsx";
 import { SegmentedControl, type Choice } from "./choice.tsx";
+import { Contents } from "./contents.tsx";
 import { ContextSelect, SchemeToggle, ThemeSelect } from "./prefs.tsx";
 import { Search } from "./search.tsx";
 import {
@@ -55,6 +57,8 @@ export function DocsHeader({
   useEffect(() => {
     startShell();
     fitExamples();
+    const toc = document.querySelector<HTMLElement>(".doc-toc");
+    return toc ? contents(toc) : undefined;
   }, []);
   return (
     <AppHeader>
@@ -175,18 +179,17 @@ function Pager({ prev, next }: { prev?: DocsLink; next?: DocsLink }) {
   );
 }
 
+// DocsHeader marks the current heading, since the page renders static.
 function Toc({ headings }: { headings: DocsHeading[] }) {
   return (
-    <nav className="doc-toc" aria-label="On this page">
-      <p>On this page</p>
-      <ul>
-        {headings.map((h) => (
-          <li key={h.slug} data-level={h.depth === 3 ? "3" : undefined}>
-            <a href={`#${h.slug}`}>{h.text}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <Contents
+      className="doc-toc"
+      items={headings.map((h) => ({
+        href: `#${h.slug}`,
+        label: h.text,
+        level: h.depth === 3 ? 3 : 2,
+      }))}
+    />
   );
 }
 

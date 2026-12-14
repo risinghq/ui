@@ -13,6 +13,23 @@ The shell keeps its state in attributes on `<html>`, and `startShell()` from
 `@risinghq/ui/theme/shell` wires the menu, collapse and panel resize in any
 framework.
 
+## Scroll
+
+`scroll` on `SiteHeader`, or `data-scroll` on `.site-header`, changes the header
+as the page scrolls. The example above takes both; open it on its own page to
+scroll it.
+
+- `lift` starts the header flat on the page, with no fill or rule, and brings
+  both in over the first 2rem of scroll. It runs on a scroll timeline, and a
+  browser without one shows the filled header.
+- `hide` slides the header away while the reader scrolls down and brings it back
+  on the way up. It stays while the menu is open, while focus is inside it, and
+  within its own height of the top.
+
+```tsx
+<SiteHeader scroll="lift hide" logo={logo} links={links} />
+```
+
 ## Solid
 
 `@risinghq/ui/solid/shell` renders the same markup.

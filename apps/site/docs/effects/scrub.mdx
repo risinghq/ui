@@ -1,0 +1,38 @@
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`data-scrub` runs `--scrub` from 0 to 1 as the element crosses its scroller. The
+element's own rules read it, so scrolling back runs the change backward. Below,
+a section taller than its box pins its content with `position: sticky`, and the
+bar's `scale` follows `--scrub`.
+
+<Example name="motion-scrub" />
+
+```css
+.bar {
+  transform-origin: left;
+  scale: var(--scrub) 1;
+}
+```
+
+`--scrub` inherits, so every element inside reads the same value.
+
+## Range
+
+The animation runs on a `view()` timeline over `--scrub-range`, which defaults
+to `contain`. For an element taller than its scroller, that is the scroll from
+its top meeting the scroller's top to its bottom meeting the scroller's bottom:
+the stretch where sticky content stays pinned.
+
+```css
+.hero {
+  --scrub-range: exit 0% exit 100%;
+}
+```
+
+## Motion off
+
+Under `prefers-reduced-motion: reduce`, with `data-motion="off"` on `<html>`, or
+in a browser without scroll-driven animations, `--scrub` stays at 1, the end
+state.

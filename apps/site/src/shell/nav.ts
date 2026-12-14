@@ -159,6 +159,11 @@ export const NAV: Group[] = [
         ["combobox", "Combobox", "Search a list and keep one value."],
         ["command", "Command", "Run an action from a filtered list."],
         [
+          "contents",
+          "Contents",
+          "Links to a page's sections that mark the one in view.",
+        ],
+        [
           "description-list",
           "Description list",
           "Label and value pairs, one per row.",
@@ -342,6 +347,11 @@ export const NAV: Group[] = [
           "progress",
           "Scroll progress",
           "A bar that fills as the page or a container scrolls.",
+        ],
+        [
+          "scrub",
+          "Scroll scrub",
+          "A value from 0 to 1 that follows an element through its scroller.",
         ],
         ["ascii", "ASCII", "A video or an image redrawn in glyphs."],
         [
