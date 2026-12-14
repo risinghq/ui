@@ -1,0 +1,34 @@
+/* Data and long reads: charts, tables and articles. Warm paper, IBM Plex with
+   tabular figures, Source Serif headings, navy that turns teal in the dark,
+   flat surfaces split by rules, and a bar marking the selection. */
+@layer rising-brand {
+  [data-theme="ledger"],
+  [data-theme="ledger"] [data-context] {
+    --hue: 70;
+    --accent-hue: 250;
+    --tint: 0.4;
+    --font-sans:
+      "IBM Plex Sans Variable", "IBM Plex Sans Variable Fallback",
+      ui-sans-serif, system-ui, sans-serif;
+    --font-display:
+      "Source Serif 4 Variable", "Source Serif 4 Variable Fallback", ui-serif,
+      Georgia, serif;
+    --font-mono:
+      "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, Menlo, monospace;
+    --font-features: "tnum";
+    --tracking-tight: -0.01em;
+    --radius-scale: 0.35;
+    --surface: light-dark(oklch(0.975 0.006 85), oklch(0.18 0.006 60));
+    --surface-raised: light-dark(#fff, oklch(0.22 0.007 60));
+    --accent: light-dark(oklch(0.38 0.09 250), oklch(0.8 0.11 195));
+    --accent-fill: var(--accent);
+    --accent-fill-hover: light-dark(oklch(0.31 0.08 250), oklch(0.86 0.09 195));
+    --on-accent: light-dark(#fff, oklch(0.2 0.03 195));
+    --focus: var(--accent);
+    --shadow-1: 0 0 #0000;
+    --shadow-2: 0 4px 14px color-mix(in oklch, #000 10%, transparent);
+    --selected-bg: transparent;
+    --selected-fg: var(--accent);
+    --selected-shadow: inset 2px 0 var(--accent);
+  }
+}

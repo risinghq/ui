@@ -5,7 +5,7 @@
    `--font-sans: var(--font-sans)` into its theme layer for every mapping
    below; that cycle is harmless only because rising-tokens comes later and
    wins. */
-@layer theme, ui-sdk, rising-tokens, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @import "tailwindcss";
 @import "./tokens.css";

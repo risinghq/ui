@@ -13,7 +13,7 @@
  * Then it drops what the app never uses: a selector whose class, `data-*`
  * attribute or element name appears in no content file, a custom property no
  * kept declaration reads, a `:root` custom property a later `:root` rule in
- * the same layer or an unlayered `:root` rule sets again, a layered
+ * the same layer, a later layer or no layer sets again, a layered
  * declaration an unlayered rule sets over on every element it matches, an
  * unused `@keyframes` or `@property`, and every rule or block left empty.
  *
@@ -271,6 +271,13 @@ function withoutNulls<T>(value: T): T {
 const ROOT: SelectorComponent = { type: "pseudo-class", kind: "root" };
 /** Pseudo-classes that match when any of their selectors matches. */
 const ANY_OF = new Set(["is", "where", "any", "has"]);
+/** Combinators that relate two elements, as opposed to an element and its pseudo-element. */
+const RELATIONS = new Set([
+  "descendant",
+  "child",
+  "next-sibling",
+  "later-sibling",
+]);
 
 const isTag = (selector: Selector, tag: string) =>
   selector.length === 1 &&
@@ -287,9 +294,12 @@ function compileSelector(
   words: Words,
 ): Selector | null {
   const out: SelectorComponent[] = [];
-  // A pinned attribute marks <html> only, so its compound must allow <html>.
+  // A pinned attribute marks <html> only, so its compound must allow <html>,
+  // and no element relation may come before it: <html> has no parent or
+  // sibling element.
   let pinnedHere = false;
   let excludesHtml = false;
+  let related = false;
   const compoundOk = () => {
     const ok = !(pinnedHere && excludesHtml);
     pinnedHere = false;
@@ -299,11 +309,12 @@ function compileSelector(
   for (const part of selector) {
     if (part.type === "combinator") {
       if (!compoundOk()) return null;
+      if (RELATIONS.has(part.value)) related = true;
       out.push(part);
     } else if (part.type === "attribute" && pinned.has(part.name)) {
       const value = pinned.get(part.name);
       const op = part.operation;
-      if (value === undefined) return null;
+      if (value === undefined || related) return null;
       if (op && !(op.operator === "equal" && op.value === value)) return null;
       pinnedHere = true;
       out.push(ROOT);
@@ -519,6 +530,24 @@ function customName(declaration: Declared): string | undefined {
   return name.startsWith("--") ? name : undefined;
 }
 
+/**
+ * The cascade rank of each named top-level layer, keyed by its `styleSites`
+ * path: layers rank in the order a statement or block first names them.
+ */
+function layerRanks(rules: Rule[]): Map<string, number> {
+  const rank = new Map<string, number>();
+  const add = (name: string[] | null | undefined) => {
+    if (!name?.length) return;
+    const path = `/${name[0]}`;
+    if (!rank.has(path)) rank.set(path, rank.size);
+  };
+  for (const rule of rules) {
+    if (rule.type === "layer-statement") rule.value.names.forEach(add);
+    if (rule.type === "layer-block") add(rule.value.name);
+  }
+  return rank;
+}
+
 const isRoot = (selectors: Selector[]) =>
   selectors.length === 1 &&
   selectors[0]!.length === 1 &&
@@ -528,22 +557,31 @@ const isRoot = (selectors: Selector[]) =>
 /**
  * The custom properties on `:root` that an unconditional `:root` declaration
  * always beats. A later one in the same layer wins on order at the same
- * specificity. An unlayered one wins over every layered normal declaration,
- * whatever condition wraps it.
+ * specificity. One in a later top-level layer, or unlayered, wins over every
+ * normal declaration in an earlier layer, whatever condition wraps it.
  */
 function findOverridden(rules: Rule[]): Plan["overridden"] {
   const sites = styleSites(rules).filter((site) => isRoot(site.selectors));
+  const rank = layerRanks(rules);
   const winner = new Map<string, number>();
   const unlayered = new Set<string>();
+  const topRank = new Map<string, number>();
   sites.forEach((site, index) => {
     if (site.conditional) return;
+    const siteRank = rank.get(site.layer);
     for (const declaration of site.block.declarations) {
       const name = customName(declaration);
       if (!name) continue;
       winner.set(`${site.layer} ${name}`, index);
       if (site.layer === "") unlayered.add(name);
+      if (siteRank !== undefined && siteRank > (topRank.get(name) ?? -1))
+        topRank.set(name, siteRank);
     }
   });
+  const laterLayer = (site: StyleSite, name: string) => {
+    const siteRank = rank.get(site.layer);
+    return siteRank !== undefined && siteRank < (topRank.get(name) ?? -1);
+  };
   const overridden: Plan["overridden"] = new Map();
   sites.forEach((site, index) => {
     const important = new Set(site.block.importantDeclarations.map(customName));
@@ -554,7 +592,10 @@ function findOverridden(rules: Rule[]): Plan["overridden"] {
     }
     for (const [name, count] of counts) {
       if (important.has(name)) continue;
-      if (site.layer !== "" && unlayered.has(name)) {
+      if (
+        (site.layer !== "" && unlayered.has(name)) ||
+        laterLayer(site, name)
+      ) {
         if (!overridden.has(site.key)) overridden.set(site.key, new Map());
         overridden.get(site.key)!.set(name, { count, keepLast: false });
         continue;

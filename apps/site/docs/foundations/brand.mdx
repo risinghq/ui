@@ -15,16 +15,19 @@ import { BrandSheet } from "@risinghq/ui/solid/docs";
 
 ## Declaring a brand
 
-A project writes its brand once, after the kit's sheet, in `rising-tokens`.
+A project writes its brand once, in `rising-brand`, after the kit's import so
+the kit's layer order stands. The rule names `[data-context]` as well as
+`:root`, so a part of the page in another size context keeps the brand.
 [A project's own theme](/foundations/theme#a-projects-own-theme) shows where the
-sheet goes. The named themes are examples of finished brands; a project does not
-set `data-theme`.
+sheet goes. The named themes in `@risinghq/ui/theme/brands/` are finished brands
+in this shape; a project does not set `data-theme`.
 
 ```css
 @import "@risinghq/ui/theme.css";
 
-@layer rising-tokens {
-  :root {
+@layer rising-brand {
+  :root,
+  [data-context] {
     /* colour */
     --hue: 40;
     --tint: 0.25;

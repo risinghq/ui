@@ -1,7 +1,7 @@
 /* The documentation site that docs.tsx renders: the header search and look
    controls, a page of article, pager and contents, and the link cards,
    examples and swatches between its prose. */
-@layer ui-sdk, rising-tokens, rising-base, rising-sdk, rising-layout, rising-components;
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @layer rising-components {
   .prefs-select [data-slot="select-trigger"] {

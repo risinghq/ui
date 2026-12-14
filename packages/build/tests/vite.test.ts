@@ -131,7 +131,7 @@ describe("ui vite plugin", () => {
     const css = await builtCss(root, { theme: "console" });
     expect(css).not.toContain("data-theme");
     expect(css).toBe(
-      "@layer rising-tokens{:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--neutral-1:var(--lightningcss-light,oklch(99.5% .0009 255))var(--lightningcss-dark,oklch(16.5% .0036 255));--surface:var(--lightningcss-light,#fff)var(--lightningcss-dark,var(--neutral-1))}@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial}}}.card{background:var(--surface)}",
+      "@layer rising-tokens{:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--neutral-1:var(--lightningcss-light,oklch(99.5% .0009 255))var(--lightningcss-dark,oklch(16.5% .0036 255));--surface:var(--lightningcss-light,#fff)var(--lightningcss-dark,var(--neutral-1))}@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial}}}@layer rising-brand;.card{background:var(--surface)}",
     );
   });
 

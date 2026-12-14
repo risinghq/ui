@@ -1,0 +1,46 @@
+/* Playful products: games, quizzes and kids' tools. Bricolage headings,
+   uppercase tracked labels, thick ink edges, controls that sink onto a solid
+   ledge, radii that grow with size, a raised segment for the selected tab and
+   item, and a magenta primary. */
+@layer rising-brand {
+  [data-theme="arcade"],
+  [data-theme="arcade"] [data-context] {
+    --hue: 285;
+    --accent-hue: 330;
+    --tint: 0.5;
+    --font-display:
+      "Bricolage Grotesque Variable", "Bricolage Grotesque Variable Fallback",
+      ui-sans-serif, system-ui, sans-serif;
+    --weight-strong: 700;
+    --heading-weight: 800;
+    --label-weight: 700;
+    --label-transform: uppercase;
+    --label-tracking: 0.04em;
+    --radius-scale: 1.2;
+    --radius-control-sm: var(--radius-md);
+    --radius-control: var(--radius-lg);
+    --radius-control-lg: calc(var(--radius-lg) * 1.5);
+    --density: 1.1;
+    --edge-width: 1.5px;
+    --edge: color-mix(in oklch, var(--fg) 70%, var(--surface));
+    --field-edge: var(--edge);
+    --card-edge: var(--edge);
+    --ledge: 3px;
+    --ledge-color: var(--edge);
+    --press-scale: 1;
+    --control-shadow: 0 0 #0000;
+    --card-shadow: 0 4px 0 var(--ledge-color);
+    --primary: var(--accent-fill);
+    --primary-hover: var(--accent-fill-hover);
+    --on-primary: var(--on-accent);
+    --selected-bg: var(--surface-raised);
+    --selected-shadow: 0 2px 0 var(--ledge-color);
+    --tabs-track: var(--surface-sunken);
+    --tabs-rule: transparent;
+    --tabs-inset: 4px;
+    --radius-tab: var(--radius-md);
+    --tab-selected-bg: var(--surface-raised);
+    --tab-selected-shadow: 0 2px 0 var(--ledge-color);
+    --duration-fast: 80ms;
+  }
+}

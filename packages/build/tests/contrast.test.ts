@@ -7,7 +7,10 @@ import { THEMES } from "../../theme/src/prefs.ts";
 import { checkContrast, uiVisitor } from "../src/index.ts";
 
 const dir = new URL("../../theme/src/", import.meta.url);
-const kit = ["tokens.css", "themes.css"]
+const brands = THEMES.filter((theme) => theme !== "rising").map(
+  (theme) => `brands/${theme}.css`,
+);
+const kit = ["tokens.css", ...brands]
   .map((file) => readFileSync(new URL(file, dir), "utf8"))
   .join("\n");
 

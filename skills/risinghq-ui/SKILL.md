@@ -59,6 +59,11 @@ add `ui({ theme: "console", context: "app" })` from `@risinghq/ui/vite` to
 `plugins` and leave `<html>` without `data-theme` or `data-context`. The plugin
 folds the theme into `:root` and drops the CSS the app never uses.
 
+A project with its own brand writes its tokens after the theme import, in
+`@layer rising-brand { :root, [data-context] { ... } }`, the shape of the files
+in `@risinghq/ui/theme/brands/`. `data-scheme="dark"` or `"light"` on any
+element flips the colour scheme of its subtree.
+
 Set `--hue` (0 to 360) on `:root` to tint the palette, and `--accent-hue` for a
 second colour. Colours follow `color-scheme`; a dark-only site sets
 `:root { color-scheme: dark }`. Style with the roles (`--surface`,
