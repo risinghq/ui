@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { Ascii } from "../src/ascii.tsx";
 import { Fluid } from "../src/fluid.tsx";
 import { Marquee, PolaroidStack, WordRotator } from "../src/motifs.tsx";
+import { NavigationMenu } from "../src/navigation-menu.tsx";
 import { Shot } from "../src/shot.tsx";
 import { Video, VideoEmbed } from "../src/video.tsx";
 
@@ -66,6 +67,23 @@ test("renders the marquee items twice, the copy hidden and inert", () => {
   expect(html).toMatch(
     /data-slot="marquee-group" aria-hidden="true" inert=""><a href="\/n">/,
   );
+});
+
+test("renders closed navigation panels with their links in the HTML", () => {
+  const html = renderToString(
+    <NavigationMenu
+      label="Main"
+      items={[
+        { label: "Product", links: [{ label: "Invoices", href: "/invoices" }] },
+        { label: "Pricing", href: "/pricing", current: true },
+      ]}
+    />,
+  );
+  expect(html).toMatch(/<nav aria-label="Main"/);
+  expect(html).toMatch(
+    /data-slot="navigation-menu-content"[^>]*hidden=""[^>]*><ul><li><a href="\/invoices"/,
+  );
+  expect(html).toMatch(/<a href="\/pricing"[^>]*aria-current="page"/);
 });
 
 test("renders video without fetching it and the embed without its frame", () => {

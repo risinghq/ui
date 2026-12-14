@@ -1,0 +1,19 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/navigation-menu/basic.tsx";
+
+## Site navigation
+
+A navigation menu holds a site's main links. `items` takes plain links and
+panels; a panel's trigger opens its links on hover, click or Enter, and the
+arrow keys move between triggers. A link with `current` is marked as the current
+page.
+
+<Live name="navigation-menu/basic">
+  <Basic client:load />
+</Live>
+
+## Closed panels
+
+Closed panels stay in the page with `hidden="until-found"`. The server's HTML
+and crawlers have every link, and find in page opens the panel that holds a
+match.
