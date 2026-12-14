@@ -110,9 +110,6 @@ export function definitions(css: string, property = NAME): Definition[] {
   while (i < css.length) {
     const next = skipQuoted(css, i);
     if (next !== i) {
-      // A comment before a prelude, such as a kept license, is not part of it.
-      if (css[i] === "/" && !css.slice(preludeStart, i).trim())
-        preludeStart = next;
       i = next;
       continue;
     }
