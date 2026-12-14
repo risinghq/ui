@@ -192,6 +192,11 @@ export const NAV: Group[] = [
           "Native controls",
           "Select, choices, menu and dialog on plain HTML, for pages with no script.",
         ],
+        [
+          "navigation-menu",
+          "Navigation menu",
+          "A site's main links, grouped into panels that open from triggers.",
+        ],
         ["note", "Note", "A callout with an optional title, in any tone."],
         [
           "number-field",
