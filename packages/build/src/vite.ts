@@ -11,7 +11,9 @@
  * nothing uses, and `foldConstants` inlines the tokens nothing overrides. The
  * words come from every rendered chunk, the markup of every HTML page, and the
  * `content` files when markup renders outside the bundle. The build warns when
- * a text role in a sheet falls below WCAG AA contrast (`checkContrast`). Dev
+ * a text role in a sheet falls below WCAG AA contrast (`checkContrast`), and
+ * dev and build warn when a sheet sets a kit token again in `rising-tokens`
+ * (`brandInTokens`). Dev
  * keeps every rule and token. A sheet imported with `?url`, `?raw` or
  * `?inline` fails the build: every sheet enters as a plain import.
  */
@@ -95,11 +97,21 @@ function markupWords(html: string): string[] {
 // sheets, so the last result for each sheet is shared across plugin instances.
 const pinnedSheets = new Map<string, { code: string; css: string }>();
 
-function pin(id: string, code: string, options: UiPluginOptions): string {
+function pin(
+  id: string,
+  code: string,
+  options: UiPluginOptions,
+  onBrandInTokens: (names: string[]) => void,
+): string {
   const key = JSON.stringify([options.theme, options.context, id]);
   const last = pinnedSheets.get(key);
   if (last?.code === code) return last.css;
-  const css = compile(id, code, { ...options, prune: false }, false);
+  const css = compile(
+    id,
+    code,
+    { ...options, prune: false, onBrandInTokens },
+    false,
+  );
   pinnedSheets.set(key, { code, css });
   return css;
 }
@@ -157,7 +169,14 @@ export function ui(options: UiPluginOptions = {}): Plugin {
     transform(code, id) {
       if (!CSS.test(id)) return null;
       if (!PINNED.test(code)) return null;
-      return { code: pin(id, code, options), map: null };
+      const css = pin(id, code, options, (names) =>
+        this.warn(
+          `${id.split("?")[0]} sets ${names.join(", ")} again on :root in rising-tokens, ` +
+            `so every [data-context] resets them. Declare a brand in ` +
+            `@layer rising-brand { :root, [data-context] { ... } }.`,
+        ),
+      );
+      return { code: css, map: null };
     },
     // Words come from the tree-shaken chunks, not the transformed modules: a
     // barrel import transforms a whole library whose unused parts would

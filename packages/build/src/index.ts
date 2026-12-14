@@ -54,6 +54,8 @@ export interface UiCssOptions {
   words?: ReadonlySet<string>;
   /** `false` resolves the theme and context and keeps every rule. */
   prune?: boolean;
+  /** Receives the custom properties `brandInTokens` finds in the sheet. */
+  onBrandInTokens?: (names: string[]) => void;
 }
 
 type Words = ReadonlySet<string>;
@@ -115,6 +117,8 @@ export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
   };
   return {
     StyleSheet(sheet) {
+      const brand = options.onBrandInTokens && brandInTokens(sheet.rules);
+      if (brand?.length) options.onBrandInTokens!(brand);
       plan = planSheet(sheet.rules, pinned, words);
     },
     // lightningcss hands a rule visitor each group rule with its whole
@@ -609,6 +613,28 @@ function findOverridden(rules: Rule[]): Plan["overridden"] {
     }
   });
   return overridden;
+}
+
+/**
+ * The custom properties that a later unconditional rule on `:root` in
+ * `rising-tokens` sets again. The kit sets each token once there, so a repeat
+ * is a project brand in the wrong layer: the kit's `[data-context]` rules in
+ * the same layer outrank `:root`, so the brand stops at every context.
+ */
+export function brandInTokens(rules: Rule[]): string[] {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const site of styleSites(rules)) {
+    if (site.layer !== "/rising-tokens" || site.conditional) continue;
+    if (!site.selectors.some((selector) => isRoot([selector]))) continue;
+    const names = new Set(site.block.declarations.map(customName));
+    for (const name of names) {
+      if (!name) continue;
+      if (seen.has(name)) repeated.add(name);
+      seen.add(name);
+    }
+  }
+  return [...repeated];
 }
 
 // Shadowed declarations
