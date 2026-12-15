@@ -1,5 +1,5 @@
-// A row of slides with previous and next buttons and one indicator per page,
-// on @ui-sdk Carousel. Touch, wheel and keys scroll it natively.
+// A row of slides with previous and next buttons and, by default, one
+// indicator per page, on @ui-sdk Carousel. Touch, wheel and keys scroll it natively.
 
 import "@risinghq/ui/theme/components.css";
 import type { JSX } from "@solidjs/web";
@@ -13,7 +13,7 @@ import {
   CarouselPrevious,
   CarouselViewport,
 } from "@ui-sdk/solid/carousel";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 
 export type Slide = {
   /** Names the slide's indicator. */
@@ -31,8 +31,16 @@ export type CarouselProps = {
   onPageChange?: (page: number) => void;
   /** Wraps from the last slide to the first. */
   loop?: boolean;
-  /** Milliseconds between automatic moves. Rotation starts paused. */
+  /** Starts rotating, unless the reader prefers reduced motion. */
+  defaultPlaying?: boolean;
+  /** Milliseconds between automatic moves. Defaults to 5000. */
   interval?: number;
+  /** The previous button's content. An `svg` replaces the arrow. */
+  previous?: JSX.Element;
+  /** The next button's content. An `svg` replaces the arrow. */
+  next?: JSX.Element;
+  /** Renders one dot per slide. Defaults to true. */
+  indicators?: boolean;
   class?: string;
 };
 
@@ -44,10 +52,13 @@ export function Carousel(props: CarouselProps) {
       defaultPage={props.defaultPage}
       onPageChange={(page) => props.onPageChange?.(page)}
       loop={props.loop}
+      defaultPlaying={props.defaultPlaying}
       interval={props.interval}
       class={props.class}
     >
-      <CarouselPrevious aria-label="Previous slide" />
+      <CarouselPrevious aria-label="Previous slide">
+        {props.previous}
+      </CarouselPrevious>
       <CarouselViewport>
         <CarouselContent>
           <For each={props.slides}>
@@ -55,14 +66,16 @@ export function Carousel(props: CarouselProps) {
           </For>
         </CarouselContent>
       </CarouselViewport>
-      <CarouselNext aria-label="Next slide" />
-      <CarouselIndicatorGroup aria-label={`Choose a slide in ${props.label}`}>
-        <For each={props.slides}>
-          {(slide, i) => (
-            <CarouselIndicator page={i() + 1} aria-label={slide.label} />
-          )}
-        </For>
-      </CarouselIndicatorGroup>
+      <CarouselNext aria-label="Next slide">{props.next}</CarouselNext>
+      <Show when={props.indicators ?? true}>
+        <CarouselIndicatorGroup aria-label={`Choose a slide in ${props.label}`}>
+          <For each={props.slides}>
+            {(slide, i) => (
+              <CarouselIndicator page={i() + 1} aria-label={slide.label} />
+            )}
+          </For>
+        </CarouselIndicatorGroup>
+      </Show>
     </Base>
   );
 }
