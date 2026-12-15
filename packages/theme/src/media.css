@@ -11,6 +11,8 @@
      <img src=".." alt="" />
      <button data-slot="video-embed-play" aria-label="Play ..">..</button>
    </div> */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
 @layer rising-components {
   [data-slot="video"],
   [data-slot="video-embed"] {

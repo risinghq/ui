@@ -97,17 +97,25 @@ layer, and `rising-tokens` comes after it and wins.
 `rising-components` layer. @ui-sdk gives every part a `data-slot` attribute and
 its state as `data-*` attributes (`data-checked`, `data-open`,
 `data-highlighted`) the same way in each framework, so one file styles the Solid
-and React components. The file imports `@ui-sdk/core/web.css`, the library's own
-styles for every part, into the `rising-sdk` layer, which sits after
-`rising-base` so the reset's zero margins never beat a component rule. web.css
-nests its rules in a `ui-sdk` layer inside `rising-sdk`, so a rule written
-directly in `rising-sdk` wins over them: `components.css` maps the `--ui-*`
-variables web.css reads onto the theme roles there, and replaces web.css's
-styles for bare `a`, `code`, `kbd` and focus rings. The `rising-components`
-rules then paint each part. `index.css` and `tailwind.css` declare the full
-order, so a site that imports `components.css` after the theme gets it. Variants
-and sizes are attributes on the part: `data-variant` `primary`, `ghost` or
-`danger`, and `data-size` `sm` or `lg`. Control heights come from
+and React components. The file imports
+[`sdk.css`](../packages/theme/src/sdk.css), the library's own styles for every
+part, into the `rising-sdk` layer, which sits after `rising-base` so the reset's
+zero margins never beat a component rule.
+[`scripts/sdk-css.ts`](../scripts/sdk-css.ts) writes `sdk.css` from
+`@ui-sdk/core/web.css` and drops each rule that styles a bare element (`a`,
+`hr`, `code`, `kbd`, focus rings), so every rule `components.css` brings in
+selects a data attribute and a site's own markup keeps its look. `bun run lint`
+fails when `sdk.css` no longer matches the installed web.css; `bun run sdk-css`
+rewrites it. `base.css` gives those elements the kit's look on a site that
+imports the theme. web.css nests its rules in a `ui-sdk` layer inside
+`rising-sdk`, so a rule written directly in `rising-sdk` wins over them:
+`components.css` maps the `--ui-*` variables web.css reads onto the theme roles
+there. The `rising-components` rules then paint each part. `index.css` and
+`tailwind.css` declare the full order, so a site that imports `components.css`
+after the theme gets it. A component whose sheet is not `components.css` imports
+its own: the video imports `media.css` and the motifs import `motifs.css`.
+Variants and sizes are attributes on the part: `data-variant` `primary`, `ghost`
+or `danger`, and `data-size` `sm` or `lg`. Control heights come from
 `--control-sm`, `--control` and `--control-lg` in `tokens.css`.
 
 The site imports `@risinghq/ui/theme.css` and its font files at the top of

@@ -1,4 +1,6 @@
 import { embed, video } from "@risinghq/ui/video";
+
+import "@risinghq/ui/theme/media.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal } from "solid-js";
 

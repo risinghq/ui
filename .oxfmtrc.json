@@ -14,5 +14,10 @@
   "experimentalSortImports": {
     "newlinesBetween": true
   },
-  "ignorePatterns": ["dist/**", "bun.lock", "packages/build/tests/fixtures/**"]
+  "ignorePatterns": [
+    "dist/**",
+    "bun.lock",
+    "packages/build/tests/fixtures/**",
+    "packages/theme/src/sdk.css"
+  ]
 }

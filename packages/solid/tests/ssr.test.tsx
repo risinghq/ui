@@ -138,7 +138,7 @@ test("renders a ticker's final value and a word reveal's words in order", () => 
   )).replaceAll(/ data-hk="[^"]*"/g, "");
   expect(html).toMatch(/data-slot="ticker-value"[^>]*>12,400</);
   expect(html).toMatch(/<h2[^>]*data-reveal="words rise"/);
-  expect(html).toMatch(/class="visually-hidden"[^>]*>Ship it fast</);
+  expect(html).toMatch(/data-slot="visually-hidden"[^>]*>Ship it fast</);
   expect(html).toMatch(/style="--i:\s?2;?"[^>]*>fast</);
 });
 

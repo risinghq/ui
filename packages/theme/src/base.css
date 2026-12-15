@@ -95,6 +95,20 @@
     text-underline-offset: 0.2em;
   }
 
+  /* No double-tap zoom delay and no grey flash on a tapped control. */
+  :where(a, button, input, select, textarea, label, summary) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  hr {
+    align-self: stretch;
+    height: 1px;
+    margin: calc(var(--control) / 2) 0;
+    border: 0;
+    background: var(--border);
+  }
+
   /* A list given a class is a layout, not prose: it drops its bullets. */
   :where(ul, ol)[class] {
     list-style: none;

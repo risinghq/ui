@@ -1,42 +1,33 @@
 /* Styles for @ui-sdk components, keyed on the data-slot and state attributes
    every adapter (Solid, React) renders the same way. The
    behaviour comes from @ui-sdk; this file only paints it with the tokens.
-   web.css gives every @ui-sdk component a default look, drawn from its
+   sdk.css gives every @ui-sdk component a default look, drawn from its
    --ui-* tokens; the map below points those at ours. The rules after it
-   repaint the parts our apps use most. Every rule here loses to an
-   unlayered rule a site writes.
+   repaint the parts our apps use most. Every rule here selects a data
+   attribute, so importing this file leaves a site's own elements alone, and
+   every rule loses to an unlayered rule a site writes.
 
-   web.css goes into rising-sdk, a layer of ours, rather than its own ui-sdk
-   layer: the adapters inject CSS that declares ui-sdk before any site
-   stylesheet loads, so ui-sdk always comes first, and the element resets in
-   rising-base would then beat every component margin. */
+   sdk.css is @ui-sdk/core's web.css without its bare-element rules
+   (scripts/sdk-css.ts). It goes into rising-sdk, a layer of ours, rather
+   than its own ui-sdk layer: the adapters inject CSS that declares ui-sdk
+   before any site stylesheet loads, so ui-sdk always comes first, and the
+   element resets in rising-base would then beat every component margin. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @import "@ui-sdk/core/layer.css";
-@import "@ui-sdk/core/web.css" layer(rising-sdk);
+@import "./sdk.css" layer(rising-sdk);
 
-/* web.css also styles bare elements. These replace them: a rule directly in
-   rising-sdk beats the ui-sdk layer web.css nests inside it. */
+/* A rule directly in rising-sdk beats the ui-sdk layer sdk.css nests inside
+   it. */
 @layer rising-sdk {
-  a {
+  /* A part rendered as a link takes the text colour around it. */
+  a[data-slot] {
     color: inherit;
     text-decoration-color: currentColor;
     text-underline-offset: 0.2em;
   }
 
-  /* Bare code and kbd stay plain text; a chip would also pad the first line
-     of every code block. */
-  code,
-  kbd {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    font-family: var(--font-mono);
-    font-size: 0.9em;
-  }
-
-  :is(a, summary, [data-slot]):focus-visible {
+  [data-slot]:focus-visible {
     outline: var(--focus-width) solid var(--focus);
     outline-offset: var(--focus-offset);
   }
