@@ -1,5 +1,5 @@
-// A row of slides with previous and next buttons and one indicator per page,
-// on @ui-sdk Carousel. Touch, wheel and keys scroll it natively.
+// A row of slides with previous and next buttons and, by default, one
+// indicator per page, on @ui-sdk Carousel. Touch, wheel and keys scroll it natively.
 
 import "@risinghq/ui/theme/components.css";
 import {
@@ -30,8 +30,16 @@ export type CarouselProps = {
   onPageChange?: (page: number) => void;
   /** Wraps from the last slide to the first. */
   loop?: boolean;
-  /** Milliseconds between automatic moves. Rotation starts paused. */
+  /** Starts rotating, unless the reader prefers reduced motion. */
+  defaultPlaying?: boolean;
+  /** Milliseconds between automatic moves. Defaults to 5000. */
   interval?: number;
+  /** The previous button's content. An `svg` replaces the arrow. */
+  previous?: ReactNode;
+  /** The next button's content. An `svg` replaces the arrow. */
+  next?: ReactNode;
+  /** Renders one dot per slide. Defaults to true. */
+  indicators?: boolean;
   className?: string;
 };
 
@@ -39,6 +47,9 @@ export function Carousel({
   label,
   slides,
   onPageChange,
+  previous,
+  next,
+  indicators = true,
   ...options
 }: CarouselProps) {
   return (
@@ -47,7 +58,9 @@ export function Carousel({
       onPageChange={(page) => onPageChange?.(page)}
       {...options}
     >
-      <CarouselPrevious aria-label="Previous slide" />
+      <CarouselPrevious aria-label="Previous slide">
+        {previous}
+      </CarouselPrevious>
       <CarouselViewport>
         <CarouselContent>
           {slides.map((slide) => (
@@ -55,16 +68,18 @@ export function Carousel({
           ))}
         </CarouselContent>
       </CarouselViewport>
-      <CarouselNext aria-label="Next slide" />
-      <CarouselIndicatorGroup aria-label={`Choose a slide in ${label}`}>
-        {slides.map((slide, i) => (
-          <CarouselIndicator
-            key={slide.label}
-            page={i + 1}
-            aria-label={slide.label}
-          />
-        ))}
-      </CarouselIndicatorGroup>
+      <CarouselNext aria-label="Next slide">{next}</CarouselNext>
+      {indicators && (
+        <CarouselIndicatorGroup aria-label={`Choose a slide in ${label}`}>
+          {slides.map((slide, i) => (
+            <CarouselIndicator
+              key={slide.label}
+              page={i + 1}
+              aria-label={slide.label}
+            />
+          ))}
+        </CarouselIndicatorGroup>
+      )}
     </Base>
   );
 }

@@ -2,6 +2,7 @@ import { renderToString } from "@solidjs/web";
 import { expect, test } from "vitest";
 
 import { Button } from "../src/button.tsx";
+import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
 import { TextField } from "../src/field.tsx";
 import { OtpField } from "../src/otp-field.tsx";
@@ -76,6 +77,28 @@ test("the data table shows its empty line when no row is left", () => {
   expect(out).toContain("No invoices yet.");
   expect(out).toContain("0 invoices");
   expect(out).not.toContain('data-slot="pagination"');
+});
+
+test("a carousel takes arrow content and can drop its dots", () => {
+  const slides = [
+    { label: "One", content: "1" },
+    { label: "Two", content: "2" },
+  ];
+  const plain = html(() => <Carousel label="Quotes" slides={slides} />);
+  expect(plain.match(/data-slot="carousel-indicator"/g)).toHaveLength(2);
+
+  const out = html(() => (
+    <Carousel
+      label="Quotes"
+      slides={slides}
+      indicators={false}
+      next={<svg data-arrow="next" />}
+    />
+  ));
+  expect(out).not.toContain('data-slot="carousel-indicator');
+  expect(out).toMatch(
+    /data-slot="carousel-next"[^>]*>\s*<svg data-arrow="next"/,
+  );
 });
 
 test("the code field splits its slots into groups of three", () => {

@@ -15,11 +15,22 @@ carry their own names.
 
 ## Options
 
-| Prop       | Does                                                                    |
-| ---------- | ----------------------------------------------------------------------- |
-| `loop`     | Steps from the last slide back to the first.                            |
-| `interval` | Milliseconds between automatic moves. Rotation starts paused.           |
-| `page`     | Controls the page, from 1, with `onPageChange`. `defaultPage` seeds it. |
+| Prop               | Does                                                                    |
+| ------------------ | ----------------------------------------------------------------------- |
+| `loop`             | Steps from the last slide back to the first.                            |
+| `defaultPlaying`   | Starts rotating, unless the reader prefers reduced motion.              |
+| `interval`         | Milliseconds between automatic moves. Defaults to 5000.                 |
+| `page`             | Controls the page, from 1, with `onPageChange`. `defaultPage` seeds it. |
+| `previous`, `next` | The arrows' content. An `svg` replaces the arrow icon.                  |
+| `indicators`       | Renders one dot per slide. Defaults to `true`.                          |
+
+Rotation pauses while the pointer is over the carousel, the tab is hidden or the
+carousel is off screen. It stops for good once focus moves in or the reader
+changes the slide.
+
+The first slide carries `data-active` while it shows. Style the carousel on its
+first page with
+`[data-slot="carousel"]:has([data-slot="carousel-item"]:first-child[data-active])`.
 
 ## Tokens
 
