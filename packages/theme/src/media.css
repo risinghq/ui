@@ -23,7 +23,14 @@
     background: var(--neutral-3);
   }
 
-  [data-slot="video"] > video,
+  /* In flow, so a box set to aspect-ratio: auto takes the clip's height. */
+  [data-slot="video"] > video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   [data-slot="video-embed"] > :is(img, iframe) {
     position: absolute;
     inset: 0;

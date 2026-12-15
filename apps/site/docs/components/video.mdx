@@ -20,7 +20,12 @@ so a third-party player loads nothing until the reader asks for it.
 | `src`    | both         | The clip, or the player's embed URL.                  |
 | `poster` | both         | The still shown before the clip or the player loads.  |
 | `label`  | `Video`      | Names the pause button. Defaults to "Pause video".    |
+| `toggle` | `Video`      | Renders the pause button. Defaults to `true`.         |
 | `title`  | `VideoEmbed` | Names the play button and the player frame. Required. |
+
+WCAG 2.2.2 asks for a way to pause motion that runs longer than five seconds.
+Turn the button off only for a shorter loop or when the page gives another way
+to stop it.
 
 `VideoEmbed` adds `autoplay=1` to `src`, so the player starts on the click that
 loaded it. Use an embed URL, such as
@@ -32,6 +37,10 @@ loaded it. Use an embed URL, such as
 | ---------------- | ------------------ | ----------------------------- |
 | `--video-ratio`  | `16 / 9`           | The box's aspect ratio.       |
 | `--video-radius` | `var(--radius-lg)` | The corner radius of the box. |
+
+Set `--video-ratio: auto` to size the box by the clip. The clip fills the box,
+so the root's `className` reaches it as `> video`, for example to set
+`object-fit: contain`.
 
 The play button takes `--accent-fill`.
 

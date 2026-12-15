@@ -2,7 +2,7 @@ import { embed, video } from "@risinghq/ui/video";
 
 import "@risinghq/ui/theme/media.css";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 
 const Play = () => (
   <svg
@@ -36,6 +36,8 @@ export type VideoProps = {
   poster?: string;
   /** The toggle's name. Defaults to "Pause video". */
   label?: string;
+  /** Renders the pause button. Defaults to true. */
+  toggle?: boolean;
   class?: string;
   style?: JSX.CSSProperties;
 };
@@ -63,15 +65,17 @@ export function Video(props: VideoProps): JSX.Element {
         preload="none"
         aria-hidden="true"
       />
-      <button
-        type="button"
-        data-slot="video-toggle"
-        aria-label={props.label ?? "Pause video"}
-        aria-pressed="false"
-      >
-        <Pause />
-        <Play />
-      </button>
+      <Show when={props.toggle ?? true}>
+        <button
+          type="button"
+          data-slot="video-toggle"
+          aria-label={props.label ?? "Pause video"}
+          aria-pressed="false"
+        >
+          <Pause />
+          <Play />
+        </button>
+      </Show>
     </div>
   );
 }

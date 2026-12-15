@@ -35,6 +35,8 @@ export type VideoProps = {
   poster?: string;
   /** The toggle's name. Defaults to "Pause video". */
   label?: string;
+  /** Renders the pause button. Defaults to true. */
+  toggle?: boolean;
   className?: string;
   style?: CSSProperties;
 };
@@ -43,7 +45,14 @@ export type VideoProps = {
  * A muted, decorative loop. It plays only while on screen, and holds on its
  * poster under reduced motion or save-data until the reader presses play.
  */
-export function Video({ src, poster, label, className, style }: VideoProps) {
+export function Video({
+  src,
+  poster,
+  label,
+  toggle = true,
+  className,
+  style,
+}: VideoProps) {
   const attach = useCallback(
     (el: HTMLDivElement | null) => (el ? video(el) : undefined),
     [],
@@ -59,15 +68,17 @@ export function Video({ src, poster, label, className, style }: VideoProps) {
         preload="none"
         aria-hidden="true"
       />
-      <button
-        type="button"
-        data-slot="video-toggle"
-        aria-label={label ?? "Pause video"}
-        aria-pressed="false"
-      >
-        <Pause />
-        <Play />
-      </button>
+      {toggle && (
+        <button
+          type="button"
+          data-slot="video-toggle"
+          aria-label={label ?? "Pause video"}
+          aria-pressed="false"
+        >
+          <Pause />
+          <Play />
+        </button>
+      )}
     </div>
   );
 }
