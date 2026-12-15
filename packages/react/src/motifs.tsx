@@ -10,6 +10,8 @@ import {
 } from "@risinghq/ui/polaroids";
 import { rotator } from "@risinghq/ui/rotator";
 import { ticker } from "@risinghq/ui/ticker";
+
+import "@risinghq/ui/theme/motifs.css";
 import {
   Fragment,
   useCallback,
@@ -38,7 +40,7 @@ export function WordRotator({ words, interval, className }: WordRotatorProps) {
       className={className}
       ref={attach}
     >
-      <span className="visually-hidden">{words.join(", ")}</span>
+      <span data-slot="visually-hidden">{words.join(", ")}</span>
       <span data-slot="rotator-track" aria-hidden="true">
         {words.map((word, i) => (
           <span
@@ -237,7 +239,7 @@ export function NumberTicker({
       className={className}
       ref={attach}
     >
-      <span className="visually-hidden">{text}</span>
+      <span data-slot="visually-hidden">{text}</span>
       <span data-slot="ticker-value" aria-hidden="true">
         {text}
       </span>
@@ -269,7 +271,7 @@ export function WordReveal({
     .map((word, i) => ({ word, i, id: `${i} ${word}` }));
   return (
     <Tag data-reveal={`words ${movement}`.trim()} className={className}>
-      <span className="visually-hidden">{text}</span>
+      <span data-slot="visually-hidden">{text}</span>
       <span aria-hidden="true">
         {words.map(({ word, i, id }) => (
           <Fragment key={id}>

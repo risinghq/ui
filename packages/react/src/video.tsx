@@ -1,4 +1,6 @@
 import { embed, video } from "@risinghq/ui/video";
+
+import "@risinghq/ui/theme/media.css";
 import { useCallback, type CSSProperties } from "react";
 
 const Play = () => (

@@ -10,6 +10,8 @@ import {
 } from "@risinghq/ui/polaroids";
 import { rotator } from "@risinghq/ui/rotator";
 import { ticker } from "@risinghq/ui/ticker";
+
+import "@risinghq/ui/theme/motifs.css";
 import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 
@@ -32,7 +34,7 @@ export function WordRotator(props: WordRotatorProps): JSX.Element {
 
   return (
     <span data-slot="rotator" class={props.class} ref={setRoot}>
-      <span class="visually-hidden">{words().join(", ")}</span>
+      <span data-slot="visually-hidden">{words().join(", ")}</span>
       <span data-slot="rotator-track" aria-hidden="true">
         <For each={words()}>
           {(word, i) => (
@@ -231,7 +233,7 @@ function renderTicker(
 ): JSX.Element {
   return (
     <span data-slot="ticker" class={className} ref={ref}>
-      <span class="visually-hidden">{text}</span>
+      <span data-slot="visually-hidden">{text}</span>
       <span data-slot="ticker-value" aria-hidden="true">
         {text}
       </span>
@@ -259,7 +261,7 @@ export function WordReveal(props: WordRevealProps): JSX.Element {
       data-reveal={`words ${props.movement ?? "rise"}`.trim()}
       class={props.class}
     >
-      <span class="visually-hidden">{props.text}</span>
+      <span data-slot="visually-hidden">{props.text}</span>
       <span aria-hidden="true">
         <For each={words()}>
           {(word, i) => (

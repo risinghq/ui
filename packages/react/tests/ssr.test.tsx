@@ -117,7 +117,9 @@ test("renders a ticker's final value and a word reveal's words in order", () => 
   );
   expect(html).toMatch(/data-slot="ticker-value" aria-hidden="true">12,400</);
   expect(html).toMatch(/<h2 data-reveal="words rise">/);
-  expect(html).toContain('<span class="visually-hidden">Ship it fast</span>');
+  expect(html).toContain(
+    '<span data-slot="visually-hidden">Ship it fast</span>',
+  );
   expect(html).toMatch(/style="--i:2">fast</);
 });
 

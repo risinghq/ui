@@ -2,7 +2,7 @@
    @risinghq/ui/rotator, @risinghq/ui/polaroids and @risinghq/ui/ticker.
 
    <span data-slot="rotator">
-     <span class="visually-hidden">Schools, labs, shops</span>
+     <span data-slot="visually-hidden">Schools, labs, shops</span>
      <span data-slot="rotator-track" aria-hidden="true">
        <span data-slot="rotator-word" data-current>Schools</span> ..
      </span>
@@ -21,10 +21,25 @@
      </div>
    </div>
    <span data-slot="ticker">
-     <span class="visually-hidden">12,400</span>
+     <span data-slot="visually-hidden">12,400</span>
      <span data-slot="ticker-value" aria-hidden="true">12,400</span>
    </span> */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
 @layer rising-components {
+  /* The text assistive tech reads in place of the moving copy. */
+  :is([data-slot="rotator"], [data-slot="ticker"], [data-reveal^="words"])
+    > [data-slot="visually-hidden"] {
+    position: absolute;
+    inset: auto;
+    margin: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* Number ticker (@risinghq/ui/ticker). Even-width digits keep the count
      from jittering. */
   [data-slot="ticker"] {
