@@ -1,5 +1,6 @@
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
+import sitemap from "@astrojs/sitemap";
 import solid from "@astrojs/solid-js";
 import { defineConfig } from "astro/config";
 
@@ -97,7 +98,13 @@ export default defineConfig({
     "/react/": "/frameworks/#react",
     "/solid/": "/frameworks/#solid",
   },
-  integrations: [mdx(), react({ include: REACT }), solid({ include: SOLID })],
+  integrations: [
+    mdx(),
+    react({ include: REACT }),
+    solid({ include: SOLID }),
+    // The framed examples are iframe content for the docs, not pages to list.
+    sitemap({ filter: (page) => !page.includes("/examples/") }),
+  ],
   // Code blocks take the theme's colours, not a highlighter's.
   markdown: { syntaxHighlight: false },
   server: {
