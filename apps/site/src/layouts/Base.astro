@@ -28,13 +28,8 @@ const prePaint = prefsPrePaint({ context: !example }) + (example ? shellPrePaint
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    {
-      example ? (
-        <meta name="robots" content="noindex" />
-      ) : (
-        <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-      )
-    }
+    {/* The kit is unfinished: keep every page out of search until it ships. */}
+    <meta name="robots" content="noindex" />
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='1' width='14' height='14' rx='3' fill='%23222'/></svg>"

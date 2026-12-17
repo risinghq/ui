@@ -11,7 +11,6 @@
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/react": "^7.1.10",
-    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/solid-js": "^8.0.1",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
