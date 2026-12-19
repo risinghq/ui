@@ -123,7 +123,7 @@ change: [`accordion.css`](../packages/theme/src/accordion.css),
 [`carousel.css`](../packages/theme/src/carousel.css) and
 [`navigation-menu.css`](../packages/theme/src/navigation-menu.css).
 
-Each of them also has a bare module, such as
+Each of them, and the video, also has a bare module, such as
 [`bare/accordion.tsx`](../packages/solid/src/bare/accordion.tsx), whose parts
 have the behaviour and no look. A bare part keeps its `data-slot` and carries
 `data-bare`. Every kit rule that could select it excludes it with

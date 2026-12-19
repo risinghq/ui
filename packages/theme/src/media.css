@@ -14,7 +14,7 @@
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @layer rising-components {
-  [data-slot="video"],
+  [data-slot="video"]:where(:not([data-bare])),
   [data-slot="video-embed"] {
     position: relative;
     overflow: hidden;
@@ -24,11 +24,11 @@
   }
 
   /* In flow, so a box set to aspect-ratio: auto takes the clip's height. */
-  [data-slot="video"] > video {
+  [data-slot="video"] > video:where(:not([data-bare])) {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: var(--video-fit, cover);
   }
 
   [data-slot="video-embed"] > :is(img, iframe) {
@@ -40,7 +40,7 @@
     object-fit: cover;
   }
 
-  [data-slot="video-toggle"],
+  [data-slot="video-toggle"]:where(:not([data-bare])),
   [data-slot="video-embed-play"] {
     position: absolute;
     display: grid;
@@ -50,7 +50,7 @@
     cursor: pointer;
   }
 
-  [data-slot="video-toggle"] {
+  [data-slot="video-toggle"]:where(:not([data-bare])) {
     inset-inline-end: var(--space-3);
     inset-block-end: var(--space-3);
     width: 2rem;
@@ -59,8 +59,10 @@
     background: oklch(0 0 0 / 0.55);
   }
 
-  [data-slot="video-toggle"][aria-pressed="true"] [data-icon="pause"],
-  [data-slot="video-toggle"]:not([aria-pressed="true"]) [data-icon="play"] {
+  [data-slot="video-toggle"][aria-pressed="true"]:where(:not([data-bare]))
+    [data-icon="pause"],
+  [data-slot="video-toggle"]:not([aria-pressed="true"]):where(:not([data-bare]))
+    [data-icon="play"] {
     display: none;
   }
 

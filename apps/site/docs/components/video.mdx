@@ -37,12 +37,22 @@ loaded it. Use an embed URL, such as
 | ---------------- | ------------------ | ----------------------------- |
 | `--video-ratio`  | `16 / 9`           | The box's aspect ratio.       |
 | `--video-radius` | `var(--radius-lg)` | The corner radius of the box. |
+| `--video-fit`    | `cover`            | How the clip fills the box.   |
 
-Set `--video-ratio: auto` to size the box by the clip. The clip fills the box,
-so the root's `className` reaches it as `> video`, for example to set
-`object-fit: contain`.
+Set `--video-ratio: auto` to size the box by the clip. The play button takes
+`--accent-fill`.
 
-The play button takes `--accent-fill`.
+## Bare parts
+
+`@risinghq/ui/react/bare/video` and `@risinghq/ui/solid/bare/video` export
+`VideoRoot`, `VideoClip` and `VideoToggle`: the behaviour of `Video` with no
+styles. No rule of the kit selects them, so a site's own CSS has nothing to
+undo. Give each part a class, and select `[data-playing]` on the root and
+`[aria-pressed="true"]` on the toggle for their states. `VideoClip` takes the
+attributes of a `<video>`, and its `ref` is that element.
+
+The styled `VideoRoot`, `VideoClip` and `VideoToggle` come from `react/video`
+and `solid/video`.
 
 ## Import
 

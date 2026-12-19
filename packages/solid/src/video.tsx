@@ -1,8 +1,12 @@
-import { embed, video } from "@risinghq/ui/video";
+import { embed } from "@risinghq/ui/video";
 
 import "@risinghq/ui/theme/media.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, Show } from "solid-js";
+
+import { VideoClip, VideoRoot, VideoToggle } from "./video/parts.tsx";
+
+export { VideoClip, VideoRoot, VideoToggle };
 
 const Play = () => (
   <svg
@@ -47,36 +51,16 @@ export type VideoProps = {
  * poster under reduced motion or save-data until the reader presses play.
  */
 export function Video(props: VideoProps): JSX.Element {
-  const [root, setRoot] = createSignal<HTMLElement>();
-  createEffect(root, (el) => (el ? video(el) : undefined));
   return (
-    <div
-      data-slot="video"
-      class={props.class}
-      style={props.style}
-      ref={setRoot}
-    >
-      <video
-        src={props.src}
-        poster={props.poster}
-        muted
-        loop
-        playsinline
-        preload="none"
-        aria-hidden="true"
-      />
+    <VideoRoot class={props.class} style={props.style}>
+      <VideoClip src={props.src} poster={props.poster} />
       <Show when={props.toggle ?? true}>
-        <button
-          type="button"
-          data-slot="video-toggle"
-          aria-label={props.label ?? "Pause video"}
-          aria-pressed="false"
-        >
+        <VideoToggle aria-label={props.label ?? "Pause video"}>
           <Pause />
           <Play />
-        </button>
+        </VideoToggle>
       </Show>
-    </div>
+    </VideoRoot>
   );
 }
 
