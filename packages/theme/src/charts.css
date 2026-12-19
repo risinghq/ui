@@ -129,7 +129,8 @@
   }
 
   [data-slot="chart-labels"] > span {
-    color: var(--series, var(--fg-muted));
+    /* The line's colour, leaned toward the ink until small type reads. */
+    color: color-mix(in oklab, var(--series, var(--fg-muted)) 70%, var(--fg));
     font-weight: var(--weight-medium);
 
     &[data-context] {
