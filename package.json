@@ -86,7 +86,7 @@
     "sdk-css": "bun scripts/sdk-css.ts",
     "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
     "test": "vitest run",
-    "check": "bun run lint && bun run typecheck && bun run test && bun run build:lib && bun run build && bun run size"
+    "check": "bun run lint && bun run build:lib && bun run typecheck && bun run test && bun run build && bun run size"
   },
   "devDependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

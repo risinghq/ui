@@ -9,6 +9,9 @@ bun run dev
 `bun run dev` serves the site with hot reload. [mise.toml](../mise.toml) pins
 Bun and Node.
 
+`apps/demo` imports the built entries, so run `bun run build:lib` before its dev
+server or a typecheck on a fresh checkout. `bun run check` does this itself.
+
 | Command             | Does                                                                   |
 | ------------------- | ---------------------------------------------------------------------- |
 | `mise run check`    | Everything below, then loads each page in headless Chrome.             |
