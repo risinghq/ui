@@ -21,6 +21,7 @@ const ENTRIES = {
   chart: "packages/ui/src/chart.ts",
   video: "packages/ui/src/video.ts",
   cycle: "packages/ui/src/cycle.ts",
+  marquee: "packages/ui/src/marquee.ts",
 };
 
 async function measure(entry: string): Promise<number> {

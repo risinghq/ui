@@ -14,17 +14,15 @@
      ..polaroids, each with --x and --y to fan the pile
      <button data-slot="polaroid-restack" hidden aria-label="..">..</button>
    </div>
-   <div data-slot="marquee" role="group" aria-label=".." [data-direction="reverse"]>
-     <div data-slot="marquee-track">
-       <div data-slot="marquee-group">..items</div>
-       <div data-slot="marquee-group" aria-hidden="true" inert>..the same items</div>
-     </div>
-   </div>
    <span data-slot="ticker">
      <span data-slot="visually-hidden">12,400</span>
      <span data-slot="ticker-value" aria-hidden="true">12,400</span>
-   </span> */
+   </span>
+
+   The marquee's look is marquee.css. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@import "./marquee.css";
 
 @layer rising-components {
   /* The text assistive tech reads in place of the moving copy. */
@@ -190,81 +188,6 @@
     from {
       opacity: 0;
       scale: 0.6;
-    }
-  }
-
-  /* Marquee. At rest the row scrolls by hand and the copy is hidden. With
-     motion on, the track holds two equal groups and slides by half its width,
-     so the copy lands exactly where the first group started. Each group ends
-     in one gap, which keeps the seam as wide as the gaps inside. */
-  [data-slot="marquee"] {
-    --marquee-gap: 2.5rem;
-    --marquee-duration: 40s;
-    --marquee-fade: 3rem;
-    --marquee-shift: -50%;
-    overflow-x: auto;
-    scrollbar-width: thin;
-
-    &:dir(rtl) {
-      --marquee-shift: 50%;
-    }
-  }
-
-  [data-slot="marquee-track"] {
-    display: flex;
-    width: max-content;
-  }
-
-  [data-slot="marquee-group"] {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: var(--marquee-gap);
-    padding-inline-end: var(--marquee-gap);
-
-    &[aria-hidden="true"] {
-      display: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion="off"]) {
-      & [data-slot="marquee"] {
-        overflow: hidden;
-        mask-image: linear-gradient(
-          to right,
-          transparent,
-          #000 var(--marquee-fade),
-          #000 calc(100% - var(--marquee-fade)),
-          transparent
-        );
-      }
-
-      & [data-slot="marquee-group"][aria-hidden="true"] {
-        display: flex;
-      }
-
-      & [data-slot="marquee-track"] {
-        animation: rising-marquee var(--marquee-duration) linear infinite;
-      }
-
-      &
-        [data-slot="marquee"][data-direction="reverse"]
-        [data-slot="marquee-track"] {
-        animation-direction: reverse;
-      }
-
-      &
-        [data-slot="marquee"]:is(:hover, :focus-within)
-        [data-slot="marquee-track"] {
-        animation-play-state: paused;
-      }
-    }
-  }
-
-  @keyframes rising-marquee {
-    to {
-      translate: var(--marquee-shift) 0;
     }
   }
 

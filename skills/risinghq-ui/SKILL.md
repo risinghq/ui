@@ -135,7 +135,9 @@ stuck. `<div data-slot="scroll-progress" aria-hidden="true">` fills as the page
 scrolls, or its nearest scroller with `data-scroll="nearest"`. For a bounded
 region with fading edges use the `@ui-sdk` `ScrollArea`, sized by
 `--scroll-area-height`; for slides use `Carousel`, or `FadeCarousel` to
-crossfade. `components.css` paints them.
+crossfade. `components.css` paints them. For a row that slides in a loop use
+`Marquee`, or `MeasuredMarquee` when the items may not fill the row or the speed
+must be in pixels per second.
 
 Complete when a `ScrollArea` with more content than its height fades its bottom
 edge.

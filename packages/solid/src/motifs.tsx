@@ -15,6 +15,8 @@ import "@risinghq/ui/theme/motifs.css";
 import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 
+import { MarqueeRow, type MarqueeProps } from "./marquee/row.tsx";
+
 export type WordRotatorProps = {
   words: string[];
   /** Milliseconds each word shows. Defaults to 3000. */
@@ -169,15 +171,7 @@ function RestackIcon(): JSX.Element {
   );
 }
 
-export type MarqueeProps = {
-  children: JSX.Element;
-  /** Names the row for assistive tech. */
-  label?: string;
-  /** Slides the row the other way. */
-  reverse?: boolean;
-  class?: string;
-  style?: JSX.CSSProperties;
-};
+export type { MarqueeProps };
 
 /**
  * A row that slides in a loop and pauses under the pointer or focus. The
@@ -185,24 +179,7 @@ export type MarqueeProps = {
  * closes the loop. Under reduced motion the row holds still and scrolls.
  */
 export function Marquee(props: MarqueeProps): JSX.Element {
-  return (
-    <div
-      data-slot="marquee"
-      role={props.label ? "group" : undefined}
-      aria-label={props.label}
-      data-direction={props.reverse ? "reverse" : undefined}
-      class={props.class}
-      style={props.style}
-    >
-      <div data-slot="marquee-track">
-        {/* Each read of props.children builds fresh nodes for its group. */}
-        <div data-slot="marquee-group">{props.children}</div>
-        <div data-slot="marquee-group" aria-hidden="true" inert>
-          {props.children}
-        </div>
-      </div>
-    </div>
-  );
+  return <MarqueeRow {...props} />;
 }
 
 export type NumberTickerProps = {

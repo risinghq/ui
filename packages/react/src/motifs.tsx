@@ -19,6 +19,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { MarqueeRow, type MarqueeProps } from "./marquee/row.tsx";
+
 export type WordRotatorProps = {
   words: string[];
   /** Milliseconds each word shows. Defaults to 3000. */
@@ -174,45 +176,15 @@ export function PolaroidStack({
   );
 }
 
-export type MarqueeProps = {
-  children: ReactNode;
-  /** Names the row for assistive tech. */
-  label?: string;
-  /** Slides the row the other way. */
-  reverse?: boolean;
-  className?: string;
-  style?: CSSProperties;
-};
+export type { MarqueeProps };
 
 /**
  * A row that slides in a loop and pauses under the pointer or focus. The
  * children render twice; the copy, hidden from assistive tech and focus,
  * closes the loop. Under reduced motion the row holds still and scrolls.
  */
-export function Marquee({
-  children,
-  label,
-  reverse,
-  className,
-  style,
-}: MarqueeProps) {
-  return (
-    <div
-      data-slot="marquee"
-      role={label ? "group" : undefined}
-      aria-label={label}
-      data-direction={reverse ? "reverse" : undefined}
-      className={className}
-      style={style}
-    >
-      <div data-slot="marquee-track">
-        <div data-slot="marquee-group">{children}</div>
-        <div data-slot="marquee-group" aria-hidden="true" inert>
-          {children}
-        </div>
-      </div>
-    </div>
-  );
+export function Marquee(props: MarqueeProps) {
+  return <MarqueeRow {...props} />;
 }
 
 export type NumberTickerProps = {
