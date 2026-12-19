@@ -113,7 +113,8 @@ imports the theme. web.css nests its rules in a `ui-sdk` layer inside
 there. The `rising-components` rules then paint each part. `index.css` and
 `tailwind.css` declare the full order, so a site that imports `components.css`
 after the theme gets it. A component whose sheet is not `components.css` imports
-its own: the video imports `media.css` and the motifs import `motifs.css`.
+its own: the video imports `media.css`, the motifs import `motifs.css`, which
+brings in `marquee.css`, and the measured marquee imports `marquee.css` alone.
 
 `DRAWN` in [`sdk-css.ts`](../scripts/sdk-css.ts) lists the components the kit
 draws in full. Their rules are left out of `sdk.css`, and one sheet named after
@@ -247,6 +248,11 @@ now. Its clock is an interval, or a media element's time against a list of cues.
 It sleeps until the next cue and stops off screen. It reports the index and the
 caller paints it. The word rotator and the fade carousel run on it.
 
+[`marquee.ts`](../packages/ui/src/marquee.ts) measures a marquee on every
+resize. It reports how many copies of the items cover the row, and the caller
+renders them. Given a speed, it sets the time of one loop and keeps the row
+where it is. `MeasuredMarquee` runs on it; `Marquee` is CSS alone.
+
 `mount` sizes the backing store to the canvas's box at up to 2 device pixels,
 capped at `maxWidth`. It draws only while the canvas is on screen, the document
 is visible and the canvas is not hidden by CSS, so a sticky stage's inactive
@@ -346,6 +352,7 @@ collapsed rail:
 | [`./carousel`](../packages/solid/src/carousel.tsx)                         | `Carousel` (`label`, `slides`, `loop`, `interval`) and its eight parts                                                                                                                                                                                                                                 |
 | [`./fade-carousel`](../packages/solid/src/fade-carousel.tsx)               | `FadeCarousel`, which takes the props of `Carousel` and fades, and its seven parts                                                                                                                                                                                                                     |
 | [`./bare/fade-carousel`](../packages/solid/src/bare/fade-carousel.tsx)     | The same parts and `FadeCarouselPlayToggle` with no look                                                                                                                                                                                                                                               |
+| [`./measured-marquee`](../packages/solid/src/measured-marquee.tsx)         | `MeasuredMarquee`, which takes the props of `Marquee` and `speed`, and fills the row                                                                                                                                                                                                                   |
 | [`./bare/carousel`](../packages/solid/src/bare/carousel.tsx)               | The same parts and `CarouselPlayToggle` with no look                                                                                                                                                                                                                                                   |
 
 `AppShell` and `SiteHeader` call `startShell()` while they are mounted. `Panel`

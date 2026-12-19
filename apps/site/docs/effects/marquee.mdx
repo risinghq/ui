@@ -1,3 +1,4 @@
+import { ShortMarquee } from "../../src/solid/demos/marquee-measured.tsx";
 import { Marquees } from "../../src/solid/demos/marquee.tsx";
 
 ## Example
@@ -24,10 +25,34 @@ import { Marquee } from "@risinghq/ui/solid/motifs";
 </Marquee>;
 ```
 
-`label` names the row. `reverse` slides it the other way. React takes the same
-props from `@risinghq/ui/react/motifs`, with `className`.
+`label` names the row. `reverse` slides it the other way. `pauseOnHover={false}`
+keeps it moving under the pointer; keyboard focus still holds it. React takes
+the same props from `@risinghq/ui/react/motifs`, with `className`.
+
+## Short lists and a fixed speed
+
+`MeasuredMarquee` takes the same props and measures the row. It repeats the
+items until they cover it, so three items leave no gap on a wide screen. `speed`
+sets pixels per second, and the pace stays the same when the list changes.
+
+<div class="demo-slot">
+  <ShortMarquee client:load />
+</div>
+
+```tsx
+import { MeasuredMarquee } from "@risinghq/ui/solid/measured-marquee";
+
+<MeasuredMarquee label="Modules" speed={40}>
+  <span>Invoices</span>
+  <span>Payroll</span>
+</MeasuredMarquee>;
+```
+
+Without `speed`, `--marquee-duration` sets the pace.
 
 ## Tokens
+
+Set them on the row or on anything around it.
 
 | Token                | Default  | Sets                                    |
 | -------------------- | -------- | --------------------------------------- |
@@ -51,3 +76,4 @@ Without a framework, write both groups. No script is needed.
 ```
 
 `data-direction="reverse"` on the root slides the row the other way.
+`data-hover="run"` keeps it moving under the pointer.

@@ -1,0 +1,86 @@
+/* The marquee's look, for Marquee and MeasuredMarquee.
+
+   <div data-slot="marquee" role="group" aria-label=".." [data-direction="reverse"] [data-hover="run"]>
+     <div data-slot="marquee-track">
+       <div data-slot="marquee-group">..items</div>
+       <div data-slot="marquee-group" aria-hidden="true" inert>..the same items</div>
+     </div>
+   </div>
+
+   A site adjusts it through --marquee-gap, --marquee-duration and
+   --marquee-fade, set on the root or on anything around it. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  /* At rest the row scrolls by hand and the copies are hidden. With motion
+     on, the track holds --marquee-copies equal groups and slides by the width
+     of one, so a copy lands exactly where the first group started. Each group
+     ends in one gap, which keeps the seam as wide as the gaps inside. */
+  [data-slot="marquee"] {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  [data-slot="marquee-track"] {
+    --marquee-shift: calc(-100% / var(--marquee-copies, 2));
+    display: flex;
+    width: max-content;
+
+    &:dir(rtl) {
+      --marquee-shift: calc(100% / var(--marquee-copies, 2));
+    }
+  }
+
+  [data-slot="marquee-group"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--marquee-gap, 2.5rem);
+    padding-inline-end: var(--marquee-gap, 2.5rem);
+
+    &[aria-hidden="true"] {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) {
+      & [data-slot="marquee"] {
+        overflow: hidden;
+        mask-image: linear-gradient(
+          to right,
+          transparent,
+          #000 var(--marquee-fade, 3rem),
+          #000 calc(100% - var(--marquee-fade, 3rem)),
+          transparent
+        );
+      }
+
+      & [data-slot="marquee-group"][aria-hidden="true"] {
+        display: flex;
+      }
+
+      & [data-slot="marquee-track"] {
+        animation: rising-marquee var(--marquee-duration, 40s) linear infinite;
+      }
+
+      &
+        [data-slot="marquee"][data-direction="reverse"]
+        [data-slot="marquee-track"] {
+        animation-direction: reverse;
+      }
+
+      &
+        [data-slot="marquee"]:is(:focus-within, :hover:not([data-hover="run"]))
+        [data-slot="marquee-track"] {
+        animation-play-state: paused;
+      }
+    }
+  }
+
+  @keyframes rising-marquee {
+    to {
+      translate: var(--marquee-shift) 0;
+    }
+  }
+}
