@@ -162,20 +162,35 @@ plan dropped. They never return a kept node, because lightningcss's JS AST round
 trip prints `5%` as `5.0%`. With `prune: false` the visitor only rewrites the
 pinned selectors.
 
-[`packages/build/src/vite.ts`](../packages/build/src/vite.ts) is the `./vite`
-export. Its `load` hook fails the build on a sheet imported with `?url`, `?raw`
-or `?inline`: such a sheet reaches the page through a script, outside the HTML
-Vite links, and its rules are never pruned. Its `transform` hook runs after Vite
-compiles a sheet, and folds any sheet that names `data-theme` or `data-context`
-with `prune: false`. It keeps the last result per sheet across plugin instances,
-so Astro's environments and repeated builds in one process compile each sheet
-once. `renderChunk` collects the words of every tree-shaken chunk, and
-`transformIndexHtml` the words of each page's markup: tag names, attribute
-names, attribute values other than URLs and prose such as `alt` or `title`, and
-inline scripts and styles. Text between tags does not count. `generateBundle`
-then prunes each emitted `.css` file against those words plus the `var()` reads
-of the other emitted sheets, so a property one chunk sets and another reads
-stays.
+[`packages/build/src/pin.ts`](../packages/build/src/pin.ts) is the Vite plugin
+that pins the theme in dev and build. Its `load` hook fails the build on a sheet
+imported with `?url`, `?raw` or `?inline`: such a sheet reaches the page through
+a script, outside the HTML Vite links, and its rules are never pruned. Its
+`transform` hook runs after Vite compiles a sheet, and folds any sheet that
+names `data-theme` or `data-context` with `prune: false`. It keeps the last
+result per sheet across plugin instances, so Astro's environments and repeated
+builds in one process compile each sheet once.
+
+[`packages/build/src/prune.ts`](../packages/build/src/prune.ts) prunes the
+sheets of one build against the words the build uses, plus the `var()` reads of
+the other sheets, so a property one sheet sets and another reads stays. The
+words of a page's markup are tag names, attribute names, attribute values other
+than URLs and prose such as `alt` or `title`, and inline scripts and styles.
+Text between tags does not count.
+
+Two exports add the words and decide when to prune:
+
+- [`packages/build/src/vite.ts`](../packages/build/src/vite.ts) is `./vite`. It
+  collects the words of every tree-shaken chunk in `renderChunk` and of each
+  page in `transformIndexHtml`, and prunes the emitted `.css` files in
+  `generateBundle`. It fails inside Astro.
+- [`packages/build/src/astro.ts`](../packages/build/src/astro.ts) is `./astro`.
+  Astro emits its sheets from the server build, before the client build names
+  what an island adds. The integration waits for `astro:build:done`, reads the
+  scripts and pages Astro wrote, and prunes the sheets in place, inlined ones
+  included. A sheet from `public/` or an `is:inline` style stays as written. An
+  inlined sheet also stays whole when the site sets a content security policy,
+  which lists its hash.
 
 [`packages/build/src/fold.ts`](../packages/build/src/fold.ts) then inlines each
 constant token. A token folds when the sheet sets it once, in a `:root` rule
@@ -184,7 +199,7 @@ other sheet names it. A value that would join the word next to its read, as
 `var(--n)px` would, is inlined with a space before that word. The sheet is
 minified again so lightningcss computes the `calc()` and colour the literal
 makes. A token whose reads would grow the sheet stays a `var()`. Before folding,
-`generateBundle` warns for each text role in
+`pruneSheets` warns for each text role in
 [`packages/build/src/contrast.ts`](../packages/build/src/contrast.ts) that falls
 below WCAG AA in a colour scheme the sheet allows.
 [`packages/build/src/scan.ts`](../packages/build/src/scan.ts) holds the

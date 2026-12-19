@@ -1,0 +1,90 @@
+/**
+ * Pins the theme and context: every compiled style sheet that names
+ * `data-theme` or `data-context` is compiled as if <html> wore the given
+ * values, as `uiVisitor` does. It warns when a sheet sets a kit token again in
+ * `rising-tokens` (`brandInTokens`). A sheet imported with `?url`, `?raw` or
+ * `?inline` fails the build: every sheet enters as a plain import.
+ */
+import type { Plugin } from "vite";
+
+import { compile } from "./prune.ts";
+
+export interface UiPluginOptions {
+  /** The theme the app wears; omit for the default look. */
+  theme?: string;
+  /** `app` or `site`; omit for `site`. */
+  context?: string;
+  /**
+   * Globs, against Vite's root, of files whose markup the bundle never
+   * renders, such as a static generator's templates built after the sheet.
+   */
+  content?: string[];
+}
+
+const CSS = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
+// Queries that hand a sheet to a script as a URL or a string. Such a sheet
+// skips the HTML Vite links and keeps rules the kit cannot see used.
+const SIDE_DOOR = /[?&](?:url|raw|inline)(?=&|=|$)/;
+const PINNED = /data-(?:theme|context)/;
+
+// Pinning is a pure function of the options and the sheet. Astro's client and
+// server environments, and every build one process runs, compile the same
+// sheets, so the last result for each sheet is shared across plugin instances.
+const pinnedSheets = new Map<string, { code: string; css: string }>();
+
+function pin(
+  id: string,
+  code: string,
+  options: UiPluginOptions,
+  onBrandInTokens: (names: string[]) => void,
+): string {
+  const key = JSON.stringify([options.theme, options.context, id]);
+  const last = pinnedSheets.get(key);
+  if (last?.code === code) return last.css;
+  const css = compile(
+    id,
+    code,
+    { ...options, prune: false, onBrandInTokens },
+    false,
+  );
+  pinnedSheets.set(key, { code, css });
+  return css;
+}
+
+export function pinning(options: UiPluginOptions) {
+  return {
+    name: "risinghq-ui-pin",
+    // The kit ships TypeScript source and ui-sdk's Solid parts ship JSX, so a
+    // server build compiles both. Node cannot load either.
+    config: () => ({
+      ssr: { noExternal: ["@risinghq/ui", "@ui-sdk/solid"] },
+    }),
+    // A pre load runs before Vite's CSS plugin turns the query into a module.
+    load: {
+      order: "pre",
+      handler(id) {
+        if (!CSS.test(id) || !SIDE_DOOR.test(id)) return null;
+        const file = id.slice(0, id.indexOf("?"));
+        this.error(
+          `${file} is imported with ${id.slice(id.indexOf("?"))}. ` +
+            `Import it as a plain module, \`import "./${file.split("/").pop()}"\`, ` +
+            `so Vite links it in the page and the ui plugin prunes it.`,
+        );
+      },
+    },
+    // A normal-order transform runs after Vite's CSS compile and before the
+    // sheet becomes a module, so it sees plain CSS.
+    transform(code, id) {
+      if (!CSS.test(id)) return null;
+      if (!PINNED.test(code)) return null;
+      const css = pin(id, code, options, (names) =>
+        this.warn(
+          `${id.split("?")[0]} sets ${names.join(", ")} again on :root in rising-tokens, ` +
+            `so every [data-context] resets them. Declare a brand in ` +
+            `@layer rising-brand { :root, [data-context] { ... } }.`,
+        ),
+      );
+      return { code: css, map: null };
+    },
+  } satisfies Plugin;
+}
