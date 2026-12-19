@@ -2,6 +2,7 @@ import { Ascii } from "@risinghq/ui/solid/ascii";
 import { Switch } from "@risinghq/ui/solid/checkbox";
 import { Dither } from "@risinghq/ui/solid/dither";
 import { Playground } from "@risinghq/ui/solid/docs";
+import { Engraving } from "@risinghq/ui/solid/engraving";
 import { TextField } from "@risinghq/ui/solid/field";
 import { Fluid } from "@risinghq/ui/solid/fluid";
 import { Slider } from "@risinghq/ui/solid/range";
@@ -33,10 +34,12 @@ import { FRAMEWORKS, snippet, type Framework } from "../motion/snippet.ts";
 
 type Scene = Component<Record<string, unknown> & { "aria-label": string }>;
 
-const SCENES = { ascii: Ascii, dither: Dither, fluid: Fluid } as Record<
-  Exclude<EffectName, "shot">,
-  Scene
->;
+const SCENES = {
+  ascii: Ascii,
+  dither: Dither,
+  engraving: Engraving,
+  fluid: Fluid,
+} as Record<Exclude<EffectName, "shot">, Scene>;
 
 // The select cannot hold an empty value, and the effects use "" for null.
 const NONE = "none";

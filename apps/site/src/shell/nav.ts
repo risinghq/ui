@@ -360,6 +360,11 @@ export const NAV: Group[] = [
           "A picture drawn in a few tones through a Bayer matrix or noise.",
         ],
         [
+          "engraving",
+          "Engraving",
+          "A turning solid drawn in stacked contour lines.",
+        ],
+        [
           "fluid",
           "Fluid background",
           "A twisted four-colour gradient with a ripple under the caret.",

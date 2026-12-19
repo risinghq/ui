@@ -3,6 +3,7 @@
 // of an array option.
 import { STAGES as ASCII_STAGES, ascii } from "@risinghq/ui/ascii";
 import { PATTERNS, STAGES as DITHER_STAGES, dither } from "@risinghq/ui/dither";
+import { engraving } from "@risinghq/ui/engraving";
 import { STAGES as FLUID_STAGES, fluid } from "@risinghq/ui/fluid";
 import { STAGES as SHOT_STAGES, shot } from "@risinghq/ui/shot";
 
@@ -37,7 +38,7 @@ export type Effect = {
   controls: Control[];
 };
 
-export type EffectName = "ascii" | "dither" | "fluid" | "shot";
+export type EffectName = "ascii" | "dither" | "engraving" | "fluid" | "shot";
 
 const CLIP = "/hand/hand.mp4";
 
@@ -136,6 +137,41 @@ export const EFFECTS: Record<EffectName, Effect> = {
       { kind: "toggle", key: "rim", label: "Rim" },
       { kind: "toggle", key: "reveal", label: "Reveal" },
       { kind: "toggle", key: "pointer", label: "Pointer swell" },
+    ],
+  },
+  engraving: {
+    name: "engraving",
+    component: "Engraving",
+    defaults: engraving.defaults,
+    base: { paper: "var(--surface-sunken)" },
+    controls: [
+      { kind: "range", key: "cuts", label: "Cuts", min: 12, max: 90, step: 1 },
+      { kind: "range", key: "turn", label: "Turn", min: 0, max: 1, step: 0.01 },
+      { kind: "range", key: "spin", label: "Spin", min: 0, max: 12, step: 0.5 },
+      {
+        kind: "range",
+        key: "tilt",
+        label: "Tilt",
+        min: -0.2,
+        max: 0.2,
+        step: 0.01,
+      },
+      {
+        kind: "range",
+        key: "roll",
+        label: "Roll",
+        min: -0.2,
+        max: 0.2,
+        step: 0.01,
+      },
+      {
+        kind: "range",
+        key: "line",
+        label: "Line",
+        min: 0.5,
+        max: 3,
+        step: 0.25,
+      },
     ],
   },
   fluid: {
