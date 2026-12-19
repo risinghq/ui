@@ -40,6 +40,25 @@
     scrollbar-width: none;
   }
 
+  /* Every slide of a fade fills the same cell, and the tallest sets its
+     height. */
+  [data-slot="carousel-viewport"][data-transition="fade"]:where(
+      :not([data-bare])
+    ) {
+    display: grid;
+
+    & > [data-slot="carousel-item"]:where(:not([data-bare])) {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transition: opacity var(--carousel-fade-duration, var(--duration-slow))
+        var(--ease-out);
+
+      &[data-active] {
+        opacity: 1;
+      }
+    }
+  }
+
   [data-slot="carousel-content"]:where(:not([data-bare])) {
     display: flex;
     gap: var(--carousel-gap, calc(var(--control) / 2));

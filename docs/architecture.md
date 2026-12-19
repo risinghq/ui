@@ -245,7 +245,7 @@ use it.
 [`cycle.ts`](../packages/ui/src/cycle.ts) picks which of several things shows
 now. Its clock is an interval, or a media element's time against a list of cues.
 It sleeps until the next cue and stops off screen. It reports the index and the
-caller paints it. The word rotator runs on it.
+caller paints it. The word rotator and the fade carousel run on it.
 
 `mount` sizes the backing store to the canvas's box at up to 2 device pixels,
 capped at `maxWidth`. It draws only while the canvas is on screen, the document
@@ -344,6 +344,8 @@ collapsed rail:
 | [`./pagination`](../packages/solid/src/pagination.tsx)                     | `Pagination` (`pageCount`, `onPageChange` or `getHref`)                                                                                                                                                                                                                                                |
 | [`./scroll-area`](../packages/solid/src/scroll-area.tsx)                   | `ScrollArea` (`label`, `height`)                                                                                                                                                                                                                                                                       |
 | [`./carousel`](../packages/solid/src/carousel.tsx)                         | `Carousel` (`label`, `slides`, `loop`, `interval`) and its eight parts                                                                                                                                                                                                                                 |
+| [`./fade-carousel`](../packages/solid/src/fade-carousel.tsx)               | `FadeCarousel`, which takes the props of `Carousel` and fades, and its seven parts                                                                                                                                                                                                                     |
+| [`./bare/fade-carousel`](../packages/solid/src/bare/fade-carousel.tsx)     | The same parts and `FadeCarouselPlayToggle` with no look                                                                                                                                                                                                                                               |
 | [`./bare/carousel`](../packages/solid/src/bare/carousel.tsx)               | The same parts and `CarouselPlayToggle` with no look                                                                                                                                                                                                                                                   |
 
 `AppShell` and `SiteHeader` call `startShell()` while they are mounted. `Panel`
