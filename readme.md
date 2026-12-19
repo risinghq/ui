@@ -33,8 +33,8 @@ import { Fluid } from "@risinghq/ui/react/fluid";
 ```
 
 The components and theme ship as TypeScript and CSS source; the project's Vite,
-Astro or Bun build compiles them. The Vite plugin at `@risinghq/ui/vite` ships
-as JavaScript.
+Astro or Bun build compiles them. The Vite plugin at `@risinghq/ui/vite` and the
+Astro integration at `@risinghq/ui/astro` ship as JavaScript.
 
 ## Features
 
@@ -45,10 +45,10 @@ as JavaScript.
   playful products. Two size contexts: `site` for pages people read and `app`
   for screens people work in, set with `data-context`.
   `@risinghq/ui/theme/tailwind.css` maps the tokens to Tailwind v4 utilities.
-  The `@risinghq/ui/vite` plugin, or the `@risinghq/ui/build` lightningcss
-  visitor, fixes the theme and context at build time and drops the CSS an app
-  never uses. The plugin then inlines the tokens nothing overrides and warns
-  when a text colour falls below WCAG AA contrast.
+  The `@risinghq/ui/vite` plugin, the `@risinghq/ui/astro` integration or the
+  `@risinghq/ui/build` lightningcss visitor fixes the theme and context at build
+  time and drops the CSS an app never uses. The first two then inline the tokens
+  nothing overrides and warn when a text colour falls below WCAG AA contrast.
 - **Components.** `@risinghq/ui/theme/components.css` paints the headless
   [@ui-sdk](https://github.com/vercel-labs/ui) components from the tokens in
   every framework, since it targets the `data-slot` attributes each adapter

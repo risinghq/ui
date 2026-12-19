@@ -167,6 +167,17 @@ const round = (n: number) => Math.round(n * 100) / 100;
 const finite = (v: number | null | undefined): v is number =>
   typeof v === "number" && Number.isFinite(v);
 
+const CONTEXT = "var(--chart-context)";
+// Whole names: the build keeps only the custom properties a module spells out.
+const PALETTE = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+];
+
 /** The palette colour of a series, or the context grey under a highlight. */
 function mark(input: ChartInput, series: Series, place: number): Mark {
   const context =
@@ -174,7 +185,7 @@ function mark(input: ChartInput, series: Series, place: number): Mark {
   const slot = input.highlight !== undefined ? 1 : (series.color ?? place + 1);
   return {
     name: series.name,
-    color: context ? "var(--chart-context)" : `var(--chart-${slot})`,
+    color: context ? CONTEXT : (PALETTE[slot - 1] ?? CONTEXT),
     context,
   };
 }

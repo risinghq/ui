@@ -28,6 +28,7 @@ a project installs only what its imports use:
 | `@risinghq/ui/solid`, `/react`       | The framework (`solid-js` and `@solidjs/web`, or `react` and `react-dom`), and for components `@ui-sdk/core` with `@ui-sdk/solid` or `@ui-sdk/react` |
 | `@risinghq/ui/theme/tailwind.css`    | `tailwindcss`                                                                                                                                        |
 | `@risinghq/ui/vite`                  | `vite`, `lightningcss`                                                                                                                               |
+| `@risinghq/ui/astro`                 | `astro`, `lightningcss`                                                                                                                              |
 | `@risinghq/ui/build`                 | `lightningcss`                                                                                                                                       |
 | `ui diff` (the command)              | `playwright`                                                                                                                                         |
 
@@ -63,8 +64,19 @@ export default defineConfig({
 It compiles the theme's `[data-theme]` and `[data-context]` rules into `:root`
 in dev and build. In a build it drops from each emitted `.css` file every rule,
 custom property, `@keyframes` and `@property` that no module or HTML page uses.
-Astro takes the same plugin in `vite.plugins`. The project adds `vite` and
-`lightningcss` as dev dependencies.
+The project adds `vite` and `lightningcss` as dev dependencies.
+
+An Astro project adds the integration instead, with the same options. It prunes
+the finished site, so the rules an island adds in the browser stay:
+
+```ts
+import { defineConfig } from "astro/config";
+import { ui } from "@risinghq/ui/astro";
+
+export default defineConfig({
+  integrations: [ui({ theme: "console", context: "app" })],
+});
+```
 
 A static generator that renders its pages outside the Vite bundle names its
 templates, so the classes they use count:

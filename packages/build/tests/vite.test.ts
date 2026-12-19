@@ -99,6 +99,19 @@ describe("ui vite plugin", () => {
     );
   });
 
+  it("keeps the colour of every chart series", async () => {
+    const slots = [1, 2, 3, 4, 5, 6];
+    const chart = fileURLToPath(
+      new URL("../../ui/src/chart.ts", import.meta.url),
+    );
+    const root = app(
+      `:root { ${slots.map((n) => `--chart-${n}: red;`).join(" ")} }`,
+      `import { lineChart } from ${JSON.stringify(chart)};\nconsole.log(lineChart);`,
+    );
+    const css = await builtCss(root, {});
+    expect(slots.filter((n) => css.includes(`--chart-${n}:`))).toEqual(slots);
+  });
+
   it("keeps every rule in dev and still resolves the theme", async () => {
     const root = app(SHEET);
     const server = await createServer({

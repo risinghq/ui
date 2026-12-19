@@ -56,8 +56,9 @@ their faces.
 
 An app with one look sets it in the build, not the markup. In a Vite project,
 add `ui({ theme: "console", context: "app" })` from `@risinghq/ui/vite` to
-`plugins` and leave `<html>` without `data-theme` or `data-context`. The plugin
-folds the theme into `:root` and drops the CSS the app never uses.
+`plugins` and leave `<html>` without `data-theme` or `data-context`. In an Astro
+project, add the same call from `@risinghq/ui/astro` to `integrations`. It folds
+the theme into `:root` and drops the CSS the app never uses.
 
 A project with its own brand writes its tokens after the theme import, in
 `@layer rising-brand { :root, [data-context] { ... } }`, the shape of the files
