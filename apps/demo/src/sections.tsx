@@ -7,6 +7,7 @@ import {
   Pricing,
   Testimonials,
 } from "@risinghq/ui/solid/blocks";
+import { LinkButton } from "@risinghq/ui/solid/button";
 import { Badge, Table } from "@risinghq/ui/solid/elements";
 import { FooterSection, SiteFooter, SiteLogo } from "@risinghq/ui/solid/shell";
 import { For } from "solid-js";
@@ -20,17 +21,12 @@ export const Opening = () => (
       lead="Weir counts every call, prices it by your plan and sends the invoice. You write one line of code."
       actions={
         <>
-          <a
-            data-slot="button"
-            data-variant="primary"
-            data-size="lg"
-            href="#plans"
-          >
+          <LinkButton variant="primary" size="lg" href="#plans">
             Start metering
-          </a>
-          <a data-slot="button" data-size="lg" href="#price">
+          </LinkButton>
+          <LinkButton size="lg" href="#price">
             Try the estimator
-          </a>
+          </LinkButton>
         </>
       }
       media={<Flow />}
@@ -134,13 +130,9 @@ export const Quotes = () => (
 );
 
 const choose = (label: string, primary = false) => (
-  <a
-    data-slot="button"
-    data-variant={primary ? "primary" : undefined}
-    href="#plans"
-  >
+  <LinkButton variant={primary ? "primary" : "secondary"} href="#plans">
     {label}
-  </a>
+  </LinkButton>
 );
 
 export const Plans = () => (
@@ -215,9 +207,9 @@ export const Closing = () => (
     title="Put a gauge on your API"
     lead="Send your first event in five minutes."
     actions={
-      <a data-slot="button" data-variant="primary" data-size="lg" href="#plans">
+      <LinkButton variant="primary" size="lg" href="#plans">
         Start metering
-      </a>
+      </LinkButton>
     }
   />
 );
