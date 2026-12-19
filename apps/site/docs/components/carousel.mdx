@@ -1,3 +1,7 @@
+---
+parts: [Carousel, FadeCarousel]
+---
+
 import Live from "../../src/shell/Live.astro";
 import { Carousels } from "../../src/solid/demos/carousel.tsx";
 import Fade from "../../src/solid/demos/carousel/fade.tsx";
@@ -52,9 +56,9 @@ in an element of your own to place them anywhere else.
 
 ## Fade
 
-`FadeCarousel` from `@risinghq/ui/solid/fade-carousel` takes the same props,
-stacks the slides in one place and fades from one to the next. It has the arrows
-and the dots, and no swipe. The tallest slide sets the height.
+`FadeCarousel` takes the same props, stacks the slides in one place and fades
+from one to the next. It has the arrows and the dots, and no swipe. The tallest
+slide sets the height.
 
 <Live name="carousel/fade">
   <Fade client:load />

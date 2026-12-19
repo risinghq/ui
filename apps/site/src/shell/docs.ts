@@ -7,8 +7,9 @@ type Doc = {
   Content: (props: Record<string, unknown>) => unknown;
   getHeadings: () => MarkdownHeading[];
   /** `lead: own` drops the description lead; `page: home` drops the page
-      frame, so the page writes its own hero. Astro reserves `layout`. */
-  frontmatter: { lead?: "own"; page?: "home" };
+      frame, so the page writes its own hero. Astro reserves `layout`. `parts`
+      names the components the page documents, when its slug does not. */
+  frontmatter: { lead?: "own"; page?: "home"; parts?: string[] };
 };
 
 const DOCS = import.meta.glob<Doc>("../../docs/**/*.mdx", { eager: true });

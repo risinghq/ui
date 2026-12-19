@@ -1,3 +1,7 @@
+---
+parts: [LineChart, BarChart]
+---
+
 import { BarCharts, LineCharts } from "../../src/solid/demos/chart.tsx";
 
 ## Example
@@ -42,7 +46,7 @@ accent, and the rest turn with the accent's hue, so a theme recolours every
 chart. A series takes the colour of its place in the list; `color: 3` on a
 series picks a slot.
 
-## Solid
+## Usage
 
 ```tsx
 import { BarChart, LineChart } from "@risinghq/ui/solid/chart";
@@ -54,10 +58,6 @@ import { BarChart, LineChart } from "@risinghq/ui/solid/chart";
   references={[{ value: 600, label: "Goal" }]}
 />;
 ```
-
-## React
-
-`@risinghq/ui/react/chart` exports the same components with the same props.
 
 ## Geometry
 
