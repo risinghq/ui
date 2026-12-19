@@ -1,17 +1,18 @@
-// A word rotator's behaviour, for any framework's markup: every `interval`
-// milliseconds the next word rises in as the current one leaves. It runs only
-// while the rotator is on screen in a visible tab. With motion off the words
-// still change, without movement (motifs.css).
+// A word rotator's behaviour, for any framework's markup: on each turn of the
+// clock (cycle.ts) the next word rises in as the current one leaves. With
+// motion off the words still change, without movement (motifs.css).
 //
 // The markup, inside the root:
 //   [data-slot="rotator-word"]  one per word, in order
 // The shown word carries data-current and the word leaving carries
 // data-leaving.
 
-import { watchPresence } from "./presence.ts";
+import { cycle, type CycleClock } from "./cycle.ts";
+
+export type { CycleClock, MediaClock } from "./cycle.ts";
 
 /** Starts the rotator in `root`. Returns the teardown. */
-export function rotator(root: HTMLElement, interval = 3000): () => void {
+export function rotator(root: HTMLElement, clock?: CycleClock): () => void {
   const words = [
     ...root.querySelectorAll<HTMLElement>('[data-slot="rotator-word"]'),
   ];
@@ -19,7 +20,6 @@ export function rotator(root: HTMLElement, interval = 3000): () => void {
     0,
     words.findIndex((w) => w.hasAttribute("data-current")),
   );
-  let timer: ReturnType<typeof setInterval> | undefined;
 
   function show(next: number) {
     for (const [i, word] of words.entries()) {
@@ -30,20 +30,10 @@ export function rotator(root: HTMLElement, interval = 3000): () => void {
   }
 
   show(index);
-  if (words.length < 2) return () => {};
-
-  const presence = watchPresence(root, () => {
-    const running = presence.shown();
-    if (running && timer === undefined)
-      timer = setInterval(() => show((index + 1) % words.length), interval);
-    else if (!running && timer !== undefined) {
-      clearInterval(timer);
-      timer = undefined;
-    }
+  return cycle(root, {
+    count: words.length,
+    start: index,
+    clock,
+    onChange: show,
   });
-
-  return () => {
-    presence.destroy();
-    clearInterval(timer);
-  };
 }

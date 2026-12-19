@@ -23,11 +23,49 @@ import { WordRotator } from "@risinghq/ui/solid/motifs";
 `interval` sets the milliseconds each word shows. It defaults to 3000. The
 rotator runs only while it is on screen in a visible tab.
 
+## Follow a video
+
+`cues` lists the media times, in seconds, at which the next word enters, and
+`media` is the element to follow. The first word shows until the first cue. The
+words keep to the video when it pauses, seeks or loops.
+
+```tsx
+const [video, setVideo] = createSignal<HTMLVideoElement>();
+
+<video ref={setVideo} src="/tour.mp4" autoplay muted loop playsinline />
+<WordRotator
+  words={["Plan.", "Build.", "Ship."]}
+  media={video()}
+  cues={[1, 4, 7]}
+/>
+```
+
+With three words, the third cue brings back the first word.
+
 ## Tokens
 
-| Token                | Default | Sets                               |
-| -------------------- | ------- | ---------------------------------- |
-| `--rotator-distance` | `0.6em` | How far a word travels in and out. |
+| Token                | Default           | Sets                                                |
+| -------------------- | ----------------- | --------------------------------------------------- |
+| `--rotator-distance` | `0.6em`           | How far a word travels in and out.                  |
+| `--rotator-duration` | `--duration-slow` | How long a change takes.                            |
+| `--rotator-easing`   | `--ease-out`      | The curve of a change.                              |
+| `--rotator-opacity`  | `0`               | The opacity a word enters from and leaves to.       |
+| `--rotator-bleed`    | `0px`             | Room above and below the line before words are cut. |
+
+Set `--rotator-bleed` when a tight `line-height` cuts the descenders. The line
+keeps its height.
+
+To slide whole words with a bounce and no fade, travel the full height and give
+the curve an overshoot.
+
+```css
+.headline {
+  --rotator-distance: 100%;
+  --rotator-duration: 900ms;
+  --rotator-easing: linear(0, 0.5 30%, 1.05 60%, 0.99 80%, 1);
+  --rotator-opacity: 1;
+}
+```
 
 ## Markup
 
@@ -48,4 +86,8 @@ Without a framework, write the markup and start the behaviour on it.
 import { rotator } from "@risinghq/ui/rotator";
 
 const stop = rotator(element, 3000);
+const stopVideo = rotator(other, { media: video, cues: [1, 4, 7] });
 ```
+
+`cycle` from `@risinghq/ui/cycle` is the clock alone. It calls `onChange` with
+the index to show, for a component that paints its own turns.
