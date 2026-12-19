@@ -1,5 +1,6 @@
 import Live from "../../src/shell/Live.astro";
 import { Carousels } from "../../src/solid/demos/carousel.tsx";
+import Fade from "../../src/solid/demos/carousel/fade.tsx";
 import Parts from "../../src/solid/demos/carousel/parts.tsx";
 
 ## Example
@@ -49,12 +50,28 @@ in an element of your own to place them anywhere else.
   <Parts client:load />
 </Live>
 
+## Fade
+
+`FadeCarousel` from `@risinghq/ui/solid/fade-carousel` takes the same props,
+stacks the slides in one place and fades from one to the next. It has the arrows
+and the dots, and no swipe. The tallest slide sets the height.
+
+<Live name="carousel/fade">
+  <Fade client:load />
+</Live>
+
+Its parts are `FadeCarouselRoot`, `FadeCarouselSlides`, `FadeCarouselItem`,
+`FadeCarouselPrevious`, `FadeCarouselNext`, `FadeCarouselIndicatorGroup` and
+`FadeCarouselIndicator`. The root needs `count`, the number of slides, and each
+item and dot needs its `page`, from 1.
+
 ## Tokens
 
 | Token                           | Default           | Sets                          |
 | ------------------------------- | ----------------- | ----------------------------- |
 | `--carousel-width`              | `40rem`           | The widest the row grows.     |
 | `--carousel-gap`                | half a control    | The space between slides.     |
+| `--carousel-fade-duration`      | `--duration-slow` | How long a fade takes.        |
 | `--carousel-indicator-color`    | `--border-strong` | The outline of a dot.         |
 | `--carousel-indicator-selected` | `--accent`        | The current dot.              |
 | `--carousel-indicator-length`   | `1.25rem`         | The width of the current dot. |
@@ -70,6 +87,10 @@ an arrow for their states.
 
 The viewport is the box that clips the slides: set `overflow: hidden` on it and
 `flex: 0 0 100%` on each slide.
+
+`bare/fade-carousel` does the same for the fade, with `FadeCarouselPlayToggle`.
+Stack its slides yourself, for example with `display: grid` on the box and
+`grid-area: 1 / 1` on each slide, and hide the ones without `[data-active]`.
 
 ## Import
 

@@ -21,6 +21,10 @@
         "packages/react/src/elements.tsx"
       ],
       "rules": { "react/no-array-index-key": "off" }
+    },
+    {
+      "files": ["packages/solid/**"],
+      "rules": { "react/jsx-no-constructed-context-values": "off" }
     }
   ],
   "ignorePatterns": ["**/node_modules/**", "**/dist/**"]

@@ -115,6 +115,9 @@ describe("components.css", () => {
             <div data-slot="carousel-item" data-active ${bare}>S</div>
           </div>
         </div>
+        <div data-slot="carousel-viewport" data-transition="fade" ${bare}>
+          <div data-slot="carousel-item" ${bare}>S</div>
+        </div>
         <button data-slot="carousel-next" aria-label="N" ${bare}><svg></svg></button>
         <div data-slot="carousel-indicator-group" ${bare}>
           <button data-slot="carousel-indicator" data-selected ${bare}></button>

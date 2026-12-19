@@ -1,0 +1,69 @@
+// A carousel that crossfades, painted by the theme's carousel.css: the parts,
+// and FadeCarousel, which builds them from data. ./bare/fade-carousel has the
+// same parts without the look.
+
+import "@risinghq/ui/theme/components.css";
+import type { JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
+
+import type { CarouselProps } from "./carousel.tsx";
+import {
+  FadeCarouselIndicator,
+  FadeCarouselIndicatorGroup,
+  FadeCarouselItem,
+  FadeCarouselNext,
+  FadeCarouselPrevious,
+  FadeCarouselRoot,
+  FadeCarouselSlides,
+} from "./fade/parts.tsx";
+
+export {
+  FadeCarouselIndicator,
+  FadeCarouselIndicatorGroup,
+  FadeCarouselItem,
+  FadeCarouselNext,
+  FadeCarouselPrevious,
+  FadeCarouselRoot,
+  FadeCarouselSlides,
+};
+export type { FadeCarouselOptions } from "./fade/parts.tsx";
+
+/** Takes the props of Carousel, and fades where that one slides. */
+export function FadeCarousel(props: CarouselProps): JSX.Element {
+  return (
+    <FadeCarouselRoot
+      aria-label={props.label}
+      count={props.slides.length}
+      page={props.page}
+      defaultPage={props.defaultPage}
+      onPageChange={(page) => props.onPageChange?.(page)}
+      loop={props.loop}
+      defaultPlaying={props.defaultPlaying}
+      interval={props.interval}
+      class={props.class}
+    >
+      <FadeCarouselPrevious aria-label="Previous slide">
+        {props.previous}
+      </FadeCarouselPrevious>
+      <FadeCarouselSlides>
+        <For each={props.slides}>
+          {(slide, i) => (
+            <FadeCarouselItem page={i() + 1}>{slide.content}</FadeCarouselItem>
+          )}
+        </For>
+      </FadeCarouselSlides>
+      <FadeCarouselNext aria-label="Next slide">{props.next}</FadeCarouselNext>
+      <Show when={props.indicators ?? true}>
+        <FadeCarouselIndicatorGroup
+          aria-label={`Choose a slide in ${props.label}`}
+        >
+          <For each={props.slides}>
+            {(slide, i) => (
+              <FadeCarouselIndicator page={i() + 1} aria-label={slide.label} />
+            )}
+          </For>
+        </FadeCarouselIndicatorGroup>
+      </Show>
+    </FadeCarouselRoot>
+  );
+}
