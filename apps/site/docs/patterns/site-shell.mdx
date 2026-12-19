@@ -34,3 +34,22 @@ scroll it.
 ```tsx
 <SiteHeader scroll="lift hide" logo={logo} links={links} />
 ```
+
+## Folded links
+
+Under 48rem the links open as a panel that fades in. `drawer="stagger"` on
+`SiteHeader`, or `data-drawer="stagger"` on `.site-header`, also slides each
+link in from the side, one after another. A browser without `sibling-index()`
+slides them in together.
+
+```tsx
+<SiteHeader drawer="stagger" logo={logo} links={links} />
+```
+
+| Token                  | Default                | For                            |
+| ---------------------- | ---------------------- | ------------------------------ |
+| `--nav-panel-duration` | `var(--duration-fast)` | Time the panel takes to open   |
+| `--nav-panel-ease`     | `var(--ease-out)`      | Curve the panel opens on       |
+| `--nav-panel-exit`     | `var(--duration-fast)` | Time the panel takes to close  |
+| `--drawer-distance`    | `1.5rem`               | How far a link slides          |
+| `--stagger`            | `50ms`                 | Time between one link and next |

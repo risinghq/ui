@@ -278,6 +278,8 @@ export type SiteHeaderProps = ComponentProps<"header"> & {
   /** "lift" starts the header flat and fills it in over the first scroll;
    * "hide" slides it away on scroll down and back on scroll up. */
   scroll?: "lift" | "hide" | "lift hide";
+  /** "stagger" slides the folded links in one after another. */
+  drawer?: "stagger";
 };
 
 /** The marketing header, first inside Site. */
@@ -288,6 +290,7 @@ export function SiteHeader({
   menu,
   actions,
   scroll,
+  drawer,
   ...rest
 }: SiteHeaderProps) {
   useShell();
@@ -296,6 +299,7 @@ export function SiteHeader({
       {...rest}
       className={cx("site-header", className)}
       data-scroll={scroll}
+      data-drawer={drawer}
     >
       {logo}
       {menu ? <div className="site-nav">{menu}</div> : null}

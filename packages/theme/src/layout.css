@@ -1,6 +1,21 @@
 /* Layout classes on top of the tokens. They set structure and rhythm only, so
    a site's own rules colour and size what sits inside them. The layer loses to
    every unlayered rule and, under tailwind.css, to Tailwind's utilities. */
+
+/* A folded link's place in the header's panel. Registered, so sibling-index()
+   counts on the list item that sets it and the link inherits the number. */
+@property --drawer-group {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --drawer-row {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer rising-layout {
   /* The site shell, for pages in the site context. Markup:
 
@@ -205,10 +220,14 @@
       opacity: 0;
       visibility: hidden;
       translate: 0 calc(var(--space-2) * -1);
+      --_close: var(--nav-panel-exit, var(--duration-fast));
+      --_open: var(--nav-panel-duration, var(--duration-fast))
+        var(--nav-panel-ease, var(--ease-out));
+
       transition:
-        opacity var(--duration-fast) var(--ease-out),
-        translate var(--duration-fast) var(--ease-out),
-        visibility 0s var(--duration-fast);
+        opacity var(--_close) var(--ease-in),
+        translate var(--_close) var(--ease-in),
+        visibility 0s var(--_close);
 
       & a {
         padding: var(--space-3) 0;
@@ -243,8 +262,52 @@
         visibility: visible;
         translate: 0 0;
         transition:
-          opacity var(--duration-fast) var(--ease-out),
-          translate var(--duration-fast) var(--ease-out);
+          opacity var(--_open),
+          translate var(--_open);
+      }
+    }
+
+    /* Each row of the folded links slides in from the side, a step after the
+       one above it. A group starts one step after the group before it. */
+    @media (prefers-reduced-motion: no-preference) {
+      :root:not([data-motion="off"]) [data-drawer="stagger"] > .site-links {
+        translate: none;
+
+        & :is(h2, a) {
+          opacity: 0;
+          translate: calc(-1 * var(--drawer-distance, 1.5rem)) 0;
+          transition:
+            opacity var(--_close) var(--ease-in),
+            translate var(--_close) var(--ease-in);
+
+          &:dir(rtl) {
+            translate: var(--drawer-distance, 1.5rem) 0;
+          }
+        }
+
+        @supports (order: sibling-index()) {
+          & > li {
+            --drawer-group: calc(sibling-index() - 1);
+          }
+
+          & li li {
+            --drawer-row: sibling-index();
+          }
+        }
+      }
+
+      :root[data-nav-open]:not([data-motion="off"])
+        [data-drawer="stagger"]
+        > .site-links
+        :is(h2, a) {
+        opacity: 1;
+        translate: 0 0;
+        transition:
+          opacity var(--_open),
+          translate var(--_open);
+        transition-delay: calc(
+          (var(--drawer-group) + var(--drawer-row)) * var(--stagger)
+        );
       }
     }
   }
