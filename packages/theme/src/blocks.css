@@ -1,23 +1,24 @@
 /* Blocks: whole sections of a page, composed from the layout classes and the
-   elements. App blocks (.dashboard, .settings, .list-detail) fill a Main;
-   site blocks (.hero, .features, .steps, .testimonials, .logo-row, .pricing,
-   .faq, .cta) each stand as one section of a marketing page and carry their
-   own .page width.
+   elements. App blocks (dashboard, settings, list-detail) fill a Main; site blocks
+   (hero, features, steps, testimonials, logo-row, pricing, faq, cta) each stand
+   as one section of a marketing page and carry their own .page width. A block
+   names its parts by data-slot, so its names never meet a site's own classes.
 
-   <section class="hero">
-     <div class="page"> <div class="hero-copy"> <p class="hero-eyebrow">..</p>
+   <section data-slot="hero">
+     <div class="page"> <div data-slot="hero-copy">
+       <p data-slot="hero-eyebrow">..</p>
        <h1>..</h1> <p class="lead">..</p> <div class="cluster">..</div> </div>
-       <div class="hero-media">..</div> </div>
+       <div data-slot="hero-media">..</div> </div>
    </section>
 
    Blocks sit in rising-components after elements.css, so a block rule beats
    an element rule of equal weight. components.css loads later through the
    component modules, so a rule that restyles an @ui-sdk part (button,
-   accordion) is scoped under its block class. */
+   accordion) is scoped under its block. */
 @layer rising-components {
   /* App blocks */
 
-  .dashboard {
+  [data-slot="dashboard"] {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
@@ -29,7 +30,7 @@
 
   /* Figures in one bordered strip, split by hairlines, as many per row as
      fit at 12rem. */
-  .stat-row {
+  [data-slot="stat-row"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
     gap: 1px;
@@ -46,13 +47,13 @@
   }
 
   /* A settings page: an optional section nav beside a column of cards. */
-  .settings {
+  [data-slot="settings"] {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6) var(--space-8);
     align-items: start;
 
-    &:has(> .settings-nav) {
+    &:has(> [data-slot="settings-nav"]) {
       grid-template-columns: 12rem minmax(0, 1fr);
     }
 
@@ -63,12 +64,12 @@
   }
 
   @media (width < 48rem) {
-    .settings:has(> .settings-nav) {
+    [data-slot="settings"]:has(> [data-slot="settings-nav"]) {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  .settings-nav {
+  [data-slot="settings-nav"] {
     position: sticky;
     top: var(--space-4);
     display: flex;
@@ -90,14 +91,14 @@
   }
 
   @media (width < 48rem) {
-    .settings-nav {
+    [data-slot="settings-nav"] {
       position: static;
       flex-direction: row;
       overflow-x: auto;
     }
   }
 
-  .settings-sections {
+  [data-slot="settings-sections"] {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
@@ -105,7 +106,7 @@
   }
 
   /* A card whose footer carries a hint at the start and the save at the end. */
-  .settings-section {
+  [data-settings-section] {
     scroll-margin-block-start: var(--space-4);
 
     & > [data-slot="card-content"] {
@@ -118,12 +119,12 @@
       justify-content: space-between;
     }
 
-    & .settings-hint {
+    & [data-slot="settings-hint"] {
       color: var(--fg-muted);
       font-size: var(--text-sm);
     }
 
-    & > [data-slot="card-content"]:has(> .settings-row) {
+    & > [data-slot="card-content"]:has(> [data-slot="settings-row"]) {
       justify-items: stretch;
       gap: 0;
     }
@@ -131,7 +132,7 @@
 
   /* A setting that applies at once: text at the start, its control at the
      end, hairlines between rows. It wraps under the text when narrow. */
-  .settings-row {
+  [data-slot="settings-row"] {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -139,7 +140,7 @@
     gap: var(--space-2) var(--space-6);
     padding-block: var(--space-4);
 
-    & + .settings-row {
+    & + [data-slot="settings-row"] {
       border-block-start: 1px solid var(--border);
     }
 
@@ -152,7 +153,7 @@
     }
   }
 
-  .settings-row-text {
+  [data-slot="settings-row-text"] {
     display: flex;
     flex: 1 1 16rem;
     flex-direction: column;
@@ -168,7 +169,7 @@
     }
   }
 
-  .settings-row-control {
+  [data-slot="settings-row-control"] {
     display: flex;
     flex: none;
     align-items: center;
@@ -177,7 +178,7 @@
 
   /* A list beside the item it selects. Under 40rem of its own width it shows
      one pane at a time: the list, or the detail with a back button. */
-  .list-detail {
+  [data-slot="list-detail"] {
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
@@ -189,7 +190,7 @@
     box-shadow: var(--shadow-1);
   }
 
-  .list-detail-list {
+  [data-slot="list-detail-list"] {
     margin: 0;
     padding: var(--space-1);
     overflow-y: auto;
@@ -221,26 +222,26 @@
     }
   }
 
-  .list-detail-title {
+  [data-slot="list-detail-title"] {
     font-weight: var(--weight-medium);
   }
 
-  .list-detail-meta {
+  [data-slot="list-detail-meta"] {
     color: var(--fg-muted);
     font-size: var(--text-sm);
   }
 
-  .list-detail-pane {
+  [data-slot="list-detail-pane"] {
     min-width: 0;
     padding: var(--space-5);
     overflow-y: auto;
   }
 
-  .list-detail .list-detail-back {
+  [data-slot="list-detail"] [data-list-detail-back] {
     display: none;
   }
 
-  .list-detail-empty {
+  [data-slot="list-detail-empty"] {
     display: grid;
     place-items: center;
     height: 100%;
@@ -248,19 +249,20 @@
   }
 
   @container (width < 40rem) {
-    .list-detail-list,
-    .list-detail-pane {
+    [data-slot="list-detail-list"],
+    [data-slot="list-detail-pane"] {
       grid-column: 1 / -1;
       grid-row: 1;
       border-inline-end: 0;
     }
 
-    .list-detail[data-selected] .list-detail-list,
-    .list-detail:not([data-selected]) .list-detail-pane {
+    [data-slot="list-detail"][data-selected] [data-slot="list-detail-list"],
+    [data-slot="list-detail"]:not([data-selected])
+      [data-slot="list-detail-pane"] {
       display: none;
     }
 
-    .list-detail .list-detail-back {
+    [data-slot="list-detail"] [data-list-detail-back] {
       display: inline-flex;
       margin-block-end: var(--space-4);
     }
@@ -268,9 +270,9 @@
 
   /* Site blocks */
 
-  /* The copy sits in .hero-copy; data-layout places the media under it
+  /* The copy sits in [data-slot="hero-copy"]; data-layout places the media under it
      (default), beside it (split) or behind it (cover). */
-  .hero {
+  [data-slot="hero"] {
     padding-block: var(--section-gap);
 
     & > .page {
@@ -298,13 +300,13 @@
       align-items: center;
       text-align: center;
 
-      & .hero-copy > .cluster {
+      & [data-slot="hero-copy"] > .cluster {
         justify-content: center;
       }
     }
   }
 
-  .hero-copy {
+  [data-slot="hero-copy"] {
     display: flex;
     flex-direction: column;
     align-self: stretch;
@@ -316,13 +318,13 @@
     }
   }
 
-  .hero-eyebrow {
+  [data-slot="hero-eyebrow"] {
     color: var(--accent);
     font-size: var(--text-sm);
     font-weight: var(--weight-medium);
   }
 
-  .hero-media {
+  [data-slot="hero-media"] {
     width: 100%;
     margin-block-start: var(--space-8);
     overflow: hidden;
@@ -338,22 +340,22 @@
   }
 
   @media (width >= 56rem) {
-    .hero[data-layout="split"] > .page {
+    [data-slot="hero"][data-layout="split"] > .page {
       display: grid;
       grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
       align-items: center;
       gap: var(--space-12);
       text-align: start;
 
-      & .hero-copy {
+      & [data-slot="hero-copy"] {
         align-items: flex-start;
       }
 
-      & .hero-copy > .cluster {
+      & [data-slot="hero-copy"] > .cluster {
         justify-content: flex-start;
       }
 
-      & > .hero-media {
+      & > [data-slot="hero-media"] {
         margin-block-start: 0;
       }
     }
@@ -361,14 +363,14 @@
 
   /* The media fills the section behind the copy, under a scrim of the page
      surface so the copy keeps its contrast in every theme. */
-  .hero[data-layout="cover"] {
+  [data-slot="hero"][data-layout="cover"] {
     position: relative;
     isolation: isolate;
     display: grid;
     align-content: center;
     min-block-size: min(80svh, 48rem);
 
-    & > .page > .hero-media {
+    & > .page > [data-slot="hero-media"] {
       position: absolute;
       inset: 0;
       z-index: -1;
@@ -400,17 +402,17 @@
     }
   }
 
-  .features,
-  .pricing,
-  .faq,
-  .logo-row,
-  .steps,
-  .testimonials,
-  .cta {
+  [data-slot="features"],
+  [data-slot="pricing"],
+  [data-slot="faq"],
+  [data-slot="logo-row"],
+  [data-slot="steps"],
+  [data-slot="testimonials"],
+  [data-slot="cta"] {
     padding-block: calc(var(--section-gap) / 2);
   }
 
-  .features-grid {
+  [data-slot="features-grid"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
     gap: var(--space-8) var(--space-6);
@@ -419,7 +421,7 @@
     list-style: none;
   }
 
-  .feature {
+  [data-slot="feature"] {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -435,7 +437,7 @@
     }
   }
 
-  .feature-icon {
+  [data-slot="feature-icon"] {
     display: grid;
     place-items: center;
     width: 2.25rem;
@@ -454,11 +456,11 @@
 
   /* In the grid the text wrapper drops out of the box tree; in rows it is
      the column beside the media. */
-  .feature-text {
+  [data-slot="feature-text"] {
     display: contents;
   }
 
-  .feature-media {
+  [data-slot="feature-media"] {
     overflow: hidden;
     border: var(--edge-width) solid var(--card-edge);
     border-radius: var(--radius-card);
@@ -472,24 +474,29 @@
     }
   }
 
-  .features[data-layout="rows"] {
-    & .features-grid {
+  [data-slot="features"]:not([data-layout]) [data-slot="feature-media"] {
+    order: -1;
+    margin-block-end: var(--space-2);
+  }
+
+  [data-slot="features"][data-layout="rows"] {
+    & [data-slot="features-grid"] {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-16);
     }
 
-    & .feature {
+    & [data-slot="feature"] {
       gap: var(--space-6);
     }
 
-    & .feature-text {
+    & [data-slot="feature-text"] {
       display: flex;
       flex-direction: column;
       gap: var(--space-2);
       max-inline-size: 42rem;
     }
 
-    & .feature h3 {
+    & [data-slot="feature"] h3 {
       font-family: var(--font-display);
       font-size: var(--text-2xl);
       font-weight: var(--display-weight);
@@ -498,7 +505,8 @@
   }
 
   @media (width >= 48rem) {
-    .features[data-layout="rows"] .feature:has(> .feature-media) {
+    [data-slot="features"][data-layout="rows"]
+      [data-slot="feature"]:has(> [data-slot="feature-media"]) {
       display: grid;
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       align-items: center;
@@ -507,7 +515,7 @@
       &:nth-child(even) {
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 
-        & > .feature-media {
+        & > [data-slot="feature-media"] {
           grid-row: 1;
           grid-column: 1;
         }
@@ -516,7 +524,7 @@
   }
 
   /* Numbered steps: the list counts, so each number is its own position. */
-  .steps-list {
+  [data-slot="steps-list"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
     gap: var(--space-8) var(--space-6);
@@ -526,7 +534,7 @@
     counter-reset: step;
   }
 
-  .step {
+  [data-slot="step"] {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -555,7 +563,7 @@
   }
 
   /* Quotes in one row share its height. */
-  .testimonials-list {
+  [data-slot="testimonials-list"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
     gap: var(--space-4);
@@ -568,7 +576,7 @@
     }
   }
 
-  .testimonial {
+  [data-slot="testimonial"] {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
@@ -606,7 +614,7 @@
   }
 
   /* The closing band: a raised panel, centred. */
-  .cta-panel {
+  [data-slot="cta-panel"] {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -639,7 +647,7 @@
     }
   }
 
-  .logo-row-label {
+  [data-slot="logo-row-label"] {
     margin-block-end: var(--space-5);
     color: var(--fg-muted);
     font-size: var(--text-sm);
@@ -648,7 +656,7 @@
 
   /* Logos sit muted in one wrapping row and take their colour on hover. Only
      images fade: a name set in text needs its full contrast. */
-  .logo-row-items {
+  [data-slot="logo-row-items"] {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -682,7 +690,7 @@
     }
   }
 
-  .pricing-plans {
+  [data-slot="pricing-plans"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
     gap: var(--space-4);
@@ -692,7 +700,7 @@
     list-style: none;
   }
 
-  .plan {
+  [data-slot="plan"] {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
@@ -733,7 +741,7 @@
     }
   }
 
-  .plan-price {
+  [data-slot="plan-price"] {
     display: flex;
     align-items: baseline;
     gap: var(--space-1);
@@ -751,7 +759,7 @@
     }
   }
 
-  .plan-features {
+  [data-slot="plan-features"] {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -776,7 +784,7 @@
     }
   }
 
-  .faq > .page {
+  [data-slot="faq"] > .page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6) var(--space-12);
@@ -784,7 +792,7 @@
   }
 
   @media (width >= 56rem) {
-    .faq > .page {
+    [data-slot="faq"] > .page {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     }
   }

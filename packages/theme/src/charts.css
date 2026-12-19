@@ -134,7 +134,7 @@
     font-weight: var(--weight-medium);
 
     &[data-context] {
-      color: var(--fg-subtle);
+      color: var(--fg-muted);
       font-weight: var(--weight-regular);
     }
   }

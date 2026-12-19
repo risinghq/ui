@@ -281,11 +281,11 @@ export function Demo(props: ParentProps<{ title: string }>) {
   );
 }
 
-/** Copies `text()` to the clipboard and says so for a moment. */
-export function CopyButton(props: { text: () => string }) {
+/** Copies `text` to the clipboard and says so for a moment. */
+export function CopyButton(props: { text: string }) {
   const [copied, setCopied] = createSignal(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(props.text());
+    await navigator.clipboard.writeText(props.text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -336,7 +336,7 @@ export function Playground(props: PlaygroundProps) {
             value={props.language}
             onValueChange={(v) => v && props.onLanguageChange(v)}
           />
-          <CopyButton text={() => props.code} />
+          <CopyButton text={props.code} />
         </div>
         <CodeBlock>
           <code>{props.code}</code>

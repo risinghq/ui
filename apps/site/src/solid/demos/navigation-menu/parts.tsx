@@ -24,7 +24,7 @@ export default function Parts() {
             <ul>
               <li>
                 <NavigationMenuLink
-                  href="#guides"
+                  href="#"
                   icon={<Doc />}
                   description="Step by step, from the first invoice."
                 >
@@ -33,7 +33,7 @@ export default function Parts() {
               </li>
               <li>
                 <NavigationMenuLink
-                  href="#reference"
+                  href="#"
                   icon={<Doc />}
                   description="Every field and every endpoint."
                 >

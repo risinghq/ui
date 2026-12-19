@@ -1,0 +1,245 @@
+// Loads every built page in headless Chrome, in each colour scheme, at a phone
+// and a desktop width. Fails on text below WCAG AA contrast, on a link to a
+// page or an anchor that does not exist, and on an error the page throws.
+// `bun scripts/pages.ts REGEX` checks only the paths that match.
+
+import { existsSync, globSync, readFileSync, statSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { availableParallelism } from "node:os";
+import { extname, join } from "node:path";
+
+import { type Browser, chromium } from "playwright";
+
+const DIST = join(import.meta.dirname, "../apps/site/dist");
+const WIDTHS = [390, 1440];
+const SCHEMES = ["light", "dark"] as const;
+const TYPES: Record<string, string> = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".svg": "image/svg+xml",
+  ".json": "application/json",
+  ".woff2": "font/woff2",
+  ".webp": "image/webp",
+  ".mp4": "video/mp4",
+};
+
+/** The built file a URL path serves, or undefined when there is none. */
+function fileFor(path: string): string | undefined {
+  const file = join(DIST, decodeURIComponent(path));
+  if (!existsSync(file)) return undefined;
+  if (!statSync(file).isDirectory()) return file;
+  const index = join(file, "index.html");
+  return existsSync(index) ? index : undefined;
+}
+
+function serve(): Promise<{ origin: string; close: () => void }> {
+  const server = createServer((request, response) => {
+    const file = fileFor(new URL(request.url ?? "/", "http://x").pathname);
+    if (!file) {
+      response.writeHead(404).end();
+      return;
+    }
+    const type = TYPES[extname(file)] ?? "application/octet-stream";
+    response.writeHead(200, { "content-type": type }).end(readFileSync(file));
+  });
+  return new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address() as AddressInfo;
+      resolve({
+        origin: `http://127.0.0.1:${port}`,
+        close: () => server.close(),
+      });
+    });
+  });
+}
+
+/**
+ * The visible text below AA. Runs in the page. A canvas paints each colour, so
+ * any CSS colour reads as the sRGB the screen shows. A background image is not
+ * measured.
+ */
+function lowContrast(): string[] {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const context = canvas.getContext("2d", { willReadFrequently: true })!;
+  const painted = new Map<string, number>();
+  /** The luminance of the layers, painted bottom first. */
+  const paint = (layers: [color: string, alpha: number][]) => {
+    const key = layers.join();
+    const known = painted.get(key);
+    if (known !== undefined) return known;
+    context.clearRect(0, 0, 1, 1);
+    for (const [color, alpha] of layers) {
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+    }
+    const [r = 0, g = 0, b = 0] = context.getImageData(0, 0, 1, 1).data;
+    const linear = (byte: number) => {
+      const c = byte / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance =
+      0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+    painted.set(key, luminance);
+    return luminance;
+  };
+
+  const failures: string[] = [];
+  const seen = new Set<Element>();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const element = walker.currentNode.parentElement!;
+    if (!walker.currentNode.textContent?.trim() || seen.has(element)) continue;
+    seen.add(element);
+    if (
+      !element.checkVisibility({
+        opacityProperty: true,
+        visibilityProperty: true,
+      }) ||
+      element.closest(
+        "script, style, [aria-hidden=true], :disabled, [aria-disabled=true], [inert]",
+      )
+    )
+      continue;
+    const style = getComputedStyle(element);
+    const isSvg = element instanceof SVGElement;
+    const box = element.getBoundingClientRect();
+    // A one-pixel box is text for screen readers only.
+    if (box.width < 2 || box.height < 2) continue;
+    if (!isSvg && style.webkitTextFillColor === "rgba(0, 0, 0, 0)") continue;
+
+    // A canvas resolves the system colour without the page's scheme.
+    const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+    const layers: [string, number][] = [[isDark ? "#121212" : "#fff", 1]];
+    let opacity = 1;
+    const ancestors: Element[] = [];
+    for (let at: Element | null = element; at; at = at.parentElement)
+      ancestors.unshift(at);
+    for (const ancestor of ancestors) {
+      const own = getComputedStyle(ancestor);
+      opacity *= Number(own.opacity);
+      layers.push([own.backgroundColor, 1]);
+    }
+    const ground = paint(layers);
+    const ink = paint([...layers, [isSvg ? style.fill : style.color, opacity]]);
+    const ratio =
+      (Math.max(ground, ink) + 0.05) / (Math.min(ground, ink) + 0.05);
+    const size = Number.parseFloat(style.fontSize);
+    const isLarge =
+      size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+    if (ratio >= (isLarge ? 3 : 4.5)) continue;
+    const name =
+      element.closest<HTMLElement>("[data-slot]")?.dataset.slot ??
+      element.getAttribute("class") ??
+      "";
+    failures.push(
+      `contrast ${ratio.toFixed(2)}: <${element.localName}> in "${name}", "${element.textContent!.trim().slice(0, 40)}"`,
+    );
+  }
+  return failures;
+}
+
+const idsByFile = new Map<string, Set<string>>();
+/** Whether the built page has an element with this id. */
+function hasAnchor(file: string, id: string): boolean {
+  let ids = idsByFile.get(file);
+  if (!ids) {
+    const html = readFileSync(file, "utf8");
+    ids = new Set([...html.matchAll(/\sid="?([^"\s>]+)/g)].map((m) => m[1]!));
+    idsByFile.set(file, ids);
+  }
+  return ids.has(id);
+}
+
+/** What is wrong with a link on the page at `from`, if anything. */
+function deadLink(from: URL, href: string): string | undefined {
+  const url = new URL(href, from);
+  if (url.origin !== from.origin) return undefined;
+  const file = fileFor(url.pathname);
+  if (!file) return `dead link: ${href}`;
+  const id = decodeURIComponent(url.hash.slice(1));
+  if (id && file.endsWith(".html") && !hasAnchor(file, id))
+    return `dead anchor: ${href}`;
+  return undefined;
+}
+
+/** Where a page that only redirects sends the reader. */
+const REDIRECT = /http-equiv="?refresh"?[^>]*url=([^"\s>]+)/i;
+
+async function checkPage(
+  browser: Browser,
+  origin: string,
+  path: string,
+): Promise<Set<string>> {
+  const failures = new Set<string>();
+  const target = REDIRECT.exec(readFileSync(fileFor(path)!, "utf8"))?.[1];
+  if (target) {
+    const dead = deadLink(new URL(origin + path), target);
+    return dead ? failures.add(dead) : failures;
+  }
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  page.on("pageerror", (error) => failures.add(`error: ${error.message}`));
+  await page.goto(origin + path, { waitUntil: "load" });
+  // A scheme switch would otherwise be measured halfway through a transition.
+  await page.addStyleTag({
+    content: "*, ::before, ::after { transition: none !important }",
+  });
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const colorScheme of SCHEMES) {
+      await page.emulateMedia({ colorScheme });
+      for (const failure of await page.evaluate(lowContrast))
+        failures.add(`${failure} (${colorScheme}, ${width}px)`);
+    }
+  }
+  // A component's example links to "#name" to stay on the page.
+  const links = await page.$$eval("a[href]", (anchors) =>
+    anchors
+      .filter((a) => !a.closest(".example-preview"))
+      .map((a) => {
+        const href = a.getAttribute("href")!;
+        const id = decodeURIComponent(href.slice(1));
+        const isHere = href.startsWith("#");
+        return { href, isHere, isFound: !id || !!document.getElementById(id) };
+      }),
+  );
+  for (const { href, isHere, isFound } of links) {
+    if (isHere && !isFound) failures.add(`dead anchor: ${href}`);
+    const dead = isHere ? undefined : deadLink(new URL(origin + path), href);
+    if (dead) failures.add(dead);
+  }
+  await page.close();
+  return failures;
+}
+
+const only = new RegExp(process.argv[2] ?? "");
+const paths = globSync("**/index.html", { cwd: DIST })
+  .map((file) => `/${file.replace(/index\.html$/, "")}`)
+  .filter((path) => only.test(path))
+  .toSorted();
+if (!paths.length) throw new Error(`No built page matches ${only} in ${DIST}`);
+
+const server = await serve();
+// Scenes are not text, and drawing them in software takes most of the time.
+const browser = await chromium.launch({ args: ["--disable-3d-apis"] });
+const failed = new Map<string, Set<string>>();
+const queue = [...paths];
+await Promise.all(
+  Array.from({ length: Math.min(4, availableParallelism()) }, async () => {
+    for (let path = queue.shift(); path; path = queue.shift()) {
+      const failures = await checkPage(browser, server.origin, path);
+      if (failures.size) failed.set(path, failures);
+    }
+  }),
+);
+await browser.close();
+server.close();
+
+for (const [path, failures] of failed)
+  console.error(`${path}\n  ${[...failures].join("\n  ")}`);
+console.log(`${paths.length} pages, ${failed.size} with failures`);
+process.exit(failed.size ? 1 : 0);

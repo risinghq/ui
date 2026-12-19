@@ -61,7 +61,8 @@ export function ticker(
     root.style.minInlineSize = `${root.getBoundingClientRect().width}px`;
     const steps = steady(format, value);
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      // A frame's timestamp can predate the `start` read during that frame.
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
       if (t === 1) return finish();
       const eased = 1 - (1 - t) ** 3;
       const n = from + (value - from) * eased;

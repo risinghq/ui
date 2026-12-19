@@ -12,6 +12,10 @@
   },
   "overrides": [
     {
+      "files": ["scripts/pages.ts"],
+      "rules": { "no-await-in-loop": "off" }
+    },
+    {
       "files": ["**/*.astro"],
       "rules": { "import/no-unassigned-import": "off" }
     },
@@ -23,7 +27,7 @@
       "rules": { "react/no-array-index-key": "off" }
     },
     {
-      "files": ["packages/solid/**"],
+      "files": ["packages/solid/**", "apps/demo/**", "apps/site/src/solid/**"],
       "rules": { "react/jsx-no-constructed-context-values": "off" }
     }
   ],

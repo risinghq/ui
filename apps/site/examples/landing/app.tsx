@@ -93,13 +93,13 @@ function App() {
         links={
           <>
             <li>
-              <a href="#features">Product</a>
+              <a href="#">Product</a>
             </li>
             <li>
-              <a href="#pricing">Pricing</a>
+              <a href="#">Pricing</a>
             </li>
             <li>
-              <a href="#faq">FAQ</a>
+              <a href="#">Customers</a>
             </li>
           </>
         }
@@ -127,7 +127,6 @@ function App() {
           <span>Hooli</span>
         </LogoRow>
         <Features
-          id="features"
           title="Everything the month needs"
           description="From the first draft to the last payment."
           items={[
@@ -193,7 +192,6 @@ function App() {
           ]}
         />
         <Pricing
-          id="pricing"
           title="Pricing"
           description="Every plan includes unlimited customers."
           plans={[
@@ -230,7 +228,6 @@ function App() {
           ]}
         />
         <FAQ
-          id="faq"
           title="Questions"
           description="Write to support@acme.test for anything else."
           items={[
@@ -265,10 +262,10 @@ function App() {
       >
         <FooterSection title="Product">
           <li>
-            <a href="#features">Features</a>
+            <a href="#">Features</a>
           </li>
           <li>
-            <a href="#pricing">Pricing</a>
+            <a href="#">Pricing</a>
           </li>
         </FooterSection>
         <FooterSection title="Company">

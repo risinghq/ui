@@ -44,7 +44,7 @@ export function Dashboard(props: DashboardProps) {
     "children",
   );
   return (
-    <div {...rest} class={["dashboard", props.class]}>
+    <div {...rest} data-slot="dashboard" class={props.class}>
       <PageHeader
         title={props.title}
         description={props.description}
@@ -62,7 +62,7 @@ export function Dashboard(props: DashboardProps) {
 export function StatRow(props: Attrs<HTMLDivElement> & { stats: StatProps[] }) {
   const rest = omit(props, "class", "stats");
   return (
-    <div {...rest} class={["stat-row", props.class]}>
+    <div {...rest} data-slot="stat-row" class={props.class}>
       <For each={props.stats}>{(stat) => <Stat {...stat} />}</For>
     </div>
   );
@@ -78,16 +78,16 @@ export type SettingsPageProps = Omit<Attrs<HTMLDivElement>, "title"> &
 export function SettingsPage(props: SettingsPageProps) {
   const rest = omit(props, "class", "title", "description", "nav", "children");
   return (
-    <div {...rest} class={["settings", props.class]}>
+    <div {...rest} data-slot="settings" class={props.class}>
       <PageHeader title={props.title} description={props.description} />
       <Show when={props.nav?.length}>
-        <nav class="settings-nav" aria-label="Settings">
+        <nav data-slot="settings-nav" aria-label="Settings">
           <For each={props.nav}>
             {(link) => <a href={link.href}>{link.label}</a>}
           </For>
         </nav>
       </Show>
-      <div class="settings-sections">{props.children}</div>
+      <div data-slot="settings-sections">{props.children}</div>
     </div>
   );
 }
@@ -115,7 +115,7 @@ export function SettingsSection(props: SettingsSectionProps) {
     "children",
   );
   return (
-    <form {...rest} data-slot="card" class={["settings-section", props.class]}>
+    <form {...rest} data-slot="card" data-settings-section class={props.class}>
       <CardHeader>
         <CardTitle level={2}>{props.title}</CardTitle>
         <Show when={props.description}>
@@ -125,7 +125,7 @@ export function SettingsSection(props: SettingsSectionProps) {
       <CardContent>{props.children}</CardContent>
       <Show when={props.hint || props.action}>
         <CardFooter>
-          <p class="settings-hint">{props.hint}</p>
+          <p data-slot="settings-hint">{props.hint}</p>
           {props.action}
         </CardFooter>
       </Show>
@@ -144,14 +144,14 @@ export type SettingsRowProps = Omit<Attrs<HTMLDivElement>, "title"> & {
 export function SettingsRow(props: SettingsRowProps) {
   const rest = omit(props, "class", "label", "description", "for", "children");
   return (
-    <div {...rest} class={["settings-row", props.class]}>
-      <div class="settings-row-text">
+    <div {...rest} data-slot="settings-row" class={props.class}>
+      <div data-slot="settings-row-text">
         <label for={props.for}>{props.label}</label>
         <Show when={props.description}>
           <p>{props.description}</p>
         </Show>
       </div>
-      <div class="settings-row-control">{props.children}</div>
+      <div data-slot="settings-row-control">{props.children}</div>
     </div>
   );
 }
@@ -202,10 +202,11 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
   return (
     <div
       {...rest}
-      class={["list-detail", props.class]}
+      data-slot="list-detail"
+      class={props.class}
       data-selected={current() ? "" : undefined}
     >
-      <ul class="list-detail-list">
+      <ul data-slot="list-detail-list">
         <For each={props.items}>
           {(item) => (
             <li>
@@ -216,10 +217,10 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
                 }
                 onClick={() => select(props.itemKey(item))}
               >
-                <span class="list-detail-title">{props.label(item)}</span>
+                <span data-slot="list-detail-title">{props.label(item)}</span>
                 <Show when={props.meta}>
                   {(meta) => (
-                    <span class="list-detail-meta">{meta()(item)}</span>
+                    <span data-slot="list-detail-meta">{meta()(item)}</span>
                   )}
                 </Show>
               </button>
@@ -227,11 +228,11 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
           )}
         </For>
       </ul>
-      <div class="list-detail-pane">
+      <div data-slot="list-detail-pane">
         <Show
           when={current()}
           fallback={
-            <div class="list-detail-empty">
+            <div data-slot="list-detail-empty">
               {props.empty ?? "Nothing selected"}
             </div>
           }
@@ -239,7 +240,7 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
           {(entry) => (
             <>
               <Button
-                class="list-detail-back"
+                data-list-detail-back
                 variant="ghost"
                 size="sm"
                 onClick={() => select(undefined)}
@@ -285,16 +286,17 @@ export function Hero(props: HeroProps) {
   return (
     <section
       {...rest}
-      class={["hero", props.class]}
+      data-slot="hero"
+      class={props.class}
       data-align={props.align === "center" ? "center" : undefined}
       data-layout={
         props.layout && props.layout !== "stack" ? props.layout : undefined
       }
     >
       <div class="page">
-        <div class="hero-copy">
+        <div data-slot="hero-copy">
           <Show when={props.eyebrow}>
-            <p class="hero-eyebrow">{props.eyebrow}</p>
+            <p data-slot="hero-eyebrow">{props.eyebrow}</p>
           </Show>
           <h1>{props.title}</h1>
           <Show when={props.lead}>
@@ -305,7 +307,7 @@ export function Hero(props: HeroProps) {
           </Show>
         </div>
         <Show when={props.media}>
-          <div class="hero-media">{props.media}</div>
+          <div data-slot="hero-media">{props.media}</div>
         </Show>
       </div>
     </section>
@@ -316,7 +318,7 @@ export type Feature = {
   icon?: JSX.Element;
   title: JSX.Element;
   text: JSX.Element;
-  /** A screenshot or illustration; shown in the rows layout. */
+  /** A screenshot or illustration: over the text in the grid, beside it in rows. */
   media?: JSX.Element;
 };
 
@@ -333,26 +335,27 @@ export function Features(props: FeaturesProps) {
   return (
     <section
       {...rest}
-      class={["features", props.class]}
+      data-slot="features"
+      class={props.class}
       data-layout={props.layout === "rows" ? "rows" : undefined}
     >
       <div class="page">
         <SectionHeader title={props.title} description={props.description} />
-        <ul class="features-grid">
+        <ul data-slot="features-grid">
           <For each={props.items}>
             {(item) => (
-              <li class="feature">
-                <div class="feature-text">
+              <li data-slot="feature">
+                <div data-slot="feature-text">
                   <Show when={item.icon}>
-                    <span class="feature-icon" aria-hidden="true">
+                    <span data-slot="feature-icon" aria-hidden="true">
                       {item.icon}
                     </span>
                   </Show>
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>
                 </div>
-                <Show when={props.layout === "rows" && item.media}>
-                  <div class="feature-media">{item.media}</div>
+                <Show when={item.media}>
+                  <div data-slot="feature-media">{item.media}</div>
                 </Show>
               </li>
             )}
@@ -374,13 +377,13 @@ export type StepsProps = Omit<Attrs<HTMLElement>, "title"> &
 export function Steps(props: StepsProps) {
   const rest = omit(props, "class", "title", "description", "items");
   return (
-    <section {...rest} class={["steps", props.class]}>
+    <section {...rest} data-slot="steps" class={props.class}>
       <div class="page">
         <SectionHeader title={props.title} description={props.description} />
-        <ol class="steps-list">
+        <ol data-slot="steps-list">
           <For each={props.items}>
             {(item) => (
-              <li class="step">
+              <li data-slot="step">
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
               </li>
@@ -409,16 +412,16 @@ export type TestimonialsProps = Omit<Attrs<HTMLElement>, "title"> &
 export function Testimonials(props: TestimonialsProps) {
   const rest = omit(props, "class", "title", "description", "items");
   return (
-    <section {...rest} class={["testimonials", props.class]}>
+    <section {...rest} data-slot="testimonials" class={props.class}>
       <div class="page">
         <Show when={props.title}>
           <SectionHeader title={props.title} description={props.description} />
         </Show>
-        <ul class="testimonials-list">
+        <ul data-slot="testimonials-list">
           <For each={props.items}>
             {(item) => (
               <li>
-                <figure class="testimonial">
+                <figure data-slot="testimonial">
                   <blockquote>{item.quote}</blockquote>
                   <figcaption>
                     <Show when={item.avatar}>{item.avatar}</Show>
@@ -450,9 +453,9 @@ export type CallToActionProps = Omit<Attrs<HTMLElement>, "title"> & {
 export function CallToAction(props: CallToActionProps) {
   const rest = omit(props, "class", "title", "lead", "actions");
   return (
-    <section {...rest} class={["cta", props.class]}>
+    <section {...rest} data-slot="cta" class={props.class}>
       <div class="page">
-        <div class="cta-panel">
+        <div data-slot="cta-panel">
           <h2>{props.title}</h2>
           <Show when={props.lead}>
             <p>{props.lead}</p>
@@ -475,12 +478,12 @@ export function LogoRow(props: LogoRowProps) {
   const resolved = children(() => props.children);
   const logos = createMemo(() => resolved.toArray());
   return (
-    <section {...rest} class={["logo-row", props.class]}>
+    <section {...rest} data-slot="logo-row" class={props.class}>
       <div class="page">
         <Show when={props.label}>
-          <p class="logo-row-label">{props.label}</p>
+          <p data-slot="logo-row-label">{props.label}</p>
         </Show>
-        <ul class="logo-row-items">
+        <ul data-slot="logo-row-items">
           <For each={logos()}>{(logo) => <li>{logo}</li>}</For>
         </ul>
       </div>
@@ -512,13 +515,16 @@ export type PricingProps = Omit<Attrs<HTMLElement>, "title"> &
 export function Pricing(props: PricingProps) {
   const rest = omit(props, "class", "title", "description", "plans");
   return (
-    <section {...rest} class={["pricing", props.class]}>
+    <section {...rest} data-slot="pricing" class={props.class}>
       <div class="page">
         <SectionHeader title={props.title} description={props.description} />
-        <ul class="pricing-plans">
+        <ul data-slot="pricing-plans">
           <For each={props.plans}>
             {(plan) => (
-              <li class="plan" data-featured={plan.featured ? "" : undefined}>
+              <li
+                data-slot="plan"
+                data-featured={plan.featured ? "" : undefined}
+              >
                 <h3>
                   {plan.name}
                   <Show when={plan.featured && plan.badge}>
@@ -527,14 +533,14 @@ export function Pricing(props: PricingProps) {
                     </span>
                   </Show>
                 </h3>
-                <p class="plan-price">
+                <p data-slot="plan-price">
                   <strong>{plan.price}</strong>
                   {plan.period}
                 </p>
                 <Show when={plan.description}>
                   <p>{plan.description}</p>
                 </Show>
-                <ul class="plan-features">
+                <ul data-slot="plan-features">
                   <For each={plan.features}>
                     {(feature) => <li>{feature}</li>}
                   </For>
@@ -567,7 +573,7 @@ export function FAQ(props: FAQProps) {
     })),
   );
   return (
-    <section {...rest} class={["faq", props.class]}>
+    <section {...rest} data-slot="faq" class={props.class}>
       <div class="page">
         <SectionHeader title={props.title} description={props.description} />
         <Accordion items={items()} />
