@@ -48,25 +48,30 @@
   }
 
   /* Word rotator. Every word sits in one grid cell, so the slot is as wide
-     as the longest word and the line never shifts. */
+     as the longest word and the line never shifts. The track clips the words;
+     --rotator-bleed moves its edges out without moving the line, and lengthens
+     the travel to match. */
   [data-slot="rotator"] {
+    --_travel: calc(var(--rotator-distance, 0.6em) + var(--rotator-bleed, 0px));
     display: inline-block;
     vertical-align: bottom;
   }
 
   [data-slot="rotator-track"] {
     display: inline-grid;
+    margin-block: calc(-1 * var(--rotator-bleed, 0px));
+    padding-block: var(--rotator-bleed, 0px);
     overflow: hidden;
   }
 
   [data-slot="rotator-word"] {
     grid-area: 1 / 1;
     white-space: nowrap;
-    opacity: 0;
-    translate: 0 var(--rotator-distance, 0.6em);
-    transition:
-      opacity var(--duration-slow) var(--ease-out),
-      translate var(--duration-slow) var(--ease-out);
+    opacity: var(--rotator-opacity, 0);
+    translate: 0 var(--_travel);
+    transition-duration: var(--rotator-duration, var(--duration-slow));
+    transition-property: opacity, translate;
+    transition-timing-function: var(--rotator-easing, var(--ease-out));
 
     &[data-current] {
       opacity: 1;
@@ -74,7 +79,7 @@
     }
 
     &[data-leaving] {
-      translate: 0 calc(-1 * var(--rotator-distance, 0.6em));
+      translate: 0 calc(-1 * var(--_travel));
     }
 
     /* A word waiting its turn returns below the line unseen. */
@@ -266,8 +271,12 @@
   /* Reduced motion: words cross-fade in place and photos stop easing. */
   @media (prefers-reduced-motion: reduce) {
     [data-slot="rotator-word"] {
-      translate: 0;
       transition-property: opacity;
+
+      &:not([data-current]) {
+        opacity: 0;
+        translate: 0;
+      }
     }
 
     [data-slot="polaroid"],
@@ -279,8 +288,12 @@
 
   :root[data-motion="off"] {
     & [data-slot="rotator-word"] {
-      translate: 0;
       transition-property: opacity;
+
+      &:not([data-current]) {
+        opacity: 0;
+        translate: 0;
+      }
     }
 
     & :is([data-slot="polaroid"], [data-slot="polaroid-restack"]) {

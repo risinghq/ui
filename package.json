@@ -36,6 +36,7 @@
     "./tabs": "./packages/ui/src/tabs.ts",
     "./ticker": "./packages/ui/src/ticker.ts",
     "./contents": "./packages/ui/src/contents.ts",
+    "./cycle": "./packages/ui/src/cycle.ts",
     "./rotator": "./packages/ui/src/rotator.ts",
     "./polaroids": "./packages/ui/src/polaroids.ts",
     "./chart": "./packages/ui/src/chart.ts",

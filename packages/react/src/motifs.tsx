@@ -23,14 +23,33 @@ export type WordRotatorProps = {
   words: string[];
   /** Milliseconds each word shows. Defaults to 3000. */
   interval?: number;
+  /**
+   * Follows a media element in place of the interval: the media times, in
+   * seconds, at which the next word enters.
+   */
+  cues?: number[];
+  /** The element `cues` follows. The first word holds until it is set. */
+  media?: HTMLMediaElement | null;
   className?: string;
 };
 
 /** Cycles through words in place. Assistive tech reads the whole list once. */
-export function WordRotator({ words, interval, className }: WordRotatorProps) {
+export function WordRotator({
+  words,
+  interval,
+  cues,
+  media,
+  className,
+}: WordRotatorProps) {
+  // Text, so an inline array does not restart the rotator on every render.
+  const times = cues && JSON.stringify(cues);
   const attach = useCallback(
-    (el: HTMLElement) => rotator(el, interval),
-    [interval],
+    (el: HTMLElement) => {
+      if (times === undefined) return rotator(el, interval);
+      if (!media) return undefined;
+      return rotator(el, { media, cues: JSON.parse(times) });
+    },
+    [interval, times, media],
   );
   return (
     // rotator() reads the words once, so a new list remounts the rotator.

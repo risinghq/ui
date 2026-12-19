@@ -4,11 +4,11 @@ The repository root is one package, `@risinghq/ui`, published to npm. Projects
 install it with `bun add @risinghq/ui`. Its [`package.json`](../package.json)
 maps each import path to source:
 
-| Path                                           | Import path                                                                             | Holds                                                                                                       |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`packages/ui`](../packages/ui)                | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/shot`, `/walkthrough`, `/chart` | The scene runtime, the shared WebGL2 context, the scenes, the walkthrough behaviour and the chart geometry. |
-| [`packages/solid`](../packages/solid), `react` | `@risinghq/ui/solid`, `/solid/<file>` and the same for React                            | One adapter per framework, with a component per scene.                                                      |
-| [`packages/theme`](../packages/theme)          | `@risinghq/ui/theme.css`, `/theme/<file>`                                               | The design tokens, base element styles, component styles, Tailwind map.                                     |
+| Path                                           | Import path                                                                                       | Holds                                                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`packages/ui`](../packages/ui)                | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/shot`, `/walkthrough`, `/chart`, `/cycle` | The scene runtime, the shared WebGL2 context, the scenes, the walkthrough behaviour and the chart geometry. |
+| [`packages/solid`](../packages/solid), `react` | `@risinghq/ui/solid`, `/solid/<file>` and the same for React                                      | One adapter per framework, with a component per scene.                                                      |
+| [`packages/theme`](../packages/theme)          | `@risinghq/ui/theme.css`, `/theme/<file>`                                                         | The design tokens, base element styles, component styles, Tailwind map.                                     |
 
 The package exports TypeScript and CSS source; the consumer's build compiles it.
 The `./build` and `./vite` entries are the exception: they run in Node from the
@@ -240,6 +240,11 @@ set on another ancestor needs a `set` call to show.
 [`presence.ts`](../packages/ui/src/presence.ts) watches whether an element is on
 screen and shown, and calls back when either changes. `mount` and `shoot` both
 use it.
+
+[`cycle.ts`](../packages/ui/src/cycle.ts) picks which of several things shows
+now. Its clock is an interval, or a media element's time against a list of cues.
+It sleeps until the next cue and stops off screen. It reports the index and the
+caller paints it. The word rotator runs on it.
 
 `mount` sizes the backing store to the canvas's box at up to 2 device pixels,
 capped at `maxWidth`. It draws only while the canvas is on screen, the document
