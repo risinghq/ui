@@ -8,7 +8,9 @@ import { AppShell, Main } from "@risinghq/ui/solid/shell";
 
 import { cost, kilobytes } from "../shell/cost.ts";
 import { contents, docOf, searchItems, searchPages } from "../shell/docs.ts";
+import { importsOf } from "../shell/imports.ts";
 import { ENTRIES, type Entry, heading, NAV } from "../shell/nav.ts";
+import Pre from "../shell/Pre.astro";
 import Base from "./Base.astro";
 
 type Props = { entry: Entry };
@@ -21,6 +23,7 @@ const home = frontmatter.page === "home";
 const i = ENTRIES.indexOf(entry);
 const link = (e: Entry | undefined) => e && { title: heading(e), href: e.href };
 const css = await cost(entry);
+const imports = importsOf(entry);
 ---
 
 <Base title={title} description={entry.description} context="app">
@@ -51,6 +54,7 @@ const css = await cost(entry);
           ? undefined
           : `This page's examples add ${kilobytes(css)} of CSS, gzipped, to an app built with the kit's Vite plugin.`}
       >
+        {imports && <Pre><code>{imports}</code></Pre>}
         <slot />
       </DocsPage>
       )}

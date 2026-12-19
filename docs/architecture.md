@@ -602,10 +602,15 @@ one entry in `nav.ts` and one file in [`docs/`](../apps/site/docs).
 [`src/layouts/Doc.astro`](../apps/site/src/layouts/Doc.astro) builds the page
 from `@risinghq/ui/solid/docs` and `/shell`, with `data-context="app"`, the
 group name, the heading and a lead built from the description. A page with
-`lead: own` in its frontmatter writes its own `div.lead`. The home page sets
-`page: home`: the layout drops the page frame, and the page writes its own hero,
-a board of live kit parts (`.specimens`) and the section cards. From the same
-registry the layout fills:
+`lead: own` in its frontmatter writes its own `div.lead`. A component, pattern
+or effect page opens with its import lines:
+[`src/shell/imports.ts`](../apps/site/src/shell/imports.ts) takes the component
+named by the slug, or those listed under `parts`, and finds the module in the
+kit's source. `parts: []` states that a page documents none, and a name missing
+from Solid or React fails the build. The home page sets `page: home`: the layout
+drops the page frame, and the page writes its own hero, a board of live kit
+parts (`.specimens`) and the section cards. From the same registry the layout
+fills:
 
 - the header, a `client:load` island, with the search over every page and
   section from [`src/shell/docs.ts`](../apps/site/src/shell/docs.ts), the page
