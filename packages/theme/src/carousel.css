@@ -1,0 +1,159 @@
+/* The carousel's look, for the parts @risinghq/ui/react/carousel and its Solid
+   twin export. Bare parts carry data-bare, and no rule here selects them. The
+   arrows take their surface and states from the button rule in components.css.
+   A site adjusts the look through the --carousel-* tokens, set on the root or
+   anywhere above it. */
+@layer rising-components {
+  [data-slot="carousel"]:where(:not([data-bare])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: calc(var(--control) * 0.375) calc(var(--control) / 4);
+    width: 100%;
+    max-width: var(--carousel-width, 40rem);
+
+    /* Arrows that are the root's own children sit on either side of the
+       slides. Anywhere else, the element around them places them. */
+    &:has(> :is([data-slot="carousel-previous"], [data-slot="carousel-next"])) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+
+      & > [data-slot="carousel-viewport"] {
+        grid-area: 1 / 2;
+      }
+
+      & > [data-slot="carousel-previous"] {
+        grid-area: 1 / 1;
+      }
+
+      & > [data-slot="carousel-next"] {
+        grid-area: 1 / 3;
+      }
+
+      & > [data-slot="carousel-indicator-group"] {
+        grid-column: 2;
+      }
+    }
+  }
+
+  [data-slot="carousel-viewport"]:where(:not([data-bare])) {
+    overflow: hidden;
+    scrollbar-width: none;
+  }
+
+  [data-slot="carousel-content"]:where(:not([data-bare])) {
+    display: flex;
+    gap: var(--carousel-gap, calc(var(--control) / 2));
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+    }
+  }
+
+  [data-slot="carousel-item"]:where(:not([data-bare])) {
+    flex: 0 0 100%;
+    min-width: 0;
+
+    /* A card slide sets its text at the foot of a fixed-height panel. */
+    & > [data-slot="card"] {
+      justify-content: end;
+      gap: var(--space-1);
+      min-block-size: 10rem;
+    }
+  }
+
+  :is([data-slot="carousel-previous"], [data-slot="carousel-next"]):where(
+    :not([data-bare])
+  ) {
+    --button-padding: 0;
+    --button-radius: var(--radius-full);
+    --carousel-arrow-turn: 90deg;
+
+    width: var(--control);
+    font-family: inherit;
+
+    &:not(:has(svg))::before {
+      content: "";
+      flex-shrink: 0;
+      width: var(--ui-icon-size, 1rem);
+      height: var(--ui-icon-size, 1rem);
+      background: currentColor;
+      mask: var(--ui-icon-chevron) center / contain no-repeat;
+      rotate: var(--carousel-arrow-turn);
+    }
+
+    &:is([dir="rtl"] *) {
+      --carousel-arrow-turn: -90deg;
+    }
+
+    &:is([data-slot="carousel"][data-orientation="vertical"] *) {
+      --carousel-arrow-turn: 180deg;
+    }
+  }
+
+  [data-slot="carousel-next"]:where(:not([data-bare])) {
+    --carousel-arrow-turn: -90deg;
+
+    &:is([dir="rtl"] *) {
+      --carousel-arrow-turn: 90deg;
+    }
+
+    &:is([data-slot="carousel"][data-orientation="vertical"] *) {
+      --carousel-arrow-turn: 0deg;
+    }
+  }
+
+  [data-slot="carousel-indicator-group"]:where(:not([data-bare])) {
+    display: flex;
+    justify-content: center;
+    gap: calc(var(--control) / 4);
+  }
+
+  [data-slot="carousel-indicator"]:where(:not([data-bare])) {
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border: 1px solid var(--carousel-indicator-color, var(--border-strong));
+    border-radius: var(--radius-full);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      width var(--duration-fast) var(--ease-out);
+
+    &[data-selected] {
+      width: var(--carousel-indicator-length, 1.25rem);
+      border-color: var(--carousel-indicator-selected, var(--accent));
+      background: var(--carousel-indicator-selected, var(--accent));
+    }
+
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  /* A finger gets 2.75rem to press on every arrow and dot. */
+  @media (pointer: coarse) {
+    [data-slot="carousel-indicator-group"]:where(:not([data-bare])) {
+      gap: 1rem;
+    }
+
+    :is(
+      [data-slot="carousel-previous"],
+      [data-slot="carousel-next"],
+      [data-slot="carousel-indicator"]
+    ):where(:not([data-bare])) {
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: min(0px, 50% - 1.375rem);
+      }
+    }
+
+    [data-slot="carousel-indicator"]:where(:not([data-bare]))::after {
+      inset-inline: -0.5rem;
+    }
+  }
+}

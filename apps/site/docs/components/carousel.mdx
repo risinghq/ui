@@ -1,4 +1,6 @@
+import Live from "../../src/shell/Live.astro";
 import { Carousels } from "../../src/solid/demos/carousel.tsx";
+import Parts from "../../src/solid/demos/carousel/parts.tsx";
 
 ## Example
 
@@ -32,13 +34,42 @@ The first slide carries `data-active` while it shows. Style the carousel on its
 first page with
 `[data-slot="carousel"]:has([data-slot="carousel-item"]:first-child[data-active])`.
 
+## Parts
+
+`CarouselRoot`, `CarouselViewport`, `CarouselContent`, `CarouselItem`,
+`CarouselPrevious`, `CarouselNext`, `CarouselIndicatorGroup` and
+`CarouselIndicator` build the same carousel from markup. `CarouselRoot` takes
+the options above except `previous`, `next` and `indicators`, and adds
+`orientation`, `align` and `slidesPerPage`.
+
+Arrows that are children of the root sit on either side of the slides. Put them
+in an element of your own to place them anywhere else.
+
+<Live name="carousel/parts">
+  <Parts client:load />
+</Live>
+
 ## Tokens
 
-| Token              | Default | Sets                      |
-| ------------------ | ------- | ------------------------- |
-| `--carousel-width` | `40rem` | The widest the row grows. |
+| Token                           | Default           | Sets                          |
+| ------------------------------- | ----------------- | ----------------------------- |
+| `--carousel-width`              | `40rem`           | The widest the row grows.     |
+| `--carousel-gap`                | half a control    | The space between slides.     |
+| `--carousel-indicator-color`    | `--border-strong` | The outline of a dot.         |
+| `--carousel-indicator-selected` | `--accent`        | The current dot.              |
+| `--carousel-indicator-length`   | `1.25rem`         | The width of the current dot. |
 
-The current dot takes `--accent`.
+## Bare parts
+
+`@risinghq/ui/react/bare/carousel` and `@risinghq/ui/solid/bare/carousel` export
+the same parts with their behaviour and no styles, and `CarouselPlayToggle`, a
+button that stops and starts the rotation. No rule of the kit selects them, so a
+site's own CSS has nothing to undo. Give each part a class, and select
+`[data-active]` on a slide, `[data-selected]` on a dot and `[data-disabled]` on
+an arrow for their states.
+
+The viewport is the box that clips the slides: set `overflow: hidden` on it and
+`flex: 0 0 100%` on each slide.
 
 ## Import
 

@@ -107,7 +107,20 @@ describe("components.css", () => {
           </div>
         </div>
         <div data-slot="navigation-menu-content" popover="manual" ${bare}>P</div>
-      </nav>`;
+      </nav>
+      <div data-slot="carousel" data-orientation="vertical" ${bare}>
+        <button data-slot="carousel-previous" aria-label="P" data-disabled ${bare}></button>
+        <div data-slot="carousel-viewport" ${bare}>
+          <div data-slot="carousel-content" data-orientation="vertical" ${bare}>
+            <div data-slot="carousel-item" data-active ${bare}>S</div>
+          </div>
+        </div>
+        <button data-slot="carousel-next" aria-label="N" ${bare}><svg></svg></button>
+        <div data-slot="carousel-indicator-group" ${bare}>
+          <button data-slot="carousel-indicator" data-selected ${bare}></button>
+          <button data-slot="carousel-indicator" ${bare}></button>
+        </div>
+      </div>`;
     const browser = await chromium.launch();
     try {
       const page = await browser.newPage({ hasTouch, isMobile: hasTouch });
