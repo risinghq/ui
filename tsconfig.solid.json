@@ -8,7 +8,8 @@
     "packages/solid/src",
     "packages/solid/tests",
     "apps/site/src/solid",
-    "apps/site/examples"
+    "apps/site/examples",
+    "apps/demo/src"
   ],
   "exclude": []
 }

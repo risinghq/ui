@@ -23,11 +23,12 @@ the root through the `exports` map.
 
 The root's one workspace is `apps/*`:
 
-| Path                                          | Holds                                                                      |
-| --------------------------------------------- | -------------------------------------------------------------------------- |
-| [`apps/site`](../apps/site)                   | The ui.rising.sh site. It depends on `@risinghq/ui` through `workspace:*`. |
-| [`scripts`](../scripts)                       | The size check.                                                            |
-| [`skills/risinghq-ui`](../skills/risinghq-ui) | The agent skill for installing and using the package.                      |
+| Path                                          | Holds                                                                                                          |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [`apps/site`](../apps/site)                   | The ui.rising.sh site. It depends on `@risinghq/ui` through `workspace:*`.                                     |
+| [`apps/demo`](../apps/demo)                   | A made-up company's site under its own brand. It builds into the site's `dist/demo`, so the site builds first. |
+| [`scripts`](../scripts)                       | The size check.                                                                                                |
+| [`skills/risinghq-ui`](../skills/risinghq-ui) | The agent skill for installing and using the package.                                                          |
 
 ## Theme
 

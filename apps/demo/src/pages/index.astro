@@ -1,0 +1,72 @@
+---
+import "../brand.css";
+import "../page.css";
+import { Chapter } from "../Chapter.tsx";
+import { Estimate } from "../Estimate.tsx";
+import { Header } from "../Header.tsx";
+import {
+  Closing,
+  Details,
+  Footer,
+  Invoices,
+  Opening,
+  Plans,
+  Questions,
+  Quotes,
+} from "../sections.tsx";
+import { Usage } from "../Usage.tsx";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>Weir: a demo site built with @risinghq/ui</title>
+    <meta
+      name="description"
+      content="A made-up usage billing company, built from the parts of @risinghq/ui under its own brand."
+    />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 5h7c3 0 1 7 7 7' fill='none' stroke='%23d9601a' stroke-width='2.5'/></svg>" />
+  </head>
+  <body class="site">
+    <Header client:load />
+    <main>
+      <Opening />
+      <Chapter
+        id="measure"
+        index="01"
+        label="Measure"
+        title="Count every call as it lands"
+        text="Send an event from any server. Weir groups it by customer and endpoint, and the count is live in a second."
+      >
+        <Usage client:visible />
+      </Chapter>
+      <Chapter
+        id="price"
+        index="02"
+        label="Price"
+        title="Change the price without a deploy"
+        text="A plan is data. Move the slider to see how graduated tiers turn one month of calls into an invoice."
+      >
+        <Estimate client:visible />
+      </Chapter>
+      <Chapter
+        id="collect"
+        index="03"
+        label="Collect"
+        title="Send the invoice and know when it is paid"
+        text="Invoices close on the first of the month and go out through your own payment account."
+      >
+        <Invoices />
+      </Chapter>
+      <Details />
+      <Quotes />
+      <Plans />
+      <Questions client:visible />
+      <Closing />
+    </main>
+    <Footer />
+  </body>
+</html>

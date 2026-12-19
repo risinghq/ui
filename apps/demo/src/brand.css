@@ -1,0 +1,27 @@
+@import "@risinghq/ui/theme.css";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/martian-mono";
+
+/* Weir measures flow: river-grey surfaces, deep water ink and buoy orange. */
+@layer rising-brand {
+  :root,
+  [data-context] {
+    --hue: 215;
+    --tint: 2;
+    --accent-hue: 42;
+    --font-sans:
+      "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Martian Mono Variable", ui-monospace, Menlo, monospace;
+    --display-weight: 500;
+    --display-tracking: -0.035em;
+    --title-weight: 600;
+    --radius-scale: 0.4;
+    --surface: light-dark(oklch(0.972 0.008 215), oklch(0.19 0.026 225));
+    --surface-raised: light-dark(
+      oklch(0.992 0.003 215),
+      oklch(0.225 0.028 225)
+    );
+    --card-shadow: 0 0 #0000;
+    --control-shadow: 0 0 #0000;
+  }
+}
