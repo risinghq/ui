@@ -3,8 +3,8 @@ import Example from "../../src/shell/Example.astro";
 
 ## Easing and duration
 
-Every transition in the kit takes one of three curves and one of three
-durations. Hover the curves to compare them.
+Every transition in the kit takes its curve and its duration from a token. Hover
+the curves to compare them.
 
 <Eases />
 
@@ -13,9 +13,40 @@ durations. Hover the curves to compare them.
 | `--ease-out`    | `cubic-bezier(0.2, 0, 0, 1)`     | Entering and resting motion. |
 | `--ease-in`     | `cubic-bezier(0.4, 0, 1, 1)`     | A popup leaving.             |
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | A move between two places.   |
+| `--ease-spring` | `linear(…)`, a bounce of 0.2     | A panel or card that lands.  |
 
-The durations are `--duration-fast` (`100ms`), `--duration` (`150ms`) and
-`--duration-slow` (`300ms`).
+The durations are `--duration-fast` (`100ms`), `--duration` (`150ms`),
+`--duration-slow` (`300ms`) and `--duration-spring` (`400ms`).
+
+## Springs
+
+`--ease-spring` passes its end by 1.5% and settles. Pair it with
+`--duration-spring`.
+
+```css
+.card {
+  transition: translate var(--duration-spring) var(--ease-spring);
+}
+```
+
+The curve keeps its shape at any duration, so a slower spring changes only the
+duration. Another bounce needs another curve.
+[Motion](https://motion.dev/docs/spring) prints one as a duration and a
+`linear()`:
+
+```js
+import { spring } from "motion";
+
+String(spring({ keyframes: [0, 1], duration: 600, bounce: 0.35 }));
+```
+
+A component that moves from Motion to CSS keeps its timing with these values:
+
+| Motion transition                                | CSS                                         |
+| ------------------------------------------------ | ------------------------------------------- |
+| `{ type: "spring", duration: 0.4, bounce: 0.2 }` | `var(--duration-spring) var(--ease-spring)` |
+| `{ type: "spring", duration, bounce }`           | The printed duration and `linear()`         |
+| None, on `opacity` or a colour                   | `0.3s cubic-bezier(0.25, 0.1, 0.35, 1)`     |
 
 ## Enter and exit
 
@@ -91,11 +122,11 @@ The theme times every view transition with `--duration-slow` and `--ease-out`.
 
 ## Reduced motion
 
-Nothing moves under `prefers-reduced-motion: reduce`: the three durations drop
-to `0ms`, in a layer after a brand's, so a brand's own durations stop too. A
-page turns motion off for itself with `data-motion="off"` on `<html>`. The
-canvas effects then draw one still frame, and the CSS motion and view
-transitions end at once.
+Nothing moves under `prefers-reduced-motion: reduce`: the durations drop to
+`0ms`, in a layer after a brand's, so a brand's own durations stop too. A page
+turns motion off for itself with `data-motion="off"` on `<html>`. The canvas
+effects then draw one still frame, and the CSS motion and view transitions end
+at once.
 
 ```html
 <html data-motion="off"></html>

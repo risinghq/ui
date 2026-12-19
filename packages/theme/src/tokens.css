@@ -78,9 +78,38 @@
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
     --ease-in: cubic-bezier(0.4, 0, 1, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    /* A spring with a bounce of 0.2, sampled at 24 steps. */
+    --ease-spring: linear(
+      0,
+      0.057,
+      0.187,
+      0.344,
+      0.498,
+      0.635,
+      0.748,
+      0.837,
+      0.903,
+      0.949,
+      0.979,
+      0.998,
+      1.009,
+      1.014,
+      1.015,
+      1.014,
+      1.012,
+      1.01,
+      1.008,
+      1.005,
+      1.004,
+      1.002,
+      1.001,
+      1.001,
+      1
+    );
     --duration-fast: 100ms;
     --duration: 150ms;
     --duration-slow: 300ms;
+    --duration-spring: 400ms;
 
     /* Character: how controls and surfaces behave, apart from their colour.
        A theme sets these to give a brand its own feel; see the theme page. */
@@ -458,6 +487,7 @@
       --duration-fast: 0ms;
       --duration: 0ms;
       --duration-slow: 0ms;
+      --duration-spring: 0ms;
       --nav-panel-duration: 0ms;
       --nav-panel-exit: 0ms;
     }
