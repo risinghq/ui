@@ -1,3 +1,4 @@
+import { LinkButton } from "@risinghq/ui/solid/button";
 import {
   Bento,
   BentoTile,
@@ -36,9 +37,9 @@ function App() {
           </>
         }
         actions={
-          <a data-slot="button" data-variant="primary" data-size="sm" href="#">
+          <LinkButton variant="primary" size="sm" href="#">
             Sign up
-          </a>
+          </LinkButton>
         }
       />
       <main>
@@ -50,22 +51,12 @@ function App() {
               on time.
             </p>
             <div class="cluster">
-              <a
-                data-slot="button"
-                data-variant="primary"
-                data-size="lg"
-                href="#"
-              >
+              <LinkButton variant="primary" size="lg" href="#">
                 Start free
-              </a>
-              <a
-                data-slot="button"
-                data-size="lg"
-                data-variant="outline"
-                href="#"
-              >
+              </LinkButton>
+              <LinkButton size="lg" href="#">
                 Talk to sales
-              </a>
+              </LinkButton>
             </div>
           </div>
         </section>

@@ -5,6 +5,7 @@ import {
   Button as Base,
   type ButtonProps as BaseProps,
 } from "@ui-sdk/react/button";
+import type { ComponentProps } from "react";
 
 export type ButtonProps = BaseProps & {
   /** secondary is the outlined default. */
@@ -20,6 +21,23 @@ export function Button({ variant, size, ...rest }: ButtonProps) {
   return (
     <Base
       {...rest}
+      data-variant={variant === "secondary" ? undefined : variant}
+      data-size={size === "md" ? undefined : size}
+    />
+  );
+}
+
+export type LinkButtonProps = ComponentProps<"a"> &
+  Pick<ButtonProps, "variant" | "size">;
+
+/** A link that looks like a button. With no `href` it reads as disabled. */
+export function LinkButton({ variant, size, ...rest }: LinkButtonProps) {
+  return (
+    <a
+      role={rest.href === undefined ? "link" : undefined}
+      aria-disabled={rest.href === undefined ? true : undefined}
+      {...rest}
+      data-slot="button"
       data-variant={variant === "secondary" ? undefined : variant}
       data-size={size === "md" ? undefined : size}
     />

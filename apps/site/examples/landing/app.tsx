@@ -8,6 +8,7 @@ import {
   Steps,
   Testimonials,
 } from "@risinghq/ui/solid/blocks";
+import { LinkButton, type LinkButtonProps } from "@risinghq/ui/solid/button";
 import {
   FooterSection,
   Site,
@@ -29,10 +30,14 @@ const Icon = (props: { d: string }) => (
   </svg>
 );
 
-const link = (label: string, variant?: string, size = "lg") => (
-  <a data-slot="button" data-variant={variant} data-size={size} href="#">
+const link = (
+  label: string,
+  variant?: LinkButtonProps["variant"],
+  size: LinkButtonProps["size"] = "lg",
+) => (
+  <LinkButton variant={variant} size={size} href="#">
     {label}
-  </a>
+  </LinkButton>
 );
 
 // A product shot built from kit parts. A real page puts a screenshot here.

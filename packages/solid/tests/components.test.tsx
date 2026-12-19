@@ -7,7 +7,7 @@ import * as bareCarousel from "../src/bare/carousel.tsx";
 import * as bareFade from "../src/bare/fade-carousel.tsx";
 import * as bareNav from "../src/bare/navigation-menu.tsx";
 import * as bareVideo from "../src/bare/video.tsx";
-import { Button } from "../src/button.tsx";
+import { Button, LinkButton } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
 import { TextField } from "../src/field.tsx";
@@ -35,6 +35,15 @@ test("a secondary, medium button carries no variant or size attribute", () => {
   expect(out).not.toMatch(/data-variant="secondary"|data-size="md"/);
   expect(out).toMatch(
     /data-variant="primary"[^>]*data-size="sm"|data-size="sm"[^>]*data-variant="primary"/,
+  );
+});
+
+test("a link button is disabled only while it has no target", () => {
+  expect(html(() => <LinkButton>Next</LinkButton>)).toContain(
+    'aria-disabled="true"',
+  );
+  expect(html(() => <LinkButton href="/next">Next</LinkButton>)).not.toContain(
+    "aria-disabled",
   );
 });
 

@@ -7,7 +7,7 @@ import * as bareCarousel from "../src/bare/carousel.tsx";
 import * as bareFade from "../src/bare/fade-carousel.tsx";
 import * as bareNav from "../src/bare/navigation-menu.tsx";
 import * as bareVideo from "../src/bare/video.tsx";
-import { Button } from "../src/button.tsx";
+import { Button, LinkButton } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
 import { DocsPage } from "../src/docs.tsx";
@@ -37,6 +37,15 @@ test("a secondary, medium button carries no variant or size attribute", () => {
   expect(out).toMatch(
     /data-variant="primary"[^>]*data-size="sm"|data-size="sm"[^>]*data-variant="primary"/,
   );
+});
+
+test("a link button is disabled only while it has no target", () => {
+  expect(renderToString(<LinkButton>Next</LinkButton>)).toContain(
+    'aria-disabled="true"',
+  );
+  expect(
+    renderToString(<LinkButton href="/next">Next</LinkButton>),
+  ).not.toContain("aria-disabled");
 });
 
 test("a carousel takes arrow content and can drop its dots", () => {

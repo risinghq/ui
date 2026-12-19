@@ -1,6 +1,7 @@
 // A styled @ui-sdk button, painted by the theme's components.css.
 
 import "@risinghq/ui/theme/components.css";
+import type { JSX } from "@solidjs/web";
 import {
   Button as Base,
   type ButtonProps as BaseProps,
@@ -22,6 +23,24 @@ export function Button(props: ButtonProps) {
   return (
     <Base
       {...rest}
+      data-variant={props.variant === "secondary" ? undefined : props.variant}
+      data-size={props.size === "md" ? undefined : props.size}
+    />
+  );
+}
+
+export type LinkButtonProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> &
+  Pick<ButtonProps, "variant" | "size">;
+
+/** A link that looks like a button. With no `href` it reads as disabled. */
+export function LinkButton(props: LinkButtonProps) {
+  const rest = omit(props, "variant", "size");
+  return (
+    <a
+      role={props.href === undefined ? "link" : undefined}
+      aria-disabled={props.href === undefined ? "true" : undefined}
+      {...rest}
+      data-slot="button"
       data-variant={props.variant === "secondary" ? undefined : props.variant}
       data-size={props.size === "md" ? undefined : props.size}
     />

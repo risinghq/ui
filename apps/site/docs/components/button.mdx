@@ -1,4 +1,5 @@
 import Live from "../../src/shell/Live.astro";
+import Links from "../../src/solid/demos/button/links.tsx";
 import Pending from "../../src/solid/demos/button/pending.tsx";
 import Sizes from "../../src/solid/demos/button/sizes.tsx";
 import Variants from "../../src/solid/demos/button/variants.tsx";
@@ -23,9 +24,17 @@ default.
 ## Pending and disabled
 
 An `onClick` that returns a Promise keeps the button pending until it settles,
-so a form cannot submit twice. A link button has no `disabled`, so one without a
-target takes `aria-disabled="true"`.
+so a form cannot submit twice.
 
 <Live name="button/pending">
   <Pending client:load />
+</Live>
+
+## Links
+
+`LinkButton` is an `<a>` with the same `variant` and `size`. One without an
+`href` looks disabled and screen readers announce it so.
+
+<Live name="button/links">
+  <Links client:load />
 </Live>

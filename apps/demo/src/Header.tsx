@@ -1,3 +1,4 @@
+import { LinkButton } from "@risinghq/ui/solid/button";
 import { SiteHeader, SiteLogo } from "@risinghq/ui/solid/shell";
 
 export function Header() {
@@ -21,9 +22,9 @@ export function Header() {
         </>
       }
       actions={
-        <a data-slot="button" data-variant="primary" href="#plans">
+        <LinkButton variant="primary" href="#plans">
           Start metering
-        </a>
+        </LinkButton>
       }
     />
   );
