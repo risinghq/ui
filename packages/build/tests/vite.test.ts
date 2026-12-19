@@ -112,6 +112,23 @@ describe("ui vite plugin", () => {
     expect(slots.filter((n) => css.includes(`--chart-${n}:`))).toEqual(slots);
   });
 
+  it("names a sheet after the rules it keeps", async () => {
+    const name = async (script: string) => {
+      const out = (await build({
+        root: app(SHEET, script),
+        configFile: false,
+        logLevel: "silent",
+        plugins: [ui({ theme: "console" })],
+        build: { write: false },
+      })) as Rolldown.RolldownOutput;
+      return out.output.find((file) => file.fileName.endsWith(".css"))
+        ?.fileName;
+    };
+    const card = await name("");
+    expect(await name(`document.title = "other";`)).toBe(card);
+    expect(await name(`document.body.className = "late";`)).not.toBe(card);
+  });
+
   it("keeps every rule in dev and still resolves the theme", async () => {
     const root = app(SHEET);
     const server = await createServer({

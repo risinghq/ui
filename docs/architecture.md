@@ -183,14 +183,16 @@ Two exports add the words and decide when to prune:
 - [`packages/build/src/vite.ts`](../packages/build/src/vite.ts) is `./vite`. It
   collects the words of every tree-shaken chunk in `renderChunk` and of each
   page in `transformIndexHtml`, and prunes the emitted `.css` files in
-  `generateBundle`. It fails inside Astro.
+  `generateBundle`. The hash in a sheet's name ends with a digest of the rules
+  the build keeps. It fails inside Astro.
 - [`packages/build/src/astro.ts`](../packages/build/src/astro.ts) is `./astro`.
   Astro emits its sheets from the server build, before the client build names
   what an island adds. The integration waits for `astro:build:done`, reads the
   scripts and pages Astro wrote, and prunes the sheets in place, inlined ones
-  included. A sheet from `public/` or an `is:inline` style stays as written. An
-  inlined sheet also stays whole when the site sets a content security policy,
-  which lists its hash.
+  included. It adds a digest of the kept rules to each hashed sheet's name and
+  updates the pages that link it. A sheet from `public/` or an `is:inline` style
+  stays as written. An inlined sheet also stays whole when the site sets a
+  content security policy, which lists its hash.
 
 [`packages/build/src/fold.ts`](../packages/build/src/fold.ts) then inlines each
 constant token. A token folds when the sheet sets it once, in a `:root` rule

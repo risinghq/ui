@@ -3,6 +3,8 @@
  * properties and keyframes no word names, then `foldConstants` inlines the
  * tokens nothing overrides.
  */
+import { createHash } from "node:crypto";
+
 import { transform } from "lightningcss";
 
 import { checkContrast } from "./contrast.ts";
@@ -123,6 +125,14 @@ export function pruneSheets(
     }
     return minify ? foldConstants(css, { keep }) : css;
   });
+}
+
+/** The part of a file name that changes with what pruning wrote. */
+export function digest(texts: string[]): string {
+  return createHash("sha256")
+    .update(texts.join("\0"))
+    .digest("hex")
+    .slice(0, 8);
 }
 
 /** The text of an emitted sheet. */

@@ -14,17 +14,27 @@
 import type { Plugin } from "vite";
 
 import { contentWords } from "./index.ts";
-import { pinning, type UiPluginOptions } from "./pin.ts";
-import { addMarkupWords, addWords, pruneSheets, sheetText } from "./prune.ts";
+import { CSS, pinning, type UiPluginOptions } from "./pin.ts";
+import {
+  addMarkupWords,
+  addWords,
+  digest,
+  pruneSheets,
+  sheetText,
+} from "./prune.ts";
 
 export type { UiPluginOptions } from "./pin.ts";
 
 export function ui(options: UiPluginOptions = {}): Plugin {
+  const pins = pinning(options);
   const words = new Set<string>();
+  const compiled = new Map<string, string>();
+  // The digest of the rules this build keeps.
+  let kept = "";
   let minify = true;
   let root = process.cwd();
   return {
-    ...pinning(options),
+    ...pins,
     name: "risinghq-ui",
     configResolved(config) {
       if (config.plugins.some((plugin) => plugin.name.startsWith("astro:"))) {
@@ -42,12 +52,55 @@ export function ui(options: UiPluginOptions = {}): Plugin {
         words.add(word);
       }
     },
+    transform(code, id) {
+      const pinned = pins.transform.call(this, code, id);
+      if (CSS.test(id)) compiled.set(id, pinned?.code ?? code);
+      return pinned;
+    },
+    // Vite hashes a sheet before it is pruned. Without the digest, two builds
+    // that keep different rules would share a name and a long-lived cache
+    // would serve the old sheet.
+    outputOptions(output) {
+      const pattern = output.assetFileNames;
+      return {
+        ...output,
+        assetFileNames(asset) {
+          const name =
+            typeof pattern === "function"
+              ? pattern(asset)
+              : (pattern ?? "assets/[name]-[hash][extname]");
+          return asset.names.some((file) => file.endsWith(".css"))
+            ? name.replace(/\[hash[^\]]*\]/, (hash) => hash + kept)
+            : name;
+        },
+      };
+    },
+    renderStart() {
+      kept = "";
+    },
     // Words come from the tree-shaken chunks, not the transformed modules: a
     // barrel import transforms a whole library whose unused parts would
-    // otherwise keep their rules.
-    renderChunk(code) {
-      addWords(words, code);
-      return null;
+    // otherwise keep their rules. Vite names the sheets once every chunk is
+    // rendered, and the first call already lists the code of them all.
+    renderChunk: {
+      order: "pre",
+      handler(code, _chunk, _output, { chunks }) {
+        addWords(words, code);
+        if (kept) return null;
+        const used = new Set(words);
+        for (const chunk of Object.values(chunks)) {
+          for (const module of Object.values(chunk.modules)) {
+            addWords(used, module.code ?? "");
+          }
+        }
+        const sheets = [...compiled]
+          .sort(([a], [b]) => (a < b ? -1 : 1))
+          .map(([name, css]) => ({ name, css }));
+        kept = digest(
+          pruneSheets(sheets, { ...options, words: used, minify, warn() {} }),
+        );
+        return null;
+      },
     },
     // A pre hook runs while Vite parses the page, before any generateBundle.
     transformIndexHtml: {

@@ -73,6 +73,67 @@ describe("ui astro integration", () => {
     expect(readFileSync(join(assets, sheet), "utf8")).toBe(PRUNED);
   });
 
+  it("names a sheet after the rules it keeps", async () => {
+    const sheet = async (word: string) => {
+      const root = site();
+      const page = join(root, "src/pages/index.astro");
+      const source = readFileSync(page, "utf8");
+      writeFileSync(page, source.replace("ghost", `<p class="${word}"></p>`));
+      await built(root, {
+        integrations: [ui({ theme: "console" })],
+        build: { inlineStylesheets: "never" },
+      });
+      const html = readFileSync(join(root, "dist/index.html"), "utf8");
+      const sheets = readdirSync(join(root, "dist/_astro"));
+      expect(sheets).toHaveLength(1);
+      expect(html).toContain(`href="/_astro/${sheets[0]}"`);
+      return sheets[0];
+    };
+    const late = await sheet("late");
+    expect(await sheet("card")).toBe(late);
+    expect(await sheet("ghost")).not.toBe(late);
+  });
+
+  it("links the renamed sheet from a page rendered on demand", async () => {
+    const root = site();
+    const page = join(root, "src/pages/index.astro");
+    const source = readFileSync(page, "utf8");
+    writeFileSync(
+      page,
+      source.replace("---\n", "---\nexport const prerender = false;\n"),
+    );
+    writeFileSync(
+      join(root, "src/server.ts"),
+      `import { createApp } from "astro/app/entrypoint";\nexport const app = createApp();`,
+    );
+    await built(root, {
+      integrations: [ui({ theme: "console" })],
+      build: { inlineStylesheets: "never" },
+      adapter: {
+        name: "test",
+        hooks: {
+          "astro:config:done": ({ setAdapter }) =>
+            setAdapter({
+              name: "test",
+              entrypointResolution: "auto",
+              serverEntrypoint: join(root, "src/server.ts"),
+              supportedAstroFeatures: { serverOutput: "stable" },
+            }),
+        },
+      },
+    });
+    const server = join(root, "dist/server");
+    const code = readdirSync(server, { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".mjs"))
+      .map((file) => readFileSync(join(server, file), "utf8"))
+      .join("\n");
+    const named = new Set(code.match(/[\w.-]+-[\da-f]{8}\.css/g));
+    expect(named.size).toBe(1);
+    expect(readdirSync(join(root, "dist/client/_astro"))).toContain(
+      [...named][0],
+    );
+  });
+
   it("prunes a sheet Astro inlines and leaves the site's own styles", async () => {
     const root = site();
     await built(root, {
