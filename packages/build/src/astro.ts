@@ -8,8 +8,14 @@
  * runs before the client build and drops event handlers and effects, so only
  * the finished site names every word an island can put on the page.
  */
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { AstroIntegration } from "astro";
@@ -20,6 +26,7 @@ import { pinning, type UiPluginOptions } from "./pin.ts";
 import {
   addMarkupWords,
   addWords,
+  digest,
   pruneSheets,
   RAW_TEXT,
   sheetText,
@@ -31,12 +38,59 @@ export type { UiPluginOptions } from "./pin.ts";
 const VITE_MARK = /\/\*\$vite\$:\d+\*\//g;
 const sheetKey = (css: string) => css.replace(VITE_MARK, "").trim();
 
+/** The files under a folder, by their path from it with forward slashes. */
+const filesIn = (folder: string) =>
+  readdirSync(folder, { recursive: true, encoding: "utf8" }).map((file) =>
+    file.replaceAll("\\", "/"),
+  );
+
+/**
+ * Adds a digest of its rules to the name of each hashed sheet. Vite hashed it
+ * before pruning, so two builds that keep different rules would share a name,
+ * and a host caches hashed files for good.
+ */
+function renameSheets(
+  site: string,
+  server: string,
+  sheets: ReadonlyMap<string, string>,
+): void {
+  if (sheets.size === 0) return;
+  const read = (folder: string, type: RegExp) =>
+    filesIn(folder)
+      .filter((file) => type.test(file))
+      .map((file) => {
+        const path = join(folder, file);
+        return { path, text: readFileSync(path, "utf8") };
+      });
+  const scripts = read(site, /\.m?js$/);
+  const onDemand = existsSync(server) ? read(server, /\.m?js$/) : [];
+  const sources = [...read(site, /\.html$/), ...onDemand];
+
+  for (const [file, css] of sheets) {
+    const name = basename(file);
+    const next = name.replace(/\.css$/, `-${digest([css])}.css`);
+    writeFileSync(join(site, dirname(file), next), css);
+    for (const source of sources) {
+      source.text = source.text.replaceAll(name, next);
+    }
+    // An injected script can load a sheet by its old name, and an adapter may
+    // have packaged the server code before this hook ran.
+    if (onDemand.length === 0 && !scripts.some((s) => s.text.includes(name))) {
+      rmSync(join(site, file));
+    }
+  }
+  for (const { path, text } of sources) writeFileSync(path, text);
+}
+
 export function ui(options: UiPluginOptions = {}): AstroIntegration {
   const words = new Set<string>();
   // What Vite emits, by file name and by text. Any other .css file or <style>
   // came from public/ or `is:inline`, and stays as it is.
   const names = new Set<string>();
   const texts = new Set<string>();
+  // The sheets whose names carry a hash.
+  const hashed = new Set<string>();
+  let server = "";
   let minify = true;
   let hashesStyles = false;
   let root = process.cwd();
@@ -53,11 +107,20 @@ export function ui(options: UiPluginOptions = {}): AstroIntegration {
       if (this.environment.name === "ssr") addWords(words, code);
       return null;
     },
-    generateBundle(_, bundle) {
+    generateBundle(output, bundle) {
       for (const file of Object.values(bundle)) {
         if (file.type !== "asset" || !file.fileName.endsWith(".css")) continue;
         names.add(file.fileName);
         texts.add(sheetKey(sheetText(file.source)));
+        const pattern =
+          typeof output.assetFileNames === "function"
+            ? output.assetFileNames({
+                ...file,
+                name: file.names[0],
+                originalFileName: file.originalFileNames[0],
+              })
+            : output.assetFileNames;
+        if (pattern.includes("[hash")) hashed.add(file.fileName);
       }
     },
   };
@@ -71,6 +134,7 @@ export function ui(options: UiPluginOptions = {}): AstroIntegration {
       "astro:config:done": ({ config }) => {
         // A content security policy lists the hash of each inline style.
         hashesStyles = !!config.security.csp;
+        server = fileURLToPath(config.build.server);
       },
       "astro:build:done": ({ dir, logger }) => {
         for (const word of contentWords(options.content ?? [], root))
@@ -85,15 +149,12 @@ export function ui(options: UiPluginOptions = {}): AstroIntegration {
         const sheets = new Map<string, string>();
         const files: string[] = [];
         const pages: string[] = [];
-        for (const file of readdirSync(site, {
-          recursive: true,
-          encoding: "utf8",
-        })) {
+        for (const file of filesIn(site)) {
           const path = join(site, file);
           if (/\.m?js$/.test(file)) {
             addWords(words, readFileSync(path, "utf8"));
-          } else if (names.has(file.replaceAll("\\", "/"))) {
-            files.push(path);
+          } else if (names.has(file)) {
+            files.push(file);
             sheets.set(readFileSync(path, "utf8"), file);
           } else if (file.endsWith(".html")) {
             const html = readFileSync(path, "utf8");
@@ -116,8 +177,12 @@ export function ui(options: UiPluginOptions = {}): AstroIntegration {
         });
         const result = new Map(sources.map(({ css }, i) => [css, pruned[i]!]));
 
-        for (const path of files) {
-          writeFileSync(path, result.get(readFileSync(path, "utf8"))!);
+        const written = new Map<string, string>();
+        for (const file of files) {
+          const path = join(site, file);
+          const css = result.get(readFileSync(path, "utf8"))!;
+          writeFileSync(path, css);
+          if (hashed.has(file)) written.set(file, css);
         }
         for (const path of pages) {
           const html = readFileSync(path, "utf8");
@@ -130,6 +195,7 @@ export function ui(options: UiPluginOptions = {}): AstroIntegration {
             ),
           );
         }
+        renameSheets(site, server, written);
       },
     },
   };

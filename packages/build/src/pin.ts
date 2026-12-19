@@ -21,7 +21,8 @@ export interface UiPluginOptions {
   content?: string[];
 }
 
-const CSS = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
+export const CSS =
+  /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
 // Queries that hand a sheet to a script as a URL or a string. Such a sheet
 // skips the HTML Vite links and keeps rules the kit cannot see used.
 const SIDE_DOOR = /[?&](?:url|raw|inline)(?=&|=|$)/;
