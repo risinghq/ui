@@ -219,12 +219,16 @@
     }
   }
 
-  /* The container scrolls a wide table sideways inside its border. */
+  /* The container scrolls a wide table sideways inside its border. A card
+     already draws that border, so a table in one has none of its own. */
   [data-slot="table-container"] {
     overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
+
+    &:where(:not([data-slot="card"] *)) {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface-raised);
+    }
   }
 
   [data-slot="table"] {

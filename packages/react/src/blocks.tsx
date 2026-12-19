@@ -5,7 +5,6 @@
 import { Children, useState, type ComponentProps, type ReactNode } from "react";
 
 import { Button } from "./button.tsx";
-import { cx } from "./cx.ts";
 import { Accordion } from "./disclosure.tsx";
 import {
   CardContent,
@@ -41,7 +40,7 @@ export function Dashboard({
   ...rest
 }: DashboardProps) {
   return (
-    <div {...rest} className={cx("dashboard", className)}>
+    <div {...rest} data-slot="dashboard" className={className}>
       <PageHeader title={title} description={description} actions={actions} />
       {stats?.length ? <StatRow stats={stats} /> : null}
       {children}
@@ -56,7 +55,7 @@ export function StatRow({
   ...rest
 }: ComponentProps<"div"> & { stats: StatProps[] }) {
   return (
-    <div {...rest} className={cx("stat-row", className)}>
+    <div {...rest} data-slot="stat-row" className={className}>
       {stats.map((stat, i) => (
         <Stat key={i} {...stat} />
       ))}
@@ -80,10 +79,10 @@ export function SettingsPage({
   ...rest
 }: SettingsPageProps) {
   return (
-    <div {...rest} className={cx("settings", className)}>
+    <div {...rest} data-slot="settings" className={className}>
       <PageHeader title={title} description={description} />
       {nav?.length ? (
-        <nav className="settings-nav" aria-label="Settings">
+        <nav data-slot="settings-nav" aria-label="Settings">
           {nav.map((link) => (
             <a key={link.href} href={link.href}>
               {link.label}
@@ -91,7 +90,7 @@ export function SettingsPage({
           ))}
         </nav>
       ) : null}
-      <div className="settings-sections">{children}</div>
+      <div data-slot="settings-sections">{children}</div>
     </div>
   );
 }
@@ -121,7 +120,8 @@ export function SettingsSection({
     <form
       {...rest}
       data-slot="card"
-      className={cx("settings-section", className)}
+      data-settings-section=""
+      className={className}
     >
       <CardHeader>
         <CardTitle level={2}>{title}</CardTitle>
@@ -130,7 +130,7 @@ export function SettingsSection({
       <CardContent>{children}</CardContent>
       {hint || action ? (
         <CardFooter>
-          <p className="settings-hint">{hint}</p>
+          <p data-slot="settings-hint">{hint}</p>
           {action}
         </CardFooter>
       ) : null}
@@ -155,12 +155,12 @@ export function SettingsRow({
   ...rest
 }: SettingsRowProps) {
   return (
-    <div {...rest} className={cx("settings-row", className)}>
-      <div className="settings-row-text">
+    <div {...rest} data-slot="settings-row" className={className}>
+      <div data-slot="settings-row-text">
         <label htmlFor={htmlFor}>{label}</label>
         {description ? <p>{description}</p> : null}
       </div>
-      <div className="settings-row-control">{children}</div>
+      <div data-slot="settings-row-control">{children}</div>
     </div>
   );
 }
@@ -213,10 +213,11 @@ export function ListDetail<T>({
   return (
     <div
       {...rest}
-      className={cx("list-detail", className)}
+      data-slot="list-detail"
+      className={className}
       data-selected={current ? "" : undefined}
     >
-      <ul className="list-detail-list">
+      <ul data-slot="list-detail-list">
         {items.map((item) => {
           const key = itemKey(item);
           return (
@@ -226,22 +227,22 @@ export function ListDetail<T>({
                 aria-current={key === selected ? "true" : undefined}
                 onClick={() => select(key)}
               >
-                <span className="list-detail-title">{label(item)}</span>
+                <span data-slot="list-detail-title">{label(item)}</span>
                 {meta ? (
-                  <span className="list-detail-meta">{meta(item)}</span>
+                  <span data-slot="list-detail-meta">{meta(item)}</span>
                 ) : null}
               </button>
             </li>
           );
         })}
       </ul>
-      <div className="list-detail-pane">
+      <div data-slot="list-detail-pane">
         {current === undefined ? (
-          <div className="list-detail-empty">{empty}</div>
+          <div data-slot="list-detail-empty">{empty}</div>
         ) : (
           <>
             <Button
-              className="list-detail-back"
+              data-list-detail-back=""
               variant="ghost"
               size="sm"
               onClick={() => select(undefined)}
@@ -285,18 +286,19 @@ export function Hero({
   return (
     <section
       {...rest}
-      className={cx("hero", className)}
+      data-slot="hero"
+      className={className}
       data-align={align === "center" ? "center" : undefined}
       data-layout={layout && layout !== "stack" ? layout : undefined}
     >
       <div className="page">
-        <div className="hero-copy">
-          {eyebrow ? <p className="hero-eyebrow">{eyebrow}</p> : null}
+        <div data-slot="hero-copy">
+          {eyebrow ? <p data-slot="hero-eyebrow">{eyebrow}</p> : null}
           <h1>{title}</h1>
           {lead ? <p className="lead">{lead}</p> : null}
           {actions ? <div className="cluster">{actions}</div> : null}
         </div>
-        {media ? <div className="hero-media">{media}</div> : null}
+        {media ? <div data-slot="hero-media">{media}</div> : null}
       </div>
     </section>
   );
@@ -306,7 +308,7 @@ export type Feature = {
   icon?: ReactNode;
   title: ReactNode;
   text: ReactNode;
-  /** A screenshot or illustration; shown in the rows layout. */
+  /** A screenshot or illustration: over the text in the grid, beside it in rows. */
   media?: ReactNode;
 };
 
@@ -330,25 +332,26 @@ export function Features({
   return (
     <section
       {...rest}
-      className={cx("features", className)}
+      data-slot="features"
+      className={className}
       data-layout={rows ? "rows" : undefined}
     >
       <div className="page">
         <SectionHeader title={title} description={description} />
-        <ul className="features-grid">
+        <ul data-slot="features-grid">
           {items.map((item, i) => (
-            <li key={i} className="feature">
-              <div className="feature-text">
+            <li key={i} data-slot="feature">
+              <div data-slot="feature-text">
                 {item.icon ? (
-                  <span className="feature-icon" aria-hidden="true">
+                  <span data-slot="feature-icon" aria-hidden="true">
                     {item.icon}
                   </span>
                 ) : null}
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
               </div>
-              {rows && item.media ? (
-                <div className="feature-media">{item.media}</div>
+              {item.media ? (
+                <div data-slot="feature-media">{item.media}</div>
               ) : null}
             </li>
           ))}
@@ -374,12 +377,12 @@ export function Steps({
   ...rest
 }: StepsProps) {
   return (
-    <section {...rest} className={cx("steps", className)}>
+    <section {...rest} data-slot="steps" className={className}>
       <div className="page">
         <SectionHeader title={title} description={description} />
-        <ol className="steps-list">
+        <ol data-slot="steps-list">
           {items.map((item, i) => (
-            <li key={i} className="step">
+            <li key={i} data-slot="step">
               <h3>{item.title}</h3>
               <p>{item.text}</p>
             </li>
@@ -412,15 +415,15 @@ export function Testimonials({
   ...rest
 }: TestimonialsProps) {
   return (
-    <section {...rest} className={cx("testimonials", className)}>
+    <section {...rest} data-slot="testimonials" className={className}>
       <div className="page">
         {title ? (
           <SectionHeader title={title} description={description} />
         ) : null}
-        <ul className="testimonials-list">
+        <ul data-slot="testimonials-list">
           {items.map((item, i) => (
             <li key={i}>
-              <figure className="testimonial">
+              <figure data-slot="testimonial">
                 <blockquote>{item.quote}</blockquote>
                 <figcaption>
                   {item.avatar}
@@ -454,9 +457,9 @@ export function CallToAction({
   ...rest
 }: CallToActionProps) {
   return (
-    <section {...rest} className={cx("cta", className)}>
+    <section {...rest} data-slot="cta" className={className}>
       <div className="page">
-        <div className="cta-panel">
+        <div data-slot="cta-panel">
           <h2>{title}</h2>
           {lead ? <p>{lead}</p> : null}
           <div className="cluster">{actions}</div>
@@ -474,10 +477,10 @@ export type LogoRowProps = ComponentProps<"section"> & {
 /** Customer or partner logos, muted, in one wrapping row. Each child is a logo. */
 export function LogoRow({ className, label, children, ...rest }: LogoRowProps) {
   return (
-    <section {...rest} className={cx("logo-row", className)}>
+    <section {...rest} data-slot="logo-row" className={className}>
       <div className="page">
-        {label ? <p className="logo-row-label">{label}</p> : null}
-        <ul className="logo-row-items">
+        {label ? <p data-slot="logo-row-label">{label}</p> : null}
+        <ul data-slot="logo-row-items">
           {Children.map(children, (logo) => (
             <li>{logo}</li>
           ))}
@@ -516,14 +519,14 @@ export function Pricing({
   ...rest
 }: PricingProps) {
   return (
-    <section {...rest} className={cx("pricing", className)}>
+    <section {...rest} data-slot="pricing" className={className}>
       <div className="page">
         <SectionHeader title={title} description={description} />
-        <ul className="pricing-plans">
+        <ul data-slot="pricing-plans">
           {plans.map((plan, i) => (
             <li
               key={i}
-              className="plan"
+              data-slot="plan"
               data-featured={plan.featured ? "" : undefined}
             >
               <h3>
@@ -534,12 +537,12 @@ export function Pricing({
                   </span>
                 ) : null}
               </h3>
-              <p className="plan-price">
+              <p data-slot="plan-price">
                 <strong>{plan.price}</strong>
                 {plan.period}
               </p>
               {plan.description ? <p>{plan.description}</p> : null}
-              <ul className="plan-features">
+              <ul data-slot="plan-features">
                 {plan.features.map((feature, f) => (
                   <li key={f}>{feature}</li>
                 ))}
@@ -569,7 +572,7 @@ export function FAQ({
   ...rest
 }: FAQProps) {
   return (
-    <section {...rest} className={cx("faq", className)}>
+    <section {...rest} data-slot="faq" className={className}>
       <div className="page">
         <SectionHeader title={title} description={description} />
         <Accordion

@@ -15,7 +15,8 @@ server or a typecheck on a fresh checkout. `bun run check` does this itself.
 | Command             | Does                                                                   |
 | ------------------- | ---------------------------------------------------------------------- |
 | `mise run check`    | Everything below, then loads each page in headless Chrome.             |
-| `bun run check`     | Lint, typecheck, test, build and the size check.                       |
+| `bun run check`     | Lint, typecheck, test, build, the size check and the page check.       |
+| `bun run pages`     | Loads each built page: contrast in both schemes, links and errors.     |
 | `bun run build`     | Builds the site into `apps/site/dist`.                                 |
 | `bun run build:lib` | Builds the `./build` and `./vite` entries into `packages/build/dist`.  |
 | `bun run size`      | Compares each core entry's minified gzip size with `size-budget.json`. |

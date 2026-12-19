@@ -299,11 +299,11 @@ export function Demo({
   );
 }
 
-/** Copies `text()` to the clipboard and says so for a moment. */
-export function CopyButton({ text }: { text: () => string }) {
+/** Copies `text` to the clipboard and says so for a moment. */
+export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(text());
+    await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -363,7 +363,7 @@ export function Playground({
             value={language}
             onValueChange={(v) => v && onLanguageChange(v)}
           />
-          <CopyButton text={() => code} />
+          <CopyButton text={code} />
         </div>
         <CodeBlock>
           <code>{code}</code>

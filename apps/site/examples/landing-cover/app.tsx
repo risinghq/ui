@@ -40,10 +40,10 @@ function App() {
         links={
           <>
             <li>
-              <a href="#trips">Trips</a>
+              <a href="#">Trips</a>
             </li>
             <li>
-              <a href="#stories">Stories</a>
+              <a href="#">Stories</a>
             </li>
           </>
         }
@@ -65,7 +65,6 @@ function App() {
           }
         />
         <Features
-          id="trips"
           layout="rows"
           title="Three ways in"
           description="Every trip has a guide, a hut each night and a van at both ends."
@@ -88,7 +87,6 @@ function App() {
           ]}
         />
         <Testimonials
-          id="stories"
           items={[
             {
               quote:

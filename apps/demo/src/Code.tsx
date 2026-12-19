@@ -16,7 +16,7 @@ export function Code(props: { code: string; title: string; copy?: boolean }) {
       <figcaption>
         <span class="tag">{props.title}</span>
         <Show when={props.copy}>
-          <CopyButton text={() => props.code} />
+          <CopyButton text={props.code} />
         </Show>
       </figcaption>
       <pre tabindex="0">
