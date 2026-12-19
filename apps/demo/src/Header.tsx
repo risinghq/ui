@@ -66,6 +66,7 @@ export function Header(props: { path: string }) {
   return (
     <SiteHeader
       scroll="lift hide"
+      drawer="stagger"
       logo={
         <SiteLogo href={to("/")} aria-label="Tamber, home">
           <svg

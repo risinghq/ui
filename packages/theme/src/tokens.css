@@ -458,6 +458,8 @@
       --duration-fast: 0ms;
       --duration: 0ms;
       --duration-slow: 0ms;
+      --nav-panel-duration: 0ms;
+      --nav-panel-exit: 0ms;
     }
   }
 }

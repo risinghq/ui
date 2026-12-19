@@ -103,10 +103,13 @@
     height: var(--viewport-height);
     padding: 0;
     overflow: hidden;
+    --_open: var(--nav-panel-duration, var(--duration))
+      var(--nav-panel-ease, var(--ease-out));
+
     transition:
-      opacity var(--duration) var(--ease-out),
-      scale var(--duration) var(--ease-out),
-      filter var(--duration) var(--ease-out),
+      opacity var(--_open),
+      scale var(--_open),
+      filter var(--_open),
       width var(--duration-slow) var(--ease-out),
       height var(--duration-slow) var(--ease-out),
       left var(--duration-slow) var(--ease-out);
@@ -118,7 +121,7 @@
     }
 
     &[data-ending-style] {
-      transition-duration: var(--duration-fast);
+      transition-duration: var(--nav-panel-exit, var(--duration-fast));
       transition-timing-function: var(--ease-in);
     }
   }

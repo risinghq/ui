@@ -46,6 +46,9 @@
     --nav-gap: 0.25rem;
     --nav-panel-width: 19rem;
     --nav-panel-radius: 0px;
+    --nav-panel-duration: 500ms;
+    --nav-panel-ease: cubic-bezier(0.16, 1, 0.6, 1);
+    --nav-panel-exit: 300ms;
     --nav-link-radius: 0px;
     --nav-link-weight: 560;
     --nav-link-icon-size: 1.75rem;

@@ -270,6 +270,8 @@ export type SiteHeaderProps = Attrs<HTMLElement> & {
   /** "lift" starts the header flat and fills it in over the first scroll;
    * "hide" slides it away on scroll down and back on scroll up. */
   scroll?: "lift" | "hide" | "lift hide";
+  /** "stagger" slides the folded links in one after another. */
+  drawer?: "stagger";
 };
 
 /** The marketing header, first inside Site. */
@@ -283,12 +285,14 @@ export function SiteHeader(props: SiteHeaderProps) {
     "menu",
     "actions",
     "scroll",
+    "drawer",
   );
   return (
     <header
       {...rest}
       class={["site-header", props.class]}
       data-scroll={props.scroll}
+      data-drawer={props.drawer}
     >
       {props.logo}
       <Show when={props.menu}>
