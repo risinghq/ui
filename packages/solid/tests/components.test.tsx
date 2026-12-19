@@ -6,6 +6,7 @@ import * as bare from "../src/bare/accordion.tsx";
 import * as bareCarousel from "../src/bare/carousel.tsx";
 import * as bareFade from "../src/bare/fade-carousel.tsx";
 import * as bareNav from "../src/bare/navigation-menu.tsx";
+import * as bareVideo from "../src/bare/video.tsx";
 import { Button } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
@@ -214,6 +215,19 @@ test("every bare fade carousel part is marked and keeps its slot", () => {
   const tags = out.match(/<[^>]*data-slot="carousel[^>]*>/g) ?? [];
   expect(tags).toHaveLength(8);
   for (const tag of tags) expect(tag).toContain("data-bare");
+});
+
+test("every bare video part is marked, and the clip preloads nothing", () => {
+  const out = html(() => (
+    <bareVideo.VideoRoot>
+      <bareVideo.VideoClip src="/a.mp4" />
+      <bareVideo.VideoToggle aria-label="Pause" />
+    </bareVideo.VideoRoot>
+  ));
+  const tags = out.match(/<(?:div|video|button)[^>]*>/g) ?? [];
+  expect(tags).toHaveLength(3);
+  for (const tag of tags) expect(tag).toContain("data-bare");
+  expect(tags[1]).toContain('preload="none"');
 });
 
 test("every bare navigation part is marked and keeps its slot", () => {

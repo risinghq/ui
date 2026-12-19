@@ -1,7 +1,11 @@
-import { embed, video } from "@risinghq/ui/video";
+import { embed } from "@risinghq/ui/video";
 
 import "@risinghq/ui/theme/media.css";
 import { useCallback, type CSSProperties } from "react";
+
+import { VideoClip, VideoRoot, VideoToggle } from "./video/parts.tsx";
+
+export { VideoClip, VideoRoot, VideoToggle };
 
 const Play = () => (
   <svg
@@ -53,33 +57,16 @@ export function Video({
   className,
   style,
 }: VideoProps) {
-  const attach = useCallback(
-    (el: HTMLDivElement | null) => (el ? video(el) : undefined),
-    [],
-  );
   return (
-    <div data-slot="video" className={className} style={style} ref={attach}>
-      <video
-        src={src}
-        poster={poster}
-        muted
-        loop
-        playsInline
-        preload="none"
-        aria-hidden="true"
-      />
+    <VideoRoot className={className} style={style}>
+      <VideoClip src={src} poster={poster} />
       {toggle && (
-        <button
-          type="button"
-          data-slot="video-toggle"
-          aria-label={label ?? "Pause video"}
-          aria-pressed="false"
-        >
+        <VideoToggle aria-label={label ?? "Pause video"}>
           <Pause />
           <Play />
-        </button>
+        </VideoToggle>
       )}
-    </div>
+    </VideoRoot>
   );
 }
 
