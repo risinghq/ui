@@ -60,7 +60,9 @@
         display: flex;
       }
 
+      /* Its own layer, so the items snap to whole pixels together. */
       & [data-slot="marquee-track"] {
+        will-change: transform;
         animation: rising-marquee var(--marquee-duration, 40s) linear infinite;
       }
 
