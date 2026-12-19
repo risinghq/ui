@@ -462,7 +462,7 @@
     overflow: hidden;
     border: var(--edge-width) solid var(--card-edge);
     border-radius: var(--radius-card);
-    background: var(--surface-raised);
+    background: var(--card-bg);
     box-shadow: var(--card-shadow);
 
     & > :is(img, video, picture) {
@@ -554,7 +554,7 @@
     }
   }
 
-  /* Quotes flow into balanced columns, so quotes of any length pack. */
+  /* Quotes in one row share its height. */
   .testimonials-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
@@ -576,7 +576,7 @@
     padding: var(--space-6);
     border: var(--edge-width) solid var(--card-edge);
     border-radius: var(--radius-card);
-    background: var(--surface-raised);
+    background: var(--card-bg);
     box-shadow: var(--card-shadow);
 
     & blockquote {
@@ -614,7 +614,7 @@
     padding: var(--space-16) var(--space-6);
     border: var(--edge-width) solid var(--card-edge);
     border-radius: var(--radius-card);
-    background: var(--surface-raised);
+    background: var(--card-bg);
     box-shadow: var(--card-shadow);
     text-align: center;
 
@@ -646,7 +646,8 @@
     text-align: center;
   }
 
-  /* Logos sit muted in one wrapping row and take their colour on hover. */
+  /* Logos sit muted in one wrapping row and take their colour on hover. Only
+     images fade: a name set in text needs its full contrast. */
   .logo-row-items {
     display: flex;
     flex-wrap: wrap;
@@ -661,14 +662,10 @@
       display: flex;
       height: 1.75rem;
       color: var(--fg-muted);
-      opacity: 0.8;
       filter: grayscale(1);
-      transition:
-        opacity var(--duration-fast) var(--ease-out),
-        filter var(--duration-fast) var(--ease-out);
+      transition: filter var(--duration-fast) var(--ease-out);
 
       &:hover {
-        opacity: 1;
         filter: none;
       }
     }
@@ -676,6 +673,12 @@
     & :is(img, svg) {
       height: 100%;
       width: auto;
+      opacity: 0.8;
+      transition: opacity var(--duration-fast) var(--ease-out);
+    }
+
+    & > li:hover :is(img, svg) {
+      opacity: 1;
     }
   }
 
@@ -694,10 +697,10 @@
     flex-direction: column;
     gap: var(--space-5);
     padding: var(--space-6);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-1);
+    border: var(--edge-width) solid var(--card-edge);
+    border-radius: var(--radius-card);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
 
     &[data-featured] {
       border-color: var(--primary);

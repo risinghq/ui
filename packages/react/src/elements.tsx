@@ -83,11 +83,16 @@ export function Stat({
 }
 
 /** A table that scrolls sideways inside its own box when the page is narrow.
- * A cell with data-align="end" right-aligns, for numbers. */
-export function Table(props: ComponentProps<"table">) {
+ * With `stack`, each row of a narrow table becomes label and value lines, and
+ * each cell names its column in data-label. A cell with data-align="end"
+ * right-aligns, for numbers. */
+export function Table({
+  stack,
+  ...rest
+}: ComponentProps<"table"> & { stack?: boolean }) {
   return (
-    <div data-slot="table-container">
-      <table {...props} data-slot="table" />
+    <div data-slot="table-container" data-stack={stack ? "" : undefined}>
+      <table {...rest} data-slot="table" />
     </div>
   );
 }
