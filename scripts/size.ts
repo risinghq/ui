@@ -18,6 +18,7 @@ const ENTRIES = {
   ascii: "packages/ui/src/ascii/index.ts",
   shot: "packages/ui/src/shot/index.ts",
   dither: "packages/ui/src/dither/index.ts",
+  engraving: "packages/ui/src/engraving/index.ts",
   chart: "packages/ui/src/chart.ts",
   video: "packages/ui/src/video.ts",
   cycle: "packages/ui/src/cycle.ts",

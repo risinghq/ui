@@ -1,0 +1,41 @@
+import { EffectPlayground } from "../../src/solid/playground.tsx";
+
+## Playground
+
+<EffectPlayground
+  client:load
+  effect="engraving"
+  label="A coin drawn in contour lines, turning slowly"
+/>
+
+## How it works
+
+The scene cuts a solid at `cuts` heights and draws each cut as a filled outline,
+far ones first. The near cuts hide the lines behind them, so the solid reads as
+an engraving. It draws on a 2D canvas and leaves the rest of it transparent. Set
+`paper` to the colour behind the canvas.
+
+## Draw your own solid
+
+A solid is a function of a point in the cube from -1 to 1, with `y` up and `z`
+towards the viewer. It returns a distance: negative inside, positive outside.
+
+```tsx
+import { Engraving, type Solid } from "@risinghq/ui/solid/engraving";
+
+const ring: Solid = (x, y, z) => Math.hypot(Math.hypot(x, y) - 0.65, z) - 0.25;
+
+<Engraving solids={[ring]} paper="var(--surface)" aria-label="A ring" />;
+```
+
+## Change with the scroll
+
+Give it several solids and `progress={null}` inside a `data-scrub` element. Each
+solid turns into the next as the element crosses the screen. See
+[Scroll scrub](/effects/scrub/).
+
+```tsx
+<section data-scrub>
+  <Engraving solids={[coin, ring]} progress={null} aria-label="A coin" />
+</section>
+```

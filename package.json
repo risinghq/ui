@@ -32,6 +32,7 @@
     "./ascii": "./packages/ui/src/ascii/index.ts",
     "./shot": "./packages/ui/src/shot/index.ts",
     "./dither": "./packages/ui/src/dither/index.ts",
+    "./engraving": "./packages/ui/src/engraving/index.ts",
     "./walkthrough": "./packages/ui/src/walkthrough.ts",
     "./tabs": "./packages/ui/src/tabs.ts",
     "./ticker": "./packages/ui/src/ticker.ts",

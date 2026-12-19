@@ -4,11 +4,11 @@ The repository root is one package, `@risinghq/ui`, published to npm. Projects
 install it with `bun add @risinghq/ui`. Its [`package.json`](../package.json)
 maps each import path to source:
 
-| Path                                           | Import path                                                                                       | Holds                                                                                                       |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`packages/ui`](../packages/ui)                | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/shot`, `/walkthrough`, `/chart`, `/cycle` | The scene runtime, the shared WebGL2 context, the scenes, the walkthrough behaviour and the chart geometry. |
-| [`packages/solid`](../packages/solid), `react` | `@risinghq/ui/solid`, `/solid/<file>` and the same for React                                      | One adapter per framework, with a component per scene.                                                      |
-| [`packages/theme`](../packages/theme)          | `@risinghq/ui/theme.css`, `/theme/<file>`                                                         | The design tokens, base element styles, component styles, Tailwind map.                                     |
+| Path                                           | Import path                                                                                                     | Holds                                                                                                       |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`packages/ui`](../packages/ui)                | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/engraving`, `/shot`, `/walkthrough`, `/chart`, `/cycle` | The scene runtime, the shared WebGL2 context, the scenes, the walkthrough behaviour and the chart geometry. |
+| [`packages/solid`](../packages/solid), `react` | `@risinghq/ui/solid`, `/solid/<file>` and the same for React                                                    | One adapter per framework, with a component per scene.                                                      |
+| [`packages/theme`](../packages/theme)          | `@risinghq/ui/theme.css`, `/theme/<file>`                                                                       | The design tokens, base element styles, component styles, Tailwind map.                                     |
 
 The package exports TypeScript and CSS source; the consumer's build compiles it.
 The `./build` and `./vite` entries are the exception: they run in Node from the
@@ -490,6 +490,28 @@ import { dither } from "@risinghq/ui/dither";
 mount(dither, canvas, { source: "/hand.mp4", pattern: "bayer-8", levels: 3 });
 ```
 
+## Engraving
+
+[`packages/ui/src/engraving/index.ts`](../packages/ui/src/engraving/index.ts)
+draws solids in contour lines on a 2D canvas. A `Solid` is a function of a point
+in the cube -1..1 that is negative inside.
+[`contour.ts`](../packages/ui/src/engraving/contour.ts) cuts it at `cuts`
+heights and traces each cut into closed loops, once per solid. A frame turns the
+loops and paints them from the far cut to the near one, each filled with `paper`
+and outlined in `ink`, so a near cut hides the lines behind it.
+
+With several `solids`, a plane moves up and swaps one for the next as `progress`
+runs from 0 to 1. A null `progress` follows the `--scrub` of a `data-scrub`
+ancestor.
+
+```ts
+import { mount } from "@risinghq/ui";
+import { coin, engraving, type Solid } from "@risinghq/ui/engraving";
+
+const ball: Solid = (x, y, z) => Math.hypot(x, y, z) - 0.9;
+mount(engraving, canvas, { solids: [coin, ball], progress: null });
+```
+
 ## Shot
 
 [`packages/ui/src/shot/index.ts`](../packages/ui/src/shot/index.ts) films
@@ -655,13 +677,12 @@ An unknown name fails the build. `tsconfig.solid.json` type-checks each
 ### Effect playgrounds (`/effects/`)
 
 The enter, stagger, reveal and view-transition pages show `motion.css` through
-live examples. Each effect page (`ascii`, `dither`, `fluid`, `shot`) writes
-`<EffectPlayground client:load effect="NAME" />`, a Solid island in
-[`src/solid/playground.tsx`](../apps/site/src/solid/playground.tsx). It fills
+live examples. Each effect page (`ascii`, `dither`, `engraving`, `fluid`,
+`shot`) writes `<EffectPlayground client:load effect="NAME" />`, a Solid island
+in [`src/solid/playground.tsx`](../apps/site/src/solid/playground.tsx). It fills
 the package `Playground` from `@risinghq/ui/solid/docs` with the stage (the
-package `Fluid`, `Ascii` or `Dither`, or a `Shot` of the stat and table
-examples), one package field per control, and the code in the framework the
-reader picks.
+package component of that name, or a `Shot` of the stat and table examples), one
+package field per control, and the code in the framework the reader picks.
 
 [`src/motion/effects.ts`](../apps/site/src/motion/effects.ts) lists each
 effect's controls. A control's key names an option, and `colors.0` names one

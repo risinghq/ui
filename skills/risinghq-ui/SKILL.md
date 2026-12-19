@@ -2,9 +2,9 @@
 name: risinghq-ui
 description:
   Add a risinghq/ui effect (fluid gradient, ASCII glyphs, dithered picture,
-  cinematic shot of live markup) to a Solid or React project from the
-  @risinghq/ui package, and set its options; or give a site the shared risinghq
-  theme (Geist type, colour roles, spacing tokens, enter, stagger and
+  engraved solid, cinematic shot of live markup) to a Solid or React project
+  from the @risinghq/ui package, and set its options; or give a site the shared
+  risinghq theme (Geist type, colour roles, spacing tokens, enter, stagger and
   scroll-reveal motion) and the styles for the @ui-sdk components. Use when a
   project wants one of the effects on ui.rising.sh or the risinghq look.
 ---
@@ -36,7 +36,8 @@ fails the build with an unresolved import that names it.
 | `@risinghq/ui/theme.css`        | The theme                                        |
 | `@risinghq/ui/theme/<file>.css` | One theme file, such as `fonts.css`              |
 
-Effects: `fluid`, `ascii`, `dither`, `shot`. Frameworks: `solid`, `react`.
+Effects: `fluid`, `ascii`, `dither`, `engraving`, `shot`. Frameworks: `solid`,
+`react`.
 
 Complete when the import below typechecks and the page shows the canvas.
 
@@ -195,6 +196,12 @@ scene.
 (tones, 2 is one bit), `contrast`, `exposure` (-1..1), `ink`, `paper`, `pointer`
 (lights the cells near it), `speed` (field drift, 0 holds), `stage` (`"final"`
 or `tone`, `pixelate`, `quantize`).
+
+`engraving`: `solids` (distance functions inside the cube -1..1, negative
+inside; the default is `coin`), `progress` (0 first solid, 1 last; null follows
+`--scrub` from a `data-scrub` ancestor), `cuts`, `turn`, `sweep`, `tilt` and
+`roll` (turns), `spin` (turns a minute), `line` (CSS px), `ink`, `paper` (the
+colour under the canvas; it hides the far lines).
 
 `shot`: `shots` (poses: `at` point held at centre, `tilt` X/Y/Z degrees, `zoom`
 where 1 fits the width, `focus` 0..1 across the frame), `hold` (seconds per
