@@ -166,11 +166,12 @@ pinned selectors.
 [`packages/build/src/pin.ts`](../packages/build/src/pin.ts) is the Vite plugin
 that pins the theme in dev and build. Its `load` hook fails the build on a sheet
 imported with `?url`, `?raw` or `?inline`: such a sheet reaches the page through
-a script, outside the HTML Vite links, and its rules are never pruned. Its
-`transform` hook runs after Vite compiles a sheet, and folds any sheet that
-names `data-theme` or `data-context` with `prune: false`. It keeps the last
-result per sheet across plugin instances, so Astro's environments and repeated
-builds in one process compile each sheet once.
+a script, outside the HTML Vite links, and its rules are never pruned. Dev
+accepts them, since dev prunes nothing and Solid's dev styles import the app
+sheet with `?inline`. Its `transform` hook runs after Vite compiles a sheet, and
+folds any sheet that names `data-theme` or `data-context` with `prune: false`.
+It keeps the last result per sheet across plugin instances, so Astro's
+environments and repeated builds in one process compile each sheet once.
 
 [`packages/build/src/prune.ts`](../packages/build/src/prune.ts) prunes the
 sheets of one build against the words the build uses, plus the `var()` reads of
