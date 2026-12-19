@@ -76,7 +76,7 @@
   },
   "scripts": {
     "dev": "bun run --cwd apps/site dev",
-    "build": "bun run --cwd apps/site build",
+    "build": "bun run --cwd apps/site build && bun run --cwd apps/demo build",
     "build:lib": "tsdown",
     "prepack": "tsdown",
     "size": "bun scripts/size.ts",
