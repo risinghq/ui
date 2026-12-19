@@ -52,7 +52,6 @@ export function Estimate() {
               <tr>
                 <th>Tier</th>
                 <th data-align="end">Calls</th>
-                <th data-align="end">Per 1k</th>
                 <th data-align="end">Amount</th>
               </tr>
             </thead>
@@ -60,9 +59,13 @@ export function Estimate() {
               <For each={lines()}>
                 {(line) => (
                   <tr>
-                    <td>{line.name}</td>
+                    <td>
+                      {line.name}
+                      <span data-slot="table-detail">
+                        {dollars.format(line.rate)} per 1k
+                      </span>
+                    </td>
                     <td data-align="end">{line.used}k</td>
-                    <td data-align="end">{dollars.format(line.rate)}</td>
                     <td data-align="end">{dollars.format(line.amount)}</td>
                   </tr>
                 )}
@@ -70,7 +73,7 @@ export function Estimate() {
             </tbody>
             <tfoot>
               <tr>
-                <th colspan={3}>Total</th>
+                <th colspan={2}>Total</th>
                 <td data-align="end">{dollars.format(total())}</td>
               </tr>
             </tfoot>

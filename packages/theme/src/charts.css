@@ -40,7 +40,6 @@
     gap: var(--space-4);
     margin: 0;
     min-inline-size: 0;
-    font-variant-numeric: tabular-nums;
   }
 
   [data-slot="chart-header"] {
@@ -102,6 +101,7 @@
     grid-template-rows: var(--chart-height) auto;
     color: var(--chart-axis);
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
     line-height: 1;
   }
 

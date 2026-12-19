@@ -60,7 +60,7 @@ const INVOICES = [
 const TONES = { Paid: "success", Due: "accent", Late: "danger" } as const;
 
 export const Invoices = () => (
-  <Table>
+  <Table stack>
     <thead>
       <tr>
         <th>Invoice</th>
@@ -73,12 +73,14 @@ export const Invoices = () => (
       <For each={INVOICES}>
         {(row) => (
           <tr>
-            <td>{row.id}</td>
-            <td>{row.customer}</td>
-            <td>
+            <td data-label="Invoice">{row.id}</td>
+            <td data-label="Customer">{row.customer}</td>
+            <td data-label="Status">
               <Badge tone={TONES[row.state]}>{row.state}</Badge>
             </td>
-            <td data-align="end">{row.amount}</td>
+            <td data-label="Amount" data-align="end">
+              {row.amount}
+            </td>
           </tr>
         )}
       </For>
