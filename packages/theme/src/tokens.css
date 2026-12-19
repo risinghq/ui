@@ -87,6 +87,7 @@
     --density: 1;
     --edge-width: 1px;
     --ledge: 0px;
+    --hover-scale: none;
     --press-scale: 0.97;
     --font-features: normal;
     --label-transform: none;

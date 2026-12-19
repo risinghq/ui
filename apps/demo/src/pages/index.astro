@@ -162,7 +162,7 @@ const layers = [
       <p class="proof"><strong>31 ms</strong> added to the median authorization at Lowtide Bank</p>
     </div>
     <div class="photo">
-      <img class="cut" src={phone.src} width={phone.width} height={phone.height} alt="Two hands hold a phone over an oak café table" loading="lazy" />
+      <img class="cut" data-scrub src={phone.src} width={phone.width} height={phone.height} alt="Two hands hold a phone over an oak café table" loading="lazy" />
       <div class="stopped" data-ground="lemon">
         <span class="tag mark">Charge stopped</span>
         <strong>N0rthwind Air</strong>
@@ -488,6 +488,9 @@ const layers = [
     position: relative;
 
     & img {
+      --cut: calc(var(--cut-rest) + (1 - var(--scrub)) * var(--cut-grow));
+      --scrub-range: entry 40% entry 100%;
+
       display: block;
       width: 100%;
       height: auto;

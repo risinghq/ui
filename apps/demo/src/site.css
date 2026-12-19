@@ -68,9 +68,18 @@ h1 {
   }
 }
 
-/* A panel with its corners cut. data-ground gives it a colour. */
+@property --cut {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* A panel with its corners cut. data-ground gives it a colour. Inside a link
+   the corners cut deeper under the pointer and on focus. */
 .cut {
-  --cut: clamp(0.875rem, 1.6vw, 1.5rem);
+  --cut-rest: clamp(0.875rem, 1.6vw, 1.5rem);
+  --cut-grow: 1rem;
+  --cut: var(--cut-rest);
 
   clip-path: polygon(
     var(--cut) 0,
@@ -82,6 +91,25 @@ h1 {
     0 calc(100% - var(--cut)),
     0 var(--cut)
   );
+}
+
+@media (min-width: 48rem) {
+  a:is(:hover, :focus-visible) .cut,
+  a.cut:is(:hover, :focus-visible) {
+    --cut: calc(var(--cut-rest) + var(--cut-grow));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a .cut,
+  a.cut {
+    transition: --cut 450ms ease-out;
+  }
+}
+
+/* The clip would hide a ring drawn outside the panel. */
+a.cut:focus-visible {
+  outline-offset: -0.375rem;
 }
 
 .panel {
@@ -120,7 +148,10 @@ h1 {
     auto;
 }
 
+/* A text link with an arrow. The arrow rolls up and out as a second one comes
+   in from below. */
 .more {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding-block: 0.35rem;
@@ -128,18 +159,39 @@ h1 {
   font: 500 0.75rem / 1.5 var(--font-mono);
   text-decoration: none;
 
-  &::before {
+  &::before,
+  &::after {
     content: "";
     width: 0.375rem;
     height: 0.5rem;
-    margin-inline-end: 0.625rem;
     background: currentColor;
     clip-path: polygon(0 0, 100% 50%, 0 100%);
-    transition: translate var(--duration-fast) var(--ease-out);
+    transition:
+      translate var(--duration) var(--ease-out),
+      opacity var(--duration) var(--ease-out);
   }
 
-  &:hover::before {
-    translate: 0.2rem;
+  &::before {
+    margin-inline-end: 0.625rem;
+  }
+
+  &::after {
+    position: absolute;
+    inset: calc(50% - 0.25rem) auto auto 0;
+    translate: 0 0.625rem;
+    opacity: 0;
+  }
+
+  &:is(:hover, :focus-visible, a:is(:hover, :focus-visible) *) {
+    &::before {
+      translate: 0 -0.625rem;
+      opacity: 0;
+    }
+
+    &::after {
+      translate: none;
+      opacity: 1;
+    }
   }
 }
 

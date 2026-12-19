@@ -129,6 +129,7 @@
 
     &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
       background: color-mix(in oklch, var(--fg) 4%, var(--control-bg));
+      scale: var(--hover-scale);
     }
 
     /* The press lands at once and the release settles slowly. */

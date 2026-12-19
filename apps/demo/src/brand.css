@@ -27,6 +27,11 @@
     --page-margin: clamp(1.25rem, 4vw, 3.75rem);
     --header-height: 4.5rem;
     --radius-scale: 0.35;
+    --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --duration-fast: 200ms;
+    --duration: 250ms;
+    --hover-scale: 0.98;
+    --press-scale: 0.96;
     --card-shadow: 0 0 #0000;
     --control-shadow: 0 0 #0000;
     --surface: light-dark(#fff, oklch(0.175 0.018 132));
