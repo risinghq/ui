@@ -2,26 +2,109 @@
 @import "@fontsource-variable/schibsted-grotesk";
 @import "@fontsource-variable/martian-mono";
 
-/* Weir measures flow: river-grey surfaces, deep water ink and buoy orange. */
+/* Tamber: white and sage paper, bottle-green panels, lime ink, mono labels. */
 @layer rising-brand {
   :root,
   [data-context] {
-    --hue: 215;
-    --tint: 2;
-    --accent-hue: 42;
+    --hue: 132;
+    --tint: 1;
+    --accent-hue: 132;
     --font-sans:
       "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "Martian Mono Variable", ui-monospace, Menlo, monospace;
-    --display-weight: 500;
-    --display-tracking: -0.035em;
-    --title-weight: 600;
-    --radius-scale: 0.4;
-    --surface: light-dark(oklch(0.972 0.008 215), oklch(0.19 0.026 225));
-    --surface-raised: light-dark(
-      oklch(0.992 0.003 215),
-      oklch(0.225 0.028 225)
-    );
+    --text-display: clamp(2.75rem, 1.4rem + 4.6vw, 5.25rem);
+    --display-weight: 560;
+    --display-tracking: -0.025em;
+    --heading-weight: 540;
+    --heading-tracking: -0.02em;
+    --title-weight: 560;
+    --title-tracking: -0.01em;
+    --label-weight: 450;
+    --label-font: var(--font-mono);
+    --label-size: 0.75rem;
+    --label-tracking: -0.01em;
+    --page-width: 86.5rem;
+    --page-margin: clamp(1.25rem, 4vw, 3.75rem);
+    --header-height: 4.5rem;
+    --radius-scale: 0.35;
     --card-shadow: 0 0 #0000;
     --control-shadow: 0 0 #0000;
+    --surface: light-dark(#fff, oklch(0.175 0.018 132));
+    --surface-sunken: light-dark(
+      oklch(0.976 0.018 130),
+      oklch(0.215 0.026 132)
+    );
+    --surface-raised: light-dark(#fff, oklch(0.235 0.026 132));
+    --nav-font: var(--font-mono);
+    --nav-size: 0.75rem;
+    --nav-weight: 450;
+    --nav-gap: 0.25rem;
+    --nav-panel-width: 19rem;
+    --nav-panel-radius: 0px;
+    --nav-link-radius: 0px;
+    --nav-link-weight: 560;
+    --nav-link-icon-size: 1.75rem;
+    --ink: oklch(0.24 0.045 134);
+    --lime: oklch(0.885 0.17 130);
+  }
+
+  /* The coloured panels. Each holds its colour in light and dark. */
+  [data-ground="ink"],
+  [data-ground="bark"],
+  [data-ground="pine"],
+  [data-ground="olive"] {
+    color-scheme: dark;
+    --accent-hue: 132;
+    --primary: var(--lime);
+    --primary-hover: oklch(0.93 0.14 130);
+    --on-primary: var(--ink);
+    --surface-raised: color-mix(in oklch, #fff 7%, var(--surface));
+    --surface-sunken: color-mix(in oklch, #000 25%, var(--surface));
+  }
+
+  [data-ground="ink"] {
+    --surface: oklch(0.255 0.048 134);
+  }
+
+  [data-ground="bark"] {
+    --surface: oklch(0.255 0.048 45);
+  }
+
+  [data-ground="pine"] {
+    --surface: oklch(0.275 0.045 178);
+  }
+
+  [data-ground="olive"] {
+    --surface: oklch(0.315 0.052 98);
+  }
+
+  [data-ground="sand"],
+  [data-ground="lemon"],
+  [data-ground="mint"],
+  [data-ground="moss"],
+  [data-ground="clay"] {
+    color-scheme: light;
+    --accent-hue: 132;
+    --fg-muted: color-mix(in oklch, var(--fg) 82%, var(--surface));
+  }
+
+  [data-ground="sand"] {
+    --surface: oklch(0.905 0.075 90);
+  }
+
+  [data-ground="lemon"] {
+    --surface: oklch(0.9 0.145 108);
+  }
+
+  [data-ground="mint"] {
+    --surface: oklch(0.9 0.085 152);
+  }
+
+  [data-ground="moss"] {
+    --surface: oklch(0.895 0.04 130);
+  }
+
+  [data-ground="clay"] {
+    --surface: oklch(0.72 0.125 52);
   }
 }

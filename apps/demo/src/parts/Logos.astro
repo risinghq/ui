@@ -1,0 +1,38 @@
+---
+import { customers } from "../data/customers.ts";
+import Mark from "./Mark.astro";
+
+// One line of text over a row of customer logos.
+interface Props {
+  text?: string;
+}
+const { text = "In use at banks, fintechs and platforms" } = Astro.props;
+---
+
+<section class="page middle trust">
+  <p class="tag">{text}</p>
+  <ul>
+    {customers.slice(0, 6).map((c) => <li><Mark slug={c.slug} /></li>)}
+  </ul>
+</section>
+
+<style>
+  section.trust {
+    padding-block: var(--space-8);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem clamp(1.5rem, 4vw, 3.5rem);
+    margin: 0;
+    padding: 0;
+    color: var(--fg-muted);
+    list-style: none;
+  }
+</style>

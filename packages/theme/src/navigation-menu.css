@@ -39,6 +39,7 @@
     background: none;
     color: var(--nav-color, inherit);
     font: inherit;
+    font-family: var(--nav-font, inherit);
     font-size: var(--nav-size, var(--text-sm));
     font-weight: var(--nav-weight, 500);
     text-decoration: none;
@@ -161,7 +162,8 @@
       translate: calc(-1 * var(--nav-shift)) 0;
     }
 
-    & > ul {
+    & > ul,
+    & > [data-slot="navigation-menu-group"] > ul {
       display: flex;
       flex-direction: column;
       width: var(--nav-panel-width, 16rem);
@@ -169,6 +171,21 @@
       padding: 0;
       list-style: none;
     }
+
+    /* The display stays off a closed panel, which hides itself. */
+    &:where(:not([hidden])):has(> [data-slot="navigation-menu-group"]) {
+      display: flex;
+      gap: var(--nav-group-gap, var(--space-4));
+    }
+  }
+
+  [data-slot="navigation-menu-group-label"] {
+    padding: var(--nav-link-padding, calc(var(--ui-spacing) * 2));
+    color: var(--fg-muted);
+    font-family: var(--nav-font, inherit);
+    font-size: var(--text-xs);
+    letter-spacing: var(--eyebrow-tracking);
+    text-transform: var(--eyebrow-transform);
   }
 
   [data-slot="navigation-menu-content"]

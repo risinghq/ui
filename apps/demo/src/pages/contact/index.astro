@@ -1,0 +1,121 @@
+---
+import Base from "../../Base.astro";
+import { Contact } from "../../Contact.tsx";
+import { customers } from "../../data/customers.ts";
+import { customersHref, developersHref } from "../../data/site.ts";
+import Cases from "../../parts/Cases.astro";
+import Logos from "../../parts/Logos.astro";
+import More from "../../parts/More.astro";
+
+const gains = [
+  ["Your own charges", "Send a sample file. We return it with names, places and risk filled in."],
+  ["A number to judge by", "You see how many we matched, and how sure we are of each."],
+  ["An engineer on the call", "The person who answers is the person who builds it."],
+];
+const facts = customers.slice(2, 5).map((c) => ({ name: c.name, ...c.stats[0] }));
+---
+
+<Base
+  title="Contact | Tamber"
+  description="Tell us what your statements look like today."
+  closing="Rather read the code first?"
+  lit="the code first?"
+  action={{ label: "See the API", href: developersHref }}
+>
+  <section class="page halves talk">
+    <div class="column">
+      <span class="tag mark">Contact</span>
+      <h1>See your own charges, cleaned</h1>
+      <ul>
+        {gains.map(([title, text]) => <li class="frame"><h2 class="tag mark">{title}</h2><p>{text}</p></li>)}
+      </ul>
+    </div>
+    <div class="wash cut sheet"><Contact client:load /></div>
+  </section>
+
+  <section class="page">
+    <div class="middle">
+      <h2 class="h2">Teams that made the same call</h2>
+      <More href={customersHref}>See all stories</More>
+    </div>
+    <Logos text="Already using Tamber" />
+    <Cases of={["cobble", "harrow"]} />
+    <ul class="results">
+      {
+        facts.map((fact) => (
+          <li class="frame">
+            <span class="tag">{fact.name}</span>
+            <div><strong>{fact.value.toLocaleString("en-US")}{fact.unit}</strong><p>{fact.text}</p></div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .talk {
+    align-items: start;
+
+    @media (min-width: 60rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    & h1 {
+      font-size: clamp(2.5rem, 1.4rem + 3.8vw, 4.25rem);
+    }
+
+    & ul {
+      display: grid;
+      gap: 1rem;
+      width: 100%;
+      margin: var(--space-5) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & li {
+      padding: 1.5rem;
+    }
+
+    & p {
+      margin: 0.5rem 0 0;
+      color: var(--fg-muted);
+    }
+  }
+
+  .sheet {
+    padding: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .results {
+    display: grid;
+    gap: 1.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    & li {
+      display: grid;
+      align-content: space-between;
+      min-height: 16rem;
+      padding: 1.5rem;
+    }
+
+    & strong {
+      font-size: 4rem;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    & p {
+      margin: 0.5rem 0 0;
+      color: var(--fg-muted);
+    }
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+import { Marquee } from "@risinghq/ui/solid/motifs";
+
+import Base from "../../Base.astro";
+import { customers } from "../../data/customers.ts";
+import { Library } from "../../Library.tsx";
+import Logos from "../../parts/Logos.astro";
+import { Stories } from "../../Stories.tsx";
+
+const facts = customers.map((c) => ({ name: c.name, ...c.stats[0] }));
+---
+
+<Base
+  title="Customers | Tamber"
+  description="How banks, fintechs and platforms use clean merchant data."
+  closing="Your story could start this week"
+  lit="this week"
+>
+  <section class="wide wash cut top">
+    <div class="middle">
+      <span class="tag">Customer stories</span>
+      <h1>They read the charge, not the noise</h1>
+    </div>
+    <div class="slider">
+      <Stories of={["lowtide", "meridian", "cordial", "perch"]} client:load />
+    </div>
+  </section>
+
+  <Logos />
+
+  <section class="facts" aria-label="Results in numbers">
+    <Marquee client:visible>
+      {
+        facts.map((fact) => (
+          <div class="frame fact">
+            <span class="tag">{fact.name}</span>
+            <p>{fact.text}</p>
+            <strong>{fact.value.toLocaleString("en-US")}{fact.unit}</strong>
+          </div>
+        ))
+      }
+    </Marquee>
+  </section>
+
+  <section class="page">
+    <h2 class="h2">Every team starts with the same problem</h2>
+    <Library client:load />
+  </section>
+</Base>
+
+<style>
+  .top {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    padding: clamp(3.5rem, 7vw, 6rem) clamp(1rem, 5vw, 5rem);
+
+    & h1 {
+      max-width: 15ch;
+    }
+  }
+
+  .slider {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+
+  .facts {
+    overflow: clip;
+    padding-block: var(--space-8);
+  }
+
+  .fact {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.5rem;
+    width: 20rem;
+    min-height: 17rem;
+    margin-inline-end: 1.5rem;
+    padding: 1.5rem;
+
+    & p {
+      margin: 0;
+      color: var(--fg-muted);
+    }
+
+    & strong {
+      font-size: 3.5rem;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+  }
+
+  h2 {
+    margin-block-end: clamp(2rem, 5vw, 4rem);
+  }
+</style>

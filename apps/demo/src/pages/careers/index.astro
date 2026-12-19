@@ -1,0 +1,268 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+
+import Base from "../../Base.astro";
+import type { Ground } from "../../data/solutions.ts";
+import { to } from "../../data/site.ts";
+import Logos from "../../parts/Logos.astro";
+import Ruler from "../../parts/Ruler.astro";
+import { Roles } from "../../Roles.tsx";
+import { Shape } from "../../Shape.tsx";
+
+const rolesHref = to("/careers/roles/");
+
+const quotes: { ground: Ground; text: string; name: string; role: string }[] = [
+  {
+    ground: "bark",
+    text: "My first change was live on my third day. It fixed the name of a bakery, and the bakery wrote to thank us.",
+    name: "Wren Castellanos",
+    role: "Data quality",
+  },
+  {
+    ground: "pine",
+    text: "We argue about the evidence and then we go to lunch. Nobody has to win.",
+    name: "Tobias Nakagawa",
+    role: "Matching",
+  },
+  {
+    ground: "lemon",
+    text: "I can name the customer behind every ticket I close. That changes how you write code.",
+    name: "Priya Vantongeren",
+    role: "Platform",
+  },
+  {
+    ground: "pine",
+    text: "I told a bank that we were not ready for them. A year later they signed, because of that call.",
+    name: "Marlon Eide",
+    role: "Accounts",
+  },
+];
+
+const values = [
+  ["Show the record", "A claim comes with the charge that proves it."],
+  ["Say how sure you are", "A guess with a number on it helps. A guess without one hurts."],
+  ["Fix the cause", "A patched answer is wrong again next week."],
+  ["Keep less", "The safest data is the data we never stored."],
+  ["Write it down", "A decision nobody can find was never made."],
+  ["Finish", "A small thing in use beats a large thing in review."],
+];
+
+const perks = [
+  ["M8 2v12M2 8h12", "Health cover", "Medical, dental and eye care for you and your family, paid in full."],
+  ["M2 13h12M4 13V6l4-3 4 3v7", "Work where you live", "Most roles are remote. The Portland office is there when you want it."],
+  ["M3 4h10v10H3zM3 7h10M6 2v3M10 2v3", "Five weeks off", "We ask you to take all of it, and we check that you did."],
+  ["M8 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12M8 5v3l2 2", "Quiet mornings", "No meetings before noon, so there is time to think."],
+  ["M3 13V8M8 13V3M13 13V6", "A share of it", "Everyone owns part of the company, with ten years to decide."],
+  ["M3 3h4a1 1 0 0 1 1 1v9a1 1 0 0 0-1-1H3zM13 3H9a1 1 0 0 0-1 1v9a1 1 0 0 1 1-1h4z", "Learning money", "A yearly sum for courses, books or a conference you pick."],
+  ["M2 4h12v7H2zM6 14h4M8 11v3", "Your own desk", "We pay for the chair, the screen and the lamp."],
+  ["M8 13S2.5 9.5 2.5 6A2.75 2.75 0 0 1 8 5a2.75 2.75 0 0 1 5.5 1c0 3.5-5.5 7-5.5 7z", "Time for family", "Twenty weeks at full pay for every new parent."],
+];
+---
+
+<Base
+  title="Careers | Tamber"
+  description="Work on the data behind every card payment. See the open roles."
+  closing="Do you like hard problems and careful people? We would like to hear from you."
+  lit="We would like to hear from you."
+  action={{ label: "View open roles", href: rolesHref }}
+>
+  <section class="opening-work">
+    <Ruler />
+    <div class="page middle">
+      <span class="tag mark">Careers</span>
+      <h1>Help money make sense</h1>
+      <p class="lead">Forty people look after the names behind millions of payments. There is room for a few more.</p>
+      <LinkButton variant="primary" size="lg" href={rolesHref}>View open roles</LinkButton>
+    </div>
+    <Ruler flip />
+  </section>
+
+  <section class="page halves flip">
+    <div class="column">
+      <h2 class="h2">Small teams, real customers</h2>
+      <p class="lead">Each team owns one thing from the idea to the pager. It talks to the people who use that thing, and it decides what comes next.</p>
+      <p class="lead">You will know what your work did, because somebody will tell you.</p>
+    </div>
+    <div class="scene panel cut" data-ground="olive">
+      <Shape of={["laptop"]} sweep={0.5} cuts={56} client:visible />
+    </div>
+  </section>
+
+  <Logos text="Who you will be working for" />
+
+  <section class="page">
+    <h2 class="h2">What it is like here</h2>
+    <div class="quotes">
+      {
+        quotes.map((q) => (
+          <figure class="panel cut" data-ground={q.ground}>
+            <blockquote class="h3">{q.text}</blockquote>
+            <figcaption>{q.name}<span class="tag">{q.role}</span></figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wash">
+    <div class="page halves values">
+      <div class="column">
+        <h2 class="h2">Six habits <em>we hire for</em></h2>
+        <div class="figure"><Shape of={["stopwatch"]} paper="var(--surface-sunken)" client:visible /></div>
+      </div>
+      <dl>
+        {values.map(([title, text]) => <div><dt class="tag mark">{title}</dt><dd>{text}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="middle"><h2 class="h2">What you get, besides the work</h2></div>
+    <ul class="perks">
+      {
+        perks.map(([icon, title, text]) => (
+          <li class="frame">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d={icon} /></svg>
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wide panel cut open-roles" data-ground="bark">
+    <div class="page middle">
+      <h2 class="h2">Open roles</h2>
+      <Roles client:visible />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .opening-work {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: min(44rem, calc(100vh - 7rem));
+
+    & h1 {
+      max-width: 14ch;
+    }
+  }
+
+  .scene {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+
+    & > :global(*) {
+      max-width: 30rem;
+    }
+  }
+
+  .quotes {
+    display: grid;
+    gap: 1.5rem;
+    margin-block-start: clamp(2rem, 5vw, 4rem);
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    & figure {
+      display: grid;
+      align-content: space-between;
+      gap: 3rem;
+      min-height: clamp(18rem, 28vw, 25rem);
+      margin: 0;
+      padding: 2rem;
+    }
+
+    & blockquote {
+      max-width: 24ch;
+      margin: 0;
+    }
+
+    & figcaption {
+      display: grid;
+      gap: 0.25rem;
+    }
+  }
+
+  .values {
+    align-items: stretch;
+
+    & .column {
+      align-content: space-between;
+    }
+
+    & em {
+      color: var(--primary);
+      font-style: normal;
+    }
+
+    & .figure {
+      width: min(100%, 22rem);
+    }
+
+    & dl {
+      display: grid;
+      gap: 3rem 2rem;
+      align-content: center;
+      margin: 0;
+
+      @media (min-width: 40rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    & dd {
+      max-width: 30ch;
+      margin: 0.75rem 0 0;
+      font-size: var(--text-lg);
+      line-height: 1.45;
+    }
+  }
+
+  .perks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.5rem;
+    margin: clamp(2rem, 5vw, 4rem) 0 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      display: grid;
+      align-content: space-between;
+      gap: 3rem;
+      min-height: 17rem;
+      padding: 1.5rem;
+    }
+
+    & svg {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    & h3 {
+      font-size: var(--text-lg);
+    }
+
+    & p {
+      margin: 0.5rem 0 0;
+      color: var(--fg-muted);
+    }
+  }
+
+  .open-roles {
+    padding-block: clamp(4rem, 8vw, 7rem);
+
+    & .page {
+      gap: 3rem;
+    }
+  }
+</style>

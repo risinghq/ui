@@ -1,0 +1,59 @@
+---
+import { customer } from "../data/customers.ts";
+import { to } from "../data/site.ts";
+import Mark from "./Mark.astro";
+
+// Two customer stories side by side, the second one wide.
+interface Props {
+  of: [string, string];
+}
+---
+
+<div class="cases">
+  {
+    Astro.props.of.map(customer).map((c) => (
+      <a class="panel cut" data-ground={c.ground} href={to(`/customers/${c.slug}/`)}>
+        <Mark slug={c.slug} />
+        <span class="tag">{c.segment}</span>
+        <h3 class="h3">{c.title}</h3>
+        <span class="more">Read more</span>
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .cases {
+    --logo-size: 1.375rem;
+
+    display: grid;
+    gap: 1.5rem;
+    margin-block-start: clamp(2rem, 5vw, 4rem);
+
+    @media (min-width: 48rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+
+  a {
+    display: grid;
+    grid-template-rows: 1fr auto auto auto;
+    align-items: start;
+    justify-items: start;
+    gap: 0.75rem;
+    min-height: clamp(20rem, 36vw, 32rem);
+    padding: 2rem;
+    color: var(--fg);
+    text-decoration: none;
+
+    &:hover h3 {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  h3 {
+    max-width: 22ch;
+  }
+</style>

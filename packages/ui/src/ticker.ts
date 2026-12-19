@@ -19,6 +19,20 @@ export type TickerOptions = {
   format?: Intl.NumberFormat;
 };
 
+/** `format` with the fraction digits it gives `value`, for the steps between. */
+function steady(format: Intl.NumberFormat, value: number): Intl.NumberFormat {
+  const fraction = format
+    .formatToParts(value)
+    .find((part) => part.type === "fraction");
+  const digits = fraction?.value.length ?? 0;
+  const { locale, ...options } = format.resolvedOptions();
+  return new Intl.NumberFormat(locale, {
+    ...options,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  } as Intl.NumberFormatOptions);
+}
+
 /** Starts the ticker in `root` counting to `value`. Returns the teardown. */
 export function ticker(
   root: HTMLElement,
@@ -45,12 +59,13 @@ export function ticker(
     // The final text is measured and replaced before the next paint.
     text!.textContent = format.format(value);
     root.style.minInlineSize = `${root.getBoundingClientRect().width}px`;
+    const steps = steady(format, value);
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       if (t === 1) return finish();
       const eased = 1 - (1 - t) ** 3;
       const n = from + (value - from) * eased;
-      text!.textContent = format.format(whole ? Math.round(n) : n);
+      text!.textContent = steps.format(whole ? Math.round(n) : n);
       frame = requestAnimationFrame(step);
     };
     step(start);

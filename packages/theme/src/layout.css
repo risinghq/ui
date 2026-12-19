@@ -23,7 +23,8 @@
 
      The header and footer line their contents up with .page. Below 48rem the
      links fold behind the .site-menu button and open as a panel while <html>
-     carries data-nav-open. */
+     carries data-nav-open. A .site-nav before the links holds a navigation
+     menu for wide screens, and the links then show only folded. */
   .site {
     display: flex;
     flex-direction: column;
@@ -62,7 +63,9 @@
      on the way up; startShell sets data-header-hidden. */
   @supports (animation-timeline: scroll()) {
     .site-header[data-scroll~="lift"] {
-      animation: rising-header-lift linear both;
+      animation-name: rising-header-lift;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
       animation-range: 0 var(--space-8);
     }
@@ -127,6 +130,12 @@
     }
   }
 
+  @media (min-width: 48rem) {
+    .site-nav + .site-links {
+      display: none;
+    }
+  }
+
   .site-actions {
     display: flex;
     align-items: center;
@@ -175,10 +184,19 @@
       display: inline-grid;
     }
 
+    .site-nav {
+      display: none;
+    }
+
+    /* The header's backdrop filter makes it the box the panel is placed in,
+       so the panel takes its height from the window. */
     .site-links {
-      position: fixed;
-      inset: var(--header-height) 0 0 0;
+      position: absolute;
+      inset: 100% 0 auto;
       z-index: var(--z-drawer);
+      height: calc(100dvh - var(--header-height));
+      overflow-y: auto;
+      overscroll-behavior: contain;
       flex-direction: column;
       align-items: stretch;
       gap: 0;
@@ -198,6 +216,22 @@
         border-radius: 0;
         color: var(--fg);
         font-size: var(--text-lg);
+      }
+
+      & h2 {
+        margin: var(--space-6) 0 var(--space-1);
+        color: var(--fg-muted);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        font-weight: var(--weight-regular);
+        letter-spacing: var(--eyebrow-tracking);
+        text-transform: var(--eyebrow-transform);
+      }
+
+      & ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
       }
     }
 

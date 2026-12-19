@@ -1,0 +1,222 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+
+import Base from "../../Base.astro";
+import { Cards } from "../../Cards.tsx";
+import { customer, customers } from "../../data/customers.ts";
+import { contactHref, customersHref, to } from "../../data/site.ts";
+import { type Solution, solutions } from "../../data/solutions.ts";
+import Cases from "../../parts/Cases.astro";
+import Fill from "../../parts/Fill.astro";
+import Glyph from "../../parts/Glyph.astro";
+import Logos from "../../parts/Logos.astro";
+import More from "../../parts/More.astro";
+import { Shape } from "../../Shape.tsx";
+import { Stories } from "../../Stories.tsx";
+import { Ways } from "../../Ways.tsx";
+
+export const getStaticPaths = () =>
+  solutions.map((solution) => ({
+    params: { slug: solution.slug },
+    props: { solution },
+  }));
+
+const { solution } = Astro.props as { solution: Solution };
+const isUse = solution.kind === "use";
+const rest = solutions.filter((s) => s !== solution);
+const same = rest.filter((s) => s.kind === solution.kind).slice(0, 3);
+const other = rest.filter((s) => s.kind !== solution.kind).slice(0, 2);
+const lead = customer(solution.story);
+const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
+---
+
+<Base
+  title={`${solution.name} | Tamber`}
+  description={solution.lead}
+  closing={solution.closing}
+  lit={solution.closing.split(". ").at(-1)}
+>
+  <section class="page halves opening-use">
+    <div class="column">
+      <div class="kicker">
+        <Glyph slug={solution.slug} ground={solution.ground} />
+        <span class="tag">{solution.name}</span>
+      </div>
+      <h1>{solution.title}</h1>
+      <p class="lead">{solution.lead}</p>
+      <LinkButton variant="primary" size="lg" href={contactHref}>Contact sales</LinkButton>
+    </div>
+    <div class="solid"><Shape of={[solution.solid]} sweep={0.5} cuts={52} client:load /></div>
+  </section>
+
+  <Logos />
+
+  <section class="page middle statement">
+    <Fill text={solution.statement} class="words" />
+  </section>
+
+  <section class="page">
+    <Cards
+      slug={solution.slug}
+      title={isUse ? "One record, every field you need" : `What ${solution.name.toLowerCase()} build with it`}
+      lead="Each field comes back with every charge. Use one, or use them all."
+      client:visible
+    />
+  </section>
+
+  <section class="page">
+    <Stories of={[lead.slug, second.slug]} client:visible />
+  </section>
+
+  <section class="wide panel cut ways-panel" data-ground="bark">
+    <div class="page middle">
+      <h2 class="h2">See the data. <em>Follow the steps.</em></h2>
+      <Ways slug={solution.slug} client:visible />
+    </div>
+  </section>
+
+  <section class="wash">
+    <div class="page halves pair">
+      <div class="column">
+        <span class="tag">{isUse ? "Industries" : "Use cases"}</span>
+        <h2 class="h2">{isUse ? "Built for the teams that issue cards" : "Start with the job you have today"}</h2>
+      </div>
+      <div class="tiles">
+        {
+          other.map((s) => (
+            <a class="panel cut" data-ground={s.ground} href={to(`/solutions/${s.slug}/`)}>
+              <span class="tag">{s.name}</span>
+              <h3 class="h3">{s.title}</h3>
+              <p>{s.short}</p>
+              <div class="figure"><Shape of={[s.solid]} cuts={30} client:visible /></div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="middle">
+      <h2 class="h2">What changed for our customers</h2>
+      <More href={customersHref}>See all stories</More>
+    </div>
+    <Cases of={[lead.slug, second.slug]} />
+  </section>
+
+  <section class="page">
+    <h2 class="h2">Do more with the same record</h2>
+    <div class="next">
+      {
+        same.map((s) => (
+          <a class="frame" href={to(`/solutions/${s.slug}/`)}>
+            <span class="kicker"><Glyph slug={s.slug} ground={s.ground} /><span class="tag">{s.name}</span></span>
+            <h3>{s.title}</h3>
+            <span class="more">Learn more</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .opening-use {
+    min-height: min(46rem, calc(100vh - 7rem));
+    padding-block: var(--space-8);
+  }
+
+  @media (min-width: 60rem) {
+    .opening-use {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .solid {
+    width: min(100%, 38rem);
+    margin-inline: auto;
+  }
+
+  .statement :global(.words) {
+    max-width: 31ch;
+    margin: 0;
+    font-size: clamp(1.5rem, 1rem + 2.2vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+
+  .ways-panel em {
+    display: block;
+    color: var(--primary);
+    font-style: normal;
+  }
+
+  a.cut,
+  .next a {
+    color: var(--fg);
+    text-decoration: none;
+
+    &:hover h3 {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .pair {
+    align-items: start;
+  }
+
+  .tiles,
+  .next {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .tiles a {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 2rem 2rem 0;
+
+    & p {
+      margin: 0;
+      color: var(--fg-muted);
+    }
+
+    & .figure {
+      width: 80%;
+      margin: 1rem -1rem -3rem auto;
+    }
+  }
+
+  .next {
+    margin-block-start: clamp(2rem, 4vw, 3rem);
+
+    & a {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 1.25rem;
+      min-height: 18rem;
+      padding: 2rem;
+    }
+
+    & h3 {
+      max-width: 20ch;
+      font-size: var(--text-xl);
+      line-height: 1.25;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .next {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

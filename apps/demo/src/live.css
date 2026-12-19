@@ -1,0 +1,114 @@
+.live {
+  display: grid;
+  gap: 0.75rem;
+
+  & > * {
+    animation: live-in var(--duration-slow) var(--ease-out) backwards;
+  }
+
+  & > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  & > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+}
+
+@keyframes live-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live > * {
+    animation: none;
+  }
+}
+
+.live-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem 0.875rem 0.875rem;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-2);
+}
+
+.live-face {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: var(--text-lg);
+  font-weight: 650;
+}
+
+.live-name {
+  display: grid;
+  line-height: 1.35;
+
+  & strong {
+    font-weight: 560;
+  }
+
+  & span {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+}
+
+.live-amount {
+  font-size: var(--text-xl);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-note {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0.875rem;
+  font: 400 0.75rem / 1.5 var(--font-mono);
+
+  & > :last-child {
+    color: var(--fg-muted);
+  }
+}
+
+/* Beside the coin, where there is room on both sides of it. */
+@media (min-width: 60rem) {
+  .live {
+    position: absolute;
+    inset: 0;
+    display: block;
+
+    & > * {
+      position: absolute;
+    }
+  }
+
+  .live-card {
+    top: 46%;
+    right: 0;
+    width: 21rem;
+  }
+
+  .live-note {
+    width: 16rem;
+
+    &.raw {
+      top: 30%;
+      left: 3%;
+    }
+
+    &.place {
+      top: 60%;
+      left: 10%;
+    }
+  }
+}

@@ -2,7 +2,8 @@
    twin export. Bare parts carry data-bare, and no rule here selects them. The
    arrows take their surface and states from the button rule in components.css.
    A site adjusts the look through the --carousel-* tokens, set on the root or
-   anywhere above it. */
+   anywhere above it. --carousel-slide is one slide's share of the track: under
+   100% the next slide shows at the edge. */
 @layer rising-components {
   [data-slot="carousel"]:where(:not([data-bare])) {
     display: grid;
@@ -69,7 +70,7 @@
   }
 
   [data-slot="carousel-item"]:where(:not([data-bare])) {
-    flex: 0 0 100%;
+    flex: 0 0 var(--carousel-slide, 100%);
     min-width: 0;
 
     /* A card slide sets its text at the foot of a fixed-height panel. */

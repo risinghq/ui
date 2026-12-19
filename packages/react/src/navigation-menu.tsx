@@ -13,7 +13,7 @@ import {
   NavigationMenu as NavigationMenuRoot,
   NavigationMenuViewport,
 } from "@ui-sdk/react/navigation-menu";
-import type { ComponentProps, ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { Chevron } from "./icons.tsx";
 
@@ -97,11 +97,56 @@ export type NavigationLink = {
   current?: boolean;
 };
 
-export type NavigationPanel = {
+export type NavigationGroup = {
   label: ReactNode;
   links: NavigationLink[];
-  value?: string;
 };
+
+/** A panel holds one list of links, or groups that stand side by side. */
+export type NavigationPanel = {
+  label: ReactNode;
+  value?: string;
+} & (
+  | { links: NavigationLink[]; groups?: never }
+  | { groups: NavigationGroup[]; links?: never }
+);
+
+function PanelLinks({
+  links,
+  labelledby,
+}: {
+  links: NavigationLink[];
+  labelledby?: string;
+}) {
+  return (
+    <ul aria-labelledby={labelledby}>
+      {links.map((link) => (
+        <li key={link.href}>
+          <NavigationMenuLink
+            href={link.href}
+            current={link.current}
+            icon={link.icon}
+            description={link.description}
+          >
+            <span>{link.label}</span>
+          </NavigationMenuLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PanelGroup({ label, links }: NavigationGroup) {
+  const id = useId();
+  return (
+    <div data-slot="navigation-menu-group">
+      <div data-slot="navigation-menu-group-label" id={id}>
+        {label}
+      </div>
+      <PanelLinks links={links} labelledby={id} />
+    </div>
+  );
+}
 
 export type NavigationMenuProps = Omit<
   ComponentProps<typeof NavigationMenuRoot>,
@@ -132,9 +177,11 @@ export function NavigationMenu({
     >
       <NavigationMenuList>
         {items.map((item) =>
-          "links" in item ? (
+          !("href" in item) ? (
             <NavigationMenuItem
-              key={item.value ?? item.links[0]?.href}
+              key={
+                item.value ?? (item.links ?? item.groups[0]?.links)?.[0]?.href
+              }
               value={item.value}
             >
               <NavigationMenuTrigger icon={icon}>
@@ -143,20 +190,13 @@ export function NavigationMenu({
               {/* Closed panels stay in the page, so the server's HTML,
                   crawlers and find in page reach every link. */}
               <NavigationMenuContent hiddenUntilFound>
-                <ul>
-                  {item.links.map((link) => (
-                    <li key={link.href}>
-                      <NavigationMenuLink
-                        href={link.href}
-                        current={link.current}
-                        icon={link.icon}
-                        description={link.description}
-                      >
-                        <span>{link.label}</span>
-                      </NavigationMenuLink>
-                    </li>
-                  ))}
-                </ul>
+                {item.groups ? (
+                  item.groups.map((group) => (
+                    <PanelGroup key={group.links[0]?.href} {...group} />
+                  ))
+                ) : (
+                  <PanelLinks links={item.links} />
+                )}
               </NavigationMenuContent>
             </NavigationMenuItem>
           ) : (

@@ -1,0 +1,65 @@
+---
+import Base from "../../Base.astro";
+import { customersHref, to } from "../../data/site.ts";
+
+const parts = [
+  ["Header, menus and the fold", "shell, navigation-menu", to("/")],
+  ["Engraved objects", "engraving", to("/solutions/authorization/")],
+  ["Story slider", "carousel", customersHref],
+  ["Moving results", "motifs", customersHref],
+  ["Story pages", "pagination", customersHref],
+  ["Role filters", "select", to("/careers/roles/")],
+  ["Sales form", "field, layout, button", to("/contact/")],
+];
+---
+
+<Base
+  title="About this demo | Tamber"
+  description="What this demo is, and which parts of the kit it uses."
+  closing="Build yours with the same parts"
+  lit="the same parts"
+  action={{ label: "Open the kit", href: "https://ui.rising.sh/" }}
+>
+  <section class="page about-demo">
+    <h1>About this demo</h1>
+    <div>
+      <p class="lead">Tamber is not a real company. Its customers, numbers and quotes are made up. The site shows what @risinghq/ui looks like as a whole website with its own brand.</p>
+      <p class="lead">One token sheet sets the type, the colours and the corners. The components are the kit's own, and no style of theirs is undone.</p>
+      <table>
+        <thead><tr><th scope="col">On the page</th><th scope="col">From the kit</th></tr></thead>
+        <tbody>
+          {parts.map(([name, from, href]) => <tr><td><a href={href}>{name}</a></td><td><code>{from}</code></td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-demo {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+
+    & > div {
+      display: grid;
+      gap: 1.5rem;
+      max-width: 44rem;
+    }
+  }
+
+  p {
+    margin: 0;
+  }
+
+  table {
+    width: 100%;
+    margin-block-start: 1.5rem;
+    border-collapse: collapse;
+  }
+
+  :is(th, td) {
+    padding: 0.875rem 1rem 0.875rem 0;
+    border-block-end: 1px solid var(--border);
+    text-align: start;
+  }
+</style>

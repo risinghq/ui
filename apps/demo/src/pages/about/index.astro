@@ -1,0 +1,154 @@
+---
+import Base from "../../Base.astro";
+import { to } from "../../data/site.ts";
+import Fill from "../../parts/Fill.astro";
+import Logos from "../../parts/Logos.astro";
+import Ruler from "../../parts/Ruler.astro";
+import { Shape } from "../../Shape.tsx";
+
+const facts = [
+  ["People", "40", "in nine countries"],
+  ["Merchants known", "40M", "each with one identity"],
+  ["Median answer", "38 ms", "while the card is in the reader"],
+];
+const years = [
+  ["2019", "A bank's support line", "Two of the founders answer calls about charges that nobody recognizes. Half are real purchases with unreadable names."],
+  ["2020", "The first thousand merchants", "They match them by hand, in a spreadsheet, one city at a time."],
+  ["2022", "The first live card", "A fintech reads Tamber during an authorization. The answer takes 90 milliseconds."],
+  ["2024", "Forty million merchants", "The match now covers every terminal, website and app that a business charges from."],
+  ["2026", "Banks", "Meridian becomes the first bank to show our names to all of its customers."],
+];
+---
+
+<Base
+  title="About | Tamber"
+  description="Why we put real names on card charges, and how we got here."
+  closing="Come and build it with us"
+  lit="with us"
+  action={{ label: "See careers", href: to("/careers/") }}
+>
+  <section class="opening-about">
+    <Ruler />
+    <div class="page middle">
+      <span class="tag mark">About</span>
+      <h1>Every charge has a name</h1>
+      <p class="lead">We find it, so that a person reading a statement knows where the money went.</p>
+    </div>
+    <Ruler flip />
+  </section>
+
+  <section class="wide panel cut story-panel" data-ground="pine">
+    <div class="page halves">
+      <div class="figure"><Shape of={["coin"]} sweep={0.6} cuts={56} client:visible /></div>
+      <Fill
+        class="words"
+        text="Card networks were built to move money, and they do that well. Nobody built them to explain it. The line on your statement was cut to fit a printer from the seventies. We put back what was lost."
+      />
+    </div>
+  </section>
+
+  <section class="page">
+    <h2 class="visually-hidden">Tamber in numbers</h2>
+    <dl class="numbers">
+      {facts.map(([label, value, text]) => <div class="frame"><dt class="tag">{label}</dt><dd><strong>{value}</strong>{text}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="wash">
+    <div class="page halves years">
+      <h2 class="h2">How we got here</h2>
+      <ol>
+        {years.map(([year, title, text]) => <li><span class="tag mark">{year}</span><div><h3 class="h3">{title}</h3><p>{text}</p></div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <Logos />
+</Base>
+
+<style>
+  .opening-about {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: min(40rem, calc(100vh - 7rem));
+  }
+
+  .story-panel :global(.words) {
+    font-size: clamp(1.5rem, 1rem + 1.8vw, 2.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .figure {
+    width: min(100%, 26rem);
+    margin-inline: auto;
+  }
+
+  .numbers {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    & div {
+      display: grid;
+      align-content: space-between;
+      min-height: 16rem;
+      padding: 1.5rem;
+    }
+
+    & dd {
+      margin: 0;
+      color: var(--fg-muted);
+    }
+
+    & strong {
+      display: block;
+      margin-block-end: 0.5rem;
+      color: var(--fg);
+      font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+  }
+
+  .years {
+    align-items: start;
+
+    & h2 {
+      @media (min-width: 60rem) {
+        position: sticky;
+        top: calc(var(--header-height) + 2rem);
+      }
+    }
+
+    & ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & li {
+      display: grid;
+      gap: 0.75rem 2rem;
+      padding-block: 2rem;
+      border-block-start: 1px solid var(--border-strong);
+
+      @media (min-width: 40rem) {
+        grid-template-columns: 6rem minmax(0, 1fr);
+      }
+    }
+
+    & p {
+      max-width: 52ch;
+      margin: 0.75rem 0 0;
+      color: var(--fg-muted);
+      font-size: var(--text-lg);
+    }
+  }
+</style>

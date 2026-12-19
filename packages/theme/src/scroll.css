@@ -70,7 +70,9 @@
       block-size: var(--scroll-progress-height, 3px);
       background: var(--accent);
       transform-origin: 0 50%;
-      animation: scroll-progress linear both;
+      animation-name: scroll-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root block);
 
       &[data-scroll="nearest"] {
