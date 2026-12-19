@@ -1,0 +1,92 @@
+/* The accordion's look, for the parts @risinghq/ui/react/accordion and its
+   Solid twin export. Bare parts carry data-bare, and no rule here selects
+   them. A site adjusts the look through the --accordion-* tokens, set on the
+   root or anywhere above it. */
+@layer rising-components {
+  [data-slot="accordion"]:where(:not([data-bare])) {
+    width: 100%;
+    border-top: var(--accordion-rule, 1px solid var(--border));
+  }
+
+  [data-slot="accordion-item"]:where(:not([data-bare])) {
+    border-bottom: var(--accordion-rule, 1px solid var(--border));
+  }
+
+  [data-slot="accordion-header"]:where(:not([data-bare])) {
+    margin: 0;
+    font: inherit;
+  }
+
+  [data-slot="accordion-trigger"]:where(:not([data-bare])) {
+    --accordion-turn: rotate var(--duration) var(--ease-out);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--accordion-gap, var(--space-4));
+    width: 100%;
+    padding: var(--accordion-padding, var(--space-4)) 0;
+    border: 0;
+    background: none;
+    color: var(--accordion-title-color, var(--fg));
+    font: inherit;
+    font-size: var(--accordion-title-size, var(--text-sm));
+    font-weight: var(--accordion-title-weight, var(--weight-medium));
+    text-align: start;
+    cursor: pointer;
+
+    /* The chevron, drawn unless the trigger holds an icon of its own. */
+    &:not(
+        [data-icon="none"],
+        :has(> svg, > [data-slot="accordion-icon"])
+      )::after {
+      content: "";
+      flex-shrink: 0;
+      width: var(--accordion-icon-size, 1rem);
+      height: var(--accordion-icon-size, 1rem);
+      background: var(--accordion-icon-color, var(--fg-muted));
+      mask: var(--ui-icon-chevron) center / contain no-repeat;
+      transition: var(--accordion-turn);
+    }
+
+    & > :is(svg, [data-slot="accordion-icon"]) {
+      flex-shrink: 0;
+      width: var(--accordion-icon-size, 1rem);
+      height: var(--accordion-icon-size, 1rem);
+      color: var(--accordion-icon-color, var(--fg-muted));
+      transition: var(--accordion-turn);
+    }
+
+    & > [data-slot="accordion-icon"] > svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    &[data-open]::after,
+    &[data-open] > :is(svg, [data-slot="accordion-icon"]) {
+      rotate: var(--accordion-icon-turn, 180deg);
+    }
+
+    &:hover:not([data-disabled]) {
+      text-decoration: var(--accordion-hover-decoration, underline);
+      text-underline-offset: 0.2em;
+    }
+
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="accordion-panel"]:where(:not([data-bare])) {
+    color: var(--accordion-content-color, var(--fg-muted));
+    font-size: var(--accordion-content-size, var(--text-sm));
+    line-height: var(--leading-body);
+
+    /* hidden="until-found" keeps the panel's box, which must stay empty. */
+    &:not([hidden]) {
+      padding-bottom: var(--accordion-padding, var(--space-4));
+    }
+  }
+}

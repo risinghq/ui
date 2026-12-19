@@ -1,6 +1,8 @@
 import { renderToString } from "@solidjs/web";
 import { expect, test } from "vitest";
 
+import { Accordion } from "../src/accordion.tsx";
+import * as bare from "../src/bare/accordion.tsx";
 import { Button } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
@@ -105,4 +107,36 @@ test("the code field splits its slots into groups of three", () => {
   const out = html(() => <OtpField label="Code" length={6} />);
   expect(out.match(/data-slot="otp-input-slot"/g)).toHaveLength(6);
   expect(out.match(/data-slot="otp-input-separator"/g)).toHaveLength(1);
+});
+
+const FAQ = [{ value: "a", title: "Question", content: "Answer" }];
+
+test("an accordion draws the chevron unless it is given an icon", () => {
+  const plain = html(() => <Accordion items={FAQ} />);
+  expect(plain).not.toMatch(/data-icon|accordion-icon|data-bare/);
+
+  const none = html(() => <Accordion items={FAQ} icon={false} />);
+  expect(none).toContain('data-icon="none"');
+  expect(none).not.toContain("accordion-icon");
+
+  const own = html(() => <Accordion items={FAQ} icon={<b>+</b>} />);
+  expect(own).toMatch(
+    /data-slot="accordion-icon"[^>]*>(<!--.*?-->)*<b[^>]*>\+<\/b>/,
+  );
+});
+
+test("every bare accordion part is marked and keeps its slot", () => {
+  const out = html(() => (
+    <bare.AccordionRoot defaultValue={["a"]}>
+      <bare.AccordionItem value="a">
+        <bare.AccordionHeader>
+          <bare.AccordionTrigger>Question</bare.AccordionTrigger>
+        </bare.AccordionHeader>
+        <bare.AccordionPanel>Answer</bare.AccordionPanel>
+      </bare.AccordionItem>
+    </bare.AccordionRoot>
+  ));
+  const tags = out.match(/<[^>]*data-slot="accordion[^>]*>/g) ?? [];
+  expect(tags).toHaveLength(5);
+  for (const tag of tags) expect(tag).toContain("data-bare");
 });

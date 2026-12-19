@@ -4,13 +4,6 @@
 import "@risinghq/ui/theme/components.css";
 import { cycleTabs } from "@risinghq/ui/tabs";
 import {
-  Accordion as BaseAccordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  AccordionTrigger,
-} from "@ui-sdk/react/accordion";
-import {
   Collapsible as BaseCollapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
@@ -86,46 +79,11 @@ export function Tabs({
   );
 }
 
-export type AccordionItemData = {
-  value: string;
-  title: ReactNode;
-  content: ReactNode;
-};
-
-export type AccordionProps = {
-  items: AccordionItemData[];
-  /** Lets more than one item stay open. */
-  multiple?: boolean;
-  value?: string[];
-  defaultValue?: string[];
-  onValueChange?: (value: string[]) => void;
-};
-
-export function Accordion({
-  items,
-  multiple,
-  value,
-  defaultValue,
-  onValueChange,
-}: AccordionProps) {
-  return (
-    <BaseAccordion
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={(v) => onValueChange?.(v)}
-      multiple={multiple}
-    >
-      {items.map((item) => (
-        <AccordionItem key={item.value} value={item.value}>
-          <AccordionHeader>
-            <AccordionTrigger>{item.title}</AccordionTrigger>
-          </AccordionHeader>
-          <AccordionPanel>{item.content}</AccordionPanel>
-        </AccordionItem>
-      ))}
-    </BaseAccordion>
-  );
-}
+export {
+  Accordion,
+  type AccordionItemData,
+  type AccordionProps,
+} from "./accordion.tsx";
 
 export type CollapsibleProps = {
   title: ReactNode;
