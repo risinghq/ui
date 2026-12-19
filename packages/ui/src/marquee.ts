@@ -1,6 +1,7 @@
 // Fits a marquee to its content. It reports how many copies of the group keep
 // the row covered while one slides out, and holds the slide to a speed by
 // setting --marquee-duration on the track. The caller renders the copies.
+// Off screen the root carries data-away, which pauses the slide.
 
 export type MarqueeOptions = {
   /** Pixels per second. Without it the duration stays with the stylesheet. */
@@ -37,9 +38,15 @@ export function marquee(
   });
   sizes.observe(root);
   sizes.observe(group);
+  const seen = new IntersectionObserver((entries) =>
+    root.toggleAttribute("data-away", !entries.at(-1)?.isIntersecting),
+  );
+  seen.observe(root);
 
   return () => {
     sizes.disconnect();
+    seen.disconnect();
+    root.removeAttribute("data-away");
     track.style.removeProperty("--marquee-duration");
   };
 }

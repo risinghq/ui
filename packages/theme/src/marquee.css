@@ -77,6 +77,11 @@
         [data-slot="marquee-track"] {
         animation-play-state: paused;
       }
+
+      & [data-slot="marquee"][data-away] [data-slot="marquee-track"] {
+        will-change: auto;
+        animation-play-state: paused;
+      }
     }
   }
 

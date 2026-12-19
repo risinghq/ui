@@ -108,6 +108,22 @@ describe.each(["react", "solid"])("the %s measured marquee", (framework) => {
     await page.close();
   });
 
+  it("slides only while it is on screen", async () => {
+    const page = await open();
+    const state = async () => (await measure(page)).state;
+    await page.addStyleTag({ content: "#root { margin-top: 200vh }" });
+    await expect.poll(state).toBe("paused");
+    const { progress } = await measure(page);
+
+    await page.evaluate(() =>
+      document.querySelector("#root")!.scrollIntoView(),
+    );
+    await expect.poll(state).toBe("running");
+    const resumed = (await measure(page)).progress - progress;
+    expect(resumed).toBeLessThan(0.3);
+    await page.close();
+  });
+
   it("holds still and shows no copy under reduced motion", async () => {
     const page = await open({ reducedMotion: "reduce" });
     expect(
