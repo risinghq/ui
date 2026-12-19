@@ -1,24 +1,92 @@
-// A site's main navigation on @ui-sdk, built from data: plain links and
-// triggers that open panels of links. Painted by the theme's components.css.
+// A site's main navigation on @ui-sdk, painted by the theme's
+// navigation-menu.css: the parts, and NavigationMenu, which builds them from
+// data. ./bare/navigation-menu has the same parts without the look.
 
 import "@risinghq/ui/theme/components.css";
 import type { JSX } from "@solidjs/web";
 import {
-  NavigationMenu as Base,
+  NavigationMenuLink as BaseLink,
+  NavigationMenuTrigger as BaseTrigger,
   NavigationMenuContent,
+  NavigationMenuIndicator,
   NavigationMenuItem,
-  NavigationMenuLink,
   NavigationMenuList,
-  NavigationMenuTrigger,
+  NavigationMenu as NavigationMenuRoot,
   NavigationMenuViewport,
 } from "@ui-sdk/solid/navigation-menu";
-import { For, omit, Show, type ComponentProps } from "solid-js";
+import { For, Show, children, omit, type ComponentProps } from "solid-js";
 
 import { Chevron } from "./icons.tsx";
+
+export {
+  NavigationMenuContent,
+  NavigationMenuIndicator,
+  NavigationMenuItem,
+  NavigationMenuList,
+  NavigationMenuRoot,
+  NavigationMenuViewport,
+};
+
+function Icon(props: { children: JSX.Element }) {
+  const icon = children(() => props.children);
+  return (
+    <Show when={icon()}>
+      <span data-slot="navigation-menu-icon" aria-hidden="true">
+        {icon()}
+      </span>
+    </Show>
+  );
+}
+
+export type NavigationMenuTriggerProps = Omit<
+  ComponentProps<typeof BaseTrigger>,
+  "children"
+> & {
+  children?: JSX.Element;
+  /** Replaces the chevron. `false` leaves the trigger without an icon. */
+  icon?: JSX.Element;
+};
+
+export function NavigationMenuTrigger(props: NavigationMenuTriggerProps) {
+  const rest = omit(props, "icon", "children");
+  return (
+    <BaseTrigger {...rest}>
+      {props.children}
+      <Icon>{props.icon === undefined ? <Chevron /> : props.icon}</Icon>
+    </BaseTrigger>
+  );
+}
+
+export type NavigationMenuLinkProps = Omit<
+  ComponentProps<typeof BaseLink>,
+  "children"
+> & {
+  children?: JSX.Element;
+  /** Stands before the label. */
+  icon?: JSX.Element;
+  /** A line under the label, inside a panel. */
+  description?: JSX.Element;
+};
+
+export function NavigationMenuLink(props: NavigationMenuLinkProps) {
+  const rest = omit(props, "icon", "description", "children");
+  const description = children(() => props.description);
+  return (
+    <BaseLink {...rest}>
+      <Icon>{props.icon}</Icon>
+      {props.children}
+      <Show when={description()}>
+        <span data-slot="navigation-menu-description">{description()}</span>
+      </Show>
+    </BaseLink>
+  );
+}
 
 export type NavigationLink = {
   label: JSX.Element;
   href: string;
+  /** Stands before the label. */
+  icon?: JSX.Element;
   /** A line under the label, inside a panel. */
   description?: JSX.Element;
   /** Marks the link as the current page. */
@@ -32,37 +100,36 @@ export type NavigationPanel = {
 };
 
 export type NavigationMenuProps = Omit<
-  ComponentProps<typeof Base>,
+  ComponentProps<typeof NavigationMenuRoot>,
   "children" | "aria-label"
 > & {
-  /** The landmark's accessible name. */
-  label: string;
+  /** The landmark's accessible name. Leave it out inside a `<nav>` of your
+      own: the menu is then a plain `<div>`. */
+  label?: string;
   items: (NavigationLink | NavigationPanel)[];
+  /** Replaces the chevron of every trigger. `false` drops it. */
+  icon?: JSX.Element;
+  /** The distance in pixels from the bar to the open panel. */
+  sideOffset?: number;
 };
 
-function Link(props: { link: NavigationLink }) {
-  return (
-    <NavigationMenuLink href={props.link.href} current={props.link.current}>
-      <span>{props.link.label}</span>
-      <Show when={props.link.description}>
-        <span>{props.link.description}</span>
-      </Show>
-    </NavigationMenuLink>
-  );
-}
-
 export function NavigationMenu(props: NavigationMenuProps) {
-  const options = omit(props, "label", "items");
+  const options = omit(props, "label", "items", "icon", "sideOffset");
   return (
-    <Base aria-label={props.label} {...options}>
+    <NavigationMenuRoot
+      aria-label={props.label}
+      render={
+        props.label === undefined ? (root) => <div {...root} /> : undefined
+      }
+      {...options}
+    >
       <NavigationMenuList>
         <For each={props.items}>
           {(item) =>
             "links" in item ? (
               <NavigationMenuItem value={item.value}>
-                <NavigationMenuTrigger>
+                <NavigationMenuTrigger icon={props.icon}>
                   {item.label}
-                  <Chevron />
                 </NavigationMenuTrigger>
                 {/* Closed panels stay in the page, so the server's HTML,
                     crawlers and find in page reach every link. */}
@@ -71,7 +138,14 @@ export function NavigationMenu(props: NavigationMenuProps) {
                     <For each={item.links}>
                       {(link) => (
                         <li>
-                          <Link link={link} />
+                          <NavigationMenuLink
+                            href={link.href}
+                            current={link.current}
+                            icon={link.icon}
+                            description={link.description}
+                          >
+                            <span>{link.label}</span>
+                          </NavigationMenuLink>
                         </li>
                       )}
                     </For>
@@ -80,7 +154,11 @@ export function NavigationMenu(props: NavigationMenuProps) {
               </NavigationMenuItem>
             ) : (
               <NavigationMenuItem>
-                <NavigationMenuLink href={item.href} current={item.current}>
+                <NavigationMenuLink
+                  href={item.href}
+                  current={item.current}
+                  icon={item.icon}
+                >
                   {item.label}
                 </NavigationMenuLink>
               </NavigationMenuItem>
@@ -88,7 +166,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
           }
         </For>
       </NavigationMenuList>
-      <NavigationMenuViewport sideOffset={8} />
-    </Base>
+      <NavigationMenuViewport sideOffset={props.sideOffset ?? 8} />
+    </NavigationMenuRoot>
   );
 }

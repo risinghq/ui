@@ -1,5 +1,6 @@
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/navigation-menu/basic.tsx";
+import Parts from "../../src/solid/demos/navigation-menu/parts.tsx";
 
 ## Site navigation
 
@@ -12,8 +13,75 @@ page.
   <Basic client:load />
 </Live>
 
+`label` names the menu's `<nav>` landmark. Leave it out when the menu sits
+inside a `<nav>` of your own, and the menu is a `<div>`.
+
+A link takes an `icon` and, inside a panel, a `description`. `icon` on the menu
+replaces the chevron of every trigger, and `icon={false}` removes it.
+`sideOffset` is the distance in pixels from the bar to the open panel.
+
 ## Closed panels
 
 Closed panels stay in the page with `hidden="until-found"`. The server's HTML
 and crawlers have every link, and find in page opens the panel that holds a
 match.
+
+## Parts
+
+`NavigationMenuRoot`, `NavigationMenuList`, `NavigationMenuItem`,
+`NavigationMenuTrigger`, `NavigationMenuContent`, `NavigationMenuLink`,
+`NavigationMenuViewport` and `NavigationMenuIndicator` build the same menu from
+markup. The trigger takes `icon`; the link takes `icon` and `description`. The
+viewport takes `sideOffset` and `alignOffset`.
+
+<Live name="navigation-menu/parts">
+  <Parts client:load />
+</Live>
+
+## Tokens
+
+Set a token on the menu or on any element above it.
+
+| Token                     | Default                            | What it sets                         |
+| ------------------------- | ---------------------------------- | ------------------------------------ |
+| `--nav-gap`               | `2px`                              | Space between items                  |
+| `--nav-height`            | `var(--control)`                   | Height of a trigger or link          |
+| `--nav-padding`           | `calc(var(--control) * 3 / 8)`     | Space at the sides of an item        |
+| `--nav-radius`            | `var(--radius-control)`            | Item corners                         |
+| `--nav-color`             | `var(--fg)`, inherited on a link   | Item colour                          |
+| `--nav-size`              | `var(--text-sm)`                   | Item text size                       |
+| `--nav-weight`            | `500`                              | Item text weight                     |
+| `--nav-hover-bg`          | 6% of `--fg` over `--surface`      | Item background on hover and open    |
+| `--nav-current-mark`      | `inset 0 -2px var(--focus)`        | Shadow that marks the current page   |
+| `--nav-icon-size`         | `1rem`                             | Icon width and height in the bar     |
+| `--nav-icon-color`        | `inherit`                          | Icon colour                          |
+| `--nav-icon-turn`         | `none`                             | Trigger icon rotation while open     |
+| `--nav-panel-width`       | `16rem`                            | Width of a panel's list              |
+| `--nav-panel-padding`     | `calc(var(--control) / 8)`         | Space inside a panel                 |
+| `--nav-panel-bg`          | `var(--popover-bg)`                | Panel background                     |
+| `--nav-panel-color`       | `var(--fg)`                        | Panel text colour                    |
+| `--nav-panel-border`      | `1px solid var(--popover-edge)`    | Panel border                         |
+| `--nav-panel-radius`      | `var(--radius-popover)`            | Panel corners                        |
+| `--nav-panel-shadow`      | `var(--popover-shadow)`            | Panel shadow                         |
+| `--nav-link-padding`      | `calc(var(--control) / 4)`         | Space inside a panel link            |
+| `--nav-link-gap`          | `calc(var(--control) / 4)`         | Space between a link's icon and text |
+| `--nav-link-radius`       | Follows `--radius-control`         | Panel link corners                   |
+| `--nav-link-size`         | `var(--text-sm)`                   | Panel link text size                 |
+| `--nav-link-weight`       | `500`                              | Panel link text weight               |
+| `--nav-link-hover-bg`     | 6% of `--fg` over `--surface`      | Panel link background on hover       |
+| `--nav-link-icon-size`    | `1rem`                             | Icon width and height in a panel     |
+| `--nav-description-color` | `var(--fg-muted)`                  | Description colour                   |
+| `--nav-description-size`  | `calc(var(--text-sm) - 0.0625rem)` | Description text size                |
+
+## Bare parts
+
+`@risinghq/ui/react/bare/navigation-menu` and
+`@risinghq/ui/solid/bare/navigation-menu` export the same parts with their
+behaviour and no styles. No rule of the kit selects them, so a site's own CSS
+has nothing to undo. Give each part a class, and select `[data-open]`,
+`[data-current]`, `[data-starting-style]` and `[data-ending-style]` for its
+states.
+
+The viewport measures the open panel and sets `--viewport-width` and
+`--viewport-height` on itself. Use them as its width and height, hide its
+overflow, and position the panels absolutely inside it.

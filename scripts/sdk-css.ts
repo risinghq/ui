@@ -20,7 +20,7 @@ const ROOT = join(import.meta.dirname, "..");
 const OUT = join(ROOT, "packages/theme/src/sdk.css");
 
 /** Components the kit draws in full, each in packages/theme/src/<name>.css. */
-const DRAWN = ["accordion"];
+const DRAWN = ["accordion", "navigation-menu"];
 
 /** True when the selector only matches inside a component: it names a data
     attribute, :root or :host, or :has() one. */

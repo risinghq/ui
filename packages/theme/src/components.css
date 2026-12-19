@@ -19,6 +19,7 @@
 @import "@ui-sdk/core/layer.css";
 @import "./sdk.css" layer(rising-sdk);
 @import "./accordion.css";
+@import "./navigation-menu.css";
 
 /* A rule directly in rising-sdk beats the ui-sdk layer sdk.css nests inside
    it. */
@@ -879,65 +880,6 @@
   :is([data-slot="menu-content"], [data-slot="select-content"]) {
     padding: var(--space-1);
     font-size: var(--text-sm);
-  }
-
-  /* The viewport clips the open panel and takes its size, so it keeps the
-     sdk's overflow and sizing and only takes the popup surface and motion. */
-  [data-slot="navigation-menu-viewport"] {
-    z-index: var(--z-overlay);
-    border: 1px solid var(--popover-edge);
-    border-radius: var(--radius-popover);
-    background: var(--popover-bg);
-    box-shadow: var(--popover-shadow);
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity var(--duration) var(--ease-out),
-      scale var(--duration) var(--ease-out),
-      filter var(--duration) var(--ease-out),
-      width var(--duration-slow) var(--ease-out),
-      height var(--duration-slow) var(--ease-out),
-      left var(--duration-slow) var(--ease-out);
-
-    &:is([data-starting-style], [data-ending-style]) {
-      opacity: 0;
-      scale: 0.96;
-      filter: blur(2px);
-    }
-
-    &[data-ending-style] {
-      transition-duration: var(--duration-fast);
-      transition-timing-function: var(--ease-in);
-    }
-  }
-
-  /* A panel slides toward the side its trigger sits on as another takes over. */
-  [data-slot="navigation-menu-content"] {
-    --nav-shift: var(--space-8);
-    transition:
-      opacity var(--duration) var(--ease-out),
-      translate var(--duration-slow) var(--ease-out);
-
-    &:dir(rtl) {
-      --nav-shift: calc(-1 * var(--space-8));
-    }
-
-    &[data-motion]:is([data-starting-style], [data-ending-style]) {
-      opacity: 0;
-    }
-
-    &:is(
-      [data-motion="from-end"][data-starting-style],
-      [data-motion="to-end"][data-ending-style]
-    ) {
-      translate: var(--nav-shift) 0;
-    }
-
-    &:is(
-      [data-motion="from-start"][data-starting-style],
-      [data-motion="to-start"][data-ending-style]
-    ) {
-      translate: calc(-1 * var(--nav-shift)) 0;
-    }
   }
 
   :is(
