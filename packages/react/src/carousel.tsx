@@ -1,18 +1,30 @@
-// A row of slides with previous and next buttons and, by default, one
-// indicator per page, on @ui-sdk Carousel. Touch, wheel and keys scroll it natively.
+// Carousel on @ui-sdk, painted by the theme's carousel.css: the parts, and
+// Carousel, which builds them from data. ./bare/carousel has the same parts
+// without the look.
 
 import "@risinghq/ui/theme/components.css";
 import {
-  Carousel as Base,
   CarouselContent,
   CarouselIndicator,
   CarouselIndicatorGroup,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  Carousel as CarouselRoot,
   CarouselViewport,
 } from "@ui-sdk/react/carousel";
 import type { ReactNode } from "react";
+
+export {
+  CarouselContent,
+  CarouselIndicator,
+  CarouselIndicatorGroup,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CarouselRoot,
+  CarouselViewport,
+};
 
 export type Slide = {
   /** Names the slide's indicator. */
@@ -53,7 +65,7 @@ export function Carousel({
   ...options
 }: CarouselProps) {
   return (
-    <Base
+    <CarouselRoot
       aria-label={label}
       onPageChange={(page) => onPageChange?.(page)}
       {...options}
@@ -80,6 +92,6 @@ export function Carousel({
           ))}
         </CarouselIndicatorGroup>
       )}
-    </Base>
+    </CarouselRoot>
   );
 }

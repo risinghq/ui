@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 
 import { Accordion } from "../src/accordion.tsx";
 import * as bare from "../src/bare/accordion.tsx";
+import * as bareCarousel from "../src/bare/carousel.tsx";
 import * as bareNav from "../src/bare/navigation-menu.tsx";
 import { Button } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
@@ -234,6 +235,27 @@ test("a navigation menu is a landmark only when it has a label", () => {
   const plain = renderToString(<NavigationMenu items={[PRODUCT]} />);
   expect(plain).toMatch(/^<div[^>]*data-slot="navigation-menu"/);
   expect(plain).not.toContain("<nav");
+});
+
+test("every bare carousel part is marked and keeps its slot", () => {
+  const out = renderToString(
+    <bareCarousel.CarouselRoot aria-label="Quotes">
+      <bareCarousel.CarouselViewport>
+        <bareCarousel.CarouselContent>
+          <bareCarousel.CarouselItem>A</bareCarousel.CarouselItem>
+        </bareCarousel.CarouselContent>
+      </bareCarousel.CarouselViewport>
+      <bareCarousel.CarouselPrevious aria-label="Previous" />
+      <bareCarousel.CarouselNext aria-label="Next" />
+      <bareCarousel.CarouselPlayToggle aria-label="Play" />
+      <bareCarousel.CarouselIndicatorGroup>
+        <bareCarousel.CarouselIndicator page={1} aria-label="Slide 1" />
+      </bareCarousel.CarouselIndicatorGroup>
+    </bareCarousel.CarouselRoot>,
+  );
+  const tags = out.match(/<[^>]*data-slot="carousel[^>]*>/g) ?? [];
+  expect(tags).toHaveLength(9);
+  for (const tag of tags) expect(tag).toContain("data-bare");
 });
 
 test("every bare navigation part is marked and keeps its slot", () => {

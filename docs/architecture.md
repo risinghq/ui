@@ -118,7 +118,8 @@ its own: the video imports `media.css` and the motifs import `motifs.css`.
 `DRAWN` in [`sdk-css.ts`](../scripts/sdk-css.ts) lists the components the kit
 draws in full. Their rules are left out of `sdk.css`, and one sheet named after
 the component holds the whole look, with a token for each value a site may
-change: [`accordion.css`](../packages/theme/src/accordion.css) and
+change: [`accordion.css`](../packages/theme/src/accordion.css),
+[`carousel.css`](../packages/theme/src/carousel.css) and
 [`navigation-menu.css`](../packages/theme/src/navigation-menu.css).
 
 Each of them also has a bare module, such as
@@ -342,7 +343,8 @@ collapsed rail:
 | [`./range`](../packages/solid/src/range.tsx)                               | `Slider`, `Progress` (`value` or `null`) and `Meter`                                                                                                                                                                                                                                                   |
 | [`./pagination`](../packages/solid/src/pagination.tsx)                     | `Pagination` (`pageCount`, `onPageChange` or `getHref`)                                                                                                                                                                                                                                                |
 | [`./scroll-area`](../packages/solid/src/scroll-area.tsx)                   | `ScrollArea` (`label`, `height`)                                                                                                                                                                                                                                                                       |
-| [`./carousel`](../packages/solid/src/carousel.tsx)                         | `Carousel` (`label`, `slides`, `loop`, `interval`)                                                                                                                                                                                                                                                     |
+| [`./carousel`](../packages/solid/src/carousel.tsx)                         | `Carousel` (`label`, `slides`, `loop`, `interval`) and its eight parts                                                                                                                                                                                                                                 |
+| [`./bare/carousel`](../packages/solid/src/bare/carousel.tsx)               | The same parts and `CarouselPlayToggle` with no look                                                                                                                                                                                                                                                   |
 
 `AppShell` and `SiteHeader` call `startShell()` while they are mounted. `Panel`
 with `onClose` renders a close button and calls `onClose` on Escape; the page
