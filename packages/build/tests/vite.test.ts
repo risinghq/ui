@@ -150,6 +150,23 @@ describe("ui vite plugin", () => {
     }
   });
 
+  it("serves a sheet imported with ?inline in dev, with every rule", async () => {
+    const root = app(SHEET);
+    const server = await createServer({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      plugins: [ui({ theme: "stage" })],
+      server: { middlewareMode: true, ws: false },
+    });
+    try {
+      const module = await server.transformRequest("/app.css?inline");
+      expect(module?.code).toContain(".ghost");
+    } finally {
+      await server.close();
+    }
+  });
+
   it("folds the kit's own themes away", async () => {
     const root = app("");
     const kit = (file: string) => relative(root, join(theme, file));

@@ -3,7 +3,8 @@
  * `data-theme` or `data-context` is compiled as if <html> wore the given
  * values, as `uiVisitor` does. It warns when a sheet sets a kit token again in
  * `rising-tokens` (`brandInTokens`). A sheet imported with `?url`, `?raw` or
- * `?inline` fails the build: every sheet enters as a plain import.
+ * `?inline` fails the build: every sheet enters as a plain import. Dev accepts
+ * them, since it prunes nothing.
  */
 import type { Plugin } from "vite";
 
@@ -61,9 +62,12 @@ export function pinning(options: UiPluginOptions) {
       ssr: { noExternal: ["@risinghq/ui", "@ui-sdk/solid"] },
     }),
     // A pre load runs before Vite's CSS plugin turns the query into a module.
+    // Only a build prunes. Dev keeps every rule, and Solid's dev styles import
+    // the app sheet with `?inline`, so dev must accept it.
     load: {
       order: "pre",
       handler(id) {
+        if (this.environment.mode !== "build") return null;
         if (!CSS.test(id) || !SIDE_DOOR.test(id)) return null;
         const file = id.slice(0, id.indexOf("?"));
         this.error(
