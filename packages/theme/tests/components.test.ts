@@ -93,7 +93,21 @@ describe("components.css", () => {
         <button data-slot="accordion-trigger" data-disabled ${bare}>Q</button>
         <a data-slot="accordion-trigger" href="#x" ${bare}>Q</a>
         <div data-slot="accordion-panel" hidden="until-found" ${bare}>A</div>
-      </div>`;
+      </div>
+      <nav data-slot="navigation-menu" ${bare}>
+        <ul data-slot="navigation-menu-list" data-orientation="vertical" ${bare}>
+          <li data-slot="navigation-menu-item" ${bare}>
+            <button data-slot="navigation-menu-trigger" data-open ${bare}>T<svg></svg></button>
+          </li>
+          <li><a data-slot="navigation-menu-link" href="#x" data-current ${bare}>L</a></li>
+        </ul>
+        <div data-slot="navigation-menu-viewport" data-starting-style ${bare}>
+          <div data-slot="navigation-menu-content" data-motion="from-end" data-starting-style ${bare}>
+            <ul><li><a data-slot="navigation-menu-link" href="#x" data-highlighted ${bare}><span>L</span><span>D</span></a></li></ul>
+          </div>
+        </div>
+        <div data-slot="navigation-menu-content" popover="manual" ${bare}>P</div>
+      </nav>`;
     const browser = await chromium.launch();
     try {
       const page = await browser.newPage({ hasTouch, isMobile: hasTouch });
@@ -101,15 +115,16 @@ describe("components.css", () => {
         await page.setContent(`<style>${sheet}</style>${markup(bare)}`);
         await page.focus("button");
         return page.evaluate(() =>
-          [...document.querySelectorAll("[data-slot], svg")].flatMap((el) =>
-            ["", "::before", "::after"].map((pseudo) => {
-              const computed = getComputedStyle(el, pseudo);
-              return Object.fromEntries(
-                [...computed]
-                  .filter((name) => !name.startsWith("--"))
-                  .map((name) => [name, computed.getPropertyValue(name)]),
-              );
-            }),
+          [...document.querySelectorAll("[data-slot], [data-slot] *")].flatMap(
+            (el) =>
+              ["", "::before", "::after"].map((pseudo) => {
+                const computed = getComputedStyle(el, pseudo);
+                return Object.fromEntries(
+                  [...computed]
+                    .filter((name) => !name.startsWith("--"))
+                    .map((name) => [name, computed.getPropertyValue(name)]),
+                );
+              }),
           ),
         );
       };

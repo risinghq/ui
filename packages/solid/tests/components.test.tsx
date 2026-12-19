@@ -3,10 +3,12 @@ import { expect, test } from "vitest";
 
 import { Accordion } from "../src/accordion.tsx";
 import * as bare from "../src/bare/accordion.tsx";
+import * as bareNav from "../src/bare/navigation-menu.tsx";
 import { Button } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
 import { TextField } from "../src/field.tsx";
+import { NavigationMenu } from "../src/navigation-menu.tsx";
 import { OtpField } from "../src/otp-field.tsx";
 
 const html = (render: () => unknown) =>
@@ -138,5 +140,54 @@ test("every bare accordion part is marked and keeps its slot", () => {
   ));
   const tags = out.match(/<[^>]*data-slot="accordion[^>]*>/g) ?? [];
   expect(tags).toHaveLength(5);
+  for (const tag of tags) expect(tag).toContain("data-bare");
+});
+
+const PRODUCT = {
+  label: "Product",
+  links: [
+    { label: "Invoices", href: "/invoices", description: "Bill", icon: "i" },
+  ],
+};
+
+test("a navigation menu draws the icons it is given and one chevron by default", () => {
+  const icons = (out: string) =>
+    out.match(/data-slot="navigation-menu-icon"/g) ?? [];
+  const plain = html(() => <NavigationMenu label="Main" items={[PRODUCT]} />);
+  expect(icons(plain)).toHaveLength(2);
+  expect(plain).toMatch(
+    />i(<!--.*?-->)*<\/span>(<!--.*?-->)*<span[^>]*>(<!--.*?-->)*Invoices.*data-slot="navigation-menu-description"[^>]*>(<!--.*?-->)*Bill/,
+  );
+
+  const none = html(() => (
+    <NavigationMenu label="Main" items={[PRODUCT]} icon={false} />
+  ));
+  expect(icons(none)).toHaveLength(1);
+  expect(none).not.toContain("<svg");
+});
+
+test("a navigation menu is a landmark only when it has a label", () => {
+  const named = html(() => <NavigationMenu label="Main" items={[PRODUCT]} />);
+  expect(named).toMatch(/^<nav[^>]*aria-label="Main"/);
+  const plain = html(() => <NavigationMenu items={[PRODUCT]} />);
+  expect(plain).toMatch(/^<div[^>]*data-slot="navigation-menu"/);
+  expect(plain).not.toContain("<nav");
+});
+
+test("every bare navigation part is marked and keeps its slot", () => {
+  const out = html(() => (
+    <bareNav.NavigationMenuRoot>
+      <bareNav.NavigationMenuList>
+        <bareNav.NavigationMenuItem>
+          <bareNav.NavigationMenuTrigger>Product</bareNav.NavigationMenuTrigger>
+          <bareNav.NavigationMenuContent hiddenUntilFound>
+            <bareNav.NavigationMenuLink href="/a">A</bareNav.NavigationMenuLink>
+          </bareNav.NavigationMenuContent>
+        </bareNav.NavigationMenuItem>
+      </bareNav.NavigationMenuList>
+    </bareNav.NavigationMenuRoot>
+  ));
+  const tags = out.match(/<[^>]*data-slot="navigation-menu[^>]*>/g) ?? [];
+  expect(tags).toHaveLength(6);
   for (const tag of tags) expect(tag).toContain("data-bare");
 });
