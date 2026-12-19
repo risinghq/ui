@@ -1,0 +1,83 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+
+import Base from "../../Base.astro";
+import { type Role, roles } from "../../data/roles.ts";
+import { contactHref, to } from "../../data/site.ts";
+import More from "../../parts/More.astro";
+
+export const getStaticPaths = () =>
+  roles.map((role) => ({ params: { slug: role.slug }, props: { role } }));
+
+const { role } = Astro.props as { role: Role };
+const rolesHref = to("/careers/roles/");
+---
+
+<Base
+  title={`${role.title} | Tamber`}
+  description={role.about}
+  closing="Not quite your role? See the others."
+  lit="See the others."
+  action={{ label: "View open roles", href: rolesHref }}
+>
+  <article class="page role">
+    <header class="column">
+      <More href={rolesHref}>All open roles</More>
+      <h1>{role.title}</h1>
+      <p class="tag">{role.team}, {role.place}</p>
+    </header>
+    <div class="text">
+      <p class="lead">{role.about}</p>
+      <h2 class="h3">What you will do</h2>
+      <ul>{role.work.map((line) => <li>{line}</li>)}</ul>
+      <h2 class="h3">What we look for</h2>
+      <ul>{role.you.map((line) => <li>{line}</li>)}</ul>
+      <h2 class="h3">How it goes</h2>
+      <ol>
+        <li>A call of thirty minutes, so both sides can ask.</li>
+        <li>A paid day of work on a problem we have had.</li>
+        <li>An afternoon with the team, then an answer within two days.</li>
+      </ol>
+      <LinkButton variant="primary" size="lg" href={contactHref}>Apply for this role</LinkButton>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .role {
+    display: grid;
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 9vw, 8rem);
+
+    @media (min-width: 60rem) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+
+      & header {
+        position: sticky;
+        top: calc(var(--header-height) + 2rem);
+        align-self: start;
+      }
+    }
+
+    & h1 {
+      font-size: clamp(2.5rem, 1.4rem + 3vw, 4rem);
+    }
+  }
+
+  .text {
+    max-width: 40.625rem;
+
+    & h2 {
+      margin-block: 3rem 1rem;
+    }
+
+    & :is(ul, ol) {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0 0 3rem;
+      padding-inline-start: 1.25rem;
+      font-size: var(--text-lg);
+      line-height: 1.5;
+    }
+  }
+</style>

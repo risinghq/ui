@@ -1,0 +1,166 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+
+import Base from "../../Base.astro";
+import { Code } from "../../Code.tsx";
+import { contactHref, uses } from "../../data/site.ts";
+import Glyph from "../../parts/Glyph.astro";
+
+const call = `curl https://api.tamber.example/v1/charges \\
+  -H "Authorization: Bearer $TAMBER_KEY" \\
+  -d descriptor="SQ *JNPR HDWR 0418" \\
+  -d amount=4820 \\
+  -d currency=USD`;
+const answer = `{
+  "merchant": "Juniper Hardware",
+  "merchant_id": "mrc_7Qd2",
+  "category": "home.hardware",
+  "channel": "in_person",
+  "risk": 0.02,
+  "confidence": 0.98
+}`;
+const event = `{
+  "type": "merchant.renamed",
+  "merchant_id": "mrc_7Qd2",
+  "before": "Juniper Tools",
+  "after": "Juniper Hardware"
+}`;
+const fields = [
+  ["merchant", "string", "The name people know the business by."],
+  ["merchant_id", "string", "The same for every terminal, website and app."],
+  ["category", "string", "One of 320, from general to exact."],
+  ["channel", "string", "in_person, online or recurring."],
+  ["risk", "number", "From 0 to 1. Higher means more trouble on record."],
+  ["confidence", "number", "How sure the match is, from 0 to 1."],
+];
+const slugs = ["authorization", "rewards", "insights", "disputes"];
+---
+
+<Base
+  title="Developers | Tamber"
+  description="One request for each charge. One record back."
+  closing="Send your first charge today"
+  lit="today"
+  action={{ label: "Get a test key", href: contactHref }}
+>
+  <section class="page halves">
+    <div class="column">
+      <span class="tag mark">Developers</span>
+      <h1>One call, one clean record</h1>
+      <p class="lead">Send the raw line from your processor. Get the business behind it, in the same request.</p>
+      <div class="actions">
+        <LinkButton variant="primary" size="lg" href={contactHref}>Get a test key</LinkButton>
+      </div>
+    </div>
+    <div class="windows" data-ground="ink">
+      <Code title="Request" code={call} copy client:load />
+      <Code title="Response, 200" code={answer} />
+    </div>
+  </section>
+
+  <section class="wash">
+    <div class="page">
+      <h2 class="h2">What comes back</h2>
+      <dl class="fields">
+        {fields.map(([name, type, text]) => <div><dt><code>{name}</code><span class="tag">{type}</span></dt><dd>{text}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="page halves flip">
+    <div class="column">
+      <h2 class="h2">Told when a merchant changes</h2>
+      <p class="lead">Businesses move, merge and rename. We send an event, and you update the charges you already hold.</p>
+    </div>
+    <Code title="Webhook" code={event} />
+  </section>
+
+  <section class="page">
+    <h2 class="h2">Pick the job you have</h2>
+    <div class="jobs">
+      {
+        uses.map((use, i) => (
+          <a class="frame" href={use.href}>
+            <Glyph slug={slugs[i]} ground={use.ground} />
+            <h3>{use.label}</h3>
+            <p>{use.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .windows {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .fields {
+    margin: clamp(2rem, 5vw, 4rem) 0 0;
+
+    & div {
+      display: grid;
+      gap: 0.5rem 2rem;
+      padding-block: 1.25rem;
+      border-block-start: 1px solid var(--border-strong);
+
+      @media (min-width: 48rem) {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      }
+    }
+
+    & dt {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      font-size: var(--text-lg);
+    }
+
+    & dd {
+      margin: 0;
+      color: var(--fg-muted);
+      font-size: var(--text-lg);
+    }
+  }
+
+  .jobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.5rem;
+    margin-block-start: clamp(2rem, 5vw, 4rem);
+
+    & a {
+      display: grid;
+      align-content: start;
+      gap: 0.5rem;
+      min-height: 15rem;
+      padding: 1.5rem;
+      color: var(--fg);
+      text-decoration: none;
+
+      &:hover {
+        --frame-bg: var(--surface-hover);
+      }
+    }
+
+    & h3 {
+      margin-block-start: auto;
+      font-size: var(--text-lg);
+    }
+
+    & p {
+      margin: 0;
+      color: var(--fg-muted);
+    }
+  }
+</style>

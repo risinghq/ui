@@ -262,8 +262,10 @@ export function SiteLogo(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
 export type SiteHeaderProps = Attrs<HTMLElement> & {
   logo: JSX.Element;
   /** The page links: `<li><a>` items. They fold behind the menu button
-   * below 48rem. */
+   * below 48rem. An `<li>` may hold an `<h2>` and a `<ul>` of its own. */
   links?: JSX.Element;
+  /** A NavigationMenu for wide screens. The links then show only folded. */
+  menu?: JSX.Element;
   actions?: JSX.Element;
   /** "lift" starts the header flat and fills it in over the first scroll;
    * "hide" slides it away on scroll down and back on scroll up. */
@@ -273,7 +275,15 @@ export type SiteHeaderProps = Attrs<HTMLElement> & {
 /** The marketing header, first inside Site. */
 export function SiteHeader(props: SiteHeaderProps) {
   useShell();
-  const rest = omit(props, "class", "logo", "links", "actions", "scroll");
+  const rest = omit(
+    props,
+    "class",
+    "logo",
+    "links",
+    "menu",
+    "actions",
+    "scroll",
+  );
   return (
     <header
       {...rest}
@@ -281,6 +291,9 @@ export function SiteHeader(props: SiteHeaderProps) {
       data-scroll={props.scroll}
     >
       {props.logo}
+      <Show when={props.menu}>
+        <div class="site-nav">{props.menu}</div>
+      </Show>
       <Show when={props.links}>
         <ul class="site-links">{props.links}</ul>
       </Show>

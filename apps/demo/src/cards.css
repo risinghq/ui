@@ -1,0 +1,54 @@
+.cards {
+  --carousel-width: none;
+  --carousel-gap: 1.5rem;
+  --carousel-slide: min(26.5rem, 82%);
+
+  & h3 {
+    margin: 1.25rem 0 0.375rem;
+    font-size: var(--text-lg);
+  }
+
+  & [data-slot="carousel-item"] p {
+    max-width: 34ch;
+    margin: 0;
+    color: var(--fg-muted);
+  }
+}
+
+.cards-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.cards-arrows {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* One field of the record, over the rows around it. */
+.cards-scene {
+  display: grid;
+  align-items: center;
+  aspect-ratio: 10 / 11;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  background:
+    repeating-linear-gradient(#0000 0 3.25rem, var(--border) 3.25rem 3.3125rem),
+    var(--surface);
+  color: var(--fg);
+
+  & > div {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  & strong {
+    font-size: var(--text-xl);
+    font-weight: 560;
+    line-height: 1.2;
+  }
+}

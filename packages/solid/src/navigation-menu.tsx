@@ -14,7 +14,14 @@ import {
   NavigationMenu as NavigationMenuRoot,
   NavigationMenuViewport,
 } from "@ui-sdk/solid/navigation-menu";
-import { For, Show, children, omit, type ComponentProps } from "solid-js";
+import {
+  For,
+  Show,
+  children,
+  createUniqueId,
+  omit,
+  type ComponentProps,
+} from "solid-js";
 
 import { Chevron } from "./icons.tsx";
 
@@ -93,11 +100,52 @@ export type NavigationLink = {
   current?: boolean;
 };
 
-export type NavigationPanel = {
+export type NavigationGroup = {
   label: JSX.Element;
   links: NavigationLink[];
-  value?: string;
 };
+
+/** A panel holds one list of links, or groups that stand side by side. */
+export type NavigationPanel = {
+  label: JSX.Element;
+  value?: string;
+} & (
+  | { links: NavigationLink[]; groups?: never }
+  | { groups: NavigationGroup[]; links?: never }
+);
+
+function PanelLinks(props: { links: NavigationLink[]; labelledby?: string }) {
+  return (
+    <ul aria-labelledby={props.labelledby}>
+      <For each={props.links}>
+        {(link) => (
+          <li>
+            <NavigationMenuLink
+              href={link.href}
+              current={link.current}
+              icon={link.icon}
+              description={link.description}
+            >
+              <span>{link.label}</span>
+            </NavigationMenuLink>
+          </li>
+        )}
+      </For>
+    </ul>
+  );
+}
+
+function PanelGroup(props: NavigationGroup) {
+  const id = createUniqueId();
+  return (
+    <div data-slot="navigation-menu-group">
+      <div data-slot="navigation-menu-group-label" id={id}>
+        {props.label}
+      </div>
+      <PanelLinks links={props.links} labelledby={id} />
+    </div>
+  );
+}
 
 export type NavigationMenuProps = Omit<
   ComponentProps<typeof NavigationMenuRoot>,
@@ -126,7 +174,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
       <NavigationMenuList>
         <For each={props.items}>
           {(item) =>
-            "links" in item ? (
+            !("href" in item) ? (
               <NavigationMenuItem value={item.value}>
                 <NavigationMenuTrigger icon={props.icon}>
                   {item.label}
@@ -134,22 +182,13 @@ export function NavigationMenu(props: NavigationMenuProps) {
                 {/* Closed panels stay in the page, so the server's HTML,
                     crawlers and find in page reach every link. */}
                 <NavigationMenuContent hiddenUntilFound>
-                  <ul>
-                    <For each={item.links}>
-                      {(link) => (
-                        <li>
-                          <NavigationMenuLink
-                            href={link.href}
-                            current={link.current}
-                            icon={link.icon}
-                            description={link.description}
-                          >
-                            <span>{link.label}</span>
-                          </NavigationMenuLink>
-                        </li>
-                      )}
+                  {item.groups ? (
+                    <For each={item.groups}>
+                      {(group) => <PanelGroup {...group} />}
                     </For>
-                  </ul>
+                  ) : (
+                    <PanelLinks links={item.links} />
+                  )}
                 </NavigationMenuContent>
               </NavigationMenuItem>
             ) : (

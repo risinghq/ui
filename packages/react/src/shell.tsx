@@ -270,8 +270,10 @@ export function SiteLogo({ className, ...rest }: ComponentProps<"a">) {
 export type SiteHeaderProps = ComponentProps<"header"> & {
   logo: ReactNode;
   /** The page links: `<li><a>` items. They fold behind the menu button
-   * below 48rem. */
+   * below 48rem. An `<li>` may hold an `<h2>` and a `<ul>` of its own. */
   links?: ReactNode;
+  /** A NavigationMenu for wide screens. The links then show only folded. */
+  menu?: ReactNode;
   actions?: ReactNode;
   /** "lift" starts the header flat and fills it in over the first scroll;
    * "hide" slides it away on scroll down and back on scroll up. */
@@ -283,6 +285,7 @@ export function SiteHeader({
   className,
   logo,
   links,
+  menu,
   actions,
   scroll,
   ...rest
@@ -295,6 +298,7 @@ export function SiteHeader({
       data-scroll={scroll}
     >
       {logo}
+      {menu ? <div className="site-nav">{menu}</div> : null}
       {links ? <ul className="site-links">{links}</ul> : null}
       {actions ? <div className="site-actions">{actions}</div> : null}
       {links ? <MenuButton className="site-menu" /> : null}

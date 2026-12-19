@@ -1,0 +1,31 @@
+---
+import Base from "../../Base.astro";
+import { contactHref } from "../../data/site.ts";
+import { Roles } from "../../Roles.tsx";
+---
+
+<Base
+  title="Open roles | Tamber"
+  description="Every open role at Tamber, by team and place."
+  closing="Nothing here that fits? Write to us anyway."
+  lit="Write to us anyway."
+  action={{ label: "Contact us", href: contactHref }}
+>
+  <section class="page middle">
+    <span class="tag mark">Careers</span>
+    <h1>Open roles</h1>
+    <div class="list">
+      <h2 class="visually-hidden">Roles by team</h2>
+      <Roles client:load />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .list {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    margin-block-start: var(--space-8);
+  }
+</style>

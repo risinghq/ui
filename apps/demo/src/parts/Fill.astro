@@ -1,0 +1,28 @@
+---
+// Text that fills in word by word with the scroll. The words of `lit` end in
+// the primary colour.
+interface Props {
+  text: string;
+  as?: "h2" | "p";
+  lit?: string;
+  class?: string;
+}
+const { text, as: Tag = "p", lit = "", class: extra } = Astro.props;
+const from = lit ? text.indexOf(lit) : -1;
+let at = 0;
+const words = text.split(" ").map((word) => {
+  const on = from >= 0 && at >= from && at < from + lit.length;
+  at += word.length + 1;
+  return { word, on };
+});
+---
+
+<Tag class:list={["fill", extra]} data-scrub style={`--n:${words.length}`}>
+  {words.map(({ word, on }, i) => <><span data-n class:list={{ lit: on }} style={`--i:${i}`}>{word}</span>{" "}</>)}
+</Tag>
+
+<style>
+  .lit {
+    --fill-to: var(--primary);
+  }
+</style>

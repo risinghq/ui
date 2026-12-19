@@ -367,7 +367,8 @@
     /* Type roles: a role carries a brand's type personality, and the scale
        carries size. display is a page's large lines (hero, page title,
        price, stat); heading is h1 to h4; title names a card, dialog or
-       feature; label names a control. */
+       feature; label names a control. A brand can also set --label-font and
+       --label-size, which buttons read. */
     --display-weight: var(--heading-weight);
     --display-tracking: var(--tracking-tight);
     --heading-weight: var(--weight-strong);

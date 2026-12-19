@@ -146,9 +146,13 @@
         opacity: 0;
       }
 
+      /* Longhands, here and in every rule with a timeline: lightningcss folds
+         the timeline into an `animation` shorthand, which browsers reject. */
       @supports (animation-timeline: view()) {
         & [data-reveal] {
-          animation: rising-reveal linear both;
+          animation-name: rising-reveal;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
           animation-timeline: view();
           animation-range: var(--reveal-range);
         }
@@ -162,14 +166,18 @@
 
         & [data-reveal~="words"] [data-word] {
           display: inline-block;
-          animation: rising-reveal linear both;
+          animation-name: rising-reveal;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
           animation-timeline: --rising-words;
           animation-range: cover calc(5% + var(--i, 0) * var(--word-step)) cover
             calc(25% + var(--i, 0) * var(--word-step));
         }
 
         & [data-scrub] {
-          animation: rising-scrub linear both;
+          animation-name: rising-scrub;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
           animation-timeline: view();
           animation-range: var(--scrub-range);
         }

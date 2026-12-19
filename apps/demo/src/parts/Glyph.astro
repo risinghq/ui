@@ -1,0 +1,15 @@
+---
+import { glyphs } from "../data/glyphs.ts";
+import type { Ground } from "../data/solutions.ts";
+
+// The icon of a solution, on a tile in the solution's colour.
+interface Props {
+  slug: string;
+  ground: Ground;
+}
+const { slug, ground } = Astro.props;
+---
+
+<span class="glyph" data-ground={ground} aria-hidden="true">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d={glyphs[slug]} /></svg>
+</span>

@@ -1,0 +1,27 @@
+---
+interface Props {
+  label: string;
+  class?: string;
+  style?: string;
+}
+const { label, class: extra, ...rest } = Astro.props;
+---
+
+<div class:list={["frame callout", extra]} {...rest}>
+  <div class="tag mark">{label}</div>
+  <div class="value"><slot /></div>
+</div>
+
+<style>
+  .callout {
+    min-width: 0;
+    padding: 0.75rem 0.875rem;
+  }
+
+  .value {
+    margin-block-start: 0.25rem;
+    color: var(--fg-muted);
+    font: 400 0.6875rem / 1.6 var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+</style>

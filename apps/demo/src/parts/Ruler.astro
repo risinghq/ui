@@ -1,0 +1,40 @@
+---
+// Ruler ticks down one side of a section, with an arrow at the middle.
+interface Props {
+  flip?: boolean;
+}
+---
+
+<span class:list={["ruler", { flip: Astro.props.flip }]} aria-hidden="true"></span>
+
+<style>
+  .ruler {
+    position: absolute;
+    inset-block: 2rem;
+    inset-inline-start: 0;
+    width: 2.5rem;
+    background:
+      repeating-linear-gradient(var(--border-strong) 0 1px, #0000 1px 6rem) 0 0 / 2.5rem 100% no-repeat,
+      repeating-linear-gradient(var(--border-strong) 0 1px, #0000 1px 1.2rem) 0 0 / 1rem 100% no-repeat;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 3.25rem;
+      width: 0.6rem;
+      height: 0.8rem;
+      background: var(--primary);
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    }
+
+    &.flip {
+      inset-inline: auto 0;
+      scale: -1 1;
+    }
+
+    @media (max-width: 47.99rem) {
+      display: none;
+    }
+  }
+</style>

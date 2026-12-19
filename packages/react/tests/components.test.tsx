@@ -238,6 +238,22 @@ test("a navigation menu draws the icons it is given and one chevron by default",
   expect(none).not.toContain("<svg");
 });
 
+test("a panel's groups are lists named by their labels", () => {
+  const groups = ["Teams", "Industries"].map((label) => ({
+    label,
+    links: [{ label: `${label} link`, href: `/${label}` }],
+  }));
+  const out = renderToString(
+    <NavigationMenu items={[{ label: "Solutions", groups }]} />,
+  );
+  for (const { label } of groups) {
+    const id = out.match(new RegExp(`id="([^"]+)"[^>]*>${label}<`))?.[1];
+    expect(id).toBeTruthy();
+    const list = out.split(`aria-labelledby="${id}"`)[1]?.split("</ul>")[0];
+    expect(list).toContain(`href="/${label}"`);
+  }
+});
+
 test("a navigation menu is a landmark only when it has a label", () => {
   const named = renderToString(
     <NavigationMenu label="Main" items={[PRODUCT]} />,

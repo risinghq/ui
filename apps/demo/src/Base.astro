@@ -1,0 +1,188 @@
+---
+import "./brand.css";
+import "./site.css";
+import { LinkButton } from "@risinghq/ui/solid/button";
+import {
+  colophonHref,
+  company,
+  contactHref,
+  customersHref,
+  developersHref,
+  industries,
+  to,
+  uses,
+} from "./data/site.ts";
+import { Header } from "./Header.tsx";
+import { Letter } from "./Letter.tsx";
+import Fill from "./parts/Fill.astro";
+import { Shape } from "./Shape.tsx";
+
+interface Props {
+  title: string;
+  description: string;
+  closing?: string;
+  lit?: string;
+  /** The closing button, when it is not the sales one. */
+  action?: { label: string; href: string };
+}
+const {
+  title,
+  description,
+  closing = "Put a name on every charge",
+  lit = "every charge",
+  action = { label: "Contact sales", href: contactHref },
+} = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const columns = [
+  { title: "Use cases", links: uses },
+  { title: "Industries", links: industries },
+  {
+    title: "Company",
+    links: [
+      ...company,
+      { label: "Customers", href: customersHref },
+      { label: "Developers", href: developersHref },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 2h12v4h-4v8H6V6H2z' fill='%23648a3a'/></svg>" />
+  </head>
+  <body class="site">
+    <a class="news" href={to("/solutions/insights/")} data-ground="clay">
+      <span data-ground="sand">New</span> Spending insights for every account
+    </a>
+    <Header path={path} client:load />
+    <main>
+      <slot />
+    </main>
+    <div class="end panel" data-ground="ink">
+      <section class="page">
+        <div class="coin one"><Shape of={["coin"]} cuts={32} client:visible /></div>
+        <div class="coin two"><Shape of={["coin"]} cuts={32} turn={0.4} client:visible /></div>
+        <Fill as="h2" text={closing} lit={lit} />
+        <LinkButton variant="primary" size="lg" href={action.href}>{action.label}</LinkButton>
+      </section>
+      <footer class="site-footer">
+        <div class="footer-columns">
+          {
+            columns.map((column) => (
+              <section>
+                <h2>{column.title}</h2>
+                <ul>
+                  {column.links.map((link) => (
+                    <li><a href={link.href}>{link.label}</a></li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+          <div class="sign"><Letter client:visible /></div>
+        </div>
+        <div class="footer-bottom">
+          <span>Tamber is not a real company. Its site is a demo of @risinghq/ui.</span>
+          <a href={colophonHref}>About this demo</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  .news {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    background: var(--surface);
+    color: var(--fg);
+    font: 500 0.75rem / 1.6 var(--font-mono);
+    text-decoration: none;
+
+    & span {
+      padding: 0.1rem 0.4rem;
+      background: var(--surface);
+      color: var(--fg);
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  .end {
+    overflow: clip;
+
+    & > section {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: var(--space-8);
+      padding-block: clamp(7rem, 16vw, 13rem);
+      text-align: center;
+
+      & > :global(:not(.coin)) {
+        position: relative;
+      }
+
+      & :global(h2) {
+        --fill-from: color-mix(in oklch, var(--fg) 55%, var(--surface));
+
+        max-width: 16ch;
+        font-size: var(--text-display);
+        line-height: 1.05;
+        text-wrap: balance;
+      }
+    }
+  }
+
+  .coin {
+    position: absolute;
+    width: clamp(9rem, 21vw, 19rem);
+    color: var(--primary);
+
+    &.one {
+      top: -2rem;
+      inset-inline-start: 2%;
+      rotate: 24deg;
+    }
+
+    &.two {
+      bottom: -1rem;
+      inset-inline-end: -2%;
+      rotate: -30deg;
+    }
+  }
+
+  .sign {
+    grid-column: span 2;
+    max-width: 24rem;
+
+    & :global(form) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 0.5rem;
+    }
+
+    & :global(p) {
+      grid-column: 1 / -1;
+      min-height: 1.5em;
+    }
+  }
+
+  .site-footer {
+    border: 0;
+  }
+</style>
