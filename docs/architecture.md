@@ -270,7 +270,8 @@ caller paints it. The word rotator and the fade carousel run on it.
 [`marquee.ts`](../packages/ui/src/marquee.ts) measures a marquee on every
 resize. It reports how many copies of the items cover the row, and the caller
 renders them. Given a speed, it sets the time of one loop and keeps the row
-where it is. `MeasuredMarquee` runs on it; `Marquee` is CSS alone.
+where it is. It pauses the row off screen. `MeasuredMarquee` runs on it;
+`Marquee` is CSS alone.
 
 `mount` sizes the backing store to the canvas's box at up to 2 device pixels,
 capped at `maxWidth`. It draws only while the canvas is on screen, the document

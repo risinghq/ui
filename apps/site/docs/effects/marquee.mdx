@@ -37,7 +37,8 @@ the same props, with `className`.
 
 `MeasuredMarquee` takes the same props and measures the row. It repeats the
 items until they cover it, so three items leave no gap on a wide screen. `speed`
-sets pixels per second, and the pace stays the same when the list changes.
+sets pixels per second, and the pace stays the same when the list changes. Off
+screen the row stops, and it goes on from the same place.
 
 <div class="demo-slot">
   <ShortMarquee client:load />
