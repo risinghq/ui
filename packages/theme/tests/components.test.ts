@@ -75,4 +75,51 @@ describe("components.css", () => {
       await browser.close();
     }
   });
+
+  // A touch context also matches the kit's coarse-pointer rules.
+  it.each([
+    ["mouse", false],
+    ["touch", true],
+  ])("leaves a bare part alone with a %s", async (_, hasTouch) => {
+    const css = await componentsCss();
+    const markup = (bare: string) => `
+      <div data-slot="accordion" ${bare}>
+        <div data-slot="accordion-item" data-open ${bare}>
+          <h3 data-slot="accordion-header" ${bare}>
+            <button data-slot="accordion-trigger" data-open ${bare}>Q<svg></svg></button>
+          </h3>
+          <div data-slot="accordion-panel" ${bare}>A</div>
+        </div>
+        <button data-slot="accordion-trigger" data-disabled ${bare}>Q</button>
+        <a data-slot="accordion-trigger" href="#x" ${bare}>Q</a>
+        <div data-slot="accordion-panel" hidden="until-found" ${bare}>A</div>
+      </div>`;
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage({ hasTouch, isMobile: hasTouch });
+      const looks = async (sheet: string, bare: string) => {
+        await page.setContent(`<style>${sheet}</style>${markup(bare)}`);
+        await page.focus("button");
+        return page.evaluate(() =>
+          [...document.querySelectorAll("[data-slot], svg")].flatMap((el) =>
+            ["", "::before", "::after"].map((pseudo) => {
+              const computed = getComputedStyle(el, pseudo);
+              return Object.fromEntries(
+                [...computed]
+                  .filter((name) => !name.startsWith("--"))
+                  .map((name) => [name, computed.getPropertyValue(name)]),
+              );
+            }),
+          ),
+        );
+      };
+      // The theme sets the page's color-scheme, which every element inherits.
+      const scheme = ":root { color-scheme: light dark }";
+      const untouched = await looks(scheme, "data-bare");
+      expect(await looks(css, "data-bare")).toEqual(untouched);
+      expect(await looks(css, "")).not.toEqual(untouched);
+    } finally {
+      await browser.close();
+    }
+  });
 });

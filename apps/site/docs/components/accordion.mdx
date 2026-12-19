@@ -1,6 +1,7 @@
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/accordion/basic.tsx";
 import Multiple from "../../src/solid/demos/accordion/multiple.tsx";
+import Parts from "../../src/solid/demos/accordion/parts.tsx";
 
 ## Single
 
@@ -17,3 +18,44 @@ With `multiple`, any number of items stay open together.
 <Live name="accordion/multiple">
   <Multiple client:load />
 </Live>
+
+## Parts
+
+`AccordionRoot`, `AccordionItem`, `AccordionHeader`, `AccordionTrigger` and
+`AccordionPanel` build the same accordion from markup. `icon` replaces the
+chevron, and `icon={false}` removes it. `Accordion` takes `icon` too, for every
+item.
+
+<Live name="accordion/parts">
+  <Parts client:load />
+</Live>
+
+## Tokens
+
+Set these on the accordion or on any element above it.
+
+| Token                          | Default                   | What it sets                             |
+| ------------------------------ | ------------------------- | ---------------------------------------- |
+| `--accordion-rule`             | `1px solid var(--border)` | The lines above, between and below items |
+| `--accordion-padding`          | `var(--space-4)`          | Space around a title and under an answer |
+| `--accordion-gap`              | `var(--space-4)`          | Space between a title and its icon       |
+| `--accordion-title-color`      | `var(--fg)`               | Title colour                             |
+| `--accordion-title-size`       | `var(--text-sm)`          | Title size                               |
+| `--accordion-title-weight`     | `var(--weight-medium)`    | Title weight                             |
+| `--accordion-hover-decoration` | `underline`               | Title decoration on hover                |
+| `--accordion-icon-size`        | `1rem`                    | Icon width and height                    |
+| `--accordion-icon-color`       | `var(--fg-muted)`         | Icon colour                              |
+| `--accordion-icon-turn`        | `180deg`                  | Icon rotation while the item is open     |
+| `--accordion-content-color`    | `var(--fg-muted)`         | Answer colour                            |
+| `--accordion-content-size`     | `var(--text-sm)`          | Answer size                              |
+
+## Bare parts
+
+`@risinghq/ui/react/bare/accordion` and `@risinghq/ui/solid/bare/accordion`
+export the same five parts with their behaviour and no styles. No rule of the
+kit selects them, so a site's own CSS has nothing to undo. Give each part a
+class, and select `[data-open]` and `[data-disabled]` for its states.
+
+Put a panel's padding on an element inside it. A closed panel keeps its box so
+that find-in-page can open it, and padding on the panel itself would take up
+space.

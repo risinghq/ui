@@ -2,8 +2,13 @@
 // that style bare elements. web.css restyles every a, hr, code and kbd on the
 // page, so a site that only wants one component would lose its own link and
 // rule styles. The kit ships this copy instead and keeps element defaults in
-// base.css, which only a site adopting the whole theme imports. `--check`
-// fails when the copy no longer matches the installed web.css.
+// base.css, which only a site adopting the whole theme imports.
+//
+// Two more edits keep one rule set per part. A component in DRAWN has its whole
+// look in a sheet of the kit's, so its rules are dropped here. A rule for every
+// part, such as [data-slot], skips parts that carry data-bare.
+//
+// `--check` fails when the copy no longer matches the installed web.css.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -13,6 +18,9 @@ import { transform, type Selector, type SelectorComponent } from "lightningcss";
 
 const ROOT = join(import.meta.dirname, "..");
 const OUT = join(ROOT, "packages/theme/src/sdk.css");
+
+/** Components the kit draws in full, each in packages/theme/src/<name>.css. */
+const DRAWN = ["accordion"];
 
 /** True when the selector only matches inside a component: it names a data
     attribute, :root or :host, or :has() one. */
@@ -40,14 +48,16 @@ function isList(part: SelectorComponent): part is ListPart {
   );
 }
 
-/** lightningcss serialises an attribute with no namespace as `namespace:
-    null` but only reads it back when the key is absent. */
-function readable(selector: Selector): Selector {
-  return selector.map((part) => {
-    if (part.type !== "attribute" || part.namespace) return part;
-    const { namespace: _, ...rest } = part;
-    return rest as SelectorComponent;
-  });
+/** lightningcss serialises an absent option as null, such as the namespace of
+    an attribute, but only reads it back when the key is absent. */
+function readable<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(readable) as T;
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, v]) => v !== null)
+      .map(([key, v]) => [key, readable(v)]),
+  ) as T;
 }
 
 /** The selector kept for a component, or null when it only names elements.
@@ -57,13 +67,76 @@ function keep(selector: Selector): Selector | null {
   const lists = selector.filter(isList);
   if (lists.length === 0) return null;
   const narrowed = selector.map((part) =>
-    isList(part)
-      ? { ...part, selectors: part.selectors.filter(hooked).map(readable) }
-      : part,
+    isList(part) ? { ...part, selectors: part.selectors.filter(hooked) } : part,
   );
   return narrowed.some((part) => isList(part) && part.selectors.length === 0)
     ? null
     : narrowed;
+}
+
+/** The slot a part of the selector names, "" for [data-slot] with no value. */
+function slot(part: SelectorComponent): string | undefined {
+  if (part.type !== "attribute" || part.name !== "data-slot") return;
+  return part.operation ? part.operation.value : "";
+}
+
+function drawn(part: SelectorComponent): boolean {
+  const name = slot(part);
+  return DRAWN.some((own) => name === own || name?.startsWith(`${own}-`));
+}
+
+/** The selector without the components the kit draws, or null when it names
+    nothing else. Only :is() and :where() are narrowed: a :not() that lists a
+    drawn part still has to exclude it. */
+function undrawn(selector: Selector): Selector | null {
+  if (selector.some(drawn)) return null;
+  const narrowed = selector.map((part) => {
+    if (!isList(part)) return part;
+    const selectors = part.selectors
+      .map(undrawn)
+      .filter((s): s is Selector => s !== null);
+    const same =
+      selectors.length === part.selectors.length &&
+      selectors.every((s, i) => s === part.selectors[i]);
+    return same ? part : { ...part, selectors };
+  });
+  if (narrowed.some((part) => isList(part) && part.selectors.length === 0))
+    return null;
+  return narrowed.every((part, i) => part === selector[i])
+    ? selector
+    : narrowed;
+}
+
+const NOT_BARE = {
+  type: "pseudo-class",
+  kind: "where",
+  selectors: [
+    [
+      {
+        type: "pseudo-class",
+        kind: "not",
+        selectors: [[{ type: "attribute", name: "data-bare" }]],
+      },
+    ],
+  ],
+} as SelectorComponent;
+
+/** The selector with every [data-slot] narrowed to parts without data-bare. */
+function dressed(selector: Selector): Selector {
+  if (!selector.some((part) => slot(part) === "" || isList(part)))
+    return selector;
+  const out = selector.flatMap((part): SelectorComponent[] => {
+    if (slot(part) === "") return [part, NOT_BARE];
+    if (!isList(part)) return [part];
+    const selectors = part.selectors.map(dressed);
+    return selectors.every((s, i) => s === part.selectors[i])
+      ? [part]
+      : [{ ...part, selectors }];
+  });
+  return out.length === selector.length &&
+    out.every((part, i) => part === selector[i])
+    ? selector
+    : out;
 }
 
 export function sdkCss(source: string): string {
@@ -74,13 +147,17 @@ export function sdkCss(source: string): string {
       Rule: {
         style(rule) {
           const selectors = rule.value.selectors
-            .map(keep)
+            .map((selector) => {
+              const kept = keep(selector);
+              const ours = kept && undrawn(kept);
+              return ours && dressed(ours);
+            })
             .filter((selector): selector is Selector => selector !== null);
           if (selectors.length === 0) return [];
           // An untouched rule is not handed back: lightningcss cannot read
           // every selector it serialises, so a round trip can fail.
           if (selectors.every((s, i) => s === rule.value.selectors[i])) return;
-          return { ...rule, value: { ...rule.value, selectors } };
+          return readable({ ...rule, value: { ...rule.value, selectors } });
         },
       },
     },

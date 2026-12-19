@@ -778,10 +778,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6) var(--space-12);
     align-items: start;
-
-    & > [data-slot="accordion"] {
-      max-inline-size: none;
-    }
   }
 
   @media (width >= 56rem) {

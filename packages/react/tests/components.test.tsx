@@ -1,6 +1,8 @@
 import { renderToString } from "react-dom/server";
 import { expect, test } from "vitest";
 
+import { Accordion } from "../src/accordion.tsx";
+import * as bare from "../src/bare/accordion.tsx";
 import { Button } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
@@ -158,4 +160,36 @@ test("a docs page shows its contents column from two headings", () => {
   expect(page(one)).not.toContain("doc-toc");
   const two = [...one, { depth: 3, slug: "b", text: "B" }];
   expect(page(two)).toContain('<li data-level="3"><a href="#b">B</a></li>');
+});
+
+const FAQ = [{ value: "a", title: "Question", content: "Answer" }];
+
+test("an accordion draws the chevron unless it is given an icon", () => {
+  const plain = renderToString(<Accordion items={FAQ} />);
+  expect(plain).not.toMatch(/data-icon|accordion-icon|data-bare/);
+
+  const none = renderToString(<Accordion items={FAQ} icon={false} />);
+  expect(none).toContain('data-icon="none"');
+  expect(none).not.toContain("accordion-icon");
+
+  const own = renderToString(<Accordion items={FAQ} icon={<b>+</b>} />);
+  expect(own).toMatch(
+    /data-slot="accordion-icon"[^>]*>(<!--.*?-->)*<b[^>]*>\+<\/b>/,
+  );
+});
+
+test("every bare accordion part is marked and keeps its slot", () => {
+  const out = renderToString(
+    <bare.AccordionRoot defaultValue={["a"]}>
+      <bare.AccordionItem value="a">
+        <bare.AccordionHeader>
+          <bare.AccordionTrigger>Question</bare.AccordionTrigger>
+        </bare.AccordionHeader>
+        <bare.AccordionPanel>Answer</bare.AccordionPanel>
+      </bare.AccordionItem>
+    </bare.AccordionRoot>,
+  );
+  const tags = out.match(/<[^>]*data-slot="accordion[^>]*>/g) ?? [];
+  expect(tags).toHaveLength(5);
+  for (const tag of tags) expect(tag).toContain("data-bare");
 });

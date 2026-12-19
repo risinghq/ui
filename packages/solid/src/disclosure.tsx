@@ -5,13 +5,6 @@ import "@risinghq/ui/theme/components.css";
 import { cycleTabs } from "@risinghq/ui/tabs";
 import type { JSX } from "@solidjs/web";
 import {
-  Accordion as BaseAccordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  AccordionTrigger,
-} from "@ui-sdk/solid/accordion";
-import {
   Collapsible as BaseCollapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
@@ -77,42 +70,11 @@ export function Tabs(props: TabsProps) {
   );
 }
 
-export type AccordionItemData = {
-  value: string;
-  title: JSX.Element;
-  content: JSX.Element;
-};
-
-export type AccordionProps = {
-  items: AccordionItemData[];
-  /** Lets more than one item stay open. */
-  multiple?: boolean;
-  value?: string[];
-  defaultValue?: string[];
-  onValueChange?: (value: string[]) => void;
-};
-
-export function Accordion(props: AccordionProps) {
-  return (
-    <BaseAccordion
-      value={props.value}
-      defaultValue={props.defaultValue}
-      onValueChange={(value) => props.onValueChange?.(value)}
-      multiple={props.multiple}
-    >
-      <For each={props.items}>
-        {(item) => (
-          <AccordionItem value={item.value}>
-            <AccordionHeader>
-              <AccordionTrigger>{item.title}</AccordionTrigger>
-            </AccordionHeader>
-            <AccordionPanel>{item.content}</AccordionPanel>
-          </AccordionItem>
-        )}
-      </For>
-    </BaseAccordion>
-  );
-}
+export {
+  Accordion,
+  type AccordionItemData,
+  type AccordionProps,
+} from "./accordion.tsx";
 
 export type CollapsibleProps = {
   title: JSX.Element;
