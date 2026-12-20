@@ -1,5 +1,5 @@
 ---
-parts: [Site, SiteHeader, SiteFooter, FooterSection]
+parts: [Site, SkipLink, SiteHeader, SiteFooter, FooterSection]
 ---
 
 import Example from "../../src/shell/Example.astro";
@@ -17,6 +17,20 @@ brand column and one `FooterSection` per group of links.
 The shell keeps its state in attributes on `<html>`, and `startShell()` from
 `@risinghq/ui/theme/shell` wires the menu, collapse and panel resize in any
 framework.
+
+## Keyboard
+
+`SkipLink` is the first element of the page. It shows when the first Tab focuses
+it, and it leads past the header to `<main id="main">`. Its children replace the
+English label.
+
+```tsx
+<SkipLink>Saltar al contenido</SkipLink>
+```
+
+Opening the folded links moves focus to the current link, or to the first one.
+The page behind is `inert` while they are open, so Tab stays in the header.
+Escape closes them and returns focus to the menu button.
 
 ## Scroll
 

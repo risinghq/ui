@@ -9,6 +9,7 @@ import {
   SiteFooter,
   SiteHeader,
   SiteLogo,
+  SkipLink,
 } from "@risinghq/ui/solid/shell";
 import { render } from "@solidjs/web";
 
@@ -35,6 +36,7 @@ const Photo = (props: { label: string; angle: number }) => (
 function App() {
   return (
     <Site>
+      <SkipLink />
       <SiteHeader
         logo={<SiteLogo href="#">Field</SiteLogo>}
         links={
@@ -49,7 +51,7 @@ function App() {
         }
         actions={link("Book", "primary", "sm")}
       />
-      <main>
+      <main id="main">
         <Hero
           layout="cover"
           align="center"

@@ -4,7 +4,7 @@
 import "../shell/shell.css";
 
 import { DocsHeader, DocsPage, DocsSidebar } from "@risinghq/ui/solid/docs";
-import { AppShell, Main } from "@risinghq/ui/solid/shell";
+import { AppShell, Main, SkipLink } from "@risinghq/ui/solid/shell";
 
 import { cost, kilobytes } from "../shell/cost.ts";
 import { contents, docOf, searchItems, searchPages } from "../shell/docs.ts";
@@ -27,6 +27,7 @@ const imports = importsOf(entry);
 ---
 
 <Base title={title} description={entry.description} context="app">
+  <SkipLink />
   <DocsHeader
     client:load
     name="risinghq/ui"

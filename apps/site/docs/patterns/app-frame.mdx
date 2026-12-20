@@ -1,6 +1,16 @@
 ---
 parts:
-  [AppShell, Sidebar, CollapseButton, Topbar, Main, Panel, TabBar, TabBarLink]
+  [
+    AppShell,
+    Sidebar,
+    CollapseButton,
+    Topbar,
+    Main,
+    Panel,
+    TabBar,
+    TabBarLink,
+    SkipLink,
+  ]
 ---
 
 import Example from "../../src/shell/Example.astro";
@@ -23,6 +33,13 @@ page is darker. The rail hides the subtree.
 `TabBar` holds three to five `TabBarLink`s, last inside `AppShell`. Under 48rem
 it pins them to the bottom edge, and the main column pads to clear it. The menu
 button still opens the full sidebar.
+
+## Keyboard
+
+`SkipLink` is the first element of the page and leads past the sidebar to
+`Main`, whose `id` is `main`. Opening the sidebar as a sheet moves focus to its
+current link, or to the first one, and makes the page behind it `inert`. Escape
+closes the sheet and returns focus to the menu button.
 
 ## Phone row
 

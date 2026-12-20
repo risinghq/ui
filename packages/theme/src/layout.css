@@ -711,6 +711,24 @@
     white-space: nowrap;
   }
 
+  /* The first link of a page, to its <main>. It shows only while focused. */
+  .skip-link {
+    position: fixed;
+    inset: var(--space-2) auto auto var(--space-2);
+    z-index: var(--z-overlay);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    box-shadow: var(--shadow-3);
+    color: var(--fg);
+    font-size: var(--text-sm);
+
+    &:not(:focus) {
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+  }
+
   /* Article typography for markup a site does not class: rendered markdown,
      docs, long copy. */
   .prose {

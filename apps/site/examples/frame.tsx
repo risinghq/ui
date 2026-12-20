@@ -9,6 +9,7 @@ import {
   Sidebar,
   SidebarLink,
   SidebarSection,
+  SkipLink,
   Topbar,
 } from "@risinghq/ui/solid/shell";
 import type { JSX } from "@solidjs/web";
@@ -45,6 +46,7 @@ const LINKS = [
 export function Frame(props: { current: string; children: JSX.Element }) {
   return (
     <AppShell frame="viewport">
+      <SkipLink />
       <Sidebar>
         <header>
           <Logo href="#">Acme</Logo>
