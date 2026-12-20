@@ -46,6 +46,20 @@ export function AppShell({ frame, className, ...rest }: AppShellProps) {
   );
 }
 
+/** The first element of a page: a link past the header to `<main id="main">`.
+ * It shows only while it holds focus. Children replace its English label. */
+export function SkipLink({
+  className,
+  children = "Skip to content",
+  ...rest
+}: ComponentProps<"a">) {
+  return (
+    <a href="#main" {...rest} className={cx("skip-link", className)}>
+      {children}
+    </a>
+  );
+}
+
 /** The page-wide bar above an AppShell in the page frame. It leads with the
  * menu button that opens the sidebar on narrow screens. */
 export function AppHeader({
@@ -182,7 +196,7 @@ export function MenuButton(props: ComponentProps<"button">) {
 }
 
 export function Main({ className, ...rest }: ComponentProps<"main">) {
-  return <main {...rest} className={cx("app-main", className)} />;
+  return <main id="main" {...rest} className={cx("app-main", className)} />;
 }
 
 /** The bar pinned to the top of Main. It leads with the menu button, which

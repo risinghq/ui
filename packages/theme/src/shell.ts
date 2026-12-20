@@ -60,6 +60,52 @@ function setOpen(open: boolean) {
   for (const toggle of document.querySelectorAll("[data-nav-toggle]")) {
     toggle.setAttribute("aria-expanded", String(open));
   }
+  if (!open) unfence();
+}
+
+let opener: HTMLElement | undefined;
+let fenced: Element[] = [];
+
+/** Makes everything inert except the `kept` elements, which must not hold
+ * one another. An element the page made inert itself is left out, so closing
+ * does not release it. */
+function fence(kept: Element[]) {
+  for (const element of kept) {
+    for (
+      let at = element;
+      at !== document.body && at.parentElement;
+      at = at.parentElement
+    ) {
+      for (const sibling of at.parentElement.children) {
+        if (sibling.hasAttribute("inert")) continue;
+        if (kept.some((other) => sibling.contains(other))) continue;
+        sibling.setAttribute("inert", "");
+        fenced.push(sibling);
+      }
+    }
+  }
+}
+
+function unfence() {
+  for (const element of fenced) element.removeAttribute("inert");
+  fenced = [];
+}
+
+// The sheet covers the page, so focus moves into it and can reach only the
+// sheet and the header its button sits in. A topbar lies under the sheet, so
+// there only the button stays.
+function openSheet(toggle: HTMLElement) {
+  opener = toggle;
+  setOpen(true);
+  const bar = toggle.closest(".site-header, .app-header") ?? toggle;
+  const sheet =
+    bar.querySelector(".site-links") ?? document.querySelector(".app-sidebar");
+  if (!sheet) return;
+  fence(bar.contains(sheet) ? [bar] : [bar, sheet]);
+  const start =
+    sheet.querySelector<HTMLElement>('[aria-current="page"]') ??
+    sheet.querySelector<HTMLElement>("a[href], button");
+  start?.focus();
 }
 
 function setCollapsed(collapsed: boolean) {
@@ -92,8 +138,10 @@ function savePanelWidth(handle: Element) {
 function onClick(e: MouseEvent) {
   const target = e.target;
   if (!(target instanceof Element)) return;
-  if (target.closest("[data-nav-toggle]")) {
-    setOpen(!root().hasAttribute(OPEN));
+  const toggle = target.closest<HTMLElement>("[data-nav-toggle]");
+  if (toggle) {
+    if (root().hasAttribute(OPEN)) setOpen(false);
+    else openSheet(toggle);
   } else if (target.closest("[data-nav-collapse]")) {
     setCollapsed(!root().hasAttribute(COLLAPSED));
   } else if (
@@ -108,7 +156,7 @@ function onClick(e: MouseEvent) {
 function onKeydown(e: KeyboardEvent) {
   if (e.key === "Escape" && root().hasAttribute(OPEN)) {
     setOpen(false);
-    document.querySelector<HTMLElement>("[data-nav-toggle]")?.focus();
+    opener?.focus();
     return;
   }
   const handle =
@@ -218,6 +266,8 @@ export function startShell(): () => void {
     document.removeEventListener("pointerdown", onPointerdown);
     wide?.removeEventListener("change", onWide);
     removeEventListener("pagehide", saveSidebarScroll);
+    unfence();
+    opener = undefined;
     if (hides) {
       hides = false;
       removeEventListener("scroll", onScroll);

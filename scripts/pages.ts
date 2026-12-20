@@ -1,6 +1,7 @@
 // Loads every built page in headless Chrome, in each colour scheme, at a phone
 // and a desktop width. Fails on text below WCAG AA contrast, on a link to a
-// page or an anchor that does not exist, and on an error the page throws.
+// page or an anchor that does not exist, on an error the page throws, and on a
+// page with a menu button that the keyboard cannot use.
 // `bun scripts/pages.ts REGEX` checks only the paths that match.
 
 import { existsSync, globSync, readFileSync, statSync } from "node:fs";
@@ -9,7 +10,7 @@ import type { AddressInfo } from "node:net";
 import { availableParallelism } from "node:os";
 import { extname, join } from "node:path";
 
-import { type Browser, chromium } from "playwright";
+import { type Browser, chromium, type Page } from "playwright";
 
 const DIST = join(import.meta.dirname, "../apps/site/dist");
 const WIDTHS = [390, 1440];
@@ -167,6 +168,79 @@ function deadLink(from: URL, href: string): string | undefined {
   return undefined;
 }
 
+/** What the keyboard meets on a page with a menu button, as real key presses. */
+async function checkKeyboard(page: Page): Promise<string[]> {
+  if (!(await page.$("[data-nav-toggle]"))) return [];
+  await page.waitForFunction(
+    () => !document.querySelector("astro-island[ssr][client=load]"),
+  );
+  const failures: string[] = [];
+  const isFocusIn = (selector: string) =>
+    page.evaluate(
+      (within) => !!document.activeElement?.closest(within),
+      selector,
+    );
+
+  await page.keyboard.press("Tab");
+  if (await isFocusIn('a[href="#main"]')) {
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    const isPastHeader = await page.evaluate(() => {
+      const main = document.getElementById("main")!;
+      const at = document.activeElement!;
+      const place = main.compareDocumentPosition(at);
+      return (
+        at === document.body || !(place & Node.DOCUMENT_POSITION_PRECEDING)
+      );
+    });
+    if (!isPastHeader) failures.push("keyboard: the skip link skips nothing");
+  } else {
+    failures.push("keyboard: the first Tab is not on a skip link to #main");
+  }
+
+  await page.setViewportSize({ width: WIDTHS[0]!, height: 900 });
+  const toggle = page.locator("[data-nav-toggle]:visible").first();
+  if (!(await toggle.count())) return failures;
+  await toggle.press("Enter");
+  const sheet = ".site-links, .app-sidebar";
+  const reach = `${sheet}, .site-header, .app-header, [data-nav-toggle]`;
+  if (!(await isFocusIn(sheet)))
+    failures.push("keyboard: opening the menu leaves focus outside it");
+  for (const [end, key] of [
+    ["first", "Shift+Tab"],
+    ["last", "Tab"],
+  ] as const) {
+    await page.locator(":is(.site-links, .app-sidebar) a")[end]().focus();
+    await page.keyboard.press(key);
+    const isLost = await page.evaluate(
+      (within) =>
+        document.activeElement !== document.body &&
+        !document.activeElement?.closest(within),
+      reach,
+    );
+    if (isLost)
+      failures.push(`keyboard: ${key} leaves the open menu for the page`);
+  }
+  await page.keyboard.press("Escape");
+  if (!(await isFocusIn("[data-nav-toggle]")))
+    failures.push("keyboard: Escape does not return focus to the menu button");
+  // A carousel or marquee keeps inert elements of its own, so only the elements
+  // beside the menu and its ancestors count.
+  const isLeftOpen = await page.evaluate(() => {
+    if (document.documentElement.hasAttribute("data-nav-open")) return true;
+    const starts = document.querySelectorAll(
+      ".site-links, .app-sidebar, [data-nav-toggle]",
+    );
+    for (const start of starts)
+      for (let at: Element | null = start; at; at = at.parentElement)
+        if (at.parentElement?.querySelector(":scope > [inert]")) return true;
+    return false;
+  });
+  if (isLeftOpen)
+    failures.push("keyboard: Escape leaves the page behind the menu");
+  return failures;
+}
+
 /** Where a page that only redirects sends the reader. */
 const REDIRECT = /http-equiv="?refresh"?[^>]*url=([^"\s>]+)/i;
 
@@ -184,6 +258,7 @@ async function checkPage(
   const page = await browser.newPage({ reducedMotion: "reduce" });
   page.on("pageerror", (error) => failures.add(`error: ${error.message}`));
   await page.goto(origin + path, { waitUntil: "load" });
+  for (const failure of await checkKeyboard(page)) failures.add(failure);
   // A scheme switch would otherwise be measured halfway through a transition.
   await page.addStyleTag({
     content: "*, ::before, ::after { transition: none !important }",

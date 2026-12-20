@@ -15,6 +15,7 @@ import {
   SiteFooter,
   SiteHeader,
   SiteLogo,
+  SkipLink,
 } from "@risinghq/ui/solid/shell";
 import { render } from "@solidjs/web";
 
@@ -88,6 +89,7 @@ const ProductShot = () => (
 function App() {
   return (
     <Site>
+      <SkipLink />
       <SiteHeader
         logo={<SiteLogo href="#">Acme</SiteLogo>}
         links={
@@ -105,7 +107,7 @@ function App() {
         }
         actions={link("Sign up", "primary", "sm")}
       />
-      <main>
+      <main id="main">
         <Hero
           layout="split"
           media={<ProductShot />}

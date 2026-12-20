@@ -2,6 +2,7 @@
 import "./brand.css";
 import "./site.css";
 import { LinkButton } from "@risinghq/ui/solid/button";
+import { SkipLink } from "@risinghq/ui/solid/shell";
 import {
   colophonHref,
   company,
@@ -58,11 +59,12 @@ const columns = [
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 2h12v4h-4v8H6V6H2z' fill='%23648a3a'/></svg>" />
   </head>
   <body class="site">
+    <SkipLink />
     <a class="news" href={to("/solutions/insights/")} data-ground="clay">
       <span data-ground="sand">New</span> Spending insights for every account
     </a>
     <Header path={path} client:load />
-    <main>
+    <main id="main">
       <slot />
     </main>
     <div class="end panel" data-ground="ink">

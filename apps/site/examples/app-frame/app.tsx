@@ -13,6 +13,7 @@ import {
   Sidebar,
   SidebarLink,
   SidebarSection,
+  SkipLink,
   TabBar,
   TabBarLink,
   Topbar,
@@ -41,6 +42,7 @@ function App() {
   );
   return (
     <AppShell frame="viewport">
+      <SkipLink />
       <Sidebar>
         <header>
           <Logo href="#">Acme</Logo>

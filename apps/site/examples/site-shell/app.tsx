@@ -11,12 +11,14 @@ import {
   SiteFooter,
   SiteHeader,
   SiteLogo,
+  SkipLink,
 } from "@risinghq/ui/solid/shell";
 import { render } from "@solidjs/web";
 
 function App() {
   return (
     <Site>
+      <SkipLink />
       <SiteHeader
         scroll="lift hide"
         logo={<SiteLogo href="#">Acme</SiteLogo>}
@@ -42,7 +44,7 @@ function App() {
           </LinkButton>
         }
       />
-      <main>
+      <main id="main">
         <section class="section">
           <div class="page stack" style={{ "--stack-gap": "var(--space-6)" }}>
             <h1>Invoices that send themselves</h1>
