@@ -1,0 +1,43 @@
+---
+interface Props {
+  number?: number;
+}
+const { number } = Astro.props;
+---
+
+<div class="show-art" role="img" aria-label={number ? `The Long Answer, episode ${number}` : "The Long Answer podcast"}>
+  <span>The Long Answer</span>
+  {number && <small>No. {number}</small>}
+</div>
+
+<style>
+  /* Inline-level, so the underline of a link around the art stops here. */
+  .show-art {
+    container-type: inline-size;
+    display: inline-grid;
+    vertical-align: top;
+    align-content: space-between;
+    aspect-ratio: 1;
+    width: 100%;
+    padding: 10%;
+    background:
+      radial-gradient(circle at 80% 85%, #fff2 0 18%, #0000 18.5%),
+      radial-gradient(circle at 80% 85%, #0000 0 26%, #fff1 26.5% 34%, #0000 34.5%),
+      #c52100;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+
+    & span {
+      max-width: 6ch;
+      font: 650 17cqi / 1 var(--font-sans);
+      letter-spacing: -0.03em;
+    }
+
+    & small {
+      font: 600 0.75rem / 1 var(--font-sans);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+  }
+</style>

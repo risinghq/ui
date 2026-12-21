@@ -1,0 +1,111 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import Base from "../../Base.astro";
+import { type Essay, essayHref, essays } from "../../data/essays.ts";
+import { href } from "../../data/site.ts";
+import { Signup } from "../../Signup.tsx";
+
+export function getStaticPaths() {
+  return essays.map((essay) => ({ params: { slug: essay.slug }, props: { essay } }));
+}
+
+const { essay } = Astro.props as { essay: Essay };
+const next = essays[(essays.indexOf(essay) + 1) % essays.length];
+---
+
+<Base title={`${essay.title} | Longhand`} description={essay.summary}>
+  <article>
+    <header class="page article-head">
+      <p data-slot="eyebrow">
+        {essay.topics.join(" · ")}<span>Reading time: {essay.minutes} minutes</span>
+      </p>
+      <h1 data-slot="heading" data-size="display">{essay.title}</h1>
+    </header>
+    <div class="page">
+      <div class="essay prose">
+        {
+          essay.body.map((line) =>
+            line.startsWith("> ") ? <blockquote><p>{line.slice(2)}</p></blockquote> : <p>{line}</p>,
+          )
+        }
+      </div>
+    </div>
+  </article>
+
+  <section class="after">
+    <div class="page">
+      <div class="letter" data-ground="paper">
+        <h2 data-slot="heading" data-size="item">Get the next one on Sunday</h2>
+        <p class="serif">One email a week. Five ideas, one question, and a quote to keep.</p>
+        <Signup label="Email address" client:visible />
+      </div>
+      <p class="next">
+        <span>Next essay</span>
+        <a href={essayHref(next)}>{next.title}</a>
+      </p>
+      <LinkButton href={href.essays}>All essays</LinkButton>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .article-head {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding-block: clamp(3rem, 7vw, 5rem) clamp(2rem, 4vw, 3rem);
+    text-align: center;
+
+    & h1 {
+      max-width: 18ch;
+      text-wrap: balance;
+    }
+
+    & span {
+      margin-inline-start: 1.5rem;
+      color: var(--fg-muted);
+    }
+  }
+
+  .after {
+    padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 6rem);
+
+    & .page {
+      display: grid;
+      justify-items: start;
+      gap: 2rem;
+      max-width: calc(42rem + 2 * var(--page-margin));
+    }
+  }
+
+  .letter {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .next {
+    display: grid;
+    gap: 0.25rem;
+    width: 100%;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+
+    & span {
+      color: var(--fg-muted);
+      font-size: var(--text-sm);
+    }
+
+    & a {
+      color: var(--fg);
+      font-size: var(--text-xl);
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--brick);
+      }
+    }
+  }
+</style>

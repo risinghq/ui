@@ -1,0 +1,47 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import Base from "../../Base.astro";
+import { href } from "../../data/site.ts";
+---
+
+<Base title="About | Longhand" description="Longhand is a demo site built with @risinghq/ui.">
+  <section class="head">
+    <div class="page" data-slot="copy">
+      <p data-slot="eyebrow">About</p>
+      <h1 data-slot="heading" data-size="display">About Longhand</h1>
+    </div>
+  </section>
+  <section class="about">
+    <div class="page">
+      <div class="essay prose">
+        <p>
+          Longhand is not a real company. It is a demo of <strong>@risinghq/ui</strong>: a
+          publication site with essays, a podcast, books, a newsletter and a membership,
+          built from the kit's shell, section parts, forms, search and blocks.
+        </p>
+        <p>
+          The people, quotes, books and episodes are made up. The forms work in the
+          browser and send nothing anywhere.
+        </p>
+        <h2>What the demo uses</h2>
+        <ul>
+          <li>The site header with a search icon, end-aligned links, and actions that fold into the menu on small screens.</li>
+          <li>Section headings, buttons and grounds, themed by one brand file.</li>
+          <li>Text fields, radio plans and a questions accordion, as small islands.</li>
+          <li>The site's own styles for book covers, show art and page layouts.</li>
+        </ul>
+      </div>
+      <LinkButton href={href.home}>Back to the home page</LinkButton>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about {
+    padding-bottom: clamp(4rem, 8vw, 6rem);
+
+    & .essay {
+      margin: 0 0 2.5rem;
+    }
+  }
+</style>

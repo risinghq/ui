@@ -984,6 +984,25 @@
         display: none;
       }
     }
+
+    /* The icon trigger is a square button; its label is the accessible name. */
+    &[data-trigger="icon"] {
+      inline-size: var(--control);
+      padding: 0;
+      justify-content: center;
+      background: transparent;
+      color: var(--fg);
+
+      &:hover {
+        background: var(--surface-hover);
+        color: var(--fg);
+      }
+
+      & svg {
+        inline-size: 1rem;
+        block-size: 1rem;
+      }
+    }
   }
 
   /* The search palette sits near the top of the viewport, the list scrolls

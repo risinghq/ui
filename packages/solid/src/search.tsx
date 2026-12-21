@@ -18,9 +18,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@ui-sdk/solid/dialog";
-import { createSignal, onSettled } from "solid-js";
+import { Show, createSignal, onSettled } from "solid-js";
 
 import { CommandRows } from "./command.tsx";
+import { Magnifier } from "./icons.tsx";
 
 export type SearchProps = {
   /** Commands and groups; a command's value is the URL it opens. */
@@ -30,6 +31,8 @@ export type SearchProps = {
   /** The trigger's text and the dialog's title. */
   label?: string;
   placeholder?: string;
+  /** "field" shows the label and shortcut; "icon" a magnifier named by the label. */
+  trigger?: "field" | "icon";
 };
 
 const typing = (target: EventTarget | null) =>
@@ -52,10 +55,24 @@ export function Search(props: SearchProps) {
 
   return (
     <Dialog open={open()} onOpenChange={(next) => setOpen(next)}>
-      <DialogTrigger class="search-open" shortcut="mod+k">
-        {label()}
-        <DialogShortcut />
-      </DialogTrigger>
+      <Show
+        when={props.trigger === "icon"}
+        fallback={
+          <DialogTrigger class="search-open" shortcut="mod+k">
+            {label()}
+            <DialogShortcut />
+          </DialogTrigger>
+        }
+      >
+        <DialogTrigger
+          class="search-open"
+          data-trigger="icon"
+          shortcut="mod+k"
+          aria-label={label()}
+        >
+          <Magnifier />
+        </DialogTrigger>
+      </Show>
       <DialogBackdrop />
       <DialogContent class="search">
         <DialogTitle class="visually-hidden">{label()}</DialogTitle>

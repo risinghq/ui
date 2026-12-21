@@ -13,15 +13,9 @@
  */
 import type { Plugin } from "vite";
 
-import { contentWords } from "./index.ts";
+import { addWords, contentWords } from "./index.ts";
 import { CSS, pinning, type UiPluginOptions } from "./pin.ts";
-import {
-  addMarkupWords,
-  addWords,
-  digest,
-  pruneSheets,
-  sheetText,
-} from "./prune.ts";
+import { addMarkupWords, digest, pruneSheets, sheetText } from "./prune.ts";
 
 export type { UiPluginOptions } from "./pin.ts";
 

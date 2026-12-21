@@ -1,0 +1,93 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import Base from "../../Base.astro";
+import { type Book, books } from "../../data/books.ts";
+import { href } from "../../data/site.ts";
+import Cover from "../../parts/Cover.astro";
+
+export function getStaticPaths() {
+  return books.map((book) => ({ params: { slug: book.slug }, props: { book } }));
+}
+
+const { book } = Astro.props as { book: Book };
+---
+
+<Base title={`${book.title} | Longhand`} description={book.pitch}>
+  <section class="book" data-ground="paper">
+    <div class="page">
+      <div class="art"><Cover book={book} /></div>
+      <div>
+        <p data-slot="eyebrow">A Longhand book</p>
+        <h1 data-slot="heading" data-size="display">{book.title}</h1>
+        <p class="subtitle">{book.subtitle}</p>
+        <p class="serif">{book.pitch}</p>
+        <p class="buy">
+          <LinkButton variant="primary" size="lg" href={href.login}>Order Now</LinkButton>
+          <span>Hardcover, ebook and audio</span>
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="detail">
+    <div class="page">
+      <div class="essay prose">
+        <h2>About the book</h2>
+        {book.about.map((line) => <p>{line}</p>)}
+        <h2>Inside</h2>
+        <ol>{book.chapters.map((chapter) => <li>{chapter}</li>)}</ol>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .book {
+    padding-block: clamp(3rem, 7vw, 6rem);
+
+    & .page {
+      display: grid;
+      align-items: center;
+      gap: clamp(2rem, 6vw, 5rem);
+
+      @media (min-width: 48rem) {
+        grid-template-columns: minmax(12rem, 20rem) 1fr;
+      }
+    }
+
+    & .art {
+      width: min(20rem, 70%);
+    }
+
+    & h1 {
+      margin-top: 0.75rem;
+    }
+  }
+
+  .subtitle {
+    margin-block: 0.5rem 1.25rem;
+    color: var(--fg-muted);
+    font-size: var(--text-xl);
+    font-weight: 500;
+  }
+
+  .buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+
+    & span {
+      color: var(--fg-muted);
+      font-size: var(--text-sm);
+    }
+  }
+
+  .detail {
+    padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 6rem);
+
+    & .essay {
+      margin-inline: 0;
+    }
+  }
+</style>

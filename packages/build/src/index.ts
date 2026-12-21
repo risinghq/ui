@@ -68,16 +68,26 @@ class EveryWord extends Set<string> {
 }
 type Pinned = ReadonlyMap<string, string | undefined>;
 
+const WORD = /[\w-]+/g;
+const STRING = /(["'`])([\w-]+)\1/g;
+
+/**
+ * Adds every word of a text, and each whole string literal again as `"name`:
+ * a quoted name can be one a script joins into a longer name at runtime.
+ */
+export function addWords(words: Set<string>, text: string): void {
+  for (const word of text.match(WORD) ?? []) words.add(word);
+  for (const [, , name] of text.matchAll(STRING)) words.add(`"${name}`);
+}
+
 /** Every word in the content files: class names, attribute names and values, tags. */
 export function contentWords(
   globs: string[],
   cwd = process.cwd(),
 ): Set<string> {
   const words = new Set<string>();
-  for (const file of globs.flatMap((glob) => globSync(glob, { cwd }))) {
-    const text = readFileSync(join(cwd, file), "utf8");
-    for (const word of text.match(/[\w-]+/g) ?? []) words.add(word);
-  }
+  for (const file of globs.flatMap((glob) => globSync(glob, { cwd })))
+    addWords(words, readFileSync(join(cwd, file), "utf8"));
   return words;
 }
 
@@ -305,6 +315,19 @@ const isTag = (selector: Selector, tag: string) =>
   selector[0].name === tag;
 
 /**
+ * Whether the content can produce a slot name. @ui-sdk joins a component's
+ * name and a part key at runtime (`"command"` and `item-icon` give
+ * `command-item-icon`), so a bundle holds the two halves and never the whole.
+ */
+function slotNamed(slot: string, words: Words): boolean {
+  if (words.has(slot)) return true;
+  for (let cut = slot.indexOf("-"); cut > 0; cut = slot.indexOf("-", cut + 1))
+    if (words.has(`"${slot.slice(0, cut)}`) && words.has(slot.slice(cut + 1)))
+      return true;
+  return false;
+}
+
+/**
  * The selector with pinned attributes resolved to `:root`, or null when it can
  * match nothing in the app.
  */
@@ -363,9 +386,11 @@ function compileSelector(
       if (part.type === "attribute" && part.name.startsWith("data-")) {
         if (!words.has(part.name)) return null;
         const op = part.operation;
+        const named =
+          part.name === "data-slot" ? slotNamed : (w: string) => words.has(w);
         if (
           op?.operator === "equal" &&
-          op.value.split(/\s+/).some((w) => w && !words.has(w))
+          op.value.split(/\s+/).some((w) => w && !named(w, words))
         )
           return null;
       }

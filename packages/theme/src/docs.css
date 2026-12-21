@@ -110,6 +110,13 @@
       vertical-align: top;
     }
 
+    /* A table wider than a phone scrolls in its own box rather than widen the
+       page. As a block it keeps its table rows in an anonymous table box. */
+    @container doc (max-width: 40rem) {
+      display: block;
+      overflow-x: auto;
+    }
+
     & :is(th, td):first-child {
       padding-inline-start: 0;
     }

@@ -1,0 +1,70 @@
+---
+import Base from "../../Base.astro";
+import { essayHref, essays } from "../../data/essays.ts";
+import { Signup } from "../../Signup.tsx";
+
+const issue = essays[0];
+---
+
+<Base title="Sunday Notes | Longhand" description="One email every Sunday: an idea worth keeping, a quote, and a question to think about.">
+  <section class="head">
+    <div class="page letter">
+      <div data-slot="copy">
+        <p data-slot="eyebrow">Newsletter</p>
+        <h1 data-slot="heading" data-size="display">Sunday Notes</h1>
+        <p data-slot="lead">
+          One short email every Sunday morning: an idea worth keeping, a quote to sit with,
+          and a question to carry into the week. Free, and read by people who would rather
+          think than scroll.
+        </p>
+      </div>
+      <Signup client:visible />
+    </div>
+  </section>
+  <section class="sample" data-ground="paper">
+    <div class="page letter">
+      <p data-slot="eyebrow">A recent issue</p>
+      <article class="essay">
+        <h2>Sunday Notes, No. 212</h2>
+        <h3>An idea</h3>
+        <p>
+          {issue.summary} <a href={essayHref(issue)}>Read “{issue.title}”</a>.
+        </p>
+        <h3>A quote</h3>
+        <blockquote>The first draft is you telling yourself the story.</blockquote>
+        <h3>A question</h3>
+        <p>What decision are you putting off because you have not written it down yet?</p>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .letter {
+    max-width: 42rem;
+
+    & [data-slot="copy"] {
+      margin-bottom: 2rem;
+    }
+  }
+
+  .sample {
+    padding-block: clamp(3rem, 7vw, 5rem);
+
+    & article {
+      margin: 1rem 0 0;
+    }
+
+    & h3 {
+      margin-top: 2rem;
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    & a {
+      color: var(--brick);
+    }
+  }
+</style>

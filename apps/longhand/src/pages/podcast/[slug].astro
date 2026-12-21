@@ -1,0 +1,83 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import Base from "../../Base.astro";
+import { type Episode, episodeHref, episodes } from "../../data/episodes.ts";
+import { href } from "../../data/site.ts";
+import ShowArt from "../../parts/ShowArt.astro";
+
+export function getStaticPaths() {
+  return episodes.map((episode) => ({ params: { slug: episode.slug }, props: { episode } }));
+}
+
+const { episode } = Astro.props as { episode: Episode };
+const others = episodes.filter((e) => e !== episode).slice(0, 3);
+---
+
+<Base title={`${episode.title} | The Long Answer`} description={episode.summary}>
+  <section class="head">
+    <div class="page episode-head">
+      <div class="art"><ShowArt number={episode.number} /></div>
+      <div data-slot="copy">
+        <p data-slot="eyebrow">The Long Answer · Episode {episode.number}</p>
+        <h1 data-slot="heading" data-size="section">{episode.title}</h1>
+        <p data-slot="lead">With {episode.guest}. {episode.minutes} minutes.</p>
+      </div>
+    </div>
+  </section>
+  <section class="notes">
+    <div class="page">
+      <div class="essay prose">
+        <p>{episode.summary}</p>
+        <h2>In this episode</h2>
+        <ul>{episode.notes.map((note) => <li>{note}</li>)}</ul>
+        <p>
+          Members get this episode without ads, a week early, with an edited transcript.
+          <a href={href.membership}>See what membership includes</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="others" data-ground="paper">
+    <div class="page">
+      <h2>More episodes:</h2>
+      <ul class="rows">{others.map((e) => <li><a href={episodeHref(e)}>{e.title}</a></li>)}</ul>
+      <LinkButton href={href.podcast}>All episodes</LinkButton>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .episode-head {
+    --copy-gap: 1rem;
+    --heading-section-measure: 20ch;
+
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: 11rem 1fr;
+    }
+
+    & .art {
+      width: min(11rem, 50%);
+    }
+  }
+
+  .notes {
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+
+    & .essay {
+      margin-inline: 0;
+    }
+  }
+
+  .others {
+    padding-block: clamp(3rem, 6vw, 5rem);
+
+    & h2 {
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+  }
+</style>

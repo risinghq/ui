@@ -21,11 +21,10 @@ import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import type { Plugin } from "vite";
 
-import { contentWords } from "./index.ts";
+import { addWords, contentWords } from "./index.ts";
 import { pinning, type UiPluginOptions } from "./pin.ts";
 import {
   addMarkupWords,
-  addWords,
   digest,
   pruneSheets,
   RAW_TEXT,

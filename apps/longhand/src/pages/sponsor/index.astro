@@ -1,0 +1,65 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import Base from "../../Base.astro";
+import { href } from "../../data/site.ts";
+
+const slots = [
+  { title: "Sunday Notes", reach: "A short line in the Sunday email, read by people who open it." },
+  { title: "The Long Answer", reach: "A read at the start of one episode, in the host's own words." },
+  { title: "Team memberships", reach: "Membership for five or more people, billed once a year." },
+];
+---
+
+<Base title="Sponsor | Longhand" description="Sponsor Sunday Notes or The Long Answer, or buy membership for your team.">
+  <section class="head">
+    <div class="page" data-slot="copy">
+      <p data-slot="eyebrow">Sponsor</p>
+      <h1 data-slot="heading" data-size="display">Work With Longhand</h1>
+      <p data-slot="lead">
+        We take one sponsor per issue and per episode, and only for products we would use.
+        Readers notice the difference, and so do sponsors.
+      </p>
+    </div>
+  </section>
+  <section class="slots">
+    <div class="page">
+      <ul>
+        {
+          slots.map((slot) => (
+            <li data-ground="paper">
+              <h2 data-slot="heading" data-size="item">{slot.title}</h2>
+              <p class="serif">{slot.reach}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <LinkButton variant="primary" href={href.about}>Ask about dates</LinkButton>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .slots {
+    padding-bottom: clamp(4rem, 8vw, 6rem);
+
+    & ul {
+      display: grid;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+      padding: 0;
+      list-style: none;
+
+      @media (min-width: 48rem) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    & li {
+      padding: 2rem;
+    }
+
+    & .serif {
+      margin-top: 0.75rem;
+    }
+  }
+</style>

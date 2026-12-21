@@ -12,12 +12,11 @@ type Attrs<E> = JSX.HTMLAttributes<E>;
 function MenuIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path
-        d="M2 4.5h12M2 8h12M2 11.5h12"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-      />
+      <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M2 4.5h12" />
+        <path d="M2 8h12" />
+        <path d="M2 11.5h12" />
+      </g>
     </svg>
   );
 }
@@ -283,6 +282,10 @@ export type SiteHeaderProps = Attrs<HTMLElement> & {
   scroll?: "lift" | "hide" | "lift hide";
   /** "stagger" slides the folded links in one after another. */
   drawer?: "stagger";
+  /** "static" lets the header scroll away with the page. */
+  position?: "static";
+  /** "end" sets the links at the end of the bar, before the actions. */
+  align?: "end";
 };
 
 /** The marketing header, first inside Site. */
@@ -297,6 +300,8 @@ export function SiteHeader(props: SiteHeaderProps) {
     "actions",
     "scroll",
     "drawer",
+    "position",
+    "align",
   );
   return (
     <header
@@ -304,6 +309,8 @@ export function SiteHeader(props: SiteHeaderProps) {
       class={["site-header", props.class]}
       data-scroll={props.scroll}
       data-drawer={props.drawer}
+      data-position={props.position}
+      data-align={props.align}
     >
       {props.logo}
       <Show when={props.menu}>

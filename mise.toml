@@ -49,4 +49,5 @@ run = [
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/effects/shot/'",
   "cap browser check --serve 'bun run dev' 'http://localhost:{port}/frameworks/'",
   "cap browser check --serve 'bun run --cwd apps/demo dev' 'http://localhost:{port}/demo/'",
+  "cap browser check --serve 'bun run --cwd apps/longhand dev' 'http://localhost:{port}/longhand/'",
 ]

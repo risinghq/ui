@@ -1,0 +1,77 @@
+---
+import Base from "../../Base.astro";
+import { essayHref, essays } from "../../data/essays.ts";
+
+const picks = [
+  { essay: essays[0], why: "Start here if you write for work and dread the blank page." },
+  { essay: essays[2], why: "The essay readers forward most. It changes how you explain things." },
+  { essay: essays[1], why: "For the next decision you cannot take back." },
+];
+---
+
+<Base title="The best of Longhand" description="Three essays to read first, and why each one is on the list.">
+  <section class="head">
+    <div class="page" data-slot="copy">
+      <p data-slot="eyebrow">Start here</p>
+      <h1 data-slot="heading" data-size="display">The Best of Longhand</h1>
+      <p data-slot="lead">If you read three essays, read these. Each one fits in a coffee break.</p>
+    </div>
+  </section>
+  <section class="picks">
+    <div class="page">
+      <ol>
+        {
+          picks.map(({ essay, why }) => (
+            <li data-ground="paper">
+              <h2 data-slot="heading" data-size="item">
+                <a href={essayHref(essay)}>{essay.title}</a>
+              </h2>
+              <p class="serif">{why}</p>
+              <p class="serif summary">{essay.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .picks {
+    padding-bottom: clamp(4rem, 8vw, 6rem);
+
+    & ol {
+      display: grid;
+      gap: 1.5rem;
+      padding: 0;
+      list-style: none;
+      counter-reset: pick;
+    }
+
+    & li {
+      display: grid;
+      gap: 0.75rem;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      counter-increment: pick;
+
+      &::before {
+        content: counter(pick, decimal-leading-zero);
+        color: var(--brick);
+        font-weight: 600;
+      }
+    }
+
+    & h2 a {
+      color: var(--fg);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--brick);
+      }
+    }
+
+    & .summary {
+      color: var(--fg-muted);
+    }
+  }
+</style>

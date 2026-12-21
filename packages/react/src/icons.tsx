@@ -51,6 +51,13 @@ export const Close = () => (
   </Icon>
 );
 
+export const Magnifier = () => (
+  <Icon>
+    <circle cx="7" cy="7" r="4.5" />
+    <path d="m10.5 10.5 3 3" />
+  </Icon>
+);
+
 export const Eye = () => (
   <Icon>
     <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" />

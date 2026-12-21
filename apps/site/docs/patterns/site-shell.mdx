@@ -49,6 +49,39 @@ scroll it.
 <SiteHeader scroll="lift hide" logo={logo} links={links} />
 ```
 
+`position="static"`, or `data-position="static"`, lets the header scroll away
+with the page instead of staying at the top.
+
+## Layout
+
+The links follow the logo, and the actions sit at the end of the bar.
+`align="end"`, or `data-align="end"`, moves the links to the end as well, just
+before the actions.
+
+A header button that should move into the folded panel is written twice. The
+copy in `actions` takes `data-fold="hide"` and hides once the links fold. The
+copy in `links` is an `<li data-fold="only">` and shows only in the panel.
+
+```tsx
+<SiteHeader
+  align="end"
+  logo={logo}
+  links={
+    <>
+      {links}
+      <li data-fold="only">
+        <a href="/join/">Join</a>
+      </li>
+    </>
+  }
+  actions={
+    <LinkButton data-fold="hide" href="/join/">
+      Join
+    </LinkButton>
+  }
+/>
+```
+
 ## Folded links
 
 Under 48rem the links open as a panel that fades in. `drawer="stagger"` on
@@ -65,5 +98,8 @@ slides them in together.
 | `--nav-panel-duration` | `var(--duration-fast)` | Time the panel takes to open   |
 | `--nav-panel-ease`     | `var(--ease-out)`      | Curve the panel opens on       |
 | `--nav-panel-exit`     | `var(--duration-fast)` | Time the panel takes to close  |
+| `--drawer-height`      | Window below header    | Panel height; `auto` fits it   |
+| `--drawer-shift`       | `var(--space-2)`       | How far the panel drops in     |
+| `--drawer-edge`        | `0`                    | Border under the panel         |
 | `--drawer-distance`    | `1.5rem`               | How far a link slides          |
 | `--stagger`            | `50ms`                 | Time between one link and next |

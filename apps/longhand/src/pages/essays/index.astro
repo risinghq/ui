@@ -1,0 +1,76 @@
+---
+import Base from "../../Base.astro";
+import { essayHref, essays } from "../../data/essays.ts";
+import { href } from "../../data/site.ts";
+---
+
+<Base title="Essays | Longhand" description="Every Longhand essay, newest first.">
+  <section class="head">
+    <div class="page" data-slot="copy">
+      <p data-slot="eyebrow">Essays</p>
+      <h1 data-slot="heading" data-size="display">Essays</h1>
+      <p data-slot="lead">
+        Short pieces on thinking, deciding and learning. New ones arrive in Sunday Notes
+        first. Start with <a class="more" href={href.best}>the best of Longhand</a>
+      </p>
+    </div>
+  </section>
+  <section class="list">
+    <div class="page">
+      <ul>
+        {
+          essays.map((essay) => (
+            <li>
+              <a href={essayHref(essay)}>
+                <span data-slot="eyebrow">{essay.topics.join(" · ")}</span>
+                <h2 data-slot="heading" data-size="item">{essay.title}</h2>
+                <p class="serif">{essay.summary}</p>
+                <span class="meta">{essay.minutes} minute read</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .list {
+    padding-bottom: clamp(4rem, 8vw, 6rem);
+
+    & ul {
+      display: grid;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border);
+    }
+
+    & a {
+      display: grid;
+      gap: 0.5rem;
+      padding-block: 2rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--fg);
+      text-decoration: none;
+
+      &:hover h2 {
+        color: var(--brick);
+      }
+    }
+
+    & h2 {
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    & .serif {
+      max-width: 40rem;
+      color: var(--fg-muted);
+    }
+  }
+
+  .meta {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+</style>
