@@ -26,8 +26,13 @@ export type FadeCarouselOptions = {
   onPageChange?: (page: number) => void;
   /** Lets the arrows wrap. Rotation always does. */
   loop?: boolean;
+  /** Whether it rotates. A controlled value is used as given, so the caller
+   * owns the reduced-motion preference too. */
+  playing?: boolean;
   /** Starts rotating, unless the reader prefers reduced motion. */
   defaultPlaying?: boolean;
+  /** Called when the reader stops or starts the rotation. */
+  onPlayingChange?: (playing: boolean) => void;
   /** Milliseconds each slide shows while rotating. Defaults to 5000. */
   interval?: number;
 };
@@ -66,17 +71,27 @@ export function FadeCarouselRoot(
     "defaultPage",
     "onPageChange",
     "loop",
+    "playing",
     "defaultPlaying",
+    "onPlayingChange",
     "interval",
   );
   const [root, setRoot] = createSignal<HTMLElement>();
   const [own, setOwn] = createSignal(props.defaultPage ?? 1);
   // What the reader chose. Until then the preference for motion decides.
-  const [chosen, setPlaying] = createSignal<boolean>();
+  const [chosen, setChosen] = createSignal<boolean>();
   const [allowed, setAllowed] = createSignal(true);
   const playing = createMemo(
-    () => chosen() ?? ((props.defaultPlaying ?? false) && allowed()),
+    () =>
+      props.playing ??
+      chosen() ??
+      ((props.defaultPlaying ?? false) && allowed()),
   );
+  const setPlaying = (next: boolean) => {
+    const was = playing();
+    setChosen(next);
+    if (next !== was) props.onPlayingChange?.(next);
+  };
   // The mouse is over the carousel, so the slide being read stays.
   const [held, setHeld] = createSignal(false);
   const page = createMemo(() => props.page ?? own());

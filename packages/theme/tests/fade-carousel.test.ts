@@ -11,9 +11,9 @@ beforeAll(async () => {
 });
 afterAll(() => browser?.close());
 
-/** The fixture that renders three slides, as one script and one sheet. */
-async function bundle(framework: string) {
-  const fixture = `../../${framework}/tests/fixtures/fade-carousel.tsx`;
+/** A fixture that renders three slides, as one script and one sheet. */
+async function bundle(framework: string, name = "fade-carousel") {
+  const fixture = `../../${framework}/tests/fixtures/${name}.tsx`;
   const out = await build({
     configFile: false,
     logLevel: "silent",
@@ -56,21 +56,28 @@ async function holds(page: Page): Promise<boolean> {
   );
 }
 
+type Files = Awaited<ReturnType<typeof bundle>>;
+
+async function load(
+  files: Files,
+  options: BrowserContextOptions = {},
+): Promise<Page> {
+  const page = await browser.newPage(options);
+  await page.setContent(
+    `<style>${files.css}</style><div id="root" style="width: 400px"></div>`,
+  );
+  await page.addScriptTag({ content: files.js });
+  await page.locator('[data-slot="carousel"]').waitFor({ timeout: 5000 });
+  return page;
+}
+
 describe.each(["react", "solid"])("the %s fade carousel", (framework) => {
-  let files: Awaited<ReturnType<typeof bundle>>;
+  let files: Files;
   beforeAll(async () => {
     files = await bundle(framework);
   }, 60_000);
 
-  async function open(options: BrowserContextOptions = {}): Promise<Page> {
-    const page = await browser.newPage(options);
-    await page.setContent(
-      `<style>${files.css}</style><div id="root" style="width: 400px"></div>`,
-    );
-    await page.addScriptTag({ content: files.js });
-    await page.locator('[data-slot="carousel"]').waitFor({ timeout: 5000 });
-    return page;
-  }
+  const open = (options?: BrowserContextOptions) => load(files, options);
 
   it("stacks the slides, shows one, and turns past the last", async () => {
     const page = await open();
@@ -126,3 +133,42 @@ describe.each(["react", "solid"])("the %s fade carousel", (framework) => {
     await page.close();
   });
 });
+
+describe.each(["react", "solid"])(
+  "the %s fade carousel with a controlled playing",
+  (framework) => {
+    let files: Files;
+    beforeAll(async () => {
+      files = await bundle(framework, "fade-carousel-controlled");
+    }, 60_000);
+
+    const reported = (page: Page) => page.locator("output").textContent();
+
+    it("rotates as the caller says, even under reduced motion", async () => {
+      const page = await load(files, { reducedMotion: "reduce" });
+      expect(await holds(page)).toBe(false);
+      await page.close();
+    });
+
+    it("stops and starts with the caller without reporting it", async () => {
+      const page = await load(files);
+      const toggle = page.getByRole("button", { name: "Toggle" });
+      await toggle.click();
+      expect(await holds(page)).toBe(true);
+      await toggle.click();
+      expect(await holds(page)).toBe(false);
+      expect(await reported(page)).toBe("");
+      await page.close();
+    });
+
+    it("reports once when the reader changes the slide", async () => {
+      const page = await load(files);
+      await page.getByRole("button", { name: "Next slide" }).click();
+      await page.mouse.move(700, 590);
+      expect(await holds(page)).toBe(true);
+      await page.getByRole("tab", { name: "One" }).click();
+      expect(await reported(page)).toBe("false");
+      await page.close();
+    });
+  },
+);

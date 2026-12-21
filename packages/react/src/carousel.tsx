@@ -42,8 +42,11 @@ export type CarouselProps = {
   onPageChange?: (page: number) => void;
   /** Wraps from the last slide to the first. */
   loop?: boolean;
+  /** Whether it rotates. A controlled value ignores the motion preference. */
+  playing?: boolean;
   /** Starts rotating, unless the reader prefers reduced motion. */
   defaultPlaying?: boolean;
+  onPlayingChange?: (playing: boolean) => void;
   /** Milliseconds between automatic moves. Defaults to 5000. */
   interval?: number;
   /** The previous button's content. An `svg` replaces the arrow. */
@@ -59,6 +62,7 @@ export function Carousel({
   label,
   slides,
   onPageChange,
+  onPlayingChange,
   previous,
   next,
   indicators = true,
@@ -68,6 +72,7 @@ export function Carousel({
     <CarouselRoot
       aria-label={label}
       onPageChange={(page) => onPageChange?.(page)}
+      onPlayingChange={(playing) => onPlayingChange?.(playing)}
       {...options}
     >
       <CarouselPrevious aria-label="Previous slide">

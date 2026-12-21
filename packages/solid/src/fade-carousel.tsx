@@ -38,7 +38,9 @@ export function FadeCarousel(props: CarouselProps): JSX.Element {
       defaultPage={props.defaultPage}
       onPageChange={(page) => props.onPageChange?.(page)}
       loop={props.loop}
+      playing={props.playing}
       defaultPlaying={props.defaultPlaying}
+      onPlayingChange={(playing) => props.onPlayingChange?.(playing)}
       interval={props.interval}
       class={props.class}
     >

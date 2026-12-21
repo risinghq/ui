@@ -43,8 +43,11 @@ export type CarouselProps = {
   onPageChange?: (page: number) => void;
   /** Wraps from the last slide to the first. */
   loop?: boolean;
+  /** Whether it rotates. A controlled value ignores the motion preference. */
+  playing?: boolean;
   /** Starts rotating, unless the reader prefers reduced motion. */
   defaultPlaying?: boolean;
+  onPlayingChange?: (playing: boolean) => void;
   /** Milliseconds between automatic moves. Defaults to 5000. */
   interval?: number;
   /** The previous button's content. An `svg` replaces the arrow. */
@@ -64,7 +67,9 @@ export function Carousel(props: CarouselProps) {
       defaultPage={props.defaultPage}
       onPageChange={(page) => props.onPageChange?.(page)}
       loop={props.loop}
+      playing={props.playing}
       defaultPlaying={props.defaultPlaying}
+      onPlayingChange={(playing) => props.onPlayingChange?.(playing)}
       interval={props.interval}
       class={props.class}
     >
