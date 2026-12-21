@@ -335,41 +335,6 @@
     }
   }
 
-  /* Date and time fields take the text field's box. The input keeps the end
-     padding the base gives it beside a calendar button. */
-  :is([data-slot="date-picker"], [data-slot="time-input"]) {
-    width: 100%;
-  }
-
-  :is([data-slot="date-picker-input"], [data-slot="time-input"]) {
-    height: var(--control);
-    padding-inline-start: var(--space-3);
-    border-color: var(--field-edge);
-    border-radius: var(--radius-field);
-    background: var(--surface-raised);
-    font-size: var(--text-sm);
-  }
-
-  [data-slot="date-range"] {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  /* Two months sit side by side and stack where the popup is narrow. */
-  :is([data-slot="date-months"], [data-slot="date-presets"]) {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  [data-slot="date-months"] {
-    gap: var(--space-4);
-  }
-
-  [data-slot="date-presets"] {
-    gap: var(--space-2);
-  }
-
   /* Without steppers the number control fills its row like a text field, so it
      takes a text field's inset. */
   [data-slot="number-input-group"]:not(
