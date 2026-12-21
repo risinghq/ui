@@ -21,18 +21,18 @@ const rolesHref = to("/careers/roles/");
   action={{ label: "View open roles", href: rolesHref }}
 >
   <article class="page role">
-    <header class="column">
+    <header data-slot="copy">
       <More href={rolesHref}>All open roles</More>
-      <h1>{role.title}</h1>
+      <h1 data-slot="heading" data-size="display">{role.title}</h1>
       <p class="tag">{role.team}, {role.place}</p>
     </header>
     <div class="text">
-      <p class="lead">{role.about}</p>
-      <h2 class="h3">What you will do</h2>
+      <p data-slot="lead">{role.about}</p>
+      <h2 data-slot="heading" data-size="item">What you will do</h2>
       <ul>{role.work.map((line) => <li>{line}</li>)}</ul>
-      <h2 class="h3">What we look for</h2>
+      <h2 data-slot="heading" data-size="item">What we look for</h2>
       <ul>{role.you.map((line) => <li>{line}</li>)}</ul>
-      <h2 class="h3">How it goes</h2>
+      <h2 data-slot="heading" data-size="item">How it goes</h2>
       <ol>
         <li>A call of thirty minutes, so both sides can ask.</li>
         <li>A paid day of work on a problem we have had.</li>

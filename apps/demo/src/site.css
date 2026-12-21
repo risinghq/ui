@@ -18,39 +18,6 @@ main > section {
   margin-inline-start: auto;
 }
 
-h1 {
-  font-size: var(--text-display);
-  line-height: 1.04;
-  text-wrap: balance;
-}
-
-.h2 {
-  max-width: 20ch;
-  font-size: clamp(2rem, 1.3rem + 2vw, 3rem);
-  line-height: 1.08;
-  text-wrap: balance;
-}
-
-.h3 {
-  font-size: clamp(1.625rem, 1.2rem + 1.1vw, 2.25rem);
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-.lead {
-  max-width: 34rem;
-  color: var(--fg-muted);
-  font-size: var(--text-lg);
-  text-wrap: pretty;
-}
-
-.middle {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-5);
-  text-align: center;
-}
-
 /* A mono label with the site's arrow before it. */
 .tag {
   font: 500 0.6875rem / 1.5 var(--font-mono);
@@ -193,31 +160,6 @@ a.cut:focus-visible {
       opacity: 1;
     }
   }
-}
-
-/* Two halves: text and a figure. */
-.halves {
-  display: grid;
-  gap: clamp(2rem, 5vw, 5rem);
-  align-items: center;
-
-  @media (min-width: 60rem) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-
-    &.flip {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-
-      & > :first-child {
-        order: 1;
-      }
-    }
-  }
-}
-
-.column {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-5);
 }
 
 .glyph {

@@ -29,17 +29,17 @@ const years = [
 >
   <section class="opening-about">
     <Ruler />
-    <div class="page middle">
+    <div class="page" data-slot="copy" data-align="center">
       <span class="tag mark">About</span>
-      <h1>Every charge has a name</h1>
-      <p class="lead">We find it, so that a person reading a statement knows where the money went.</p>
+      <h1 data-slot="heading" data-size="display">Every charge has a name</h1>
+      <p data-slot="lead">We find it, so that a person reading a statement knows where the money went.</p>
     </div>
     <Ruler flip />
   </section>
 
   <section class="wide panel cut story-panel" data-ground="pine">
-    <div class="page halves">
-      <div class="figure"><Shape of={["coin"]} sweep={0.6} cuts={56} client:visible /></div>
+    <div class="page" data-slot="pair">
+      <div><div class="figure"><Shape of={["coin"]} sweep={0.6} cuts={56} client:visible /></div></div>
       <Fill
         class="words"
         text="Card networks were built to move money, and they do that well. Nobody built them to explain it. The line on your statement was cut to fit a printer from the seventies. We put back what was lost."
@@ -55,10 +55,10 @@ const years = [
   </section>
 
   <section class="wash">
-    <div class="page halves years">
-      <h2 class="h2">How we got here</h2>
+    <div class="page years" data-slot="pair">
+      <h2 data-slot="heading" data-size="section">How we got here</h2>
       <ol>
-        {years.map(([year, title, text]) => <li><span class="tag mark">{year}</span><div><h3 class="h3">{title}</h3><p>{text}</p></div></li>)}
+        {years.map(([year, title, text]) => <li><span class="tag mark">{year}</span><div><h3 data-slot="heading" data-size="item">{title}</h3><p>{text}</p></div></li>)}
       </ol>
     </div>
   </section>

@@ -17,9 +17,9 @@ const facts = customers.map((c) => ({ name: c.name, ...c.stats[0] }));
   lit="this week"
 >
   <section class="wide wash cut top">
-    <div class="middle">
+    <div data-slot="copy" data-align="center">
       <span class="tag">Customer stories</span>
-      <h1>They read the charge, not the noise</h1>
+      <h1 data-slot="heading" data-size="display">They read the charge, not the noise</h1>
     </div>
     <div class="slider">
       <Stories of={["lowtide", "meridian", "cordial", "perch"]} client:load />
@@ -43,7 +43,7 @@ const facts = customers.map((c) => ({ name: c.name, ...c.stats[0] }));
   </section>
 
   <section class="page">
-    <h2 class="h2">Every team starts with the same problem</h2>
+    <h2 data-slot="heading" data-size="section">Every team starts with the same problem</h2>
     <Library client:load />
   </section>
 </Base>

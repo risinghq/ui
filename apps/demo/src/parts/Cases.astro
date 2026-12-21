@@ -15,7 +15,7 @@ interface Props {
       <a class="panel cut" data-ground={c.ground} href={to(`/customers/${c.slug}/`)}>
         <Mark slug={c.slug} />
         <span class="tag">{c.segment}</span>
-        <h3 class="h3">{c.title}</h3>
+        <h3 data-slot="heading" data-size="item">{c.title}</h3>
         <span class="more">Read more</span>
       </a>
     ))

@@ -22,10 +22,10 @@ const facts = customers.slice(2, 5).map((c) => ({ name: c.name, ...c.stats[0] })
   lit="the code first?"
   action={{ label: "See the API", href: developersHref }}
 >
-  <section class="page halves talk">
-    <div class="column">
+  <section class="page talk" data-slot="pair">
+    <div data-slot="copy">
       <span class="tag mark">Contact</span>
-      <h1>See your own charges, cleaned</h1>
+      <h1 data-slot="heading" data-size="display">See your own charges, cleaned</h1>
       <ul>
         {gains.map(([title, text]) => <li class="frame"><h2 class="tag mark">{title}</h2><p>{text}</p></li>)}
       </ul>
@@ -34,8 +34,8 @@ const facts = customers.slice(2, 5).map((c) => ({ name: c.name, ...c.stats[0] })
   </section>
 
   <section class="page">
-    <div class="middle">
-      <h2 class="h2">Teams that made the same call</h2>
+    <div data-slot="copy" data-align="center">
+      <h2 data-slot="heading" data-size="section">Teams that made the same call</h2>
       <More href={customersHref}>See all stories</More>
     </div>
     <Logos text="Already using Tamber" />
@@ -56,10 +56,8 @@ const facts = customers.slice(2, 5).map((c) => ({ name: c.name, ...c.stats[0] })
 <style>
   .talk {
     align-items: start;
-
-    @media (min-width: 60rem) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    --pair-start: 1;
+    --pair-end: 1;
 
     & h1 {
       font-size: clamp(2.5rem, 1.4rem + 3.8vw, 4.25rem);

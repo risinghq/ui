@@ -43,11 +43,11 @@ const slugs = ["authorization", "rewards", "insights", "disputes"];
   lit="today"
   action={{ label: "Get a test key", href: contactHref }}
 >
-  <section class="page halves">
-    <div class="column">
+  <section class="page" data-slot="pair">
+    <div data-slot="copy">
       <span class="tag mark">Developers</span>
-      <h1>One call, one clean record</h1>
-      <p class="lead">Send the raw line from your processor. Get the business behind it, in the same request.</p>
+      <h1 data-slot="heading" data-size="display">One call, one clean record</h1>
+      <p data-slot="lead">Send the raw line from your processor. Get the business behind it, in the same request.</p>
       <div class="actions">
         <LinkButton variant="primary" size="lg" href={contactHref}>Get a test key</LinkButton>
       </div>
@@ -60,23 +60,23 @@ const slugs = ["authorization", "rewards", "insights", "disputes"];
 
   <section class="wash">
     <div class="page">
-      <h2 class="h2">What comes back</h2>
+      <h2 data-slot="heading" data-size="section">What comes back</h2>
       <dl class="fields">
         {fields.map(([name, type, text]) => <div><dt><code>{name}</code><span class="tag">{type}</span></dt><dd>{text}</dd></div>)}
       </dl>
     </div>
   </section>
 
-  <section class="page halves flip">
-    <div class="column">
-      <h2 class="h2">Told when a merchant changes</h2>
-      <p class="lead">Businesses move, merge and rename. We send an event, and you update the charges you already hold.</p>
+  <section class="page" data-slot="pair" data-flip>
+    <div data-slot="copy">
+      <h2 data-slot="heading" data-size="section">Told when a merchant changes</h2>
+      <p data-slot="lead">Businesses move, merge and rename. We send an event, and you update the charges you already hold.</p>
     </div>
     <Code title="Webhook" code={event} />
   </section>
 
   <section class="page">
-    <h2 class="h2">Pick the job you have</h2>
+    <h2 data-slot="heading" data-size="section">Pick the job you have</h2>
     <div class="jobs">
       {
         uses.map((use, i) => (

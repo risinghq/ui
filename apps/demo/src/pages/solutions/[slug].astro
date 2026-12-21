@@ -36,14 +36,14 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
   closing={solution.closing}
   lit={solution.closing.split(". ").at(-1)}
 >
-  <section class="page halves opening-use">
-    <div class="column">
+  <section class="page opening-use" data-slot="pair">
+    <div data-slot="copy">
       <div class="kicker">
         <Glyph slug={solution.slug} ground={solution.ground} />
         <span class="tag">{solution.name}</span>
       </div>
-      <h1>{solution.title}</h1>
-      <p class="lead">{solution.lead}</p>
+      <h1 data-slot="heading" data-size="display">{solution.title}</h1>
+      <p data-slot="lead">{solution.lead}</p>
       <LinkButton variant="primary" size="lg" href={contactHref}>Contact sales</LinkButton>
     </div>
     <div class="solid"><Shape of={[solution.solid]} sweep={0.5} cuts={52} client:load /></div>
@@ -51,7 +51,7 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
 
   <Logos />
 
-  <section class="page middle statement">
+  <section class="page statement" data-slot="copy" data-align="center">
     <Fill text={solution.statement} class="words" />
   </section>
 
@@ -69,24 +69,24 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
   </section>
 
   <section class="wide panel cut ways-panel" data-ground="bark">
-    <div class="page middle">
-      <h2 class="h2">See the data. <em>Follow the steps.</em></h2>
+    <div class="page" data-slot="copy" data-align="center">
+      <h2 data-slot="heading" data-size="section">See the data. <em>Follow the steps.</em></h2>
       <Ways slug={solution.slug} client:visible />
     </div>
   </section>
 
   <section class="wash">
-    <div class="page halves pair">
-      <div class="column">
+    <div class="page pair" data-slot="pair">
+      <div data-slot="copy">
         <span class="tag">{isUse ? "Industries" : "Use cases"}</span>
-        <h2 class="h2">{isUse ? "Built for the teams that issue cards" : "Start with the job you have today"}</h2>
+        <h2 data-slot="heading" data-size="section">{isUse ? "Built for the teams that issue cards" : "Start with the job you have today"}</h2>
       </div>
       <div class="tiles">
         {
           other.map((s) => (
             <a class="panel cut" data-ground={s.ground} href={to(`/solutions/${s.slug}/`)}>
               <span class="tag">{s.name}</span>
-              <h3 class="h3">{s.title}</h3>
+              <h3 data-slot="heading" data-size="item">{s.title}</h3>
               <p>{s.short}</p>
               <div class="figure"><Shape of={[s.solid]} cuts={30} client:visible /></div>
             </a>
@@ -97,15 +97,15 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
   </section>
 
   <section class="page">
-    <div class="middle">
-      <h2 class="h2">What changed for our customers</h2>
+    <div data-slot="copy" data-align="center">
+      <h2 data-slot="heading" data-size="section">What changed for our customers</h2>
       <More href={customersHref}>See all stories</More>
     </div>
     <Cases of={[lead.slug, second.slug]} />
   </section>
 
   <section class="page">
-    <h2 class="h2">Do more with the same record</h2>
+    <h2 data-slot="heading" data-size="section">Do more with the same record</h2>
     <div class="next">
       {
         same.map((s) => (
@@ -124,12 +124,8 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
   .opening-use {
     min-height: min(46rem, calc(100vh - 7rem));
     padding-block: var(--space-8);
-  }
-
-  @media (min-width: 60rem) {
-    .opening-use {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
+    --pair-start: 1;
+    --pair-end: 1;
   }
 
   .solid {

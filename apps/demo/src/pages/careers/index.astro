@@ -68,20 +68,20 @@ const perks = [
 >
   <section class="opening-work">
     <Ruler />
-    <div class="page middle">
+    <div class="page" data-slot="copy" data-align="center">
       <span class="tag mark">Careers</span>
-      <h1>Help money make sense</h1>
-      <p class="lead">Forty people look after the names behind millions of payments. There is room for a few more.</p>
+      <h1 data-slot="heading" data-size="display">Help money make sense</h1>
+      <p data-slot="lead">Forty people look after the names behind millions of payments. There is room for a few more.</p>
       <LinkButton variant="primary" size="lg" href={rolesHref}>View open roles</LinkButton>
     </div>
     <Ruler flip />
   </section>
 
-  <section class="page halves flip">
-    <div class="column">
-      <h2 class="h2">Small teams, real customers</h2>
-      <p class="lead">Each team owns one thing from the idea to the pager. It talks to the people who use that thing, and it decides what comes next.</p>
-      <p class="lead">You will know what your work did, because somebody will tell you.</p>
+  <section class="page" data-slot="pair" data-flip>
+    <div data-slot="copy">
+      <h2 data-slot="heading" data-size="section">Small teams, real customers</h2>
+      <p data-slot="lead">Each team owns one thing from the idea to the pager. It talks to the people who use that thing, and it decides what comes next.</p>
+      <p data-slot="lead">You will know what your work did, because somebody will tell you.</p>
     </div>
     <div class="scene panel cut" data-ground="olive">
       <Shape of={["laptop"]} sweep={0.5} cuts={56} client:visible />
@@ -91,12 +91,12 @@ const perks = [
   <Logos text="Who you will be working for" />
 
   <section class="page">
-    <h2 class="h2">What it is like here</h2>
+    <h2 data-slot="heading" data-size="section">What it is like here</h2>
     <div class="quotes">
       {
         quotes.map((q) => (
           <figure class="panel cut" data-ground={q.ground}>
-            <blockquote class="h3">{q.text}</blockquote>
+            <blockquote>{q.text}</blockquote>
             <figcaption>{q.name}<span class="tag">{q.role}</span></figcaption>
           </figure>
         ))
@@ -105,9 +105,9 @@ const perks = [
   </section>
 
   <section class="wash">
-    <div class="page halves values">
-      <div class="column">
-        <h2 class="h2">Six habits <em>we hire for</em></h2>
+    <div class="page values" data-slot="pair">
+      <div data-slot="copy">
+        <h2 data-slot="heading" data-size="section">Six habits <em>we hire for</em></h2>
         <div class="figure"><Shape of={["stopwatch"]} paper="var(--surface-sunken)" client:visible /></div>
       </div>
       <dl>
@@ -117,7 +117,7 @@ const perks = [
   </section>
 
   <section class="page">
-    <div class="middle"><h2 class="h2">What you get, besides the work</h2></div>
+    <div data-slot="copy" data-align="center"><h2 data-slot="heading" data-size="section">What you get, besides the work</h2></div>
     <ul class="perks">
       {
         perks.map(([icon, title, text]) => (
@@ -134,8 +134,8 @@ const perks = [
   </section>
 
   <section class="wide panel cut open-roles" data-ground="bark">
-    <div class="page middle">
-      <h2 class="h2">Open roles</h2>
+    <div class="page" data-slot="copy" data-align="center">
+      <h2 data-slot="heading" data-size="section">Open roles</h2>
       <Roles client:visible />
     </div>
   </section>
@@ -184,6 +184,9 @@ const perks = [
     & blockquote {
       max-width: 24ch;
       margin: 0;
+      font-size: var(--heading-item-size);
+      line-height: var(--heading-item-leading);
+      text-wrap: balance;
     }
 
     & figcaption {
@@ -195,8 +198,8 @@ const perks = [
   .values {
     align-items: stretch;
 
-    & .column {
-      align-content: space-between;
+    & [data-slot="copy"] {
+      justify-content: space-between;
     }
 
     & em {
