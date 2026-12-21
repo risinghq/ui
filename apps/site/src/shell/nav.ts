@@ -323,6 +323,11 @@ export const NAV: Group[] = [
           "A list beside the item it selects, one pane at a time when narrow.",
         ],
         [
+          "section",
+          "Section",
+          "The parts a marketing section is built from: copy, heading, lead, actions, media and a pair.",
+        ],
+        [
           "landing",
           "Landing page",
           "Hero, logos, features, pricing and questions.",

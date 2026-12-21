@@ -17,16 +17,25 @@ import {
   type StatProps,
 } from "./elements.tsx";
 import { PageHeader, SectionHeader } from "./layout.tsx";
+import {
+  Actions,
+  Copy,
+  Eyebrow,
+  Heading,
+  Lead,
+  Media,
+  Pair,
+} from "./section.tsx";
 
 type Attrs<E> = JSX.HTMLAttributes<E>;
 
-type Heading = {
+type Titled = {
   title: JSX.Element;
   description?: JSX.Element;
 };
 
 export type DashboardProps = Omit<Attrs<HTMLDivElement>, "title"> &
-  Heading & {
+  Titled & {
     actions?: JSX.Element;
     /** The headline figures, in one strip under the header. */
     stats?: StatProps[];
@@ -69,7 +78,7 @@ export function StatRow(props: Attrs<HTMLDivElement> & { stats: StatProps[] }) {
 }
 
 export type SettingsPageProps = Omit<Attrs<HTMLDivElement>, "title"> &
-  Heading & {
+  Titled & {
     /** Links to the sections by id, shown beside them on wide screens. */
     nav?: { label: JSX.Element; href: string }[];
   };
@@ -96,7 +105,7 @@ export type SettingsSectionProps = Omit<
   JSX.FormHTMLAttributes<HTMLFormElement>,
   "title" | "action"
 > &
-  Heading & {
+  Titled & {
     /** A line at the start of the footer, such as a limit or a docs link. */
     hint?: JSX.Element;
     /** The footer's end, usually the save button. */
@@ -265,6 +274,7 @@ export type HeroProps = Omit<Attrs<HTMLElement>, "title"> & {
   actions?: JSX.Element;
   /** A screenshot, video or illustration. */
   media?: JSX.Element;
+  /** A split hero keeps its copy at the start. */
   align?: "start" | "center";
   /** Where the media sits: under the copy, beside it, or behind it. */
   layout?: "stack" | "split" | "cover";
@@ -283,6 +293,21 @@ export function Hero(props: HeroProps) {
     "align",
     "layout",
   );
+  const split = () => props.layout === "split" && !!props.media;
+  const copy = () => (
+    <Copy align={props.align === "center" && !split() ? "center" : "start"}>
+      <Show when={props.eyebrow}>
+        <Eyebrow>{props.eyebrow}</Eyebrow>
+      </Show>
+      <Heading level={1}>{props.title}</Heading>
+      <Show when={props.lead}>
+        <Lead>{props.lead}</Lead>
+      </Show>
+      <Show when={props.actions}>
+        <Actions>{props.actions}</Actions>
+      </Show>
+    </Copy>
+  );
   return (
     <section
       {...rest}
@@ -294,20 +319,21 @@ export function Hero(props: HeroProps) {
       }
     >
       <div class="page">
-        <div data-slot="hero-copy">
-          <Show when={props.eyebrow}>
-            <p data-slot="hero-eyebrow">{props.eyebrow}</p>
-          </Show>
-          <h1>{props.title}</h1>
-          <Show when={props.lead}>
-            <p class="lead">{props.lead}</p>
-          </Show>
-          <Show when={props.actions}>
-            <div class="cluster">{props.actions}</div>
-          </Show>
-        </div>
-        <Show when={props.media}>
-          <div data-slot="hero-media">{props.media}</div>
+        <Show
+          when={split()}
+          fallback={
+            <>
+              {copy()}
+              <Show when={props.media}>
+                <Media>{props.media}</Media>
+              </Show>
+            </>
+          }
+        >
+          <Pair>
+            {copy()}
+            <Media>{props.media}</Media>
+          </Pair>
         </Show>
       </div>
     </section>
@@ -323,7 +349,7 @@ export type Feature = {
 };
 
 export type FeaturesProps = Omit<Attrs<HTMLElement>, "title"> &
-  Heading & {
+  Titled & {
     items: Feature[];
     /** A grid of short items, or one row per item beside its media. */
     layout?: "grid" | "rows";
@@ -369,7 +395,7 @@ export function Features(props: FeaturesProps) {
 export type Step = { title: JSX.Element; text: JSX.Element };
 
 export type StepsProps = Omit<Attrs<HTMLElement>, "title"> &
-  Heading & {
+  Titled & {
     items: Step[];
   };
 
@@ -404,7 +430,7 @@ export type Testimonial = {
 };
 
 export type TestimonialsProps = Omit<Attrs<HTMLElement>, "title"> &
-  Partial<Heading> & {
+  Partial<Titled> & {
     items: Testimonial[];
   };
 
@@ -456,11 +482,11 @@ export function CallToAction(props: CallToActionProps) {
     <section {...rest} data-slot="cta" class={props.class}>
       <div class="page">
         <div data-slot="cta-panel">
-          <h2>{props.title}</h2>
+          <Heading>{props.title}</Heading>
           <Show when={props.lead}>
-            <p>{props.lead}</p>
+            <Lead>{props.lead}</Lead>
           </Show>
-          <div class="cluster">{props.actions}</div>
+          <Actions>{props.actions}</Actions>
         </div>
       </div>
     </section>
@@ -507,7 +533,7 @@ export type Plan = {
 };
 
 export type PricingProps = Omit<Attrs<HTMLElement>, "title"> &
-  Heading & {
+  Titled & {
     plans: Plan[];
   };
 
@@ -558,7 +584,7 @@ export function Pricing(props: PricingProps) {
 export type Question = { question: JSX.Element; answer: JSX.Element };
 
 export type FAQProps = Omit<Attrs<HTMLElement>, "title"> &
-  Heading & {
+  Titled & {
     items: Question[];
   };
 

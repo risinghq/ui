@@ -16,14 +16,23 @@ import {
   type StatProps,
 } from "./elements.tsx";
 import { PageHeader, SectionHeader } from "./layout.tsx";
+import {
+  Actions,
+  Copy,
+  Eyebrow,
+  Heading,
+  Lead,
+  Media,
+  Pair,
+} from "./section.tsx";
 
-type Heading = {
+type Titled = {
   title: ReactNode;
   description?: ReactNode;
 };
 
 export type DashboardProps = Omit<ComponentProps<"div">, "title"> &
-  Heading & {
+  Titled & {
     actions?: ReactNode;
     /** The headline figures, in one strip under the header. */
     stats?: StatProps[];
@@ -64,7 +73,7 @@ export function StatRow({
 }
 
 export type SettingsPageProps = Omit<ComponentProps<"div">, "title"> &
-  Heading & {
+  Titled & {
     /** Links to the sections by id, shown beside them on wide screens. */
     nav?: { label: ReactNode; href: string }[];
   };
@@ -99,7 +108,7 @@ export type SettingsSectionProps = Omit<
   ComponentProps<"form">,
   "title" | "action"
 > &
-  Heading & {
+  Titled & {
     /** A line at the start of the footer, such as a limit or a docs link. */
     hint?: ReactNode;
     /** The footer's end, usually the save button. */
@@ -266,6 +275,7 @@ export type HeroProps = Omit<ComponentProps<"section">, "title"> & {
   actions?: ReactNode;
   /** A screenshot, video or illustration. */
   media?: ReactNode;
+  /** A split hero keeps its copy at the start. */
   align?: "start" | "center";
   /** Where the media sits: under the copy, beside it, or behind it. */
   layout?: "stack" | "split" | "cover";
@@ -283,6 +293,15 @@ export function Hero({
   layout,
   ...rest
 }: HeroProps) {
+  const split = layout === "split" && !!media;
+  const copy = (
+    <Copy align={align === "center" && !split ? "center" : "start"}>
+      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+      <Heading level={1}>{title}</Heading>
+      {lead ? <Lead>{lead}</Lead> : null}
+      {actions ? <Actions>{actions}</Actions> : null}
+    </Copy>
+  );
   return (
     <section
       {...rest}
@@ -292,13 +311,17 @@ export function Hero({
       data-layout={layout && layout !== "stack" ? layout : undefined}
     >
       <div className="page">
-        <div data-slot="hero-copy">
-          {eyebrow ? <p data-slot="hero-eyebrow">{eyebrow}</p> : null}
-          <h1>{title}</h1>
-          {lead ? <p className="lead">{lead}</p> : null}
-          {actions ? <div className="cluster">{actions}</div> : null}
-        </div>
-        {media ? <div data-slot="hero-media">{media}</div> : null}
+        {split ? (
+          <Pair>
+            {copy}
+            <Media>{media}</Media>
+          </Pair>
+        ) : (
+          <>
+            {copy}
+            {media ? <Media>{media}</Media> : null}
+          </>
+        )}
       </div>
     </section>
   );
@@ -313,7 +336,7 @@ export type Feature = {
 };
 
 export type FeaturesProps = Omit<ComponentProps<"section">, "title"> &
-  Heading & {
+  Titled & {
     items: Feature[];
     /** A grid of short items, or one row per item beside its media. */
     layout?: "grid" | "rows";
@@ -364,7 +387,7 @@ export function Features({
 export type Step = { title: ReactNode; text: ReactNode };
 
 export type StepsProps = Omit<ComponentProps<"section">, "title"> &
-  Heading & {
+  Titled & {
     items: Step[];
   };
 
@@ -402,7 +425,7 @@ export type Testimonial = {
 };
 
 export type TestimonialsProps = Omit<ComponentProps<"section">, "title"> &
-  Partial<Heading> & {
+  Partial<Titled> & {
     items: Testimonial[];
   };
 
@@ -460,9 +483,9 @@ export function CallToAction({
     <section {...rest} data-slot="cta" className={className}>
       <div className="page">
         <div data-slot="cta-panel">
-          <h2>{title}</h2>
-          {lead ? <p>{lead}</p> : null}
-          <div className="cluster">{actions}</div>
+          <Heading>{title}</Heading>
+          {lead ? <Lead>{lead}</Lead> : null}
+          <Actions>{actions}</Actions>
         </div>
       </div>
     </section>
@@ -506,7 +529,7 @@ export type Plan = {
 };
 
 export type PricingProps = Omit<ComponentProps<"section">, "title"> &
-  Heading & {
+  Titled & {
     plans: Plan[];
   };
 
@@ -559,7 +582,7 @@ export function Pricing({
 export type Question = { question: ReactNode; answer: ReactNode };
 
 export type FAQProps = Omit<ComponentProps<"section">, "title"> &
-  Heading & {
+  Titled & {
     items: Question[];
   };
 

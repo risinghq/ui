@@ -36,15 +36,16 @@ The cover archetype opens on a full-bleed image:
 ## Hero
 
 `Hero` takes an `eyebrow`, a `title`, a `lead`, `actions` and a `media` slot for
-a screenshot, video or illustration. `align="center"` centres the copy. The
-title's size is the `--text-display` token, so each brand sets how loud its hero
-is.
+a screenshot, video or illustration. `align="center"` centres the copy, except
+in a split hero. The title's size is the `--text-display` token, so each brand
+sets how loud its hero is. The hero is built from the
+[section](/patterns/section/) parts.
 
-| `layout` | Media                                                        |
-| -------- | ------------------------------------------------------------ |
-| `stack`  | Under the copy. The default.                                 |
-| `split`  | Beside the copy from 56rem, under it below.                  |
-| `cover`  | Behind the copy, filling the section, under a surface scrim. |
+| `layout` | Media                                                             |
+| -------- | ----------------------------------------------------------------- |
+| `stack`  | Under the copy. The default.                                      |
+| `split`  | Beside the copy in a `Pair`; under it when the row is too narrow. |
+| `cover`  | Behind the copy, filling the section, under a surface scrim.      |
 
 ## Logo row
 

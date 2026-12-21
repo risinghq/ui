@@ -4,11 +4,14 @@
    as one section of a marketing page and carry their own .page width. A block
    names its parts by data-slot, so its names never meet a site's own classes.
 
+   Site blocks are built from the section parts (copy, eyebrow, heading, lead,
+   actions, media, pair), which a site also uses to write its own sections:
+
    <section data-slot="hero">
-     <div class="page"> <div data-slot="hero-copy">
-       <p data-slot="hero-eyebrow">..</p>
-       <h1>..</h1> <p class="lead">..</p> <div class="cluster">..</div> </div>
-       <div data-slot="hero-media">..</div> </div>
+     <div class="page"> <div data-slot="copy">
+       <p data-slot="eyebrow">..</p> <h1 data-slot="heading">..</h1>
+       <p data-slot="lead">..</p> <div data-slot="actions">..</div> </div>
+       <div data-slot="media">..</div> </div>
    </section>
 
    Blocks sit in rising-components after elements.css, so a block rule beats
@@ -268,10 +271,139 @@
     }
   }
 
+  /* Section parts. Each part reads its own tokens, so a block tunes its parts
+     by setting tokens on its root and a site changes a look the same way. A
+     token with no fallback is for an inherited property: unset, the
+     declaration is invalid at computed-value time and the value inherits. */
+
+  [data-slot="copy"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--copy-gap, var(--space-5));
+
+    & > [data-slot="actions"] {
+      margin-block-start: var(--space-2);
+    }
+
+    &[data-align="center"] {
+      align-items: center;
+      text-align: center;
+
+      & > [data-slot="actions"] {
+        justify-content: center;
+      }
+    }
+  }
+
+  [data-slot="eyebrow"] {
+    color: var(--eyebrow-color, var(--accent));
+    font-family: var(--eyebrow-font);
+    font-size: var(--eyebrow-size, var(--text-sm));
+    font-weight: var(--eyebrow-weight, var(--weight-medium));
+    letter-spacing: var(--eyebrow-tracking);
+    line-height: var(--eyebrow-leading);
+    text-transform: var(--eyebrow-transform);
+  }
+
+  [data-slot="heading"] {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    text-wrap: balance;
+
+    &[data-size="display"] {
+      max-width: var(--heading-display-measure, 18ch);
+      font-size: var(--heading-display-size, var(--text-display));
+      line-height: var(--heading-display-leading, 1.05);
+    }
+
+    &[data-size="section"] {
+      max-width: var(--heading-section-measure, 22ch);
+      font-size: var(--heading-section-size, var(--text-3xl));
+      line-height: var(--heading-section-leading, 1.1);
+    }
+
+    &[data-size="item"] {
+      max-width: var(--heading-item-measure, none);
+      font-size: var(--heading-item-size, var(--text-2xl));
+      line-height: var(--heading-item-leading, var(--leading-heading));
+    }
+  }
+
+  [data-slot="lead"] {
+    max-width: var(--lead-measure, 40ch);
+    color: var(--lead-color, var(--fg-muted));
+    font-size: var(--lead-size, var(--text-lg));
+    text-wrap: var(--lead-wrap, pretty);
+  }
+
+  [data-slot="actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--actions-gap, var(--space-2) var(--space-4));
+  }
+
+  [data-slot="media"] {
+    overflow: hidden;
+    border: 1px solid var(--media-edge, var(--border));
+    border-radius: var(--media-radius, var(--radius-lg));
+    box-shadow: var(--media-shadow, var(--shadow-3));
+
+    & > :is(img, video, picture) {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  /* Two children in a row that stack when the row is narrower than
+     --pair-wrap. Above it the first term of each max() is negative, so a
+     child takes its share of the row less the gap, by --pair-start and
+     --pair-end, borders included as in a grid track; below it the first
+     term is huge and each child takes a line. The pair answers to its own
+     width, not the viewport's. Flipped, it stacks in source order. */
+  [data-slot="pair"] {
+    --pair-share: calc(
+      (100% - var(--pair-gap, var(--space-12))) /
+        (var(--pair-start, 1) + var(--pair-end, 1))
+    );
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pair-row-gap, var(--pair-gap, var(--space-12)))
+      var(--pair-gap, var(--space-12));
+
+    & > * {
+      flex-grow: 1;
+      min-width: 0;
+    }
+
+    & > :first-child {
+      flex-basis: max(
+        (var(--pair-wrap, 48rem) - 100%) * 999,
+        var(--pair-share) * var(--pair-start, 1)
+      );
+    }
+
+    & > :last-child {
+      flex-basis: max(
+        (var(--pair-wrap, 48rem) - 100%) * 999,
+        var(--pair-share) * var(--pair-end, 1)
+      );
+    }
+
+    &[data-flip] {
+      flex-direction: row-reverse;
+    }
+  }
+
   /* Site blocks */
 
-  /* The copy sits in [data-slot="hero-copy"]; data-layout places the media under it
-     (default), beside it (split) or behind it (cover). */
+  /* data-layout places the media under the copy (default), beside it in a
+     pair (split) or behind it (cover). */
   [data-slot="hero"] {
     padding-block: var(--section-gap);
 
@@ -282,83 +414,24 @@
       gap: var(--space-5);
     }
 
-    & h1 {
-      max-width: 18ch;
-      font-family: var(--font-display);
-      font-size: var(--text-display);
-      font-weight: var(--display-weight);
-      letter-spacing: var(--display-tracking);
-      line-height: 1.05;
-      text-wrap: balance;
+    & > .page > :is([data-slot="copy"], [data-slot="pair"]) {
+      align-self: stretch;
     }
 
-    & .lead {
-      max-width: 40ch;
-    }
-
-    &[data-align="center"] > .page {
-      align-items: center;
-      text-align: center;
-
-      & [data-slot="hero-copy"] > .cluster {
-        justify-content: center;
-      }
-    }
-  }
-
-  [data-slot="hero-copy"] {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-    align-items: inherit;
-    gap: var(--space-5);
-
-    & > .cluster {
-      margin-block-start: var(--space-2);
-    }
-  }
-
-  [data-slot="hero-eyebrow"] {
-    color: var(--accent);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
-  }
-
-  [data-slot="hero-media"] {
-    width: 100%;
-    margin-block-start: var(--space-8);
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-3);
-
-    & > :is(img, video, picture) {
-      display: block;
+    & > .page > [data-slot="media"] {
       width: 100%;
-      height: auto;
+      margin-block-start: var(--space-8);
     }
   }
 
-  @media (width >= 56rem) {
-    [data-slot="hero"][data-layout="split"] > .page {
-      display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      align-items: center;
-      gap: var(--space-12);
-      text-align: start;
-
-      & [data-slot="hero-copy"] {
-        align-items: flex-start;
-      }
-
-      & [data-slot="hero-copy"] > .cluster {
-        justify-content: flex-start;
-      }
-
-      & > [data-slot="hero-media"] {
-        margin-block-start: 0;
-      }
-    }
+  /* The stacked pair keeps the stack's spacing: the page gap and the media's
+     margin above. */
+  [data-slot="hero"][data-layout="split"] {
+    --pair-start: 5;
+    --pair-end: 6;
+    --pair-gap: var(--space-12);
+    --pair-row-gap: calc(var(--space-5) + var(--space-8));
+    --pair-wrap: calc(56rem - 2 * var(--page-margin));
   }
 
   /* The media fills the section behind the copy, under a scrim of the page
@@ -370,7 +443,7 @@
     align-content: center;
     min-block-size: min(80svh, 48rem);
 
-    & > .page > [data-slot="hero-media"] {
+    & > .page > [data-slot="media"] {
       position: absolute;
       inset: 0;
       z-index: -1;
@@ -402,6 +475,7 @@
     }
   }
 
+  [data-slot="section"],
   [data-slot="features"],
   [data-slot="pricing"],
   [data-slot="faq"],
@@ -409,7 +483,7 @@
   [data-slot="steps"],
   [data-slot="testimonials"],
   [data-slot="cta"] {
-    padding-block: calc(var(--section-gap) / 2);
+    padding-block: var(--section-padding, calc(var(--section-gap) / 2));
   }
 
   [data-slot="features-grid"] {
@@ -615,6 +689,9 @@
 
   /* The closing band: a raised panel, centred. */
   [data-slot="cta-panel"] {
+    --lead-measure: 48ch;
+    --lead-size: var(--text-base);
+
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -626,22 +703,7 @@
     box-shadow: var(--card-shadow);
     text-align: center;
 
-    & h2 {
-      max-width: 22ch;
-      font-family: var(--font-display);
-      font-size: var(--text-3xl);
-      font-weight: var(--display-weight);
-      letter-spacing: var(--display-tracking);
-      line-height: 1.1;
-      text-wrap: balance;
-    }
-
-    & > p {
-      max-width: 48ch;
-      color: var(--fg-muted);
-    }
-
-    & > .cluster {
+    & > [data-slot="actions"] {
       justify-content: center;
       margin-block-start: var(--space-2);
     }

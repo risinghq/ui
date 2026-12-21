@@ -243,8 +243,8 @@
         font-family: var(--font-mono);
         font-size: var(--text-xs);
         font-weight: var(--weight-regular);
-        letter-spacing: var(--eyebrow-tracking);
-        text-transform: var(--eyebrow-transform);
+        letter-spacing: var(--eyebrow-tracking, var(--tracking-caps));
+        text-transform: var(--eyebrow-transform, uppercase);
       }
 
       & ul {

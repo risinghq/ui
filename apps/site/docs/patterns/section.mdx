@@ -1,0 +1,79 @@
+---
+parts: [Section, Copy, Eyebrow, Heading, Lead, Actions, Media, Pair]
+---
+
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+A marketing section is a `Section` around a `Copy` group and its media. Here a
+`Pair` puts the copy beside the media.
+
+<Example name="section" />
+
+```tsx
+import {
+  Actions,
+  Copy,
+  Eyebrow,
+  Heading,
+  Lead,
+  Media,
+  Pair,
+  Section,
+} from "@risinghq/ui/solid/section";
+
+<Section>
+  <Pair>
+    <Copy>
+      <Eyebrow>Reports</Eyebrow>
+      <Heading>Every number in one place</Heading>
+      <Lead>Pull the month's figures into one report.</Lead>
+      <Actions>{buttons}</Actions>
+    </Copy>
+    <Media>
+      <img src="/report.webp" alt="A monthly report" />
+    </Media>
+  </Pair>
+</Section>;
+```
+
+The React parts take the same props from `@risinghq/ui/react/section`. The
+[landing page](/patterns/landing/) blocks are built from these parts.
+
+## Parts
+
+| Part      | Element      | Props                                                                                |
+| --------- | ------------ | ------------------------------------------------------------------------------------ |
+| `Section` | `section`    | `width`: `narrow` or `wide` for the inner `.page`.                                   |
+| `Copy`    | `div`        | `align`: `start`, the default, or `center`.                                          |
+| `Eyebrow` | `p`          |                                                                                      |
+| `Heading` | `h1` to `h3` | `level`, 2 by default. `size`: `display`, `section` or `item`; it follows the level. |
+| `Lead`    | `p`          |                                                                                      |
+| `Actions` | `div`        |                                                                                      |
+| `Media`   | `div`        | Holds an image, video or picture at full width.                                      |
+| `Pair`    | `div`        | `flip` puts the second child first.                                                  |
+
+`Pair` puts its two children side by side and stacks them when its own width
+falls under `--pair-wrap`, 48rem by default. It measures its container, not the
+viewport, so a pair in a narrow column stacks.
+
+## Tokens
+
+Each part reads its own tokens, with the default after the colon. Set them on
+the part or on any ancestor.
+
+| Part      | Tokens                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Section` | `--section-padding`: half of `--section-gap`.                                                                                                       |
+| `Copy`    | `--copy-gap`: `--space-5`.                                                                                                                          |
+| `Eyebrow` | `--eyebrow-color`, `--eyebrow-font`, `--eyebrow-size`, `--eyebrow-weight`, `--eyebrow-leading`, `--eyebrow-tracking`, `--eyebrow-transform`.        |
+| `Heading` | `--heading-<size>-size`, `--heading-<size>-leading`, `--heading-<size>-measure` for each size.                                                      |
+| `Lead`    | `--lead-color`, `--lead-size`, `--lead-measure`: 40ch, `--lead-wrap`.                                                                               |
+| `Actions` | `--actions-gap`.                                                                                                                                    |
+| `Media`   | `--media-edge`, `--media-radius`, `--media-shadow`.                                                                                                 |
+| `Pair`    | `--pair-gap` between the children and `--pair-row-gap` when stacked, `--pair-wrap`, `--pair-start` and `--pair-end`: each child's share of the row. |
+
+`--eyebrow-tracking` and `--eyebrow-transform` are the eyebrow
+[type role](/foundations/typography/), which the sidebar labels share. Unset,
+the section eyebrow keeps the case and spacing of its text.
