@@ -25,6 +25,7 @@ const ENTRIES = {
   marquee: "packages/ui/src/marquee.ts",
   board: "packages/ui/src/board/index.ts",
   flow: "packages/ui/src/flow/index.ts",
+  canvas: "packages/ui/src/canvas/index.ts",
   map: "packages/ui/src/map/index.ts",
   "world-clock": "packages/ui/src/world-clock.ts",
 };

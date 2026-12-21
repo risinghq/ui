@@ -67,6 +67,13 @@ export const NAV: Group[] = [
         description:
           "Rename a project's tokens to the kit's and prove its pages look the same.",
       },
+      {
+        title: "Demos",
+        href: "/demos/",
+        source: "demos",
+        description:
+          "Whole sites and apps built on the kit, each with its own brand.",
+      },
     ],
   },
   {
@@ -145,6 +152,11 @@ export const NAV: Group[] = [
         ["breadcrumbs", "Breadcrumbs", "The trail to the current page."],
         ["button", "Button", "Actions in four variants and three sizes."],
         ["calendar", "Calendar", "A month in view, to pick a day or a range."],
+        [
+          "canvas",
+          "Canvas",
+          "A whiteboard of shapes, lines, pen strokes and text.",
+        ],
         ["card", "Card", "A raised box with a header, content and footer."],
         [
           "carousel",

@@ -1,0 +1,94 @@
+---
+parts:
+  [
+    Canvas,
+    CanvasBoard,
+    CanvasTools,
+    CanvasToolButton,
+    CanvasColors,
+    CanvasActions,
+    CanvasUndo,
+    CanvasRedo,
+    CanvasZoomOut,
+    CanvasZoom,
+    CanvasZoomIn,
+    CanvasFit,
+    CanvasFill,
+    CanvasFront,
+    CanvasBack,
+    CanvasDuplicate,
+    CanvasRemove,
+    CanvasExport,
+  ]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/canvas/basic.tsx";
+import Readonly from "../../src/solid/demos/canvas/readonly.tsx";
+import Toolbar from "../../src/solid/demos/canvas/toolbar.tsx";
+
+## A whiteboard
+
+Pass a scene: a list of shapes. The reader draws boxes, ellipses, diamonds,
+arrows, lines, pen strokes and text, then moves, resizes, recolours, stacks,
+duplicates and deletes them, with a pointer, a finger or the keyboard. The
+canvas pans and zooms, and the export button saves the drawing as an SVG.
+
+<Live name="canvas/basic">
+  <Basic client:load />
+</Live>
+
+`onValueChange` receives the whole scene after each edit, as plain data to save.
+A shape is `{ id, type, x, y, width, height }`, with `points` for a line, arrow
+or pen stroke, `text` for text, and `color` and `filled`.
+
+The [Whiteboard](https://ui.rising.sh/whiteboard/) demo is a full-page canvas
+that keeps its scene in the browser and opens and saves it as a file.
+
+## Your own tools
+
+`CanvasTools` and `CanvasActions` take the buttons to show. `tools` names the
+tools a button or key can pick, `defaultTool` the one a press starts with, and
+`palette` the colours to offer.
+
+<Live name="canvas/toolbar">
+  <Toolbar client:load />
+</Live>
+
+## View only
+
+`readonly` keeps pan, zoom, selection and export, and stops every edit.
+
+<Live name="canvas/readonly">
+  <Readonly client:load />
+</Live>
+
+## Size and colour
+
+A canvas is `28rem` tall, framed like a card. Set `--canvas-height`,
+`--canvas-border` and `--canvas-radius` on it, or on anything around it. A
+full-page board sets `--canvas-height: 100dvh`, `--canvas-border: none` and
+`--canvas-radius: 0`. Each palette name takes its colour from `--canvas-ink`,
+`--canvas-red`, `--canvas-blue`, `--canvas-green` and `--canvas-amber`. Another
+name gets its colour from a `[data-color="name"]` rule that sets
+`--canvas-color`. Text on the board is set in `--canvas-font`, the sans font by
+default.
+
+## Keys
+
+| Key                       | What it does                                                |
+| ------------------------- | ----------------------------------------------------------- |
+| V, H, R, O, D, A, L, P, T | Select, hand, box, ellipse, diamond, arrow, line, pen, text |
+| Enter on the canvas       | Add the current tool's shape in the middle                  |
+| Arrows                    | Go to the nearest shape on that side                        |
+| Alt and an arrow          | Move the shape                                              |
+| Shift and an arrow        | Resize the shape                                            |
+| Space                     | Select the shape                                            |
+| Enter on a text shape     | Edit its text; Escape or Ctrl Enter ends it                 |
+| Delete                    | Remove what is selected                                     |
+| Ctrl D                    | Duplicate what is selected                                  |
+| Ctrl Z, Ctrl Shift Z      | Undo, redo                                                  |
+| Plus, minus, 1            | Zoom in, zoom out, fit the whole drawing                    |
+
+Shift while drawing a line or arrow keeps it on a multiple of 45 degrees. The
+wheel scrolls the page until the canvas has focus, or while Ctrl is held.
