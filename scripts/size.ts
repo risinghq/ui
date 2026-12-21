@@ -23,6 +23,7 @@ const ENTRIES = {
   video: "packages/ui/src/video.ts",
   cycle: "packages/ui/src/cycle.ts",
   marquee: "packages/ui/src/marquee.ts",
+  board: "packages/ui/src/board/index.ts",
   flow: "packages/ui/src/flow/index.ts",
   map: "packages/ui/src/map/index.ts",
   "world-clock": "packages/ui/src/world-clock.ts",

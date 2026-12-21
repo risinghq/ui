@@ -27,6 +27,18 @@ export const Chevron = () => (
   </Icon>
 );
 
+export const Grip = () => (
+  <Icon>
+    <path d="M6 4v.01M6 8v.01M6 12v.01M10 4v.01M10 8v.01M10 12v.01" />
+  </Icon>
+);
+
+export const Pipette = () => (
+  <Icon>
+    <path d="m8.5 5.5 2 2-6 6h-2v-2zM7.5 4.5l4 4M9.5 6.5l2.3-2.3a1.1 1.1 0 0 0-2-2L7.5 4.5" />
+  </Icon>
+);
+
 export const Check = () => (
   <Icon>
     <path d="m3.5 8.5 3 3 6-7" />

@@ -1,0 +1,39 @@
+---
+parts: [Tree]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/tree/basic.tsx";
+import Checkable from "../../src/solid/demos/tree/checkable.tsx";
+import Load from "../../src/solid/demos/tree/load.tsx";
+
+## Items in items
+
+A `Tree` draws nested items. Give each a `value` and a `label`, and give a
+branch its `children`. Arrow keys open, close and move, and typing finds a
+label. `detail` adds a short note at the end of a row, and `href` makes a row a
+link.
+
+<Live name="tree/basic">
+  <Basic client:load />
+</Live>
+
+`treeFromPaths` turns a list of file paths into the items.
+
+## Checked items
+
+`checkable` adds a box to every row. A branch is checked with its children, and
+shows a dash while only some are.
+
+<Live name="tree/checkable">
+  <Checkable client:load />
+</Live>
+
+## Children read when a branch opens
+
+Give a branch an empty `children` list and pass `load`. It runs once, when the
+branch opens, and its `signal` aborts when the tree goes away.
+
+<Live name="tree/load">
+  <Load client:load />
+</Live>

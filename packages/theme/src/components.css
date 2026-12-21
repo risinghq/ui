@@ -293,7 +293,8 @@
   :is(
     [data-slot="input"],
     [data-slot="textarea"],
-    [data-slot="select-trigger"]
+    [data-slot="select-trigger"],
+    [data-slot="color-picker-input"]
   ) {
     width: 100%;
     height: var(--control);
@@ -335,6 +336,19 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+  }
+
+  /* A panel closed to nothing keeps no padding to hold it open. */
+  [data-slot="resizable-panel"][data-collapsed][inert] {
+    padding: 0;
+  }
+
+  /* The handle is a hairline, so its focus mark hugs it. */
+  [data-slot="resizable-handle"]:focus-visible {
+    background: var(--focus);
+    outline: 1px solid var(--focus);
+    outline-offset: 0;
+    box-shadow: none;
   }
 
   /* Date and time fields take the text field's box. The input keeps the end

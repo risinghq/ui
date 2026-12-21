@@ -1,0 +1,68 @@
+/* What a Tree adds to the SDK's look: checkboxes, details and loading. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="tree-checkbox"] {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--on-accent);
+    cursor: pointer;
+
+    & > svg {
+      display: none;
+      grid-area: 1 / 1;
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+    }
+
+    &:is([data-checked], [data-indeterminate]) {
+      border-color: var(--accent-fill);
+      background: var(--accent-fill);
+    }
+
+    &[data-checked] > svg:first-child,
+    &[data-indeterminate] > svg:last-child {
+      display: block;
+    }
+
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="tree-detail"] {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="tree-indicator"][data-loading] {
+    animation: tree-loading 900ms var(--ease-in-out) infinite alternate;
+  }
+
+  [data-slot="tree-indicator"][data-failed] {
+    color: var(--danger);
+  }
+
+  @keyframes tree-loading {
+    to {
+      opacity: 0.2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="tree-indicator"][data-loading] {
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+}

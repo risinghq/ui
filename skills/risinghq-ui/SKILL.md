@@ -123,6 +123,10 @@ Look the need up here before you write a part by hand. Paths are under
 | A pipeline or flow chart, edited or viewed  | `flow`                                        | `Flow`, `FlowCanvas`, `FlowTools` from `/flow`                                               |
 | Events in order, the progress of an order   | `timeline`                                    | `Timeline` from `/timeline`                                                                  |
 | A task or form in steps                     | `stepper`                                     | `Stepper` from `/stepper`                                                                    |
+| Files or items inside items                 | `tree`                                        | `Tree` from `/tree`                                                                          |
+| Panels with a handle to drag between them   | `resizable`                                   | `Resizable` from `/resizable`                                                                |
+| Cards moved between columns (kanban)        | `board`                                       | `Board` from `/board`                                                                        |
+| A color to pick or type                     | `color-field`                                 | `ColorField` from `/color-field`                                                             |
 | A trace, a build or a page load over time   | `waterfall`                                   | `Waterfall` from `/waterfall`                                                                |
 | The time in one or more places              | `world-clock`                                 | `WorldClock` from `/world-clock`                                                             |
 | Sort, search, page and select rows          | `data-table`                                  | `DataTable` from `/data-table`                                                               |
