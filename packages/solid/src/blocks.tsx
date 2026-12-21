@@ -2,7 +2,7 @@
 // Main; site blocks are each one section of a marketing page. Every block
 // takes data and slots, so a page is a list of blocks with its copy.
 
-import type { JSX } from "@solidjs/web";
+import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, children, createMemo, createSignal, omit } from "solid-js";
 
 import { Button } from "./button.tsx";
@@ -525,7 +525,7 @@ export type Plan = {
   period?: JSX.Element;
   description?: JSX.Element;
   features: JSX.Element[];
-  /** The plan's call to action, usually a Button or link. */
+  /** The plan's calls to action, usually one Button or link, or two. */
   action: JSX.Element;
   /** Outlines the plan and adds a badge. */
   featured?: boolean;
@@ -533,17 +533,28 @@ export type Plan = {
 };
 
 export type PricingProps = Omit<Attrs<HTMLElement>, "title"> &
-  Titled & {
+  Partial<Titled> & {
     plans: Plan[];
+    /** cards (default) boxes each plan; columns splits them by rules. */
+    layout?: "cards" | "columns";
   };
 
-/** Plans side by side, each with its price, features and call to action. */
+/** Plans side by side, each with its price, features and call to action.
+ * Without a title the plan names are h2, under the page's own h1. */
 export function Pricing(props: PricingProps) {
-  const rest = omit(props, "class", "title", "description", "plans");
+  const rest = omit(props, "class", "title", "description", "plans", "layout");
+  const level = () => (props.title ? "h3" : "h2");
   return (
-    <section {...rest} data-slot="pricing" class={props.class}>
+    <section
+      {...rest}
+      data-slot="pricing"
+      data-layout={props.layout === "columns" ? "columns" : undefined}
+      class={props.class}
+    >
       <div class="page">
-        <SectionHeader title={props.title} description={props.description} />
+        <Show when={props.title}>
+          <SectionHeader title={props.title} description={props.description} />
+        </Show>
         <ul data-slot="pricing-plans">
           <For each={props.plans}>
             {(plan) => (
@@ -551,14 +562,14 @@ export function Pricing(props: PricingProps) {
                 data-slot="plan"
                 data-featured={plan.featured ? "" : undefined}
               >
-                <h3>
+                <Dynamic component={level()} data-slot="plan-name">
                   {plan.name}
                   <Show when={plan.featured && plan.badge}>
                     <span data-slot="badge" data-tone="accent">
                       {plan.badge}
                     </span>
                   </Show>
-                </h3>
+                </Dynamic>
                 <p data-slot="plan-price">
                   <strong>{plan.price}</strong>
                   {plan.period}
@@ -571,7 +582,7 @@ export function Pricing(props: PricingProps) {
                     {(feature) => <li>{feature}</li>}
                   </For>
                 </ul>
-                {plan.action}
+                <div data-slot="plan-actions">{plan.action}</div>
               </li>
             )}
           </For>

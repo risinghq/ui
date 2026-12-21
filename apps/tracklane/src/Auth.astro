@@ -1,0 +1,34 @@
+---
+import "./brand.css";
+import "./site.css";
+import { href } from "./data/plans.ts";
+import { Mark } from "./Mark.tsx";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+}
+const { title, description, heading } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23f7f8f8'/></svg>" />
+  </head>
+  <body>
+    <main class="auth">
+      <div class="auth-column">
+        <a href={href.home} aria-label="Tracklane pricing"><Mark size={42} /></a>
+        <h1>{heading}</h1>
+        <slot />
+      </div>
+    </main>
+  </body>
+</html>

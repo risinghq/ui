@@ -168,13 +168,13 @@
     &[data-size="sm"] {
       height: var(--control-sm);
       padding-inline: var(--space-2);
-      border-radius: var(--radius-control-sm);
+      border-radius: var(--button-radius, var(--radius-control-sm));
     }
 
     &[data-size="lg"] {
       height: var(--control-lg);
       padding-inline: var(--space-4);
-      border-radius: var(--radius-control-lg);
+      border-radius: var(--button-radius, var(--radius-control-lg));
     }
 
     /* A button that holds only an icon is square. */
@@ -329,6 +329,16 @@
 
     &::placeholder {
       color: var(--fg-subtle);
+    }
+
+    /* Sizes match the buttons, so a field and its submit line up. */
+    &[data-size="sm"] {
+      height: var(--control-sm);
+      padding-inline: var(--space-2);
+    }
+
+    &[data-size="lg"] {
+      height: var(--control-lg);
     }
 
     /* The swatch fills the field, inset by a hairline. */

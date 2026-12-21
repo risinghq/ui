@@ -1,0 +1,64 @@
+---
+import "./brand.css";
+import "./site.css";
+import { SkipLink } from "@risinghq/ui/solid/shell";
+import { href } from "./data/plans.ts";
+import { Header } from "./Header.tsx";
+import { Mark } from "./Mark.tsx";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const columns = [
+  { title: "Product", links: [{ label: "Pricing", href: href.home }] },
+  {
+    title: "Account",
+    links: [
+      { label: "Log in", href: href.login },
+      { label: "Sign up", href: href.signup },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23f7f8f8'/></svg>" />
+  </head>
+  <body class="site">
+    <SkipLink />
+    <Header path={path} client:load />
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="footer-columns">
+        <a class="footer-mark" href={href.home} aria-label="Tracklane home"><Mark size={20} /></a>
+        {
+          columns.map((column) => (
+            <section>
+              <h2>{column.title}</h2>
+              <ul>
+                {column.links.map((link) => (
+                  <li><a href={link.href}>{link.label}</a></li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+      <div class="footer-bottom">
+        <span>Tracklane is not a real company. Its site is a demo of @risinghq/ui.</span>
+      </div>
+    </footer>
+  </body>
+</html>

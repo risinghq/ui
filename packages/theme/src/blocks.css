@@ -495,6 +495,7 @@
   [data-slot="section"],
   [data-slot="features"],
   [data-slot="pricing"],
+  [data-slot="comparison"],
   [data-slot="faq"],
   [data-slot="logo-row"],
   [data-slot="steps"],
@@ -796,27 +797,78 @@
         var(--shadow-2);
     }
 
-    & h3 {
+    & > [data-slot="plan-name"] {
       display: flex;
       align-items: center;
       gap: var(--space-2);
-      font-size: var(--text-base);
+      font-size: var(--plan-name-size, var(--text-base));
       font-weight: var(--title-weight);
       letter-spacing: var(--title-tracking);
     }
 
-    & > p {
+    & > p:not([data-slot]) {
       color: var(--fg-muted);
       font-size: var(--text-sm);
     }
+  }
 
-    & > :last-child {
-      margin-block-start: auto;
+  /* The actions sit at the foot of the plan, so plans of unequal length
+     line up their buttons. One action fills the row; two share it and
+     wrap when they do not fit. */
+  [data-slot="plan-actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: auto;
+
+    & > * {
+      flex: 1 0 auto;
+    }
+  }
+
+  /* columns: no boxes. Hairlines split the plans and fence the
+     description, and the first plan starts at the page edge. Under 56rem
+     the plans stack. */
+  [data-slot="pricing"][data-layout="columns"] {
+    & [data-slot="pricing-plans"] {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
     }
 
-    & > a,
-    & > button {
-      width: 100%;
+    & [data-slot="plan"] {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    & [data-slot="plan"] > p:not([data-slot]) {
+      padding-block: var(--space-4);
+      border-block: var(--edge-width) solid var(--border);
+    }
+
+    @media (width >= 56rem) {
+      & [data-slot="pricing-plans"] {
+        grid-template-columns: none;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: 0;
+      }
+
+      & [data-slot="plan"] {
+        padding-inline: var(--space-6);
+        border-inline-start: var(--edge-width) solid var(--border);
+      }
+
+      & [data-slot="plan"]:first-child {
+        padding-inline-start: 0;
+        border-inline-start: 0;
+      }
+
+      & [data-slot="plan"]:last-child {
+        padding-inline-end: 0;
+      }
     }
   }
 
@@ -824,15 +876,16 @@
     display: flex;
     align-items: baseline;
     gap: var(--space-1);
+    min-block-size: 1lh;
     color: var(--fg-muted);
     font-size: var(--text-sm);
 
     & > strong {
       color: var(--fg);
       font-family: var(--font-display);
-      font-size: var(--text-3xl);
+      font-size: var(--plan-price-size, var(--text-3xl));
       font-variant-numeric: tabular-nums;
-      font-weight: var(--display-weight);
+      font-weight: var(--plan-price-weight, var(--display-weight));
       letter-spacing: var(--display-tracking);
       line-height: 1;
     }
@@ -841,10 +894,10 @@
   [data-slot="plan-features"] {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--plan-feature-gap, var(--space-2));
     margin: 0;
     padding: 0;
-    font-size: var(--text-sm);
+    font-size: var(--plan-feature-size, var(--text-sm));
     list-style: none;
 
     & > li {
@@ -855,11 +908,156 @@
     & > li::before {
       content: "";
       flex: none;
-      width: 0.875rem;
+      width: var(--plan-marker-size, 0.875rem);
       height: 1lh;
-      background: var(--accent);
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='black' stroke-width='1.75'/%3E%3C/svg%3E")
+      background: var(--plan-marker-color, var(--accent));
+      mask: var(
+          --plan-marker,
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='black' stroke-width='1.75'/%3E%3C/svg%3E")
+        )
         center / contain no-repeat;
+    }
+  }
+
+  /* Plans in columns, features in rows. The header row sticks under
+     --comparison-sticky-top, which a page with a fixed header sets to its
+     height. Hairlines run down the plan columns, not across the rows. */
+  [data-slot="comparison-table"] {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    text-align: start;
+
+    & th,
+    & td {
+      padding: var(--space-2) var(--space-4);
+      font-weight: inherit;
+      text-align: start;
+      vertical-align: top;
+    }
+
+    & thead th {
+      position: sticky;
+      inset-block-start: var(--comparison-sticky-top, 0);
+      z-index: 1;
+      padding-block: var(--space-4);
+      border-block-end: var(--edge-width) solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: var(--comparison-head-size, var(--text-lg));
+      font-weight: var(--comparison-head-weight, 500);
+    }
+
+    & tbody th {
+      padding-inline-start: 0;
+      color: var(--fg-muted);
+    }
+
+    & tbody td {
+      border-inline-start: var(--edge-width) solid var(--border);
+    }
+
+    & thead th:first-child {
+      padding-inline-start: 0;
+    }
+
+    & tbody:first-of-type tr:first-child > * {
+      padding-block-start: var(--space-6);
+    }
+  }
+
+  [data-slot="comparison-table"] [data-slot="comparison-group"] > th {
+    padding-block: var(--space-10) var(--space-2);
+    color: var(--fg);
+    font-size: var(--comparison-head-size, var(--text-lg));
+    font-weight: var(--comparison-head-weight, 500);
+  }
+
+  [data-slot="comparison-table"] tbody th > [data-slot="badge"] {
+    margin-inline-start: var(--space-2);
+  }
+
+  [data-slot="comparison-table"] [data-slot="tooltip-trigger"] {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.25em;
+    cursor: help;
+
+    &:hover {
+      color: var(--fg);
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-sm);
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  [data-slot="comparison-yes"],
+  [data-slot="comparison-no"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 1lh;
+  }
+
+  [data-slot="comparison-yes"]::before {
+    content: "";
+    flex: none;
+    width: var(--comparison-marker-size, 1rem);
+    height: 1lh;
+    background: var(--comparison-marker-color, var(--fg));
+    mask: var(
+        --comparison-marker,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 8.5 3 3 6-7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      )
+      center / contain no-repeat;
+  }
+
+  [data-slot="comparison-yes"] > span:not(.visually-hidden) {
+    color: var(--fg);
+  }
+
+  [data-slot="comparison-no"] {
+    color: var(--fg-subtle);
+  }
+
+  [data-slot="comparison-pick"] {
+    display: none;
+  }
+
+  /* Under 48rem the table shows one plan, picked from the select that
+     replaces the label column's header. */
+  @media (width < 48rem) {
+    [data-slot="comparison-table"] {
+      table-layout: fixed;
+
+      & td:not([data-shown]),
+      & thead th:not(:first-child) {
+        display: none;
+      }
+
+      & tbody td {
+        border-inline-start: 0;
+        padding-inline-end: 0;
+        text-align: end;
+      }
+    }
+
+    [data-slot="comparison-label"] {
+      display: none;
+    }
+
+    [data-slot="comparison-pick"] {
+      display: block;
+      inline-size: max-content;
     }
   }
 

@@ -10,7 +10,8 @@
     "apps/site/src/solid",
     "apps/site/examples",
     "apps/demo/src",
-    "apps/longhand/src"
+    "apps/longhand/src",
+    "apps/tracklane/src"
   ],
   "exclude": []
 }

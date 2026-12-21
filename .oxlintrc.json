@@ -22,7 +22,8 @@
     {
       "files": [
         "packages/react/src/blocks.tsx",
-        "packages/react/src/elements.tsx"
+        "packages/react/src/elements.tsx",
+        "packages/react/src/comparison.tsx"
       ],
       "rules": { "react/no-array-index-key": "off" }
     },
@@ -31,6 +32,7 @@
         "packages/solid/**",
         "apps/demo/**",
         "apps/longhand/**",
+        "apps/tracklane/**",
         "apps/site/src/solid/**"
       ],
       "rules": { "react/jsx-no-constructed-context-values": "off" }

@@ -1,6 +1,16 @@
 ---
 parts:
-  [Hero, LogoRow, Features, Steps, Testimonials, Pricing, FAQ, CallToAction]
+  [
+    Hero,
+    LogoRow,
+    Features,
+    Steps,
+    Testimonials,
+    Pricing,
+    Comparison,
+    FAQ,
+    CallToAction,
+  ]
 ---
 
 import Example from "../../src/shell/Example.astro";
@@ -16,6 +26,9 @@ sells a product: a split hero with a product shot, then `LogoRow`, `Features`,
 [Weir](https://ui.rising.sh/demo/) is a whole site of several pages in its own
 Astro project, with its own brand sheet. Its source is in
 [`apps/demo`](https://github.com/risinghq/ui/tree/master/apps/demo).
+[Tracklane](https://ui.rising.sh/tracklane/) is a pricing page with a plan
+comparison, and its log-in and sign-up pages. Its source is in
+[`apps/tracklane`](https://github.com/risinghq/ui/tree/master/apps/tracklane).
 
 ## Archetypes
 
@@ -72,8 +85,42 @@ optional.
 ## Pricing
 
 `Pricing` takes `plans`. Each plan has a `name`, a `price`, an optional `period`
-and `description`, a list of `features` and an `action`. A `featured` plan gets
-an outline and its `badge`.
+and `description`, a list of `features` and an `action`, which holds one or two
+buttons. A `featured` plan gets an outline and its `badge`.
+
+With a `title`, the section has its own heading and each plan name is an `h3`.
+Without one, the plan names are `h2`, under the page's `h1`, for a page that is
+only pricing. `layout="columns"` drops the cards and splits the plans with
+rules, aligned row by row.
+
+| Token                 | Default                 | Sets                                |
+| --------------------- | ----------------------- | ----------------------------------- |
+| `--plan-name-size`    | `var(--text-base)`      | The plan name.                      |
+| `--plan-price-size`   | `var(--text-3xl)`       | The price.                          |
+| `--plan-price-weight` | `var(--display-weight)` | The price.                          |
+| `--plan-feature-size` | `var(--text-sm)`        | Each feature.                       |
+| `--plan-feature-gap`  | `var(--space-2)`        | The space between features.         |
+| `--plan-marker`       | A check                 | The mask image before each feature. |
+| `--plan-marker-color` | `var(--accent)`         | The marker.                         |
+| `--plan-marker-size`  | `0.875rem`              | The marker.                         |
+
+## Comparison
+
+`Comparison` sets `plans` in columns and features in rows, under group headings.
+A row has a `label`, `cells` with one value per plan or one for all, an optional
+`about` shown in a tooltip on the label, and an optional `tag`. A cell is
+`true`, `false` or text, such as a limit. The header row sticks to the top of
+the viewport. On a narrow screen the table shows one plan at a time, picked from
+a select named by `pick`.
+
+| Token                       | Default          | Sets                                                       |
+| --------------------------- | ---------------- | ---------------------------------------------------------- |
+| `--comparison-sticky-top`   | `0`              | Where the header row sticks, such as below a fixed header. |
+| `--comparison-head-size`    | `var(--text-lg)` | The plan names in the header row.                          |
+| `--comparison-head-weight`  | `500`            | The plan names in the header row.                          |
+| `--comparison-marker`       | A check          | The mask drawn in an included cell.                        |
+| `--comparison-marker-color` | `var(--fg)`      | The marker's colour.                                       |
+| `--comparison-marker-size`  | `1rem`           | The marker's width.                                        |
 
 ## FAQ
 
