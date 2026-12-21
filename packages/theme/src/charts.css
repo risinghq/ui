@@ -47,11 +47,15 @@
     gap: var(--space-1);
   }
 
+  /* Set as a card title, so a chart in a card lines up with the cards beside
+     it. */
   [data-slot="chart-title"] {
     margin: 0;
     color: var(--fg);
     font-size: var(--text-base);
-    font-weight: var(--weight-strong);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: var(--leading-tight);
     text-wrap: balance;
   }
 

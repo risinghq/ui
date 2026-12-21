@@ -1,0 +1,9 @@
+<article data-slot="card" style="max-inline-size: 24rem">
+  <header data-slot="card-header">
+    <h3 data-slot="card-title">Create a key</h3>
+    <p data-slot="card-description">Send it in the Authorization header.</p>
+  </header>
+  <pre data-slot="code-block" tabindex="0"><code>curl api.example.com/keys \
+  -H "Authorization: Bearer $TOKEN" \
+  -d name=deploy</code></pre>
+</article>

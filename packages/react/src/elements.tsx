@@ -139,6 +139,12 @@ export function Kbd(props: ComponentProps<"kbd">) {
   return <kbd {...props} data-slot="kbd" />;
 }
 
+/** Code in a mono box. It scrolls sideways, so it takes focus for the
+ * keyboard. */
+export function CodeBlock(props: ComponentProps<"pre">) {
+  return <pre tabIndex={0} {...props} data-slot="code-block" />;
+}
+
 export type SnippetProps = ComponentProps<"div"> & { code: string };
 
 /** A shell command with a button that copies it. */
