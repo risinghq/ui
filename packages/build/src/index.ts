@@ -121,12 +121,14 @@ export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
       if (brand?.length) options.onBrandInTokens!(brand);
       plan = planSheet(sheet.rules, pinned, words);
     },
-    // lightningcss hands a rule visitor each group rule with its whole
-    // subtree, which costs several parses on a sheet nested in `@layer`.
-    // Without pruning only style rules die, and a group they leave empty
-    // goes in the next minify.
-    Rule: prune ? enter : { style: enter },
-    RuleExit: prune ? exit : { style: exit },
+    // lightningcss serializes each visited rule with its whole subtree, and a
+    // layer block holds most of the sheet. A layer block left empty is not
+    // visited: lightningcss prints it as a `@layer name;` statement, which
+    // keeps the layer order. Without pruning only style rules die.
+    Rule: prune
+      ? Object.fromEntries(PRUNED.map((type) => [type, enter]))
+      : { style: enter },
+    RuleExit: { style: exit },
     Selector(selector) {
       const compiled = compileSelector(selector, pinned, words);
       if (!compiled) return [];
@@ -155,6 +157,20 @@ export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
     },
   };
 }
+
+/** Rule types the prune can delete, every one but `layer-block`. */
+const PRUNED = [
+  "style",
+  "keyframes",
+  "property",
+  "media",
+  "supports",
+  "container",
+  "scope",
+  "starting-style",
+  "moz-document",
+  "nesting",
+] as const;
 
 interface Frame {
   key: string;
