@@ -90,6 +90,12 @@
     }
   }
 
+  /* data-position="static" lets the header scroll away with the page. It stays
+     positioned, so the folded panel still hangs from it. */
+  .site-header[data-position="static"] {
+    position: relative;
+  }
+
   .site-header[data-scroll~="hide"] {
     transition: translate var(--duration) var(--ease-out);
   }
@@ -145,17 +151,33 @@
     }
   }
 
-  @media (min-width: 48rem) {
-    .site-nav + .site-links {
-      display: none;
-    }
-  }
-
   .site-actions {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     margin-inline-start: auto;
+  }
+
+  /* data-fold="only" marks a link item shown only in the folded panel, and
+     data-fold="hide" an action hidden once the links fold: a site moves its
+     header buttons into the panel by marking both copies. */
+  @media (min-width: 48rem) {
+    .site-nav + .site-links,
+    .site-links > [data-fold="only"] {
+      display: none;
+    }
+
+    /* data-align="end" sets the links at the end of the bar, before the
+       actions. */
+    .site-header[data-align="end"] {
+      & > .site-links {
+        margin-inline-start: auto;
+      }
+
+      & > .site-links + .site-actions {
+        margin-inline-start: 0;
+      }
+    }
   }
 
   /* The menu button of either shell: hidden until the links fold. */
@@ -180,6 +202,40 @@
       width: 1rem;
       height: 1rem;
     }
+
+    /* The bars meet in the middle, then turn into an X; closing runs the
+       same steps backwards. The transition of the state being entered runs,
+       so each state lists its own order. */
+    & path {
+      transform-box: fill-box;
+      transform-origin: center;
+      --_step: var(--duration);
+      transition:
+        rotate var(--_step) var(--ease-in-out),
+        translate var(--_step) var(--ease-in-out) var(--_step),
+        opacity 0s linear var(--_step);
+    }
+
+    &[aria-expanded="true"] path {
+      transition:
+        translate var(--_step) var(--ease-in-out),
+        rotate var(--_step) var(--ease-in-out) var(--_step),
+        opacity 0s linear var(--_step);
+
+      &:nth-child(1) {
+        translate: 0 3.5px;
+        rotate: 45deg;
+      }
+
+      &:nth-child(2) {
+        opacity: 0;
+      }
+
+      &:nth-child(3) {
+        translate: 0 -3.5px;
+        rotate: -45deg;
+      }
+    }
   }
 
   .site-menu {
@@ -199,27 +255,26 @@
       display: inline-grid;
     }
 
-    .site-nav {
-      display: none;
-    }
-
     /* The header's backdrop filter makes it the box the panel is placed in,
-       so the panel takes its height from the window. */
+       so the panel takes its height from the window. --drawer-height: auto
+       makes it a dropdown as tall as its links. */
     .site-links {
       position: absolute;
       inset: 100% 0 auto;
       z-index: var(--z-drawer);
-      height: calc(100dvh - var(--header-height));
+      height: var(--drawer-height, calc(100dvh - var(--header-height)));
+      max-height: calc(100dvh - var(--header-height));
       overflow-y: auto;
       overscroll-behavior: contain;
       flex-direction: column;
       align-items: stretch;
       gap: 0;
       padding: var(--space-4) var(--page-margin);
+      border-bottom: var(--drawer-edge, 0);
       background: var(--surface);
       opacity: 0;
       visibility: hidden;
-      translate: 0 calc(var(--space-2) * -1);
+      translate: 0 calc(var(--drawer-shift, var(--space-2)) * -1);
       --_close: var(--nav-panel-exit, var(--duration-fast));
       --_open: var(--nav-panel-duration, var(--duration-fast))
         var(--nav-panel-ease, var(--ease-out));
@@ -834,5 +889,16 @@
   .prose th {
     color: var(--fg-muted);
     font-weight: var(--weight-strong);
+  }
+}
+
+/* The folded header hides a control whatever component it is, so this rule
+   sits in the layer after the components that set their own display. */
+@layer rising-components {
+  @media (max-width: 47.99rem) {
+    .site-nav,
+    .site-actions > [data-fold="hide"] {
+      display: none;
+    }
   }
 }

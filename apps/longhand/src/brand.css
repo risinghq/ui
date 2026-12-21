@@ -1,0 +1,108 @@
+@import "@risinghq/ui/theme.css";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/crimson-pro";
+@import "@fontsource-variable/crimson-pro/wght-italic.css";
+
+/* Longhand: white paper, grey panels, ink bands, one brick red. A sans for
+   headings and controls, a book serif for reading. */
+@layer rising-brand {
+  :root,
+  [data-context] {
+    --hue: 30;
+    --tint: 0;
+    --accent-hue: 30;
+    --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+    --serif: "Crimson Pro Variable", ui-serif, Georgia, serif;
+    --text-display: clamp(2rem, 1.2rem + 3.2vw, 3.75rem);
+    --display-weight: 620;
+    --display-tracking: -0.02em;
+    --heading-weight: 620;
+    --heading-tracking: -0.015em;
+    --heading-display-measure: 14ch;
+    --heading-display-leading: 1.12;
+    --heading-section-measure: 22ch;
+    --heading-section-size: clamp(1.75rem, 1.2rem + 2vw, 3.25rem);
+    --heading-section-leading: 1.12;
+    --heading-item-size: clamp(1.375rem, 1.1rem + 0.9vw, 2rem);
+    --heading-item-leading: 1.18;
+    --eyebrow-font: var(--font-sans);
+    --eyebrow-size: 0.6875rem;
+    --eyebrow-weight: 600;
+    --eyebrow-leading: 1.4;
+    --eyebrow-tracking: 0.08em;
+    --eyebrow-transform: uppercase;
+    --copy-gap: 1.25rem;
+    --copy-eyebrow-gap: 0.75rem;
+    --lead-font: var(--serif);
+    --lead-size: 1.1875rem;
+    --lead-leading: 1.6;
+    --lead-measure: 36rem;
+    --pair-gap: clamp(2rem, 5vw, 5rem);
+    --title-weight: 600;
+    --label-weight: 600;
+    --page-width: 76rem;
+    --page-margin: clamp(1.25rem, 4vw, 2rem);
+    --header-height: 4.875rem;
+    --radius-scale: 0.3;
+    --button-radius: 2px;
+    --control-sm-base: 2.25rem;
+    --control-base: 2.875rem;
+    --control-lg-base: 4rem;
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    --duration-fast: 150ms;
+    --duration: 200ms;
+    --hover-scale: 1;
+    --press-scale: 0.98;
+    --card-shadow: 0 0 #0000;
+    --control-shadow: 0 0 #0000;
+    --surface: light-dark(#fff, oklch(0.17 0.004 30));
+    --surface-sunken: light-dark(#fafafa, oklch(0.205 0.005 30));
+    --surface-raised: light-dark(#fff, oklch(0.235 0.006 30));
+    --fg: light-dark(#111, oklch(0.95 0.004 30));
+    --fg-muted: light-dark(#5c5c5c, oklch(0.76 0.006 30));
+    --nav-size: 0.9375rem;
+    --nav-panel-duration: 150ms;
+    --nav-panel-ease: var(--ease-in-out);
+    --nav-panel-exit: 0ms;
+    --drawer-height: auto;
+    --drawer-shift: 0.875rem;
+    --drawer-edge: 1px solid var(--border);
+  }
+
+  @media (max-width: 47.99rem) {
+    :root {
+      --header-height: 3.875rem;
+    }
+  }
+
+  /* The kit derives the action colours again on every ground, so the brand
+     sets them there too. */
+  :root,
+  [data-context],
+  [data-ground] {
+    --primary: light-dark(#c52100, oklch(0.56 0.19 33));
+    --primary-hover: light-dark(#e62e3e, oklch(0.68 0.19 25));
+    --on-primary: #fff;
+    --brick: light-dark(#c52100, oklch(0.7 0.17 33));
+    --eyebrow-color: var(--brick);
+  }
+
+  /* The ink bands hold their colour in light and dark. */
+  [data-ground="ink"] {
+    color-scheme: dark;
+    --surface: #111;
+    --surface-raised: #1c1c1c;
+    --surface-sunken: #0a0a0a;
+    --fg: #fafafa;
+    --fg-muted: #b5b5b5;
+    --primary: #c52100;
+    --primary-hover: #e62e3e;
+    --on-primary: #fff;
+    --brick: #ff6a4d;
+  }
+
+  [data-ground="paper"] {
+    --surface: light-dark(#fafafa, oklch(0.205 0.005 30));
+    --surface-raised: light-dark(#fff, oklch(0.235 0.006 30));
+  }
+}

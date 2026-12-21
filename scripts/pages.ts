@@ -1,5 +1,6 @@
 // Loads every built page in headless Chrome, in each colour scheme, at a phone
-// and a desktop width. Fails on text below WCAG AA contrast, on a link to a
+// and a desktop width. Fails on a page that scrolls sideways, on text below
+// WCAG AA contrast, on a link to a
 // page or an anchor that does not exist, on an error the page throws, and on a
 // page with a menu button that the keyboard cannot use.
 // `bun scripts/pages.ts REGEX` checks only the paths that match.
@@ -144,6 +145,36 @@ function lowContrast(): string[] {
   return failures;
 }
 
+/**
+ * The element that reaches furthest past the right edge when the page scrolls
+ * sideways, or undefined when it does not. Runs in the page.
+ */
+function wideElement(): string | undefined {
+  const edge = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth <= edge) return undefined;
+  let widest: Element | undefined;
+  let right = edge;
+  // What a scroll container holds scrolls inside it, so the walk skips it.
+  const walker = document.createTreeWalker(
+    document.body,
+    NodeFilter.SHOW_ELEMENT,
+    (node) =>
+      node.parentElement !== document.body &&
+      getComputedStyle(node.parentElement!).overflowX !== "visible"
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_ACCEPT,
+  );
+  while (walker.nextNode()) {
+    const element = walker.currentNode as Element;
+    // The keyboard check may have scrolled the page sideways to a focused control.
+    const end = element.getBoundingClientRect().right + scrollX;
+    if (end > right) [widest, right] = [element, end];
+  }
+  if (!widest) return `the page is wider than ${edge}px`;
+  const name = widest.getAttribute("class") ?? "";
+  return `<${widest.localName}> "${name}" ends at ${Math.round(right)}px of ${edge}px`;
+}
+
 const idsByFile = new Map<string, Set<string>>();
 /** Whether the built page has an element with this id. */
 function hasAnchor(file: string, id: string): boolean {
@@ -265,6 +296,8 @@ async function checkPage(
   });
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
+    const overflow = await page.evaluate(wideElement);
+    if (overflow) failures.add(`overflow: ${overflow} (${width}px)`);
     for (const colorScheme of SCHEMES) {
       await page.emulateMedia({ colorScheme });
       for (const failure of await page.evaluate(lowContrast))

@@ -16,12 +16,11 @@ import { cx } from "./cx.ts";
 function MenuIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path
-        d="M2 4.5h12M2 8h12M2 11.5h12"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        <path d="M2 4.5h12" />
+        <path d="M2 8h12" />
+        <path d="M2 11.5h12" />
+      </g>
     </svg>
   );
 }
@@ -294,6 +293,10 @@ export type SiteHeaderProps = ComponentProps<"header"> & {
   scroll?: "lift" | "hide" | "lift hide";
   /** "stagger" slides the folded links in one after another. */
   drawer?: "stagger";
+  /** "static" lets the header scroll away with the page. */
+  position?: "static";
+  /** "end" sets the links at the end of the bar, before the actions. */
+  align?: "end";
 };
 
 /** The marketing header, first inside Site. */
@@ -305,6 +308,8 @@ export function SiteHeader({
   actions,
   scroll,
   drawer,
+  position,
+  align,
   ...rest
 }: SiteHeaderProps) {
   useShell();
@@ -314,6 +319,8 @@ export function SiteHeader({
       className={cx("site-header", className)}
       data-scroll={scroll}
       data-drawer={drawer}
+      data-position={position}
+      data-align={align}
     >
       {logo}
       {menu ? <div className="site-nav">{menu}</div> : null}

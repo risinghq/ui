@@ -9,7 +9,8 @@
     "packages/solid/tests",
     "apps/site/src/solid",
     "apps/site/examples",
-    "apps/demo/src"
+    "apps/demo/src",
+    "apps/longhand/src"
   ],
   "exclude": []
 }

@@ -75,6 +75,18 @@ describe("uiVisitor", () => {
     );
   });
 
+  it("keeps a slot whose name a script joins from a component and a part", () => {
+    const css = `
+      [data-slot="command-item-icon"] { color: red }
+      [data-slot="command-group"] { color: blue }
+      [data-slot="slot-component"] { color: green }
+    `;
+    const markup = `<div data-slot><script>slot({component:"command"},"item-icon")</script>`;
+    expect(compile(css, {}, markup)).toBe(
+      "[data-slot=command-item-icon]{color:red}",
+    );
+  });
+
   it("keeps a dead argument that sets a pseudo-class's specificity", () => {
     const css = `
       :is(#gone, .used) { color: red }

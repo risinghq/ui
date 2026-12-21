@@ -1,0 +1,330 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import Base from "../Base.astro";
+import { bookHref, books } from "../data/books.ts";
+import { episodeHref, episodes } from "../data/episodes.ts";
+import { perks } from "../data/perks.ts";
+import { href } from "../data/site.ts";
+import Cover from "../parts/Cover.astro";
+import Perk from "../parts/Perk.astro";
+import ShowArt from "../parts/ShowArt.astro";
+import { Signup } from "../Signup.tsx";
+
+const press = ["The Morning Ledger", "Northwind Review", "Atlas Weekly", "The Field"];
+---
+
+<Base
+  title="Longhand | Ideas for work and life"
+  description="Essays, a podcast and a Sunday newsletter about thinking clearly and making better decisions."
+>
+  <section class="opening">
+    <div class="page">
+      <div class="opening-copy">
+        <h1 data-slot="heading" data-size="display">Ideas That Last for Work and Life</h1>
+        <p class="serif">
+          Join the readers who start each week with Sunday Notes. Five ideas, one
+          question, and nothing you have to read twice.
+        </p>
+      </div>
+      <div class="offer" data-ground="paper">
+        <div class="offer-covers">
+          <div class="back"><Cover book={books[1]} size="sm" /></div>
+          <div class="front"><Cover book={books[0]} size="sm" /></div>
+        </div>
+        <div class="offer-form">
+          <Signup label="Email address" client:visible />
+          <p class="serif">
+            <strong>Bonus:</strong> the first chapter of <em>Slow Ink: Thinking Clearly
+            on Paper</em>, sent with your first issue.
+          </p>
+        </div>
+      </div>
+      <div class="press">
+        <p>As read in:</p>
+        <ul>{press.map((name) => <li>{name}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="show" data-ground="paper">
+    <div class="page">
+      <div class="show-card">
+        <a href={href.podcast} class="show-art-link" aria-label="The Long Answer podcast"><ShowArt /></a>
+        <blockquote class="serif">“The rare podcast where the guest gets to finish the thought.”</blockquote>
+        <p class="serif">
+          <a href={href.podcast}>The Long Answer</a> is a conversation with people who
+          think for a living, about how they work, decide and learn.
+        </p>
+        <a class="listen" href={href.podcast}>
+          <span>Listen now on</span>
+          <strong>Every podcast app</strong>
+        </a>
+      </div>
+      <div class="show-list">
+        <h2>Recent podcast episodes:</h2>
+        <ul class="rows">
+          {
+            episodes.map((episode) => (
+              <li><a href={episodeHref(episode)}>{episode.title}</a></li>
+            ))
+          }
+        </ul>
+        <a class="more" href={href.podcast}>See all episodes</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="books">
+    <div class="page">
+      <p data-slot="eyebrow">Books</p>
+      <h2 data-slot="heading" data-size="section">Short Books That Help You Think on Paper</h2>
+      <ul class="book-rows">
+        {
+          books.map((book) => (
+            <li class="book-row" data-ground="paper">
+              <a href={bookHref(book)} class="book-cover" tabindex="-1" aria-hidden="true">
+                <Cover book={book} />
+              </a>
+              <div>
+                <h3 data-slot="heading" data-size="item">
+                  {book.title}: {book.subtitle}
+                </h3>
+                <p class="serif">{book.pitch}</p>
+                <p class="order">
+                  <LinkButton variant="primary" href={bookHref(book)}>Order Now</LinkButton>
+                  <span class="serif">or</span>
+                  <a class="more" href={bookHref(book)}>Learn more</a>
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="members" data-ground="ink">
+    <div class="page">
+      <div class="members-head">
+        <div>
+          <p data-slot="eyebrow">Longhand Members</p>
+          <h2 data-slot="heading" data-size="item">
+            Think better. Decide with less noise. Keep the ideas that matter.
+          </h2>
+        </div>
+        <LinkButton variant="primary" href={href.membership}>Become a Longhand Member</LinkButton>
+      </div>
+      <ul class="perks">{perks.map((perk) => <li><Perk {...perk} /></li>)}</ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .opening {
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 6vw, 5rem);
+
+    & .page {
+      display: grid;
+      gap: clamp(1.5rem, 3vw, 2.25rem);
+    }
+  }
+
+  .opening-copy {
+    display: grid;
+    align-items: end;
+    gap: 1.5rem;
+
+    & h1 {
+      max-width: 13ch;
+    }
+
+    & p {
+      max-width: 28rem;
+    }
+
+    @media (min-width: 56rem) {
+      grid-template-columns: 1fr 1fr;
+      padding-inline: 0.5rem;
+    }
+  }
+
+  .offer {
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+
+    @media (min-width: 56rem) {
+      grid-template-columns: 2fr 3fr;
+    }
+  }
+
+  .offer-covers {
+    position: relative;
+    width: min(15rem, 70%);
+    margin-inline: auto;
+
+    & .front {
+      position: relative;
+      width: 72%;
+    }
+
+    & .back {
+      position: absolute;
+      top: 6%;
+      right: 0;
+      width: 64%;
+    }
+  }
+
+  .offer-form {
+    display: grid;
+    gap: 1rem;
+    max-width: 30rem;
+
+    & > p {
+      font-size: 1rem;
+    }
+  }
+
+  .press {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem 3rem;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+
+    & ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem 2.5rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    & li {
+      color: var(--fg);
+      font: 600 1.0625rem / 1 var(--serif);
+      opacity: 0.8;
+    }
+  }
+
+  .show {
+    padding-block: clamp(3.5rem, 7vw, 5.5rem);
+
+    & .page {
+      display: grid;
+      gap: clamp(2.5rem, 6vw, 5rem);
+
+      @media (min-width: 56rem) {
+        grid-template-columns: 16rem 1fr;
+      }
+    }
+  }
+
+  .show-card {
+    display: grid;
+    gap: 1rem;
+    max-width: 18rem;
+    text-align: center;
+
+    & blockquote {
+      margin: 0.5rem 0 0;
+      font-size: 1.125rem;
+      font-style: italic;
+    }
+
+    & p {
+      font-size: 0.9375rem;
+    }
+  }
+
+  .listen {
+    display: grid;
+    padding: 0.75rem;
+    background: var(--surface-raised);
+    color: var(--fg);
+    text-decoration: none;
+
+    & span {
+      color: var(--fg-muted);
+      font-size: 0.75rem;
+    }
+
+    &:hover strong {
+      color: var(--primary);
+    }
+  }
+
+  .show-list h2 {
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .books {
+    padding-block: clamp(4rem, 9vw, 7rem);
+
+    & h2 {
+      margin-block: 0.75rem clamp(2rem, 4vw, 3rem);
+      max-width: 18ch;
+    }
+  }
+
+  .book-rows {
+    display: grid;
+    gap: 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .book-row {
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+    padding: clamp(2rem, 6vw, 4rem);
+
+    & .book-cover {
+      width: min(12rem, 60%);
+      margin-inline: auto;
+    }
+
+    & h3 {
+      max-width: 22ch;
+    }
+
+    & .serif {
+      margin-block: 1rem 1.5rem;
+    }
+
+    @media (min-width: 56rem) {
+      grid-template-columns: 2fr 3fr;
+    }
+  }
+
+  .order {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .members {
+    padding-block: clamp(4rem, 9vw, 7rem);
+
+    & h2 {
+      max-width: 22ch;
+      margin-top: 0.75rem;
+      font-size: var(--heading-section-size);
+    }
+  }
+
+  .members-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+</style>

@@ -27,7 +27,12 @@
       "rules": { "react/no-array-index-key": "off" }
     },
     {
-      "files": ["packages/solid/**", "apps/demo/**", "apps/site/src/solid/**"],
+      "files": [
+        "packages/solid/**",
+        "apps/demo/**",
+        "apps/longhand/**",
+        "apps/site/src/solid/**"
+      ],
       "rules": { "react/jsx-no-constructed-context-values": "off" }
     }
   ],

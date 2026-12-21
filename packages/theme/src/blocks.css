@@ -282,6 +282,15 @@
     align-items: flex-start;
     gap: var(--copy-gap, var(--space-5));
 
+    /* An eyebrow labels the title under it, so a brand may set it closer
+       than the copy's other parts. */
+    & > [data-slot="eyebrow"] {
+      margin-block-end: calc(
+        var(--copy-eyebrow-gap, var(--copy-gap, var(--space-5))) -
+          var(--copy-gap, var(--space-5))
+      );
+    }
+
     & > [data-slot="actions"] {
       margin-block-start: var(--space-2);
     }
@@ -334,7 +343,9 @@
   [data-slot="lead"] {
     max-width: var(--lead-measure, 40ch);
     color: var(--lead-color, var(--fg-muted));
+    font-family: var(--lead-font);
     font-size: var(--lead-size, var(--text-lg));
+    line-height: var(--lead-leading);
     text-wrap: var(--lead-wrap, pretty);
   }
 

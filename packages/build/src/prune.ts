@@ -9,9 +9,8 @@ import { transform } from "lightningcss";
 
 import { checkContrast } from "./contrast.ts";
 import { foldConstants, varDefinitions, varReads } from "./fold.ts";
-import { uiVisitor } from "./index.ts";
+import { addWords, uiVisitor } from "./index.ts";
 
-const WORD = /[\w-]+/g;
 const LICENSE = /\/\*![\s\S]*?\*\//g;
 const COMMENT = /<!--[\s\S]*?-->/g;
 const TAG = /<([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
@@ -38,10 +37,6 @@ const PROSE = new Set([
 
 /** An inline script or style: its name, its attributes and its body. */
 export const RAW_TEXT = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi;
-
-export function addWords(words: Set<string>, text: string): void {
-  for (const word of text.match(WORD) ?? []) words.add(word);
-}
 
 /**
  * Adds the words a page's markup can match: tag names, attribute names,

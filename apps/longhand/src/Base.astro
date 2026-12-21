@@ -1,0 +1,87 @@
+---
+import "./brand.css";
+import "./site.css";
+import { SkipLink } from "@risinghq/ui/solid/shell";
+import { bookHref, books } from "./data/books.ts";
+import { episodeHref, episodes } from "./data/episodes.ts";
+import { href } from "./data/site.ts";
+import { Header } from "./Header.tsx";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const columns = [
+  {
+    title: "Essays",
+    links: [
+      { label: "All essays", href: href.essays },
+      { label: "The best of Longhand", href: href.best },
+    ],
+  },
+  {
+    title: "Podcast",
+    links: [
+      { label: "All episodes", href: href.podcast },
+      ...episodes.slice(0, 2).map((e) => ({ label: e.title, href: episodeHref(e) })),
+    ],
+  },
+  { title: "Books", links: books.map((b) => ({ label: b.title, href: bookHref(b) })) },
+  {
+    title: "Newsletter",
+    links: [
+      { label: "Sunday Notes", href: href.newsletter },
+      { label: "Sponsor", href: href.sponsor },
+    ],
+  },
+  {
+    title: "About",
+    links: [
+      { label: "About Longhand", href: href.about },
+      { label: "Membership", href: href.membership },
+      { label: "Log In", href: href.login },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23c52100'/></svg>" />
+  </head>
+  <body class="site">
+    <SkipLink />
+    <Header path={path} client:load />
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="footer-columns">
+        {
+          columns.map((column) => (
+            <section>
+              <h2>{column.title}</h2>
+              <ul>
+                {column.links.map((link) => (
+                  <li><a href={link.href}>{link.label}</a></li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+      <div class="footer-bottom">
+        <span>Longhand is not a real company. Its site is a demo of @risinghq/ui.</span>
+        <a href={href.about}>About this demo</a>
+      </div>
+    </footer>
+  </body>
+</html>

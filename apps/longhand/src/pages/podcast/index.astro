@@ -1,0 +1,106 @@
+---
+import Base from "../../Base.astro";
+import { episodeHref, episodes } from "../../data/episodes.ts";
+import ShowArt from "../../parts/ShowArt.astro";
+---
+
+<Base title="The Long Answer | Longhand" description="A podcast with people who think for a living, about how they work, decide and learn.">
+  <section class="head">
+    <div class="page show-head">
+      <div class="art"><ShowArt /></div>
+      <div data-slot="copy">
+        <p data-slot="eyebrow">Podcast</p>
+        <h1 data-slot="heading" data-size="display">The Long Answer</h1>
+        <p data-slot="lead">
+          Conversations with editors, investors, teachers and surgeons about the habits
+          behind their work. A new episode every other Tuesday.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="episodes">
+    <div class="page">
+      <h2 class="visually-hidden">Episodes</h2>
+      <ul>
+        {
+          episodes.map((episode) => (
+            <li>
+              <a href={episodeHref(episode)}>
+                <span class="number">No. {episode.number}</span>
+                <span>
+                  <strong>{episode.title}</strong>
+                  <span class="serif">{episode.guest}, {episode.minutes} minutes</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .show-head {
+    --copy-gap: 1rem;
+
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+
+    & .art {
+      width: min(14rem, 60%);
+    }
+
+    @media (min-width: 48rem) {
+      grid-template-columns: 14rem 1fr;
+      gap: 3rem;
+
+      & .art {
+        width: auto;
+      }
+    }
+  }
+
+  .episodes {
+    padding-bottom: clamp(4rem, 8vw, 6rem);
+
+    & ul {
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border);
+    }
+
+    & a {
+      display: grid;
+      grid-template-columns: 5rem 1fr;
+      gap: 1rem;
+      padding-block: 1.75rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--fg);
+      text-decoration: none;
+
+      &:hover strong {
+        color: var(--brick);
+      }
+    }
+
+    & strong {
+      display: block;
+      font-size: var(--text-xl);
+      font-weight: 600;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    & .serif {
+      color: var(--fg-muted);
+    }
+  }
+
+  .number {
+    color: var(--brick);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 2;
+  }
+</style>

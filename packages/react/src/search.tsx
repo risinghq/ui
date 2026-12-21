@@ -21,6 +21,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { CommandRows } from "./command.tsx";
+import { Magnifier } from "./icons.tsx";
 
 export type SearchProps = {
   /** Commands and groups; a command's value is the URL it opens. */
@@ -30,6 +31,8 @@ export type SearchProps = {
   /** The trigger's text and the dialog's title. */
   label?: string;
   placeholder?: string;
+  /** "field" shows the label and shortcut; "icon" a magnifier named by the label. */
+  trigger?: "field" | "icon";
 };
 
 const typing = (target: EventTarget | null) =>
@@ -41,6 +44,7 @@ export function Search({
   emptyItems,
   label = "Search",
   placeholder,
+  trigger = "field",
 }: SearchProps) {
   const [open, setOpen] = useState(false);
 
@@ -56,10 +60,21 @@ export function Search({
 
   return (
     <Dialog open={open} onOpenChange={(next) => setOpen(next)}>
-      <DialogTrigger className="search-open" shortcut="mod+k">
-        {label}
-        <DialogShortcut />
-      </DialogTrigger>
+      {trigger === "icon" ? (
+        <DialogTrigger
+          className="search-open"
+          data-trigger="icon"
+          shortcut="mod+k"
+          aria-label={label}
+        >
+          <Magnifier />
+        </DialogTrigger>
+      ) : (
+        <DialogTrigger className="search-open" shortcut="mod+k">
+          {label}
+          <DialogShortcut />
+        </DialogTrigger>
+      )}
       <DialogBackdrop />
       <DialogContent className="search">
         <DialogTitle className="visually-hidden">{label}</DialogTitle>
