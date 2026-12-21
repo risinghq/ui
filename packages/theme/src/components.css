@@ -675,9 +675,12 @@
     scrollbar-width: none;
   }
 
+  /* The base hangs a tab 1px over the list's edge. This list scrolls, so an
+     overhang would scroll it. */
   [data-slot="tabs-tab"] {
     position: relative;
     flex-shrink: 0;
+    margin-block-end: 0;
     padding: var(--space-2) var(--space-3);
     border: 0;
     border-radius: var(--radius-tab);
