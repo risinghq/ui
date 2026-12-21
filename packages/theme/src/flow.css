@@ -87,11 +87,28 @@
     cursor: crosshair;
     touch-action: none;
 
-    /* A port is easier to catch than it looks. */
+    /* A port is easier to catch than it looks. Its catch area stops at the
+       node's edge, so the node's face stays free to drag at any zoom. */
     &::before {
       content: "";
       position: absolute;
-      inset: -0.5rem;
+      inset: calc(var(--flow-catch, 0.5rem) * -1);
+    }
+
+    &[data-direction="down"][data-side="in"]::before {
+      inset-block-end: 50%;
+    }
+
+    &[data-direction="down"][data-side="out"]::before {
+      inset-block-start: 50%;
+    }
+
+    &[data-direction="right"][data-side="in"]::before {
+      inset-inline-end: 50%;
+    }
+
+    &[data-direction="right"][data-side="out"]::before {
+      inset-inline-start: 50%;
     }
 
     &:hover,
@@ -260,8 +277,8 @@
   }
 
   @media (pointer: coarse) {
-    [data-slot="flow-port"]::before {
-      inset: -1rem;
+    [data-slot="flow-port"] {
+      --flow-catch: 1rem;
     }
 
     [data-slot="flow-tool"],
