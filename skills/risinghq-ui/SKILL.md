@@ -126,6 +126,7 @@ Look the need up here before you write a part by hand. Paths are under
 | A passing message                           | `toast`                                       | `Toaster`, `toast` from `/overlay`                                                           |
 | Places, routes or regions on a map          | `map`                                         | `MapView` from `/map`                                                                        |
 | A pipeline or flow chart, edited or viewed  | `flow`                                        | `Flow`, `FlowCanvas`, `FlowTools` from `/flow`                                               |
+| A whiteboard: shapes, arrows, pen and text  | `canvas`                                      | `Canvas`, `CanvasBoard`, `CanvasTools`, `CanvasActions` from `/canvas`                       |
 | Events in order, the progress of an order   | `timeline`                                    | `Timeline` from `/timeline`                                                                  |
 | A task or form in steps                     | `stepper`                                     | `Stepper` from `/stepper`                                                                    |
 | Files or items inside items                 | `tree`                                        | `Tree` from `/tree`                                                                          |

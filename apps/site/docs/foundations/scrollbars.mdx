@@ -15,6 +15,18 @@ Put the attribute on `<html>` to style the page's own scrollbar.
 <html data-scrollbar="thin"></html>
 ```
 
+## Gutter
+
+The page keeps room for its scrollbar, so its layout does not move sideways
+between short and long pages. A full-screen app that never scrolls gives that
+room back with `--scrollbar-gutter`.
+
+```css
+:root {
+  --scrollbar-gutter: auto;
+}
+```
+
 ## Colours
 
 Every scrollbar takes its colours from two tokens. The thumb is the text colour

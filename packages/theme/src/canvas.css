@@ -1,0 +1,334 @@
+/* The look of a Canvas: its board, shapes, selection and toolbars.
+
+   A site sets its height, text font and frame through --canvas-height,
+   --canvas-font, --canvas-border and --canvas-radius, on the root or on
+   anything around it. Each palette name maps to a colour through
+   --canvas-color on its [data-color]; a site adds a name by adding that
+   rule. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="canvas"] {
+    --canvas-ink: var(--fg);
+    --canvas-red: var(--danger);
+    --canvas-blue: light-dark(oklch(0.55 0.16 255), oklch(0.74 0.13 250));
+    --canvas-green: var(--success);
+    --canvas-amber: var(--warning);
+    --canvas-stroke: 2px;
+    position: relative;
+    display: grid;
+    block-size: var(--canvas-height, 28rem);
+    overflow: clip;
+    color: var(--fg);
+    background: var(--surface-sunken);
+    border: var(--canvas-border, 1px solid var(--border));
+    border-radius: var(--canvas-radius, var(--radius-card));
+  }
+
+  [data-slot="canvas"] [data-color] {
+    --canvas-color: var(--canvas-ink);
+  }
+
+  [data-slot="canvas"] [data-color="red"] {
+    --canvas-color: var(--canvas-red);
+  }
+
+  [data-slot="canvas"] [data-color="blue"] {
+    --canvas-color: var(--canvas-blue);
+  }
+
+  [data-slot="canvas"] [data-color="green"] {
+    --canvas-color: var(--canvas-green);
+  }
+
+  [data-slot="canvas"] [data-color="amber"] {
+    --canvas-color: var(--canvas-amber);
+  }
+
+  /* A finger scrolls the page past a canvas until it is working in it. */
+  [data-slot="canvas-surface"] {
+    --canvas-grid: calc(24px * var(--canvas-zoom, 1));
+    min-inline-size: 0;
+    outline: none;
+    touch-action: pan-y;
+    background: radial-gradient(
+        circle,
+        color-mix(in oklch, var(--fg) 14%, transparent) 1px,
+        transparent 1.5px
+      )
+      var(--canvas-x, 0) var(--canvas-y, 0) / var(--canvas-grid)
+      var(--canvas-grid);
+
+    &:focus-within {
+      touch-action: none;
+    }
+  }
+
+  [data-tool="hand"] [data-slot="canvas-surface"],
+  [data-readonly] [data-slot="canvas-surface"] {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  [data-tool]:not([data-tool="select"], [data-tool="hand"])
+    [data-slot="canvas-surface"] {
+    cursor: crosshair;
+  }
+
+  [data-tool="text"] [data-slot="canvas-surface"] {
+    cursor: text;
+  }
+
+  [data-slot="canvas-shape"] {
+    outline: none;
+
+    [data-tool="select"]:not([data-readonly]) & {
+      cursor: move;
+    }
+
+    &[data-editing] {
+      visibility: hidden;
+    }
+  }
+
+  [data-slot="canvas-path"],
+  [data-slot="canvas-draft"] {
+    fill: none;
+    stroke: var(--canvas-color);
+    stroke-width: var(--canvas-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    &[data-filled] {
+      fill: color-mix(in oklch, var(--canvas-color) 18%, transparent);
+    }
+  }
+
+  [data-slot="canvas-shape"]:is([data-type="arrow"], [data-type="line"])
+    [data-slot="canvas-path"],
+  [data-slot="canvas-draft"]:is([data-type="arrow"], [data-type="line"]) {
+    fill: none;
+  }
+
+  [data-slot="canvas-text"] {
+    fill: var(--canvas-color);
+    font-family: var(--canvas-font, var(--font-sans));
+    font-weight: 500;
+  }
+
+  /* A focused or lassoed shape shows its outline through its hit path. */
+  [data-slot="canvas-shape"]:is(:focus-visible, [data-lassoed])
+    [data-slot="canvas-hit"] {
+    stroke: color-mix(in oklch, var(--accent) 35%, transparent);
+    stroke-width: 6px;
+  }
+
+  /* The frame sits inside the zoomed world, so its line divides by the zoom to
+     stay one screen pixel. */
+  [data-slot="canvas-frame"] {
+    outline: calc(1px / var(--canvas-zoom, 1)) solid var(--accent);
+  }
+
+  [data-slot="canvas-handle"] {
+    position: absolute;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    box-sizing: border-box;
+    translate: -50% -50%;
+    scale: calc(1 / var(--canvas-zoom, 1));
+    background: var(--surface-raised);
+    border: 1.5px solid var(--accent);
+    border-radius: 2px;
+    pointer-events: auto;
+
+    /* A handle is easier to catch than it looks. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -0.375rem;
+    }
+
+    &[data-resize-handle="nw"] {
+      inset: 0 auto auto 0;
+    }
+    &[data-resize-handle="n"] {
+      inset: 0 auto auto 50%;
+    }
+    &[data-resize-handle="ne"] {
+      inset: 0 auto auto 100%;
+    }
+    &[data-resize-handle="e"] {
+      inset: 50% auto auto 100%;
+    }
+    &[data-resize-handle="se"] {
+      inset: 100% auto auto 100%;
+    }
+    &[data-resize-handle="s"] {
+      inset: 100% auto auto 50%;
+    }
+    &[data-resize-handle="sw"] {
+      inset: 100% auto auto 0;
+    }
+    &[data-resize-handle="w"] {
+      inset: 50% auto auto 0;
+    }
+  }
+
+  [data-slot="canvas-editor"] {
+    field-sizing: content;
+    min-inline-size: 2ch;
+    margin: 0;
+    padding: 0;
+    font-family: var(--canvas-font, var(--font-sans));
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: pre;
+    color: var(--canvas-color);
+    caret-color: var(--accent);
+    background: none;
+    border: 0;
+    outline: calc(1px / var(--canvas-zoom, 1)) dashed var(--accent);
+    outline-offset: calc(4px / var(--canvas-zoom, 1));
+    resize: none;
+    overflow: hidden;
+  }
+
+  [data-slot="canvas-lasso"] {
+    position: absolute;
+    background: color-mix(in oklch, var(--accent) 12%, transparent);
+    border: 1px solid var(--accent);
+    pointer-events: none;
+  }
+
+  [data-slot="canvas-tools"],
+  [data-slot="canvas-actions"] {
+    position: absolute;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    max-inline-size: calc(100% - 1.5rem);
+    padding: 0.1875rem;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-1);
+  }
+
+  [data-slot="canvas-tools"] {
+    inset-block-start: 0.75rem;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    inline-size: max-content;
+  }
+
+  [data-slot="canvas-actions"] {
+    inset-block-end: 0.75rem;
+    inset-inline-start: 0.75rem;
+  }
+
+  [data-slot="canvas-colors"] {
+    display: flex;
+    align-items: center;
+    padding-inline-start: 0.25rem;
+    margin-inline-start: 0.25rem;
+    border-inline-start: 1px solid var(--border);
+  }
+
+  [data-slot="canvas-tool"],
+  [data-slot="canvas-action"],
+  [data-slot="canvas-color"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--control-sm);
+    block-size: var(--control-sm);
+    padding: 0 0.375rem;
+    font: inherit;
+    color: var(--fg);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-control-sm);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &:active {
+      background: var(--surface-active);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -1px;
+    }
+
+    &[aria-pressed="true"] {
+      color: var(--accent-fg-subtle, var(--accent));
+      background: var(--accent-soft, var(--surface-active));
+    }
+
+    &[aria-disabled="true"] {
+      color: var(--fg-subtle);
+      background: none;
+      cursor: default;
+    }
+  }
+
+  [data-slot="canvas-color"] {
+    padding: 0;
+
+    &::before {
+      content: "";
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+      background: var(--canvas-color);
+      border-radius: 50%;
+    }
+
+    &[aria-pressed="true"] {
+      background: none;
+      box-shadow: inset 0 0 0 1.5px var(--canvas-color);
+    }
+  }
+
+  [data-slot="canvas-zoom"] {
+    min-inline-size: 2.75rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--fg-muted);
+  }
+
+  @media (pointer: coarse) {
+    [data-slot="canvas-tool"],
+    [data-slot="canvas-action"],
+    [data-slot="canvas-color"] {
+      min-inline-size: 2.5rem;
+      block-size: 2.5rem;
+    }
+
+    [data-slot="canvas-handle"] {
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="canvas-path"],
+    [data-slot="canvas-draft"] {
+      stroke: CanvasText;
+    }
+
+    [data-slot="canvas-text"] {
+      fill: CanvasText;
+    }
+
+    [data-slot="canvas-frame"] {
+      border-color: Highlight;
+    }
+  }
+}
