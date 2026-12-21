@@ -584,11 +584,8 @@ export const flow = /* @__PURE__ */ definePrimitive({
     };
   },
   slots: (slot) => ({
-    root: slot<object, { graph: PlacedGraph; readonly: boolean }>({
-      state: (state, { api }) => ({
-        graph: placedGraph(state),
-        readonly: api.readonly(),
-      }),
+    root: slot<object, { readonly: boolean }>({
+      state: (_state, { api }) => ({ readonly: api.readonly() }),
       attrs: (_state, { api }) => ({
         "data-readonly": api.readonly() ? "" : undefined,
       }),
@@ -597,7 +594,15 @@ export const flow = /* @__PURE__ */ definePrimitive({
       })),
       on: { keydown: (event, { api }) => api.shortcut(event) },
     }),
-    canvas: slot({
+    canvas: slot<
+      object,
+      { graph: FlowGraph; readonly: boolean; instructions: string }
+    >({
+      state: (state, { api }) => ({
+        graph: state.value,
+        readonly: api.readonly(),
+        instructions: api.labels().instructions,
+      }),
       attrs: (state) => ({
         tabindex: "-1",
         "data-ready": state.ready ? "" : undefined,
@@ -621,12 +626,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
       bind: (el, { api }) => api.bindSurface(el),
     }),
     world: slot({
-      attrs: (state, { id, api }) => ({
-        role: "listbox",
-        "aria-label": api.label(),
-        "aria-multiselectable": "true",
-        "aria-roledescription": api.labels().canvas,
-        "aria-describedby": `${id}-instructions`,
+      attrs: (state) => ({
         style: css({
           position: "absolute",
           left: 0,
@@ -639,6 +639,16 @@ export const flow = /* @__PURE__ */ definePrimitive({
       live: live<FlowState, any, object>((state, { api }) => ({
         style: api.viewport.style(state),
       })),
+    }),
+    nodes: slot({
+      attrs: (_state, { id, api }) => ({
+        role: "listbox",
+        "aria-label": api.label(),
+        "aria-multiselectable": "true",
+        "aria-roledescription": api.labels().canvas,
+        "aria-describedby": `${id}-instructions`,
+        style: css({ position: "absolute", left: 0, top: 0 }),
+      }),
     }),
     edges: slot({
       attrs: () => ({
@@ -764,8 +774,11 @@ export const flow = /* @__PURE__ */ definePrimitive({
         "data-connect": api.connect.role(state, key),
       })),
       on: {
-        pointerdown: (event, { el, api, key }) =>
-          el && !api.readonly() && api.connect.pointerdown(event, key, el),
+        pointerdown: (event, { el, api, key }) => {
+          if (!el || api.readonly() || event.button !== 0) return;
+          event.stopPropagation();
+          api.connect.pointerdown(event, key, el);
+        },
       },
     }),
     unlink: slot<{ value: string }>({
@@ -826,6 +839,10 @@ export const flow = /* @__PURE__ */ definePrimitive({
       live: live<FlowState, any, object>((state, { api }) => ({
         style: api.lasso.style(state),
       })),
+    }),
+    tools: slot<object, { readonly: boolean }>({
+      state: (_state, { api }) => ({ readonly: api.readonly() }),
+      attrs: () => ({ role: "group" }),
     }),
     tool: slot<{ value: FlowTool }>({
       props: { value: "string" },
