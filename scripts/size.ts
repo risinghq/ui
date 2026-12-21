@@ -23,6 +23,7 @@ const ENTRIES = {
   video: "packages/ui/src/video.ts",
   cycle: "packages/ui/src/cycle.ts",
   marquee: "packages/ui/src/marquee.ts",
+  flow: "packages/ui/src/flow/index.ts",
 };
 
 async function measure(entry: string): Promise<number> {

@@ -194,6 +194,7 @@ export const NAV: Group[] = [
           "A labelled input or textarea with its help text and error.",
         ],
         ["file-drop", "File drop", "Files dropped on a zone or picked."],
+        ["flow", "Flow", "An editable canvas of nodes and connections."],
         ["hover-card", "Hover card", "A preview that opens on hover or focus."],
         ["kbd", "Kbd", "The keys to press, in keycaps."],
         ["list", "List", "Rows of text with a badge, value or action."],

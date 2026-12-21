@@ -86,6 +86,8 @@ type FlowState = {
 const PADDING = 32;
 /** The first view shows the start of a wide flow rather than an unreadable whole. */
 const FIRST_ZOOM = 0.7;
+/** A graph that fits above this zoom opens whole. */
+const SMALLEST_FIRST_ZOOM = 0.6;
 const EMPTY: FlowGraph = { nodes: [], edges: [] };
 const CONTROLS = "a,button,input,select,textarea,[contenteditable]";
 
@@ -354,6 +356,15 @@ export const flow = /* @__PURE__ */ definePrimitive({
       return connect.start(keys[(current + 1) % keys.length]!);
     };
 
+    /** A press belongs to the innermost part that takes it. React hands parts
+        the native event, so stopping it does not keep it from the parts around. */
+    const taken = new WeakSet<Event>();
+    const take = (event: Event): boolean => {
+      if (taken.has(event)) return false;
+      taken.add(event);
+      return true;
+    };
+
     const fit = (first = false): boolean => {
       const { nodes } = graph();
       const bounds = boundsOf(nodes, sizeOf);
@@ -365,9 +376,11 @@ export const flow = /* @__PURE__ */ definePrimitive({
         bottom: bounds.y + bounds.height,
       };
       if (first) {
-        const zoom = Math.min(1, FIRST_ZOOM);
-        const wide = bounds.width * zoom + PADDING * 2 > surface.clientWidth;
+        const wide =
+          bounds.width * SMALLEST_FIRST_ZOOM + PADDING * 2 >
+          surface.clientWidth;
         if (wide) {
+          const zoom = FIRST_ZOOM;
           const start = nodes.reduce((a, b) => (b.x < a.x ? b : a));
           const middle = start.y + sizeOf(start.id).height / 2;
           return viewport.setViewport({
@@ -451,6 +464,8 @@ export const flow = /* @__PURE__ */ definePrimitive({
 
     return {
       labels,
+      take,
+      focusCanvas: () => focusNode(undefined),
       label: () => options().label,
       readonly: () => options().readonly === true,
       move,
@@ -558,7 +573,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
       },
       nodePointerdown(event: PointerEvent, el: HTMLElement, id: string) {
         if (event.button !== 0) return;
-        event.stopPropagation();
+        if (!take(event)) return;
         const control = (event.target as HTMLElement).closest(CONTROLS);
         if (control && el.contains(control)) return;
         if (event.shiftKey || event.metaKey || event.ctrlKey) {
@@ -566,9 +581,11 @@ export const flow = /* @__PURE__ */ definePrimitive({
         } else if (!store.get().selected.includes(id)) {
           selection.choose(id, { reason: "item-press", event });
         }
-        move.pointerdown(event, id, el);
+        if (options().readonly) viewport.pointerdown(event);
+        else move.pointerdown(event, id, el);
       },
       surfacePointerdown(event: PointerEvent, el: HTMLElement) {
+        if (!take(event)) return;
         const target = event.target as Element;
         const edge =
           target.closest("[data-flow-edge]")?.getAttribute("data-flow-edge") ??
@@ -776,8 +793,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
       on: {
         pointerdown: (event, { el, api, key }) => {
           if (!el || api.readonly() || event.button !== 0) return;
-          event.stopPropagation();
-          api.connect.pointerdown(event, key, el);
+          if (api.take(event)) api.connect.pointerdown(event, key, el);
         },
       },
     }),
@@ -808,7 +824,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
         };
       }),
       on: {
-        pointerdown: (event) => event.stopPropagation(),
+        pointerdown: (event, { api }) => api.take(event),
         pointerenter: (event, { store, key }) =>
           event.pointerType === "mouse" && store.set({ hovered: key }),
         pointerleave: (event, { store }) =>
@@ -817,6 +833,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
       press: ({ api, key, store }) => {
         store.set({ hovered: null });
         api.disconnect(key, { reason: "unlink" });
+        api.focusCanvas();
       },
     }),
     wire: slot({
