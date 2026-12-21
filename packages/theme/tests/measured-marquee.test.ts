@@ -83,6 +83,23 @@ describe.each(["react", "solid"])("the %s measured marquee", (framework) => {
     await page.close();
   });
 
+  it("centres its items in a taller row", async () => {
+    const page = await open();
+    await page.addStyleTag({
+      content: '[data-slot="marquee"] { height: 200px }',
+    });
+    const middle = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return box.top + box.height / 2;
+        });
+    expect(await middle("button")).toBe(await middle('[data-slot="marquee"]'));
+    await page.close();
+  });
+
   it("keeps its place when an item grows", async () => {
     const page = await open();
     await expect.poll(() => measure(page)).toMatchObject({ seconds: 3 });
