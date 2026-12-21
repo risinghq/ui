@@ -363,7 +363,12 @@
      child takes its share of the row less the gap, by --pair-start and
      --pair-end, borders included as in a grid track; below it the first
      term is huge and each child takes a line. The pair answers to its own
-     width, not the viewport's. Flipped, it stacks in source order. */
+     width, not the viewport's. Flipped, it stacks in source order.
+
+     The basis sits 1px per share under the share and the children grow by
+     their shares, so the split is computed once over the free space, as a
+     grid computes fr tracks. A basis of exactly the share is rounded on its
+     own and lands a fraction of a pixel off the grid's split. */
   [data-slot="pair"] {
     --pair-share: calc(
       (100% - var(--pair-gap, var(--space-12))) /
@@ -377,21 +382,22 @@
       var(--pair-gap, var(--space-12));
 
     & > * {
-      flex-grow: 1;
       min-width: 0;
     }
 
     & > :first-child {
+      flex-grow: var(--pair-start, 1);
       flex-basis: max(
         (var(--pair-wrap, 48rem) - 100%) * 999,
-        var(--pair-share) * var(--pair-start, 1)
+        (var(--pair-share) - 1px) * var(--pair-start, 1)
       );
     }
 
     & > :last-child {
+      flex-grow: var(--pair-end, 1);
       flex-basis: max(
         (var(--pair-wrap, 48rem) - 100%) * 999,
-        var(--pair-share) * var(--pair-end, 1)
+        (var(--pair-share) - 1px) * var(--pair-end, 1)
       );
     }
 
