@@ -38,6 +38,7 @@
     "./ticker": "./packages/ui/src/ticker.ts",
     "./contents": "./packages/ui/src/contents.ts",
     "./cycle": "./packages/ui/src/cycle.ts",
+    "./narrow": "./packages/ui/src/narrow.ts",
     "./marquee": "./packages/ui/src/marquee.ts",
     "./pages": "./packages/ui/src/pages.ts",
     "./rotator": "./packages/ui/src/rotator.ts",

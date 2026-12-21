@@ -1,7 +1,7 @@
 // A labelled @ui-sdk date picker: a date typed or picked from a calendar.
 // DateField holds one ISO date, DateRangeField a start and an end.
 
-import { isNarrow, onNarrowChange } from "@risinghq/ui";
+import { isNarrow, onNarrowChange } from "@risinghq/ui/narrow";
 
 import "@risinghq/ui/theme/components.css";
 import {
