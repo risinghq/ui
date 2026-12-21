@@ -5,6 +5,7 @@ import {
   boundsOf,
   middleOf,
   nearest,
+  nearestBox,
   placesOf,
 } from "../src/map/geometry.ts";
 
@@ -72,6 +73,26 @@ describe("areas", () => {
 
   test("the popup points at the middle", () => {
     expect(middleOf({ id: "a", shape: square })).toEqual({ lat: 3, lng: 15 });
+  });
+});
+
+describe("a pointer beside a pin", () => {
+  const box = (left: number) => ({
+    left,
+    right: left + 16,
+    top: 0,
+    bottom: 16,
+  });
+  const boxes = [box(0), box(18)];
+
+  test("takes the pin it is nearest to", () => {
+    expect(nearestBox(boxes, { x: 16.5, y: 8 }, 6)).toBe(0);
+    expect(nearestBox(boxes, { x: 17.5, y: 8 }, 6)).toBe(1);
+  });
+
+  test("takes none beyond the margin", () => {
+    expect(nearestBox(boxes, { x: 38, y: 20 }, 6)).toBe(1);
+    expect(nearestBox(boxes, { x: 40, y: 22 }, 6)).toBe(-1);
   });
 });
 

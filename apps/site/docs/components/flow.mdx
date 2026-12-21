@@ -1,5 +1,5 @@
 ---
-parts: [Flow, FlowCanvas, FlowTools]
+parts: [Flow, FlowCanvas, FlowTools, FlowAdd]
 ---
 
 import Live from "../../src/shell/Live.astro";
@@ -25,7 +25,8 @@ A connection that would close a loop is refused unless `loops` is set, and
 
 `FlowCanvas` takes a function that draws the body of a node, and `FlowTools`
 takes the buttons to show. Name a node's `outputs` to give it a port for each
-result. `FlowAdd` adds a node in the middle of the view.
+result. `FlowAdd` adds a node in the middle of the view: its `node` returns what
+the new node holds, and a child replaces the plus and the word.
 
 <Live name="flow/release">
   <Release client:load />

@@ -1,0 +1,2 @@
+/* Unlayered, MapLibre's sheet would beat every rule the kit gives its credit. */
+@import "maplibre-gl/dist/maplibre-gl.css" layer(rising-sdk);

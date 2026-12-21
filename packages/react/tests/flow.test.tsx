@@ -2,7 +2,7 @@ import type { FlowGraph } from "@risinghq/ui/flow";
 import { renderToString } from "react-dom/server";
 import { expect, test } from "vitest";
 
-import { Flow } from "../src/flow.tsx";
+import { Flow, FlowAdd, FlowCanvas, FlowTools } from "../src/flow.tsx";
 
 const GRAPH: FlowGraph = {
   nodes: [
@@ -22,6 +22,21 @@ test("the server sends every step and connection", () => {
   expect(count(html, "flow-edge")).toBe(1);
   expect(html).toContain("Build");
   expect(html).toContain('aria-label="Release"');
+});
+
+test("the button that adds a step says so, in the reader's words", () => {
+  const el = (labels?: { add: string }) => (
+    <Flow label="Release" defaultValue={GRAPH} labels={labels}>
+      <FlowCanvas />
+      <FlowTools>
+        <FlowAdd />
+      </FlowTools>
+    </Flow>
+  );
+  const add = (html: string) =>
+    /data-slot="flow-add"[^>]*>(.*?)<\/button>/s.exec(html)?.[1];
+  expect(add(renderToString(el()))).toContain("Add");
+  expect(add(renderToString(el({ add: "Agregar" })))).toContain("Agregar");
 });
 
 test("a readonly flow offers no way to edit", () => {

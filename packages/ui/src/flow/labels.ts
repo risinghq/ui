@@ -7,6 +7,7 @@ export type FlowLabels = {
   zoomOut: string;
   fit: string;
   tidy: string;
+  add: string;
   /** The role a screen reader speaks for the canvas and for a node. */
   canvas: string;
   node: string;
@@ -33,6 +34,7 @@ export const LABELS: FlowLabels = {
   zoomOut: "Zoom out",
   fit: "Fit the whole flow",
   tidy: "Tidy the layout",
+  add: "Add",
   canvas: "flow",
   node: "node",
   instructions:

@@ -176,6 +176,20 @@ export type FlowAddProps<Data = unknown> = Button & {
 };
 
 /** Adds a node in the middle of the view and moves focus to it. */
-export function FlowAdd<Data = unknown>(props: FlowAddProps<Data>) {
-  return <parts.Add {...(props as object)} />;
+export function FlowAdd<Data = unknown>({
+  children,
+  ...props
+}: FlowAddProps<Data>) {
+  return (
+    <parts.Add {...(props as object)}>
+      {({ add }) =>
+        children ?? (
+          <>
+            <Plus />
+            {add}
+          </>
+        )
+      }
+    </parts.Add>
+  );
 }

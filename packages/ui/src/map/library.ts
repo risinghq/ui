@@ -1,4 +1,4 @@
-import "maplibre-gl/dist/maplibre-gl.css";
+import "./library.css";
 import { Map as MapLibreMap, setWorkerUrl, type MapOptions } from "maplibre-gl";
 
 /**

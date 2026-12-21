@@ -16,6 +16,7 @@ import {
   lineFeatures,
   middleOf,
   nearest,
+  nearestBox,
   placesOf,
   type Direction,
   type MapData,
@@ -337,6 +338,27 @@ export function mountMap(
     return hit?.properties.id as string | undefined;
   };
 
+  /**
+   * A pin catches a pointer that lands just beside it. The map decides this, not
+   * a larger button: pins stand close together, and a larger one would cover its
+   * neighbour.
+   */
+  const pinAt = ({ clientX: x, clientY: y }: MouseEvent) => {
+    const pins = spots().filter((el) => el.dataset.slot === "map-pin");
+    const hit = nearestBox(
+      pins.map((el) => el.getBoundingClientRect()),
+      { x, y },
+      matchMedia("(pointer: coarse)").matches ? 12 : 6,
+    );
+    return pins[hit]?.dataset.spot;
+  };
+
+  /** Opens a pin, or closes the open one. */
+  function toggle(id: string) {
+    clicked = undefined;
+    select(id === options.selected ? null : id);
+  }
+
   async function start() {
     const canvas = slot(root, "map-canvas");
     if (!canvas) return;
@@ -393,6 +415,11 @@ export function mountMap(
       follow();
     });
     target.on("click", (event) => {
+      const pin = pinAt(event.originalEvent);
+      if (pin !== undefined) {
+        toggle(pin);
+        return;
+      }
       const id = areaAt(event.point);
       if (id !== undefined) {
         const { lng, lat } = event.lngLat;
@@ -402,11 +429,11 @@ export function mountMap(
       select(id ?? null);
     });
     target.on("mousemove", (event) => {
-      const id = areaAt(event.point);
+      const pin = pinAt(event.originalEvent);
+      const id = pin ?? areaAt(event.point);
       target.getCanvas().style.cursor = id === undefined ? "" : "pointer";
-      const { lng, lat } = event.lngLat;
       if (id === undefined || id === options.selected) tip();
-      else tip(labelOf(id), { lng, lat });
+      else tip(labelOf(id), pin ? places.get(pin) : event.lngLat);
     });
     target.on("mouseout", () => tip());
   }
@@ -419,8 +446,7 @@ export function mountMap(
   function onClick(event: MouseEvent) {
     const id = spotOf(event)?.dataset.spot;
     if (id !== undefined) {
-      clicked = undefined;
-      select(id === options.selected ? null : id);
+      toggle(id);
     } else if (
       event.target instanceof Element &&
       event.target.closest('[data-slot="map-popup-close"]')

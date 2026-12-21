@@ -18,9 +18,11 @@
  * unused `@keyframes` or `@property`, and every rule or block left empty.
  *
  * A name is used when it appears as a word in a content file, as in
- * Tailwind's content scan. A class or attribute value built by concatenation
- * at run time is not seen; write it whole in the source. List every file that
- * renders markup, including kit components the app renders.
+ * Tailwind's content scan. A name a script builds at run time counts when the
+ * file holds its start up to a hyphen, as `cal-${part}` or `"cal-" + part`, and
+ * `dataset.fooBar` names `data-foo-bar`. A name with no such start is not seen;
+ * write it whole in the source. List every file that renders markup, including
+ * kit components the app renders.
  */
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -70,14 +72,20 @@ type Pinned = ReadonlyMap<string, string | undefined>;
 
 const WORD = /[\w-]+/g;
 const STRING = /(["'`])([\w-]+)\1/g;
+const PREFIX = /(?<![\w-])([A-Za-z][\w-]*-)\$\{/g;
+const DATASET = /\bdataset(?:\.|\[["'`])([A-Za-z]\w*)/g;
 
 /**
- * Adds every word of a text, and each whole string literal again as `"name`:
- * a quoted name can be one a script joins into a longer name at runtime.
+ * Adds every word of a text, and each whole string literal and each template
+ * prefix again as `"name`: a script can join either into a longer name at
+ * runtime.
  */
 export function addWords(words: Set<string>, text: string): void {
   for (const word of text.match(WORD) ?? []) words.add(word);
   for (const [, , name] of text.matchAll(STRING)) words.add(`"${name}`);
+  for (const [, prefix] of text.matchAll(PREFIX)) words.add(`"${prefix}`);
+  for (const [, key = ""] of text.matchAll(DATASET))
+    words.add(`data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
 }
 
 /** Every word in the content files: class names, attribute names and values, tags. */
@@ -315,12 +323,27 @@ const isTag = (selector: Selector, tag: string) =>
   selector[0].name === tag;
 
 /**
+ * Whether the content holds a name, or the start of one that a script finishes
+ * at runtime. `data-` starts every data attribute and proves nothing alone, so
+ * the rest of the name has to appear as well.
+ */
+function isNamed(name: string, words: Words): boolean {
+  if (words.has(name)) return true;
+  for (let cut = name.indexOf("-"); cut > 0; cut = name.indexOf("-", cut + 1)) {
+    const prefix = name.slice(0, cut + 1);
+    if (!words.has(`"${prefix}`)) continue;
+    if (prefix !== "data-" || words.has(name.slice(cut + 1))) return true;
+  }
+  return false;
+}
+
+/**
  * Whether the content can produce a slot name. @ui-sdk joins a component's
  * name and a part key at runtime (`"command"` and `item-icon` give
  * `command-item-icon`), so a bundle holds the two halves and never the whole.
  */
 function slotNamed(slot: string, words: Words): boolean {
-  if (words.has(slot)) return true;
+  if (isNamed(slot, words)) return true;
   for (let cut = slot.indexOf("-"); cut > 0; cut = slot.indexOf("-", cut + 1))
     if (words.has(`"${slot.slice(0, cut)}`) && words.has(slot.slice(cut + 1)))
       return true;
@@ -382,12 +405,11 @@ function compileSelector(
         if (!words.has(part.name)) return null;
         excludesHtml = true;
       }
-      if (part.type === "class" && !words.has(part.name)) return null;
+      if (part.type === "class" && !isNamed(part.name, words)) return null;
       if (part.type === "attribute" && part.name.startsWith("data-")) {
-        if (!words.has(part.name)) return null;
+        if (!isNamed(part.name, words)) return null;
         const op = part.operation;
-        const named =
-          part.name === "data-slot" ? slotNamed : (w: string) => words.has(w);
+        const named = part.name === "data-slot" ? slotNamed : isNamed;
         if (
           op?.operator === "equal" &&
           op.value.split(/\s+/).some((w) => w && !named(w, words))

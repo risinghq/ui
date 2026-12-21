@@ -53,6 +53,24 @@ async function builtCss(
 }
 
 describe("ui vite plugin", () => {
+  it("puts the saved colour scheme in the page before it paints", async () => {
+    const page = async (options: Parameters<typeof ui>[0]) => {
+      const out = (await build({
+        root: app(SHEET + `[data-scheme="dark"] { --unused: 2px; }`),
+        configFile: false,
+        logLevel: "silent",
+        plugins: [ui(options)],
+        build: { write: false },
+      })) as Rolldown.RolldownOutput;
+      const html = out.output.find((file) => file.fileName === "index.html");
+      return (html as Rolldown.OutputAsset).source.toString();
+    };
+    const html = await page({ theme: "console", prefs: true });
+    expect(html.indexOf("localStorage")).toBeGreaterThan(-1);
+    expect(html.indexOf("localStorage")).toBeLessThan(html.indexOf("main"));
+    expect(await page({ theme: "console" })).not.toContain("localStorage");
+  });
+
   it("builds the sheet for the pinned theme with only what the app uses", async () => {
     const root = app(SHEET, `document.body.className = "late";`);
     expect(await builtCss(root, { theme: "console" })).toBe(
