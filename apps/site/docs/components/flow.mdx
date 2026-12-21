@@ -10,8 +10,8 @@ import Release from "../../src/solid/demos/flow/release.tsx";
 ## A canvas from a list
 
 Pass the nodes and the edges between them. A node without `x` and `y` is placed
-for you. The reader can drag a node, draw a connection from its right side, part
-two nodes, undo, zoom and tidy, with a pointer, a finger or the keyboard.
+for you. The reader can drag a node, draw a connection from its port, part two nodes,
+undo, zoom and tidy, with a pointer, a finger or the keyboard.
 
 <Live name="flow/basic">
   <Basic client:load />
@@ -20,6 +20,12 @@ two nodes, undo, zoom and tidy, with a pointer, a finger or the keyboard.
 `onValueChange` receives the whole graph after each edit, as plain data to save.
 A connection that would close a loop is refused unless `loops` is set, and
 `canConnect` refuses any other.
+
+## Direction
+
+A graph with no coordinates runs to the right, or down when the canvas is too
+narrow for it. `direction: "down"` in the value sets it, and `onValueChange`
+returns it with the coordinates.
 
 ## Your own nodes and tools
 

@@ -18,6 +18,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { Fit, Minus, Plus, Redo, Tidy, Undo } from "./icons.tsx";
 
 export type {
+  FlowDirection,
   FlowEdge,
   FlowGraph,
   FlowLabels,

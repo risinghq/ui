@@ -76,6 +76,32 @@ describe("layout", () => {
     expect(overlapping(nodes)).toBe(false);
   });
 
+  test("a graph that flows down points every edge down", () => {
+    const { nodes, edges, direction } = arrange({
+      ...pipeline,
+      direction: "down",
+    });
+    expect(direction).toBe("down");
+    for (const { from, to } of edges)
+      expect(at(nodes, from).y).toBeLessThan(at(nodes, to).y);
+    expect(overlapping(nodes)).toBe(false);
+  });
+
+  test("a new node goes below its lead in a graph that flows down", () => {
+    const { nodes } = place({
+      nodes: [
+        node("a", { x: 0, y: 0 }),
+        node("b", { x: 228, y: 0 }),
+        node("c"),
+      ],
+      edges: [edge("a", "c")],
+      direction: "down",
+    });
+    expect(nodes[0]).toMatchObject({ x: 0, y: 0 });
+    expect(at(nodes, "c").y).toBeGreaterThan(NODE_SIZE.height);
+    expect(overlapping(nodes)).toBe(false);
+  });
+
   test("an edge to a node that is not there is ignored", () => {
     expect(
       arrange({ nodes: [node("a")], edges: [edge("gone", "a")] }).nodes[0],
@@ -103,6 +129,23 @@ describe("ports", () => {
     const size = { width: 100, height: 60 };
     expect(portPoint(split, "out", "yes", size)).toEqual({ x: 110, y: 40 });
     expect(portPoint(split, "out", "no", size)).toEqual({ x: 110, y: 60 });
+  });
+
+  test("two outputs split the width of a node that flows down", () => {
+    const split = {
+      ...node("if", { outputs: [{ id: "yes" }, { id: "no" }] }),
+      x: 10,
+      y: 20,
+    };
+    const size = { width: 90, height: 60 };
+    expect(portPoint(split, "out", "yes", size, "down")).toEqual({
+      x: 40,
+      y: 80,
+    });
+    expect(portPoint(split, "in", undefined, size, "down")).toEqual({
+      x: 55,
+      y: 20,
+    });
   });
 });
 

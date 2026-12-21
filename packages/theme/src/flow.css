@@ -127,6 +127,15 @@
     [data-side="in"] > & {
       inset-inline: auto 0.625rem;
     }
+
+    [data-direction="down"] > & {
+      inset-block: 0.625rem auto;
+      inset-inline: 0.625rem auto;
+    }
+
+    [data-side="in"][data-direction="down"] > & {
+      inset-block: auto 0.625rem;
+    }
   }
 
   [data-slot="flow-edge"],

@@ -159,6 +159,21 @@ describe("ui astro integration", () => {
     expect(html).toContain(".ghost{color:red}");
   });
 
+  it("restores the saved colour scheme before the page paints", async () => {
+    const root = site();
+    const sheet = join(root, "src/app.css");
+    writeFileSync(sheet, SHEET + `[data-scheme="dark"] { color: black; }`);
+    await built(root, {
+      integrations: [ui({ theme: "console", prefs: true })],
+      build: { inlineStylesheets: "always" },
+    });
+    const html = readFileSync(join(root, "dist/index.html"), "utf8");
+    const script = html.indexOf("localStorage");
+    expect(script).toBeGreaterThan(-1);
+    expect(script).toBeLessThan(html.indexOf("<main"));
+    expect(html).toContain("[data-scheme=dark]");
+  });
+
   it("refuses the Vite plugin, which prunes before the client build", async () => {
     await expect(
       built(site(), { vite: { plugins: [vitePlugin({ theme: "console" })] } }),

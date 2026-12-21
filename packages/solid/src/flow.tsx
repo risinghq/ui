@@ -19,6 +19,7 @@ import { For, Show, omit, type Accessor } from "solid-js";
 import { Fit, Minus, Plus, Redo, Tidy, Undo } from "./icons.tsx";
 
 export type {
+  FlowDirection,
   FlowEdge,
   FlowGraph,
   FlowLabels,

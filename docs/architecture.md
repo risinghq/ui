@@ -182,14 +182,14 @@ words of a page's markup are tag names, attribute names, attribute values other
 than URLs and prose such as `alt` or `title`, and inline scripts and styles.
 Text between tags does not count.
 
-Two exports add the words and decide when to prune:
+Two exports add the words and decide when to prune. With `prefs: true` each puts
+the script that restores the saved colour scheme in the `<head>` of every page:
 
 - [`packages/build/src/vite.ts`](../packages/build/src/vite.ts) is `./vite`. It
   collects the words of every tree-shaken chunk in `renderChunk` and of each
   page in `transformIndexHtml`, and prunes the emitted `.css` files in
   `generateBundle`. The hash in a sheet's name ends with a digest of the rules
-  the build keeps. With `prefs: true` it puts the script that restores the saved
-  colour scheme first in the `<head>`. It fails inside Astro.
+  the build keeps. It fails inside Astro.
 - [`packages/build/src/astro.ts`](../packages/build/src/astro.ts) is `./astro`.
   Astro emits its sheets from the server build, before the client build names
   what an island adds. The integration waits for `astro:build:done`, reads the

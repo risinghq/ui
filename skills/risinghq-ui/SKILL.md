@@ -66,7 +66,7 @@ the theme into `:root` and drops the CSS the app never uses.
 The build reads names from your scripts and pages. For a class or `data-*` name
 it cannot see, such as one that comes from an API, pass the files that name it:
 `ui({ content: ["src/names.txt"] })`. An app with a `SchemeToggle` adds
-`prefs: true` to the Vite call, so the saved scheme shows from the first paint.
+`prefs: true` to that call, so the saved scheme shows from the first paint.
 
 A project with its own brand writes its tokens after the theme import, in
 `@layer rising-brand { :root, [data-context] { ... } }`, the shape of the files
@@ -162,6 +162,7 @@ Facts the props do not show:
   arithmetic. Fields and calendars print in the language of `<html lang>`.
 - `Flow` with no children draws the canvas and its tools. To let the reader add
   a node, give it `<FlowCanvas />` and `<FlowTools>` with `<FlowAdd />` inside.
+  Leave `x` and `y` out of new nodes: a narrow canvas then runs the flow down.
   Arrows move between nodes, C then an arrow and Enter connects two, and Alt
   with an arrow moves one.
 - `MapView` needs `bun add maplibre-gl`, and loads it when the map is near. A

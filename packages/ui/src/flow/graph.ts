@@ -24,15 +24,21 @@ export type FlowEdge = {
   toPort?: string;
 };
 
+/** Which way a flow runs: out of the right side of a node, or out of the foot. */
+export type FlowDirection = "right" | "down";
+
 export type FlowGraph<Data = unknown> = {
   nodes: FlowNode<Data>[];
   edges: FlowEdge[];
+  /** Belongs with the coordinates, so an edit writes both. */
+  direction?: FlowDirection;
 };
 
 export type Placed<Data = unknown> = FlowNode<Data> & { x: number; y: number };
 export type PlacedGraph<Data = unknown> = {
   nodes: Placed<Data>[];
   edges: FlowEdge[];
+  direction?: FlowDirection;
 };
 
 export type Point = { x: number; y: number };
@@ -42,8 +48,9 @@ export type Side = "in" | "out";
 
 /** What a node is taken to measure before the browser has measured it. */
 export const NODE_SIZE: Size = { width: 200, height: 56 };
-const COLUMN_GAP = 72;
-const ROW_GAP = 28;
+/** Between a node and the one it leads to. */
+const STEP_GAP: Record<FlowDirection, number> = { right: 72, down: 48 };
+const SIBLING_GAP = 28;
 const ARROW_GAP = 6;
 
 const ONE_PORT: FlowPort[] = [{ id: "" }];
@@ -69,7 +76,7 @@ export function readPort(key: string): {
   };
 }
 
-/** How far down its node a port sits, from 0 to 1. */
+/** How far along its side of the node a port sits, from 0 to 1. */
 export function portOffset(node: FlowNode, side: Side, port = ""): number {
   const ports = portsOf(node, side);
   const index = ports.findIndex((entry) => entry.id === port);
@@ -81,11 +88,12 @@ export function portPoint(
   side: Side,
   port: string | undefined,
   size: Size,
+  direction?: FlowDirection,
 ): Point {
-  return {
-    x: side === "in" ? node.x : node.x + size.width,
-    y: node.y + size.height * portOffset(node, side, port),
-  };
+  const along = portOffset(node, side, port);
+  const end = side === "in" ? 0 : 1;
+  const [x, y] = direction === "down" ? [along, end] : [end, along];
+  return { x: node.x + size.width * x, y: node.y + size.height * y };
 }
 
 export function reaches(edges: FlowEdge[], from: string, to: string): boolean {
@@ -144,11 +152,46 @@ export type SizeOf = (id: string) => Size;
 
 const plain: SizeOf = () => NODE_SIZE;
 
-/** Lays the whole graph out from left to right: a node stands one column after
+type Layout<Data> = (
+  graph: FlowGraph<Data>,
+  sizeOf: SizeOf,
+) => PlacedGraph<Data>;
+
+const turn = <At extends { x?: number; y?: number }>(at: At): At => ({
+  ...at,
+  x: at.y,
+  y: at.x,
+});
+
+/** Every layout is written from left to right. A graph that runs down is laid
+ *  out on its side, then stood up. */
+function along<Data>(
+  layout: Layout<Data>,
+  graph: FlowGraph<Data>,
+  sizeOf: SizeOf,
+): PlacedGraph<Data> {
+  if (graph.direction !== "down") return layout(graph, sizeOf);
+  const { nodes } = layout({ ...graph, nodes: graph.nodes.map(turn) }, (id) => {
+    const { width, height } = sizeOf(id);
+    return { width: height, height: width };
+  });
+  return { ...graph, nodes: nodes.map(turn) };
+}
+
+const stepGap = ({ direction = "right" }: FlowGraph) => STEP_GAP[direction];
+
+/** Lays the whole graph out along its direction: a node stands one step after
  *  the last node it depends on, and level with the nodes that lead to it. */
 export function arrange<Data>(
   graph: FlowGraph<Data>,
   sizeOf: SizeOf = plain,
+): PlacedGraph<Data> {
+  return along(arrangeRight, graph, sizeOf);
+}
+
+function arrangeRight<Data>(
+  graph: FlowGraph<Data>,
+  sizeOf: SizeOf,
 ): PlacedGraph<Data> {
   const before = predecessors(graph);
   const columns: FlowNode<Data>[][] = [];
@@ -180,16 +223,16 @@ export function arrange<Data>(
       const ideal = entry.centre - entry.size.height / 2;
       entry.y = Math.max(ideal, floor);
       drift += entry.y - ideal;
-      floor = entry.y + entry.size.height + ROW_GAP;
+      floor = entry.y + entry.size.height + SIBLING_GAP;
     }
     const lift = drift / wanted.length;
     for (const { node, y } of wanted)
       spots.set(node.id, { x, y: Math.round(y - lift) });
-    x += Math.max(...wanted.map((entry) => entry.size.width)) + COLUMN_GAP;
+    x += Math.max(...wanted.map((entry) => entry.size.width)) + stepGap(graph);
   }
   return {
+    ...graph,
     nodes: graph.nodes.map((node) => ({ ...node, ...spots.get(node.id)! })),
-    edges: graph.edges,
   };
 }
 
@@ -202,7 +245,17 @@ export function place<Data>(
   sizeOf: SizeOf = plain,
 ): PlacedGraph<Data> {
   if (graph.nodes.every(isPlaced)) return graph as PlacedGraph<Data>;
-  if (!graph.nodes.some(isPlaced)) return arrange(graph, sizeOf);
+  return along(isUnplaced(graph) ? arrangeRight : placeRight, graph, sizeOf);
+}
+
+/** Nothing in the graph has coordinates, so the layout is free. */
+export const isUnplaced = (graph: FlowGraph): boolean =>
+  !graph.nodes.some(isPlaced);
+
+function placeRight<Data>(
+  graph: FlowGraph<Data>,
+  sizeOf: SizeOf,
+): PlacedGraph<Data> {
   const before = predecessors(graph);
   const placed = new Map<string, Placed<Data>>();
   for (const node of graph.nodes) if (isPlaced(node)) placed.set(node.id, node);
@@ -212,7 +265,7 @@ export function place<Data>(
     const lead = before.get(node.id)!.find((entry) => placed.has(entry.id));
     const from = lead ? placed.get(lead.id)! : [...placed.values()][0]!;
     const start = lead
-      ? { x: from.x + sizeOf(from.id).width + COLUMN_GAP, y: from.y }
+      ? { x: from.x + sizeOf(from.id).width + stepGap(graph), y: from.y }
       : { x: from.x, y: from.y };
     placed.set(node.id, {
       ...node,
@@ -220,8 +273,8 @@ export function place<Data>(
     });
   }
   return {
+    ...graph,
     nodes: graph.nodes.map((node) => placed.get(node.id)!),
-    edges: graph.edges,
   };
 }
 
@@ -237,7 +290,7 @@ export function freeSpot(
       overlaps({ ...rect, y }, { ...node, ...sizeOf(node.id) }),
     );
     if (!hit) return { x: rect.x, y };
-    y = hit.y + sizeOf(hit.id).height + ROW_GAP;
+    y = hit.y + sizeOf(hit.id).height + SIBLING_GAP;
   }
 }
 
@@ -292,18 +345,26 @@ function ranks(
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
-/** A curve that leaves an output to the right and enters an input from the
- *  left, with its arrowhead, and the point halfway along it. */
-export function curve(from: Point, to: Point): { d: string; mid: Point } {
-  const end = { x: to.x - ARROW_GAP, y: to.y };
+/** A curve that leaves an output and enters an input along the direction of
+ *  the flow, with its arrowhead, and the point halfway along it. */
+export function curve(
+  from: Point,
+  to: Point,
+  direction: FlowDirection = "right",
+): { d: string; mid: Point } {
+  const step = (point: Point, ahead: number, aside = 0): Point =>
+    direction === "down"
+      ? { x: point.x + aside, y: point.y + ahead }
+      : { x: point.x + ahead, y: point.y + aside };
+  const end = step(to, -ARROW_GAP);
   const reach = Math.max(30, Math.hypot(end.x - from.x, end.y - from.y) / 2);
-  const a = { x: from.x + reach, y: from.y };
-  const b = { x: end.x - reach, y: end.y };
+  const a = step(from, reach);
+  const b = step(end, -reach);
   const at = (point: Point) => `${round(point.x)} ${round(point.y)}`;
   return {
     d:
       `M${at(from)}C${at(a)} ${at(b)} ${at(end)}` +
-      `M${at({ x: end.x - 5, y: end.y - 4 })}L${at(end)}L${at({ x: end.x - 5, y: end.y + 4 })}`,
+      `M${at(step(end, -5, -4))}L${at(end)}L${at(step(end, -5, 4))}`,
     mid: {
       x: round((from.x + 3 * a.x + 3 * b.x + end.x) / 8),
       y: round((from.y + 3 * a.y + 3 * b.y + end.y) / 8),
