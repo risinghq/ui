@@ -208,11 +208,6 @@ export function LinkCards(props: { items: LinkCard[] }) {
   );
 }
 
-/** A code block. It scrolls sideways, so it takes focus for the keyboard. */
-export function CodeBlock(props: JSX.HTMLAttributes<HTMLPreElement>) {
-  return <pre tabindex="0" {...props} />;
-}
-
 /** Code longer than this many lines starts collapsed. */
 const OPEN_LINES = 24;
 
@@ -263,9 +258,9 @@ export function Example(props: ExampleProps) {
         <summary>
           <span>{props.file ?? "Code"}</span>
         </summary>
-        <CodeBlock>
+        <pre tabindex="0">
           <code>{props.code}</code>
-        </CodeBlock>
+        </pre>
       </details>
     </div>
   );
@@ -338,9 +333,9 @@ export function Playground(props: PlaygroundProps) {
           />
           <CopyButton text={props.code} />
         </div>
-        <CodeBlock>
+        <pre tabindex="0">
           <code>{props.code}</code>
-        </CodeBlock>
+        </pre>
       </div>
     </div>
   );

@@ -148,6 +148,12 @@ export function Kbd(props: Attrs<HTMLElement>) {
   return <kbd {...props} data-slot="kbd" />;
 }
 
+/** Code in a mono box. It scrolls sideways, so it takes focus for the
+ * keyboard. */
+export function CodeBlock(props: Attrs<HTMLPreElement>) {
+  return <pre tabindex="0" {...props} data-slot="code-block" />;
+}
+
 export type SnippetProps = Attrs<HTMLDivElement> & { code: string };
 
 /** A shell command with a button that copies it. */

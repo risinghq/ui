@@ -90,17 +90,6 @@
     & > pre + pre {
       margin-block-start: var(--space-2);
     }
-
-    /* A code block to copy, in a mono box. */
-    & > pre {
-      padding: var(--space-3) var(--space-4);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--surface-sunken);
-      font-family: var(--font-mono);
-      font-size: var(--text-sm);
-      overflow-x: auto;
-    }
   }
 
   /* A reference table in the prose: ruled rows, start-aligned heads. */

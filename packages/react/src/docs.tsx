@@ -14,7 +14,6 @@ import {
   Fragment,
   useEffect,
   useState,
-  type ComponentProps,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -218,11 +217,6 @@ export function LinkCards({ items }: { items: LinkCard[] }) {
   );
 }
 
-/** A code block. It scrolls sideways, so it takes focus for the keyboard. */
-export function CodeBlock(props: ComponentProps<"pre">) {
-  return <pre tabIndex={0} {...props} />;
-}
-
 /** Code longer than this many lines starts collapsed. */
 const OPEN_LINES = 24;
 
@@ -275,9 +269,9 @@ export function Example({ code, file, html, src, title }: ExampleProps) {
         <summary>
           <span>{file ?? "Code"}</span>
         </summary>
-        <CodeBlock>
+        <pre tabIndex={0}>
           <code>{code}</code>
-        </CodeBlock>
+        </pre>
       </details>
     </div>
   );
@@ -365,9 +359,9 @@ export function Playground({
           />
           <CopyButton text={code} />
         </div>
-        <CodeBlock>
+        <pre tabIndex={0}>
           <code>{code}</code>
-        </CodeBlock>
+        </pre>
       </div>
     </div>
   );

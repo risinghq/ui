@@ -155,6 +155,7 @@ export const NAV: Group[] = [
           "Values over time or by category, with a readout on hover and keys.",
         ],
         ["checkbox", "Checkbox", "A choice to turn on or off in a form."],
+        ["code-block", "Code block", "Code to read or copy, in a mono box."],
         ["collapsible", "Collapsible", "One panel shown and hidden in place."],
         ["combobox", "Combobox", "Search a list and keep one value."],
         ["command", "Command", "Run an action from a filtered list."],
