@@ -40,6 +40,7 @@
     "./cycle": "./packages/ui/src/cycle.ts",
     "./flow": "./packages/ui/src/flow/index.ts",
     "./narrow": "./packages/ui/src/narrow.ts",
+    "./map": "./packages/ui/src/map/index.ts",
     "./marquee": "./packages/ui/src/marquee.ts",
     "./pages": "./packages/ui/src/pages.ts",
     "./rotator": "./packages/ui/src/rotator.ts",
@@ -111,6 +112,7 @@
     "@ui-sdk/solid": "0.1.0-beta.26",
     "astro": "^7.5.1",
     "lightningcss": "^1.33.0",
+    "maplibre-gl": "^6.23.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "playwright": "^1.66.0",
@@ -138,6 +140,7 @@
     "@ui-sdk/solid": "0.1.0-beta.26",
     "astro": "^7",
     "lightningcss": "^1.30",
+    "maplibre-gl": "^6.23.0",
     "playwright": "^1.50",
     "react": "^19",
     "solid-js": "^2.0.5",
@@ -185,6 +188,9 @@
       "optional": true
     },
     "lightningcss": {
+      "optional": true
+    },
+    "maplibre-gl": {
       "optional": true
     },
     "playwright": {

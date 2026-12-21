@@ -1,0 +1,245 @@
+/* The look of a MapView: its pins, popup, tip and tools.
+
+   A site sizes it through --map-height on the root, or on anything around it,
+   and colours a pin through --map-color. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  /* Clipped rather than hidden: a hidden box scrolls to a focused pin. */
+  [data-slot="map"] {
+    position: relative;
+    isolation: isolate;
+    block-size: var(--map-height, 24rem);
+    overflow: clip;
+    color: var(--fg);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  /* Sized by its own box: MapLibre positions its container relatively. */
+  [data-slot="map-canvas"] {
+    inline-size: 100%;
+    block-size: 100%;
+    font: inherit;
+  }
+
+  [data-slot="map-spots"],
+  [data-slot="map-popup"],
+  [data-slot="map-tip"] {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+  }
+
+  [data-slot="map"]:not([data-status="ready"])
+    :is(
+      [data-slot="map-spots"],
+      [data-slot="map-popup"],
+      [data-slot="map-tip"],
+      [data-slot="map-tools"]
+    ) {
+    visibility: hidden;
+  }
+
+  [data-slot="map-pin"],
+  [data-slot="map-area"] {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+  }
+
+  [data-slot="map-pin"] {
+    --pin: var(--map-color, var(--accent-fill));
+    min-inline-size: 1rem;
+    block-size: 1rem;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--surface);
+    background: var(--pin);
+    border: 2px solid var(--surface);
+    border-radius: 999px;
+    box-shadow: var(--shadow-1);
+
+    &::before {
+      position: absolute;
+      inset: -0.375rem;
+      content: "";
+    }
+
+    &[data-text] {
+      min-inline-size: 1.625rem;
+      block-size: 1.625rem;
+      padding-inline: 0.3125rem;
+    }
+
+    &:hover,
+    &[aria-expanded="true"] {
+      z-index: 1;
+      box-shadow: 0 0 0 4px color-mix(in oklch, var(--pin) 30%, transparent);
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+
+  /* An area is chosen on the map itself; its button serves the keyboard. */
+  [data-slot="map-area"] {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    pointer-events: none;
+
+    &:focus-visible {
+      background: var(--surface);
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+
+  [data-slot="map-popup"] {
+    --gap: 1rem;
+    z-index: 2;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(17rem, 100% - 1.5rem);
+    padding: 0.625rem 2.25rem 0.625rem 0.75rem;
+    font-size: var(--text-sm);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-2);
+    outline: none;
+    transform: translate(-50%, calc(-100% - var(--gap)));
+
+    &[data-over="area"] {
+      --gap: 0.5rem;
+    }
+
+    & p {
+      margin: 0;
+    }
+  }
+
+  [data-slot="map-popup-title"] {
+    font-weight: 600;
+  }
+
+  [data-slot="map-popup-detail"] {
+    color: var(--fg-muted);
+  }
+
+  [data-slot="map-popup-close"] {
+    position: absolute;
+    inset-block-start: 0.375rem;
+    inset-inline-end: 0.375rem;
+  }
+
+  [data-slot="map-tip"] {
+    z-index: 3;
+    padding: 0.1875rem 0.5rem;
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    color: var(--surface);
+    background: var(--fg);
+    border-radius: var(--radius-control-sm);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 0.875rem));
+    transition: opacity var(--duration) var(--ease-out);
+
+    &[data-open] {
+      opacity: 1;
+    }
+  }
+
+  [data-slot="map-tools"] {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+    z-index: 1;
+    display: grid;
+    padding: 0.1875rem;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-1);
+  }
+
+  [data-slot="map-tool"],
+  [data-slot="map-popup-close"] {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-sm);
+    block-size: var(--control-sm);
+    padding: 0;
+    color: var(--fg);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-control-sm);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &:active {
+      background: var(--surface-active);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -1px;
+    }
+  }
+
+  [data-slot="map-popup-close"] {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    color: var(--fg-muted);
+  }
+
+  [data-slot="map-failed"] {
+    display: none;
+    place-items: center;
+    block-size: 100%;
+    margin: 0;
+    padding: 1rem;
+    font-size: var(--text-sm);
+    text-align: center;
+    color: var(--fg-muted);
+
+    [data-status="failed"] > & {
+      display: grid;
+    }
+  }
+
+  @media (pointer: coarse) {
+    [data-slot="map-tool"] {
+      inline-size: 2.5rem;
+      block-size: 2.5rem;
+    }
+
+    [data-slot="map-pin"]::before {
+      inset: -0.75rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="map-pin"] {
+      forced-color-adjust: none;
+    }
+  }
+}
