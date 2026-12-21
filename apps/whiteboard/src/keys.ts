@@ -1,0 +1,16 @@
+export const KEYS: [string, string][] = [
+  ["V, H", "Select, hand"],
+  ["R, O, D", "Box, ellipse, diamond"],
+  ["A, L, P, T", "Arrow, line, pen, text"],
+  ["Enter", "Add the current tool's shape in the middle"],
+  ["Arrows", "Go to the nearest shape on that side"],
+  ["Alt and an arrow", "Move the shape"],
+  ["Shift and an arrow", "Resize the shape"],
+  ["Space", "Select the shape"],
+  ["Enter on text", "Edit it; Escape or Ctrl Enter ends it"],
+  ["Delete", "Remove what is selected"],
+  ["Ctrl A, Ctrl D", "Select all, duplicate"],
+  ["Ctrl Z, Ctrl Shift Z", "Undo, redo"],
+  ["Plus, minus, 1", "Zoom in, zoom out, fit the drawing"],
+  ["Ctrl O, Ctrl S", "Open a file, save to a file"],
+];

@@ -40,6 +40,7 @@
     "./cycle": "./packages/ui/src/cycle.ts",
     "./board": "./packages/ui/src/board/index.ts",
     "./flow": "./packages/ui/src/flow/index.ts",
+    "./canvas": "./packages/ui/src/canvas/index.ts",
     "./narrow": "./packages/ui/src/narrow.ts",
     "./map": "./packages/ui/src/map/index.ts",
     "./marquee": "./packages/ui/src/marquee.ts",
@@ -82,7 +83,7 @@
   },
   "scripts": {
     "dev": "bun run --cwd apps/site dev",
-    "build": "bun run --cwd apps/site build && bun run --cwd apps/demo build && bun run --cwd apps/longhand build && bun run --cwd apps/tracklane build",
+    "build": "bun run --cwd apps/site build && bun run --cwd apps/demo build && bun run --cwd apps/longhand build && bun run --cwd apps/tracklane build && bun run --cwd apps/whiteboard build",
     "build:lib": "tsdown",
     "prepack": "tsdown",
     "size": "bun scripts/size.ts",

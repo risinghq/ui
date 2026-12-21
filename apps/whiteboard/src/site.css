@@ -1,0 +1,47 @@
+.board-menu {
+  position: fixed;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: 1;
+}
+
+/* On a phone the tool bar spans the top, so the menu sits above the action
+   bar instead. */
+@media (width < 40rem) {
+  .board-menu {
+    inset-block: auto 4rem;
+  }
+}
+
+.board-welcome {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  text-align: center;
+  font-family: var(--canvas-font);
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  pointer-events: none;
+}
+
+.board-keys {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.board-keys th,
+.board-keys td {
+  padding-block: var(--space-1);
+  text-align: start;
+  border-block-end: 1px solid var(--border);
+}
+
+.board-keys th {
+  padding-inline-end: var(--space-4);
+  font-weight: 500;
+  white-space: nowrap;
+}

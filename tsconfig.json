@@ -26,6 +26,7 @@
     "apps/site/src/solid",
     "apps/demo/src",
     "apps/longhand/src",
-    "apps/tracklane/src"
+    "apps/tracklane/src",
+    "apps/whiteboard/src"
   ]
 }

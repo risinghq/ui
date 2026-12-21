@@ -11,7 +11,8 @@
     "apps/site/examples",
     "apps/demo/src",
     "apps/longhand/src",
-    "apps/tracklane/src"
+    "apps/tracklane/src",
+    "apps/whiteboard/src"
   ],
   "exclude": []
 }
