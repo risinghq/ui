@@ -1,0 +1,82 @@
+---
+parts: []
+---
+
+import Example from "../../src/shell/Example.astro";
+
+## Example
+
+`.entry` lays a dated post beside its date. Its first child is the side cell;
+its second holds the post. From 48rem the side cell sits in a column of
+`--entry-side` (12rem) and pins under the header while its post scrolls. Below
+that it heads the post. Entries in a row are split by a rule.
+
+<Example name="entry" />
+
+```html
+<article class="entry">
+  <time datetime="2026-12-17">December 17, 2026</time>
+  <div>
+    <header>
+      <h2><a href="/changelog/stacked-reviews/">Stacked reviews</a></h2>
+    </header>
+    <div class="prose">…</div>
+  </div>
+</article>
+```
+
+The title link takes the heading's colour and underlines on hover. The post
+column is at most `--prose-width` wide.
+
+## A post's own page
+
+On the post's page the side cell holds the way back, and the date moves above
+the title.
+
+```html
+<article class="entry">
+  <a href="/changelog/">Changelog</a>
+  <div>
+    <header>
+      <time datetime="2026-12-17">December 17, 2026</time>
+      <h1>Stacked reviews</h1>
+    </header>
+    <div class="prose">…</div>
+  </div>
+</article>
+```
+
+## Feed
+
+`rss` from `@risinghq/ui/feed` builds the RSS 2.0 document for the same posts.
+Serve it from a static route, such as `changelog/rss.xml`, and link it from the
+page head.
+
+```ts
+import { rss } from "@risinghq/ui/feed";
+
+const xml = rss({
+  title: "Changelog",
+  link: "https://example.com/changelog/",
+  description: "New features and fixes.",
+  self: "https://example.com/changelog/rss.xml",
+  items: posts.map((post) => ({
+    title: post.title,
+    link: `https://example.com/changelog/${post.slug}/`,
+    date: post.date,
+    description: post.summary,
+  })),
+});
+```
+
+```html
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title="Changelog"
+  href="/changelog/rss.xml"
+/>
+```
+
+`date` takes an ISO date; a bare date is midnight UTC. `rss` escapes every field
+and throws on a date it cannot read.

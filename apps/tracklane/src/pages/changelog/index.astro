@@ -1,0 +1,29 @@
+---
+import { PageHeader } from "@risinghq/ui/solid/layout";
+import Base from "../../Base.astro";
+import { changelog, changelogHref, longDate } from "../../data/changelog.ts";
+import EntryBody from "../../EntryBody.astro";
+---
+
+<Base title="Changelog · Tracklane" description="New features, improvements and fixes in Tracklane.">
+  <div class="page title-head">
+    <PageHeader title="Changelog" description="New features, improvements and fixes in Tracklane." />
+  </div>
+  <div class="page changelog">
+    {
+      changelog.map((entry) => (
+        <article class="entry">
+          <time datetime={entry.date}>{longDate(entry.date)}</time>
+          <div>
+            <header>
+              <h2>
+                <a href={changelogHref(entry.slug)}>{entry.title}</a>
+              </h2>
+            </header>
+            <EntryBody entry={entry} />
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</Base>

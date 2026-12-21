@@ -1,6 +1,7 @@
 import { LinkButton } from "@risinghq/ui/solid/button";
 import { SiteHeader, SiteLogo } from "@risinghq/ui/solid/shell";
 
+import { changelogHref } from "./data/changelog.ts";
 import { href } from "./data/plans.ts";
 import { Mark } from "./Mark.tsx";
 
@@ -22,6 +23,16 @@ export function Header(props: { path: string }) {
           <li>
             <a href={href.home} aria-current={current(href.home)}>
               Pricing
+            </a>
+          </li>
+          <li>
+            <a
+              href={changelogHref()}
+              aria-current={
+                props.path.startsWith(changelogHref()) ? "page" : undefined
+              }
+            >
+              Changelog
             </a>
           </li>
           <li data-fold="only">

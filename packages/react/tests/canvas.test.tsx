@@ -2,7 +2,14 @@ import type { CanvasScene } from "@risinghq/ui/canvas";
 import { renderToString } from "react-dom/server";
 import { expect, test } from "vitest";
 
-import { Canvas } from "../src/canvas.tsx";
+import {
+  Canvas,
+  CanvasActionList,
+  CanvasActions,
+  CanvasBoard,
+  CanvasToolList,
+  CanvasTools,
+} from "../src/canvas.tsx";
 
 const SCENE: CanvasScene = {
   shapes: [
@@ -47,4 +54,25 @@ test("tools limits the tool buttons to the ones named", () => {
   expect(count(html, "canvas-tool")).toBe(2);
   expect(html).toMatch(/aria-label="Draw"/);
   expect(html).not.toMatch(/aria-label="Rectangle"/);
+});
+
+test("the default lists sit beside an app's own buttons", () => {
+  const html = renderToString(
+    <Canvas label="Sketch" tools={["select", "hand"]} readonly>
+      <CanvasBoard />
+      <CanvasTools>
+        <CanvasToolList />
+        <button>Stamp</button>
+      </CanvasTools>
+      <CanvasActions>
+        <CanvasActionList />
+        <button>Share</button>
+      </CanvasActions>
+    </Canvas>,
+  );
+  expect(count(html, "canvas-tool")).toBe(2);
+  expect(html).toMatch(/aria-label="Fit the drawing"/);
+  expect(html).not.toMatch(/aria-label="Undo"/);
+  expect(html).toMatch(/Stamp<\/button>/);
+  expect(html).toMatch(/Share<\/button>/);
 });

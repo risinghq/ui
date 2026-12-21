@@ -36,6 +36,8 @@
     "./walkthrough": "./packages/ui/src/walkthrough.ts",
     "./tabs": "./packages/ui/src/tabs.ts",
     "./ticker": "./packages/ui/src/ticker.ts",
+    "./roll": "./packages/ui/src/roll.ts",
+    "./feed": "./packages/ui/src/feed.ts",
     "./contents": "./packages/ui/src/contents.ts",
     "./cycle": "./packages/ui/src/cycle.ts",
     "./board": "./packages/ui/src/board/index.ts",

@@ -97,8 +97,9 @@ resolves in devtools.
 (`@ui-sdk/solid` or `@ui-sdk/react`). Import it right after the theme. Use the
 components unstyled and set variants as attributes:
 `data-variant="primary" | "ghost" | "danger"` and `data-size="sm" | "lg"` on a
-button or trigger. A checkbox, radio or select indicator left empty gets a drawn
-mark; one with an icon shows the icon.
+button, trigger or input. `data-align="center"` on `[data-slot="copy"]` centres
+a heading and its lead. A checkbox, radio or select indicator left empty gets a
+drawn mark; one with an icon shows the icon.
 
 Look the need up here before you write a part by hand. Paths are under
 `@risinghq/ui/solid` or `@risinghq/ui/react`, and each name has a page at
@@ -126,7 +127,7 @@ Look the need up here before you write a part by hand. Paths are under
 | A passing message                           | `toast`                                       | `Toaster`, `toast` from `/overlay`                                                           |
 | Places, routes or regions on a map          | `map`                                         | `MapView` from `/map`                                                                        |
 | A pipeline or flow chart, edited or viewed  | `flow`                                        | `Flow`, `FlowCanvas`, `FlowTools` from `/flow`                                               |
-| A whiteboard: shapes, arrows, pen and text  | `canvas`                                      | `Canvas`, `CanvasBoard`, `CanvasTools`, `CanvasActions` from `/canvas`                       |
+| A whiteboard: shapes, arrows, pen and text  | `canvas`                                      | `Canvas`, `CanvasBoard`, `CanvasTools`, `CanvasActions` and their lists from `/canvas`       |
 | Events in order, the progress of an order   | `timeline`                                    | `Timeline` from `/timeline`                                                                  |
 | A task or form in steps                     | `stepper`                                     | `Stepper` from `/stepper`                                                                    |
 | Files or items inside items                 | `tree`                                        | `Tree` from `/tree`                                                                          |
@@ -153,6 +154,8 @@ Look the need up here before you write a part by hand. Paths are under
 | Search a site                               | `search`                                      | `Search` from `/search`                                                                      |
 | Slides                                      | `carousel`                                    | `CarouselRoot` and its parts from `/carousel`, `FadeCarousel` from `/fade-carousel`          |
 | A loop or a player                          | `video`                                       | `Video` from `/video`                                                                        |
+| A dated post and its feed                   | `entry`                                       | Plain HTML with `class="entry"`; `rss` from `@risinghq/ui/feed`                              |
+| A price or count that rolls to a new value  | `number-roll`                                 | `NumberRoll` from `/motifs`                                                                  |
 | A region that scrolls                       | `scroll-area`                                 | `ScrollArea` from `/scroll-area`                                                             |
 | The reader's theme                          | `theme-select`                                | `ThemeSelect` from `/prefs`                                                                  |
 

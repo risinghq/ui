@@ -15,7 +15,7 @@ import "@risinghq/ui/theme/components.css";
 import "@risinghq/ui/theme/canvas.css";
 import type { ComponentProps, JSX } from "@solidjs/web";
 import { createParts } from "@ui-sdk/solid/primitive";
-import { For, Show, omit } from "solid-js";
+import { For, Show, createContext, omit, useContext } from "solid-js";
 
 import {
   Arrow,
@@ -163,23 +163,35 @@ const TOOLS: [CanvasTool, () => JSX.Element][] = [
   ["text", Type],
 ];
 
-/** Picks what a press on the board does: all tools and colours by default. */
+type BarState = { readonly: boolean; tools?: readonly CanvasTool[] };
+
+const BarContext = createContext<BarState>();
+
+/** Picks what a press on the board does: CanvasToolList by default. */
 export function CanvasTools(props: Div) {
   return (
     <parts.Tools {...(omit(props, "children") as object)}>
-      {(state) =>
-        props.children ?? (
-          <>
-            <For each={state.tools}>
-              {(tool) => <CanvasToolButton value={tool} />}
-            </For>
-            <Show when={!state.readonly}>
-              <CanvasColors />
-            </Show>
-          </>
-        )
-      }
+      {(state) => (
+        <BarContext value={state}>
+          {props.children ?? <CanvasToolList />}
+        </BarContext>
+      )}
     </parts.Tools>
+  );
+}
+
+/** Every tool the canvas allows, then the colours. */
+export function CanvasToolList() {
+  const state = useContext(BarContext)!;
+  return (
+    <>
+      <For each={state.tools ?? []}>
+        {(tool) => <CanvasToolButton value={tool} />}
+      </For>
+      <Show when={!state.readonly}>
+        <CanvasColors />
+      </Show>
+    </>
   );
 }
 
@@ -206,33 +218,41 @@ export function CanvasColors(props: Omit<Div, "children">) {
   );
 }
 
-/** The history, zoom and selection buttons: all of them by default. */
+/** The history, zoom and selection buttons: CanvasActionList by default. */
 export function CanvasActions(props: Div) {
   return (
     <parts.Actions {...(omit(props, "children") as object)}>
-      {(state) =>
-        props.children ?? (
-          <>
-            <Show when={!state.readonly}>
-              <CanvasUndo />
-              <CanvasRedo />
-            </Show>
-            <CanvasZoomOut />
-            <CanvasZoom />
-            <CanvasZoomIn />
-            <CanvasFit />
-            <Show when={!state.readonly}>
-              <CanvasFill />
-              <CanvasFront />
-              <CanvasBack />
-              <CanvasDuplicate />
-              <CanvasRemove />
-            </Show>
-            <CanvasExport />
-          </>
-        )
-      }
+      {(state) => (
+        <BarContext value={state}>
+          {props.children ?? <CanvasActionList />}
+        </BarContext>
+      )}
     </parts.Actions>
+  );
+}
+
+/** Every history, zoom and selection button the canvas allows. */
+export function CanvasActionList() {
+  const state = useContext(BarContext)!;
+  return (
+    <>
+      <Show when={!state.readonly}>
+        <CanvasUndo />
+        <CanvasRedo />
+      </Show>
+      <CanvasZoomOut />
+      <CanvasZoom />
+      <CanvasZoomIn />
+      <CanvasFit />
+      <Show when={!state.readonly}>
+        <CanvasFill />
+        <CanvasFront />
+        <CanvasBack />
+        <CanvasDuplicate />
+        <CanvasRemove />
+      </Show>
+      <CanvasExport />
+    </>
   );
 }
 

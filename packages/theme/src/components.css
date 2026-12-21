@@ -1059,6 +1059,10 @@
       color: var(--fg-muted);
     }
 
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+
     & [data-slot="dialog-shortcut"] {
       display: inline-flex;
       align-items: center;

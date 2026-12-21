@@ -1,0 +1,70 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/number-roll/basic.tsx";
+
+## Example
+
+A roll turns each digit like an odometer when its value changes. Use it for a
+number the reader changes, such as a price behind a billing switch. The first
+render is still, and with motion off the new value shows at once. Screen readers
+read the whole value, not the digits as they turn.
+
+<Live name="number-roll/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { NumberRoll } from "@risinghq/ui/solid/motifs";
+
+<NumberRoll
+  value={yearly() ? 16 : 18}
+  format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
+/>;
+```
+
+| Prop     | Default   | Sets                                             |
+| -------- | --------- | ------------------------------------------------ |
+| `value`  |           | The number shown.                                |
+| `locale` | `"en-US"` | The locale that formats the value.               |
+| `format` |           | `Intl.NumberFormat` options, such as a currency. |
+
+Columns are counted from the right, so when a value gains a digit the ones
+column still rolls and the new column appears in place.
+
+| Token             | Default             | Sets                       |
+| ----------------- | ------------------- | -------------------------- |
+| `--roll-duration` | `--duration-spring` | How long a digit takes.    |
+| `--roll-ease`     | `--ease-out`        | The curve a digit follows. |
+| `--roll-color`    | `currentcolor`      | The colour of the digits.  |
+
+## Markup
+
+Without a framework, split the formatted text with `rollCells` and write one
+element per cell. Setting a column's `--digit` rolls it.
+
+```html
+<span data-slot="roll">
+  <span data-slot="visually-hidden">$16</span>
+  <span data-slot="roll-value" aria-hidden="true">
+    <span data-slot="roll-char">$</span>
+    <span data-slot="roll-digit" style="--digit: 1"
+      >1<span data-slot="roll-faces"
+        ><span>0</span> .. <span>9</span></span
+      ></span
+    >
+    <span data-slot="roll-digit" style="--digit: 6"
+      >6<span data-slot="roll-faces"
+        ><span>0</span> .. <span>9</span></span
+      ></span
+    >
+  </span>
+</span>
+```
+
+```ts
+import { ROLL_FACES, rollCells } from "@risinghq/ui/roll";
+
+rollCells("$16");
+// [{ key: "c2$", char: "$" }, { key: "d1", char: "1", digit: 1 }, ...]
+```

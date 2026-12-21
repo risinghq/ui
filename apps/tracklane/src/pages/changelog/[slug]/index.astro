@@ -1,0 +1,26 @@
+---
+import Base from "../../../Base.astro";
+import { changelog, changelogHref, type Entry, longDate } from "../../../data/changelog.ts";
+import EntryBody from "../../../EntryBody.astro";
+
+export function getStaticPaths() {
+  return changelog.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: Entry };
+---
+
+<Base title={`${entry.title} · Tracklane Changelog`} description={entry.summary}>
+  <div class="page changelog">
+    <article class="entry">
+      <a href={changelogHref()}>Changelog</a>
+      <div>
+        <header>
+          <time datetime={entry.date}>{longDate(entry.date)}</time>
+          <h1>{entry.title}</h1>
+        </header>
+        <EntryBody entry={entry} />
+      </div>
+    </article>
+  </div>
+</Base>

@@ -1,13 +1,14 @@
-// Motifs: a word rotator, polaroid photos, a marquee, a number ticker and a
-// word reveal, painted by the theme's motifs.css and motion.css. The
-// behaviour is @risinghq/ui/rotator, @risinghq/ui/polaroids and
-// @risinghq/ui/ticker.
+// Motifs: a word rotator, polaroid photos, a marquee, a number ticker, a
+// number roll and a word reveal, painted by the theme's motifs.css and
+// motion.css. The behaviour is @risinghq/ui/rotator, @risinghq/ui/polaroids,
+// @risinghq/ui/ticker and @risinghq/ui/roll.
 
 import {
   polaroidStack,
   fanned,
   type PolaroidPlace,
 } from "@risinghq/ui/polaroids";
+import { ROLL_FACES, rollCells } from "@risinghq/ui/roll";
 import { rotator } from "@risinghq/ui/rotator";
 import { ticker } from "@risinghq/ui/ticker";
 
@@ -230,6 +231,49 @@ function renderTicker(
       <span data-slot="visually-hidden">{text}</span>
       <span data-slot="ticker-value" aria-hidden="true">
         {text}
+      </span>
+    </span>
+  );
+}
+
+export type NumberRollProps = {
+  value: number;
+  /** Fixed, so the server and the browser print the same digits. */
+  locale?: string;
+  format?: Intl.NumberFormatOptions;
+  class?: string;
+};
+
+/**
+ * A number whose digits roll to each new value, like an odometer. The motion
+ * is CSS alone, so the first render is still and a reader with motion off
+ * sees the new value at once.
+ */
+export function NumberRoll(props: NumberRollProps): JSX.Element {
+  const text = createMemo(() =>
+    new Intl.NumberFormat(props.locale ?? "en-US", props.format).format(
+      props.value,
+    ),
+  );
+  return (
+    <span data-slot="roll" class={props.class}>
+      <span data-slot="visually-hidden">{text()}</span>
+      <span data-slot="roll-value" aria-hidden="true">
+        <For each={rollCells(text())} keyed={(cell) => cell.key}>
+          {(cell) => (
+            <Show
+              when={cell().digit !== undefined}
+              fallback={<span data-slot="roll-char">{cell().char}</span>}
+            >
+              <span data-slot="roll-digit" style={{ "--digit": cell().digit }}>
+                {cell().char}
+                <span data-slot="roll-faces">
+                  <For each={ROLL_FACES}>{(face) => <span>{face}</span>}</For>
+                </span>
+              </span>
+            </Show>
+          )}
+        </For>
       </span>
     </span>
   );
