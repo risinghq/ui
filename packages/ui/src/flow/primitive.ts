@@ -613,7 +613,11 @@ export const flow = /* @__PURE__ */ definePrimitive({
     }),
     canvas: slot<
       object,
-      { graph: FlowGraph; readonly: boolean; instructions: string }
+      {
+        graph: FlowGraph;
+        readonly: boolean;
+        instructions: string;
+      }
     >({
       state: (state, { api }) => ({
         graph: state.value,
@@ -894,8 +898,9 @@ export const flow = /* @__PURE__ */ definePrimitive({
         return store.subscribe(write);
       },
     }),
-    add: slot<{ node?: () => Partial<FlowNode> }>({
+    add: slot<{ node?: () => Partial<FlowNode> }, { add: string }>({
       props: { node: "callback" },
+      state: (_state, { api }) => ({ add: api.labels().add }),
       attrs: () => ({ type: "button" }),
       press: ({ api, props }) => api.add(props.node?.() ?? {}),
     }),

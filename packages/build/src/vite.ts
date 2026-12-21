@@ -13,13 +13,22 @@
  */
 import type { Plugin } from "vite";
 
+import { prefsPrePaint } from "../../theme/src/prefs.ts";
 import { addWords, contentWords } from "./index.ts";
 import { CSS, pinning, type UiPluginOptions } from "./pin.ts";
 import { addMarkupWords, digest, pruneSheets, sheetText } from "./prune.ts";
 
 export type { UiPluginOptions } from "./pin.ts";
 
-export function ui(options: UiPluginOptions = {}): Plugin {
+export interface UiVitePluginOptions extends UiPluginOptions {
+  /**
+   * Restores the light or dark scheme a visitor chose with `SchemeToggle`
+   * before the first paint, through an inline script in every HTML page.
+   */
+  prefs?: boolean;
+}
+
+export function ui(options: UiVitePluginOptions = {}): Plugin {
   const pins = pinning(options);
   const words = new Set<string>();
   const compiled = new Map<string, string>();
@@ -101,6 +110,10 @@ export function ui(options: UiPluginOptions = {}): Plugin {
       order: "pre",
       handler(html) {
         addMarkupWords(words, html);
+        if (!options.prefs) return;
+        const children = prefsPrePaint({ theme: false, context: false });
+        addWords(words, children);
+        return [{ tag: "script", children, injectTo: "head-prepend" }];
       },
     },
     generateBundle(_, bundle) {

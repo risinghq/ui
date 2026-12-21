@@ -153,6 +153,25 @@ export const areaFeatures = (
 export type Direction = "left" | "right" | "up" | "down";
 export type Spot = { x: number; y: number };
 
+export type Box = { left: number; right: number; top: number; bottom: number };
+
+/** The index of the box nearest a point, within `margin` of it; -1 with none. */
+export function nearestBox(boxes: Box[], { x, y }: Spot, margin: number) {
+  let best = -1;
+  let least = margin;
+  for (const [index, box] of boxes.entries()) {
+    const distance = Math.hypot(
+      Math.max(box.left - x, 0, x - box.right),
+      Math.max(box.top - y, 0, y - box.bottom),
+    );
+    if (distance <= least) {
+      best = index;
+      least = distance;
+    }
+  }
+  return best;
+}
+
 /** The index of the nearest spot in a direction; -1 with none there. */
 export function nearest(
   spots: Spot[],

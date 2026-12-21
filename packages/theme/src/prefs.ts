@@ -82,11 +82,12 @@ export function setContext(context: Context) {
   save("context", context);
 }
 
-/** Restores the saved theme and scheme, and the size context when `context`
- * is set, from ?theme= and ?context= first. Inline it in a blocking script
+/** Restores the saved scheme, and the saved theme and size context unless
+ * `theme` or `context` is false, from ?theme= and ?context= first. Inline it in a blocking script
  * in <head>: a module script runs after the first paint, and the page would
  * draw once in the default look and then reflow. */
-export function prefsPrePaint({ context = true } = {}): string {
+export function prefsPrePaint({ theme = true, context = true } = {}): string {
+  const themes = theme ? JSON.stringify(THEMES) : "[]";
   const contexts = context ? JSON.stringify(CONTEXTS) : "[]";
-  return `(()=>{try{var r=document.documentElement,q=new URLSearchParams(location.search),pick=function(list,key){var a=q.get(key),s=localStorage.getItem(key);return list.indexOf(a)>=0?a:list.indexOf(s)>=0?s:null};var t=pick(${JSON.stringify(THEMES)},"theme");if(t&&t!=="rising")r.dataset.theme=t;var s=localStorage.getItem("scheme");if(s==="light"||s==="dark")r.dataset.scheme=s;var c=pick(${contexts},"context");if(c)r.dataset.context=c}catch(e){}})();`;
+  return `(()=>{try{var r=document.documentElement,q=new URLSearchParams(location.search),pick=function(list,key){var a=q.get(key),s=localStorage.getItem(key);return list.indexOf(a)>=0?a:list.indexOf(s)>=0?s:null};var t=pick(${themes},"theme");if(t&&t!=="rising")r.dataset.theme=t;var s=localStorage.getItem("scheme");if(s==="light"||s==="dark")r.dataset.scheme=s;var c=pick(${contexts},"context");if(c)r.dataset.context=c}catch(e){}})();`;
 }

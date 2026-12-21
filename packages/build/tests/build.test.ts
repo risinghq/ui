@@ -87,6 +87,28 @@ describe("uiVisitor", () => {
     );
   });
 
+  it("keeps names a script builds from a prefix or a dataset key", () => {
+    const css = `
+      .cal-day { color: red }
+      .tone-warm { color: blue }
+      .calendar { color: green }
+      [data-size="step-2"] { color: red }
+      [data-row-open] { color: blue }
+      [data-invalid] { color: green }
+      [data-unused] { color: red }
+    `;
+    const markup = `<div data-size><script>
+      el.className = \`cal-\${part}\` + " " + "tone-" + tone;
+      el.dataset.size = \`step-\${n}\`;
+      el.dataset.rowOpen = "";
+      el.toggleAttribute(\`data-\${status}\`, status === "invalid");
+    </script>`;
+    expect(compile(css, {}, markup)).toBe(
+      ".cal-day{color:red}.tone-warm{color:#00f}[data-size=step-2]{color:red}" +
+        "[data-row-open]{color:#00f}[data-invalid]{color:green}",
+    );
+  });
+
   it("keeps a dead argument that sets a pseudo-class's specificity", () => {
     const css = `
       :is(#gone, .used) { color: red }

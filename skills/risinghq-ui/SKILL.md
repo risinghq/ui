@@ -63,6 +63,11 @@ add `ui({ theme: "console", context: "app" })` from `@risinghq/ui/vite` to
 project, add the same call from `@risinghq/ui/astro` to `integrations`. It folds
 the theme into `:root` and drops the CSS the app never uses.
 
+The build reads names from your scripts and pages. For a class or `data-*` name
+it cannot see, such as one that comes from an API, pass the files that name it:
+`ui({ content: ["src/names.txt"] })`. An app with a `SchemeToggle` adds
+`prefs: true` to the Vite call, so the saved scheme shows from the first paint.
+
 A project with its own brand writes its tokens after the theme import, in
 `@layer rising-brand { :root, [data-context] { ... } }`, the shape of the files
 in `@risinghq/ui/theme/brands/`. `data-scheme="dark"` or `"light"` on any
@@ -150,7 +155,52 @@ Look the need up here before you write a part by hand. Paths are under
 | A region that scrolls                       | `scroll-area`                                 | `ScrollArea` from `/scroll-area`                                                             |
 | The reader's theme                          | `theme-select`                                | `ThemeSelect` from `/prefs`                                                                  |
 
+Facts the props do not show:
+
+- Dates are `YYYY-MM-DD` strings. `todayDate`, `addDays`, `daysBetween`,
+  `startOfMonth` and the rest come from `@ui-sdk/<fw>/date`; write no date
+  arithmetic. Fields and calendars print in the language of `<html lang>`.
+- `Flow` with no children draws the canvas and its tools. To let the reader add
+  a node, give it `<FlowCanvas />` and `<FlowTools>` with `<FlowAdd />` inside.
+  Arrows move between nodes, C then an arrow and Enter connects two, and Alt
+  with an arrow moves one.
+- `MapView` needs `bun add maplibre-gl`, and loads it when the map is near. A
+  function child draws the whole popup, `label` and `detail` included.
+- `DataTable` shows 10 rows a page; `pageSize` changes it.
+
 Complete when a `<Button data-variant="primary">` renders in the accent colour.
+
+## App frame
+
+`@risinghq/ui/solid/shell` and `/react/shell` hold the frame of an app. Write no
+header, sidebar or mobile menu by hand.
+
+```tsx
+<AppShell frame="viewport">
+  <SkipLink />
+  <Sidebar>
+    <SidebarSection title="Work">
+      <SidebarLink href="/" icon={<House />} current>
+        Overview
+      </SidebarLink>
+    </SidebarSection>
+  </Sidebar>
+  <Main>
+    <Topbar>
+      <SchemeToggle />
+    </Topbar>
+    <Dashboard title="Overview">...</Dashboard>
+  </Main>
+</AppShell>
+```
+
+`frame="viewport"` keeps the frame still and scrolls the main column. `Topbar`
+brings the button that opens the sidebar on a small screen. `TabBar` with
+`TabBarLink`, last inside `AppShell`, puts the main places at the bottom of a
+phone. `Panel` is a side column. `SchemeToggle` comes from `/prefs`. A site for
+readers uses `Site`, `SiteHeader` and `SiteFooter` instead.
+
+Complete when the sidebar opens from the top bar at 390px wide.
 
 ## Blocks
 
