@@ -84,7 +84,7 @@
     "pages": "bun scripts/pages.ts",
     "deploy": "bun run build && wrangler deploy",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json",
-    "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check && bun scripts/site-css.ts && bun scripts/sdk-css.ts --check",
+    "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check && bun scripts/site-css.ts && bun scripts/sdk-css.ts --check && bun scripts/skill-parts.ts",
     "sdk-css": "bun scripts/sdk-css.ts",
     "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
     "test": "vitest run",
