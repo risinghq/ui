@@ -13,8 +13,8 @@
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "@risinghq/ui": "workspace:*",
     "@solidjs/web": "^2.0.5",
-    "@ui-sdk/core": "0.1.0-beta.25",
-    "@ui-sdk/solid": "0.1.0-beta.25",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/solid": "0.1.0-beta.26",
     "astro": "^7.5.1",
     "lightningcss": "^1.33.0",
     "solid-js": "^2.0.5"

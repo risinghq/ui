@@ -72,7 +72,7 @@
     white-space: nowrap;
     width: 1px;
     height: 1px;
-    margin: -1px;
+    margin: 0;
     position: absolute;
     inset: 0;
     overflow: hidden;
@@ -475,6 +475,7 @@
     color: var(--ui-primary-foreground);
     font: inherit;
     cursor: pointer;
+    contain: layout;
     flex-shrink: 0;
     justify-content: center;
     align-items: center;
@@ -484,10 +485,6 @@
     &[data-disabled] {
       opacity: .5;
       cursor: not-allowed;
-    }
-
-    &[data-invalid] {
-      border-color: var(--ui-destructive);
     }
   }
 
@@ -544,6 +541,10 @@
       opacity: .5;
       cursor: not-allowed;
     }
+  }
+
+  :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-invalid], [data-slot="radio-group"][data-invalid] [data-slot="radio"] {
+    border-color: var(--ui-destructive);
   }
 
   [data-slot="switch-thumb"] {
@@ -1240,6 +1241,15 @@
     }
   }
 
+  :is([data-slot="menu-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="autocomplete-content"], [data-slot="popover-content"], [data-slot="date-picker-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-presentation="sheet"]:not([data-nested]) {
+    box-shadow: 0 1.5rem 0 var(--ui-background),
+      0 3rem 0 var(--ui-background),
+      0 4.5rem 0 var(--ui-background),
+      0 6rem 0 var(--ui-background),
+      var(--ui-shadow);
+    border-bottom: 0;
+  }
+
   :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="drawer-title"]) {
     font-size: calc(var(--ui-font-size) + .125rem);
     margin: 0;
@@ -1487,6 +1497,10 @@
       flex: 1;
       padding: 0;
     }
+
+    & :is([data-slot="input"], [data-slot="textarea"]) {
+      opacity: 1;
+    }
   }
 
   [data-slot="password-input-control"] {
@@ -1567,7 +1581,7 @@
     }
 
     & > [data-slot="date-picker-trigger"], & > * > [data-slot="date-picker-trigger"] {
-      margin-inline-start: calc(var(--ui-spacing) * -7);
+      margin-inline: calc(var(--ui-spacing) * -7) var(--ui-spacing);
       position: relative;
     }
 
@@ -1585,13 +1599,19 @@
         margin-inline-start: 0;
       }
 
+      &:not(:has([data-slot="date-picker-trigger"])) {
+        & > [data-slot="date-picker-clear"], & > * > [data-slot="date-picker-clear"] {
+          margin-inline: calc(var(--ui-spacing) * -7) var(--ui-spacing);
+        }
+      }
+
       &:has( > :is([data-slot="date-picker-trigger"], ui-date-picker-trigger) ~ :is([data-slot="date-picker-clear"], ui-date-picker-clear)) {
         & > [data-slot="date-picker-trigger"], & > * > [data-slot="date-picker-trigger"] {
-          margin-inline-start: calc(var(--ui-spacing) * -13);
+          margin-inline: calc(var(--ui-spacing) * -13) 0;
         }
 
         & > [data-slot="date-picker-clear"], & > * > [data-slot="date-picker-clear"] {
-          margin-inline-start: 0;
+          margin-inline: 0 var(--ui-spacing);
         }
       }
     }
@@ -1862,6 +1882,10 @@
       grid-column: 1 / -1;
     }
 
+    & > :has( > :is([data-slot="calendar-previous"], ui-calendar-previous)):has( > :is([data-slot="calendar-next"], ui-calendar-next)) {
+      display: contents;
+    }
+
     &[data-disabled] {
       opacity: .5;
     }
@@ -1999,6 +2023,10 @@
 
     & > :not(:has( > :is([data-slot="calendar-previous"], [data-slot="calendar-next"]))):not([data-slot="calendar-heading"], [data-slot="calendar-previous"], [data-slot="calendar-next"]) {
       grid-column: 1 / -1;
+    }
+
+    & > :has( > :is([data-slot="calendar-previous"], ui-calendar-previous)):has( > :is([data-slot="calendar-next"], ui-calendar-next)) {
+      display: contents;
     }
 
     & [data-slot="calendar"] {
@@ -2805,14 +2833,10 @@
     }
   }
 
-  :where(button[data-slot]:where(:not([data-bare])), [data-slot]:where(:not([data-bare]))[role="menuitem"], [data-slot]:where(:not([data-bare]))[role="option"]) {
-    transition: filter 0s linear .3s;
-  }
-
   [data-slot]:where(:not([data-bare]))[data-pending] {
     filter: opacity(.6);
     cursor: progress;
-    transition-delay: .15s;
+    transition: filter 0s linear .15s;
   }
 
   @media (pointer: coarse) {
