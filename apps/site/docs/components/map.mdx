@@ -1,0 +1,59 @@
+---
+parts: [MapView]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Museums from "../../src/solid/demos/map/museums.tsx";
+import States from "../../src/solid/demos/map/states.tsx";
+import Walk from "../../src/solid/demos/map/walk.tsx";
+
+The map needs `maplibre-gl`, which loads when the map is about to be seen:
+
+```sh
+bun add maplibre-gl
+```
+
+## Pins
+
+Pass a list of places. The map opens on all of them, in the colours of the
+theme, and a pin opens a popup with its `label` and `detail`. One pin is in the
+tab order, the arrow keys reach the others, and Escape closes the popup.
+
+<Live name="map/museums">
+  <Museums client:load />
+</Live>
+
+A function as the child draws the popup instead. `selected` and
+`onSelectedChange` tie the open pin to a list or a route.
+
+## Stops on a line
+
+A pin's `text` numbers it, and `lines` joins places. `language` sets the
+language of the place names, which is the page's by default.
+
+<Live name="map/walk">
+  <Walk client:load />
+</Live>
+
+## Areas
+
+An area takes a list of places or a GeoJSON polygon, and any theme colour. One
+with a `label` can be selected.
+
+<Live name="map/states">
+  <States client:load />
+</Live>
+
+## Position and size
+
+`position` takes a centre with a `zoom`, or the places to show, and the map
+moves when it changes. `--map-height` sets the height. In a page, the wheel
+zooms with Ctrl held and two fingers move the map; `gestures="free"` suits a map
+that fills the screen.
+
+## The base map
+
+The streets come from OpenFreeMap, which is free and needs no key. `basemap`
+takes the `light` and `dark` URLs of any MapLibre style, or `false` for a plain
+ground. `onReady` receives the MapLibre map to add your own layers. It runs
+again when the theme replaces the base map.

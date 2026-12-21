@@ -198,6 +198,7 @@ export const NAV: Group[] = [
         ["hover-card", "Hover card", "A preview that opens on hover or focus."],
         ["kbd", "Kbd", "The keys to press, in keycaps."],
         ["list", "List", "Rows of text with a badge, value or action."],
+        ["map", "Map", "Pins, lines and areas on a street map."],
         ["menu", "Menu", "A list of commands anchored to a button."],
         ["meter", "Meter", "A value within a known range."],
         [
