@@ -1,0 +1,167 @@
+/* The look of a Timeline. --timeline-gap on the list, or on anything around
+   it, spaces the events. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="timeline"] {
+    --timeline-marker: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &:has([data-slot="timeline-marker"] > *) {
+      --timeline-marker: 1.75rem;
+    }
+
+    &[data-busy] {
+      opacity: 0.6;
+    }
+
+    &[data-orientation="horizontal"] {
+      flex-direction: row;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+  }
+
+  /* The line crosses the space under an event, so that space is a row of the
+     event rather than a gap of the list. */
+  [data-slot="timeline-item"] {
+    --line-height: calc(var(--text-base) * 1.5);
+    display: grid;
+    grid-template-columns: var(--timeline-marker) minmax(0, 1fr);
+    grid-template-rows: minmax(var(--line-height), auto) auto auto 1fr;
+    column-gap: var(--space-3);
+    margin: 0;
+    padding-block-end: var(--timeline-gap, var(--space-6));
+    border-radius: var(--radius-sm);
+
+    &[data-last] {
+      padding-block-end: 0;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    > * {
+      grid-column: 2;
+    }
+
+    [data-orientation="horizontal"] > & {
+      flex: 1 0 9rem;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: var(--timeline-marker) auto auto auto;
+      padding: 0;
+      padding-inline-end: var(--space-4);
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+
+      > * {
+        grid-column: 1;
+      }
+    }
+  }
+
+  [data-slot="timeline-marker"] {
+    display: grid;
+    grid-row: 1;
+    grid-column: 1;
+    place-items: center;
+    align-self: center;
+    box-sizing: border-box;
+    inline-size: var(--timeline-marker);
+    block-size: var(--timeline-marker);
+    background: var(--surface);
+    border: 2px solid var(--border-strong);
+    border-radius: 50%;
+    color: var(--fg-muted);
+
+    > svg {
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+    }
+
+    &[data-complete] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    &[data-current] {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 18%, transparent);
+      color: var(--fg);
+    }
+
+    &[data-upcoming] {
+      border-style: dashed;
+    }
+  }
+
+  [data-slot="timeline-connector"] {
+    grid-row: 2 / -1;
+    grid-column: 1;
+    justify-self: center;
+    inline-size: 2px;
+    margin-block: var(--space-1)
+      calc(var(--space-1) - var(--timeline-gap, var(--space-6)));
+    background: var(--border);
+
+    &[data-complete] {
+      background: var(--primary);
+    }
+
+    [data-last] > & {
+      display: none;
+    }
+
+    [data-orientation="horizontal"] > * > & {
+      grid-row: 1;
+      align-self: center;
+      justify-self: stretch;
+      inline-size: auto;
+      block-size: 2px;
+      margin-block: 0;
+      margin-inline: calc(var(--timeline-marker) + var(--space-2))
+        calc(var(--space-2) - var(--space-4));
+    }
+  }
+
+  [data-slot="timeline-title"] {
+    grid-row: 1;
+    align-self: center;
+    font-weight: var(--weight-medium);
+
+    [data-orientation="horizontal"] > * > & {
+      grid-row: 2;
+      margin-block-start: var(--space-2);
+    }
+  }
+
+  [data-slot="timeline-time"] {
+    grid-row: 2;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+
+    [data-orientation="horizontal"] > * > & {
+      grid-row: 3;
+    }
+  }
+
+  [data-slot="timeline-description"] {
+    grid-row: 3;
+    margin-block-start: var(--space-1);
+    font-size: var(--text-sm);
+
+    [data-orientation="horizontal"] > * > & {
+      grid-row: 4;
+    }
+  }
+}

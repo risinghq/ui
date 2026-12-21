@@ -1,0 +1,29 @@
+---
+parts: [Waterfall]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/waterfall/basic.tsx";
+import Columns from "../../src/solid/demos/waterfall/columns.tsx";
+
+## A trace
+
+A waterfall draws spans on one time axis. A span has a `start` and a `duration`
+in the same unit, and `children` that open under it. `format` prints a time on
+the axis and in each bar's label.
+
+<Live name="waterfall/basic">
+  <Basic client:load />
+</Live>
+
+The arrow keys move between rows and cells, and open or close a span that has
+children. `value` and `onValueChange` follow the selected row.
+
+## Columns, colours and marks
+
+`columns` adds cells between the name and the bar. `color` colours a bar, and
+`marks` draws a line at a moment.
+
+<Live name="waterfall/columns">
+  <Columns client:load />
+</Live>

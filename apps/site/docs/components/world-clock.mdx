@@ -1,0 +1,28 @@
+---
+parts: [WorldClock]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/world-clock/basic.tsx";
+import Digits from "../../src/solid/demos/world-clock/digits.tsx";
+
+## Time zones
+
+Each entry in `zones` names an IANA time zone, and its city is the label unless
+you give one. The dial is dark from six in the evening to six in the morning.
+
+<Live name="world-clock/basic">
+  <Basic client:load />
+</Live>
+
+The time appears once the page runs, since a server cannot know when it is read.
+`--clock-size` sizes the dial.
+
+## Digits only
+
+`face={false}` leaves the dial out and `seconds` ticks every second. The time
+prints in the page's language, or in `language`.
+
+<Live name="world-clock/digits">
+  <Digits client:load />
+</Live>

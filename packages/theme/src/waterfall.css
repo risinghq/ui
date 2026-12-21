@@ -1,0 +1,188 @@
+/* The look of a Waterfall. --waterfall-name on the grid, or on anything around
+   it, sizes the first column, and --waterfall-color colours a row's bar. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="waterfall"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-1);
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    font-size: var(--text-sm);
+  }
+
+  :is([data-slot="waterfall-header-row"], [data-slot="waterfall-row"]) {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    block-size: 2rem;
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-sm);
+  }
+
+  [data-slot="waterfall-header-row"] {
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+  }
+
+  [data-slot="waterfall-row"] {
+    cursor: default;
+    user-select: none;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &[data-selected] {
+      background: var(--surface-active);
+    }
+  }
+
+  :is(
+    [data-slot="waterfall-row"],
+    [data-slot="waterfall-row-header"],
+    [data-slot="waterfall-cell"],
+    [data-slot="waterfall-bar"]
+  ):focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  :is([data-slot="waterfall-column-header"], [data-slot="waterfall-cell"]) {
+    flex: none;
+    inline-size: 4rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot="waterfall-cell"] {
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is(
+    [data-slot="waterfall-header-row"] > :first-child,
+    [data-slot="waterfall-row-header"]
+  ) {
+    display: flex;
+    flex: 0 1 var(--waterfall-name, 12rem);
+    gap: var(--space-1);
+    align-items: center;
+    min-inline-size: 6rem;
+    font-weight: inherit;
+  }
+
+  /* A name with no arrow starts where its siblings' names do. */
+  [data-slot="waterfall-row-header"] {
+    align-self: stretch;
+    padding-inline-start: calc((var(--waterfall-level) - 1) * var(--space-4));
+
+    > span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    [data-slot="waterfall"]:has([data-slot="waterfall-indicator"])
+      &:not([data-branch]) {
+      padding-inline-start: calc(
+        (var(--waterfall-level) - 1) * var(--space-4) + 1rem + var(--space-1)
+      );
+    }
+  }
+
+  [data-slot="waterfall-indicator"] {
+    display: flex;
+    flex: none;
+    color: var(--fg-muted);
+    cursor: pointer;
+
+    > svg {
+      rotate: -90deg;
+      transition: rotate var(--duration-fast) var(--ease-out);
+    }
+
+    &:dir(rtl) > svg {
+      rotate: 90deg;
+    }
+
+    &[data-expanded] > svg {
+      rotate: 0deg;
+    }
+  }
+
+  /* The axis and the bars share a width, so a tick lines up with the bars. */
+  :is(
+    [data-slot="waterfall-header-row"] > :last-child,
+    [data-slot="waterfall-bar"]
+  ) {
+    position: relative;
+    flex: 1 1 10rem;
+    align-self: stretch;
+    min-inline-size: 0;
+    overflow: visible;
+  }
+
+  [data-slot="waterfall-bar"]::before {
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: var(--waterfall-start);
+    inline-size: max(var(--waterfall-size), 2px);
+    background: var(--waterfall-color, var(--chart-1));
+    border-radius: 3px;
+    content: "";
+  }
+
+  [data-slot="waterfall-axis"] {
+    position: relative;
+    block-size: 100%;
+    container-type: inline-size;
+  }
+
+  [data-slot="waterfall-tick"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--waterfall-tick);
+    align-content: center;
+    padding-inline-start: var(--space-1);
+    border-inline-start: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    /* A narrow axis drops labels, so two never meet. */
+    @container (inline-size < 20rem) {
+      &:nth-child(even) {
+        color: transparent;
+      }
+    }
+
+    @container (inline-size < 10rem) {
+      &:not(:first-child) {
+        color: transparent;
+      }
+    }
+  }
+
+  /* A mark runs down every row. The grid clips it at the last one. */
+  [data-slot="waterfall-mark"] {
+    position: absolute;
+    inset-block-start: 2rem;
+    inset-inline-start: var(--waterfall-mark);
+    block-size: 100vh;
+    border-inline-start: 1px dashed var(--danger);
+    pointer-events: none;
+
+    &[data-outside] {
+      display: none;
+    }
+  }
+}

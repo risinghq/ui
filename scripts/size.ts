@@ -25,6 +25,7 @@ const ENTRIES = {
   marquee: "packages/ui/src/marquee.ts",
   flow: "packages/ui/src/flow/index.ts",
   map: "packages/ui/src/map/index.ts",
+  "world-clock": "packages/ui/src/world-clock.ts",
 };
 
 async function measure(entry: string): Promise<number> {

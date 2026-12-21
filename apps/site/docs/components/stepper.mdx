@@ -1,0 +1,30 @@
+---
+parts: [Stepper]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/stepper/basic.tsx";
+import Vertical from "../../src/solid/demos/stepper/vertical.tsx";
+
+## A task in steps
+
+Each step has a `title`, and `content` that shows while the step is open.
+`finish` takes the place of Next on the last step. `labels` sets the words on
+the two buttons.
+
+<Live name="stepper/basic">
+  <Basic client:load />
+</Live>
+
+A stepper is linear by default: a step opens once the ones before it are
+complete. `onValueChange` gets the next step before it opens, and
+`details.cancel()` keeps the reader on this one, such as when a field is empty.
+
+## Any order
+
+`linear={false}` lets the reader open any step that is not `disabled`.
+`orientation="vertical"` gives a long title or description its own line.
+
+<Live name="stepper/vertical">
+  <Vertical client:load />
+</Live>
