@@ -71,6 +71,30 @@ export const EyeOff = () => (
   </Icon>
 );
 
+export const Undo = () => (
+  <Icon>
+    <path d="M5.5 3 2.5 6l3 3M2.5 6h7a3.75 3.75 0 0 1 0 7.5H6" />
+  </Icon>
+);
+
+export const Redo = () => (
+  <Icon>
+    <path d="m10.5 3 3 3-3 3M13.5 6h-7a3.75 3.75 0 0 0 0 7.5H10" />
+  </Icon>
+);
+
+export const Fit = () => (
+  <Icon>
+    <path d="M2.5 6V2.5H6m4 0h3.5V6m0 4v3.5H10m-4 0H2.5V10" />
+  </Icon>
+);
+
+export const Tidy = () => (
+  <Icon>
+    <path d="M2.5 6h3.5v4H2.5zM10 2.5h3.5v3.5H10zM10 10h3.5v3.5H10zM6 8h2m2-3.75H8v7.5h2" />
+  </Icon>
+);
+
 export const Upload = () => (
   <Icon>
     <path d="M8 10.5V2.5m-3 3 3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />

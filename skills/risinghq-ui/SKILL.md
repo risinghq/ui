@@ -119,6 +119,7 @@ Look the need up here before you write a part by hand. Paths are under
 | A window, a side sheet                      | `dialog`, `drawer`                            | `Dialog`, `Drawer` from `/overlay`                                                           |
 | A panel, a preview or a hint by its trigger | `popover`, `hover-card`, `tooltip`            | `Popover`, `HoverCard`, `Tooltip` from `/overlay`                                            |
 | A passing message                           | `toast`                                       | `Toaster`, `toast` from `/overlay`                                                           |
+| A pipeline or flow chart, edited or viewed  | `flow`                                        | `Flow`, `FlowCanvas`, `FlowTools` from `/flow`                                               |
 | Sort, search, page and select rows          | `data-table`                                  | `DataTable` from `/data-table`                                                               |
 | Rows with no controls                       | `table`, `description-list`                   | `Table`, `DescriptionList` from `/elements`                                                  |
 | Rows of text with a badge or an action      | `list`                                        | Plain HTML with `data-slot`                                                                  |

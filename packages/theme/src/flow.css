@@ -1,0 +1,270 @@
+/* The look of a Flow: its canvas, nodes, connections and tools.
+
+   A site sizes it through --flow-height on the root, or on anything around
+   it, and sizes a node through --flow-node-width. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="flow"] {
+    position: relative;
+    display: grid;
+    block-size: var(--flow-height, 24rem);
+    overflow: clip;
+    color: var(--fg);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  /* A finger scrolls the page past a flow until it is working in it. */
+  [data-slot="flow-canvas"] {
+    --flow-grid: calc(24px * var(--flow-zoom, 1));
+    min-inline-size: 0;
+    outline: none;
+    cursor: grab;
+    touch-action: pan-y;
+    background: radial-gradient(
+        circle,
+        color-mix(in oklch, var(--fg) 14%, transparent) 1px,
+        transparent 1.5px
+      )
+      var(--flow-x, 0) var(--flow-y, 0) / var(--flow-grid) var(--flow-grid);
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:focus-within {
+      touch-action: none;
+    }
+  }
+
+  [data-slot="flow-node"] {
+    display: grid;
+    align-content: center;
+    gap: 0.125rem;
+    box-sizing: border-box;
+    inline-size: var(--flow-node-width, 12.5rem);
+    min-block-size: 3.5rem;
+    padding: 0.625rem 0.875rem;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-1);
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+
+    &[data-selected],
+    &[data-lassoed] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    &[data-dragging] {
+      z-index: 1;
+      cursor: grabbing;
+      box-shadow: var(--shadow-2);
+    }
+  }
+
+  [data-slot="flow-port"] {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    box-sizing: border-box;
+    translate: -50% -50%;
+    background: var(--surface-raised);
+    border: 1.5px solid var(--fg-muted);
+    border-radius: 50%;
+    cursor: crosshair;
+    touch-action: none;
+
+    /* A port is easier to catch than it looks. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -0.5rem;
+    }
+
+    &:hover,
+    &[data-connect="source"],
+    &[data-connect="candidate"] {
+      border-color: var(--accent);
+    }
+
+    &[data-connect="target"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 25%, transparent);
+    }
+  }
+
+  [data-readonly] [data-slot="flow-port"] {
+    pointer-events: none;
+  }
+
+  [data-slot="flow-port-label"] {
+    position: absolute;
+    inset-block-end: 0.4375rem;
+    inset-inline-start: 0.625rem;
+    padding: 0.0625rem 0.25rem;
+    background: var(--surface-sunken);
+    border-radius: 0.25rem;
+    font-size: 0.6875rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--fg-muted);
+    pointer-events: none;
+
+    [data-side="in"] > & {
+      inset-inline: auto 0.625rem;
+    }
+  }
+
+  [data-slot="flow-edge"],
+  [data-slot="flow-wire"] {
+    stroke: var(--fg-muted);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  [data-slot="flow-edge"][data-hovered],
+  [data-slot="flow-wire"] {
+    stroke: var(--accent);
+  }
+
+  [data-slot="flow-wire"]:not([data-snapped]) {
+    stroke-dasharray: 4 4;
+  }
+
+  [data-slot="flow-unlink"] {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0;
+    color: var(--fg);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    cursor: pointer;
+
+    &[data-hovered],
+    &[data-near],
+    &:focus-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    &:hover {
+      color: var(--danger);
+      border-color: currentColor;
+    }
+
+    > svg {
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+    }
+  }
+
+  [data-connecting] [data-slot="flow-unlink"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-slot="flow-lasso"] {
+    position: absolute;
+    background: color-mix(in oklch, var(--accent) 12%, transparent);
+    border: 1px solid var(--accent);
+    pointer-events: none;
+  }
+
+  [data-slot="flow-tools"] {
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-start: 0.75rem;
+    display: flex;
+    align-items: center;
+    max-inline-size: calc(100% - 1.5rem);
+    padding: 0.1875rem;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-1);
+  }
+
+  [data-slot="flow-tool"],
+  [data-slot="flow-add"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-inline-size: var(--control-sm);
+    block-size: var(--control-sm);
+    padding: 0 0.375rem;
+    font: inherit;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    color: var(--fg);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-control-sm);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &:active {
+      background: var(--surface-active);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -1px;
+    }
+
+    &[aria-disabled="true"] {
+      color: var(--fg-subtle);
+      background: none;
+      cursor: default;
+    }
+  }
+
+  [data-slot="flow-zoom"] {
+    min-inline-size: 2.75rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--fg-muted);
+  }
+
+  @media (pointer: coarse) {
+    [data-slot="flow-port"]::before {
+      inset: -1rem;
+    }
+
+    [data-slot="flow-tool"],
+    [data-slot="flow-add"] {
+      min-inline-size: 2.5rem;
+      block-size: 2.5rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="flow-node"]:is([data-selected], [data-lassoed]) {
+      border-color: Highlight;
+    }
+  }
+}

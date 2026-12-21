@@ -1,0 +1,59 @@
+---
+parts: [Flow, FlowCanvas, FlowTools]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/flow/basic.tsx";
+import Readonly from "../../src/solid/demos/flow/readonly.tsx";
+import Release from "../../src/solid/demos/flow/release.tsx";
+
+## A canvas from a list
+
+Pass the nodes and the edges between them. A node without `x` and `y` is placed
+for you. The reader can drag a node, draw a connection from its right side, part
+two nodes, undo, zoom and tidy, with a pointer, a finger or the keyboard.
+
+<Live name="flow/basic">
+  <Basic client:load />
+</Live>
+
+`onValueChange` receives the whole graph after each edit, as plain data to save.
+A connection that would close a loop is refused unless `loops` is set, and
+`canConnect` refuses any other.
+
+## Your own nodes and tools
+
+`FlowCanvas` takes a function that draws the body of a node, and `FlowTools`
+takes the buttons to show. Name a node's `outputs` to give it a port for each
+result. `FlowAdd` adds a node in the middle of the view.
+
+<Live name="flow/release">
+  <Release client:load />
+</Live>
+
+## View only
+
+`readonly` keeps pan, zoom and selection, and stops every edit.
+
+<Live name="flow/readonly">
+  <Readonly client:load />
+</Live>
+
+## Size
+
+A flow is `24rem` tall. Set `--flow-height` on it, or on anything around it, and
+`--flow-node-width` for the nodes.
+
+## Keys
+
+| Key                  | What it does                          |
+| -------------------- | ------------------------------------- |
+| Arrows               | Go to the nearest node on that side   |
+| Alt and an arrow     | Move the node                         |
+| C, arrows, Enter     | Join two nodes, or part them          |
+| Space                | Select the node                       |
+| Delete               | Remove what is selected               |
+| Ctrl Z, Ctrl Shift Z | Undo, redo                            |
+| Plus, minus, 1       | Zoom in, zoom out, fit the whole flow |
+
+The wheel scrolls the page until the flow has focus, or while Ctrl is held.
