@@ -17,6 +17,8 @@
      of one, so a copy lands exactly where the first group started. Each group
      ends in one gap, which keeps the seam as wide as the gaps inside. */
   [data-slot="marquee"] {
+    display: grid;
+    align-content: center;
     overflow-x: auto;
     scrollbar-width: thin;
   }
