@@ -26,8 +26,13 @@ export type FadeCarouselOptions = {
   onPageChange?: (page: number) => void;
   /** Lets the arrows wrap. Rotation always does. */
   loop?: boolean;
+  /** Whether it rotates. A controlled value is used as given, so the caller
+   * owns the reduced-motion preference too. */
+  playing?: boolean;
   /** Starts rotating, unless the reader prefers reduced motion. */
   defaultPlaying?: boolean;
+  /** Called when the reader stops or starts the rotation. */
+  onPlayingChange?: (playing: boolean) => void;
   /** Milliseconds each slide shows while rotating. Defaults to 5000. */
   interval?: number;
 };
@@ -59,7 +64,9 @@ export function FadeCarouselRoot({
   defaultPage = 1,
   onPageChange,
   loop = false,
+  playing: playingProp,
   defaultPlaying = false,
+  onPlayingChange,
   interval = 5000,
   onFocus,
   onPointerEnter,
@@ -70,13 +77,17 @@ export function FadeCarouselRoot({
   const root = useRef<HTMLDivElement>(null);
   const [own, setOwn] = useState(defaultPage);
   // What the reader chose. Until then the preference for motion decides.
-  const [chosen, setPlaying] = useState<boolean>();
+  const [chosen, setChosen] = useState<boolean>();
   const allowed = useSyncExternalStore(
     onMotionChange,
     motionAllowed,
     () => true,
   );
-  const playing = chosen ?? (defaultPlaying && allowed);
+  const playing = playingProp ?? chosen ?? (defaultPlaying && allowed);
+  const setPlaying = (next: boolean) => {
+    setChosen(next);
+    if (next !== playing) onPlayingChange?.(next);
+  };
   // The mouse is over the carousel, so the slide being read stays.
   const [held, setHeld] = useState(false);
   const turning = playing && !held;
@@ -87,9 +98,9 @@ export function FadeCarouselRoot({
     setOwn(next);
     onPageChange?.(next);
   };
-  const latest = useRef(show);
+  const latest = useRef({ show, setPlaying });
   useEffect(() => {
-    latest.current = show;
+    latest.current = { show, setPlaying };
   });
 
   // A new page starts its own full interval.
@@ -99,7 +110,7 @@ export function FadeCarouselRoot({
       count,
       start: page - 1,
       clock: interval,
-      onChange: (index) => latest.current(index + 1),
+      onChange: (index) => latest.current.show(index + 1),
     });
   }, [turning, page, count, interval]);
 
@@ -111,10 +122,10 @@ export function FadeCarouselRoot({
       loop,
       playing,
       go(next) {
-        setPlaying(false);
-        latest.current(next);
+        latest.current.setPlaying(false);
+        latest.current.show(next);
       },
-      setPlaying,
+      setPlaying: (next) => latest.current.setPlaying(next),
     }),
     [id, page, count, loop, playing],
   );
