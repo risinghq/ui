@@ -25,11 +25,13 @@ import {
   boundsOf,
   curve,
   edgeBetween,
+  type FlowDirection,
   type FlowEdge,
   type FlowGraph,
   type FlowNode,
   freeId,
   freeSpot,
+  isUnplaced,
   NODE_SIZE,
   place,
   type Placed,
@@ -71,6 +73,8 @@ export type FlowTool = "undo" | "redo" | "zoomOut" | "zoomIn" | "fit" | "tidy";
 type FlowState = {
   value: FlowGraph;
   sizes: Record<string, Size>;
+  /** Fits the canvas, for a value that has neither coordinates nor a direction. */
+  direction: FlowDirection;
   selected: string[];
   focused: string | null;
   hovered: string | null;
@@ -84,7 +88,9 @@ type FlowState = {
 };
 
 const PADDING = 32;
-/** The first view shows the start of a wide flow rather than an unreadable whole. */
+/** A canvas narrower than two nodes and their connection stacks an empty flow. */
+const TWO_STEPS = 540;
+/** The first view shows the start of a long flow rather than an unreadable whole. */
 const FIRST_ZOOM = 0.7;
 /** A graph that fits above this zoom opens whole. */
 const SMALLEST_FIRST_ZOOM = 0.6;
@@ -93,19 +99,33 @@ const CONTROLS = "a,button,input,select,textarea,[contenteditable]";
 
 const placedBy = new WeakMap<
   FlowGraph,
-  { sizes: FlowState["sizes"]; graph: PlacedGraph }
+  {
+    sizes: FlowState["sizes"];
+    direction: FlowDirection;
+    graph: PlacedGraph;
+  }
 >();
 
 /** The graph with every node placed. Nodes the value gives no coordinates
  *  follow the measured sizes until the first edit writes them down. */
-export function placedGraph(
-  state: Pick<FlowState, "value" | "sizes">,
-): PlacedGraph {
-  const known = placedBy.get(state.value);
-  if (known && (known.sizes === state.sizes || known.graph === state.value))
+export function placedGraph({
+  value,
+  sizes,
+  direction,
+}: Pick<FlowState, "value" | "sizes" | "direction">): PlacedGraph {
+  const known = placedBy.get(value);
+  if (
+    known &&
+    (known.graph === value ||
+      (known.sizes === sizes && known.direction === direction))
+  )
     return known.graph;
-  const graph = place(state.value, (id) => state.sizes[id] ?? NODE_SIZE);
-  placedBy.set(state.value, { sizes: state.sizes, graph });
+  const directed =
+    direction === "down" && !value.direction && isUnplaced(value)
+      ? { ...value, direction }
+      : value;
+  const graph = place(directed, (id) => sizes[id] ?? NODE_SIZE);
+  placedBy.set(value, { sizes, direction, graph });
   return graph;
 }
 
@@ -120,7 +140,8 @@ function endPoint(
   port?: string,
 ): Point {
   const drag = state.moving?.keys.includes(node.id) ? state.moving : null;
-  const at = portPoint(node, side, port, sizeAt(state, node.id));
+  const { direction } = placedGraph(state);
+  const at = portPoint(node, side, port, sizeAt(state, node.id), direction);
   return { x: at.x + (drag?.dx ?? 0), y: at.y + (drag?.dy ?? 0) };
 }
 
@@ -132,6 +153,7 @@ function edgeCurve(state: FlowState, id: string) {
   return curve(
     endPoint(state, from, "out", edge.fromPort),
     endPoint(state, to, "in", edge.toPort),
+    placedGraph(state).direction,
   );
 }
 
@@ -153,6 +175,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
   state: (options: FlowOptions): FlowState => ({
     value: options.value ?? options.defaultValue ?? EMPTY,
     sizes: {},
+    direction: "right",
     selected: options.selected ?? options.defaultSelected ?? [],
     focused: null,
     hovered: null,
@@ -278,7 +301,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
       set: (at, details) =>
         commit(
           {
-            ...store.get().value,
+            ...graph(),
             nodes: graph().nodes.map((entry) => {
               const to = at[entry.id] ?? entry;
               return { ...entry, x: Math.round(to.x), y: Math.round(to.y) };
@@ -312,7 +335,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
         !reaches(store.get().value.edges, edge.to, edge.from)) &&
       (options().canConnect?.(edge, graph()) ?? true);
     const withEdges = (edges: FlowEdge[]): FlowGraph => ({
-      nodes: graph().nodes,
+      ...graph(),
       edges,
     });
     const disconnect = (id: string, details: FlowChange) =>
@@ -365,41 +388,66 @@ export const flow = /* @__PURE__ */ definePrimitive({
       return true;
     };
 
-    const fit = (first = false): boolean => {
-      const { nodes } = graph();
-      const bounds = boundsOf(nodes, sizeOf);
-      if (!bounds || !surface) return false;
-      const rect = {
-        left: bounds.x,
-        top: bounds.y,
-        right: bounds.x + bounds.width,
-        bottom: bounds.y + bounds.height,
-      };
-      if (first) {
-        const wide =
-          bounds.width * SMALLEST_FIRST_ZOOM + PADDING * 2 >
-          surface.clientWidth;
-        if (wide) {
-          const zoom = FIRST_ZOOM;
-          const start = nodes.reduce((a, b) => (b.x < a.x ? b : a));
-          const middle = start.y + sizeOf(start.id).height / 2;
-          return viewport.setViewport({
-            x: PADDING - bounds.x * zoom,
-            y: surface.clientHeight / 2 - middle * zoom,
-            zoom,
-          });
-        }
-      }
-      return viewport.fit(rect, { padding: PADDING, maxZoom: 1 });
+    const fit = (): boolean => {
+      const bounds = boundsOf(graph().nodes, sizeOf);
+      if (!bounds) return false;
+      return viewport.fit(
+        {
+          left: bounds.x,
+          top: bounds.y,
+          right: bounds.x + bounds.width,
+          bottom: bounds.y + bounds.height,
+        },
+        { padding: PADDING, maxZoom: 1 },
+      );
+    };
+    /** The zoom at which the canvas holds the whole graph. */
+    const wholeZoom = (canvas: HTMLElement, placed: PlacedGraph): number => {
+      const bounds = boundsOf(placed.nodes, sizeOf);
+      if (!bounds) return 1;
+      return Math.min(
+        (canvas.clientWidth - PADDING * 2) / bounds.width,
+        (canvas.clientHeight - PADDING * 2) / bounds.height,
+      );
+    };
+    const directionFor = (canvas: HTMLElement): FlowDirection => {
+      const { value } = store.get();
+      if (value.nodes.length === 0)
+        return canvas.clientWidth < TWO_STEPS ? "down" : "right";
+      const [right, down] = (["right", "down"] as const).map((direction) =>
+        wholeZoom(canvas, arrange({ ...value, direction }, sizeOf)),
+      ) as [number, number];
+      return right < SMALLEST_FIRST_ZOOM && down > right ? "down" : "right";
+    };
+    /** Opens on the first node when the whole graph would be too small to read. */
+    const openAtStart = (canvas: HTMLElement) => {
+      const { nodes, direction } = graph();
+      const axis = direction === "down" ? "y" : "x";
+      const start = nodes.reduce((a, b) => (b[axis] < a[axis] ? b : a));
+      const size = sizeOf(start.id);
+      const zoom = FIRST_ZOOM;
+      viewport.setViewport({
+        x:
+          axis === "x"
+            ? PADDING - start.x * zoom
+            : canvas.clientWidth / 2 - (start.x + size.width / 2) * zoom,
+        y:
+          axis === "y"
+            ? PADDING - start.y * zoom
+            : canvas.clientHeight / 2 - (start.y + size.height / 2) * zoom,
+        zoom,
+      });
     };
 
     const show = () => {
       if (store.get().ready || !surface?.clientWidth) return;
-      if (
-        !store.get().value.nodes.every((entry) => store.get().sizes[entry.id])
-      )
-        return;
-      fit(true);
+      const { value, sizes } = store.get();
+      if (!value.nodes.every((entry) => sizes[entry.id])) return;
+      if (!value.direction && isUnplaced(value))
+        store.set({ direction: directionFor(surface) });
+      if (wholeZoom(surface, graph()) < SMALLEST_FIRST_ZOOM)
+        openAtStart(surface);
+      else fit();
       store.set({ ready: true });
     };
     const measured = new Map<Element, string>();
@@ -445,6 +493,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
         nodes.find((entry) => !gone.has(entry.id))?.id;
       const done = commit(
         {
+          ...graph(),
           nodes: nodes.filter((entry) => !gone.has(entry.id)),
           edges: edges.filter(
             (edge) => !gone.has(edge.from) && !gone.has(edge.to),
@@ -477,7 +526,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
       undo: (event?: Event) => travel("undo", event),
       redo: (event?: Event) => travel("redo", event),
       tidy: (event?: Event) => {
-        const done = commit(arrange(store.get().value, sizeOf), {
+        const done = commit(arrange(graph(), sizeOf), {
           reason: "tidy",
           event,
         });
@@ -488,7 +537,7 @@ export const flow = /* @__PURE__ */ definePrimitive({
       disconnect,
       /** Adds a node in the middle of the view, clear of the others. */
       add(input: Partial<FlowNode>, event?: Event): boolean {
-        const { nodes, edges } = graph();
+        const { nodes } = graph();
         const id =
           input.id ??
           freeId(
@@ -507,7 +556,10 @@ export const flow = /* @__PURE__ */ definePrimitive({
         );
         const added = { label: id, ...spot, ...input, id };
         if (
-          !commit({ nodes: [...nodes, added], edges }, { reason: "add", event })
+          !commit(
+            { ...graph(), nodes: [...nodes, added] },
+            { reason: "add", event },
+          )
         )
           return false;
         change("selected", [id], { reason: "add", event });
@@ -781,13 +833,17 @@ export const flow = /* @__PURE__ */ definePrimitive({
       attrs: (state, { key }) => {
         const { side, node: id, port } = readPort(key);
         const node = state.value.nodes.find((entry) => entry.id === id);
+        const { direction = "right" } = placedGraph(state);
+        const along = `${node ? portOffset(node, side, port) * 100 : 50}%`;
+        const end = side === "in" ? "0" : "100%";
         return {
           "aria-hidden": "true",
           "data-side": side,
+          "data-direction": direction,
           style: css({
             position: "absolute",
-            left: side === "in" ? 0 : "100%",
-            top: `${node ? portOffset(node, side, port) * 100 : 50}%`,
+            left: direction === "down" ? along : end,
+            top: direction === "down" ? end : along,
           }),
         };
       },
@@ -849,8 +905,9 @@ export const flow = /* @__PURE__ */ definePrimitive({
         if (!node) return { d: "" };
         const from = endPoint(state, node, side, port);
         const to = { x: draft.x, y: draft.y };
+        const [a, b] = side === "out" ? [from, to] : [to, from];
         return {
-          d: (side === "out" ? curve(from, to) : curve(to, from)).d,
+          d: curve(a, b, placedGraph(state).direction).d,
           "data-snapped": draft.to ? "" : undefined,
         };
       }),

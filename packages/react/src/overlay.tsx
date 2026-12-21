@@ -55,8 +55,8 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Side = "top" | "right" | "bottom" | "left";
 
 type Framed = {
-  /** The trigger button's label. */
-  trigger: ReactNode;
+  /** The trigger button's label. Without one, `open` opens it. */
+  trigger?: ReactNode;
   /** The trigger button's variant; secondary is the outlined default. */
   variant?: Variant;
   title: ReactNode;
@@ -89,7 +89,11 @@ export function Dialog({
 }: DialogProps) {
   return (
     <BaseDialog {...options}>
-      <DialogTrigger data-variant={variantOf(variant)}>{trigger}</DialogTrigger>
+      {trigger ? (
+        <DialogTrigger data-variant={variantOf(variant)}>
+          {trigger}
+        </DialogTrigger>
+      ) : null}
       <DialogBackdrop />
       <DialogContent>
         <DialogTitle>{title}</DialogTitle>
@@ -119,7 +123,11 @@ export function Drawer({
 }: DrawerProps) {
   return (
     <BaseDrawer {...options}>
-      <DrawerTrigger data-variant={variantOf(variant)}>{trigger}</DrawerTrigger>
+      {trigger ? (
+        <DrawerTrigger data-variant={variantOf(variant)}>
+          {trigger}
+        </DrawerTrigger>
+      ) : null}
       <DrawerBackdrop />
       <DrawerContent>
         <DrawerTitle>{title}</DrawerTitle>
@@ -137,7 +145,9 @@ export type PopoverProps = Omit<
   ComponentProps<typeof BasePopover>,
   "children"
 > &
-  Omit<Framed, "title"> & {
+  Omit<Framed, "title" | "trigger"> & {
+    /** The trigger button's label. */
+    trigger: ReactNode;
     title?: ReactNode;
     side?: Side;
   };

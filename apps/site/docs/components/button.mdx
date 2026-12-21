@@ -2,6 +2,7 @@ import Live from "../../src/shell/Live.astro";
 import Links from "../../src/solid/demos/button/links.tsx";
 import Pending from "../../src/solid/demos/button/pending.tsx";
 import Sizes from "../../src/solid/demos/button/sizes.tsx";
+import Text from "../../src/solid/demos/button/text.tsx";
 import Variants from "../../src/solid/demos/button/variants.tsx";
 
 ## Variants
@@ -37,4 +38,13 @@ so a form cannot submit twice.
 
 <Live name="button/links">
   <Links client:load />
+</Live>
+
+## In a line of text
+
+`TextButton` is a button that looks like a link, for an action inside a
+sentence. It takes the font and colour of the text around it.
+
+<Live name="button/text">
+  <Text client:load />
 </Live>

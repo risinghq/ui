@@ -44,6 +44,10 @@ export type DataTableProps<Row> = {
   selectable?: boolean;
   /** Toolbar buttons shown while rows are selected. */
   actions?: (selected: string[], clear: () => void) => ReactNode;
+  /** The page a row opens. The first column's cell becomes the link. */
+  rowHref?: (row: Row) => string;
+  /** Runs when a row is opened, for a row with no page of its own. */
+  onRowOpen?: (row: Row) => void;
   /** Shown in place of rows when none match. */
   empty?: (query: string) => ReactNode;
   /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
@@ -66,6 +70,8 @@ export function DataTable<Row>({
   pageSize = 10,
   selectable,
   actions,
+  rowHref,
+  onRowOpen,
   empty,
   variant,
 }: DataTableProps<Row>) {
@@ -116,6 +122,28 @@ export function DataTable<Row>({
   }
 
   const clear = () => setSelected(new Set<string>());
+
+  function opener(row: Row, content: ReactNode) {
+    if (rowHref)
+      return (
+        <a data-slot="table-row-action" data-bare href={rowHref(row)}>
+          {content}
+        </a>
+      );
+    if (onRowOpen)
+      return (
+        <button
+          type="button"
+          data-slot="table-row-action"
+          data-bare
+          onClick={() => onRowOpen(row)}
+        >
+          {content}
+        </button>
+      );
+    return content;
+  }
+
   const total = matches.length;
   const range =
     total === 0
@@ -215,13 +243,16 @@ export function DataTable<Row>({
                         />
                       </td>
                     ) : null}
-                    {columns.map((column) => (
-                      <td key={column.key} data-align={column.align}>
-                        {column.cell
-                          ? column.cell(row)
-                          : String(row[column.key])}
-                      </td>
-                    ))}
+                    {columns.map((column, i) => {
+                      const content = column.cell
+                        ? column.cell(row)
+                        : String(row[column.key]);
+                      return (
+                        <td key={column.key} data-align={column.align}>
+                          {i === 0 ? opener(row, content) : content}
+                        </td>
+                      );
+                    })}
                   </tr>
                 );
               })

@@ -8,6 +8,7 @@
  */
 import type { Plugin } from "vite";
 
+import { prefsPrePaint } from "../../theme/src/prefs.ts";
 import { compile } from "./prune.ts";
 
 export interface UiPluginOptions {
@@ -20,7 +21,14 @@ export interface UiPluginOptions {
    * renders, such as a static generator's templates built after the sheet.
    */
   content?: string[];
+  /**
+   * Restores the light or dark scheme a visitor chose with `SchemeToggle`
+   * before the first paint, through an inline script in every page.
+   */
+  prefs?: boolean;
 }
+
+export const SCHEME_SCRIPT = prefsPrePaint({ theme: false, context: false });
 
 export const CSS =
   /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;

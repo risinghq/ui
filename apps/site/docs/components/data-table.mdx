@@ -1,5 +1,6 @@
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/data-table/basic.tsx";
+import Open from "../../src/solid/demos/data-table/open.tsx";
 import Sheet from "../../src/solid/demos/data-table/sheet.tsx";
 
 ## Sort, search and select
@@ -10,6 +11,18 @@ buttons for the selected rows.
 
 <Live name="data-table/basic">
   <Basic client:load />
+</Live>
+
+## Open a row
+
+`rowHref` gives each row a page, and `onRowOpen` runs a function for a row that
+opens a drawer or a dialog. The first column's cell becomes the link or the
+button, so its text names the row and holds no control of its own. A click
+anywhere on the row reaches it; in a sheet, a click on that cell does. Other
+controls in the row keep their own clicks.
+
+<Live name="data-table/open">
+  <Open client:load />
 </Live>
 
 ## Sheet

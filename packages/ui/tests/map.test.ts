@@ -2,7 +2,10 @@ import { describe, expect, test } from "vitest";
 
 import {
   areaFeatures,
+  besidePlace,
   boundsOf,
+  crossesDateLine,
+  lineFeatures,
   middleOf,
   nearest,
   nearestBox,
@@ -46,6 +49,66 @@ describe("what a map shows", () => {
 
   test("has no bounds without data", () => {
     expect(boundsOf(placesOf({}))).toBeUndefined();
+  });
+
+  test("places on both sides of the date line stay together", () => {
+    const fiji = { lat: -18, lng: 178 };
+    const samoa = { lat: -14, lng: -172 };
+    const bounds = boundsOf([fiji, samoa]);
+    expect(bounds).toEqual([178, -18, 188, -14]);
+    expect(crossesDateLine(bounds)).toBe(true);
+  });
+
+  test("a map of the whole world keeps its usual view", () => {
+    const bounds = boundsOf([
+      { lat: 38, lng: -122 },
+      { lat: 51, lng: 0 },
+      { lat: 36, lng: 139 },
+    ]);
+    expect(bounds).toEqual([-122, 36, 139, 51]);
+    expect(crossesDateLine(bounds)).toBe(false);
+  });
+
+  test("a line takes the short way over the date line and back", () => {
+    const path = [
+      { lat: 0, lng: 170 },
+      { lat: 0, lng: -170 },
+      { lat: 0, lng: 175 },
+    ];
+    const { features } = lineFeatures([{ id: "a", path }], (css) => css);
+    expect(features[0]?.geometry.coordinates).toEqual([
+      [170, 0],
+      [190, 0],
+      [175, 0],
+    ]);
+  });
+});
+
+describe("the popup of a place", () => {
+  const frame = { left: 12, right: 240, top: 12, bottom: 188 };
+  const size = { width: 120, height: 60 };
+
+  test("stands above, centred, when there is room", () => {
+    expect(besidePlace({ x: 126, y: 120 }, size, frame, 16)).toEqual({
+      x: 66,
+      y: 44,
+    });
+  });
+
+  test("slides sideways and goes below near a corner", () => {
+    expect(besidePlace({ x: 230, y: 40 }, size, frame, 16)).toEqual({
+      x: 120,
+      y: 56,
+    });
+  });
+
+  test("starts at the frame when it is wider than the frame", () => {
+    const wide = { width: 260, height: 60 };
+    expect(besidePlace({ x: 126, y: 120 }, wide, frame, 16).x).toBe(12);
+  });
+
+  test("leaves with a place that leaves the frame", () => {
+    expect(besidePlace({ x: -150, y: 120 }, size, frame, 16).x).toBe(-150);
   });
 });
 

@@ -6,7 +6,8 @@
 //
 // Two more edits keep one rule set per part. A component in DRAWN has its whole
 // look in a sheet of the kit's, so its rules are dropped here. A rule for every
-// part, such as [data-slot], skips parts that carry data-bare.
+// part, such as [data-slot], and every button rule skip parts that carry
+// data-bare.
 //
 // `--check` fails when the copy no longer matches the installed web.css.
 
@@ -121,12 +122,16 @@ const NOT_BARE = {
   ],
 } as SelectorComponent;
 
-/** The selector with every [data-slot] narrowed to parts without data-bare. */
+/** A bare button is the base of a kit part with a look of its own. */
+const BARE_ABLE = new Set<string | undefined>(["", "button"]);
+
+/** The selector with every [data-slot] and every button narrowed to parts
+    without data-bare. */
 function dressed(selector: Selector): Selector {
-  if (!selector.some((part) => slot(part) === "" || isList(part)))
+  if (!selector.some((part) => BARE_ABLE.has(slot(part)) || isList(part)))
     return selector;
   const out = selector.flatMap((part): SelectorComponent[] => {
-    if (slot(part) === "") return [part, NOT_BARE];
+    if (BARE_ABLE.has(slot(part))) return [part, NOT_BARE];
     if (!isList(part)) return [part];
     const selectors = part.selectors.map(dressed);
     return selectors.every((s, i) => s === part.selectors[i])

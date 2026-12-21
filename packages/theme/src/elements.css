@@ -22,6 +22,8 @@
      A selected row: <tr data-selected>; its checkbox cell: data-slot="table-select"
      A spreadsheet grid: <table data-slot="table" data-variant="sheet">
      A control shown on row hover: <button data-slot="button" data-row-action>
+     A row that opens: <td><a data-slot="table-row-action" data-bare>..</a></td>;
+       its other controls stay above the link
      No rows: <td colspan=".." data-slot="table-empty">; a range: data-slot="table-count"
      A muted second line in a cell: <span data-slot="table-detail">
      Rows that stack on a narrow container: <div data-slot="table-container" data-stack>
@@ -288,6 +290,47 @@
     & [data-slot="table-select"] {
       inline-size: 1px;
       padding-inline-end: 0;
+    }
+
+    /* One link or button in the first cell answers a click anywhere on the
+       row. It is data-bare because the touch hit area would position it, and
+       its own hit area is placed on the row. */
+    & tbody tr:has([data-slot="table-row-action"]) {
+      position: relative;
+
+      &
+        :is(a, button, input, [data-slot="checkbox"]):not(
+          [data-slot="table-row-action"]
+        ) {
+        position: relative;
+        z-index: 1;
+      }
+    }
+
+    & [data-slot="table-row-action"] {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: inherit;
+      text-decoration: none;
+      cursor: pointer;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          outline: var(--focus-width) solid var(--focus);
+          outline-offset: calc(-1 * var(--focus-width));
+        }
+      }
     }
 
     & [data-slot="table-empty"] {

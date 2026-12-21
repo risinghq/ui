@@ -232,6 +232,25 @@
     }
   }
 
+  /* A button that reads as a link in the text around it. */
+  [data-slot="button"][data-variant="text"] {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+
+    &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
   /* Fields */
 
   [data-slot="field"] {

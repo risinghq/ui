@@ -12,16 +12,20 @@ import type {
 import { palette } from "../paint.ts";
 import {
   areaFeatures,
+  besidePlace,
   boundsOf,
+  crossesDateLine,
   lineFeatures,
   middleOf,
   nearest,
   nearestBox,
   placesOf,
+  turned,
   type Direction,
   type MapData,
   type MapPosition,
   type Place,
+  type Spot,
 } from "./geometry.ts";
 import type { MapLabels } from "./labels.ts";
 
@@ -66,6 +70,7 @@ const AREAS = "rising-areas";
 const LINES = "rising-lines";
 const NEAR = "300px";
 const MARGIN = 12;
+const NARROW = 400;
 
 const ARROWS: Record<string, Direction> = {
   ArrowLeft: "left",
@@ -132,23 +137,53 @@ export function mountMap(
   const anchor = (id: string) =>
     clicked?.id === id ? clicked.place : places.get(id);
 
-  function put(el: HTMLElement | null, place: Place | undefined) {
-    if (!el || !map || !place) return;
-    let { x, y } = map.project([place.lng, place.lat]);
-    if (!map.isMoving()) {
+  /** Where a place is on the canvas: with repeated worlds, its nearest copy. */
+  function project({ lng, lat }: Place): Spot {
+    if (!map) return { x: 0, y: 0 };
+    return map.project([
+      map.getRenderWorldCopies() ? turned(lng, map.getCenter().lng) : lng,
+      lat,
+    ]);
+  }
+
+  function move(el: HTMLElement, { x, y }: Spot) {
+    if (!map?.isMoving()) {
       x = Math.round(x);
       y = Math.round(y);
     }
     el.style.translate = `${x}px ${y}px`;
   }
 
+  function put(el: HTMLElement | null, place: Place | undefined) {
+    if (el && place) move(el, project(place));
+  }
+
+  function putPopup() {
+    const el = slot(root, "map-popup");
+    const place = options.selected === null ? null : anchor(options.selected);
+    if (!el || !place) return;
+    const tools = slot(root, "map-tools")?.offsetLeft || root.clientWidth;
+    move(
+      el,
+      besidePlace(
+        project(place),
+        { width: el.offsetWidth, height: el.offsetHeight },
+        {
+          left: MARGIN,
+          right: tools - MARGIN,
+          top: MARGIN,
+          bottom: root.clientHeight - MARGIN,
+        },
+        el.dataset.over === "area" ? 8 : 16,
+      ),
+    );
+  }
+
   /** Moves every element to its place. */
   function follow() {
     if (!map) return;
+    putPopup();
     for (const el of spots()) put(el, places.get(el.dataset.spot ?? ""));
-    if (options.selected !== null) {
-      put(slot(root, "map-popup"), anchor(options.selected));
-    }
     if (tipped) put(slot(root, "map-tip"), tipped.place);
   }
 
@@ -176,9 +211,19 @@ export function mountMap(
     const { position = placesOf(options) } = options;
     const duration = animate ? 400 : 0;
     const padding = Math.min(56, root.clientWidth / 6, root.clientHeight / 6);
+    const bounds = Array.isArray(position) ? boundsOf(position) : undefined;
+    // One world ends at the date line, so what lies across it needs a copy.
+    map.setRenderWorldCopies(
+      crossesDateLine(bounds) || crossesDateLine(boundsOf(placesOf(options))),
+    );
+    const tools = slot(root, "map-tools")?.offsetLeft || root.clientWidth;
+    const right = Math.max(padding, root.clientWidth - tools + MARGIN);
     const camera = Array.isArray(position)
-      ? boundsOf(position) &&
-        map.cameraForBounds(boundsOf(position)!, { padding, maxZoom: 15 })
+      ? bounds &&
+        map.cameraForBounds(bounds, {
+          padding: { top: padding, bottom: padding, left: padding, right },
+          maxZoom: 15,
+        })
       : { center: position, zoom: position.zoom };
     if (!camera) return;
     map.once("moveend", () => reveal(slot(root, "map-popup"), animate));
@@ -389,8 +434,16 @@ export function mountMap(
     tabStop();
   }
 
+  /** Leaves the credits behind their button where open they would cover pins. */
+  function closeCredits() {
+    if (root.clientWidth >= NARROW) return;
+    const open = root.querySelector(".maplibregl-compact-show");
+    open?.querySelector<HTMLElement>(".maplibregl-ctrl-attrib-button")?.click();
+  }
+
   function listen(target: MapLibreMap) {
     let styled = false;
+    target.once("load", closeCredits);
     target.on("style.load", () => {
       styled = true;
       translate(target);
@@ -467,11 +520,7 @@ export function mountMap(
     event.preventDefault();
     const all = spots();
     const points = all.map((el) => {
-      const { lng, lat } = places.get(el.dataset.spot ?? "") ?? {
-        lng: 0,
-        lat: 0,
-      };
-      return map!.project([lng, lat]);
+      return project(places.get(el.dataset.spot ?? "") ?? { lng: 0, lat: 0 });
     });
     all[nearest(points, all.indexOf(from), direction)]?.focus({
       preventScroll: true,

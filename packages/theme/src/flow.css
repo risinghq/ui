@@ -127,6 +127,15 @@
     [data-side="in"] > & {
       inset-inline: auto 0.625rem;
     }
+
+    [data-direction="down"] > & {
+      inset-block: 0.625rem auto;
+      inset-inline: 0.625rem auto;
+    }
+
+    [data-side="in"][data-direction="down"] > & {
+      inset-block: auto 0.625rem;
+    }
   }
 
   [data-slot="flow-edge"],
@@ -259,6 +268,11 @@
     [data-slot="flow-add"] {
       min-inline-size: 2.5rem;
       block-size: 2.5rem;
+    }
+
+    [data-slot="flow-tool"] {
+      flex: 0 1 2.5rem;
+      min-inline-size: 0;
     }
   }
 

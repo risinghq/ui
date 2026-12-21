@@ -27,6 +27,16 @@ export function Button({ variant, size, ...rest }: ButtonProps) {
   );
 }
 
+export type TextButtonProps = BaseProps;
+
+/**
+ * A button that looks like a link in the text around it, for an action such
+ * as "Resend the code". A place to go is an `<a>`.
+ */
+export function TextButton(props: TextButtonProps) {
+  return <Base {...props} data-bare="" data-variant="text" />;
+}
+
 export type LinkButtonProps = ComponentProps<"a"> &
   Pick<ButtonProps, "variant" | "size">;
 

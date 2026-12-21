@@ -7,7 +7,7 @@ import * as bareCarousel from "../src/bare/carousel.tsx";
 import * as bareFade from "../src/bare/fade-carousel.tsx";
 import * as bareNav from "../src/bare/navigation-menu.tsx";
 import * as bareVideo from "../src/bare/video.tsx";
-import { Button, LinkButton } from "../src/button.tsx";
+import { Button, LinkButton, TextButton } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
 import { TextField } from "../src/field.tsx";
@@ -38,6 +38,12 @@ test("a secondary, medium button carries no variant or size attribute", () => {
   );
 });
 
+test("a text button is a button without the look of one", () => {
+  const out = html(() => <TextButton>Resend</TextButton>);
+  expect(out).toContain("data-bare");
+  expect(out).toContain('data-variant="text"');
+});
+
 test("a link button is disabled only while it has no target", () => {
   expect(html(() => <LinkButton>Next</LinkButton>)).toContain(
     'aria-disabled="true"',
@@ -54,6 +60,25 @@ test("a field with an error shows it and marks the field invalid", () => {
   expect(out).toContain("Email");
   expect(out).toContain("Enter an email");
   expect(out).toMatch(/data-invalid/);
+});
+
+test("a row that opens has one link, in its first cell", () => {
+  const out = html(() => (
+    <DataTable
+      rows={ROWS.slice(0, 2)}
+      label="Invoices"
+      rowKey={(row) => row.id}
+      rowHref={(row) => `/invoices/${row.id}`}
+      columns={[
+        { key: "id", header: "Invoice" },
+        { key: "amount", header: "Amount" },
+      ]}
+    />
+  ));
+  const links = [...out.matchAll(/<td><a [^>]*href="([^"]+)"/g)];
+  expect(links.map((m) => m[1])).toEqual(
+    ROWS.slice(0, 2).map((row) => `/invoices/${row.id}`),
+  );
 });
 
 test("the data table sorts every row, then shows the first page", () => {
