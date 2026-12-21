@@ -134,7 +134,7 @@
     }
   }
 
-  :is([data-slot="button"], [data-slot="toggle"], [data-slot="dialog-trigger"], [data-slot="dialog-close"], [data-slot="alert-dialog-trigger"], [data-slot="alert-dialog-close"], [data-slot="drawer-trigger"], [data-slot="drawer-close"], [data-slot="combobox-trigger"], [data-slot="tooltip-trigger"], [data-slot="popover-trigger"], [data-slot="popover-close"], [data-slot="menu-trigger"]) {
+  :is([data-slot="button"]:where(:not([data-bare])), [data-slot="toggle"], [data-slot="dialog-trigger"], [data-slot="dialog-close"], [data-slot="alert-dialog-trigger"], [data-slot="alert-dialog-close"], [data-slot="drawer-trigger"], [data-slot="drawer-close"], [data-slot="combobox-trigger"], [data-slot="tooltip-trigger"], [data-slot="popover-trigger"], [data-slot="popover-close"], [data-slot="menu-trigger"]) {
     justify-content: center;
     align-items: center;
     gap: calc(var(--ui-spacing) * 1.5);
@@ -163,7 +163,7 @@
 
       &:hover:not([data-disabled]) {
         background: color-mix(in oklab,
-          var(--ui-primary) 85%,
+          var(--ui-primary) 85.0%,
           var(--ui-background));
       }
     }
@@ -173,13 +173,13 @@
         var(--ui-destructive) 30%,
         var(--ui-background));
       background: color-mix(in oklab,
-        var(--ui-destructive) 8%,
+        var(--ui-destructive) 8.0%,
         var(--ui-background));
       color: var(--ui-destructive);
 
       &:hover:not([data-disabled]) {
         background: color-mix(in oklab,
-          var(--ui-destructive) 14%,
+          var(--ui-destructive) 14.0%,
           var(--ui-background));
       }
     }

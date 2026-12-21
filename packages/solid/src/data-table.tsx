@@ -12,7 +12,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@ui-sdk/solid/pagination";
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
 import { Checkbox } from "./checkbox.tsx";
 
@@ -45,6 +45,10 @@ export type DataTableProps<Row> = {
   selectable?: boolean;
   /** Toolbar buttons shown while rows are selected. */
   actions?: (selected: string[], clear: () => void) => JSX.Element;
+  /** The page a row opens. The first column's cell becomes the link. */
+  rowHref?: (row: Row) => string;
+  /** Runs when a row is opened, for a row with no page of its own. */
+  onRowOpen?: (row: Row) => void;
   /** Shown in place of rows when none match. */
   empty?: (query: string) => JSX.Element;
   /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
@@ -54,6 +58,38 @@ export type DataTableProps<Row> = {
 function compare(a: unknown, b: unknown): number {
   if (typeof a === "number" && typeof b === "number") return a - b;
   return String(a).localeCompare(String(b));
+}
+
+/** A row's first cell: a link or a button when the row opens something. */
+function Opener<Row>(props: {
+  row: Row;
+  href?: (row: Row) => string;
+  open?: (row: Row) => void;
+  children: JSX.Element;
+}) {
+  return (
+    <Switch fallback={props.children}>
+      <Match when={props.href}>
+        <a
+          data-slot="table-row-action"
+          data-bare
+          href={props.href?.(props.row)}
+        >
+          {props.children}
+        </a>
+      </Match>
+      <Match when={props.open}>
+        <button
+          type="button"
+          data-slot="table-row-action"
+          data-bare
+          onClick={() => props.open?.(props.row)}
+        >
+          {props.children}
+        </button>
+      </Match>
+    </Switch>
+  );
 }
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
@@ -219,13 +255,25 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       </td>
                     </Show>
                     <For each={props.columns}>
-                      {(column) => (
-                        <td data-align={column.align}>
-                          {column.cell
+                      {(column, i) => {
+                        const content = () =>
+                          column.cell
                             ? column.cell(row)
-                            : String(row[column.key])}
-                        </td>
-                      )}
+                            : String(row[column.key]);
+                        return (
+                          <td data-align={column.align}>
+                            <Show when={i() === 0} fallback={content()}>
+                              <Opener
+                                row={row}
+                                href={props.rowHref}
+                                open={props.onRowOpen}
+                              >
+                                {content()}
+                              </Opener>
+                            </Show>
+                          </td>
+                        );
+                      }}
                     </For>
                   </tr>
                 );

@@ -56,8 +56,8 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Side = "top" | "right" | "bottom" | "left";
 
 type Framed = {
-  /** The trigger button's label. */
-  trigger: JSX.Element;
+  /** The trigger button's label. Without one, `open` opens it. */
+  trigger?: JSX.Element;
   /** The trigger button's variant; secondary is the outlined default. */
   variant?: Variant;
   title: JSX.Element;
@@ -86,9 +86,11 @@ export function Dialog(props: DialogProps) {
   const options = omit(props, ...FRAMED);
   return (
     <BaseDialog {...options}>
-      <DialogTrigger data-variant={variant(props.variant)}>
-        {props.trigger}
-      </DialogTrigger>
+      <Show when={props.trigger}>
+        <DialogTrigger data-variant={variant(props.variant)}>
+          {props.trigger}
+        </DialogTrigger>
+      </Show>
       <DialogBackdrop />
       <DialogContent>
         <DialogTitle>{props.title}</DialogTitle>
@@ -113,9 +115,11 @@ export function Drawer(props: DrawerProps) {
   const options = omit(props, ...FRAMED);
   return (
     <BaseDrawer {...options}>
-      <DrawerTrigger data-variant={variant(props.variant)}>
-        {props.trigger}
-      </DrawerTrigger>
+      <Show when={props.trigger}>
+        <DrawerTrigger data-variant={variant(props.variant)}>
+          {props.trigger}
+        </DrawerTrigger>
+      </Show>
       <DrawerBackdrop />
       <DrawerContent>
         <DrawerTitle>{props.title}</DrawerTitle>
@@ -135,7 +139,9 @@ export type PopoverProps = Omit<
   ComponentProps<typeof BasePopover>,
   "children"
 > &
-  Omit<Framed, "title"> & {
+  Omit<Framed, "title" | "trigger"> & {
+    /** The trigger button's label. */
+    trigger: JSX.Element;
     title?: JSX.Element;
     side?: Side;
   };

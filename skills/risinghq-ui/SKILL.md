@@ -167,7 +167,11 @@ Facts the props do not show:
   with an arrow moves one.
 - `MapView` needs `bun add maplibre-gl`, and loads it when the map is near. A
   function child draws the whole popup, `label` and `detail` included.
-- `DataTable` shows 10 rows a page; `pageSize` changes it.
+- `DataTable` shows 10 rows a page; `pageSize` changes it. A row that opens a
+  page takes `rowHref`, one that opens a drawer takes `onRowOpen`; put no click
+  handler on a row.
+- An action inside a sentence, such as "Resend the code", is a `TextButton` from
+  `/button`.
 
 Complete when a `<Button data-variant="primary">` renders in the accent colour.
 
