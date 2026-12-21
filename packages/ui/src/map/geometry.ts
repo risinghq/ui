@@ -47,10 +47,26 @@ export type Bounds = [number, number, number, number];
 
 const pair = ({ lng, lat }: Place) => [lng, lat];
 
+/** The copy of a longitude within half a turn of another. */
+export const turned = (lng: number, near: number) =>
+  Math.abs(lng - near) <= 180
+    ? lng
+    : lng - 360 * Math.round((lng - near) / 360);
+
+/** The path with each step taking the short way round, over the date line. */
+const unwound = (path: Place[]): Place[] => {
+  let near = path[0]?.lng ?? 0;
+  return path.map(({ lat, lng }) => {
+    near = turned(lng, near);
+    return { lat, lng: near };
+  });
+};
+
 const outline = (shape: Place[]) => {
-  const ring = shape.map(pair);
-  const first = shape[0];
-  const last = shape.at(-1);
+  const path = unwound(shape);
+  const ring = path.map(pair);
+  const first = path[0];
+  const last = path.at(-1);
   if (first && last && (first.lat !== last.lat || first.lng !== last.lng)) {
     ring.push(pair(first));
   }
@@ -63,26 +79,47 @@ const geometry = (shape: MapArea["shape"]): MapShape =>
     : shape;
 
 const corners = (shape: MapArea["shape"]): Place[] => {
-  if (Array.isArray(shape)) return shape;
+  if (Array.isArray(shape)) return unwound(shape);
   const rings =
     shape.type === "Polygon" ? shape.coordinates : shape.coordinates.flat();
   return rings.flat().map(([lng = 0, lat = 0]) => ({ lat, lng }));
 };
 
-export function boundsOf(places: Iterable<Place>): Bounds | undefined {
-  let bounds: Bounds | undefined;
-  for (const { lng, lat } of places) {
-    bounds = bounds
-      ? [
-          Math.min(bounds[0], lng),
-          Math.min(bounds[1], lat),
-          Math.max(bounds[2], lng),
-          Math.max(bounds[3], lat),
-        ]
-      : [lng, lat, lng, lat];
+/** West and east. East passes 180 when that brings the places closer. */
+function span(longitudes: number[]): [number, number] {
+  let west = Infinity;
+  let east = -Infinity;
+  for (const lng of longitudes) {
+    west = Math.min(west, lng);
+    east = Math.max(east, lng);
   }
-  return bounds;
+  if (east - west <= 180) return [west, east];
+  const round = longitudes
+    .map((lng) => ((((lng + 180) % 360) + 360) % 360) - 180)
+    .sort((a, b) => a - b);
+  for (const [index, lng] of round.entries()) {
+    const next = round[index + 1];
+    if (next !== undefined && next - lng >= 180) return [next, lng + 360];
+  }
+  return [west, east];
 }
+
+export function boundsOf(places: Iterable<Place>): Bounds | undefined {
+  const longitudes: number[] = [];
+  let south = Infinity;
+  let north = -Infinity;
+  for (const { lng, lat } of places) {
+    longitudes.push(lng);
+    south = Math.min(south, lat);
+    north = Math.max(north, lat);
+  }
+  if (longitudes.length === 0) return undefined;
+  const [west, east] = span(longitudes);
+  return [west, south, east, north];
+}
+
+export const crossesDateLine = (bounds?: Bounds) =>
+  bounds !== undefined && (bounds[0] < -180 || bounds[2] > 180);
 
 /** Every place the data draws. */
 export const placesOf = ({
@@ -91,7 +128,7 @@ export const placesOf = ({
   areas = [],
 }: MapData): Place[] => [
   ...pins,
-  ...lines.flatMap((line) => line.path),
+  ...lines.flatMap((line) => unwound(line.path)),
   ...areas.flatMap((area) => corners(area.shape)),
 ];
 
@@ -121,7 +158,7 @@ export const lineFeatures = (
         type: "Feature" as const,
         geometry: {
           type: "LineString" as const,
-          coordinates: line.path.map(pair),
+          coordinates: unwound(line.path).map(pair),
         },
         properties: {
           id: line.id,
@@ -154,6 +191,38 @@ export type Direction = "left" | "right" | "up" | "down";
 export type Spot = { x: number; y: number };
 
 export type Box = { left: number; right: number; top: number; bottom: number };
+
+const clamp = (value: number, low: number, high: number) =>
+  Math.max(low, Math.min(value, high));
+
+/**
+ * The left and top of a popup beside a place. It stands above, or below when
+ * only that side has room, and slides sideways to stay in the frame. A place
+ * that leaves the frame takes its popup along.
+ */
+export function besidePlace(
+  at: Spot,
+  size: { width: number; height: number },
+  frame: Box,
+  gap: number,
+): Spot {
+  const above = at.y - gap - size.height;
+  const below = at.y + gap;
+  const roomAbove = above - frame.top;
+  const roomBelow = frame.bottom - below - size.height;
+  return {
+    x: clamp(
+      clamp(
+        at.x - size.width / 2,
+        frame.left,
+        Math.max(frame.left, frame.right - size.width),
+      ),
+      at.x - size.width,
+      at.x,
+    ),
+    y: roomAbove >= 0 || roomAbove >= roomBelow ? above : below,
+  };
+}
 
 /** The index of the box nearest a point, within `margin` of it; -1 with none. */
 export function nearestBox(boxes: Box[], { x, y }: Spot, margin: number) {

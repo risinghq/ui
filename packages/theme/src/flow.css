@@ -269,6 +269,11 @@
       min-inline-size: 2.5rem;
       block-size: 2.5rem;
     }
+
+    [data-slot="flow-tool"] {
+      flex: 0 1 2.5rem;
+      min-inline-size: 0;
+    }
   }
 
   @media (forced-colors: active) {

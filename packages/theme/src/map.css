@@ -104,11 +104,10 @@
   }
 
   [data-slot="map-popup"] {
-    --gap: 1rem;
     z-index: 2;
     box-sizing: border-box;
     inline-size: max-content;
-    max-inline-size: min(17rem, 100% - 1.5rem);
+    max-inline-size: min(17rem, 100% - 5.5rem);
     padding: 0.625rem 2.25rem 0.625rem 0.75rem;
     font-size: var(--text-sm);
     background: var(--surface-raised);
@@ -116,11 +115,6 @@
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-2);
     outline: none;
-    transform: translate(-50%, calc(-100% - var(--gap)));
-
-    &[data-over="area"] {
-      --gap: 0.5rem;
-    }
 
     & p {
       margin: 0;

@@ -165,7 +165,7 @@ const turn = <At extends { x?: number; y?: number }>(at: At): At => ({
 
 /** Every layout is written from left to right. A graph that runs down is laid
  *  out on its side, then stood up. */
-function along<Data>(
+function inDirection<Data>(
   layout: Layout<Data>,
   graph: FlowGraph<Data>,
   sizeOf: SizeOf,
@@ -186,7 +186,7 @@ export function arrange<Data>(
   graph: FlowGraph<Data>,
   sizeOf: SizeOf = plain,
 ): PlacedGraph<Data> {
-  return along(arrangeRight, graph, sizeOf);
+  return inDirection(arrangeRight, graph, sizeOf);
 }
 
 function arrangeRight<Data>(
@@ -245,7 +245,11 @@ export function place<Data>(
   sizeOf: SizeOf = plain,
 ): PlacedGraph<Data> {
   if (graph.nodes.every(isPlaced)) return graph as PlacedGraph<Data>;
-  return along(isUnplaced(graph) ? arrangeRight : placeRight, graph, sizeOf);
+  return inDirection(
+    isUnplaced(graph) ? arrangeRight : placeRight,
+    graph,
+    sizeOf,
+  );
 }
 
 /** Nothing in the graph has coordinates, so the layout is free. */
