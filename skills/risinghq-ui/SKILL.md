@@ -5,8 +5,10 @@ description:
   engraved solid, cinematic shot of live markup) to a Solid or React project
   from the @risinghq/ui package, and set its options; or give a site the shared
   risinghq theme (Geist type, colour roles, spacing tokens, enter, stagger and
-  scroll-reveal motion) and the styles for the @ui-sdk components. Use when a
-  project wants one of the effects on ui.rising.sh or the risinghq look.
+  scroll-reveal motion) and its components: date and time pickers, forms, data
+  tables, charts, menus, dialogs, page blocks. Use when a project that has
+  @risinghq/ui needs any interface part, or wants one of the effects on
+  ui.rising.sh or the risinghq look.
 ---
 
 # risinghq/ui effects
@@ -92,6 +94,51 @@ components unstyled and set variants as attributes:
 `data-variant="primary" | "ghost" | "danger"` and `data-size="sm" | "lg"` on a
 button or trigger. A checkbox, radio or select indicator left empty gets a drawn
 mark; one with an icon shows the icon.
+
+Look the need up here before you write a part by hand. Paths are under
+`@risinghq/ui/solid` or `@risinghq/ui/react`, and each name has a page at
+`https://ui.rising.sh/components/<name>/`.
+
+| Need                                        | Name                                          | Import                                                                                       |
+| ------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Pick a date or a date range                 | `date-field`                                  | `DateField`, `DateRangeField` from `/date-field`                                             |
+| Pick a time                                 | `time-field`                                  | `TimeField` from `/time-field`                                                               |
+| A month always in view                      | `calendar`                                    | `Calendar` from `/calendar`                                                                  |
+| Print a date or a range in words            | `date-field`                                  | `formatDate`, `formatDateRange` from `@ui-sdk/<fw>/date`                                     |
+| Text, long text                             | `field`                                       | `TextField`, `TextareaField` from `/field`                                                   |
+| A number, a password, a one-time code       | `number-field`, `password-field`, `otp-field` | `NumberField`, `PasswordField`, `OtpField` from the path of the same name                    |
+| One option of a list, with a search         | `select`, `combobox`                          | `Select` from `/select`, `Combobox` from `/combobox`                                         |
+| One of a few options in view                | `radio-group`, `segmented-control`            | `RadioGroup`, `SegmentedControl` from `/choice`                                              |
+| On or off                                   | `checkbox`, `switch`, `toggle`                | `Checkbox`, `Switch` from `/checkbox`, `Toggle` from `/choice`                               |
+| A value on a scale                          | `slider`                                      | `Slider` from `/range`                                                                       |
+| Upload files                                | `file-drop`                                   | `FileDrop` from `/file-drop`                                                                 |
+| A form with no script                       | `native`                                      | Plain HTML with `data-slot`                                                                  |
+| An action                                   | `button`                                      | `Button`, `LinkButton` from `/button`                                                        |
+| Commands under a button                     | `menu`                                        | `Menu` from `/menu`                                                                          |
+| Commands from a filtered list               | `command`                                     | `Command` from `/command`                                                                    |
+| A window, a side sheet                      | `dialog`, `drawer`                            | `Dialog`, `Drawer` from `/overlay`                                                           |
+| A panel, a preview or a hint by its trigger | `popover`, `hover-card`, `tooltip`            | `Popover`, `HoverCard`, `Tooltip` from `/overlay`                                            |
+| A passing message                           | `toast`                                       | `Toaster`, `toast` from `/overlay`                                                           |
+| Sort, search, page and select rows          | `data-table`                                  | `DataTable` from `/data-table`                                                               |
+| Rows with no controls                       | `table`, `description-list`                   | `Table`, `DescriptionList` from `/elements`                                                  |
+| Rows of text with a badge or an action      | `list`                                        | Plain HTML with `data-slot`                                                                  |
+| Values over time or by category             | `chart`, `sparkline`, `bar-list`, `tracker`   | `LineChart`, `BarChart`, `Sparkline`, `BarList`, `Tracker` from `/chart`                     |
+| A headline figure                           | `stat`                                        | `Stat` from `/elements`                                                                      |
+| Progress and measures                       | `progress`, `meter`                           | `Progress`, `Meter` from `/range`                                                            |
+| Loading, nothing yet                        | `spinner`, `skeleton`, `empty`                | `Spinner`, `Skeleton`, `EmptyState` from `/elements`                                         |
+| Labels and callouts                         | `badge`, `status`, `note`, `kbd`              | `Badge`, `Status`, `Note`, `Kbd` from `/elements`                                            |
+| A box                                       | `card`                                        | `Card` and its parts from `/elements`                                                        |
+| A rule between blocks                       | `divider`                                     | Plain HTML with `data-slot`                                                                  |
+| Code or a command to copy                   | `code-block`, `snippet`                       | `CodeBlock`, `Snippet` from `/elements`                                                      |
+| A person                                    | `avatar`                                      | `Avatar` from `/avatar`                                                                      |
+| Sections that open, panels in turn          | `accordion`, `collapsible`, `tabs`            | `Accordion`, `Collapsible`, `Tabs` from `/disclosure`                                        |
+| A site's main links                         | `navigation-menu`                             | `NavigationMenu` from `/navigation-menu`                                                     |
+| Place in a site or a page                   | `breadcrumbs`, `contents`, `pagination`       | `Breadcrumbs` from `/elements`, `Contents` from `/contents`, `Pagination` from `/pagination` |
+| Search a site                               | `search`                                      | `Search` from `/search`                                                                      |
+| Slides                                      | `carousel`                                    | `CarouselRoot` and its parts from `/carousel`, `FadeCarousel` from `/fade-carousel`          |
+| A loop or a player                          | `video`                                       | `Video` from `/video`                                                                        |
+| A region that scrolls                       | `scroll-area`                                 | `ScrollArea` from `/scroll-area`                                                             |
+| The reader's theme                          | `theme-select`                                | `ThemeSelect` from `/prefs`                                                                  |
 
 Complete when a `<Button data-variant="primary">` renders in the accent colour.
 

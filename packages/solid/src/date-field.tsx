@@ -1,0 +1,177 @@
+// A labelled @ui-sdk date picker: a date typed or picked from a calendar.
+// DateField holds one ISO date, DateRangeField a start and an end.
+
+import "@risinghq/ui/theme/components.css";
+import {
+  CalendarGrid,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrevious,
+  DatePicker,
+  DatePickerContent,
+  DatePickerInput,
+  DatePickerPreset,
+  DatePickerTrigger,
+  type DatePickerValue,
+} from "@ui-sdk/solid/date-picker";
+import {
+  For,
+  Repeat,
+  Show,
+  createSignal,
+  omit,
+  type ComponentProps,
+} from "solid-js";
+
+import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+
+/** Names a screen reader speaks. Pass them on a page that is not in English. */
+export type DateLabels = {
+  /** The calendar button. "Choose date" by default. */
+  open?: string;
+  previous?: string;
+  next?: string;
+};
+
+type Picker = ComponentProps<typeof DatePicker>;
+
+type SharedProps = FrameProps &
+  Omit<
+    Picker,
+    | "name"
+    | "disabled"
+    | "class"
+    | "children"
+    | "mode"
+    | "value"
+    | "defaultValue"
+    | "onValueChange"
+  > & { labels?: DateLabels };
+
+type ChangeDetails = Parameters<NonNullable<Picker["onValueChange"]>>[1];
+
+const PART_KEYS = ["labels", "presets", "placeholder"] as const;
+
+export type DateFieldProps = SharedProps & {
+  /** An ISO date such as "2026-10-12", or null. */
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
+  placeholder?: string;
+  /** Buttons under the calendar that pick a date. */
+  presets?: { label: string; value: string }[];
+};
+
+export function DateField(props: DateFieldProps) {
+  const rest = omit(props, ...FRAME_KEYS, ...PART_KEYS);
+  return (
+    <FormField {...props}>
+      <DatePicker
+        {...(rest as Picker)}
+        name={props.name}
+        disabled={props.disabled}
+      >
+        <DatePickerInput placeholder={props.placeholder} />
+        <DatePickerTrigger {...named(props.labels?.open)} />
+        <DatePickerContent>
+          <Months
+            count={props.months ?? 1}
+            labels={props.labels}
+            presets={props.presets}
+          />
+        </DatePickerContent>
+      </DatePicker>
+    </FormField>
+  );
+}
+
+export type DateRange = [start: string, end: string];
+
+export type DateRangeFieldProps = SharedProps & {
+  /** Two ISO dates, start and end, or null. */
+  value?: DateRange | null;
+  defaultValue?: DateRange | null;
+  onValueChange?: (value: DateRange | null, details: ChangeDetails) => void;
+  placeholder?: { start?: string; end?: string };
+  /** Buttons under the calendar that pick a range, such as the last 7 days. */
+  presets?: { label: string; value: DateRange }[];
+  labels?: DateLabels & {
+    /** The first input. The field's label by default. */
+    start?: string;
+    /** The second input. "End date" by default. */
+    end?: string;
+  };
+};
+
+export function DateRangeField(props: DateRangeFieldProps) {
+  const rest = omit(props, ...FRAME_KEYS, ...PART_KEYS, "months");
+  const months = () => props.months ?? 2;
+  const [row, setRow] = createSignal<HTMLElement | null>(null);
+  return (
+    <FormField {...props}>
+      <DatePicker
+        {...(rest as Picker)}
+        mode="range"
+        months={months()}
+        name={props.name}
+        disabled={props.disabled}
+      >
+        <div data-slot="date-range" ref={setRow}>
+          <DatePickerInput
+            placeholder={props.placeholder?.start}
+            {...named(props.labels?.start)}
+          />
+          <span aria-hidden="true">–</span>
+          <DatePickerInput
+            end
+            placeholder={props.placeholder?.end}
+            aria-label={props.labels?.end ?? "End date"}
+          />
+          <DatePickerTrigger {...named(props.labels?.open)} />
+        </div>
+        <DatePickerContent anchor={row()}>
+          <Months
+            count={months()}
+            labels={props.labels}
+            presets={props.presets}
+          />
+        </DatePickerContent>
+      </DatePicker>
+    </FormField>
+  );
+}
+
+function Months(props: {
+  count: number;
+  labels?: DateLabels;
+  presets?: { label: string; value: DatePickerValue }[];
+}) {
+  return (
+    <>
+      <div>
+        <CalendarPrevious {...named(props.labels?.previous)} />
+        <CalendarHeading />
+        <CalendarNext {...named(props.labels?.next)} />
+      </div>
+      <div data-slot="date-months">
+        <Repeat count={props.count}>
+          {(offset) => <CalendarGrid offset={offset} />}
+        </Repeat>
+      </div>
+      <Show when={props.presets?.length}>
+        <div data-slot="date-presets">
+          <For each={props.presets}>
+            {(preset) => (
+              <DatePickerPreset value={preset.value}>
+                {preset.label}
+              </DatePickerPreset>
+            )}
+          </For>
+        </div>
+      </Show>
+    </>
+  );
+}
+
+// An undefined aria-label would replace the part's own name.
+const named = (label?: string) => (label ? { "aria-label": label } : {});

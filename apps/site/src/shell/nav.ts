@@ -143,6 +143,7 @@ export const NAV: Group[] = [
         ["bar-list", "Bar list", "Rows ranked by value behind bars."],
         ["breadcrumbs", "Breadcrumbs", "The trail to the current page."],
         ["button", "Button", "Actions in four variants and three sizes."],
+        ["calendar", "Calendar", "A month in view, to pick a day or a range."],
         ["card", "Card", "A raised box with a header, content and footer."],
         [
           "carousel",
@@ -173,6 +174,11 @@ export const NAV: Group[] = [
           "data-table",
           "Data table",
           "A table that sorts, searches, pages and selects rows.",
+        ],
+        [
+          "date-field",
+          "Date field",
+          "A date or a range, typed or picked from a calendar.",
         ],
         ["dialog", "Dialog", "A window over the page that holds focus."],
         ["divider", "Divider", "A rule, with or without a word."],
@@ -250,6 +256,7 @@ export const NAV: Group[] = [
           "Theme select",
           "The reader's theme, colour scheme and size context.",
         ],
+        ["time-field", "Time field", "A time typed by hour and minute."],
         ["toast", "Toast", "A short message in the corner of the window."],
         ["toggle", "Toggle", "Buttons that stay pressed."],
         ["tooltip", "Tooltip", "A hint on hover or focus."],

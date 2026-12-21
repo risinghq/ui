@@ -1,0 +1,22 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/time-field/basic.tsx";
+import Limits from "../../src/solid/demos/time-field/limits.tsx";
+
+## A time
+
+A time field holds a time such as `09:00`. The arrow keys step each segment, and
+the digits you type move on to the next one. The page's language picks the 12 or
+24 hour clock.
+
+<Live name="time-field/basic">
+  <Basic client:load />
+</Live>
+
+## Limits
+
+`min` and `max` mark a time outside them invalid. `hourCycle` fixes the clock,
+and `granularity="second"` adds seconds.
+
+<Live name="time-field/limits">
+  <Limits client:load />
+</Live>
