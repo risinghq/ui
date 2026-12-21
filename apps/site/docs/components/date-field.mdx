@@ -1,0 +1,69 @@
+---
+parts: [DateField, DateRangeField]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/date-field/basic.tsx";
+import Limits from "../../src/solid/demos/date-field/limits.tsx";
+import Range from "../../src/solid/demos/date-field/range.tsx";
+import Spanish from "../../src/solid/demos/date-field/spanish.tsx";
+
+## One date
+
+A date field reads a date typed in the page's language or picked from its
+calendar. Its value and its form field are an ISO date such as `2026-10-12`, so
+no time zone shifts it.
+
+<Live name="date-field/basic">
+  <Basic client:load />
+</Live>
+
+## A range
+
+`DateRangeField` holds `[start, end]` and shows two months, or one on a phone.
+`presets` adds buttons that pick a range. A form submits the two dates under
+`startName` and `endName`.
+
+<Live name="date-field/range">
+  <Range client:load />
+</Live>
+
+## Limits
+
+`min` and `max` bound the calendar and the typed date. `unavailable` rules out
+single days, such as weekends or booked nights. `minDays` and `maxDays` bound
+the length of a range.
+
+<Live name="date-field/limits">
+  <Limits client:load />
+</Live>
+
+## Another language
+
+Month names, weekdays and the order of the digits follow `locale`, or the page's
+`lang` without it. `labels` translates the names a screen reader speaks.
+
+<Live name="date-field/spanish">
+  <Spanish client:load />
+</Live>
+
+## Reading and formatting dates
+
+`@ui-sdk/solid/date` and `@ui-sdk/react/date` work on the same ISO strings, so a
+page needs no date library.
+
+```ts
+import {
+  addDays,
+  daysBetween,
+  formatDate,
+  formatDateRange,
+  todayDate,
+} from "@ui-sdk/solid/date";
+
+const today = todayDate("America/Lima");
+const due = addDays(today, 30);
+daysBetween(today, due); // 30
+formatDate(due, "es-PE"); // "20 de enero de 2027"
+formatDateRange(today, due, "es-PE");
+```

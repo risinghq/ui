@@ -10,7 +10,7 @@ function modules(sources: Sources) {
   for (const [path, source] of Object.entries(sources)) {
     const module = path.slice(path.lastIndexOf("/") + 1, -".tsx".length);
     for (const [, name, list] of source.matchAll(
-      /^export (?:(?:function|const) (\w+)|\{([^}]*)\};)/gm,
+      /^export (?:(?:function|const) (\w+)|\{([^}]*)\}(?: from "[^"]+")?;)/gm,
     ))
       for (const n of name ? [name] : list!.split(",").map((s) => s.trim()))
         if (n) found.set(n, module);
