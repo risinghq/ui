@@ -9,7 +9,7 @@ interface Props {
 const { text = "In use at banks, fintechs and platforms" } = Astro.props;
 ---
 
-<section class="page middle trust">
+<section class="page trust" data-slot="copy" data-align="center">
   <p class="tag">{text}</p>
   <ul>
     {customers.slice(0, 6).map((c) => <li><Mark slug={c.slug} /></li>)}

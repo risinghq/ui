@@ -11,9 +11,9 @@ import { Roles } from "../../Roles.tsx";
   lit="Write to us anyway."
   action={{ label: "Contact us", href: contactHref }}
 >
-  <section class="page middle">
+  <section class="page" data-slot="copy" data-align="center">
     <span class="tag mark">Careers</span>
-    <h1>Open roles</h1>
+    <h1 data-slot="heading" data-size="display">Open roles</h1>
     <div class="list">
       <h2 class="visually-hidden">Roles by team</h2>
       <Roles client:load />

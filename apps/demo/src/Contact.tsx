@@ -26,7 +26,9 @@ export function Contact() {
           tabindex="-1"
           ref={(el) => queueMicrotask(() => el.focus())}
         >
-          <h2 class="h3">That is the whole form</h2>
+          <h2 data-slot="heading" data-size="item">
+            That is the whole form
+          </h2>
           <p>Tamber is a demo, so nothing was sent and nothing was kept.</p>
           <Button onClick={() => setSent(false)}>Fill it in again</Button>
         </div>

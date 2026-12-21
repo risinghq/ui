@@ -6,6 +6,7 @@ import {
   CarouselRoot,
   CarouselViewport,
 } from "@risinghq/ui/solid/carousel";
+import { Copy, Heading, Lead } from "@risinghq/ui/solid/section";
 import { For } from "solid-js";
 
 import { type Ground, solutions } from "./data/solutions.ts";
@@ -20,10 +21,10 @@ export function Cards(props: { slug: string; title: string; lead: string }) {
   return (
     <CarouselRoot aria-label={props.title} class="cards">
       <div class="cards-head">
-        <div class="column">
-          <h2 class="h2">{props.title}</h2>
-          <p class="lead">{props.lead}</p>
-        </div>
+        <Copy>
+          <Heading>{props.title}</Heading>
+          <Lead>{props.lead}</Lead>
+        </Copy>
         <div class="cards-arrows">
           <CarouselPrevious aria-label="Previous card" />
           <CarouselNext aria-label="Next card" />

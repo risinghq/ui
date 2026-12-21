@@ -27,7 +27,7 @@ const { customer, next } = Astro.props as {
   <article class="page story-page">
     <header>
       <More href={customersHref}>All stories</More>
-      <h1>{customer.title}</h1>
+      <h1 data-slot="heading" data-size="display">{customer.title}</h1>
     </header>
     <aside>
       <div class="panel cut badge" data-ground={customer.ground}><Mark slug={customer.slug} /></div>
@@ -38,15 +38,15 @@ const { customer, next } = Astro.props as {
       </dl>
     </aside>
     <div class="text">
-      <h2 class="h3">Before</h2>
+      <h2 data-slot="heading" data-size="item">Before</h2>
       <p>{customer.before}</p>
-      <h2 class="h3">What they changed</h2>
+      <h2 data-slot="heading" data-size="item">What they changed</h2>
       <p>{customer.change}</p>
       <blockquote>
         <p>{customer.quote}</p>
         <footer>{customer.by}, {customer.role}</footer>
       </blockquote>
-      <h2 class="h3">After</h2>
+      <h2 data-slot="heading" data-size="item">After</h2>
       <p>{customer.after}</p>
       <ul>
         {
@@ -62,7 +62,7 @@ const { customer, next } = Astro.props as {
   </article>
 
   <section class="page">
-    <h2 class="h2">Read next</h2>
+    <h2 data-slot="heading" data-size="section">Read next</h2>
     <Cases of={next} />
   </section>
 </Base>

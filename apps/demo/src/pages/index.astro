@@ -84,12 +84,12 @@ const layers = [
 >
   <section class="opening panel" data-ground="moss">
     <div class="page">
-      <h1>Know who is behind every card charge</h1>
+      <h1 data-slot="heading" data-size="display">Know who is behind every card charge</h1>
       <div class="scene">
         <div class="object"><Shape of={["coin"]} turn={0.35} client:load /></div>
         <Live client:load />
       </div>
-      <p class="lead">
+      <p data-slot="lead">
         Card networks send a code. Tamber sends back the merchant, the place and
         the category, in time for the answer.
       </p>
@@ -112,7 +112,7 @@ const layers = [
 
   <section class="pin panel scatter" data-ground="ink" data-scrub>
     <div class="stage page">
-      <h2 class="h2">
+      <h2 data-slot="heading" data-size="section">
         Your processor says <code>SQ *JNPR HDWR 0418</code>.
         <em>Tamber says Juniper Hardware.</em>
       </h2>
@@ -136,9 +136,9 @@ const layers = [
       <div class="one"><Code title="Request" code={request} /></div>
       <Callout class="two" label="Merchant">Juniper Hardware, mrc_7Qd2</Callout>
       <Callout class="three" label="Location">418 Alder St, Tacoma, WA</Callout>
-      <div class="middle head">
-        <h2 class="h2">One call in, a whole record out</h2>
-        <p class="lead">
+      <div class="head" data-slot="copy" data-align="center">
+        <h2 data-slot="heading" data-size="section">One call in, a whole record out</h2>
+        <p data-slot="lead">
           Send the line your processor gave you. The answer has the same shape for
           a corner shop, an app and an airline.
         </p>
@@ -150,11 +150,11 @@ const layers = [
     </div>
   </section>
 
-  <section class="page halves">
-    <div class="column">
+  <section class="page" data-slot="pair">
+    <div data-slot="copy">
       <div class="kicker"><Glyph slug="authorization" ground="clay" /><span class="tag">Risk and authorization</span></div>
-      <h2 class="h2">Say yes to the right shop</h2>
-      <p class="lead">
+      <h2 data-slot="heading" data-size="section">Say yes to the right shop</h2>
+      <p data-slot="lead">
         A rule that reads a real merchant approves more good purchases and stops
         the copy with one letter changed.
       </p>
@@ -171,10 +171,10 @@ const layers = [
     </div>
   </section>
 
-  <section class="page middle">
+  <section class="page" data-slot="copy" data-align="center">
     <div class="kicker"><Glyph slug="rewards" ground="olive" /><span class="tag">Rewards</span></div>
-    <h2 class="h2">Pay points for one shop on one street</h2>
-    <p class="lead">
+    <h2 data-slot="heading" data-size="section">Pay points for one shop on one street</h2>
+    <p data-slot="lead">
       An offer is a list of places. Tamber checks each purchase against it and
       leaves the look-alikes out.
     </p>
@@ -192,10 +192,10 @@ const layers = [
   </section>
 
   <section class="wide insights panel cut" data-ground="bark">
-    <div class="column">
+    <div data-slot="copy">
       <div class="kicker"><Glyph slug="insights" ground="lemon" /><span class="tag">Spending insights</span></div>
-      <h2 class="h2">Show people where the month went</h2>
-      <p class="lead">
+      <h2 data-slot="heading" data-size="section">Show people where the month went</h2>
+      <p data-slot="lead">
         Clean categories make a budget that adds up, and a warning that arrives
         before the bill does.
       </p>
@@ -225,11 +225,11 @@ const layers = [
     </div>
   </section>
 
-  <section class="page halves flip">
-    <div class="column">
+  <section class="page" data-slot="pair" data-flip>
+    <div data-slot="copy">
       <div class="kicker"><Glyph slug="disputes" ground="mint" /><span class="tag">Disputes</span></div>
-      <h2 class="h2">Answer the question before it is a dispute</h2>
-      <p class="lead">
+      <h2 data-slot="heading" data-size="section">Answer the question before it is a dispute</h2>
+      <p data-slot="lead">
         Most people who call about a charge do not know the name on it. Show them
         the shop, the map and the time.
       </p>
@@ -257,9 +257,9 @@ const layers = [
 
   <section class="pin layers" data-scrub>
     <div class="stage page">
-      <div class="middle">
-        <h2 class="h2">One record for every layer</h2>
-        <p class="lead">The app, the card and the back office read the same merchant.</p>
+      <div data-slot="copy" data-align="center">
+        <h2 data-slot="heading" data-size="section">One record for every layer</h2>
+        <p data-slot="lead">The app, the card and the back office read the same merchant.</p>
       </div>
       <div class="turning">
         <div class="object">
@@ -280,17 +280,17 @@ const layers = [
 
   <section class="wide stories panel cut" data-ground="moss">
     <div class="top">
-      <h2 class="h2">What changed for them</h2>
+      <h2 data-slot="heading" data-size="section">What changed for them</h2>
       <More href={to("/customers/")}>All customers</More>
     </div>
     <Stories of={["perch", "lowtide", "meridian", "harrow"]} client:visible />
   </section>
 
   <section class="page developers">
-    <div class="column">
+    <div data-slot="copy">
       <span class="tag">Developers</span>
-      <h2 class="h2">Live in an afternoon</h2>
-      <p class="lead">
+      <h2 data-slot="heading" data-size="section">Live in an afternoon</h2>
+      <p data-slot="lead">
         One endpoint, typed clients and a test key that answers with sample
         merchants.
       </p>
@@ -334,7 +334,7 @@ const layers = [
       margin-inline: auto;
     }
 
-    & .lead {
+    & [data-slot="lead"] {
       margin: 0 auto var(--space-6);
     }
   }
@@ -816,8 +816,8 @@ const layers = [
     gap: 1rem;
     align-items: stretch;
 
-    & .column {
-      align-content: center;
+    & [data-slot="copy"] {
+      justify-content: center;
       padding-block: var(--space-6);
     }
 
