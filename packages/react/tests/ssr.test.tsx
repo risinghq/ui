@@ -7,6 +7,7 @@ import { Tabs } from "../src/disclosure.tsx";
 import { Fluid } from "../src/fluid.tsx";
 import {
   Marquee,
+  NumberRoll,
   NumberTicker,
   PolaroidStack,
   WordReveal,
@@ -121,6 +122,19 @@ test("renders a ticker's final value and a word reveal's words in order", () => 
     '<span data-slot="visually-hidden">Ship it fast</span>',
   );
   expect(html).toMatch(/style="--i:2">fast</);
+});
+
+test("renders a roll's value for assistive tech and a column per digit", () => {
+  const html = renderToString(
+    <NumberRoll
+      value={16}
+      format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
+    />,
+  );
+  expect(html).toContain('<span data-slot="visually-hidden">$16</span>');
+  expect(html).toContain('<span data-slot="roll-char">$</span>');
+  expect(html.match(/data-slot="roll-digit"/g)).toHaveLength(2);
+  expect(html).toMatch(/style="--digit:6">6</);
 });
 
 test("renders rotating tabs with their interval", () => {

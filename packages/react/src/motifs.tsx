@@ -1,13 +1,14 @@
-// Motifs: a word rotator, polaroid photos, a marquee, a number ticker and a
-// word reveal, painted by the theme's motifs.css and motion.css. The
-// behaviour is @risinghq/ui/rotator, @risinghq/ui/polaroids and
-// @risinghq/ui/ticker.
+// Motifs: a word rotator, polaroid photos, a marquee, a number ticker, a
+// number roll and a word reveal, painted by the theme's motifs.css and
+// motion.css. The behaviour is @risinghq/ui/rotator, @risinghq/ui/polaroids,
+// @risinghq/ui/ticker and @risinghq/ui/roll.
 
 import {
   polaroidStack,
   fanned,
   type PolaroidPlace,
 } from "@risinghq/ui/polaroids";
+import { ROLL_FACES, rollCells } from "@risinghq/ui/roll";
 import { rotator } from "@risinghq/ui/rotator";
 import { ticker } from "@risinghq/ui/ticker";
 
@@ -185,6 +186,55 @@ export type { MarqueeProps };
  */
 export function Marquee(props: MarqueeProps) {
   return <MarqueeRow {...props} />;
+}
+
+export type NumberRollProps = {
+  value: number;
+  /** Fixed, so the server and the browser print the same digits. */
+  locale?: string;
+  format?: Intl.NumberFormatOptions;
+  className?: string;
+};
+
+/**
+ * A number whose digits roll to each new value, like an odometer. The motion
+ * is CSS alone, so the first render is still and a reader with motion off
+ * sees the new value at once.
+ */
+export function NumberRoll({
+  value,
+  locale = "en-US",
+  format,
+  className,
+}: NumberRollProps) {
+  const text = new Intl.NumberFormat(locale, format).format(value);
+  return (
+    <span data-slot="roll" className={className}>
+      <span data-slot="visually-hidden">{text}</span>
+      <span data-slot="roll-value" aria-hidden="true">
+        {rollCells(text).map((cell) =>
+          cell.digit === undefined ? (
+            <span key={cell.key} data-slot="roll-char">
+              {cell.char}
+            </span>
+          ) : (
+            <span
+              key={cell.key}
+              data-slot="roll-digit"
+              style={{ "--digit": cell.digit } as CSSProperties}
+            >
+              {cell.char}
+              <span data-slot="roll-faces">
+                {ROLL_FACES.map((face) => (
+                  <span key={face}>{face}</span>
+                ))}
+              </span>
+            </span>
+          ),
+        )}
+      </span>
+    </span>
+  );
 }
 
 export type NumberTickerProps = {

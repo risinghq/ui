@@ -2,6 +2,7 @@
 import "./brand.css";
 import "./site.css";
 import { SkipLink } from "@risinghq/ui/solid/shell";
+import { changelogHref } from "./data/changelog.ts";
 import { href } from "./data/plans.ts";
 import { Header } from "./Header.tsx";
 import { Mark } from "./Mark.tsx";
@@ -13,7 +14,13 @@ interface Props {
 const { title, description } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, "/");
 const columns = [
-  { title: "Product", links: [{ label: "Pricing", href: href.home }] },
+  {
+    title: "Product",
+    links: [
+      { label: "Pricing", href: href.home },
+      { label: "Changelog", href: changelogHref() },
+    ],
+  },
   {
     title: "Account",
     links: [
@@ -32,6 +39,7 @@ const columns = [
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title="Tracklane Changelog" href={`${changelogHref()}rss.xml`} />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23f7f8f8'/></svg>" />
   </head>
   <body class="site">

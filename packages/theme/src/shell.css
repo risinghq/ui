@@ -344,6 +344,10 @@
     &[data-dragging] {
       background: var(--accent);
     }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 1px var(--accent);
+    }
   }
 
   @media (min-width: 48rem) {

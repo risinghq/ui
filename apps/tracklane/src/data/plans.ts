@@ -14,8 +14,8 @@ export type Plan = {
   id: PlanId;
   name: string;
   /** The yearly price, or the only one. */
-  price: string;
-  monthly?: string;
+  price: number | "Custom";
+  monthly?: number;
   period?: string;
   /** Shown under the price when the plan has no billing switch. */
   note?: string;
@@ -27,7 +27,7 @@ export const plans: Plan[] = [
   {
     id: "free",
     name: "Free",
-    price: "$0",
+    price: 0,
     note: "Free for everyone",
     features: [
       "Unlimited members",
@@ -42,8 +42,8 @@ export const plans: Plan[] = [
   {
     id: "basic",
     name: "Basic",
-    price: "$10",
-    monthly: "$12",
+    price: 10,
+    monthly: 12,
     period: "per user/month",
     features: [
       "All Free features +",
@@ -57,8 +57,8 @@ export const plans: Plan[] = [
   {
     id: "business",
     name: "Business",
-    price: "$16",
-    monthly: "$18",
+    price: 16,
+    monthly: 18,
     period: "per user/month",
     features: [
       "All Basic features +",

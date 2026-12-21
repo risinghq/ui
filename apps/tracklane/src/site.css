@@ -31,10 +31,14 @@
   --comparison-marker-color: var(--fg-muted);
 }
 
-.pricing-head {
+.title-head {
   --text-3xl: 2.875rem;
   --section-gap: 0;
   padding-block-start: clamp(3rem, 6vw, 5.5rem);
+}
+
+.changelog {
+  padding-block: var(--space-16) var(--space-24);
 }
 
 /* The log-in and sign-up pages: no header or footer, one centred column on a

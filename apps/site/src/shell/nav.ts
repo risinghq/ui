@@ -320,6 +320,11 @@ export const NAV: Group[] = [
           "Equal columns that drop one at a time as their box narrows.",
         ],
         ["split", "Split", "Main content beside a fixed-width aside."],
+        [
+          "entry",
+          "Entry",
+          "A dated post beside its date, for a changelog or blog, and its RSS feed.",
+        ],
         ["bento", "Bento", "Tiles of mixed sizes on a six-column grid."],
         [
           "card-grid",
@@ -432,6 +437,11 @@ export const NAV: Group[] = [
           "number-ticker",
           "Number ticker",
           "A number that counts up to its value once it is on screen.",
+        ],
+        [
+          "number-roll",
+          "Number roll",
+          "Digits that roll like an odometer when the value changes.",
         ],
         [
           "word-reveal",

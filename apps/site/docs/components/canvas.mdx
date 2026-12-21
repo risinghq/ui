@@ -47,9 +47,19 @@ that keeps its scene in the browser and opens and saves it as a file.
 
 ## Your own tools
 
-`CanvasTools` and `CanvasActions` take the buttons to show. `tools` names the
-tools a button or key can pick, `defaultTool` the one a press starts with, and
-`palette` the colours to offer.
+`CanvasTools` and `CanvasActions` take the buttons to show. `CanvasToolList` and
+`CanvasActionList` are their default buttons, so an app adds its own beside
+them:
+
+```tsx
+<CanvasActions>
+  <CanvasActionList />
+  <button onClick={share}>Share</button>
+</CanvasActions>
+```
+
+`tools` names the tools a button or key can pick, `defaultTool` the one a press
+starts with, and `palette` the colours to offer.
 
 <Live name="canvas/toolbar">
   <Toolbar client:load />

@@ -8,6 +8,7 @@ import { Badge, Breadcrumbs, Stat } from "../src/elements.tsx";
 import { Fluid } from "../src/fluid.tsx";
 import {
   Marquee,
+  NumberRoll,
   NumberTicker,
   PolaroidStack,
   WordReveal,
@@ -140,6 +141,19 @@ test("renders a ticker's final value and a word reveal's words in order", () => 
   expect(html).toMatch(/<h2[^>]*data-reveal="words rise"/);
   expect(html).toMatch(/data-slot="visually-hidden"[^>]*>Ship it fast</);
   expect(html).toMatch(/style="--i:\s?2;?"[^>]*>fast</);
+});
+
+test("renders a roll's value for assistive tech and a column per digit", () => {
+  const html = renderToString(() => (
+    <NumberRoll
+      value={16}
+      format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
+    />
+  )).replaceAll(/ data-hk="[^"]*"/g, "");
+  expect(html).toMatch(/data-slot="visually-hidden"[^>]*>\$16</);
+  expect(html).toMatch(/data-slot="roll-char"[^>]*>\$</);
+  expect(html.match(/data-slot="roll-digit"/g)).toHaveLength(2);
+  expect(html).toMatch(/style="--digit:\s?6;?"[^>]*>6</);
 });
 
 test("renders rotating tabs with their interval", () => {

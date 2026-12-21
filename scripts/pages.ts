@@ -1,8 +1,8 @@
 // Loads every built page in headless Chrome, in each colour scheme, at a phone
-// and a desktop width. Fails on a page that scrolls sideways, on text below
-// WCAG AA contrast, on a link to a
-// page or an anchor that does not exist, on an error the page throws, and on a
-// page with a menu button that the keyboard cannot use.
+// width, a desktop width and just above the 48rem fold. Fails on a page that
+// scrolls sideways, on text below WCAG AA contrast, on a link to a page or an
+// anchor that does not exist, on an error the page throws, on a Tab stop that
+// is hidden or shows no focus ring, and on a menu the keyboard cannot use.
 // `bun scripts/pages.ts REGEX` checks only the paths that match.
 
 import { existsSync, globSync, readFileSync, statSync } from "node:fs";
@@ -15,6 +15,9 @@ import { type Browser, chromium, type Page } from "playwright";
 
 const DIST = join(import.meta.dirname, "../apps/site/dist");
 const WIDTHS = [390, 1440];
+/** Just above the 48rem fold, where a site header is at its tightest. */
+const FOLD_EDGE = 768;
+const FOCUS_STOPS = 25;
 const SCHEMES = ["light", "dark"] as const;
 const TYPES: Record<string, string> = {
   ".html": "text/html",
@@ -199,13 +202,53 @@ function deadLink(from: URL, href: string): string | undefined {
   return undefined;
 }
 
+/**
+ * What is wrong with the focused element, if anything: focus a reader cannot
+ * see, or no ring to show where it is. Runs in the page.
+ */
+function badFocus(): string | undefined {
+  const at = document.activeElement;
+  if (!at || at === document.body) return undefined;
+  const name = `<${at.localName}> "${at.getAttribute("aria-label") ?? at.getAttribute("class") ?? at.textContent?.trim().slice(0, 30) ?? ""}"`;
+  // Focus inside a frame belongs to the framed page, which is checked itself.
+  if (at.localName === "iframe") return undefined;
+  const box = at.getBoundingClientRect();
+  if (
+    !at.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
+    box.width * box.height < 4
+  )
+    return `focus lands on hidden ${name}`;
+  const style = getComputedStyle(at);
+  const isRinged =
+    (style.outlineStyle !== "none" &&
+      Number.parseFloat(style.outlineWidth) > 0) ||
+    style.boxShadow !== "none";
+  return isRinged ? undefined : `focus shows no ring on ${name}`;
+}
+
+/** Tabs through the first stops of the page and reports each bad focus. */
+async function checkFocus(page: Page): Promise<string[]> {
+  const failures = new Set<string>();
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  for (let stop = 0; stop < FOCUS_STOPS; stop++) {
+    await page.keyboard.press("Tab");
+    const failure = await page.evaluate(badFocus);
+    if (failure) failures.add(`keyboard: ${failure}`);
+  }
+  return [...failures];
+}
+
 /** What the keyboard meets on a page with a menu button, as real key presses. */
 async function checkKeyboard(page: Page): Promise<string[]> {
-  if (!(await page.$("[data-nav-toggle]"))) return [];
   await page.waitForFunction(
     () => !document.querySelector("astro-island[ssr][client=load]"),
   );
-  const failures: string[] = [];
+  const failures = await checkFocus(page);
+  if (!(await page.$("[data-nav-toggle]"))) return failures;
+  await page.goto(page.url(), { waitUntil: "load" });
+  await page.waitForFunction(
+    () => !document.querySelector("astro-island[ssr][client=load]"),
+  );
   const isFocusIn = (selector: string) =>
     page.evaluate(
       (within) => !!document.activeElement?.closest(within),
@@ -294,6 +337,9 @@ async function checkPage(
   await page.addStyleTag({
     content: "*, ::before, ::after { transition: none !important }",
   });
+  await page.setViewportSize({ width: FOLD_EDGE, height: 900 });
+  const tight = await page.evaluate(wideElement);
+  if (tight) failures.add(`overflow: ${tight} (${FOLD_EDGE}px)`);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     const overflow = await page.evaluate(wideElement);
