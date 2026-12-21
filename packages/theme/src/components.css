@@ -356,18 +356,30 @@
     gap: var(--space-2);
   }
 
-  /* Two months sit side by side and stack where the popup is narrow. */
-  :is([data-slot="date-months"], [data-slot="date-presets"]) {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
+  /* Months differ in weeks, so each keeps its own height. */
   [data-slot="date-months"] {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
     gap: var(--space-4);
   }
 
   [data-slot="date-presets"] {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  /* The base draws a chevron on these buttons and the part writes one as text. */
+  :is([data-slot="calendar-previous"], [data-slot="calendar-next"]):not(
+    :has(svg)
+  ) {
+    font-size: 0;
+  }
+
+  /* A range reads as one filled band between its two ends. */
+  [data-slot="calendar-day"][data-range-middle]:not(:focus-visible) {
+    box-shadow: none;
   }
 
   /* Without steppers the number control fills its row like a text field, so it

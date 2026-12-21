@@ -1,6 +1,8 @@
 // A labelled @ui-sdk date picker: a date typed or picked from a calendar.
 // DateField holds one ISO date, DateRangeField a start and an end.
 
+import { isNarrow, onNarrowChange } from "@risinghq/ui";
+
 import "@risinghq/ui/theme/components.css";
 import {
   CalendarGrid,
@@ -20,6 +22,7 @@ import {
   Show,
   createSignal,
   omit,
+  onSettled,
   type ComponentProps,
 } from "solid-js";
 
@@ -92,6 +95,8 @@ export type DateRangeFieldProps = SharedProps & {
   value?: DateRange | null;
   defaultValue?: DateRange | null;
   onValueChange?: (value: DateRange | null, details: ChangeDetails) => void;
+  /** Months side by side, 2 by default. A window under 40rem shows one. */
+  months?: number;
   placeholder?: { start?: string; end?: string };
   /** Buttons under the calendar that pick a range, such as the last 7 days. */
   presets?: { label: string; value: DateRange }[];
@@ -105,7 +110,13 @@ export type DateRangeFieldProps = SharedProps & {
 
 export function DateRangeField(props: DateRangeFieldProps) {
   const rest = omit(props, ...FRAME_KEYS, ...PART_KEYS, "months");
-  const months = () => props.months ?? 2;
+  const [narrow, setNarrow] = createSignal(false);
+  onSettled(() => {
+    const read = () => setNarrow(isNarrow());
+    read();
+    return onNarrowChange(read);
+  });
+  const months = () => (narrow() ? 1 : (props.months ?? 2));
   const [row, setRow] = createSignal<HTMLElement | null>(null);
   return (
     <FormField {...props}>
