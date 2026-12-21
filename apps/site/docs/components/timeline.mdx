@@ -1,0 +1,41 @@
+---
+parts: [Timeline]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/timeline/basic.tsx";
+import Icons from "../../src/solid/demos/timeline/icons.tsx";
+import Status from "../../src/solid/demos/timeline/status.tsx";
+
+## Events
+
+A timeline lists events in order. `date` is an ISO date or moment, which the
+`<time>` element keeps. A plain date prints in words, in `language`.
+
+<Live name="timeline/basic">
+  <Basic client:load />
+</Live>
+
+## Progress
+
+`status` marks an event as `complete`, `current` or `upcoming`. A horizontal
+timeline scrolls when its events do not fit. For a task the reader moves
+through, use a [stepper](/components/stepper/).
+
+<Live name="timeline/status">
+  <Status client:load />
+</Live>
+
+## Icons
+
+An `icon` fills the marker. `when` replaces the printed date with your own
+words.
+
+<Live name="timeline/icons">
+  <Icons client:load />
+</Live>
+
+## A feed
+
+`feed` marks a list that grows as the reader scrolls, and `busy` marks it while
+more events load. Page Up and Page Down then move between events.

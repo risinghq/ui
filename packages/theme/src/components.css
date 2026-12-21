@@ -95,7 +95,9 @@
     [data-slot="toast-action"],
     [data-slot="toast-close"],
     [data-slot="carousel-previous"],
-    [data-slot="carousel-next"]
+    [data-slot="carousel-next"],
+    [data-slot="stepper-previous"],
+    [data-slot="stepper-next"]
   ):where(:not([data-bare])) {
     display: inline-flex;
     flex-shrink: 0;
