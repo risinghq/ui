@@ -1,0 +1,111 @@
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+:root {
+  --filled-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='black' d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm3.03 5.47a.75.75 0 0 0-1.06 0L7 8.44 5.53 6.97a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l3.5-3.5a.75.75 0 0 0 0-1.06Z'/></svg>");
+}
+
+/* Plan columns: a larger name, a small price and a filled check per feature. */
+[data-slot="pricing"] {
+  --plan-name-size: 1.5rem;
+  --plan-price-size: 1.0625rem;
+  --plan-feature-size: 0.8125rem;
+  --plan-feature-gap: var(--space-4);
+  --plan-price-weight: 510;
+  --plan-marker: var(--filled-check);
+  --plan-marker-color: var(--fg-muted);
+  --plan-marker-size: 1rem;
+}
+
+[data-slot="comparison"] {
+  --comparison-head-size: 1.25rem;
+  --comparison-head-weight: 450;
+  --comparison-marker: var(--filled-check);
+  --comparison-marker-color: var(--fg-muted);
+}
+
+.pricing-head {
+  --text-3xl: 2.875rem;
+  --section-gap: 0;
+  padding-block-start: clamp(3rem, 6vw, 5.5rem);
+}
+
+/* The log-in and sign-up pages: no header or footer, one centred column on a
+   ground that lightens towards the top. */
+.auth {
+  display: grid;
+  min-height: 100dvh;
+  justify-items: center;
+  align-content: start;
+  padding: 29dvh var(--page-margin) var(--page-margin);
+  background: linear-gradient(#101111, #09090a 60%);
+  text-align: center;
+}
+
+.auth-column {
+  --control-bg: #1b1b1c;
+  --control-bg-hover: #232325;
+  --edge: transparent;
+  --label-size: 0.8125rem;
+  --label-weight: 500;
+  display: grid;
+  justify-items: center;
+  width: min(100%, 18rem);
+  gap: var(--space-6);
+
+  & > a:first-child {
+    margin-block-end: 0.875rem;
+  }
+
+  & h1 {
+    font-size: 1.125rem;
+    font-weight: 450;
+    letter-spacing: normal;
+  }
+
+  & p {
+    margin-block-start: var(--space-2);
+    color: var(--fg-muted);
+    font-size: 0.8125rem;
+    text-wrap: pretty;
+  }
+
+  & p a,
+  & p strong {
+    color: var(--fg);
+    font-weight: inherit;
+    text-decoration: none;
+  }
+
+  & p a:hover {
+    text-decoration: underline;
+  }
+}
+
+.auth-actions {
+  display: grid;
+  width: 100%;
+  gap: var(--space-4);
+
+  & > [data-slot="button"] {
+    width: 100%;
+  }
+
+  & > [role="status"]:empty {
+    display: none;
+  }
+}
+
+/* Google's button takes the brand's indigo. */
+.google {
+  --primary: #5e69d1;
+  --primary-hover: #6c77da;
+  --on-primary: #fff;
+}

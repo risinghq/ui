@@ -1,0 +1,15 @@
+---
+import { Comparison } from "@risinghq/ui/solid/comparison";
+import { PageHeader } from "@risinghq/ui/solid/layout";
+import Base from "../Base.astro";
+import { comparison, plans } from "../data/plans.ts";
+import { Plans } from "../Plans.tsx";
+---
+
+<Base title="Pricing · Tracklane" description="Tracklane plans and prices: Free, Basic, Business and Enterprise, with every feature compared.">
+  <div class="page pricing-head">
+    <PageHeader title="Pricing" />
+  </div>
+  <Plans client:load />
+  <Comparison title="Compare plans" plans={plans.map((plan) => plan.name)} groups={comparison} client:idle />
+</Base>

@@ -1,0 +1,12 @@
+---
+import { AuthPanel } from "../../AuthPanel.tsx";
+import Auth from "../../Auth.astro";
+import { href } from "../../data/plans.ts";
+---
+
+<Auth title="Log in · Tracklane" description="Log in to your Tracklane workspace." heading="Log in to Tracklane">
+  <AuthPanel mode="login" client:load />
+  <p>
+    Don't have an account? <a href={href.signup}>Sign up</a> or <a href={href.home}>learn more</a>
+  </p>
+</Auth>

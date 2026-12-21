@@ -521,7 +521,7 @@ export type Plan = {
   period?: ReactNode;
   description?: ReactNode;
   features: ReactNode[];
-  /** The plan's call to action, usually a Button or link. */
+  /** The plan's calls to action, usually one Button or link, or two. */
   action: ReactNode;
   /** Outlines the plan and adds a badge. */
   featured?: boolean;
@@ -529,22 +529,34 @@ export type Plan = {
 };
 
 export type PricingProps = Omit<ComponentProps<"section">, "title"> &
-  Titled & {
+  Partial<Titled> & {
     plans: Plan[];
+    /** cards (default) boxes each plan; columns splits them by rules. */
+    layout?: "cards" | "columns";
   };
 
-/** Plans side by side, each with its price, features and call to action. */
+/** Plans side by side, each with its price, features and call to action.
+ * Without a title the plan names are h2, under the page's own h1. */
 export function Pricing({
   className,
   title,
   description,
   plans,
+  layout,
   ...rest
 }: PricingProps) {
+  const Name = title ? "h3" : "h2";
   return (
-    <section {...rest} data-slot="pricing" className={className}>
+    <section
+      {...rest}
+      data-slot="pricing"
+      data-layout={layout === "columns" ? "columns" : undefined}
+      className={className}
+    >
       <div className="page">
-        <SectionHeader title={title} description={description} />
+        {title ? (
+          <SectionHeader title={title} description={description} />
+        ) : null}
         <ul data-slot="pricing-plans">
           {plans.map((plan, i) => (
             <li
@@ -552,14 +564,14 @@ export function Pricing({
               data-slot="plan"
               data-featured={plan.featured ? "" : undefined}
             >
-              <h3>
+              <Name data-slot="plan-name">
                 {plan.name}
                 {plan.featured && plan.badge ? (
                   <span data-slot="badge" data-tone="accent">
                     {plan.badge}
                   </span>
                 ) : null}
-              </h3>
+              </Name>
               <p data-slot="plan-price">
                 <strong>{plan.price}</strong>
                 {plan.period}
@@ -570,7 +582,7 @@ export function Pricing({
                   <li key={f}>{feature}</li>
                 ))}
               </ul>
-              {plan.action}
+              <div data-slot="plan-actions">{plan.action}</div>
             </li>
           ))}
         </ul>

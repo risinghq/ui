@@ -134,7 +134,7 @@
     }
   }
 
-  :is([data-slot="button"]:where(:not([data-bare])), [data-slot="toggle"], [data-slot="dialog-trigger"], [data-slot="dialog-close"], [data-slot="alert-dialog-trigger"], [data-slot="alert-dialog-close"], [data-slot="drawer-trigger"], [data-slot="drawer-close"], [data-slot="combobox-trigger"], [data-slot="tooltip-trigger"], [data-slot="popover-trigger"], [data-slot="popover-close"], [data-slot="menu-trigger"]) {
+  :is([data-slot="button"]:where(:not([data-bare])), [data-slot="toggle"], [data-slot="dialog-trigger"]:where(:not([data-bare])), [data-slot="dialog-close"]:where(:not([data-bare])), [data-slot="alert-dialog-trigger"], [data-slot="alert-dialog-close"], [data-slot="drawer-trigger"]:where(:not([data-bare])), [data-slot="drawer-close"]:where(:not([data-bare])), [data-slot="combobox-trigger"], [data-slot="tooltip-trigger"]:where(:not([data-bare])), [data-slot="popover-trigger"]:where(:not([data-bare])), [data-slot="popover-close"]:where(:not([data-bare])), [data-slot="menu-trigger"]:where(:not([data-bare]))) {
     justify-content: center;
     align-items: center;
     gap: calc(var(--ui-spacing) * 1.5);
@@ -228,7 +228,7 @@
     padding: 2px;
     display: inline-flex;
 
-    & [data-slot="menu-trigger"] {
+    & [data-slot="menu-trigger"]:where(:not([data-bare])) {
       height: calc(var(--ui-spacing) * 7);
       padding-inline: calc(var(--ui-spacing) * 2.5);
       border-radius: max(0px, calc(var(--ui-radius) - 3px));
@@ -825,7 +825,7 @@
     margin: 0;
   }
 
-  :is([data-slot="menu-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"], [data-slot="select-item"], [data-slot="select-select-all"], [data-slot="combobox-item"], [data-slot="combobox-select-all"], [data-slot="combobox-create"], [data-slot="autocomplete-item"], [data-slot="command-item"], [data-slot="listbox-item"], [data-slot="trigger-menu-item"], :where([data-slot="menu-content"]) [data-slot="menu-trigger"]) {
+  :is([data-slot="menu-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"], [data-slot="select-item"], [data-slot="select-select-all"], [data-slot="combobox-item"], [data-slot="combobox-select-all"], [data-slot="combobox-create"], [data-slot="autocomplete-item"], [data-slot="command-item"], [data-slot="listbox-item"], [data-slot="trigger-menu-item"], :where([data-slot="menu-content"]) [data-slot="menu-trigger"]:where(:not([data-bare]))) {
     align-items: center;
     gap: calc(var(--ui-spacing) * 2);
     min-height: calc(var(--ui-spacing) * 7.5);
@@ -854,7 +854,7 @@
     }
   }
 
-  :where([data-slot="menu-content"]) [data-slot="menu-trigger"] {
+  :where([data-slot="menu-content"]) [data-slot="menu-trigger"]:where(:not([data-bare])) {
     width: 100%;
     height: auto;
     font-weight: inherit;
@@ -2844,7 +2844,7 @@
       font-size: max(1rem, var(--ui-font-size));
     }
 
-    :is([data-slot="menu-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"], [data-slot="select-item"], [data-slot="select-select-all"], [data-slot="combobox-item"], [data-slot="combobox-select-all"], [data-slot="combobox-create"], [data-slot="autocomplete-item"], [data-slot="command-item"], [data-slot="listbox-item"], [data-slot="trigger-menu-item"], :where([data-slot="menu-content"]) [data-slot="menu-trigger"]) {
+    :is([data-slot="menu-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"], [data-slot="select-item"], [data-slot="select-select-all"], [data-slot="combobox-item"], [data-slot="combobox-select-all"], [data-slot="combobox-create"], [data-slot="autocomplete-item"], [data-slot="command-item"], [data-slot="listbox-item"], [data-slot="trigger-menu-item"], :where([data-slot="menu-content"]) [data-slot="menu-trigger"]:where(:not([data-bare]))) {
       min-height: 2.75rem;
     }
 

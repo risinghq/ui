@@ -1,0 +1,10 @@
+---
+import Auth from "../../../Auth.astro";
+import { href } from "../../../data/plans.ts";
+import { EmailStep } from "../../../EmailStep.tsx";
+---
+
+<Auth title="Sign up · Tracklane" description="Create a Tracklane workspace with your email address." heading="What's your email address?">
+  <EmailStep client:load />
+  <p><a href={href.signup}>Back to sign up</a></p>
+</Auth>

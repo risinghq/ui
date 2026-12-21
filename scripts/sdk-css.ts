@@ -122,8 +122,20 @@ const NOT_BARE = {
   ],
 } as SelectorComponent;
 
-/** A bare button is the base of a kit part with a look of its own. */
-const BARE_ABLE = new Set<string | undefined>(["", "button"]);
+/** A bare button or trigger is the base of a kit part with a look of its own.
+    The set matches the parts components.css dresses as buttons. */
+const BARE_ABLE = new Set<string | undefined>([
+  "",
+  "button",
+  "dialog-trigger",
+  "dialog-close",
+  "drawer-trigger",
+  "drawer-close",
+  "popover-trigger",
+  "popover-close",
+  "menu-trigger",
+  "tooltip-trigger",
+]);
 
 /** The selector with every [data-slot] and every button narrowed to parts
     without data-bare. */

@@ -1,0 +1,13 @@
+---
+import { AuthPanel } from "../../AuthPanel.tsx";
+import Auth from "../../Auth.astro";
+import { href } from "../../data/plans.ts";
+---
+
+<Auth title="Sign up · Tracklane" description="Create a Tracklane workspace." heading="Create your workspace">
+  <AuthPanel mode="signup" client:load />
+  <p>
+    By signing up, you agree to our <strong>Terms of Service</strong>, <strong>Privacy Policy</strong>, and <strong>Data Processing Agreement</strong>.
+  </p>
+  <p>Already have an account? <a href={href.login}>Log in</a></p>
+</Auth>
