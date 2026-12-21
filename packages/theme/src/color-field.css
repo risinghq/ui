@@ -1,0 +1,85 @@
+/* The look of a ColorField: a typed color with its swatch, and the panel. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="color-picker"][data-field] {
+    display: block;
+    inline-size: 100%;
+  }
+
+  [data-slot="color-field-control"] {
+    display: grid;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    & > [data-slot="color-picker-input"] {
+      padding-inline-end: var(--space-8);
+    }
+  }
+
+  [data-slot="color-field-control"] > [data-slot="popover-trigger"] {
+    display: grid;
+    place-self: center end;
+    place-items: center;
+    block-size: var(--control);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    & > [data-slot="color-picker-swatch"] {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      border-radius: var(--radius-sm);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      & > [data-slot="color-picker-swatch"] {
+        outline: var(--focus-width) solid var(--focus);
+        outline-offset: var(--focus-offset);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* The panel sits outside the picker's element, so it repeats the checker. */
+  [data-color-panel] {
+    --ui-checker: repeating-conic-gradient(
+        var(--surface-active) 0 25%,
+        var(--surface) 0 50%
+      )
+      0 0 / 8px 8px;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    inline-size: 16rem;
+    padding: var(--space-3);
+  }
+
+  [data-slot="color-field-sliders"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+
+    & > div {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    & > [data-unsupported] {
+      display: none;
+    }
+  }
+}

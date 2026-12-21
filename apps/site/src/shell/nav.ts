@@ -141,6 +141,7 @@ export const NAV: Group[] = [
         ["avatar", "Avatar", "A person's picture, or their initials."],
         ["badge", "Badge", "A short label in a pill, in any tone."],
         ["bar-list", "Bar list", "Rows ranked by value behind bars."],
+        ["board", "Board", "Cards in columns, moved by drag or keyboard."],
         ["breadcrumbs", "Breadcrumbs", "The trail to the current page."],
         ["button", "Button", "Actions in four variants and three sizes."],
         ["calendar", "Calendar", "A month in view, to pick a day or a range."],
@@ -158,6 +159,7 @@ export const NAV: Group[] = [
         ["checkbox", "Checkbox", "A choice to turn on or off in a form."],
         ["code-block", "Code block", "Code to read or copy, in a mono box."],
         ["collapsible", "Collapsible", "One panel shown and hidden in place."],
+        ["color-field", "Color field", "A color typed or picked from a panel."],
         ["combobox", "Combobox", "Search a list and keep one value."],
         ["command", "Command", "Run an action from a filtered list."],
         [
@@ -236,6 +238,11 @@ export const NAV: Group[] = [
           "Scroll area",
           "A bounded region with its own scrollbar that fades its edges while more content waits.",
         ],
+        [
+          "resizable",
+          "Resizable",
+          "Panels with a handle to drag between them.",
+        ],
         ["search", "Search", "A site search that opens on / or Ctrl K."],
         [
           "segmented-control",
@@ -270,6 +277,7 @@ export const NAV: Group[] = [
           "Video",
           "A muted loop that plays on screen, and a player that loads on click.",
         ],
+        ["tree", "Tree", "Nested items that open and close."],
         ["waterfall", "Waterfall", "Spans on a shared time axis."],
         ["world-clock", "World clock", "The time in one or more places."],
       ]),

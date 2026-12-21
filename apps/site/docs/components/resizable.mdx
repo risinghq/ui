@@ -1,0 +1,28 @@
+---
+parts: [Resizable]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/resizable/basic.tsx";
+import Nested from "../../src/solid/demos/resizable/nested.tsx";
+
+## Two panels
+
+Pass the panels in order. A handle sits between each pair, for a pointer or the
+arrow keys. `size`, `min` and `max` are percentages, or a length such as
+`"16rem"`. A `collapsible` panel closes when it is dragged well under its `min`.
+
+<Live name="resizable/basic">
+  <Basic client:load />
+</Live>
+
+`autoSaveId` keeps the sizes in the browser between visits.
+
+## Panels in a panel
+
+Put a `Resizable` in the content of a panel. `orientation="vertical"` stacks its
+panels.
+
+<Live name="resizable/nested">
+  <Nested client:load />
+</Live>

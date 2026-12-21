@@ -38,6 +38,7 @@
     "./ticker": "./packages/ui/src/ticker.ts",
     "./contents": "./packages/ui/src/contents.ts",
     "./cycle": "./packages/ui/src/cycle.ts",
+    "./board": "./packages/ui/src/board/index.ts",
     "./flow": "./packages/ui/src/flow/index.ts",
     "./narrow": "./packages/ui/src/narrow.ts",
     "./map": "./packages/ui/src/map/index.ts",

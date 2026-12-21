@@ -1,0 +1,25 @@
+---
+parts: [ColorField]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/color-field/basic.tsx";
+import Swatches from "../../src/solid/demos/color-field/swatches.tsx";
+
+## One color
+
+A color field reads a typed color, or one picked from its panel. A form submits
+it under `name`.
+
+<Live name="color-field/basic">
+  <Basic client:load />
+</Live>
+
+## Swatches and opacity
+
+`swatches` offers named colors, such as those of a brand. `alpha` adds a slider
+for opacity.
+
+<Live name="color-field/swatches">
+  <Swatches client:load />
+</Live>

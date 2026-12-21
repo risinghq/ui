@@ -1,0 +1,27 @@
+---
+parts: [Board]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/board/basic.tsx";
+import Cards from "../../src/solid/demos/board/cards.tsx";
+
+## Cards in columns
+
+Pass the columns, the cards, and the ids of the cards in each column. The reader
+drags a card, or picks it up with Space and moves it with the arrow keys. A
+column with a `limit` takes no card once it is full.
+
+<Live name="board/basic">
+  <Basic client:load />
+</Live>
+
+## Your own cards
+
+`children` draws the inside of a card. `onValueChange` receives every column
+after a move, and which card went where, to save. `onCardOpen` runs on a click
+or Enter. A `disabled` card stays where it is, and `readonly` keeps them all.
+
+<Live name="board/cards">
+  <Cards client:load />
+</Live>
