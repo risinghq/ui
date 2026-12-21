@@ -375,14 +375,10 @@
     --shell-rule: var(--border);
     --shell-main-bg: var(--surface);
     --shell-main-shadow: 0 0 #0000;
-    --shell-inset: 0px;
-    --radius-shell: 0px;
-    --nav-chip-pad: 0px;
     --nav-chip-bg: transparent;
     --nav-chip-fg: currentColor;
     --nav-chip-current-bg: transparent;
     --nav-chip-current-fg: currentColor;
-    --radius-chip: var(--radius-sm);
     /* The selected tab: an underline by default. A segmented look sets a
        track fill, drops the rule, insets the tabs and rounds them. */
     --tab-selected-bg: transparent;
@@ -390,6 +386,15 @@
     --tab-selected-shadow: inset 0 -2px var(--fg);
     --tabs-track: transparent;
     --tabs-rule: var(--border);
+  }
+
+  /* Shape and type hold through a ground, which changes only colour. */
+  :root,
+  [data-theme] {
+    --shell-inset: 0px;
+    --radius-shell: 0px;
+    --nav-chip-pad: 0px;
+    --radius-chip: var(--radius-sm);
     --tabs-inset: 0px;
     --radius-tab: 0px;
 
