@@ -187,8 +187,8 @@
     color: var(--fg-muted);
     font-family: var(--nav-font, inherit);
     font-size: var(--text-xs);
-    letter-spacing: var(--eyebrow-tracking);
-    text-transform: var(--eyebrow-transform);
+    letter-spacing: var(--eyebrow-tracking, var(--tracking-caps));
+    text-transform: var(--eyebrow-transform, uppercase);
   }
 
   [data-slot="navigation-menu-content"]
