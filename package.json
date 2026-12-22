@@ -46,6 +46,7 @@
     "./film": "./packages/ui/src/film.ts",
     "./scramble": "./packages/ui/src/scramble.ts",
     "./typewriter": "./packages/ui/src/typewriter.ts",
+    "./icon": "./packages/ui/src/icon.ts",
     "./board": "./packages/ui/src/board/index.ts",
     "./flow": "./packages/ui/src/flow/index.ts",
     "./canvas": "./packages/ui/src/canvas/index.ts",
@@ -91,13 +92,13 @@
   },
   "scripts": {
     "dev": "bun run --cwd apps/site dev",
-    "build": "bun run --cwd apps/site build && bun run --cwd apps/demo build && bun run --cwd apps/longhand build && bun run --cwd apps/tracklane build && bun run --cwd apps/whiteboard build && bun run --cwd apps/kiln build",
+    "build": "bun run --cwd apps/site build && bun run --filter './apps/*' --filter '!site' build",
     "build:lib": "tsdown",
     "prepack": "tsdown",
     "size": "bun scripts/size.ts",
     "pages": "bun scripts/pages.ts",
     "deploy": "bun run build && wrangler deploy",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run --filter './apps/*' typecheck",
     "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check && bun scripts/site-css.ts && bun scripts/sdk-css.ts --check && bun scripts/skill-parts.ts && bun scripts/hidden-table.ts",
     "sdk-css": "bun scripts/sdk-css.ts",
     "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
@@ -123,6 +124,7 @@
     "@ui-sdk/solid": "0.1.0-beta.26",
     "astro": "^7.5.1",
     "lightningcss": "^1.33.0",
+    "lucide": "^1.95.0",
     "maplibre-gl": "^6.23.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
@@ -151,6 +153,7 @@
     "@ui-sdk/solid": "0.1.0-beta.26",
     "astro": "^7",
     "lightningcss": "^1.30",
+    "lucide": "^1",
     "maplibre-gl": "^6.23.0",
     "playwright": "^1.50",
     "react": "^19",
@@ -199,6 +202,9 @@
       "optional": true
     },
     "lightningcss": {
+      "optional": true
+    },
+    "lucide": {
       "optional": true
     },
     "maplibre-gl": {

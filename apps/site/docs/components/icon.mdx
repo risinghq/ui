@@ -1,0 +1,35 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/icon/basic.tsx";
+
+## Example
+
+An icon draws at the size of the text around it, in its colour. Inside a button
+it sits beside the label; a button with only an icon needs an `aria-label`.
+
+<Live name="icon/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+The kit ships no icon data. Add `lucide` and import only the icons a page uses,
+so the bundle carries those and no others.
+
+```sh
+bun add lucide
+```
+
+```tsx
+import { Icon } from "@risinghq/ui/solid/icon";
+import { Download } from "lucide";
+
+<Icon icon={Download} />;
+<Icon icon={Download} label="Download" />;
+```
+
+The icon is hidden from assistive tech unless it has a `label`. Give it one only
+when no text beside it says the same thing. React has the same component at
+`@risinghq/ui/react/icon`.
+
+`icon` takes any list of `[tag, attributes]` pairs drawn on a 24 by 24 grid with
+a 2 unit stroke, which is the shape lucide exports.

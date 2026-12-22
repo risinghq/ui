@@ -523,8 +523,9 @@ export type Plan = {
   features: ReactNode[];
   /** The plan's calls to action, usually one Button or link, or two. */
   action: ReactNode;
-  /** Outlines the plan and adds a badge. */
+  /** Outlines the plan. */
   featured?: boolean;
+  /** A label above the plan name, featured or not. */
   badge?: ReactNode;
 };
 
@@ -566,7 +567,7 @@ export function Pricing({
             >
               <Name data-slot="plan-name">
                 {plan.name}
-                {plan.featured && plan.badge ? (
+                {plan.badge ? (
                   <span data-slot="badge" data-tone="accent">
                     {plan.badge}
                   </span>

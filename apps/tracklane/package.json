@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --ignore-lock",
-    "build": "astro build"
+    "build": "astro build",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@astrojs/solid-js": "^8.0.1",

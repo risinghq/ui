@@ -15,19 +15,10 @@
   "include": [
     "packages/*/src",
     "packages/*/tests",
-    "apps/*/src",
-    "apps/*/tests",
+    "apps/site/src",
     "apps/*/astro.config.ts",
     "scripts",
     "tests"
   ],
-  "exclude": [
-    "packages/solid",
-    "apps/site/src/solid",
-    "apps/demo/src",
-    "apps/kiln/src",
-    "apps/longhand/src",
-    "apps/tracklane/src",
-    "apps/whiteboard/src"
-  ]
+  "exclude": ["packages/solid", "apps/site/src/solid"]
 }

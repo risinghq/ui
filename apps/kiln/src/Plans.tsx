@@ -23,6 +23,11 @@ function credits(stop: number) {
   return amount === null ? "Custom volume" : `${count.format(amount)} credits`;
 }
 
+/** What yearly billing saves over twelve monthly bills. */
+function saving(plan: Plan) {
+  return ((plan.monthly ?? 0) - Number(plan.yearly)) * 12;
+}
+
 /** A plan's monthly price; the billing switch rolls its digits. */
 function Price(props: { plan: Plan; yearly: boolean }) {
   return (
@@ -53,15 +58,27 @@ export function Plans() {
     price: <Price plan={plan} yearly={yearly()} />,
     period: plan.yearly === "Custom" ? undefined : "/month",
     description: plan.monthly ? (
-      <Switch checked={yearly()} onCheckedChange={setYearly}>
-        Billed yearly
-      </Switch>
+      <>
+        <Switch checked={yearly()} onCheckedChange={setYearly}>
+          Billed yearly
+        </Switch>
+        <Show when={yearly()}>
+          <span class="saving">
+            Save {saving(plan).toLocaleString("en-US", dollars)} a year
+          </span>
+        </Show>
+      </>
     ) : (
       plan.summary
     ),
     features: plan.features,
     featured: picked().plan === plan.id,
-    badge: "Fits your volume",
+    badge:
+      picked().plan === plan.id
+        ? "Fits your volume"
+        : plan.id === "standard"
+          ? "Recommended"
+          : undefined,
     action:
       plan.cta === "sales" ? (
         <ContactSales
