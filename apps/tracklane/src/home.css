@@ -14,8 +14,7 @@
 }
 
 /* The intro: the title word by word, then the actions, the window and the
-   composer. It plays once a session; the inline script in the page marks a
-   repeat visit with data-intro="seen". */
+   composer, on the first visit in a session. */
 .home-hero h1 {
   --enter-delay: 0.4s;
   --enter-duration: 1s;
@@ -43,20 +42,6 @@
   --enter-duration: 1.6s;
   --enter-distance: 3rem;
   position: relative;
-}
-
-:root[data-intro="seen"]
-  :is(
-    .home-hero h1,
-    .home-actions,
-    .home-news,
-    .home-shot,
-    .home-stack-edge,
-    .home-composer
-  ) {
-  --enter-duration: 0s;
-  --enter-delay: 0s;
-  --stagger: 0s;
 }
 
 .home-composer {
@@ -108,14 +93,12 @@
   margin-inline-start: auto;
 }
 
-.composer-input {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-block-size: 5.5rem;
-  align-content: start;
-  flex-wrap: wrap;
-  padding: var(--space-3);
+/* The panel draws the frame, so the composer inside it has none. */
+.home-composer [data-slot="composer"] {
+  grid-template-rows: 1fr auto;
+  min-block-size: 6.5rem;
+  border: 0;
+  background: none;
 }
 
 .composer-chip {
@@ -128,25 +111,8 @@
   color: #2fc1c4;
 }
 
-/* The caret blinks after the typed words, as in a focused field. */
-.composer-caret {
-  display: inline-block;
-  inline-size: 1px;
-  block-size: 1.1em;
-  margin-inline-start: -0.25rem;
-  background: var(--fg);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="off"]) {
-    & .composer-caret {
-      animation: composer-blink 1s step-end infinite;
-    }
-
-    &:not([data-intro="seen"]) .composer-typed {
-      animation: composer-type 0.7s steps(10) 3.2s both;
-    }
-
     /* The composer drifts up over the first screen of scroll, ahead of the
        window behind it. */
     @supports (animation-timeline: scroll()) {
@@ -158,18 +124,6 @@
         animation-range: 0 100vh;
       }
     }
-  }
-}
-
-@keyframes composer-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes composer-type {
-  from {
-    clip-path: inset(0 100% 0 0);
   }
 }
 
