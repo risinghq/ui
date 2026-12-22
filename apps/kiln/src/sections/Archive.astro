@@ -1,5 +1,5 @@
 ---
-import { GlyphField } from "@risinghq/ui/solid/art";
+import { Glyphs } from "@risinghq/ui/solid/glyphs";
 import { LinkButton } from "@risinghq/ui/solid/button";
 import { Icon } from "@risinghq/ui/solid/icon";
 import { Database } from "lucide";
@@ -8,7 +8,7 @@ import { href } from "../data/site.ts";
 ---
 
 <div class="archive">
-  <GlyphField class="archive-field" cols={230} rows={52} seed={12} scale={34} pattern="cloud" />
+  <Glyphs client:visible class="archive-field" field="dunes" seed={12} ramp=" .:-=+X" />
   <p class="eyebrow"><Icon icon={Database} />The Archive</p>
   <h2 data-slot="heading" data-size="section">Billions of pages, already fetched</h2>
   <p data-slot="lead">The Archive answers from pages Kiln has read before, in milliseconds, and pays the sites they came from.</p>

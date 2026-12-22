@@ -1,5 +1,6 @@
 ---
 import { Comparison } from "@risinghq/ui/solid/comparison";
+import { Glyphs } from "@risinghq/ui/solid/glyphs";
 import Band from "../../Band.astro";
 import Base from "../../Base.astro";
 import { Plans } from "../../Plans.tsx";
@@ -10,6 +11,7 @@ import { comparison, creditCosts, mainPlans } from "../../data/plans.ts";
   <section class="band hero">
     <div class="frame">
       <div class="hero-card">
+        <Glyphs client:visible class="hero-glyphs" field="cloud" seed={6} ramp="  ..::-" />
         <span class="chip">Pricing</span>
         <h1 data-slot="heading" data-size="display">Pay for the pages you <span class="heat">read</span></h1>
         <p data-slot="lead">Every plan covers search, scrape, map, crawl and the Archive. Move the slider to find the plan for your volume.</p>

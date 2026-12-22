@@ -49,6 +49,7 @@ const columns = [
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="alternate" type="application/rss+xml" title="Tracklane Changelog" href={`${changelogHref()}rss.xml`} />
+    <slot name="head" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23f7f8f8'/></svg>" />
   </head>
   <body class="site">

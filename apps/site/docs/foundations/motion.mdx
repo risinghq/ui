@@ -66,7 +66,15 @@ popover. `display` and `overlay` transition with
 top layer, until it has faded out. A dialog's `::backdrop` fades with it.
 
 An element that renders with the page plays its entrance on load. Leave
-`data-enter` off content that should be still on arrival.
+`data-enter` off content that should be still on arrival. `--enter-delay` holds
+an entrance back, so a hero can bring in its heading, then its actions, then its
+picture. An exit never waits.
+
+```css
+.hero-actions {
+  --enter-delay: 0.6s;
+}
+```
 
 ## Stagger
 
@@ -75,9 +83,9 @@ Replay inserts a fresh copy of the list.
 
 <Example name="motion-stagger" />
 
-A child's delay is its place in the list times `--stagger`. Browsers with
-`sibling-index()` count every child. Others count the first twelve, and the rest
-enter with the twelfth.
+A child's delay is `--enter-delay` plus its place in the list times `--stagger`.
+Browsers with `sibling-index()` count every child. Others count the first
+twelve, and the rest enter with the twelfth.
 
 ## Motion tokens
 
@@ -87,6 +95,7 @@ enter with the twelfth.
 | `--enter-distance` | `0.75rem`              |
 | `--enter-scale`    | `0.95`                 |
 | `--enter-blur`     | `6px`                  |
+| `--enter-delay`    | `0s`                   |
 | `--stagger`        | `50ms`                 |
 | `--reveal-range`   | `entry 10% cover 30%`  |
 

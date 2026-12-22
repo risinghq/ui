@@ -29,8 +29,7 @@
    </div>
    <div data-slot="card-stack"> <span data-slot="card-stack-back"></span>.. <div data-slot="card-stack-front">..</div> </div>
    <div data-slot="icon-wall"> <div data-slot="icon-wall-row"> <span data-slot="icon-wall-tile">..</span> </div>
-     <span data-slot="icon-wall-center">..</span> </div>
-   <pre data-slot="glyph-field" aria-hidden="true">..</pre> */
+     <span data-slot="icon-wall-center">..</span> </div> */
 @layer rising-components {
   [data-slot="vignette"] {
     container-type: inline-size;
@@ -602,13 +601,11 @@
       color-mix(in oklch, var(--surface) 60%, transparent);
   }
 
-  [data-slot="glyph-field"] {
-    margin: 0;
+  /* The glyphs scene draws in the canvas's font and colour. */
+  [data-scene="glyphs"] {
+    display: block;
     color: var(--glyph-color, var(--border-strong));
     font-family: var(--font-mono);
-    font-size: var(--glyph-size, 0.625rem);
-    line-height: 1.2;
-    overflow: clip;
     pointer-events: none;
     user-select: none;
   }

@@ -16,6 +16,7 @@ const ENTRIES = {
   ui: "packages/ui/src/index.ts",
   fluid: "packages/ui/src/fluid/index.ts",
   ascii: "packages/ui/src/ascii/index.ts",
+  glyphs: "packages/ui/src/glyphs/index.ts",
   shot: "packages/ui/src/shot/index.ts",
   dither: "packages/ui/src/dither/index.ts",
   engraving: "packages/ui/src/engraving/index.ts",

@@ -425,6 +425,11 @@ export const NAV: Group[] = [
         ],
         ["ascii", "ASCII", "A video or an image redrawn in glyphs."],
         [
+          "glyphs",
+          "Glyph fields",
+          "Dunes, fire, clouds and other moving fields drawn in glyphs.",
+        ],
+        [
           "dither",
           "Dither",
           "A picture drawn in a few tones through a Bayer matrix or noise.",

@@ -20,11 +20,11 @@ const { scrape = false } = Astro.props;
       <>
         <FeatureTile art="below" title="Media parsing." text="PDFs, DOCX files and spreadsheets come back as text your model can read.">
           <Fragment slot="eyebrow"><Icon icon={FileText} />Docs to data</Fragment>
-          <MediaDeck />
+          <MediaDeck client:visible />
         </FeatureTile>
         <FeatureTile art="below" title="Smart wait." text="Kiln waits for the content to arrive, not for a fixed timer to run out.">
           <Fragment slot="eyebrow"><Icon icon={Timer} />Knows the moment</Fragment>
-          <SmartWait />
+          <SmartWait client:visible />
         </FeatureTile>
       </>
     )
@@ -35,7 +35,7 @@ const { scrape = false } = Astro.props;
   </FeatureTile>
   <FeatureTile art="below" title="Enhanced mode." text="Rotating proxies and real browsers reach the sites that turn scrapers away.">
     <Fragment slot="eyebrow"><Icon icon={ShieldCheck} />Hard sites</Fragment>
-    <Enhanced />
+    <Enhanced client:visible />
   </FeatureTile>
   <FeatureTile art="below" title="Actions." text="Click, type, scroll and wait before Kiln reads the page.">
     <Fragment slot="eyebrow"><Icon icon={MousePointerClick} />Interact first</Fragment>

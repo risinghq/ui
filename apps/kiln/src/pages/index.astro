@@ -1,6 +1,7 @@
 ---
 import { LinkButton } from "@risinghq/ui/solid/button";
 import { FeatureGrid, FeatureTile } from "@risinghq/ui/solid/art";
+import { Glyphs } from "@risinghq/ui/solid/glyphs";
 import { Icon } from "@risinghq/ui/solid/icon";
 import { Activity, CircleHelp, Database, Lightbulb, Plug, ScanLine, Search, Sparkles, Users } from "lucide";
 import Band from "../Band.astro";
@@ -29,6 +30,7 @@ import Repo from "../sections/Repo.astro";
     <div class="frame">
       <Corners labels={["200 OK", "SCRAPE", ".JSON", ".MD"]} />
       <div class="hero-card">
+        <Glyphs client:visible class="hero-glyphs" data-ground field="dunes" seed={4} ramp=" .:-=+X" />
         <a class="chip" href="#archive">The Archive is open to every plan</a>
         <h1 data-slot="heading" data-size="display">Turn the web into <span class="heat">fuel</span> for your agents</h1>
         <p data-slot="lead">Search, scrape and crawl any site. Kiln returns clean Markdown and JSON your model can read.</p>

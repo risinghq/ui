@@ -2,7 +2,7 @@
 import "./brand.css";
 import "./site.css";
 import "./sections.css";
-import { GlyphField } from "@risinghq/ui/solid/art";
+import { Glyphs } from "@risinghq/ui/solid/glyphs";
 import { SkipLink } from "@risinghq/ui/solid/shell";
 import { footerColumns, href } from "./data/site.ts";
 import { Header } from "./Header.tsx";
@@ -55,7 +55,7 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
       <div class="footer-bottom">
         <span>Kiln is not a real company. Its site is a demo of @risinghq/ui.</span>
       </div>
-      <GlyphField class="footer-sky" cols={260} rows={16} seed={8} scale={22} pattern="cloud" />
+      <Glyphs client:visible class="footer-sky" field="dunes" seed={8} ramp=" .:-=+X" />
     </footer>
   </body>
 </html>

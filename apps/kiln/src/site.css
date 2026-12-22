@@ -262,6 +262,8 @@
 }
 
 .hero-card {
+  position: relative;
+  isolation: isolate;
   display: grid;
   justify-items: center;
   gap: var(--space-6);
@@ -274,6 +276,27 @@
   & [data-slot="lead"] {
     max-width: 44ch;
     font-size: 1rem;
+  }
+}
+
+/* Glyph art either side of the hero; the middle stays clear for the words.
+   A grounded field sits along the bottom edge, as dunes under the actions. */
+.hero-glyphs {
+  --glyph-color: color-mix(in oklab, var(--fg) 30%, transparent);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  mask-image: linear-gradient(90deg, #000, transparent 30% 70%, #000);
+
+  &[data-ground] {
+    inset-block-start: auto;
+    block-size: 16rem;
+    mask-image:
+      linear-gradient(90deg, #000, transparent 30% 70%, #000),
+      linear-gradient(transparent, #000 30%);
+    mask-composite: intersect;
   }
 }
 
@@ -537,47 +560,6 @@
 
   & > * + * {
     border-block-start: 1px solid var(--rule);
-  }
-}
-
-/* Glyphs filled with a heat gradient. Only transform moves, so the flicker
-   costs a composite, not a repaint. */
-.flame {
-  justify-self: center;
-  margin: 0;
-  background: linear-gradient(
-    to top,
-    var(--heat),
-    color-mix(in oklch, var(--heat) 55%, oklch(0.88 0.16 85)) 45%,
-    transparent 95%
-  );
-  background-clip: text;
-  color: transparent;
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  line-height: 1;
-  pointer-events: none;
-  transform-origin: 50% 100%;
-  user-select: none;
-  animation: flicker 2.4s ease-in-out infinite alternate;
-
-  &:last-child {
-    animation-duration: 3.1s;
-    animation-direction: alternate-reverse;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@keyframes flicker {
-  50% {
-    transform: scaleY(1.04) skewX(-1.5deg);
-  }
-
-  to {
-    transform: scaleY(0.98) skewX(1deg);
   }
 }
 

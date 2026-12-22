@@ -1,9 +1,11 @@
 /* Motion keyed on attributes: data-enter animates an element in when it first
    renders or is shown, and out when it is hidden, closed or dismissed;
    data-stagger does the same for each child in turn; data-reveal plays as the
-   element scrolls into view. The value picks the movement: empty fades, and
-   rise, scale and blur add to it ("rise blur"). data-reveal="words" plays
-   on each [data-word] child in turn, ordered by its --i. Nothing moves under
+   element scrolls into view. --enter-delay holds back an entrance, so a page
+   can sequence its intro; an exit never waits. The value picks the movement:
+   empty fades, and rise, scale and blur add to it ("rise blur").
+   data-reveal="words" plays on each [data-word] child in turn, ordered by its
+   --i. Nothing moves under
    prefers-reduced-motion: reduce or with data-motion="off" on <html>.
    data-scrub runs --scrub from 0 to 1 as the element crosses
    --scrub-range of its scroller, for the element's own rules to read. With
@@ -20,6 +22,7 @@
     --enter-distance: 0.75rem;
     --enter-scale: 0.95;
     --enter-blur: 6px;
+    --enter-delay: 0s;
     --stagger: 50ms;
     --reveal-range: entry 10% cover 30%;
     --word-step: 2%;
@@ -100,6 +103,7 @@
         transition-duration: var(--enter-duration);
         transition-timing-function: var(--ease-out);
         transition-behavior: allow-discrete;
+        transition-delay: var(--enter-delay);
 
         @starting-style {
           opacity: 0;
@@ -110,7 +114,7 @@
       }
 
       & [data-stagger] > * {
-        transition-delay: calc(var(--i) * var(--stagger));
+        transition-delay: calc(var(--enter-delay) + var(--i) * var(--stagger));
       }
 
       /* The state an element leaves to. The display and overlay transitions
@@ -126,6 +130,7 @@
         scale: var(--from-scale);
         filter: var(--from-filter);
         transition-timing-function: var(--ease-in-out);
+        transition-delay: 0s;
       }
 
       & [data-enter]::backdrop {

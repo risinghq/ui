@@ -5,6 +5,7 @@ import { Playground } from "@risinghq/ui/solid/docs";
 import { Engraving } from "@risinghq/ui/solid/engraving";
 import { TextField } from "@risinghq/ui/solid/field";
 import { Fluid } from "@risinghq/ui/solid/fluid";
+import { Glyphs } from "@risinghq/ui/solid/glyphs";
 import { Slider } from "@risinghq/ui/solid/range";
 import { Select } from "@risinghq/ui/solid/select";
 import { Shot } from "@risinghq/ui/solid/shot";
@@ -39,6 +40,7 @@ const SCENES = {
   dither: Dither,
   engraving: Engraving,
   fluid: Fluid,
+  glyphs: Glyphs,
 } as Record<Exclude<EffectName, "shot">, Scene>;
 
 // The select cannot hold an empty value, and the effects use "" for null.
