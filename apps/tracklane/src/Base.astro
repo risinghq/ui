@@ -2,7 +2,7 @@
 import "./brand.css";
 import "./site.css";
 import { SkipLink } from "@risinghq/ui/solid/shell";
-import { changelogHref } from "./data/changelog.ts";
+import { changelog, changelogHref } from "./data/changelog.ts";
 import { href } from "./data/plans.ts";
 import { Header } from "./Header.tsx";
 import { Mark } from "./Mark.tsx";
@@ -18,9 +18,17 @@ const columns = [
     title: "Product",
     links: [
       { label: "Agents", href: href.agents },
-      { label: "Pricing", href: href.home },
+      { label: "Pricing", href: href.pricing },
       { label: "Changelog", href: changelogHref() },
+      { label: "RSS feed", href: `${changelogHref()}rss.xml` },
     ],
+  },
+  {
+    title: "Releases",
+    links: changelog.slice(0, 4).map((entry) => ({
+      label: entry.title,
+      href: changelogHref(entry.slug),
+    })),
   },
   {
     title: "Account",

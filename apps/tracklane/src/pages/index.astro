@@ -1,15 +1,204 @@
 ---
-import { Comparison } from "@risinghq/ui/solid/comparison";
-import { PageHeader } from "@risinghq/ui/solid/layout";
+import "../home.css";
+import {
+  FeatureGrid,
+  FeatureTile,
+  IconWall,
+  Pipeline,
+  Vignette,
+} from "@risinghq/ui/solid/art";
+import { CallToAction, LogoRow } from "@risinghq/ui/solid/blocks";
+import { LinkButton } from "@risinghq/ui/solid/button";
+import { Badge } from "@risinghq/ui/solid/elements";
+import { Icon } from "@risinghq/ui/solid/icon";
+import { Heading, Section } from "@risinghq/ui/solid/section";
+import {
+  ArrowRight,
+  Bug,
+  ChartPie,
+  Cloud,
+  FileText,
+  GitBranch,
+  GitPullRequest,
+  Headset,
+  Inbox,
+  Mail,
+  MessageCircle,
+  MessagesSquare,
+  MousePointer2,
+  Phone,
+  Star,
+  Webhook,
+} from "lucide";
+import {
+  AutopilotMenu,
+  Automation,
+  CodingChat,
+  GuidedDiff,
+  Hierarchy,
+  ReviewList,
+  Specs,
+  Workbench,
+} from "../art/Tiles.tsx";
+import { Workspace } from "../art/Workspace.tsx";
 import Base from "../Base.astro";
-import { comparison, plans } from "../data/plans.ts";
-import { Plans } from "../Plans.tsx";
+import { ContactSales } from "../ContactSales.tsx";
+import { changelogHref } from "../data/changelog.ts";
+import { logos, platform, quotes } from "../data/home.ts";
+import { href } from "../data/plans.ts";
+import { Mark } from "../Mark.tsx";
+import Quote from "../Quote.astro";
+
+const wall = [
+  [Bug, Phone, Cloud, Inbox, Mail],
+  [MessagesSquare, Headset, Star, Webhook, MessageCircle, ChartPie],
+  [GitBranch, MessageCircle, FileText, Headset, Star],
+];
 ---
 
-<Base title="Pricing · Tracklane" description="Tracklane plans and prices: Free, Basic, Business and Enterprise, with every feature compared.">
-  <div class="page title-head">
-    <PageHeader title="Pricing" />
+<Base title="Tracklane · Plan, build and review software" description="Tracklane is where teams and their agents plan, build and review software: issues, documents, code review and automations in one place.">
+  <div class="page home-hero">
+    <h1>Where your team plans,<br /> builds and reviews software</h1>
+    <div class="home-actions">
+      <LinkButton variant="primary" href={href.signup}>Get started</LinkButton>
+      <ContactSales client:idle />
+      <a class="home-news" href={href.agents}>
+        <span>New</span> Agents
+        <Icon icon={ArrowRight} />
+      </a>
+    </div>
   </div>
-  <Plans client:load />
-  <Comparison title="Compare plans" plans={plans.map((plan) => plan.name)} groups={comparison} client:idle />
+  <div class="page home-shot">
+    <Vignette
+      label="A Tracklane project page: the offline receipts project with its status, members, resources and direction."
+      width={1240}
+      height={620}
+      min={0.62}
+      fade="bottom"
+    >
+      <Workspace />
+    </Vignette>
+  </div>
+
+  <LogoRow label="Used by teams that ship every week" logos={logos} />
+
+  <Section class="home-section">
+    <Heading>Build on a shared foundation. <em>One context for people and agents.</em></Heading>
+    <div>
+      <Pipeline
+        feedback
+        steps={[
+          { label: "Intake", icon: Inbox },
+          { label: "Plan", icon: FileText },
+          { label: "Build", icon: MousePointer2 },
+          { label: "Review", icon: GitPullRequest },
+        ]}
+      />
+      <FeatureGrid columns={3}>
+        <FeatureTile title="Signals." text="Hear what customers ask for, wherever they ask it.">
+          <Badge slot="badge" tone="accent">Beta</Badge>
+          <IconWall
+            label="Tiles for chat, mail, phone and bug reports around the Tracklane mark."
+            rows={wall}
+          >
+            <Mark slot="center" size={42} />
+          </IconWall>
+        </FeatureTile>
+        <FeatureTile title="Documents." text="Turn an idea into a spec the whole team can build from.">
+          <Vignette label="A stack of feature specs with the requirements of the newest one." width={360} height={264} fade="bottom">
+            <Specs />
+          </Vignette>
+        </FeatureTile>
+        <FeatureTile title="Issues, projects, initiatives." text="A clear order from a goal to the next task.">
+          <Vignette label="A company goal with two projects under it and three issues under the first." width={360} height={264} fade="corner">
+            <Hierarchy />
+          </Vignette>
+        </FeatureTile>
+      </FeatureGrid>
+    </div>
+  </Section>
+
+  <Section class="home-section">
+    <Heading>The best place to build with AI. <em>Agents that already know the work.</em></Heading>
+    <div class="home-stack">
+      <FeatureGrid columns={3}>
+        <FeatureTile span={2} title="Workbench." text="One place to start, steer and review every agent run." href={href.agents}>
+          <Badge slot="badge" tone="accent">Beta</Badge>
+          <Vignette label="The workbench: a list of agent runs, the open run and a menu of agents to pick from." width={760} height={400} min={0.7} fade="corner">
+            <Workbench />
+          </Vignette>
+        </FeatureTile>
+        <FeatureTile title="Tracklane Code." text="A coding agent that starts from the issue, not from a blank prompt." href={href.agents}>
+          <Vignette label="A coding agent shows the type it changed and asks to open a pull request." width={380} height={400} min={0.64}>
+            <CodingChat />
+          </Vignette>
+        </FeatureTile>
+      </FeatureGrid>
+      <div class="home-quotes" data-wide="end">
+        {quotes.slice(0, 2).map((quote) => <Quote {...quote} />)}
+      </div>
+    </div>
+  </Section>
+
+  <Section class="home-section">
+    <Heading>Review more than the code. <em>Check a change against what was asked.</em></Heading>
+    <FeatureGrid>
+      <FeatureTile title="Review agent." text="Reads each change beside the issue it came from and says what does not match." href={href.agents}>
+        <Badge slot="badge" tone="accent">Beta</Badge>
+        <Vignette label="A review with one bug, one resolved upkeep note and two product findings." width={560} height={340} min={0.68} fade="corner">
+          <ReviewList />
+        </Vignette>
+      </FeatureTile>
+      <FeatureTile title="Guided diffs." text="Walk through a large change in the order it makes sense." href={changelogHref()}>
+        <Vignette label="Step four of seven in a guided review, with the removed and added lines of total.ts." width={560} height={380} min={0.68} fade="corner">
+          <GuidedDiff />
+        </Vignette>
+      </FeatureTile>
+    </FeatureGrid>
+  </Section>
+
+  <Section class="home-section">
+    <Heading>Operations that run themselves. <em>Hand off the work that repeats.</em></Heading>
+    <FeatureGrid>
+      <FeatureTile title="Autopilot." text="Lets an agent carry a pull request to the merge, one permission at a time.">
+        <Badge slot="badge">Coming soon</Badge>
+        <Vignette label="The autopilot menu with five of six pull request chores turned on." width={384} height={360} min={0.64} fade="bottom">
+          <AutopilotMenu />
+        </Vignette>
+      </FeatureTile>
+      <FeatureTile title="Automations." text="Runs routine work on a schedule or when something changes." href={href.agents}>
+        <Vignette label="An automation that writes a shop report every Monday at 8 AM." width={560} height={360} min={0.68} fade="corner">
+          <Automation />
+        </Vignette>
+      </FeatureTile>
+    </FeatureGrid>
+  </Section>
+
+  <Section class="home-section">
+    <Heading>A platform you can build on. <em>Start with a team of three.</em></Heading>
+    <div class="home-stack">
+      <ul class="home-platform">
+        {platform.map((item) => (
+          <li>
+            <Icon icon={item.icon} />
+            <h3><a href={item.href}>{item.title}<Icon icon={ArrowRight} /></a></h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="home-quotes" data-wide="start">
+        {quotes.slice(2).map((quote) => <Quote {...quote} />)}
+      </div>
+    </div>
+  </Section>
+
+  <CallToAction
+    class="home-cta"
+  >
+    <Fragment slot="title">Built for the work ahead.<br /> Ready today.</Fragment>
+    <Fragment slot="actions">
+      <LinkButton variant="primary" size="lg" href={href.signup}>Get started</LinkButton>
+      <LinkButton size="lg" href={href.pricing}>See pricing</LinkButton>
+    </Fragment>
+  </CallToAction>
 </Base>

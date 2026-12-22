@@ -16,6 +16,7 @@ import {
   Stat,
   type StatProps,
 } from "./elements.tsx";
+import { Icon, type IconNode } from "./icon.tsx";
 import { PageHeader, SectionHeader } from "./layout.tsx";
 import {
   Actions,
@@ -493,16 +494,21 @@ export function CallToAction(props: CallToActionProps) {
   );
 }
 
+/** A customer's name beside its mark. */
+export type Logo = { name: string; icon?: IconNode };
+
 export type LogoRowProps = Attrs<HTMLElement> & {
   /** A line over the logos, such as "Used by". */
   label?: JSX.Element;
+  /** Logos drawn as a mark and a name, before any children. */
+  logos?: readonly Logo[];
 };
 
 /** Customer or partner logos, muted, in one wrapping row. Each child is a logo. */
 export function LogoRow(props: LogoRowProps) {
-  const rest = omit(props, "class", "label", "children");
+  const rest = omit(props, "class", "label", "logos", "children");
   const resolved = children(() => props.children);
-  const logos = createMemo(() => resolved.toArray());
+  const drawn = createMemo(() => resolved.toArray());
   return (
     <section {...rest} data-slot="logo-row" class={props.class}>
       <div class="page">
@@ -510,7 +516,15 @@ export function LogoRow(props: LogoRowProps) {
           <p data-slot="logo-row-label">{props.label}</p>
         </Show>
         <ul data-slot="logo-row-items">
-          <For each={logos()}>{(logo) => <li>{logo}</li>}</For>
+          <For each={props.logos}>
+            {(logo) => (
+              <li data-slot="logo">
+                <Show when={logo.icon}>{(icon) => <Icon icon={icon()} />}</Show>
+                {logo.name}
+              </li>
+            )}
+          </For>
+          <For each={drawn()}>{(logo) => <li>{logo}</li>}</For>
         </ul>
       </div>
     </section>

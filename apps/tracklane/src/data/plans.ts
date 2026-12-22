@@ -2,6 +2,7 @@ import type { ComparisonGroup } from "@risinghq/ui/solid/comparison";
 
 export const href = {
   home: "/tracklane/",
+  pricing: "/tracklane/pricing/",
   login: "/tracklane/login/",
   loginEmail: "/tracklane/login/email/",
   signup: "/tracklane/signup/",

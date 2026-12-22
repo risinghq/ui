@@ -18,7 +18,14 @@ export type IconProps = Omit<
 
 /** Draws `icon` at 1em in the current text colour. */
 export function Icon(props: IconProps) {
-  const rest = omit(props, "icon", "label");
+  // Astro passes every component a children prop, and a spread one would win
+  // over innerHTML.
+  const rest = omit(
+    props as IconProps & { children?: never },
+    "icon",
+    "label",
+    "children",
+  );
   return (
     <svg
       viewBox="0 0 24 24"

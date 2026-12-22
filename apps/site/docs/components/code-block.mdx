@@ -1,4 +1,10 @@
+---
+parts: [CodeBlock, Code]
+---
+
 import Example from "../../src/shell/Example.astro";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/code/basic.tsx";
 
 ## Code
 
@@ -7,3 +13,16 @@ block takes focus for the keyboard. In a card it stays inside the card's
 padding.
 
 <Example name="code-block" />
+
+## Highlighted code
+
+`Code` from `@risinghq/ui/solid/code` or `/react/code` colours `code` by `lang`:
+`ts`, `python`, `bash`, `json` or `html`. `start` numbers the lines, and `marks`
+sets a line to `add`, `remove` or `focus`, counted from 1.
+
+<Live name="code/basic">
+  <Basic client:load />
+</Live>
+
+A site sets its own colours with `--code-comment`, `--code-string`,
+`--code-keyword`, `--code-number`, `--code-function` and `--code-property`.

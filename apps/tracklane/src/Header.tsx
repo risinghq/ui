@@ -26,7 +26,7 @@ export function Header(props: { path: string }) {
             </a>
           </li>
           <li>
-            <a href={href.home} aria-current={current(href.home)}>
+            <a href={href.pricing} aria-current={current(href.pricing)}>
               Pricing
             </a>
           </li>

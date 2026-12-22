@@ -1,0 +1,91 @@
+/* Source code in colour, from packages/ui/src/highlight.ts. The markup:
+
+   <pre data-slot="code-block" tabindex="0">
+     <code data-slot="code" data-numbered style="--code-start: 0">
+       <span data-slot="code-line" data-mark="add"> <span data-token="keyword">..</span> </span>
+     </code>
+   </pre>
+
+   A brand sets the --code-* colours; each one falls back to a role that
+   already meets text contrast. */
+@layer rising-components {
+  [data-slot="code"] {
+    display: block;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    counter-reset: line var(--code-start, 0);
+    line-height: var(--code-leading, 1.7);
+  }
+
+  [data-slot="code-line"] {
+    display: block;
+  }
+
+  /* The number is generated, so a copy of the code leaves it out. */
+  [data-slot="code"][data-numbered] > [data-slot="code-line"]::before {
+    display: inline-block;
+    inline-size: var(--code-gutter, 2.5em);
+    padding-inline-end: 1.25em;
+    color: var(--code-number, var(--fg-muted));
+    content: counter(line);
+    counter-increment: line;
+    text-align: end;
+    user-select: none;
+  }
+
+  [data-slot="code-line"][data-mark="add"] {
+    background: var(--success-soft);
+  }
+
+  [data-slot="code-line"][data-mark="remove"] {
+    background: var(--danger-soft);
+  }
+
+  [data-slot="code-line"][data-mark="focus"] {
+    background: var(--accent-soft);
+  }
+
+  [data-slot="code"][data-numbered]
+    > [data-slot="code-line"][data-mark="add"]::before {
+    content: "+";
+  }
+
+  [data-slot="code"][data-numbered]
+    > [data-slot="code-line"][data-mark="remove"]::before {
+    content: "-";
+  }
+
+  [data-token="comment"] {
+    color: var(--code-comment, var(--fg-muted));
+  }
+
+  [data-token="string"] {
+    color: var(
+      --code-string,
+      light-dark(oklch(0.45 0.1 155), oklch(0.82 0.11 155))
+    );
+  }
+
+  [data-token="number"],
+  [data-token="keyword"] {
+    color: var(
+      --code-keyword,
+      light-dark(oklch(0.48 0.17 300), oklch(0.8 0.11 300))
+    );
+  }
+
+  [data-token="function"],
+  [data-token="type"] {
+    color: var(
+      --code-function,
+      light-dark(oklch(0.46 0.13 250), oklch(0.82 0.09 235))
+    );
+  }
+
+  [data-token="property"] {
+    color: var(
+      --code-property,
+      light-dark(oklch(0.47 0.12 45), oklch(0.83 0.09 70))
+    );
+  }
+}

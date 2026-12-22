@@ -25,7 +25,9 @@
     },
     {
       "files": [
+        "packages/react/src/art.tsx",
         "packages/react/src/blocks.tsx",
+        "packages/react/src/code.tsx",
         "packages/react/src/elements.tsx",
         "packages/react/src/comparison.tsx"
       ],

@@ -47,6 +47,8 @@
     "./scramble": "./packages/ui/src/scramble.ts",
     "./typewriter": "./packages/ui/src/typewriter.ts",
     "./icon": "./packages/ui/src/icon.ts",
+    "./highlight": "./packages/ui/src/highlight.ts",
+    "./glyph-field": "./packages/ui/src/glyph-field.ts",
     "./board": "./packages/ui/src/board/index.ts",
     "./flow": "./packages/ui/src/flow/index.ts",
     "./canvas": "./packages/ui/src/canvas/index.ts",

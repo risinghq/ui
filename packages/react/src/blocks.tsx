@@ -15,6 +15,7 @@ import {
   Stat,
   type StatProps,
 } from "./elements.tsx";
+import { Icon, type IconNode } from "./icon.tsx";
 import { PageHeader, SectionHeader } from "./layout.tsx";
 import {
   Actions,
@@ -492,18 +493,35 @@ export function CallToAction({
   );
 }
 
+/** A customer's name beside its mark. */
+export type Logo = { name: string; icon?: IconNode };
+
 export type LogoRowProps = ComponentProps<"section"> & {
   /** A line over the logos, such as "Used by". */
   label?: ReactNode;
+  /** Logos drawn as a mark and a name, before any children. */
+  logos?: readonly Logo[];
 };
 
 /** Customer or partner logos, muted, in one wrapping row. Each child is a logo. */
-export function LogoRow({ className, label, children, ...rest }: LogoRowProps) {
+export function LogoRow({
+  className,
+  label,
+  logos,
+  children,
+  ...rest
+}: LogoRowProps) {
   return (
     <section {...rest} data-slot="logo-row" className={className}>
       <div className="page">
         {label ? <p data-slot="logo-row-label">{label}</p> : null}
         <ul data-slot="logo-row-items">
+          {logos?.map((logo) => (
+            <li key={logo.name} data-slot="logo">
+              {logo.icon ? <Icon icon={logo.icon} /> : null}
+              {logo.name}
+            </li>
+          ))}
           {Children.map(children, (logo) => (
             <li>{logo}</li>
           ))}
