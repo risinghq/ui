@@ -185,8 +185,9 @@
     background: var(--surface-raised);
     font-size: var(--text-sm);
 
-    &:focus-within {
-      border-color: var(--border-strong);
+    &:has([data-slot="composer-input"]:focus-visible) {
+      border-color: var(--focus);
+      box-shadow: var(--focus-ring);
     }
   }
 

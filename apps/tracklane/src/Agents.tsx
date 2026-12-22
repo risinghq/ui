@@ -165,6 +165,7 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
       class="agent-window"
       aria-label={`${props.scene.agent}: ${props.scene.caption}`}
       data-active={props.active ? "" : undefined}
+      inert={!props.active}
     >
       <header class="agent-window-head">
         <Mark size={14} />
