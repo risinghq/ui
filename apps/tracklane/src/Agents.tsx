@@ -286,6 +286,7 @@ const statusLabel: Record<Status, string> = {
   backlog: "Backlog",
   todo: "Todo",
   progress: "In Progress",
+  review: "In Review",
   done: "Done",
 };
 
@@ -309,6 +310,9 @@ export function StatusIcon(props: { status: Status }) {
       />
       <Show when={props.status === "progress"}>
         <path d="M7 3.5a3.5 3.5 0 0 1 0 7z" fill="currentColor" />
+      </Show>
+      <Show when={props.status === "review"}>
+        <path d="M7 3.5a3.5 3.5 0 1 1-3.5 3.5H7z" fill="currentColor" />
       </Show>
       <Show when={props.status === "done"}>
         <circle cx="7" cy="7" r="5.5" fill="currentColor" />

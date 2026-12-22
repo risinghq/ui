@@ -5,6 +5,8 @@
 import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, createSignal, omit } from "solid-js";
 
+import { Icon, type IconNode } from "./icon.tsx";
+
 type Attrs<E> = JSX.HTMLAttributes<E>;
 
 export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
@@ -227,6 +229,61 @@ export function Breadcrumbs(
         </For>
       </ol>
     </nav>
+  );
+}
+
+export type Point = {
+  title: string;
+  text?: JSX.Element;
+  /** A few muted words after the title. */
+  tag?: string;
+  icon?: IconNode;
+  /** The page the whole point links to. */
+  href?: string;
+};
+
+export type PointListProps = Attrs<HTMLUListElement> & {
+  items: readonly Point[];
+  /** The most columns a row takes; fewer fit on a narrow page. */
+  columns?: 1 | 2 | 3 | 4;
+  /** A border round each point, or a rule between the columns. */
+  frame?: "none" | "card" | "rule";
+  /** Counts the points and puts each number beside its words. */
+  numbered?: boolean;
+  level?: 2 | 3 | 4;
+};
+
+/** Short titled points, with no section or heading of their own. */
+export function PointList(props: PointListProps) {
+  const rest = omit(props, "items", "columns", "frame", "numbered", "level");
+  return (
+    <Dynamic
+      component={(props.numbered ? "ol" : "ul") as "ul"}
+      {...rest}
+      data-slot="point-list"
+      data-columns={props.columns ?? 1}
+      data-frame={props.frame === "none" ? undefined : props.frame}
+    >
+      <For each={props.items}>
+        {(item) => (
+          <li data-slot="point">
+            <Show when={item.icon}>{(icon) => <Icon icon={icon()} />}</Show>
+            <Dynamic component={`h${props.level ?? 3}`}>
+              <Show when={item.href} fallback={item.title}>
+                {(href) => <a href={href()}>{item.title}</a>}
+              </Show>
+              <Show when={item.tag}>
+                {" "}
+                <span data-slot="point-tag">{item.tag}</span>
+              </Show>
+            </Dynamic>
+            <Show when={item.text}>
+              <p>{item.text}</p>
+            </Show>
+          </li>
+        )}
+      </For>
+    </Dynamic>
   );
 }
 

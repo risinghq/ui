@@ -1,45 +1,95 @@
 ---
+import { Avatar } from "@risinghq/ui/solid/avatar";
 import { LinkButton } from "@risinghq/ui/solid/button";
+import { PointList } from "@risinghq/ui/solid/elements";
+import { Landmark } from "lucide";
 import Band from "../../Band.astro";
 import Base from "../../Base.astro";
+import {
+  archive,
+  audiences,
+  backers,
+  beliefs,
+  endpoints,
+  figures,
+  founders,
+  mission,
+  origin,
+  turn,
+  ways,
+} from "../../data/about.ts";
+import { jobs, teams } from "../../data/jobs.ts";
 import { href } from "../../data/site.ts";
+import Closing from "../../sections/Closing.astro";
+import Corners from "../../sections/Corners.astro";
+import Embers from "../../sections/Embers.astro";
+import Heading from "../../sections/Heading.astro";
+import "../../about.css";
 
-const figures = [
-  { label: "Pages read a month", value: "4.2B" },
-  { label: "Developers", value: "380K" },
-  { label: "Open-source stars", value: "61K" },
-  { label: "Team", value: "48" },
-];
-
-const beliefs = [
-  {
-    title: "Agents need the live web",
-    body: "A model's training data ends. The questions people ask do not. Kiln gives an agent today's page, not last year's.",
-  },
-  {
-    title: "Clean input beats a bigger prompt",
-    body: "Markdown with the menus and ads cut out costs fewer tokens and gives better answers.",
-  },
-  {
-    title: "Sites should share in the value",
-    body: "Archive reads pay the sites the pages came from, so publishing stays worth it.",
-  },
-];
+const of = 6;
 ---
 
-<Base title="About · Kiln" description="Why Kiln exists, what it believes about agents and the web, and who builds it.">
+<Base title="About · Kiln" description="Why Kiln exists, what it builds, what it believes about agents and the web, and who is behind it.">
   <section class="band hero">
-    <div class="frame">
+    <div class="frame about-hero">
+      <Embers />
+      <Corners labels={["ABOUT", "SCRAPE", ".MD", ".JSON"]} />
       <div class="hero-card">
-        <span class="chip">About</span>
-        <h1 data-slot="heading" data-size="display">We make the web <span class="heat">readable</span> for AI</h1>
-        <p data-slot="lead">Kiln started as a weekend scraper for one chatbot. It now reads billions of pages a month for teams building agents.</p>
+        <h1 data-slot="heading" data-size="display">About <span class="heat">Kiln</span></h1>
+        <p data-slot="lead">Kiln gives agents the web in a form they can read. We connect them to live pages, and to the Archive for pages we have read before. 380,000 developers build with it.</p>
       </div>
     </div>
   </section>
 
-  <Band n={1} of={3} label="In numbers">
-    <h2 class="visually-hidden">Kiln in numbers</h2>
+  <Band n={1} of={of} label="Origin" id="origin">
+    <div class="reading">
+      <h2 data-slot="heading" data-size="section">Why we <span class="heat">exist</span></h2>
+      {origin.map((paragraph) => <p>{paragraph}</p>)}
+      <p>{turn.body} <strong>{turn.point}</strong></p>
+      <figure class="mission">
+        <figcaption>[ OUR MISSION ]</figcaption>
+        <blockquote>{mission}</blockquote>
+      </figure>
+    </div>
+  </Band>
+
+  <Band n={2} of={of} label="What we build" id="product">
+    <div class="reading">
+      <h2 data-slot="heading" data-size="section">The live web <span class="heat">and a memory of it</span></h2>
+      <p>One account and one API key cover both.</p>
+
+      <h3>The web</h3>
+      <p>Eight endpoints find, read and act on pages. Each returns clean Markdown or JSON, and each works on sites that run on JavaScript.</p>
+      <PointList numbered frame="card" level={4} items={endpoints} />
+
+      <h3>The Archive</h3>
+      {archive.map((paragraph) => <p>{paragraph}</p>)}
+      <p class="hero-actions">
+        <a class="more" href={`${href.home}#archive`}>See what it holds</a>
+        <a class="more" href={href.pricing}>Archive pricing</a>
+      </p>
+
+      <h3>Ways to use Kiln</h3>
+      <p>Call it from your own code, or from the tools your agent already lives in.</p>
+      <PointList frame="card" columns={2} level={4} items={ways} />
+      <a class="more" href={`${href.home}#connect`}>Connect an agent</a>
+    </div>
+  </Band>
+
+  <Band n={3} of={of} label="Who it's for" id="customers">
+    <div class="reading">
+      <h2 data-slot="heading" data-size="section">Who builds with <span class="heat">Kiln</span></h2>
+      <PointList numbered frame="card" items={audiences} />
+      <p>Teams also use it for plain data work, such as price tracking and building datasets.</p>
+      <a class="more" href={`${href.home}#use-cases`}>See what they build</a>
+    </div>
+  </Band>
+
+  <Band n={4} of={of} label="What we believe" id="beliefs">
+    <div class="reading">
+      <h2 data-slot="heading" data-size="section">What we <span class="heat">believe</span></h2>
+      <PointList numbered frame="card" items={beliefs} />
+    </div>
     <dl class="figures">
       {
         figures.map((figure) => (
@@ -52,29 +102,40 @@ const beliefs = [
     </dl>
   </Band>
 
-  <Band n={2} of={3} label="What we believe">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">Three bets behind the product</h2>
+  <Band n={5} of={of} label="People" id="team">
+    <div class="intro frame-pad">
+      <h2 data-slot="heading" data-size="section">Started by three people <span class="heat">who got paged</span></h2>
+      <p data-slot="lead">Ilse, Kofi and Noor met keeping scrapers alive at three different companies. The team is now 48 people in San Francisco and Toronto.</p>
     </div>
-    <div class="cells">
+    <ul class="founders">
       {
-        beliefs.map((belief) => (
-          <div>
-            <h3>{belief.title}</h3>
-            <p>{belief.body}</p>
-          </div>
+        founders.map((person) => (
+          <li>
+            <Avatar name={person.name} />
+            <h3>{person.name}</h3>
+            <p class="founder-role">{person.role}</p>
+            <p>{person.before}</p>
+          </li>
         ))
       }
+    </ul>
+    <div class="hiring">
+      <div>
+        <h3>Come build with us</h3>
+        <p>{jobs.length} open roles across {teams.length} teams.</p>
+      </div>
+      <LinkButton href={href.careers} variant="primary">See open roles</LinkButton>
     </div>
   </Band>
 
-  <Band n={3} of={3} label="Join us">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">Help build the web's <span class="heat">reading layer</span></h2>
-      <p data-slot="lead">We hire across engineering, research, deployment and go-to-market.</p>
-      <div data-slot="actions">
-        <LinkButton href={href.careers} variant="primary">See open roles</LinkButton>
-      </div>
+  <Band n={6} of={of} label="Backers" id="backers">
+    <Heading icon={Landmark} eyebrow="Investors" lead="Funds that read the docs before the deck, and founders who were customers first." seed={6}>
+      Who <span class="heat">backs us</span>
+    </Heading>
+    <div class="frame-pad">
+      <PointList class="backers" frame="card" columns={3} items={backers} />
     </div>
   </Band>
+
+  <Closing lead="Start free and give your agent its first page in a minute." seed={3}>Ready to <span class="heat">build?</span></Closing>
 </Base>

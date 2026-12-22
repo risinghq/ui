@@ -11,7 +11,7 @@ import { Button, LinkButton, TextButton } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
 import { DocsPage } from "../src/docs.tsx";
-import { Badge, Breadcrumbs, Stat } from "../src/elements.tsx";
+import { Badge, Breadcrumbs, PointList, Stat } from "../src/elements.tsx";
 import { TextField } from "../src/field.tsx";
 import { NavigationMenu } from "../src/navigation-menu.tsx";
 import { OtpField } from "../src/otp-field.tsx";
@@ -358,4 +358,24 @@ test("every bare navigation part is marked and keeps its slot", () => {
   const tags = out.match(/<[^>]*data-slot="navigation-menu[^>]*>/g) ?? [];
   expect(tags).toHaveLength(6);
   for (const tag of tags) expect(tag).toContain("data-bare");
+});
+
+test("a point list counts its points and links the title, not the tag", () => {
+  const html = renderToString(
+    <PointList
+      numbered
+      columns={3}
+      level={4}
+      items={[
+        { title: "Scout", tag: "new", href: "/scout/", text: "Reads code" },
+        { title: "Relay" },
+      ]}
+    />,
+  );
+  expect(html).toMatch(/^<ol[^>]*data-columns="3"/);
+  expect(html).not.toContain("data-frame");
+  expect(html).toMatch(
+    /<h4[^>]*><a href="\/scout\/"[^>]*>Scout<\/a> <span data-slot="point-tag">new<\/span><\/h4><p>Reads code<\/p>/,
+  );
+  expect(html).toMatch(/<li data-slot="point"><h4[^>]*>Relay<\/h4><\/li>/);
 });

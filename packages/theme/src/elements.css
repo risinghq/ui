@@ -53,6 +53,10 @@
      <ol> <li><a>..</a></li> <li><a aria-current="page">..</a></li> </ol>
    </nav>
    <dl data-slot="description-list"> <div> <dt>..</dt> <dd>..</dd> </div> </dl>
+   <ul data-slot="point-list" data-columns="3" data-frame="rule">
+     <li data-slot="point"> <svg>..</svg> <h3><a>..</a> <span data-slot="point-tag">..</span></h3> <p>..</p> </li>
+   </ul>
+     data-frame is card, rule or absent; an <ol> numbers its points.
 
    data-tone is neutral (the default), accent, success, warning or danger. It
    sets --tone, which each element mixes into its text, fill and border. */
@@ -813,6 +817,148 @@
         gap: var(--space-1);
       }
     }
+  }
+
+  /* Short titled points in up to four columns. The last row keeps its columns
+     when it is not full. */
+  [data-slot="point-list"] {
+    --point-columns: 1;
+    --point-gap: var(--space-3);
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(
+          100%,
+          max(
+            var(--point-min, 14rem),
+            (100% - (var(--point-columns) - 1) * var(--point-gap)) /
+              var(--point-columns) - 1px
+          )
+        ),
+        1fr
+      )
+    );
+    gap: var(--point-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: point;
+
+    &[data-columns="2"] {
+      --point-columns: 2;
+    }
+
+    &[data-columns="3"] {
+      --point-columns: 3;
+    }
+
+    &[data-columns="4"] {
+      --point-columns: 4;
+    }
+
+    &:not([data-frame="card"]) {
+      --point-gap: var(--space-8);
+    }
+
+    /* The first rule of each row falls outside the list and is clipped. */
+    &[data-frame="rule"] {
+      --point-gap: var(--space-12);
+      clip-path: inset(-1rem -1rem -1rem 0);
+    }
+  }
+
+  [data-slot="point"] {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    counter-increment: point;
+
+    & > svg {
+      margin-block-end: var(--space-3);
+      color: var(--fg-muted);
+      font-size: 1.25rem;
+    }
+
+    & > :is(h2, h3, h4) {
+      font-size: var(--text-base);
+      font-weight: var(--title-weight);
+      letter-spacing: var(--title-tracking);
+    }
+
+    & > p {
+      margin: 0;
+      color: var(--fg-muted);
+      font-size: var(--text-sm);
+      text-wrap: pretty;
+    }
+
+    /* The link covers its point, so the whole point is the target. */
+    & a {
+      color: inherit;
+      text-decoration: none;
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        content: "";
+      }
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      &:focus-visible {
+        outline: none;
+      }
+    }
+
+    &:has(a:focus-visible) {
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: calc(var(--focus-width) * -1);
+    }
+
+    ol > & {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--space-4);
+
+      &::before {
+        grid-row: 1 / span 3;
+        color: var(--fg-muted);
+        content: var(--point-number, counter(point, decimal-leading-zero));
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        line-height: calc(var(--text-base) * 1.5);
+      }
+
+      & > * {
+        grid-column: 2;
+      }
+    }
+
+    [data-frame="card"] > & {
+      padding: var(--space-5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+    }
+
+    [data-frame="rule"] > &::after {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--point-gap) / -2);
+      border-inline-start: 1px solid var(--border);
+      content: "";
+    }
+  }
+
+  [data-slot="point-tag"] {
+    margin-inline-start: var(--space-1);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    font-weight: 400;
   }
 
   /* Rows of text with an end slot, separated by inset rules that hide beside

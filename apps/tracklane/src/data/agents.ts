@@ -1,4 +1,14 @@
-export type Status = "backlog" | "todo" | "progress" | "done";
+import type { Point } from "@risinghq/ui/solid/elements";
+import {
+  FlaskConical,
+  MessageCircleQuestionMark,
+  NotebookPen,
+  Siren,
+  Split,
+  Telescope,
+} from "lucide";
+
+export type Status = "backlog" | "todo" | "progress" | "review" | "done";
 
 export type CardItem = {
   id?: string;
@@ -155,58 +165,202 @@ export const scenes: Scene[] = [
     },
     closing: "I left both comments on the pull request.",
   },
+  {
+    caption: "Find your way around the code",
+    agent: "Tracklane Agent",
+    question: "Where does notification grouping happen, and who knows it best?",
+    context: "web-app",
+    seconds: 11,
+    reasoning:
+      "Searched the repository for the notification types, followed the callers to the digest job, and read the last six changes to it.",
+    answer:
+      "Grouping happens in the digest job, before anything is sent. It collects events for ten minutes, then keeps one entry per issue. Yann Okafor wrote most of it.",
+    card: {
+      title: "Start here",
+      items: [
+        {
+          title: "Collect events into a window",
+          note: "digest.ts:41",
+          status: "todo",
+        },
+        {
+          title: "Keep one entry per issue",
+          note: "group.ts:17",
+          status: "todo",
+        },
+        {
+          title: "Pick email, push or inbox",
+          note: "deliver.ts:63",
+          status: "todo",
+        },
+      ],
+    },
+    closing: "To change what counts as one group, edit group.ts and its tests.",
+  },
+  {
+    caption: "Turn a thread into a plan",
+    agent: "Tracklane Agent",
+    question:
+      "Draft the requirements for offline receipts from this thread and split them into issues.",
+    context: "Offline receipts",
+    seconds: 26,
+    reasoning:
+      "Read the 48 messages in the thread, the two support tickets linked from it and the current sync design.",
+    answer:
+      "I wrote a one-page draft. The thread agrees on three requirements and leaves one open: how long a till may stay offline.",
+    card: {
+      title: "PAY-418 Offline receipts",
+      items: [
+        {
+          id: "PAY-431",
+          title: "Close a sale with no network",
+          note: "Large",
+          status: "todo",
+        },
+        {
+          id: "PAY-432",
+          title: "Keep one number per receipt",
+          note: "Medium",
+          status: "todo",
+        },
+        {
+          id: "PAY-433",
+          title: "Send the queue in order",
+          note: "Medium",
+          status: "backlog",
+        },
+      ],
+    },
+    closing: "The open question is at the top of the draft, assigned to you.",
+  },
+  {
+    caption: "Fix a bug end to end",
+    agent: "Tracklane Code",
+    question: "Fix the tooltip that covers the card under it.",
+    context: "ENG-2719",
+    seconds: 94,
+    reasoning:
+      "Reproduced the overlap at 1280 pixels. The tooltip kept its first position after the board scrolled, so I moved the measurement into the scroll handler.",
+    answer:
+      "Fixed. The tooltip now measures its card each time the board scrolls, and it flips above when there is no room below.",
+    card: {
+      title: "Pull request 1882",
+      items: [
+        {
+          title: "Measure on scroll",
+          note: "+18 −6",
+          status: "done",
+        },
+        {
+          title: "Test the flip near the edge",
+          note: "+31",
+          status: "done",
+        },
+        { title: "Preview is ready", note: "Needs review", status: "review" },
+      ],
+    },
+    closing:
+      "Adrien is the reviewer. I will answer comments on the pull request.",
+  },
 ];
 
-export const tiles = {
-  mention: ["Tracklane Agent", "Charlie Moss", "Charlotte Ito"],
-  activity: [
-    {
-      who: "Adrien Lopez",
-      did: "delegated",
-      what: "to Tracklane Agent",
-      when: "5 min ago",
-    },
-    {
-      who: "Tracklane Agent",
-      did: "moved",
-      what: "from Triage to In Progress",
-      when: "4 min ago",
-    },
-    {
-      who: "Tracklane Agent",
-      did: "linked",
-      what: "Restore user presence",
-      when: "3 min ago",
-    },
-    {
-      who: "Review agent",
-      did: "moved",
-      what: "from In Progress to In Review",
-      when: "1 min ago",
-    },
-  ],
-  batch: [
-    { id: "MOB-1301", title: "Crash when a photo is over 20 MB" },
-    { id: "MOB-1306", title: "Push opens the wrong project" },
-    { id: "MOB-1310", title: "Dark mode loses the cycle colour" },
-    { id: "MOB-1312", title: "Search drops the last letter" },
-  ],
-};
+/** What the pictures on the page show. */
+export const properties: {
+  status: Status;
+  label: string;
+  owner: string;
+  agent: string;
+}[] = [
+  {
+    status: "progress",
+    label: "In Progress",
+    owner: "Yann Okafor",
+    agent: "Tracklane Code",
+  },
+  {
+    status: "review",
+    label: "In Review",
+    owner: "Adrien Lopez",
+    agent: "Review agent",
+  },
+  { status: "done", label: "Done", owner: "Karri Holm", agent: "Foundry" },
+];
 
-export const builtIn = [
+export const activity: {
+  who: string;
+  did: string;
+  what: string;
+  to?: string;
+  when: string;
+  status?: Status;
+}[] = [
   {
-    name: "Tracklane Agent",
-    about:
-      "Works inside your product context. Reads feedback and drafts projects, issues and documents.",
+    who: "Adrien Lopez",
+    did: "delegated to",
+    what: "Tracklane Code",
+    when: "5 min ago",
   },
   {
-    name: "Triage Intelligence",
-    about:
-      "Suggests a team, labels, an owner and duplicates for every new issue.",
+    who: "Tracklane Code",
+    did: "moved from",
+    what: "Triage",
+    to: "In Progress",
+    when: "4 min ago",
+    status: "progress",
   },
   {
-    name: "Review agent",
-    about:
-      "Reads each pull request against its issue and leaves comments where they differ.",
+    who: "Tracklane Code",
+    did: "linked",
+    what: "Restore user presence",
+    when: "3 min ago",
+  },
+  {
+    who: "Tracklane Code",
+    did: "moved from",
+    what: "In Progress",
+    to: "In Review",
+    when: "1 min ago",
+    status: "review",
+  },
+];
+
+export const assigned = [
+  { id: "ENG-2719", title: "Fix tooltip overlap on hover cards", urgent: true },
+  { id: "ENG-2730", title: "Align spacing in the mobile drawer" },
+  { id: "ENG-2738", title: "Handle empty rows in bulk delete" },
+  { id: "ENG-2741", title: "Keep the scroll position after a filter" },
+];
+
+/** Agents other companies build on the API. */
+export const directory: Point[] = [
+  {
+    icon: Telescope,
+    title: "Scout",
+    text: "Reads the code behind an issue and estimates the work",
+  },
+  {
+    icon: Siren,
+    title: "Flare",
+    text: "Finds the cause of an alert and opens the fix",
+  },
+  {
+    icon: NotebookPen,
+    title: "Draftsman",
+    text: "Writes requirements and asks about the gaps",
+  },
+  {
+    icon: MessageCircleQuestionMark,
+    title: "Lookout",
+    text: "Answers support questions from your open issues",
+  },
+  {
+    icon: FlaskConical,
+    title: "Foundry",
+    text: "Writes tests for a change before you review it",
+  },
+  {
+    icon: Split,
+    title: "Relay",
+    text: "Splits large issues and hands out the parts",
   },
 ];

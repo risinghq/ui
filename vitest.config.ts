@@ -16,5 +16,6 @@ export default defineConfig({
     // takes seconds on a loaded host.
     testTimeout: 15_000,
     hookTimeout: 30_000,
+    expect: { poll: { timeout: 5_000 } },
   },
 });

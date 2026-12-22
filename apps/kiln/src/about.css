@@ -1,0 +1,210 @@
+/* The about page: a reading column inside the bands. */
+.about-hero {
+  position: relative;
+  overflow: clip;
+
+  & .hero-card {
+    padding-block: clamp(4rem, 10vw, 8rem);
+  }
+}
+
+/* Cells of the ruled ground that glow in turn, one lap every 12 seconds. */
+.embers {
+  @media (width < 64rem) {
+    display: none;
+  }
+
+  & > span {
+    position: absolute;
+    inset-block-start: calc(var(--row) * 6.25rem + 1px);
+    inset-inline-start: calc(50% + (var(--col) - 0.5) * 6.25rem + 1px);
+    inline-size: calc(6.25rem - 1px);
+    block-size: calc(6.25rem - 1px);
+    background: var(--heat);
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ember 12s calc(var(--turn) * 1s) infinite;
+    }
+  }
+}
+
+@keyframes ember {
+  0%,
+  22%,
+  100% {
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.09;
+  }
+}
+
+.reading {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 47rem;
+  margin-inline: auto;
+  padding: var(--band-pad) clamp(1.25rem, 5vw, 3rem);
+
+  & > h2 {
+    margin-block-end: var(--space-1);
+  }
+
+  & > h3 {
+    margin-block-start: var(--space-10);
+    font-size: 1.375rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  & > p {
+    color: var(--fg-muted);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  & > p > strong {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  & > .hero-actions {
+    justify-content: start;
+    column-gap: var(--space-6);
+
+    & > .more {
+      margin: 0;
+    }
+  }
+
+  & > .more {
+    justify-self: start;
+    margin: 0;
+  }
+}
+
+.band [data-slot="point-list"] {
+  --point-number: "[ " counter(point, decimal-leading-zero) " ]";
+}
+
+/* The mission: the one block of solid colour on the page. */
+.mission {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-8);
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  overflow: clip;
+  border-radius: 14px;
+  background: var(--primary);
+  color: var(--on-primary);
+
+  /* A dot screen, thick at the edges and clear behind the words. */
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, currentColor 1.25px, #0000 1.75px) 0 0 /
+      0.5rem 0.5rem;
+    mask-image: radial-gradient(
+      ellipse 75% 85% at 42% 55%,
+      #0000 45%,
+      #000 110%
+    );
+    content: "";
+    opacity: 0.55;
+  }
+
+  & figcaption {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  & blockquote {
+    margin: 0;
+    max-width: 24ch;
+    font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.125rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}
+
+.founders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--rule);
+  list-style: none;
+
+  & > li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-1);
+    padding: var(--space-10) clamp(1.25rem, 3vw, 2rem);
+    box-shadow:
+      1px 0 0 var(--rule),
+      0 1px 0 var(--rule);
+    text-align: center;
+  }
+
+  & [data-slot="avatar"] {
+    inline-size: 4rem;
+    block-size: 4rem;
+    margin-block-end: var(--space-4);
+    border-radius: 50%;
+    background: var(--heat-soft);
+    color: var(--accent);
+    font-size: 1.25rem;
+  }
+
+  & h3 {
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  & .founder-role {
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  & p:last-child {
+    max-width: 32ch;
+    margin-block-start: var(--space-3);
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+    text-wrap: pretty;
+  }
+}
+
+.hiring {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) clamp(1.25rem, 3vw, 2rem);
+
+  & h3 {
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  & p {
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+  }
+}
+
+.backers {
+  --point-min: 8rem;
+  max-width: 60rem;
+  margin-inline: auto;
+}

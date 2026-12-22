@@ -1,18 +1,19 @@
 ---
+import { FeatureGrid, FeatureTile, Vignette } from "@risinghq/ui/solid/art";
 import { LinkButton } from "@risinghq/ui/solid/button";
+import { PointList } from "@risinghq/ui/solid/elements";
+import { Icon } from "@risinghq/ui/solid/icon";
 import { Actions, Copy, Heading, Lead, Pair, Section } from "@risinghq/ui/solid/section";
-import { Agents, StatusIcon } from "../../Agents.tsx";
+import { ArrowRight } from "lucide";
+import { Agents } from "../../Agents.tsx";
+import { Activity, Assigned, Mention, Notice, Properties, Reply } from "../../art/AgentTiles.tsx";
 import Base from "../../Base.astro";
+import { directory } from "../../data/agents.ts";
 import { changelogHref } from "../../data/changelog.ts";
-import { builtIn, tiles } from "../../data/agents.ts";
 import { href } from "../../data/plans.ts";
 import { Mark } from "../../Mark.tsx";
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((part) => part[0])
-    .join("");
+import "../../home.css";
+import "../../agents.css";
 ---
 
 <Base
@@ -21,7 +22,7 @@ const initials = (name: string) =>
 >
   <Agents client:load />
 
-  <Section class="agent-tiles-section">
+  <Section>
     <Pair>
       <Heading>Delegate, automate and orchestrate work</Heading>
       <Lead>
@@ -29,99 +30,76 @@ const initials = (name: string) =>
         team already works. People stay in charge of what ships.
       </Lead>
     </Pair>
-    <div class="agent-tiles">
-      <article>
-        <div class="tile-art" role="img" aria-label="A comment that mentions Tracklane Agent, with the mention menu open">
-          <div class="tile-comment">
-            <p>Can you spec out this issue @tr<span class="tile-caret"></span></p>
-            <ul>
-              {
-                tiles.mention.map((name, i) => (
-                  <li data-selected={i === 0 ? "" : undefined}>
-                    {i === 0 ? <Mark size={14} /> : <span class="tile-avatar">{initials(name)}</span>}
-                    {name}
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-        </div>
-        <h3>Fast, focused and reliable</h3>
-        <p>Mention an agent in any issue or comment. It answers with the same context as the rest of your team.</p>
-      </article>
-      <article>
-        <div class="tile-art" role="img" aria-label="An issue assigned to Adrien Lopez with Tracklane Agent as a contributor">
-          <dl class="tile-fields">
-            <div>
-              <dt>Assignee</dt>
-              <dd><span class="tile-avatar">AL</span>Adrien Lopez</dd>
-            </div>
-            <div>
-              <dt>Contributor</dt>
-              <dd><Mark size={14} />Tracklane Agent</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd><StatusIcon status="progress" />In Progress</dd>
-            </div>
-          </dl>
-        </div>
-        <h3>Delegate issues, not accountability</h3>
-        <p>An agent works on the issue as a contributor. The person who assigned it stays the owner.</p>
-      </article>
-      <article>
-        <div class="tile-art" role="img" aria-label="An issue's activity feed with updates from people and agents">
-          <ol class="tile-feed">
-            {
-              tiles.activity.map((row) => (
-                <li>
-                  <strong>{row.who}</strong> {row.did} {row.what}
-                  <span>{row.when}</span>
-                </li>
-              ))
-            }
-          </ol>
-        </div>
-        <h3>Stay in the loop every step of the way</h3>
-        <p>Every move an agent makes lands in the issue's activity, beside the team's own updates.</p>
-      </article>
-      <article>
-        <div class="tile-art" role="img" aria-label="Four mobile issues assigned to Triage Intelligence at once">
-          <ul class="tile-batch">
-            {
-              tiles.batch.map((issue) => (
-                <li>
-                  <StatusIcon status="todo" />
-                  <span class="issue-id">{issue.id}</span>
-                  <span class="issue-title">{issue.title}</span>
-                  <Mark size={14} />
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-        <h3>Orchestrate tasks at scale</h3>
-        <p>Select a batch of issues and hand them to an agent in one step. Each one moves on its own.</p>
-      </article>
-    </div>
+    <FeatureGrid class="agent-tiles" columns={2}>
+      <FeatureTile title="Fast, focused and reliable" text="Mention an agent in any issue or comment. It answers with the same context as the rest of your team.">
+        <Vignette label="A comment that mentions Tracklane Agent, with the mention menu open." width={400} height={190} min={0.66}>
+          <Mention tools text="Can you spec out this issue" query="tra" matches={["Tracklane Agent", "Tracy Moss", "Travis Ito"]} />
+        </Vignette>
+      </FeatureTile>
+      <FeatureTile title="Delegate issues, not accountability" text="An agent joins the issue as a contributor. The person who assigned it stays the owner.">
+        <Vignette label="Three issues in progress, in review and done. A person owns each one, with an agent under their name." width={560} height={290} min={0.62} fade="corner">
+          <Properties />
+        </Vignette>
+      </FeatureTile>
+      <FeatureTile title="Stay in the loop every step of the way" text="Each move an agent makes lands in the issue's activity, beside the team's own updates.">
+        <Vignette label="An issue's activity: Adrien delegates it to Tracklane Code, which moves it to In Progress, links a pull request and moves it to In Review." width={500} height={200} min={0.72} fade="right">
+          <Activity />
+        </Vignette>
+      </FeatureTile>
+      <FeatureTile title="Orchestrate tasks at scale" text="Select a batch of issues and hand them to an agent in one step. Each one moves on its own.">
+        <Vignette label="Tracklane Code's own page, with four issues it is working on at once." width={480} height={310} min={0.72} fade="corner">
+          <Assigned />
+        </Vignette>
+      </FeatureTile>
+    </FeatureGrid>
   </Section>
 
   <Section>
     <Pair>
-      <Heading>Agents for every use case</Heading>
-      <Lead>Tracklane ships with three agents. Each one starts working the day you turn it on.</Lead>
+      <Heading>Agents for every use case, ready to deploy</Heading>
+      <div>
+        <Lead>
+          Tracklane ships with three agents that start work the day you turn
+          them on. More come from teams that build on the API.
+        </Lead>
+        <a class="agents-more" href={changelogHref()}>
+          See what is new in agents <Icon icon={ArrowRight} />
+        </a>
+      </div>
     </Pair>
     <ul class="agent-cards">
-      {
-        builtIn.map((agent) => (
-          <li>
-            <Mark size={20} />
-            <h3>{agent.name}</h3>
-            <p>{agent.about}</p>
-          </li>
-        ))
-      }
+      <li class="agent-card">
+        <Mark size={40} />
+        <Vignette label="A reply on an issue that asks Tracklane to fix it." width={360} height={166} min={0.7}>
+          <Reply />
+        </Vignette>
+        <div>
+          <h3>Tracklane Agent</h3>
+          <p>Triages issues, answers questions and drafts follow-up work inside Tracklane.</p>
+        </div>
+      </li>
+      <li class="agent-card" data-ground="grey">
+        <Mark size={40} />
+        <Vignette label="A comment that hands an issue to Tracklane Code." width={360} height={166} min={0.7}>
+          <Mention text="Take a stab at this" query="tra" matches={["Tracklane Code", "Travis Ito"]} />
+        </Vignette>
+        <div>
+          <h3>Tracklane Code</h3>
+          <p>Starts a branch from the issue you assign and opens the pull request.</p>
+        </div>
+      </li>
+      <li class="agent-card" data-ground="sky">
+        <Mark size={40} />
+        <Vignette label="A notification: Review agent approved the change in ENG-928." width={360} height={90} min={0.7}>
+          <Notice />
+        </Vignette>
+        <div>
+          <h3>Review agent</h3>
+          <p>Reads each pull request against its issue and comments where they differ.</p>
+        </div>
+      </li>
     </ul>
+    <PointList columns={3} frame="rule" items={directory} />
   </Section>
 
   <Section>
