@@ -1,0 +1,75 @@
+---
+import { FeatureGrid, FeatureTile } from "@risinghq/ui/solid/art";
+import { Icon } from "@risinghq/ui/solid/icon";
+import { Database, Gauge, ShieldCheck } from "lucide";
+import { coverage, latency, tokens } from "../data/home.ts";
+import { href } from "../data/site.ts";
+import { Mark } from "../Mark.tsx";
+
+interface Props {
+  /** Links each claim to the benchmarks, for a page that does not hold them. */
+  linked?: boolean;
+}
+const { linked = true } = Astro.props;
+const lead = Math.max(...coverage.map((row) => row.value));
+const to = linked ? `${href.scrape}#benchmarks` : undefined;
+---
+
+<FeatureGrid class="tiles">
+  <FeatureTile art="below" title="Reads what others miss." text="Kiln returned 96% of 1,000 hard pages in full, on a benchmark anyone can run." href={to} more="See the benchmarks">
+    <Fragment slot="eyebrow"><Icon icon={ShieldCheck} />Reliable on any page</Fragment>
+    <ul class="bars">
+      {
+        coverage.map((row) => (
+          <li>
+            <span class="bar-icon">{row.icon ? <Icon icon={row.icon} /> : <Mark size={20} />}</span>
+            <span>{row.name}</span>
+            <span class="bar" data-lead={row.value === lead ? "" : undefined}>
+              <span style={`inline-size: ${row.value}%`}>{row.value}%</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </FeatureTile>
+  <FeatureTile art="below" title="Fast enough to call mid-thought." text="Half of all pages come back in under 215 ms, so an agent can read while it answers." href={to} more="Compare the times">
+    <Fragment slot="eyebrow"><Icon icon={Gauge} />Speed that stays out of the way</Fragment>
+    <table class="table speed">
+      <caption class="visually-hidden">Median time in milliseconds, per page</caption>
+      <thead>
+        <tr><th scope="col">Page</th><th scope="col" data-num>Crawl</th><th scope="col" data-num>Scrape</th></tr>
+      </thead>
+      <tbody>
+        {
+          latency.map((row) => (
+            <tr>
+              <th scope="row"><span>{row.host}</span>{row.path}</th>
+              <td data-num>{row.crawl} <span>ms</span></td>
+              <td data-num>{row.scrape} <span>ms</span></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </FeatureTile>
+  <FeatureTile art="below" align="center" span={2} title="Only the content that matters." text="No menus, footers or ads. Clean Markdown uses 93% fewer input tokens than the page's HTML." href={href.pricing} more="Work out your cost">
+    <Fragment slot="eyebrow"><Icon icon={Database} />Light on tokens</Fragment>
+    <div class="tokens">
+      <p>
+        <span>example.com/<b>blog/launch-week</b></span>
+        <span><s>12,110</s> <b>840</b> tokens</span>
+      </p>
+      <ul>
+        {
+          tokens.map((row) => (
+            <li data-kept={row.kept ? "" : undefined}>
+              <code>{row.tag}</code>
+              <span style={`inline-size: ${row.width}%`} />
+              <small>{row.kept ? "Kept" : "Removed"}</small>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </FeatureTile>
+</FeatureGrid>

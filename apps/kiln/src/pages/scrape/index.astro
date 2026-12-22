@@ -1,84 +1,240 @@
 ---
+import { FeatureGrid, FeatureTile } from "@risinghq/ui/solid/art";
 import { LinkButton } from "@risinghq/ui/solid/button";
+import { Icon } from "@risinghq/ui/solid/icon";
+import { Activity, CircleHelp, Code, Coins, FileText, Gauge, Globe, Lock, Plug, ScanLine, Scale, Sparkles, Users } from "lucide";
 import Band from "../../Band.astro";
 import Base from "../../Base.astro";
 import { CodeTabs } from "../../CodeTabs.tsx";
-import Flame from "../../Flame.astro";
-import { Run } from "../../Run.tsx";
-import { ScrapePreview } from "../../ScrapePreview.tsx";
-import { parts } from "../../data/home.ts";
+import { Connect } from "../../Connect.tsx";
+import { Faq } from "../../Faq.tsx";
+import { Plans } from "../../Plans.tsx";
+import { Testimonials } from "../../Testimonials.tsx";
+import { benchmarks, comparison, facts, files, formats, security, stories } from "../../data/scrape.ts";
 import { href } from "../../data/site.ts";
+import Archive from "../../sections/Archive.astro";
+import { SmartWait } from "../../sections/Art.tsx";
+import Closing from "../../sections/Closing.astro";
+import { ConnectMenu } from "../../sections/ConnectMenu.tsx";
+import Corners from "../../sections/Corners.astro";
+import HardParts from "../../sections/HardParts.astro";
+import Heading from "../../sections/Heading.astro";
+import { Logos } from "../../sections/Logos.tsx";
+import { PageReader, TokenBars } from "../../sections/PageReader.tsx";
+import Performance from "../../sections/Performance.astro";
+import Repo from "../../sections/Repo.astro";
 
-const formats = [
-  { title: "Markdown", body: "The page's text with menus, ads and cookie banners cut out." },
-  { title: "JSON", body: "Fields you name in a schema, filled from the page." },
-  { title: "Screenshot", body: "A full-page image, taken after the page settles." },
-  { title: "Links and metadata", body: "Every outbound link, the title, the language and the status code." },
-];
+const of = 13;
 ---
 
 <Base title="Scrape · Kiln" description="Turn any URL into clean Markdown, structured JSON or a screenshot with one API call.">
   <section class="band hero">
     <div class="frame">
+      <Corners labels={["GET", "200 OK", ".MD", ".JSON"]} />
       <div class="hero-card">
         <span class="chip">Scrape endpoint</span>
         <h1 data-slot="heading" data-size="display">Any page, <span class="heat">ready to read</span></h1>
         <p data-slot="lead">Send a URL. Kiln renders it, waits for the content and returns what your model needs.</p>
-        <Run client:load />
+        <div class="hero-actions">
+          <LinkButton href={href.signup} variant="primary">Start for free</LinkButton>
+          <ConnectMenu client:load />
+        </div>
       </div>
       <div class="hero-stage">
-        <ScrapePreview client:visible />
+        <PageReader client:visible />
       </div>
     </div>
   </section>
 
-  <Band n={1} of={3} label="Formats">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">One call, the format you ask for</h2>
-    </div>
-    <div class="cells">
+  <Band>
+    <Logos client:visible />
+  </Band>
+
+  <Band n={1} of={of} label="How it works">
+    <Heading icon={Code} eyebrow="One call" seed={31} lead="Name the page and the formats. The answer is one JSON object.">
+      Send a URL, <span class="heat">get the content</span>
+    </Heading>
+    <CodeTabs client:visible />
+    <dl class="figures">
+      {
+        facts.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Band>
+
+  <Band n={2} of={of} label="Formats" id="formats">
+    <Heading icon={ScanLine} eyebrow="Eight formats" seed={33} lead="Ask for several at once. Kiln still loads the page only once.">
+      The format <span class="heat">you ask for</span>
+    </Heading>
+    <div class="cells icon-cells">
       {
         formats.map((format) => (
           <div>
+            <Icon icon={format.icon} />
             <h3>{format.title}</h3>
             <p>{format.body}</p>
           </div>
         ))
       }
     </div>
-    <div class="frame-pad">
-      <CodeTabs client:visible />
-    </div>
   </Band>
 
-  <Band n={2} of={3} label="Reliability">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">Handles the parts of the web that break scrapers</h2>
-    </div>
-    <div class="cells">
+  <Band n={3} of={of} label="The Archive">
+    <Archive />
+  </Band>
+
+  <Band n={4} of={of} label="Connect">
+    <Heading icon={Plug} eyebrow="Agent ready" seed={35} lead="Give your agent the scrape tool with one command.">
+      Works where <span class="heat">your agent works</span>
+    </Heading>
+    <Connect client:visible />
+  </Band>
+
+  <Band n={5} of={of} label="Performance">
+    <Heading icon={Activity} eyebrow="Built to outperform" seed={37} lead="Coverage, speed and token cost, measured on pages that fight back.">
+      More of the page, <span class="heat">fewer tokens</span>
+    </Heading>
+    <Performance linked={false} />
+  </Band>
+
+  <Band n={6} of={of} label="Features" id="features">
+    <Heading icon={Sparkles} eyebrow="Already handled" seed={39} lead="Files, slow pages, logins and blocks, without a line of your own code.">
+      We handle <span class="heat">the hard parts</span>
+    </Heading>
+    <FeatureGrid class="tiles">
+      <FeatureTile art="below" title="Every file type." text="A link to a document works like a link to a page.">
+        <Fragment slot="eyebrow"><Icon icon={FileText} />Files</Fragment>
+        <ul class="file-types">
+          {
+            files.map((file) => (
+              <li>
+                <Icon icon={file.icon} />
+                {file.name}
+                <small>{file.body}</small>
+              </li>
+            ))
+          }
+        </ul>
+      </FeatureTile>
+      <FeatureTile art="below" title="JavaScript, rendered." text="Each page opens in a real browser, so apps read like documents.">
+        <Fragment slot="eyebrow"><Icon icon={Globe} />Real browsers</Fragment>
+        <SmartWait />
+      </FeatureTile>
+    </FeatureGrid>
+    <HardParts scrape />
+  </Band>
+
+  <Band n={7} of={of} label="Benchmarks" id="benchmarks">
+    <Heading icon={Gauge} eyebrow="Benchmarks" seed={41} lead="The same 1,000 pages, the same day, with the scripts in the repository.">
+      Numbers you can <span class="heat">run yourself</span>
+    </Heading>
+    <dl class="figures" data-notes>
       {
-        parts.map((part) => (
+        benchmarks.map((figure) => (
           <div>
-            <h3>{part.title}</h3>
-            <p>{part.body}</p>
+            <dt>{figure.label}</dt>
+            <dd>{figure.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="note">Pages were picked from shops, news, docs and government sites. A page counts as returned when 95% of its visible text is in the answer. These figures are part of the demo.</p>
+  </Band>
+
+  <Band n={8} of={of} label="Build or buy" id="compare">
+    <Heading icon={Scale} eyebrow="Build or buy" seed={43} lead="A scraper is a weekend to write and a job to keep running.">
+      What you <span class="heat">stop maintaining</span>
+    </Heading>
+    <table class="versus">
+      <caption class="visually-hidden">Building a scraper compared with calling Kiln</caption>
+      <thead>
+        <tr><th scope="col">The job</th><th scope="col">Build it yourself</th><th scope="col">Kiln</th></tr>
+      </thead>
+      <tbody>
+        {
+          comparison.map((row) => (
+            <tr>
+              <th scope="row">{row.job}</th>
+              <td data-label="Build it yourself">{row.diy}</td>
+              <td data-label="Kiln">{row.kiln}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <div class="frame-pad intro">
+      <h3 data-slot="heading" data-size="item">Tokens your model reads, raw and through Kiln</h3>
+    </div>
+    <TokenBars />
+  </Band>
+
+  <Band n={9} of={of} label="Customers">
+    <Heading icon={Users} eyebrow="Customers" seed={45} lead="Two teams that deleted their scrapers.">
+      In production, <span class="heat">every day</span>
+    </Heading>
+    <div class="stories">
+      {
+        stories.map((story) => (
+          <article>
+            <header><Icon icon={story.icon} />{story.name}</header>
+            <h3>{story.title}</h3>
+            <p>{story.body}</p>
+            <dl>
+              {story.figures.map(([value, label]) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+    <Testimonials client:visible />
+  </Band>
+
+  <Band n={10} of={of} label="Security" id="security">
+    <Heading icon={Lock} eyebrow="Enterprise" seed={47} lead="The controls a security review asks for, on one page.">
+      Ready for <span class="heat">your review</span>
+    </Heading>
+    <div class="cells icon-cells">
+      {
+        security.map((item) => (
+          <div>
+            <Icon icon={item.icon} />
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
           </div>
         ))
       }
     </div>
   </Band>
 
-  <Band n={3} of={3}>
-    <div class="cta frame-pad">
-      <Flame seed={1.2} />
-      <div class="intro">
-        <h2 data-slot="heading" data-size="section">Scrape your first <span class="heat">page</span></h2>
-        <p data-slot="lead">One credit a page. 1,000 free credits to start.</p>
-        <div data-slot="actions">
-          <LinkButton href={href.signup} variant="primary">Start for free</LinkButton>
-          <LinkButton href={href.pricing} variant="secondary">See pricing</LinkButton>
-        </div>
-      </div>
-      <Flame seed={3.6} />
-    </div>
+  <Band n={11} of={of} label="Open source">
+    <Repo />
   </Band>
+
+  <Band n={12} of={of} label="Pricing" id="pricing">
+    <Heading icon={Coins} eyebrow="Pricing" seed={49} lead="One credit a page. Move the slider to the pages you read in a month.">
+      Pay for <span class="heat">what you read</span>
+    </Heading>
+    <Plans client:visible />
+  </Band>
+
+  <Band n={13} of={of} label="FAQ">
+    <Heading icon={CircleHelp} eyebrow="FAQ" seed={51} lead="What Kiln reads, what it costs, and how to call it.">
+      Questions, <span class="heat">answered</span>
+    </Heading>
+    <Faq client:visible />
+  </Band>
+
+  <Closing lead="One credit a page. 1,000 free credits to start." seed={1.2}>
+    Scrape your first <span class="heat">page</span>
+  </Closing>
 </Base>

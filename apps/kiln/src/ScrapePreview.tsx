@@ -1,6 +1,6 @@
 import { film, type Cue, type Film } from "@risinghq/ui/film";
 import { Button } from "@risinghq/ui/solid/button";
-import { StreamText } from "@risinghq/ui/solid/feedback";
+import { Code } from "@risinghq/ui/solid/code";
 import { ScrambleText } from "@risinghq/ui/solid/motifs";
 import { For, createEffect, createSignal, onCleanup } from "solid-js";
 
@@ -92,12 +92,7 @@ export function ScrapePreview() {
           </For>
         </div>
         <div class="preview-json">
-          <StreamText
-            as="div"
-            class="mono"
-            text={shown()}
-            streaming={!done() && shown() !== ""}
-          />
+          <Code code={shown()} lang="json" start={1} />
           <p class="toast" data-shown={done() ? "true" : "false"} role="status">
             {done() ? "Scrape completed" : ""}
           </p>

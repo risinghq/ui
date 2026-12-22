@@ -118,9 +118,18 @@ export type FeatureTileProps = Omit<Attrs<HTMLElement>, "title"> & {
   /** How many columns the tile takes. */
   span?: 1 | 2 | 3;
   level?: 2 | 3 | 4;
+  /** A small label over the title, such as an icon and two words. */
+  eyebrow?: JSX.Element;
+  /** Below the words, the picture runs to the tile's edges. */
+  art?: "above" | "below";
+  /** The link's words. Without them the link is an arrow. */
+  more?: string;
+  /** Centres the words. An arrow link has no room beside centred words, so
+   * pass `more` for a tile that links. */
+  align?: "start" | "center";
 };
 
-/** A picture over a title and one sentence. The children are the picture. */
+/** A picture with a title and one sentence. The children are the picture. */
 export function FeatureTile(props: FeatureTileProps) {
   const rest = omit(
     props,
@@ -130,19 +139,40 @@ export function FeatureTile(props: FeatureTileProps) {
     "badge",
     "span",
     "level",
+    "eyebrow",
+    "art",
+    "more",
+    "align",
     "children",
   );
+  const below = () => props.art === "below";
+  const picture = () => <div data-slot="feature-art">{props.children}</div>;
   return (
-    <article {...rest} data-slot="feature-tile" data-span={props.span}>
+    <article
+      {...rest}
+      data-slot="feature-tile"
+      data-span={props.span}
+      data-art={below() ? "below" : undefined}
+      data-align={props.align === "center" ? "center" : undefined}
+    >
       <Show when={props.badge}>
         <span data-slot="feature-badge">{props.badge}</span>
       </Show>
-      <div data-slot="feature-art">{props.children}</div>
+      <Show when={!below()}>{picture()}</Show>
       <div data-slot="feature-caption">
+        <Show when={props.eyebrow}>
+          <span data-slot="feature-eyebrow">{props.eyebrow}</span>
+        </Show>
         <Dynamic component={`h${props.level ?? 3}`}>{props.title}</Dynamic>{" "}
         <p>{props.text}</p>
+        <Show when={props.href && props.more}>
+          <a data-slot="feature-more" href={props.href}>
+            {props.more}
+          </a>
+        </Show>
       </div>
-      <Show when={props.href}>
+      <Show when={below()}>{picture()}</Show>
+      <Show when={props.href && !props.more}>
         <a data-slot="feature-link" href={props.href} aria-label={props.title}>
           <svg
             viewBox="0 0 16 16"

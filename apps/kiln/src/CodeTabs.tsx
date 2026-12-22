@@ -1,6 +1,7 @@
+import { Code } from "@risinghq/ui/solid/code";
 import { Tabs } from "@risinghq/ui/solid/disclosure";
 import { CopyButton } from "@risinghq/ui/solid/docs";
-import { CodeBlock } from "@risinghq/ui/solid/elements";
+import { Badge } from "@risinghq/ui/solid/elements";
 
 import { output, samples } from "./data/home.ts";
 
@@ -8,7 +9,7 @@ import { output, samples } from "./data/home.ts";
 export function CodeTabs() {
   return (
     <div class="code-pair">
-      <div class="window">
+      <div class="code-ask">
         <Tabs
           label="Language"
           items={samples.map((sample) => ({
@@ -16,18 +17,21 @@ export function CodeTabs() {
             label: sample.label,
             content: (
               <div class="code-sample">
-                <CodeBlock class="mono">{sample.code}</CodeBlock>
+                <Code code={sample.code} lang={sample.lang} start={1} />
                 <CopyButton text={sample.code} />
               </div>
             ),
           }))}
         />
       </div>
-      <div class="window">
-        <div class="window-bar">
-          <span>Response</span>
+      <div class="code-answer">
+        <div class="window">
+          <div class="window-bar">
+            <span>Response</span>
+            <Badge tone="success">200 OK</Badge>
+          </div>
+          <Code code={output} lang="json" start={1} />
         </div>
-        <CodeBlock class="mono">{output}</CodeBlock>
       </div>
     </div>
   );

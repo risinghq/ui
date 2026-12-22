@@ -44,12 +44,38 @@ export const company: Link[] = [
 export const footerColumns = [
   {
     title: "Product",
-    links: [...product, { label: "Sign up", href: href.signup }],
+    links: [
+      ...product,
+      { label: "The Archive", href: `${href.home}#archive` },
+      { label: "Connect an agent", href: `${href.home}#connect` },
+      { label: "Sign up", href: href.signup },
+    ],
   },
-  { title: "Company", links: company },
   {
-    title: "Source",
-    links: [{ label: "GitHub", href: href.github }],
+    title: "Scraping",
+    links: [
+      { label: "Formats", href: `${href.scrape}#formats` },
+      { label: "Files and media", href: `${href.scrape}#features` },
+      { label: "Benchmarks", href: `${href.scrape}#benchmarks` },
+      { label: "Build or buy", href: `${href.scrape}#compare` },
+      { label: "Security", href: `${href.scrape}#security` },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "Use cases", href: `${href.home}#use-cases` },
+      { label: "Performance", href: `${href.home}#performance` },
+      { label: "Questions", href: `${href.home}#faq` },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      ...company,
+      { label: "Open source", href: `${href.home}#open-source` },
+      { label: "GitHub", href: href.github },
+    ],
   },
 ];
 

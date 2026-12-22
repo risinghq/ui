@@ -14,6 +14,11 @@
        <span data-slot="feature-badge">..</span> <div data-slot="feature-art">..</div>
        <div data-slot="feature-caption"> <h3>..</h3> <p>..</p> </div> <a data-slot="feature-link">..</a>
      </article>
+     <article data-slot="feature-tile" data-art="below" data-align="center">
+       <div data-slot="feature-caption"> <span data-slot="feature-eyebrow">..</span>
+         <h3>..</h3> <p>..</p> <a data-slot="feature-more">..</a> </div>
+       <div data-slot="feature-art">..</div>
+     </article>
    </div>
    <ol data-slot="pipeline" data-feedback>
      <li> <span data-slot="pipeline-step">..</span> <span data-slot="pipeline-arrow"></span>
@@ -137,8 +142,9 @@
      pixel into the next, and the grid clips the outermost pair. */
   [data-slot="feature-grid"] {
     container-type: inline-size;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
+    border: solid var(--border);
+    border-width: var(--feature-border, 1px);
+    border-radius: var(--feature-radius, var(--radius-card));
     overflow: clip;
 
     & > [data-slot="feature-tiles"] {
@@ -192,9 +198,75 @@
     & > p {
       color: var(--fg-muted);
     }
+
+    & > [data-slot="feature-eyebrow"] {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-block-end: var(--space-4);
+      color: var(--fg-muted);
+      font-size: var(--text-sm);
+    }
+
+    & > [data-slot="feature-more"] {
+      display: block;
+      width: fit-content;
+      margin-block-start: var(--space-4);
+      color: var(--accent);
+      font-size: var(--text-sm);
+      font-weight: var(--title-weight);
+      text-decoration: none;
+
+      &::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+      }
+
+      &::after {
+        content: " \203a";
+      }
+    }
+  }
+
+  /* Art under the words runs to the tile's edges, past its padding. */
+  [data-slot="feature-tile"][data-art="below"] {
+    grid-template-rows: auto 1fr;
+    align-items: start;
+
+    & > [data-slot="feature-art"] {
+      align-self: stretch;
+      margin-inline: calc(var(--feature-padding, var(--space-8)) * -1);
+      margin-block-end: calc(var(--feature-padding, var(--space-8)) * -1);
+      border-block-start: 1px solid var(--border);
+    }
+  }
+
+  [data-slot="feature-tile"][data-align="center"]
+    > [data-slot="feature-caption"] {
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+
+    & > [data-slot="feature-eyebrow"] {
+      justify-content: center;
+    }
+
+    & > [data-slot="feature-more"] {
+      margin-inline: auto;
+    }
   }
 
   /* The link covers its tile, so the whole tile is the target. */
+  :is([data-slot="feature-more"], [data-slot="feature-link"]):focus-visible {
+    outline: none;
+  }
+
+  [data-slot="feature-tile"]:has([data-slot="feature-more"]:focus-visible) {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(var(--focus-width) * -2);
+  }
+
   [data-slot="feature-link"] {
     display: grid;
     flex: none;
@@ -210,10 +282,6 @@
       position: absolute;
       inset: 0;
       content: "";
-    }
-
-    &:focus-visible {
-      outline: none;
     }
 
     [data-slot="feature-tile"]:has(> &:focus-visible) {

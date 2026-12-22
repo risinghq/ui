@@ -1,3 +1,4 @@
+import { Avatar } from "@risinghq/ui/solid/avatar";
 import { Marquee } from "@risinghq/ui/solid/motifs";
 import { For } from "solid-js";
 
@@ -9,11 +10,12 @@ function Row(props: { quotes: Quote[]; reverse?: boolean; label: string }) {
       <For each={props.quotes}>
         {(quote) => (
           <figure class="quote">
-            <blockquote>{quote.body}</blockquote>
-            <footer>
+            <figcaption>
+              <Avatar name={quote.name} />
               <strong>{quote.name}</strong>
               <span>{quote.role}</span>
-            </footer>
+            </figcaption>
+            <blockquote>{quote.body}</blockquote>
           </figure>
         )}
       </For>

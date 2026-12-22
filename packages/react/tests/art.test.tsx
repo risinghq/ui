@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { expect, test } from "vitest";
 
-import { IconWall, Pipeline, Vignette } from "../src/art.tsx";
+import { FeatureTile, IconWall, Pipeline, Vignette } from "../src/art.tsx";
 import { LogoRow } from "../src/blocks.tsx";
 import { Code } from "../src/code.tsx";
 import { Icon, type IconNode } from "../src/icon.tsx";
@@ -35,6 +35,22 @@ test("a vignette is one named image whose parts take no focus", () => {
   expect(root).toContain('role="img"');
   expect(root).toContain('aria-label="A chart"');
   expect(html).toMatch(/ inert[^>]*>.*<button/);
+});
+
+test("a tile reads in the order it shows, and links once", () => {
+  const html = renderToString(
+    <FeatureTile
+      title="Files."
+      text="Read any."
+      href="/a/"
+      more="See"
+      art="below"
+    >
+      <b>Picture</b>
+    </FeatureTile>,
+  );
+  expect(html.indexOf("Files.")).toBeLessThan(html.indexOf("Picture"));
+  expect(html.match(/href="\/a\/"/g)).toHaveLength(1);
 });
 
 test("code keeps its text and marks its lines", () => {

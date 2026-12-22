@@ -11,6 +11,17 @@ takes each tab's value, label and content.
   <Basic client:load />
 </Live>
 
+With `orientation="vertical"` the list stands beside the panel once there is
+room. A label can hold a title and a sentence. These set its space:
+
+| Token               | Default                 | Sets                                      |
+| ------------------- | ----------------------- | ----------------------------------------- |
+| `--tab-padding`     | `--space-2` `--space-3` | The space inside a tab.                   |
+| `--tab-size`        | `--text-sm`             | A tab's font size.                        |
+| `--tabs-gap`        | `--space-4`             | The space between the list and the panel. |
+| `--tabs-list-size`  | `auto`                  | The width of a vertical list.             |
+| `--tabs-column-gap` | `--space-8`             | The space beside a vertical list.         |
+
 ## Rotating tabs
 
 `interval` selects the next tab after that many milliseconds, and a mark fills

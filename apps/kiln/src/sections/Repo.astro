@@ -1,0 +1,39 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import { Avatar } from "@risinghq/ui/solid/avatar";
+import { Badge } from "@risinghq/ui/solid/elements";
+import { Icon } from "@risinghq/ui/solid/icon";
+import { Code, GitMerge, GitPullRequest, Star } from "lucide";
+import { contributors, pulls } from "../data/home.ts";
+import { href } from "../data/site.ts";
+import { Mark } from "../Mark.tsx";
+import Heading from "./Heading.astro";
+---
+
+<Heading icon={Code} eyebrow="Open source" seed={21} lead="Read the code, file an issue, or send a fix.">
+  The scraper is built <span class="heat">in the open</span>
+  <LinkButton slot="actions" href={href.github} variant="primary">Browse the source</LinkButton>
+</Heading>
+<div class="repo">
+  <header>
+    <Mark size={36} />
+    <h3><span>kiln /</span> kiln</h3>
+    <Badge>Public</Badge>
+    <p><Icon icon={Star} />Star <b>48.2K</b></p>
+  </header>
+  <ol>
+    {
+      pulls.map((pull) => (
+        <li data-open={pull.state === "Open" ? "" : undefined}>
+          <Icon icon={pull.state === "Open" ? GitPullRequest : GitMerge} />
+          <p>{pull.title}</p>
+          <span>#{pull.number} · {pull.state} {pull.date} by {pull.author}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="repo-people">
+    {contributors.map((name) => <Avatar name={name} />)}
+    <span>+90 contributors</span>
+  </div>
+</div>

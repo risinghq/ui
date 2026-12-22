@@ -224,6 +224,7 @@
   font-size: 0.75rem;
 
   &::before {
+    flex: none;
     width: 2.25rem;
     height: 0.5rem;
     background: radial-gradient(
@@ -395,8 +396,14 @@
 .preview-json {
   position: relative;
   min-width: 0;
-  padding: var(--space-6);
-  overflow-x: auto;
+  /* Holds the finished answer's fifteen lines, so it streams in place. */
+  min-height: 21rem;
+
+  & pre {
+    border: 0;
+    background: none;
+    overflow-x: auto;
+  }
 }
 
 .toast {
@@ -425,83 +432,6 @@
     border-radius: 50%;
     background: var(--heat);
     content: "";
-  }
-}
-
-/* "Trusted by": a label beside a row of logos. */
-.logos {
-  display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  align-items: center;
-
-  @media (width < 48rem) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  & > p {
-    padding: var(--space-6);
-    font-size: 0.9375rem;
-  }
-
-  & ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    padding: 0;
-    list-style: none;
-  }
-
-  & li {
-    display: grid;
-    place-items: center;
-    min-height: 5.5rem;
-    box-shadow: -1px 0 0 var(--rule);
-    color: var(--fg-muted);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-}
-
-/* Use cases: a vertical tab list beside a running task. */
-.case-run {
-  display: grid;
-  align-content: start;
-
-  & header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
-    border-block-end: 1px solid var(--rule);
-    font-size: 0.875rem;
-  }
-
-  & .claim {
-    padding: var(--space-5);
-  }
-
-  & dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  & :is(dt, dd) {
-    padding: var(--space-3) var(--space-5);
-    border-block-end: 1px solid var(--rule);
-    font-size: 0.875rem;
-  }
-
-  & :is(dt, dd):nth-last-child(-n + 2) {
-    border-block-end: 0;
-  }
-
-  & dt {
-    border-inline-end: 1px solid var(--rule);
-    color: var(--fg-muted);
-  }
-
-  & dd {
-    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -538,42 +468,6 @@
   }
 }
 
-/* Coverage bars and the latency table. */
-.bars > div {
-  display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-5) var(--space-6);
-  border-block-start: 1px solid var(--rule);
-  font-size: 0.9375rem;
-}
-
-.bar {
-  position: relative;
-  height: 1.5rem;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-
-  & span {
-    position: absolute;
-    inset: -1px auto -1px -1px;
-    display: grid;
-    place-items: center end;
-    padding-inline-end: var(--space-3);
-    border-radius: inherit;
-    background: var(--surface-sunken);
-    color: var(--fg-muted);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-  }
-
-  &[data-lead] span {
-    background: var(--primary);
-    color: var(--on-primary);
-  }
-}
-
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -602,34 +496,6 @@
   }
 }
 
-/* The actions grid: one square per thing an agent can do on a page. */
-.actions-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  list-style: none;
-
-  & li {
-    display: grid;
-    justify-items: center;
-    gap: var(--space-2);
-    padding: var(--space-5) var(--space-2);
-    box-shadow:
-      1px 0 0 var(--rule),
-      0 1px 0 var(--rule);
-    font-size: 0.8125rem;
-  }
-
-  & code {
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    background: var(--surface-raised);
-    color: var(--fg-muted);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-  }
-}
-
 /* Testimonials: two rows of quote cells that drift in opposite directions. */
 .quote {
   display: grid;
@@ -642,13 +508,27 @@
   font-size: 0.9375rem;
   text-wrap: pretty;
 
-  & footer {
+  & figcaption {
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    font-size: 0.875rem;
+  }
+
+  & figcaption strong {
+    font-weight: 500;
+  }
+
+  & figcaption > :last-child {
+    grid-column: 2;
+    color: var(--fg-muted);
     font-size: 0.8125rem;
   }
 
-  & footer span {
-    color: var(--fg-muted);
+  & [data-slot="avatar"] {
+    grid-row: span 2;
+    align-self: center;
+    border-radius: 50%;
   }
 }
 
@@ -657,52 +537,6 @@
 
   & > * + * {
     border-block-start: 1px solid var(--rule);
-  }
-}
-
-/* Pull requests in the open-source band. */
-.pulls {
-  max-width: 34rem;
-  margin-inline: auto;
-  padding-block-end: var(--band-pad);
-
-  & ol {
-    padding: 0;
-    list-style: none;
-  }
-
-  & li {
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-5);
-    border-block-start: 1px solid var(--rule);
-    font-size: 0.875rem;
-  }
-
-  & li span {
-    color: var(--fg-muted);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-  }
-
-  & .more {
-    margin: 0;
-    padding: var(--space-3) var(--space-5);
-  }
-}
-
-/* The closing call: an ASCII flame either side of the heading. */
-.cta {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(auto, 28rem) minmax(0, 1fr);
-  align-items: center;
-
-  @media (width < 48rem) {
-    grid-template-columns: minmax(0, 1fr);
-
-    & .flame {
-      display: none;
-    }
   }
 }
 
@@ -744,47 +578,6 @@
 
   to {
     transform: scaleY(0.98) skewX(1deg);
-  }
-}
-
-/* The code samples beside the response they return. */
-.code-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
-
-  --tabs-gap: 0;
-
-  @media (width < 48rem) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Each window fills the row, and its code fills the window. */
-  & > .window {
-    display: flex;
-    flex-direction: column;
-
-    & > :last-child,
-    & [data-slot="tabs-panel"]:not([hidden]) {
-      flex: 1;
-    }
-  }
-
-  & pre {
-    overflow-x: auto;
-    padding: var(--space-5);
-  }
-}
-
-.code-sample {
-  position: relative;
-  display: grid;
-  height: 100%;
-
-  & > button {
-    position: absolute;
-    inset-block-start: var(--space-3);
-    inset-inline-end: var(--space-3);
   }
 }
 
@@ -841,7 +634,7 @@
 }
 
 .meter {
-  max-width: 40rem;
+  width: min(100% - 2.5rem, 40rem);
   margin-inline: auto;
   padding-block-end: var(--space-8);
 
@@ -935,7 +728,7 @@
 /* About: the numbers row. */
 .figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   border-block-start: 1px solid var(--rule);
 
   & div {

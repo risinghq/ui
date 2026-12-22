@@ -28,6 +28,23 @@ import Tiles from "../../src/solid/demos/product-art/tiles.tsx";
   <Tiles client:load />
 </Live>
 
+With `art="below"` the picture follows the words and runs to the tile's edges.
+
+| Prop      | Sets                                                            |
+| --------- | --------------------------------------------------------------- |
+| `span`    | How many columns the tile takes.                                |
+| `badge`   | A mark above the picture.                                       |
+| `eyebrow` | A small label over the title, such as an icon and two words.    |
+| `more`    | The link's words. Without them the link is an arrow.            |
+| `align`   | `center` centres the words. A centred tile's link needs `more`. |
+
+| Token               | Default         | Sets                                            |
+| ------------------- | --------------- | ----------------------------------------------- |
+| `--feature-border`  | `1px`           | The grid's outer border widths.                 |
+| `--feature-radius`  | `--radius-card` | The grid's corners. `0` inside a ruled section. |
+| `--feature-padding` | `--space-8`     | The space inside a tile.                        |
+| `--feature-size`    | `--text-lg`     | The size of the words.                          |
+
 ## Pictures
 
 Build a picture from the product's own parts instead of a screenshot. It stays
