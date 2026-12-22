@@ -6,6 +6,7 @@
 
 @import "./tokens.css";
 @import "./base.css";
+@import "./visually-hidden.css";
 @import "./layout.css";
 @import "./shell.css";
 @import "./themes.css";

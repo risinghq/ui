@@ -31,6 +31,8 @@
    <div data-slot="tracker" role="img" aria-label="..">
      <span data-tone="success" title=".."></span>
    </div> */
+@import "./visually-hidden.css";
+
 @layer rising-components {
   [data-slot="chart"] {
     --chart-height: 16rem;

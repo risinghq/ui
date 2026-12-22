@@ -1,0 +1,21 @@
+/* Text only assistive tech reads: the label of a moving word, a chart's data
+   table, a dialog title with no visible heading. Page markup uses the class;
+   the kit's components render the slot. Every sheet whose markup hides text
+   imports this one, so a component loaded on its own still hides it.
+
+   <span class="visually-hidden">Included</span>
+   <span data-slot="visually-hidden">12,400</span> */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-base {
+  .visually-hidden,
+  [data-slot="visually-hidden"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
