@@ -1,0 +1,80 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import Band from "../../Band.astro";
+import Base from "../../Base.astro";
+import { href } from "../../data/site.ts";
+
+const figures = [
+  { label: "Pages read a month", value: "4.2B" },
+  { label: "Developers", value: "380K" },
+  { label: "Open-source stars", value: "61K" },
+  { label: "Team", value: "48" },
+];
+
+const beliefs = [
+  {
+    title: "Agents need the live web",
+    body: "A model's training data ends. The questions people ask do not. Kiln gives an agent today's page, not last year's.",
+  },
+  {
+    title: "Clean input beats a bigger prompt",
+    body: "Markdown with the menus and ads cut out costs fewer tokens and gives better answers.",
+  },
+  {
+    title: "Sites should share in the value",
+    body: "Archive reads pay the sites the pages came from, so publishing stays worth it.",
+  },
+];
+---
+
+<Base title="About · Kiln" description="Why Kiln exists, what it believes about agents and the web, and who builds it.">
+  <section class="band hero">
+    <div class="frame">
+      <div class="hero-card">
+        <span class="chip">About</span>
+        <h1 data-slot="heading" data-size="display">We make the web <span class="heat">readable</span> for AI</h1>
+        <p data-slot="lead">Kiln started as a weekend scraper for one chatbot. It now reads billions of pages a month for teams building agents.</p>
+      </div>
+    </div>
+  </section>
+
+  <Band n={1} of={3} label="In numbers">
+    <h2 class="visually-hidden">Kiln in numbers</h2>
+    <dl class="figures">
+      {
+        figures.map((figure) => (
+          <div>
+            <dt>{figure.label}</dt>
+            <dd>{figure.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Band>
+
+  <Band n={2} of={3} label="What we believe">
+    <div class="frame-pad intro">
+      <h2 data-slot="heading" data-size="section">Three bets behind the product</h2>
+    </div>
+    <div class="cells">
+      {
+        beliefs.map((belief) => (
+          <div>
+            <h3>{belief.title}</h3>
+            <p>{belief.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </Band>
+
+  <Band n={3} of={3} label="Join us">
+    <div class="frame-pad intro">
+      <h2 data-slot="heading" data-size="section">Help build the web's <span class="heat">reading layer</span></h2>
+      <p data-slot="lead">We hire across engineering, research, deployment and go-to-market.</p>
+      <div data-slot="actions">
+        <LinkButton href={href.careers} variant="primary">See open roles</LinkButton>
+      </div>
+    </div>
+  </Band>
+</Base>

@@ -53,4 +53,6 @@ run = [
   "cap browser check --serve 'bun run --cwd apps/tracklane dev' 'http://localhost:{port}/tracklane/'",
   "cap browser check --serve 'bun run --cwd apps/tracklane dev' 'http://localhost:{port}/tracklane/login/'",
   "cap browser check --serve 'bun run --cwd apps/whiteboard dev' 'http://localhost:{port}/whiteboard/'",
+  "cap browser check --serve 'bun run --cwd apps/kiln dev' 'http://localhost:{port}/kiln/'",
+  "cap browser check --serve 'bun run --cwd apps/kiln dev' 'http://localhost:{port}/kiln/pricing/'",
 ]

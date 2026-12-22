@@ -41,6 +41,7 @@
     --radius-tab: var(--radius-md);
     --tab-selected-bg: var(--surface-raised);
     --tab-selected-shadow: 0 2px 0 var(--ledge-color);
+    --tab-selected-shadow-vertical: var(--tab-selected-shadow);
     --duration-fast: 80ms;
   }
 }

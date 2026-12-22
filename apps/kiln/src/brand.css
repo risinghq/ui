@@ -1,0 +1,65 @@
+@import "@risinghq/ui/theme.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* Kiln: an off-white ground ruled by hairlines, near-black type in Geist and
+   one heat orange. The full-strength heat is about 3:1 on the ground, so it
+   colours large display words and marks only; buttons and links take the
+   deeper primary, which holds 4.5:1 with white text. */
+@layer rising-brand {
+  :root,
+  [data-context] {
+    --hue: 40;
+    --accent-hue: 40;
+    --tint: 0;
+    --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+    --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem);
+    --display-weight: 500;
+    --display-tracking: -0.035em;
+    --heading-weight: 500;
+    --heading-tracking: -0.025em;
+    --heading-section-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+    --heading-item-size: 1.125rem;
+    --eyebrow-font: var(--font-mono);
+    --eyebrow-size: 0.75rem;
+    --eyebrow-transform: uppercase;
+    --page-width: 75rem;
+    --page-margin: clamp(1.25rem, 4vw, 2.5rem);
+    --header-height: 4.25rem;
+    --radius-scale: 0.6;
+    --button-radius: 10px;
+    --control-sm-base: 2.25rem;
+    --control-base: 2.5rem;
+    --control-lg-base: 2.75rem;
+    --card-shadow:
+      0 0 0 1px color-mix(in oklab, var(--fg) 6%, transparent),
+      0 1px 2px color-mix(in oklab, var(--fg) 5%, transparent),
+      0 12px 32px -12px color-mix(in oklab, var(--fg) 12%, transparent);
+    --surface: light-dark(#f9f9f9, #121212);
+    --surface-sunken: light-dark(#f3f3f3, #0c0c0c);
+    --surface-raised: light-dark(#fff, #1a1a1a);
+    --fg: light-dark(#262626, #ededed);
+    --fg-muted: light-dark(#5f5f5f, #a3a3a3);
+    --nav-size: 0.875rem;
+    --heat: light-dark(#fa5d19, #ff6d2e);
+    --heat-soft: color-mix(in oklab, var(--heat) 10%, var(--surface));
+    --rule: light-dark(#ededed, #262626);
+  }
+
+  :root,
+  [data-context],
+  [data-ground] {
+    --primary: light-dark(#d23f00, #ff6d2e);
+    --primary-hover: light-dark(#b83700, #ff8a55);
+    --on-primary: light-dark(#fff, #1a0a00);
+    --accent: light-dark(#b83700, #ff8a55);
+    --focus: var(--heat);
+    --border: var(--rule);
+    --eyebrow-color: var(--fg-muted);
+  }
+
+  [data-ground="card"] {
+    --surface: var(--surface-raised);
+  }
+}

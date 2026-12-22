@@ -13,6 +13,7 @@ import { DataTable } from "../src/data-table.tsx";
 import { TextField } from "../src/field.tsx";
 import { NavigationMenu } from "../src/navigation-menu.tsx";
 import { OtpField } from "../src/otp-field.tsx";
+import { Slider } from "../src/range.tsx";
 
 const html = (render: () => unknown) =>
   renderToString(render as never).replaceAll(/ data-hk="[^"]*"/g, "");
@@ -60,6 +61,21 @@ test("a field with an error shows it and marks the field invalid", () => {
   expect(out).toContain("Email");
   expect(out).toContain("Enter an email");
   expect(out).toMatch(/data-invalid/);
+});
+
+test("a slider shows and announces its value through its format", () => {
+  const steps = ["Small", "Medium", "Large"];
+  const out = html(() => (
+    <Slider
+      label="Size"
+      min={0}
+      max={2}
+      defaultValue={1}
+      format={(i) => steps[i]}
+    />
+  ));
+  expect(out).toMatch(/<output[^>]*>Medium<\/output>/);
+  expect(out).toContain(`aria-valuetext="Medium"`);
 });
 
 test("a row that opens has one link, in its first cell", () => {

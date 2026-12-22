@@ -1,0 +1,22 @@
+{
+  "name": "kiln",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --ignore-lock",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@astrojs/solid-js": "^8.0.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@risinghq/ui": "workspace:*",
+    "@solidjs/web": "^2.0.5",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/solid": "0.1.0-beta.26",
+    "astro": "^7.5.1",
+    "lightningcss": "^1.33.0",
+    "solid-js": "^2.0.5"
+  }
+}

@@ -1,0 +1,42 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import Band from "../../Band.astro";
+import Base from "../../Base.astro";
+import { type Job, jobs } from "../../data/jobs.ts";
+import { href } from "../../data/site.ts";
+
+export function getStaticPaths() {
+  return jobs.map((job) => ({ params: { slug: job.slug }, props: { job } }));
+}
+
+const { job } = Astro.props as { job: Job };
+---
+
+<Base title={`${job.title} · Careers · Kiln`} description={job.summary}>
+  <section class="band hero">
+    <div class="frame">
+      <div class="hero-card">
+        <a class="more back" href={href.careers}>All roles</a>
+        <span class="chip">{job.team} · {job.location}</span>
+        <h1 data-slot="heading" data-size="display">{job.title}</h1>
+        <p data-slot="lead">{job.summary}</p>
+        <div data-slot="actions">
+          <LinkButton href={href.signup} variant="primary">Apply for this role</LinkButton>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Band label="The role">
+    <div class="frame-pad role">
+      <section>
+        <h2>What you'll do</h2>
+        <ul>{job.duties.map((duty) => <li>{duty}</li>)}</ul>
+      </section>
+      <section>
+        <h2>What we look for</h2>
+        <ul>{job.wants.map((want) => <li>{want}</li>)}</ul>
+      </section>
+    </div>
+  </Band>
+</Base>

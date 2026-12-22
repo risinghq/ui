@@ -1,0 +1,54 @@
+---
+import { Comparison } from "@risinghq/ui/solid/comparison";
+import Band from "../../Band.astro";
+import Base from "../../Base.astro";
+import { Plans } from "../../Plans.tsx";
+import { comparison, creditCosts, mainPlans } from "../../data/plans.ts";
+---
+
+<Base title="Pricing · Kiln" description="Kiln plans from a free grant to custom volume, with what each request costs in credits.">
+  <section class="band hero">
+    <div class="frame">
+      <div class="hero-card">
+        <span class="chip">Pricing</span>
+        <h1 data-slot="heading" data-size="display">Pay for the pages you <span class="heat">read</span></h1>
+        <p data-slot="lead">Every plan covers search, scrape, map, crawl and the Archive. Move the slider to find the plan for your volume.</p>
+      </div>
+    </div>
+  </section>
+
+  <Band n={1} of={3} label="Plans">
+    <div class="frame-pad">
+      <Plans client:load />
+    </div>
+  </Band>
+
+  <Band n={2} of={3} label="Credits">
+    <div class="frame-pad intro">
+      <h2 data-slot="heading" data-size="section">What a request costs</h2>
+      <p data-slot="lead">One credit reads one page. Extras add to it.</p>
+    </div>
+    <table class="table">
+      <caption class="visually-hidden">Credits per request</caption>
+      <thead>
+        <tr><th scope="col">Request</th><th scope="col" data-num>Credits</th></tr>
+      </thead>
+      <tbody>
+        {
+          creditCosts.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              <td data-num>{row.credits}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </Band>
+
+  <Band n={3} of={3} label="Compare">
+    <div class="frame-pad">
+      <Comparison title="Compare plans" plans={mainPlans.map((plan) => plan.name)} groups={comparison} client:idle />
+    </div>
+  </Band>
+</Base>

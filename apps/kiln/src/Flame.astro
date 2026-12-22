@@ -1,0 +1,30 @@
+---
+interface Props {
+  /** Shifts the flame's tongues so two flames differ. */
+  seed?: number;
+}
+const { seed = 0 } = Astro.props;
+
+const rows = 26;
+const cols = 26;
+const ramp = " .:-=+*#%@";
+
+/** A flame drawn in glyphs, built at render time so the page ships text. */
+const art = Array.from({ length: rows }, (_row, r) => {
+  const rise = (rows - 1 - r) / (rows - 1);
+  const sway = Math.sin(rise * 5 + seed) * 2.2 * rise;
+  const half =
+    (cols / 2) * (1 - rise ** 1.4) * (0.78 + 0.22 * Math.sin(rise * 9 + seed * 2));
+  return Array.from({ length: cols }, (_cell, c) => {
+    const off = Math.abs(c - cols / 2 + 0.5 - sway);
+    if (half <= 0 || off > half) return " ";
+    const grain = (Math.sin((r + 1) * 12.9898 + (c + 1) * 78.233 + seed) + 1) / 2;
+    const heat = (1 - off / half) * (1 - rise * 0.55) + grain * 0.18;
+    return ramp[Math.min(ramp.length - 1, Math.max(1, Math.round(heat * (ramp.length - 1))))];
+  })
+    .join("")
+    .trimEnd();
+}).join("\n");
+---
+
+<pre class="flame" aria-hidden="true">{art}</pre>
