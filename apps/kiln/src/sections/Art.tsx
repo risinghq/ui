@@ -1,5 +1,6 @@
-import { AppWindow, GlyphField, Orbit, Vignette } from "@risinghq/ui/solid/art";
+import { AppWindow, Orbit, Vignette } from "@risinghq/ui/solid/art";
 import { Spinner } from "@risinghq/ui/solid/elements";
+import { Glyphs } from "@risinghq/ui/solid/glyphs";
 import { Icon, type IconNode } from "@risinghq/ui/solid/icon";
 import type { JSX } from "@solidjs/web";
 import {
@@ -54,14 +55,7 @@ export function MediaDeck() {
           <span>example.com/files/brief.docx</span>
         </div>
         <div class="deck">
-          <GlyphField
-            class="art-heat"
-            cols={64}
-            rows={16}
-            seed={5}
-            scale={14}
-            pattern="cloud"
-          />
+          <Glyphs class="art-heat" field="cloud" seed={5} />
           <For each={sheets}>
             {(type, at) => (
               <span class="sheet" style={{ "--at": at() }}>
@@ -100,14 +94,7 @@ export function SmartWait() {
             </span>
             <Wires widths={[92, 64]} />
           </div>
-          <GlyphField
-            class="wait-blank"
-            cols={74}
-            rows={18}
-            seed={9}
-            scale={20}
-            pattern="cloud"
-          />
+          <Glyphs class="wait-blank" field="cloud" seed={9} />
           <span class="wait-status">
             <Pill>Page is loading</Pill>
             <Pill icon={SquareCheck}>Content ready</Pill>
@@ -170,14 +157,7 @@ export function Enhanced() {
       height={320}
     >
       <div class="orbit-art">
-        <GlyphField
-          class="art-heat"
-          cols={56}
-          rows={22}
-          seed={3}
-          scale={12}
-          pattern="cloud"
-        />
+        <Glyphs class="art-heat" field="embers" seed={3} />
         <Orbit
           label=""
           rings={[
