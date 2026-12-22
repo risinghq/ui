@@ -85,6 +85,9 @@ const wall = [
     </div>
   </div>
   <div class="page home-shot" data-enter="rise blur">
+    <div class="home-stack">
+    <span class="home-stack-edge" data-enter="rise" aria-hidden="true"></span>
+    <span class="home-stack-edge" data-enter="rise" aria-hidden="true"></span>
     <Vignette
       label="A Tracklane project page: the offline receipts project with its status, members, resources and direction."
       width={1240}
@@ -94,6 +97,7 @@ const wall = [
     >
       <Workspace />
     </Vignette>
+    </div>
     <div class="home-composer" aria-hidden="true" data-enter="rise blur">
       <div class="composer-bar">
         <span><Icon icon={SquarePen} />Issue</span>
