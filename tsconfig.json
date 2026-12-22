@@ -25,6 +25,7 @@
     "packages/solid",
     "apps/site/src/solid",
     "apps/demo/src",
+    "apps/kiln/src",
     "apps/longhand/src",
     "apps/tracklane/src",
     "apps/whiteboard/src"

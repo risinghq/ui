@@ -1,0 +1,8 @@
+---
+import Auth from "../../Auth.astro";
+import { AuthPanel } from "../../AuthPanel.tsx";
+---
+
+<Auth title="Sign up · Kiln" description="Create a Kiln account and get 1,000 free credits." heading="Start with 1,000 free credits">
+  <AuthPanel client:load />
+</Auth>

@@ -718,7 +718,7 @@
   [data-slot="tabs"] {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--tabs-gap, var(--space-4));
   }
 
   [data-slot="tabs-list"] {
@@ -798,6 +798,51 @@
     font-size: var(--text-sm);
   }
 
+  /* A vertical list stays a column at every width, so Up and Down match what
+     the reader sees. It stands beside the panel once the tabs have room;
+     narrower, every part spans both tracks and the list sits above. */
+  [data-slot="tabs"][data-orientation="vertical"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--space-8);
+    container-type: inline-size;
+
+    & > * {
+      grid-column: 1 / -1;
+    }
+
+    & > [data-slot="tabs-list"] {
+      flex-direction: column;
+      border-inline-end: 0;
+      overflow-x: visible;
+
+      & > [data-slot="tabs-tab"] {
+        text-align: start;
+
+        &:is([data-selected], [aria-current="page"]) {
+          box-shadow: var(--tab-selected-shadow-vertical);
+        }
+      }
+    }
+  }
+
+  @container (width >= 40rem) {
+    [data-slot="tabs"][data-orientation="vertical"] {
+      & > [data-slot="tabs-list"] {
+        grid-column: 1;
+        grid-row: 1;
+        border-bottom: 0;
+        border-inline-end: 1px solid var(--tabs-rule);
+      }
+
+      & > [data-slot="tabs-panel"] {
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+  }
+
   /* Rotating tabs (@risinghq/ui/tabs): the mark's animationend selects the
      next tab, so with motion off nothing runs and nothing advances. */
   @media (prefers-reduced-motion: no-preference) {
@@ -823,11 +868,23 @@
       > [data-slot="tabs-tab"][data-selected]::after {
       animation-play-state: running;
     }
+
+    :root:not([data-motion="off"])
+      [data-slot="tabs"][data-orientation="vertical"][data-cycle]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"][data-selected]::after {
+      --tabs-progress-from: 1 0;
+      inset-block: var(--space-2);
+      inset-inline: auto 2px;
+      width: 2px;
+      height: auto;
+      transform-origin: top;
+    }
   }
 
   @keyframes rising-tabs-progress {
     from {
-      scale: 0 1;
+      scale: var(--tabs-progress-from, 0 1);
     }
   }
 

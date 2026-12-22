@@ -23,6 +23,7 @@ import {
   SliderThumb,
   SliderTrack,
   SliderValue,
+  type NumberFormat,
 } from "@ui-sdk/solid/slider";
 
 import { FormField, type FrameProps } from "./field.tsx";
@@ -36,6 +37,9 @@ export type SliderProps = FrameProps & {
   min?: number;
   max?: number;
   step?: number;
+  /** How the value reads on screen and to screen readers: `Intl.NumberFormat`
+   * options, or a function of the value. */
+  format?: NumberFormat;
   /** Names the thumb when the field has no visible label. */
   "aria-label"?: string;
 };
@@ -52,6 +56,7 @@ export function Slider(props: SliderProps) {
         min={props.min}
         max={props.max}
         step={props.step}
+        format={props.format}
       >
         <SliderValue />
         <SliderControl>

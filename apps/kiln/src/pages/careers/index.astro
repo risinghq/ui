@@ -1,0 +1,41 @@
+---
+import Band from "../../Band.astro";
+import Base from "../../Base.astro";
+import { jobHref, jobs, teams } from "../../data/jobs.ts";
+---
+
+<Base title="Careers · Kiln" description="Open roles at Kiln across engineering, research, deployment and go-to-market.">
+  <section class="band hero">
+    <div class="frame">
+      <div class="hero-card">
+        <span class="chip">{jobs.length} open roles</span>
+        <h1 data-slot="heading" data-size="display">Build the tools agents <span class="heat">read with</span></h1>
+        <p data-slot="lead">A small team, a fast product, and customers who notice every change. Most roles sit in San Francisco or Toronto.</p>
+      </div>
+    </div>
+  </section>
+
+  <Band label="Open roles">
+    <div class="roles">
+      {
+        teams.map((team) => (
+          <section aria-labelledby={`team-${team.toLowerCase()}`}>
+            <h2 id={`team-${team.toLowerCase()}`}>{team}</h2>
+            <ul>
+              {jobs
+                .filter((job) => job.team === team)
+                .map((job) => (
+                  <li>
+                    <a href={jobHref(job)}>
+                      {job.title}
+                      <span>{job.location}</span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </Band>
+</Base>

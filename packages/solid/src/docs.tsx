@@ -278,11 +278,14 @@ export function Demo(props: ParentProps<{ title: string }>) {
 
 /** Copies `text` to the clipboard and says so for a moment. */
 export function CopyButton(props: { text: string }) {
-  const [copied, setCopied] = createSignal(false);
+  // The time of the last copy; a reset only clears the copy that scheduled it,
+  // so a second click keeps the label for its own full interval.
+  const [copied, setCopied] = createSignal(0);
   const copy = async () => {
     await navigator.clipboard.writeText(props.text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    const at = performance.now();
+    setCopied(at);
+    setTimeout(() => setCopied((c) => (c === at ? 0 : c)), 1500);
   };
   return (
     <Button variant="ghost" size="sm" onClick={copy}>

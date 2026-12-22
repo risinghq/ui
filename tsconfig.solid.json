@@ -10,6 +10,7 @@
     "apps/site/src/solid",
     "apps/site/examples",
     "apps/demo/src",
+    "apps/kiln/src",
     "apps/longhand/src",
     "apps/tracklane/src",
     "apps/whiteboard/src"

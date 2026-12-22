@@ -1,0 +1,84 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import Band from "../../Band.astro";
+import Base from "../../Base.astro";
+import { CodeTabs } from "../../CodeTabs.tsx";
+import Flame from "../../Flame.astro";
+import { Run } from "../../Run.tsx";
+import { ScrapePreview } from "../../ScrapePreview.tsx";
+import { parts } from "../../data/home.ts";
+import { href } from "../../data/site.ts";
+
+const formats = [
+  { title: "Markdown", body: "The page's text with menus, ads and cookie banners cut out." },
+  { title: "JSON", body: "Fields you name in a schema, filled from the page." },
+  { title: "Screenshot", body: "A full-page image, taken after the page settles." },
+  { title: "Links and metadata", body: "Every outbound link, the title, the language and the status code." },
+];
+---
+
+<Base title="Scrape · Kiln" description="Turn any URL into clean Markdown, structured JSON or a screenshot with one API call.">
+  <section class="band hero">
+    <div class="frame">
+      <div class="hero-card">
+        <span class="chip">Scrape endpoint</span>
+        <h1 data-slot="heading" data-size="display">Any page, <span class="heat">ready to read</span></h1>
+        <p data-slot="lead">Send a URL. Kiln renders it, waits for the content and returns what your model needs.</p>
+        <Run client:load />
+      </div>
+      <div class="hero-stage">
+        <ScrapePreview client:visible />
+      </div>
+    </div>
+  </section>
+
+  <Band n={1} of={3} label="Formats">
+    <div class="frame-pad intro">
+      <h2 data-slot="heading" data-size="section">One call, the format you ask for</h2>
+    </div>
+    <div class="cells">
+      {
+        formats.map((format) => (
+          <div>
+            <h3>{format.title}</h3>
+            <p>{format.body}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="frame-pad">
+      <CodeTabs client:visible />
+    </div>
+  </Band>
+
+  <Band n={2} of={3} label="Reliability">
+    <div class="frame-pad intro">
+      <h2 data-slot="heading" data-size="section">Handles the parts of the web that break scrapers</h2>
+    </div>
+    <div class="cells">
+      {
+        parts.map((part) => (
+          <div>
+            <h3>{part.title}</h3>
+            <p>{part.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </Band>
+
+  <Band n={3} of={3}>
+    <div class="cta frame-pad">
+      <Flame seed={1.2} />
+      <div class="intro">
+        <h2 data-slot="heading" data-size="section">Scrape your first <span class="heat">page</span></h2>
+        <p data-slot="lead">One credit a page. 1,000 free credits to start.</p>
+        <div data-slot="actions">
+          <LinkButton href={href.signup} variant="primary">Start for free</LinkButton>
+          <LinkButton href={href.pricing} variant="secondary">See pricing</LinkButton>
+        </div>
+      </div>
+      <Flame seed={3.6} />
+    </div>
+  </Band>
+</Base>

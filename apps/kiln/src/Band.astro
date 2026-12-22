@@ -1,0 +1,32 @@
+---
+interface Props {
+  /** The band's place in the page's count, from 1. */
+  n?: number;
+  of?: number;
+  label?: string;
+  class?: string;
+}
+const { n, of = 9, label, class: extra } = Astro.props;
+const pad = (value: number) => String(value).padStart(2, "0");
+---
+
+<section class:list={["band", extra]}>
+  <div class="frame">
+    {
+      label && (
+        <p class="marker">
+          {n && (
+            <>
+              <b>
+                [ {pad(n)} / {pad(of)} ]
+              </b>
+              ·
+            </>
+          )}
+          {label}
+        </p>
+      )
+    }
+    <slot />
+  </div>
+</section>

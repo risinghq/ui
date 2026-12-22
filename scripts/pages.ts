@@ -213,11 +213,9 @@ function badFocus(): string | undefined {
   // Focus inside a frame belongs to the framed page, which is checked itself.
   if (at.localName === "iframe") return undefined;
   const box = at.getBoundingClientRect();
-  if (
+  const isHidden =
     !at.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
-    box.width * box.height < 4
-  )
-    return `focus lands on hidden ${name}`;
+    box.width * box.height < 4;
   const ringOf = (el: Element) => {
     const style = getComputedStyle(el);
     const outline =
@@ -227,10 +225,10 @@ function badFocus(): string | undefined {
       ? `${style.outlineStyle} ${style.outlineWidth} ${style.boxShadow}`
       : undefined;
   };
-  if (ringOf(at)) return undefined;
-  // A field set in a box, like a chat composer, lets the box draw the ring.
-  // It counts only when the box draws it because of the focus, so a shadow the
-  // box always has does not pass.
+  if (!isHidden && ringOf(at)) return undefined;
+  // A field set in a box, like a chat composer, or a hidden native input in a
+  // slider thumb, lets the box draw the ring. It counts only when the box draws
+  // it because of the focus, so a shadow the box always has does not pass.
   const boxes: Element[] = [];
   for (let el = at.parentElement; el && boxes.length < 3; el = el.parentElement)
     boxes.push(el);
@@ -241,7 +239,10 @@ function badFocus(): string | undefined {
   const isDrawn = boxes.some(
     (_, i) => focused[i] !== undefined && focused[i] !== blurred[i],
   );
-  return isDrawn ? undefined : `focus shows no ring on ${name}`;
+  if (isDrawn) return undefined;
+  return isHidden
+    ? `focus lands on hidden ${name}`
+    : `focus shows no ring on ${name}`;
 }
 
 /** Tabs through the first stops of the page and reports each bad focus. */

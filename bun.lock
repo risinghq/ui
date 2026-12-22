@@ -97,6 +97,22 @@
         "solid-js": "^2.0.5",
       },
     },
+    "apps/kiln": {
+      "name": "kiln",
+      "version": "0.1.0",
+      "dependencies": {
+        "@astrojs/solid-js": "^8.0.1",
+        "@fontsource-variable/geist": "^5.3.1",
+        "@fontsource-variable/geist-mono": "^5.3.1",
+        "@risinghq/ui": "workspace:*",
+        "@solidjs/web": "^2.0.5",
+        "@ui-sdk/core": "0.1.0-beta.26",
+        "@ui-sdk/solid": "0.1.0-beta.26",
+        "astro": "^7.5.1",
+        "lightningcss": "^1.33.0",
+        "solid-js": "^2.0.5",
+      },
+    },
     "apps/longhand": {
       "name": "longhand",
       "version": "0.1.0",
@@ -915,6 +931,8 @@
     "jsonc-parser": ["jsonc-parser@3.3.1", "", {}, "sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ=="],
 
     "kdbush": ["kdbush@4.1.0", "", {}, "sha512-e9vurzrXJQrFX6ckpHP3bvj5l+9CnYzkxDNnNQ1h2QTqdWsUAJgXiKdGNcOa1EY85dU8KbQ+z/FdQdB7P+9yfQ=="],
+
+    "kiln": ["kiln@workspace:apps/kiln"],
 
     "kleur": ["kleur@4.1.5", "", {}, "sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ=="],
 
