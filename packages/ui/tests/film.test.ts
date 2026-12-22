@@ -97,6 +97,43 @@ describe("film", () => {
     await page.close();
   });
 
+  it("plays again from the first cue when it loops", async () => {
+    const page = await open("{ loop: true }");
+    await expect
+      .poll(() => log(page))
+      .toMatch(/^reset,ask,answer,reset,ask,answer/);
+    expect(await state(page)).toBe("playing");
+    await page.close();
+  });
+
+  it("restarts clean from inside a cue", async () => {
+    const page = await open();
+    await page.evaluate(`
+      movie.destroy();
+      log.length = 0;
+      let played = 0;
+      window.times = [];
+      const cue = (at, name) => ({
+        at,
+        run: () => (log.push(name), times.push(performance.now())),
+      });
+      window.movie = kit.film(scene, {
+        cues: [
+          cue(0, "reset"),
+          cue(300, "ask"),
+          cue(600, "answer"),
+          { at: 600, run: () => played++ < 1 && movie.restart() },
+        ],
+      });
+    `);
+    await expect.poll(() => state(page)).toBe("ended");
+    expect(await log(page)).toBe("reset,ask,answer,reset,ask,answer");
+    // The second take keeps the script's timing.
+    const gap = await page.evaluate("times[4] - times[3]");
+    expect(gap).toBeGreaterThan(250);
+    await page.close();
+  });
+
   it("shows the final frame at once with motion off", async () => {
     const page = await open("{}", "reduce");
     expect(await state(page)).toBe("still");
