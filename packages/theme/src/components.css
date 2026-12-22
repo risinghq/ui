@@ -21,6 +21,7 @@
 @import "./accordion.css";
 @import "./carousel.css";
 @import "./navigation-menu.css";
+@import "./visually-hidden.css";
 
 /* A rule directly in rising-sdk beats the ui-sdk layer sdk.css nests inside
    it. */

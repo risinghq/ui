@@ -32,6 +32,8 @@
    data-motion="off" on <html>. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
+@import "./visually-hidden.css";
+
 @layer rising-components {
   [data-slot="chat"] {
     --chat-gap: var(--space-4);

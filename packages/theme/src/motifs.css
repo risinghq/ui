@@ -31,26 +31,9 @@
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @import "./marquee.css";
+@import "./visually-hidden.css";
 
 @layer rising-components {
-  /* The text assistive tech reads in place of the moving copy. */
-  :is(
-      [data-slot="rotator"],
-      [data-slot="ticker"],
-      [data-slot="roll"],
-      [data-reveal^="words"]
-    )
-    > [data-slot="visually-hidden"] {
-    position: absolute;
-    inset: auto;
-    margin: 0;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   /* Number ticker (@risinghq/ui/ticker). Even-width digits keep the count
      from jittering. */
   [data-slot="ticker"] {

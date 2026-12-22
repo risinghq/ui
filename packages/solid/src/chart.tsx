@@ -296,29 +296,32 @@ function Chart(props: LineChartProps & { kind: "line" | "bar" }) {
       <span class="visually-hidden" aria-live="polite">
         {said()}
       </span>
-      <table class="visually-hidden">
-        <caption>{name()}</caption>
-        <thead>
-          <tr>
-            <td />
-            <For each={props.series}>
-              {(s) => <th scope="col">{s.name}</th>}
+      {/* A table grows to its content past width: 1px; the div holds the clip. */}
+      <div class="visually-hidden">
+        <table>
+          <caption>{name()}</caption>
+          <thead>
+            <tr>
+              <td />
+              <For each={props.series}>
+                {(s) => <th scope="col">{s.name}</th>}
+              </For>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={props.labels}>
+              {(label, i) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  <For each={props.series}>
+                    {(s) => <td>{cell(s.values[i()])}</td>}
+                  </For>
+                </tr>
+              )}
             </For>
-          </tr>
-        </thead>
-        <tbody>
-          <For each={props.labels}>
-            {(label, i) => (
-              <tr>
-                <th scope="row">{label}</th>
-                <For each={props.series}>
-                  {(s) => <td>{cell(s.values[i()])}</td>}
-                </For>
-              </tr>
-            )}
-          </For>
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

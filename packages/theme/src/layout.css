@@ -831,15 +831,6 @@
     font-size: var(--text-lg);
   }
 
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   /* The first link of a page, to its <main>. It shows only while focused. */
   .skip-link {
     position: fixed;
