@@ -306,29 +306,32 @@ function Chart({
       <span className="visually-hidden" aria-live="polite">
         {said}
       </span>
-      <table className="visually-hidden">
-        <caption>{name}</caption>
-        <thead>
-          <tr>
-            <td />
-            {series.map((s) => (
-              <th key={s.name} scope="col">
-                {s.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {labels.map((text, i) => (
-            <tr key={text}>
-              <th scope="row">{text}</th>
+      {/* A table grows to its content past width: 1px; the div holds the clip. */}
+      <div className="visually-hidden">
+        <table>
+          <caption>{name}</caption>
+          <thead>
+            <tr>
+              <td />
               {series.map((s) => (
-                <td key={s.name}>{cell(s.values[i])}</td>
+                <th key={s.name} scope="col">
+                  {s.name}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {labels.map((text, i) => (
+              <tr key={text}>
+                <th scope="row">{text}</th>
+                {series.map((s) => (
+                  <td key={s.name}>{cell(s.values[i])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
