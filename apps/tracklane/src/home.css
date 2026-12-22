@@ -13,6 +13,168 @@
   }
 }
 
+/* The intro: the title word by word, then the actions, the window and the
+   composer. It plays once a session; the inline script in the page marks a
+   repeat visit with data-intro="seen". */
+.home-hero h1 {
+  --enter-delay: 0.4s;
+  --enter-duration: 1s;
+  --enter-distance: 0.2em;
+  --enter-blur: 10px;
+  --stagger: 33ms;
+
+  & > span {
+    display: inline-block;
+  }
+}
+
+.home-actions {
+  --enter-delay: 0.6s;
+  --enter-duration: 1s;
+  --enter-blur: 10px;
+}
+
+.home-news {
+  --enter-delay: 0.85s;
+}
+
+.home-shot {
+  --enter-delay: 1s;
+  --enter-duration: 1.6s;
+  --enter-distance: 3rem;
+  position: relative;
+}
+
+:root[data-intro="seen"]
+  :is(.home-hero h1, .home-actions, .home-news, .home-shot, .home-composer) {
+  --enter-duration: 0s;
+  --enter-delay: 0s;
+  --stagger: 0s;
+}
+
+.home-composer {
+  --enter-delay: 1.9s;
+  --enter-duration: 1.4s;
+  --enter-distance: 2rem;
+  position: absolute;
+  inset: 38% -2% auto auto;
+  inline-size: min(44rem, 52%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-3);
+  font-size: 0.8125rem;
+  pointer-events: none;
+  user-select: none;
+
+  @media (width < 48rem) {
+    display: none;
+  }
+}
+
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--border);
+  color: var(--fg-muted);
+
+  & > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  & [data-selected] {
+    color: var(--fg);
+  }
+}
+
+.composer-rule {
+  align-self: stretch;
+  inline-size: 1px;
+  background: var(--border);
+}
+
+.composer-end {
+  margin-inline-start: auto;
+}
+
+.composer-input {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 5.5rem;
+  align-content: start;
+  flex-wrap: wrap;
+  padding: var(--space-3);
+}
+
+.composer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.375rem;
+  background: var(--control-bg);
+  color: #2fc1c4;
+}
+
+/* The caret blinks after the typed words, as in a focused field. */
+.composer-caret {
+  display: inline-block;
+  inline-size: 1px;
+  block-size: 1.1em;
+  margin-inline-start: -0.25rem;
+  background: var(--fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) {
+    & .composer-caret {
+      animation: composer-blink 1s step-end infinite;
+    }
+
+    &:not([data-intro="seen"]) .composer-typed {
+      animation: composer-type 0.7s steps(10) 3.2s both;
+    }
+
+    /* The composer drifts up over the first screen of scroll, ahead of the
+       window behind it. */
+    @supports (animation-timeline: scroll()) {
+      & .home-composer {
+        animation-name: composer-drift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+    }
+  }
+}
+
+@keyframes composer-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes composer-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes composer-drift {
+  from {
+    transform: translateY(2.5rem);
+  }
+  to {
+    transform: none;
+  }
+}
+
 .home-actions {
   display: flex;
   flex-wrap: wrap;
