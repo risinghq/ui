@@ -4,7 +4,7 @@
 // at once, so the page shows the final frame.
 //
 // `root` carries `data-film`: "playing", "paused" (by the reader or off
-// screen), "ended" or "still" (motion is off).
+// screen), "ended" or "still" (motion is off). A looping film never ends.
 
 import { motionAllowed } from "./motion.ts";
 import { watchPresence } from "./presence.ts";
@@ -25,6 +25,11 @@ export type FilmOptions = {
   cues: readonly Cue[];
   /** Plays as soon as `root` is shown. Defaults to true. */
   autoplay?: boolean;
+  /**
+   * Plays again from the first cue once the last has run. The last cue's
+   * time is the loop's length, so end on a cue that holds the final frame.
+   */
+  loop?: boolean;
   onState?(state: FilmState): void;
 };
 
@@ -40,7 +45,7 @@ export type Film = {
 
 export function film(
   root: HTMLElement,
-  { cues, autoplay = true, onState }: FilmOptions,
+  { cues, autoplay = true, loop = false, onState }: FilmOptions,
 ): Film {
   const script = cues.toSorted((a, b) => a.at - b.at);
   let next = 0;
@@ -49,6 +54,10 @@ export function film(
   let wanted = autoplay;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let current: FilmState | undefined;
+  // A restart from inside a cue bumps this, so the run that called it stops
+  // instead of replaying the rewound script up to its old position.
+  let take = 0;
+  const loops = loop && script.some((cue) => cue.at > 0);
 
   function set(state: FilmState) {
     if (state === current) return;
@@ -67,8 +76,18 @@ export function film(
   }
 
   function runDue(until: number) {
-    while (next < script.length && script[next].at <= until)
+    const now = take;
+    while (next < script.length && script[next].at <= until) {
       script[next++].run();
+      if (take !== now) return;
+    }
+  }
+
+  function rewind() {
+    take++;
+    next = 0;
+    elapsed = 0;
+    since = undefined;
   }
 
   function arm() {
@@ -88,8 +107,12 @@ export function film(
       return set("still");
     }
     if (next >= script.length) {
-      halt();
-      return set("ended");
+      if (!loops) {
+        halt();
+        return set("ended");
+      }
+      clearTimeout(timer);
+      rewind();
     }
     if (!wanted || !presence.shown()) {
       halt();
@@ -103,9 +126,8 @@ export function film(
   }
 
   function restart() {
-    halt();
-    next = 0;
-    elapsed = 0;
+    clearTimeout(timer);
+    rewind();
     wanted = true;
     update();
   }

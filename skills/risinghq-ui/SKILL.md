@@ -30,6 +30,12 @@ framework, `@ui-sdk/core` with the framework's `@ui-sdk` adapter for components,
 and the font packages `fonts.css` or `theme-fonts.css` import. A missing one
 fails the build with an unresolved import that names it.
 
+A Solid project runs Solid 2: `solid-js@^2` and `@solidjs/web@^2`, not the
+`next` tag. Its `tsconfig.json` sets `"jsx": "preserve"` and
+`"jsxImportSource": "@solidjs/web"`. An Astro one adds `@astrojs/solid-js@^8`;
+`astro check` needs `typescript@^6`. Read `node_modules/solid-js/skills/` before
+you write Solid 2 code: `For`, `class` and effects changed from 1.x.
+
 | Import path                     | Holds                                            |
 | ------------------------------- | ------------------------------------------------ |
 | `@risinghq/ui`                  | The runtime: mount, scene, clock, motion, source |
@@ -71,7 +77,9 @@ it cannot see, such as one that comes from an API, pass the files that name it:
 A project with its own brand writes its tokens after the theme import, in
 `@layer rising-brand { :root, [data-context] { ... } }`, the shape of the files
 in `@risinghq/ui/theme/brands/`. `data-scheme="dark"` or `"light"` on any
-element flips the colour scheme of its subtree.
+element flips the colour scheme of its subtree. Fills such as `Progress`, a
+checked box and a slider take `--accent-fill` and `--on-accent`; a monochrome
+brand sets those too, as `ledger.css` does.
 
 Set `--hue` (0 to 360) on `:root` to tint the palette, and `--accent-hue` for a
 second colour. Colours follow `color-scheme`; a dark-only site sets
@@ -164,7 +172,7 @@ Look the need up here before you write a part by hand. Paths are under
 | Work still running, an answer arriving      | `shimmer`, `stream-text`                      | `Shimmer`, `StreamText` from `/feedback`                                                     |
 | A caption that changes with its scene       | `scramble-text`                               | `ScrambleText` from `/motifs`; `scramble` from `@risinghq/ui/scramble`                       |
 | A hero that plays in on load                | `motion`                                      | `data-enter`, `data-stagger`, `--enter-delay`, `data-intro`; `film` for a scripted scene     |
-| A scripted product scene that plays itself  | `film`                                        | `film` from `@risinghq/ui/film`                                                              |
+| A scripted product scene that plays itself  | `film`                                        | `film` from `@risinghq/ui/film`; `loop: true` for a panel that repeats                       |
 | Items that enter, leave or reorder          | `motion-list`                                 | `MotionList` from `/feedback`; `listMotion` from `@risinghq/ui/flip`                         |
 | A conversation with an agent                | `chat`                                        | `Chat`, `Message`, `ChatNote`, `TypingIndicator`, `Reasoning`, `ToolCall` from `/chat`       |
 | A message field, reactions on a message     | `composer`, `reactions`                       | `Composer`, `Reactions` from `/chat`                                                         |
@@ -235,7 +243,9 @@ app's main column, and `Hero`, `LogoRow`, `Features`, `Steps`, `Testimonials`,
 `Pricing`, `FAQ` and `CallToAction` for a landing page, which ends in
 `SiteFooter` from `/shell`. Each block takes data and copy as props. `Hero`
 takes `layout` (`stack`, `split`, `cover`) and `Features` takes `layout="rows"`,
-so pages of one brand can take different shapes.
+so pages of one brand can take different shapes. A landing block is a whole
+section with its own `.page` column and section padding: place it at the top
+level of `<main>`, not inside another `.page` or section.
 
 ```tsx
 import { Dashboard } from "@risinghq/ui/solid/blocks";
@@ -313,6 +323,11 @@ import { Shot } from "@risinghq/ui/solid/shot";
 ```
 
 React imports from `@risinghq/ui/react/<scene>` and takes `className`.
+
+A canvas effect of your own is a scene: `defineScene` from `@risinghq/ui`
+describes its options and draw, and `sceneComponent` from `@risinghq/ui/solid`
+or `/react` turns it into a component with the same sizing, visibility pause and
+reduced-motion handling as the built-in ones.
 
 ## Options
 

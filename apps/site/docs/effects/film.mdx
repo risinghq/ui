@@ -35,11 +35,13 @@ const movie = film(scene, {
 | ---------- | ------- | --------------------------------------------------------- |
 | `cues`     |         | `{ at, run }` pairs, `at` in milliseconds from the start. |
 | `autoplay` | `true`  | Plays as soon as the scene is shown.                      |
+| `loop`     | `false` | Plays again from the first cue once the last has run.     |
 | `onState`  |         | Runs with the new state when it changes.                  |
 
 Put the scene's reset in a cue at 0, so a replay starts from a clean frame. The
 returned film has `play()`, `pause()`, `restart()`, `state()` and `destroy()`.
-`play()` after the end starts over.
+`play()` after the end starts over. A looping film never ends: its last cue's
+time is the loop's length, so end on a cue that holds the final frame.
 
 Give the reader a pause button: a scene that moves for more than five seconds
 needs one. Keep the controls the film drives disabled, so a reader does not type
