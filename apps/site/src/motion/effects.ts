@@ -5,6 +5,7 @@ import { STAGES as ASCII_STAGES, ascii } from "@risinghq/ui/ascii";
 import { PATTERNS, STAGES as DITHER_STAGES, dither } from "@risinghq/ui/dither";
 import { engraving } from "@risinghq/ui/engraving";
 import { STAGES as FLUID_STAGES, fluid } from "@risinghq/ui/fluid";
+import { FIELD_NAMES, glyphs } from "@risinghq/ui/glyphs";
 import { STAGES as SHOT_STAGES, shot } from "@risinghq/ui/shot";
 
 export type Control =
@@ -38,7 +39,13 @@ export type Effect = {
   controls: Control[];
 };
 
-export type EffectName = "ascii" | "dither" | "engraving" | "fluid" | "shot";
+export type EffectName =
+  | "ascii"
+  | "dither"
+  | "engraving"
+  | "fluid"
+  | "glyphs"
+  | "shot";
 
 const CLIP = "/hand/hand.mp4";
 
@@ -202,6 +209,32 @@ export const EFFECTS: Record<EffectName, Effect> = {
       { kind: "color", key: "colors.3", label: "Colour 4" },
       { kind: "color", key: "ink", label: "Ink" },
       { kind: "toggle", key: "pointer", label: "Pointer ripple" },
+    ],
+  },
+  glyphs: {
+    name: "glyphs",
+    component: "Glyphs",
+    defaults: glyphs.defaults,
+    base: {},
+    controls: [
+      {
+        kind: "select",
+        key: "field",
+        label: "Field",
+        choices: each(FIELD_NAMES),
+      },
+      { kind: "text", key: "ramp", label: "Ramp" },
+      { kind: "range", key: "size", label: "Size", min: 6, max: 24, step: 1 },
+      { kind: "range", key: "seed", label: "Seed", min: 1, max: 20, step: 1 },
+      { kind: "range", key: "fps", label: "Frames", min: 2, max: 30, step: 1 },
+      {
+        kind: "range",
+        key: "speed",
+        label: "Speed",
+        min: 0,
+        max: 3,
+        step: 0.1,
+      },
     ],
   },
   shot: {

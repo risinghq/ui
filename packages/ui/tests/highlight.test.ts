@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 
-import { glyphField } from "../src/glyph-field.ts";
 import { highlight, type CodeLang } from "../src/highlight.ts";
 
 const text = (code: string, lang: CodeLang) =>
@@ -45,14 +44,4 @@ test("a json key differs from a json string", () => {
 test("html text is not coloured", () => {
   expect(kindOf(SAMPLES.html, "html", ">for if</")).toBeUndefined();
   expect(kindOf(SAMPLES.html, "html", "a")).toBe("keyword");
-});
-
-test("a glyph field is the same for the same seed and fits its grid", () => {
-  const field = glyphField({ cols: 60, rows: 12, seed: 3 });
-  expect(field).toBe(glyphField({ cols: 60, rows: 12, seed: 3 }));
-  expect(field).not.toBe(glyphField({ cols: 60, rows: 12, seed: 4 }));
-  const lines = field.split("\n");
-  expect(lines).toHaveLength(12);
-  expect(Math.max(...lines.map((line) => line.length))).toBeLessThanOrEqual(60);
-  expect(field.trim().length).toBeGreaterThan(60);
 });

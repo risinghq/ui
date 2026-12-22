@@ -1,7 +1,6 @@
 // Pictures of a product made from its own interface, styled by the theme's
 // art.css. A vignette holds real parts and reads as one image.
 
-import { glyphField, type GlyphFieldOptions } from "@risinghq/ui/glyph-field";
 import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, omit } from "solid-js";
 
@@ -308,18 +307,5 @@ export function IconWall(props: IconWallProps) {
         <span data-slot="icon-wall-center">{props.center}</span>
       </Show>
     </div>
-  );
-}
-
-export type GlyphFieldProps = Omit<Attrs<HTMLPreElement>, "children"> &
-  GlyphFieldOptions;
-
-/** Contour lines or clouds drawn in glyphs, for behind a heading. */
-export function GlyphField(props: GlyphFieldProps) {
-  const rest = omit(props, "cols", "rows", "seed", "scale", "pattern", "ramp");
-  return (
-    <pre {...rest} data-slot="glyph-field" aria-hidden="true">
-      {glyphField(props)}
-    </pre>
   );
 }

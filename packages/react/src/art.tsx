@@ -1,7 +1,6 @@
 // Pictures of a product made from its own interface, styled by the theme's
 // art.css. A vignette holds real parts and reads as one image.
 
-import { glyphField, type GlyphFieldOptions } from "@risinghq/ui/glyph-field";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import { Icon, type IconNode } from "./icon.tsx";
@@ -286,25 +285,5 @@ export function IconWall({ label, rows, center, ...rest }: IconWallProps) {
       ))}
       {center ? <span data-slot="icon-wall-center">{center}</span> : null}
     </div>
-  );
-}
-
-export type GlyphFieldProps = Omit<ComponentProps<"pre">, "children"> &
-  GlyphFieldOptions;
-
-/** Contour lines or clouds drawn in glyphs, for behind a heading. */
-export function GlyphField({
-  cols,
-  rows,
-  seed,
-  scale,
-  pattern,
-  ramp,
-  ...rest
-}: GlyphFieldProps) {
-  return (
-    <pre {...rest} data-slot="glyph-field" aria-hidden="true">
-      {glyphField({ cols, rows, seed, scale, pattern, ramp })}
-    </pre>
   );
 }

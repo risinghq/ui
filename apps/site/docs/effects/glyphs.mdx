@@ -1,0 +1,63 @@
+import { EffectPlayground } from "../../src/solid/playground.tsx";
+
+## Playground
+
+<EffectPlayground client:load effect="glyphs" label="Dunes drawn in glyphs" />
+
+## Fields
+
+`field` names a built-in field. Each takes a `seed`, and one seed always draws
+the same field.
+
+| Field     | Draws                                                    |
+| --------- | -------------------------------------------------------- |
+| `dunes`   | Three ridges of sand with grains blowing off the crests. |
+| `flame`   | One fire on the bottom edge that narrows and sways.      |
+| `embers`  | Sparks that rise, sway and fade.                         |
+| `cloud`   | Clouds that drift and change shape.                      |
+| `contour` | Contour lines of a slowly changing height map.           |
+| `waves`   | Swells that roll across, brightest on their crests.      |
+| `burst`   | A ring that spreads from the centre, then a pause.       |
+
+`field` also takes a function `(x, y, t, aspect) => number`. `y` runs from 0 at
+the top to 1 at the bottom, `x` from 0 to `aspect`, both in canvas heights, and
+`t` in seconds. It returns 0 for an empty cell and 1 for the heaviest glyph.
+
+```tsx
+import { Glyphs } from "@risinghq/ui/solid/glyphs";
+
+<Glyphs field="dunes" seed={4} ramp=" .:-=+X" />
+<Glyphs field={(x, y, t) => (Math.sin(x * 6 + t) + 1) / 2 * y} />
+```
+
+## Options
+
+| Option  | Default          | Sets                                                     |
+| ------- | ---------------- | -------------------------------------------------------- |
+| `field` | `"cloud"`        | A built-in field, or a function of a point and a time.   |
+| `seed`  | `1`              | The noise of a built-in field.                           |
+| `size`  | `10`             | The glyph size in CSS pixels. Rows are 1.2 times taller. |
+| `ramp`  | `" .:-=+*#%@"`   | The glyphs from empty to heaviest.                       |
+| `ink`   | `"currentColor"` | The glyph colour. `currentColor` takes the canvas's.     |
+| `fps`   | `12`             | The frames a second, so it reads as frames of type.      |
+| `speed` | `1`              | How fast time runs. `0` holds the field still.           |
+
+| Token           | Default           | Sets                                      |
+| --------------- | ----------------- | ----------------------------------------- |
+| `--glyph-color` | `--border-strong` | The glyph colour when `ink` is unchanged. |
+
+The canvas draws in `--font-mono`. Size it with CSS: an absolutely placed canvas
+needs `inline-size: 100%` and `block-size: 100%`, as `inset: 0` does not stretch
+it. A mask places the art around the words it sits behind.
+
+```css
+.hero-art {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  mask-image: linear-gradient(90deg, #000, transparent 30% 70%, #000);
+}
+```
+
+It pauses off screen and draws one still frame under reduced motion.
