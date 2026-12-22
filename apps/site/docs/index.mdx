@@ -3,6 +3,12 @@ page: home
 ---
 
 import { LinkCards } from "@risinghq/ui/solid/docs";
+import Burst from "../src/solid/demos/burst/basic.tsx";
+import Film from "../src/solid/demos/film/basic.tsx";
+import NumberRoll from "../src/solid/demos/number-roll/basic.tsx";
+import Reactions from "../src/solid/demos/reactions/basic.tsx";
+import Scramble from "../src/solid/demos/scramble-text/basic.tsx";
+import Like from "../src/solid/demos/swap/basic.tsx";
 
 <header class="docs-hero">
   <p class="docs-eyebrow">risinghq/ui · Solid and React</p>
@@ -31,6 +37,56 @@ import { LinkCards } from "@risinghq/ui/solid/docs";
 </header>
 
 <section class="specimens" aria-label="Parts of the kit">
+  <figure>
+    <figcaption>
+      <a href="/effects/swap/">Swap</a>
+      <span>Burst, number roll</span>
+    </figcaption>
+    <div>
+      <Like client:visible />
+    </div>
+  </figure>
+  <figure data-span="4">
+    <figcaption>
+      <a href="/components/reactions/">Reactions</a>
+    </figcaption>
+    <div>
+      <Reactions client:visible />
+    </div>
+  </figure>
+  <figure data-span="3">
+    <figcaption>
+      <a href="/effects/number-roll/">Number roll</a>
+    </figcaption>
+    <div>
+      <NumberRoll client:visible />
+    </div>
+  </figure>
+  <figure data-span="3">
+    <figcaption>
+      <a href="/effects/burst/">Burst and shake</a>
+    </figcaption>
+    <div>
+      <Burst client:visible />
+    </div>
+  </figure>
+  <figure data-span="4">
+    <figcaption>
+      <a href="/effects/film/">Film</a>
+      <span>Composer, stream text</span>
+    </figcaption>
+    <div>
+      <Film client:visible />
+    </div>
+  </figure>
+  <figure>
+    <figcaption>
+      <a href="/effects/scramble-text/">Scramble text</a>
+    </figcaption>
+    <div>
+      <Scramble client:visible />
+    </div>
+  </figure>
   <figure data-span="3">
     <figcaption>
       <a href="/components/button/">Button</a>

@@ -252,6 +252,10 @@
       grid-column: span 3;
     }
 
+    & > [data-span="4"] {
+      grid-column: span 4;
+    }
+
     & > [data-span="6"] {
       grid-column: 1 / -1;
     }
