@@ -14,7 +14,7 @@
 import type { Plugin } from "vite";
 
 import { addWords, contentWords } from "./index.ts";
-import { CSS, pinning, SCHEME_SCRIPT, type UiPluginOptions } from "./pin.ts";
+import { CSS, pinning, prePaintScripts, type UiPluginOptions } from "./pin.ts";
 import { addMarkupWords, digest, pruneSheets, sheetText } from "./prune.ts";
 
 export type { UiPluginOptions } from "./pin.ts";
@@ -101,11 +101,10 @@ export function ui(options: UiPluginOptions = {}): Plugin {
       order: "pre",
       handler(html) {
         addMarkupWords(words, html);
-        if (!options.prefs) return;
-        addWords(words, SCHEME_SCRIPT);
-        return [
-          { tag: "script", children: SCHEME_SCRIPT, injectTo: "head-prepend" },
-        ];
+        return prePaintScripts(options).map((script) => {
+          addWords(words, script);
+          return { tag: "script", children: script, injectTo: "head-prepend" };
+        });
       },
     },
     generateBundle(_, bundle) {

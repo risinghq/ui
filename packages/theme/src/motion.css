@@ -117,6 +117,13 @@
         transition-delay: calc(var(--enter-delay) + var(--i) * var(--stagger));
       }
 
+      /* A repeat visit, marked by intro.ts, lands a page's intro at once. */
+      &[data-intro-seen]
+        :is([data-intro], [data-intro] *):is([data-enter], [data-stagger] > *) {
+        transition-duration: 0s;
+        transition-delay: 0s;
+      }
+
       /* The state an element leaves to. The display and overlay transitions
          keep it rendered, and in the top layer, until the others end. */
       &

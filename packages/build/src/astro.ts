@@ -22,7 +22,7 @@ import type { AstroIntegration } from "astro";
 import type { Plugin } from "vite";
 
 import { addWords, contentWords } from "./index.ts";
-import { pinning, SCHEME_SCRIPT, type UiPluginOptions } from "./pin.ts";
+import { pinning, prePaintScripts, type UiPluginOptions } from "./pin.ts";
 import {
   addMarkupWords,
   digest,
@@ -129,9 +129,10 @@ export function ui(options: UiPluginOptions = {}): AstroIntegration {
     hooks: {
       "astro:config:setup": ({ injectScript, updateConfig }) => {
         updateConfig({ vite: { plugins: [pinning(options), collect] } });
-        if (!options.prefs) return;
-        addWords(words, SCHEME_SCRIPT);
-        injectScript("head-inline", SCHEME_SCRIPT);
+        for (const script of prePaintScripts(options)) {
+          addWords(words, script);
+          injectScript("head-inline", script);
+        }
       },
       "astro:config:done": ({ config }) => {
         // A content security policy lists the hash of each inline style.
