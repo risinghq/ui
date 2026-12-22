@@ -1,0 +1,137 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import { Actions, Copy, Heading, Lead, Pair, Section } from "@risinghq/ui/solid/section";
+import { Agents, StatusIcon } from "../../Agents.tsx";
+import Base from "../../Base.astro";
+import { changelogHref } from "../../data/changelog.ts";
+import { builtIn, tiles } from "../../data/agents.ts";
+import { href } from "../../data/plans.ts";
+import { Mark } from "../../Mark.tsx";
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((part) => part[0])
+    .join("");
+---
+
+<Base
+  title="Agents · Tracklane"
+  description="Build and deploy agents that work beside your team in Tracklane."
+>
+  <Agents client:load />
+
+  <Section class="agent-tiles-section">
+    <Pair>
+      <Heading>Delegate, automate and orchestrate work</Heading>
+      <Lead>
+        Agents take issues, follow the conversation and report back where the
+        team already works. People stay in charge of what ships.
+      </Lead>
+    </Pair>
+    <div class="agent-tiles">
+      <article>
+        <div class="tile-art" role="img" aria-label="A comment that mentions Tracklane Agent, with the mention menu open">
+          <div class="tile-comment">
+            <p>Can you spec out this issue @tr<span class="tile-caret"></span></p>
+            <ul>
+              {
+                tiles.mention.map((name, i) => (
+                  <li data-selected={i === 0 ? "" : undefined}>
+                    {i === 0 ? <Mark size={14} /> : <span class="tile-avatar">{initials(name)}</span>}
+                    {name}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+        <h3>Fast, focused and reliable</h3>
+        <p>Mention an agent in any issue or comment. It answers with the same context as the rest of your team.</p>
+      </article>
+      <article>
+        <div class="tile-art" role="img" aria-label="An issue assigned to Adrien Lopez with Tracklane Agent as a contributor">
+          <dl class="tile-fields">
+            <div>
+              <dt>Assignee</dt>
+              <dd><span class="tile-avatar">AL</span>Adrien Lopez</dd>
+            </div>
+            <div>
+              <dt>Contributor</dt>
+              <dd><Mark size={14} />Tracklane Agent</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd><StatusIcon status="progress" />In Progress</dd>
+            </div>
+          </dl>
+        </div>
+        <h3>Delegate issues, not accountability</h3>
+        <p>An agent works on the issue as a contributor. The person who assigned it stays the owner.</p>
+      </article>
+      <article>
+        <div class="tile-art" role="img" aria-label="An issue's activity feed with updates from people and agents">
+          <ol class="tile-feed">
+            {
+              tiles.activity.map((row) => (
+                <li>
+                  <strong>{row.who}</strong> {row.did} {row.what}
+                  <span>{row.when}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <h3>Stay in the loop every step of the way</h3>
+        <p>Every move an agent makes lands in the issue's activity, beside the team's own updates.</p>
+      </article>
+      <article>
+        <div class="tile-art" role="img" aria-label="Four mobile issues assigned to Triage Intelligence at once">
+          <ul class="tile-batch">
+            {
+              tiles.batch.map((issue) => (
+                <li>
+                  <StatusIcon status="todo" />
+                  <span class="issue-id">{issue.id}</span>
+                  <span class="issue-title">{issue.title}</span>
+                  <Mark size={14} />
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <h3>Orchestrate tasks at scale</h3>
+        <p>Select a batch of issues and hand them to an agent in one step. Each one moves on its own.</p>
+      </article>
+    </div>
+  </Section>
+
+  <Section>
+    <Pair>
+      <Heading>Agents for every use case</Heading>
+      <Lead>Tracklane ships with three agents. Each one starts working the day you turn it on.</Lead>
+    </Pair>
+    <ul class="agent-cards">
+      {
+        builtIn.map((agent) => (
+          <li>
+            <Mark size={20} />
+            <h3>{agent.name}</h3>
+            <p>{agent.about}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section>
+    <Copy align="center">
+      <Heading>Create your own agents</Heading>
+      <Lead>Connect an agent through the API and give it the same access as a teammate.</Lead>
+      <Actions>
+        <LinkButton variant="primary" href={href.signup}>Start building</LinkButton>
+        <LinkButton variant="secondary" href={changelogHref()}>Read the changelog</LinkButton>
+      </Actions>
+    </Copy>
+  </Section>
+</Base>

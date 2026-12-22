@@ -160,6 +160,8 @@ Look the need up here before you write a part by hand. Paths are under
 | A success or a refusal answered with motion | `burst`, `success-check`                      | `Burst`, `shake`, `SuccessCheck` from `/feedback`                                            |
 | Work still running, an answer arriving      | `shimmer`, `stream-text`                      | `Shimmer`, `StreamText` from `/feedback`                                                     |
 | Items that enter, leave or reorder          | `motion-list`                                 | `MotionList` from `/feedback`; `listMotion` from `@risinghq/ui/flip`                         |
+| A conversation with an agent                | `chat`                                        | `Chat`, `Message`, `ChatNote`, `TypingIndicator`, `Reasoning`, `ToolCall` from `/chat`       |
+| A message field, reactions on a message     | `composer`, `reactions`                       | `Composer`, `Reactions` from `/chat`                                                         |
 | A region that scrolls                       | `scroll-area`                                 | `ScrollArea` from `/scroll-area`                                                             |
 | The reader's theme                          | `theme-select`                                | `ThemeSelect` from `/prefs`                                                                  |
 

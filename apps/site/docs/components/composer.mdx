@@ -1,0 +1,59 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/composer/basic.tsx";
+
+## Example
+
+A composer is the field where a message is written. It grows with its text and
+sends on Enter. Shift+Enter starts a new line, and the Enter that ends an input
+method's composition does not send. Toolbar controls go in its children.
+
+<Live name="composer/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { Composer } from "@risinghq/ui/solid/chat";
+
+<Composer
+  label="Message"
+  value={draft()}
+  onValueChange={setDraft}
+  busy={answering()}
+  onSend={send}
+  onStop={stop}
+>
+  <button data-slot="composer-tool" type="button" aria-label="Attach files">
+    <Plus />
+  </button>
+</Composer>;
+```
+
+| Prop            | Default | Sets                                                         |
+| --------------- | ------- | ------------------------------------------------------------ |
+| `label`         |         | The field's name for assistive tech.                         |
+| `value`         |         | The text.                                                    |
+| `onValueChange` |         | Runs on each edit.                                           |
+| `onSend`        |         | Runs on Enter or the send button when the text is not blank. |
+| `busy`          | `false` | True while the agent answers: send turns into stop.          |
+| `onStop`        |         | Runs on the stop button.                                     |
+| `placeholder`   |         | The field's placeholder.                                     |
+| `sendLabel`     | `Send`  | The send button's label.                                     |
+| `stopLabel`     | `Stop`  | The stop button's label while busy.                          |
+| `disabled`      | `false` | Disables the field and the button.                           |
+
+The field grows up to `--composer-max`, then scrolls. The send and stop icons
+swap in place.
+
+## Markup
+
+```html
+<form data-slot="composer">
+  <textarea data-slot="composer-input" aria-label="Message"></textarea>
+  <div data-slot="composer-toolbar">
+    <button data-slot="composer-tool" aria-label="Attach files">..</button>
+    <button data-slot="composer-send" aria-label="Send">..</button>
+  </div>
+</form>
+```

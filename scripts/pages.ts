@@ -218,12 +218,30 @@ function badFocus(): string | undefined {
     box.width * box.height < 4
   )
     return `focus lands on hidden ${name}`;
-  const style = getComputedStyle(at);
-  const isRinged =
-    (style.outlineStyle !== "none" &&
-      Number.parseFloat(style.outlineWidth) > 0) ||
-    style.boxShadow !== "none";
-  return isRinged ? undefined : `focus shows no ring on ${name}`;
+  const ringOf = (el: Element) => {
+    const style = getComputedStyle(el);
+    const outline =
+      style.outlineStyle !== "none" &&
+      Number.parseFloat(style.outlineWidth) > 0;
+    return outline || style.boxShadow !== "none"
+      ? `${style.outlineStyle} ${style.outlineWidth} ${style.boxShadow}`
+      : undefined;
+  };
+  if (ringOf(at)) return undefined;
+  // A field set in a box, like a chat composer, lets the box draw the ring.
+  // It counts only when the box draws it because of the focus, so a shadow the
+  // box always has does not pass.
+  const boxes: Element[] = [];
+  for (let el = at.parentElement; el && boxes.length < 3; el = el.parentElement)
+    boxes.push(el);
+  const focused = boxes.map(ringOf);
+  (at as HTMLElement).blur();
+  const blurred = boxes.map(ringOf);
+  (at as HTMLElement).focus({ preventScroll: true });
+  const isDrawn = boxes.some(
+    (_, i) => focused[i] !== undefined && focused[i] !== blurred[i],
+  );
+  return isDrawn ? undefined : `focus shows no ring on ${name}`;
 }
 
 /** Tabs through the first stops of the page and reports each bad focus. */

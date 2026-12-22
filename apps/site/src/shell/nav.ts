@@ -168,12 +168,22 @@ export const NAV: Group[] = [
           "Line and bar chart",
           "Values over time or by category, with a readout on hover and keys.",
         ],
+        [
+          "chat",
+          "Chat",
+          "A conversation with an agent: messages, reasoning and tool calls.",
+        ],
         ["checkbox", "Checkbox", "A choice to turn on or off in a form."],
         ["code-block", "Code block", "Code to read or copy, in a mono box."],
         ["collapsible", "Collapsible", "One panel shown and hidden in place."],
         ["color-field", "Color field", "A color typed or picked from a panel."],
         ["combobox", "Combobox", "Search a list and keep one value."],
         ["command", "Command", "Run an action from a filtered list."],
+        [
+          "composer",
+          "Composer",
+          "A message field that grows and sends on Enter.",
+        ],
         [
           "contents",
           "Contents",
@@ -245,6 +255,11 @@ export const NAV: Group[] = [
         ["popover", "Popover", "A panel anchored to its trigger."],
         ["progress", "Progress", "How far a task has run."],
         ["radio-group", "Radio group", "One of a few options, all in view."],
+        [
+          "reactions",
+          "Reactions",
+          "Emoji chips with counts and a picker to add one.",
+        ],
         [
           "scroll-area",
           "Scroll area",

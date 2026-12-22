@@ -21,6 +21,11 @@ export function Header(props: { path: string }) {
       links={
         <>
           <li>
+            <a href={href.agents} aria-current={current(href.agents)}>
+              Agents
+            </a>
+          </li>
+          <li>
             <a href={href.home} aria-current={current(href.home)}>
               Pricing
             </a>

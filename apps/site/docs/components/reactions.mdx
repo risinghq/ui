@@ -1,0 +1,54 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/reactions/basic.tsx";
+
+## Example
+
+Reactions are emoji chips under a message. A chip toggles the reader's own
+reaction, and the add button opens a picker. Counts roll to their new value, and
+chips enter, leave and slide as the list changes.
+
+<Live name="reactions/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { Reactions } from "@risinghq/ui/solid/chat";
+
+<Reactions
+  reactions={[{ emoji: "🎉", label: "Party", count: 4, mine: true }]}
+  options={[
+    { emoji: "👍", label: "Thumbs up" },
+    { emoji: "🎉", label: "Party" },
+  ]}
+  onToggle={toggle}
+/>;
+```
+
+| Prop        | Default        | Sets                                                    |
+| ----------- | -------------- | ------------------------------------------------------- |
+| `reactions` |                | The chips: `emoji`, `label`, `count` and `mine`.        |
+| `options`   |                | What the picker offers: `emoji` and `label`.            |
+| `onToggle`  |                | Runs with the emoji of a clicked chip or picked option. |
+| `addLabel`  | `Add reaction` | The add button's label.                                 |
+
+A chip with `mine` is pressed. A chip whose count reaches zero leaves. The
+picker's options pop in one after another over `--duration-spring`. With reduced
+motion or `data-motion="off"` nothing moves.
+
+## Markup
+
+```html
+<div data-slot="reactions">
+  <button data-slot="reaction" aria-pressed="true">
+    <span data-slot="reaction-emoji" role="img" aria-label="Party">🎉</span> 4
+  </button>
+  <button data-slot="reaction" aria-label="Add reaction">..</button>
+</div>
+<div data-slot="reaction-options">
+  <button data-slot="reaction-option" aria-label="Party" style="--i: 0">
+    🎉
+  </button>
+</div>
+```

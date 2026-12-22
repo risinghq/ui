@@ -1,0 +1,96 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/chat/basic.tsx";
+
+## Example
+
+A chat lays out a conversation with an agent. The agent types, thinks, calls a
+tool, then streams its answer. Ask a question below, or stop the answer while it
+runs.
+
+<Live name="chat/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import {
+  Chat,
+  ChatNote,
+  Message,
+  Reasoning,
+  ToolCall,
+  TypingIndicator,
+} from "@risinghq/ui/solid/chat";
+import { StreamText } from "@risinghq/ui/solid/feedback";
+
+<Chat label="Conversation with the agent">
+  <Message from="user">Why did the nightly sync fail?</Message>
+  <Reasoning busy={false} label="Worked for 6 sec">
+    The run log shows a 401 from the warehouse.
+  </Reasoning>
+  <ToolCall state="done" label="Read the sync log" />
+  <Message from="agent">
+    <StreamText text={answer()} streaming={streaming()} />
+  </Message>
+</Chat>;
+```
+
+| Part              | Prop        | Sets                                                       |
+| ----------------- | ----------- | ---------------------------------------------------------- |
+| `Chat`            | `label`     | The conversation's name for assistive tech.                |
+| `Message`         | `from`      | `user` sits in a bubble on the end side; `agent` is plain. |
+| `ChatNote`        | `icon`      | An icon before a quiet line between messages.              |
+| `TypingIndicator` | `label`     | The text read by assistive tech. Default `Typing`.         |
+| `Reasoning`       | `busy`      | True while the agent thinks: the summary shimmers.         |
+| `Reasoning`       | `label`     | The summary once done, such as `Worked for 8 sec`.         |
+| `Reasoning`       | `busyLabel` | The summary while busy. Default `Thinking…`.               |
+| `ToolCall`        | `state`     | `running`, `done` or `error`.                              |
+| `ToolCall`        | `label`     | What the tool does.                                        |
+
+`Reasoning` and `ToolCall` are `details` elements: the summary opens them with a
+click, Enter or Space. Their children are the folded body.
+
+The chat is a `log` region, so a screen reader announces new entries. New
+entries fade in over `--duration-slow`, typing dots pulse, and the chevrons turn
+over `--duration`. With reduced motion or `data-motion="off"` nothing moves.
+
+## Scripted replies
+
+`timeline` from `@risinghq/ui/timeline` runs a demo's steps at set times and
+drops the rest when the user stops it:
+
+```ts
+import { timeline } from "@risinghq/ui/timeline";
+
+const steps = timeline();
+onCleanup(steps.cancel);
+
+steps.at(500, () => setPhase("thinking"));
+steps.at(2900, () => setPhase("answer"));
+stopButton.onclick = steps.cancel;
+```
+
+## Markup
+
+```html
+<div data-slot="chat" role="log" aria-label="Conversation">
+  <article data-slot="message" data-from="user">..</article>
+  <p data-slot="chat-note">..</p>
+  <details data-slot="reasoning">
+    <summary data-slot="reasoning-summary">
+      .. <span data-slot="chat-chevron"></span>
+    </summary>
+    <div data-slot="reasoning-body">..</div>
+  </details>
+  <details data-slot="tool-call" data-state="done">
+    <summary data-slot="tool-call-summary">
+      <span data-slot="tool-call-icon"></span> ..
+    </summary>
+    <div data-slot="tool-call-body">..</div>
+  </details>
+  <span data-slot="typing" role="status">
+    <span data-slot="typing-dot" style="--i: 0"></span> ..
+  </span>
+</div>
+```

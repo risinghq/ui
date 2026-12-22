@@ -20,6 +20,7 @@
 @import "./media.css";
 @import "./motion.css";
 @import "./feedback.css";
+@import "./chat.css";
 @import "./scroll.css";
 
 @theme inline {
