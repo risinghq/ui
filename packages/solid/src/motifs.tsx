@@ -1,7 +1,8 @@
 // Motifs: a word rotator, polaroid photos, a marquee, a number ticker, a
-// number roll and a word reveal, painted by the theme's motifs.css and
-// motion.css. The behaviour is @risinghq/ui/rotator, @risinghq/ui/polaroids,
-// @risinghq/ui/ticker and @risinghq/ui/roll.
+// number roll, scrambled text and a word reveal, painted by the theme's
+// motifs.css and motion.css. The behaviour is @risinghq/ui/rotator,
+// @risinghq/ui/polaroids, @risinghq/ui/ticker, @risinghq/ui/roll and
+// @risinghq/ui/scramble.
 
 import {
   polaroidStack,
@@ -10,6 +11,7 @@ import {
 } from "@risinghq/ui/polaroids";
 import { ROLL_FACES, rollCells } from "@risinghq/ui/roll";
 import { rotator } from "@risinghq/ui/rotator";
+import { scramble } from "@risinghq/ui/scramble";
 import { ticker } from "@risinghq/ui/ticker";
 
 import "@risinghq/ui/theme/motifs.css";
@@ -275,6 +277,53 @@ export function NumberRoll(props: NumberRollProps): JSX.Element {
           )}
         </For>
       </span>
+    </span>
+  );
+}
+
+export type ScrambleTextProps = {
+  text: string;
+  /** Milliseconds until a new text settles. Defaults to 500. */
+  duration?: number;
+  class?: string;
+};
+
+/**
+ * Text that resolves out of random glyphs each time it changes, as a caption
+ * does when its scene changes. The first render is still, and assistive tech
+ * reads only the final text.
+ */
+export function ScrambleText(props: ScrambleTextProps): JSX.Element {
+  const [value, setValue] = createSignal<HTMLElement>();
+  let first = true;
+  createEffect(
+    () => ({ el: value(), duration: props.duration }),
+    ({ el, duration }) => {
+      if (!el) return undefined;
+      if (first) {
+        first = false;
+        return undefined;
+      }
+      return scramble(el, el.textContent ?? "", { duration });
+    },
+  );
+
+  return (
+    <span data-slot="scramble" class={props.class}>
+      <span data-slot="visually-hidden">{props.text}</span>
+      {/* scramble() rewrites the text, so a new text renders a new element. */}
+      {renderScramble(props.text, setValue)}
+    </span>
+  );
+}
+
+function renderScramble(
+  text: string,
+  ref: (el: HTMLElement) => void,
+): JSX.Element {
+  return (
+    <span data-slot="scramble-value" aria-hidden="true" ref={ref}>
+      {text}
     </span>
   );
 }

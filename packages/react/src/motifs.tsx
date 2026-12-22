@@ -1,7 +1,8 @@
 // Motifs: a word rotator, polaroid photos, a marquee, a number ticker, a
-// number roll and a word reveal, painted by the theme's motifs.css and
-// motion.css. The behaviour is @risinghq/ui/rotator, @risinghq/ui/polaroids,
-// @risinghq/ui/ticker and @risinghq/ui/roll.
+// number roll, scrambled text and a word reveal, painted by the theme's
+// motifs.css and motion.css. The behaviour is @risinghq/ui/rotator,
+// @risinghq/ui/polaroids, @risinghq/ui/ticker, @risinghq/ui/roll and
+// @risinghq/ui/scramble.
 
 import {
   polaroidStack,
@@ -10,12 +11,14 @@ import {
 } from "@risinghq/ui/polaroids";
 import { ROLL_FACES, rollCells } from "@risinghq/ui/roll";
 import { rotator } from "@risinghq/ui/rotator";
+import { scramble } from "@risinghq/ui/scramble";
 import { ticker } from "@risinghq/ui/ticker";
 
 import "@risinghq/ui/theme/motifs.css";
 import {
   Fragment,
   useCallback,
+  useRef,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -282,6 +285,46 @@ export function NumberTicker({
     >
       <span data-slot="visually-hidden">{text}</span>
       <span data-slot="ticker-value" aria-hidden="true">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+export type ScrambleTextProps = {
+  text: string;
+  /** Milliseconds until a new text settles. Defaults to 500. */
+  duration?: number;
+  className?: string;
+};
+
+/**
+ * Text that resolves out of random glyphs each time it changes, as a caption
+ * does when its scene changes. The first render is still, and assistive tech
+ * reads only the final text.
+ */
+export function ScrambleText({ text, duration, className }: ScrambleTextProps) {
+  const mounted = useRef(false);
+  const attach = useCallback(
+    (el: HTMLElement) => {
+      if (!mounted.current) {
+        mounted.current = true;
+        return undefined;
+      }
+      return scramble(el, text, { duration });
+    },
+    [text, duration],
+  );
+  return (
+    <span data-slot="scramble" className={className}>
+      <span data-slot="visually-hidden">{text}</span>
+      {/* scramble() rewrites the text, so a new text remounts it. */}
+      <span
+        key={text}
+        data-slot="scramble-value"
+        aria-hidden="true"
+        ref={attach}
+      >
         {text}
       </span>
     </span>

@@ -1,0 +1,44 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/scramble-text/basic.tsx";
+
+## Example
+
+Scrambled text resolves out of random glyphs, left to right, each time its text
+changes. Use it for a short caption that names the current scene of a strip or a
+film. The first render is still, spaces stay in place, and with motion off the
+new text shows at once. Screen readers read only the final text.
+
+<Live name="scramble-text/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { ScrambleText } from "@risinghq/ui/solid/motifs";
+
+<p aria-live="polite">
+  <ScrambleText text={scene().caption} />
+</p>;
+```
+
+| Prop       | Default | Sets                                   |
+| ---------- | ------- | -------------------------------------- |
+| `text`     |         | The text shown.                        |
+| `duration` | `500`   | Milliseconds until a new text settles. |
+
+Outside a component, `scramble(el, text, { duration })` from
+`@risinghq/ui/scramble` writes `text` into `el` the same way and returns a
+function that ends it at the final text. Hide that element from assistive tech
+and name the text beside it.
+
+## Markup
+
+```html
+<span data-slot="scramble">
+  <span data-slot="visually-hidden">Draft the release notes</span>
+  <span data-slot="scramble-value" aria-hidden="true"
+    >Draft t#e r/l%a$e n*t@s</span
+  >
+</span>
+```
