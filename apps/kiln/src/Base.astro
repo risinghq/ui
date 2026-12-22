@@ -1,6 +1,8 @@
 ---
 import "./brand.css";
 import "./site.css";
+import "./sections.css";
+import { GlyphField } from "@risinghq/ui/solid/art";
 import { SkipLink } from "@risinghq/ui/solid/shell";
 import { footerColumns, href } from "./data/site.ts";
 import { Header } from "./Header.tsx";
@@ -32,7 +34,11 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
     </main>
     <footer class="site-footer">
       <div class="footer-columns">
-        <a class="footer-mark" href={href.home} aria-label="Kiln, home"><Mark size={20} /></a>
+        <div class="footer-brand">
+          <a href={href.home}><Mark size={28} />Kiln</a>
+          <p>The web, ready for your agents.</p>
+          <p class="footer-state">All systems normal</p>
+        </div>
         {
           footerColumns.map((column) => (
             <section>
@@ -49,6 +55,7 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
       <div class="footer-bottom">
         <span>Kiln is not a real company. Its site is a demo of @risinghq/ui.</span>
       </div>
+      <GlyphField class="footer-sky" cols={260} rows={16} seed={8} scale={22} pattern="cloud" />
     </footer>
   </body>
 </html>

@@ -5,12 +5,14 @@ interface Props {
   of?: number;
   label?: string;
   class?: string;
+  /** The anchor other pages link to. */
+  id?: string;
 }
-const { n, of = 9, label, class: extra } = Astro.props;
+const { n, of = 9, label, class: extra, id } = Astro.props;
 const pad = (value: number) => String(value).padStart(2, "0");
 ---
 
-<section class:list={["band", extra]}>
+<section class:list={["band", extra]} id={id}>
   <div class="frame">
     {
       label && (

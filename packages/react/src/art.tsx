@@ -113,9 +113,18 @@ export type FeatureTileProps = Omit<ComponentProps<"article">, "title"> & {
   /** How many columns the tile takes. */
   span?: 1 | 2 | 3;
   level?: 2 | 3 | 4;
+  /** A small label over the title, such as an icon and two words. */
+  eyebrow?: ReactNode;
+  /** Below the words, the picture runs to the tile's edges. */
+  art?: "above" | "below";
+  /** The link's words. Without them the link is an arrow. */
+  more?: string;
+  /** Centres the words. An arrow link has no room beside centred words, so
+   * pass `more` for a tile that links. */
+  align?: "start" | "center";
 };
 
-/** A picture over a title and one sentence. The children are the picture. */
+/** A picture with a title and one sentence. The children are the picture. */
 export function FeatureTile({
   title,
   text,
@@ -123,18 +132,37 @@ export function FeatureTile({
   badge,
   span,
   level = 3,
+  eyebrow,
+  art = "above",
+  more,
+  align = "start",
   children,
   ...rest
 }: FeatureTileProps) {
   const Heading = `h${level}` as const;
+  const below = art === "below";
+  const picture = <div data-slot="feature-art">{children}</div>;
   return (
-    <article {...rest} data-slot="feature-tile" data-span={span}>
+    <article
+      {...rest}
+      data-slot="feature-tile"
+      data-span={span}
+      data-art={below ? "below" : undefined}
+      data-align={align === "center" ? "center" : undefined}
+    >
       {badge ? <span data-slot="feature-badge">{badge}</span> : null}
-      <div data-slot="feature-art">{children}</div>
+      {below ? null : picture}
       <div data-slot="feature-caption">
+        {eyebrow ? <span data-slot="feature-eyebrow">{eyebrow}</span> : null}
         <Heading>{title}</Heading> <p>{text}</p>
+        {href && more ? (
+          <a data-slot="feature-more" href={href}>
+            {more}
+          </a>
+        ) : null}
       </div>
-      {href ? (
+      {below ? picture : null}
+      {href && !more ? (
         <a data-slot="feature-link" href={href} aria-label={title}>
           <svg
             viewBox="0 0 16 16"

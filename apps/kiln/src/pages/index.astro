@@ -1,30 +1,41 @@
 ---
 import { LinkButton } from "@risinghq/ui/solid/button";
+import { FeatureGrid, FeatureTile } from "@risinghq/ui/solid/art";
+import { Icon } from "@risinghq/ui/solid/icon";
+import { Activity, CircleHelp, Database, Lightbulb, Plug, ScanLine, Search, Sparkles, Users } from "lucide";
 import Band from "../Band.astro";
 import Base from "../Base.astro";
 import { CodeTabs } from "../CodeTabs.tsx";
 import { Connect } from "../Connect.tsx";
 import { Faq } from "../Faq.tsx";
-import Flame from "../Flame.astro";
 import { Run } from "../Run.tsx";
 import { ScrapePreview } from "../ScrapePreview.tsx";
 import { Testimonials } from "../Testimonials.tsx";
 import { UseCases } from "../UseCases.tsx";
-import { actions, coverage, latency, parts, products, pulls } from "../data/home.ts";
 import { href } from "../data/site.ts";
-
-const customers = ["Northfold", "Quillmate", "Brightwater", "Larchline", "Paperkite", "Tidewell"];
-const sources = ["News", "Docs", "Research papers", "Product pages", "Forums", "Changelogs", "Filings"];
-const lead = Math.max(...coverage.map((row) => row.value));
+import Archive from "../sections/Archive.astro";
+import Closing from "../sections/Closing.astro";
+import { ConnectMenu } from "../sections/ConnectMenu.tsx";
+import Corners from "../sections/Corners.astro";
+import HardParts from "../sections/HardParts.astro";
+import Heading from "../sections/Heading.astro";
+import { Logos } from "../sections/Logos.tsx";
+import Performance from "../sections/Performance.astro";
+import Repo from "../sections/Repo.astro";
 ---
 
 <Base title="Kiln · The web, ready for your agents" description="Kiln searches, scrapes and crawls the web and returns clean Markdown or JSON for AI agents.">
   <section class="band hero">
     <div class="frame">
+      <Corners labels={["200 OK", "SCRAPE", ".JSON", ".MD"]} />
       <div class="hero-card">
-        <span class="chip">The Archive is open to every plan</span>
+        <a class="chip" href="#archive">The Archive is open to every plan</a>
         <h1 data-slot="heading" data-size="display">Turn the web into <span class="heat">fuel</span> for your agents</h1>
         <p data-slot="lead">Search, scrape and crawl any site. Kiln returns clean Markdown and JSON your model can read.</p>
+        <div class="hero-actions">
+          <LinkButton href={href.signup} variant="primary">Start for free</LinkButton>
+          <ConnectMenu client:load />
+        </div>
         <Run client:load />
       </div>
       <div class="hero-stage">
@@ -34,176 +45,78 @@ const lead = Math.max(...coverage.map((row) => row.value));
   </section>
 
   <Band>
-    <div class="logos">
-      <p>Trusted by teams building agents</p>
-      <ul>
-        {customers.map((name) => <li>{name}</li>)}
-      </ul>
-    </div>
+    <Logos client:visible />
   </Band>
 
-  <Band n={1} label="Use cases">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">One API for every job that <span class="heat">reads the web</span></h2>
-      <p data-slot="lead">Pick a job to see the run Kiln does for it.</p>
-    </div>
-    <div class="frame-pad">
-      <UseCases client:visible />
-    </div>
+  <Band n={1} label="Use cases" id="use-cases">
+    <Heading icon={Lightbulb} eyebrow="What people build" seed={2} lead="Pick a job to see the run Kiln does for it.">
+      One API for every job that <span class="heat">reads the web</span>
+    </Heading>
+    <UseCases client:visible />
   </Band>
 
-  <Band n={2} label="Products">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">Search, scrape and read the <span class="heat">Archive</span></h2>
-      <p data-slot="lead">Three endpoints cover finding a page, reading it, and reading it again fast.</p>
-    </div>
-    <div class="cells">
-      {
-        products.map((item) => (
-          <div>
-            <h3>{item.name}</h3>
-            <p>{item.body}</p>
-          </div>
-        ))
-      }
-    </div>
-    <div class="frame-pad">
-      <CodeTabs client:visible />
-    </div>
+  <Band n={2} label="Products" id="products">
+    <Heading icon={Sparkles} eyebrow="Three endpoints" seed={6} lead="Find a page, read it, and read it again fast.">
+      Search, scrape and read the <span class="heat">Archive</span>
+    </Heading>
+    <FeatureGrid columns={3} class="tiles products">
+      <FeatureTile title="Search" text="Search the web and get the full content of every result." href="#use-cases">
+        <Icon icon={Search} />
+      </FeatureTile>
+      <FeatureTile title="Scrape" text="Turn any URL into clean Markdown, JSON or a screenshot." href={href.scrape}>
+        <Icon icon={ScanLine} />
+      </FeatureTile>
+      <FeatureTile title="The Archive" text="Read billions of pages Kiln has already fetched." href="#archive">
+        <Icon icon={Database} />
+      </FeatureTile>
+    </FeatureGrid>
+    <CodeTabs client:visible />
   </Band>
 
-  <Band n={3} label="The Archive">
-    <div class="archive">
-      <h2 data-slot="heading" data-size="section">Billions of pages, already fetched</h2>
-      <p data-slot="lead">The Archive answers from pages Kiln has read before, in milliseconds, and pays the sites they came from.</p>
-      <ul>
-        {sources.map((source) => <li>{source}</li>)}
-      </ul>
-      <LinkButton href={href.pricing} variant="secondary">See Archive pricing</LinkButton>
-    </div>
+  <Band n={3} label="The Archive" id="archive">
+    <Archive />
   </Band>
 
-  <Band n={4} label="Connect">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">Your agent sets itself up</h2>
-      <p data-slot="lead">Install Kiln with one command, or hand your agent the onboarding file.</p>
-    </div>
+  <Band n={4} label="Connect" id="connect">
+    <Heading icon={Plug} eyebrow="Agent ready" seed={11} lead="Install Kiln with one command, or hand your agent the onboarding file.">
+      Your agent <span class="heat">sets itself up</span>
+    </Heading>
     <Connect client:visible />
   </Band>
 
-  <Band n={5} label="Performance">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">Reads the pages <span class="heat">others miss</span></h2>
-      <p data-slot="lead">Share of 1,000 hard pages each scraper returned in full.</p>
-    </div>
-    <div class="bars">
-      {
-        coverage.map((row) => (
-          <div>
-            <span>{row.name}</span>
-            <div class="bar" data-lead={row.value === lead ? "" : undefined}>
-              <span style={`inline-size: ${row.value}%`}>{row.value}%</span>
-            </div>
-          </div>
-        ))
-      }
-    </div>
-    <table class="table">
-      <caption class="frame-pad">Median time in milliseconds, per page</caption>
-      <thead>
-        <tr><th scope="col">Page</th><th scope="col" data-num>Crawl</th><th scope="col" data-num>Scrape</th></tr>
-      </thead>
-      <tbody>
-        {
-          latency.map((row) => (
-            <tr>
-              <th scope="row">{row.url}</th>
-              <td data-num>{row.crawl}</td>
-              <td data-num>{row.scrape}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
+  <Band n={5} label="Performance" id="performance">
+    <Heading icon={Activity} eyebrow="Built to outperform" seed={14} lead="Coverage, speed and token cost, measured on pages that fight back.">
+      Reads the pages <span class="heat">others miss</span>
+    </Heading>
+    <Performance />
   </Band>
 
   <Band n={6} label="Built for the web">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">Handles the parts of the web that break scrapers</h2>
-    </div>
-    <div class="cells" style="--cells-max: 3">
-      {
-        parts.map((part) => (
-          <div>
-            <h3>{part.title}</h3>
-            <p>{part.body}</p>
-          </div>
-        ))
-      }
-    </div>
-    <div class="frame-pad intro">
-      <h3 data-slot="heading" data-size="item">Act on the page before Kiln reads it</h3>
-    </div>
-    <ul class="actions-grid">
-      {
-        actions.map((action) => (
-          <li>
-            <code>{action.type}</code>
-            {action.label}
-          </li>
-        ))
-      }
-    </ul>
+    <Heading icon={Sparkles} eyebrow="Already handled" seed={17} lead="Files, slow pages, logins and blocks, without a line of your own code.">
+      We handle <span class="heat">the hard parts</span>
+    </Heading>
+    <HardParts />
   </Band>
 
   <Band n={7} label="Customers">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">Teams ship agents on Kiln</h2>
-    </div>
+    <Heading icon={Users} eyebrow="Customers" seed={19} lead="What teams say after they move their agents to Kiln.">
+      Teams <span class="heat">ship agents</span> on Kiln
+    </Heading>
     <Testimonials client:visible />
   </Band>
 
-  <Band n={8} label="Open source">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">The core scraper is open source</h2>
-      <p data-slot="lead">Read the code, file an issue, or send a fix. Recent pull requests:</p>
-    </div>
-    <div class="pulls">
-      <ol>
-        {
-          pulls.map((pull) => (
-            <li>
-              {pull.title}
-              <span>
-                #{pull.number} · {pull.state}
-              </span>
-            </li>
-          ))
-        }
-      </ol>
-      <a class="more" href={href.github}>Browse the source on GitHub</a>
-    </div>
+  <Band n={8} label="Open source" id="open-source">
+    <Repo />
   </Band>
 
-  <Band n={9} label="FAQ">
-    <div class="frame-pad intro">
-      <h2 data-slot="heading" data-size="section">Questions, answered</h2>
-    </div>
+  <Band n={9} label="FAQ" id="faq">
+    <Heading icon={CircleHelp} eyebrow="FAQ" seed={23} lead="What Kiln reads, what it costs, and how to call it.">
+      Questions, <span class="heat">answered</span>
+    </Heading>
     <Faq client:visible />
   </Band>
 
-  <Band>
-    <div class="cta frame-pad">
-      <Flame seed={0} />
-      <div class="intro">
-        <h2 data-slot="heading" data-size="section">Light the <span class="heat">kiln</span></h2>
-        <p data-slot="lead">Start with 1,000 free credits. No card needed.</p>
-        <div data-slot="actions">
-          <LinkButton href={href.signup} variant="primary">Start for free</LinkButton>
-          <LinkButton href={href.pricing} variant="secondary">See pricing</LinkButton>
-        </div>
-      </div>
-      <Flame seed={2.4} />
-    </div>
-  </Band>
+  <Closing lead="Start with 1,000 free credits. No card needed.">
+    Light the <span class="heat">kiln</span>
+  </Closing>
 </Base>

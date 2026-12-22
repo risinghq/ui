@@ -1,0 +1,32 @@
+---
+import { LinkButton } from "@risinghq/ui/solid/button";
+import { Icon } from "@risinghq/ui/solid/icon";
+import { Flame as FlameIcon } from "lucide";
+import Flame from "../Flame.astro";
+import { href } from "../data/site.ts";
+import Corners from "./Corners.astro";
+
+interface Props {
+  lead: string;
+  seed?: number;
+}
+const { lead, seed = 0 } = Astro.props;
+---
+
+<section class="band">
+  <div class="frame closing">
+    <Corners labels={["SEARCH", "INTERACT", "CRAWL", "SCRAPE"]} />
+    <div class="closing-side"><Flame seed={seed} /></div>
+    <div class="intro frame-pad">
+      <p class="eyebrow"><Icon icon={FlameIcon} />Get started</p>
+      <h2 data-slot="heading" data-size="section"><slot /></h2>
+      <p data-slot="lead">{lead}</p>
+      <div data-slot="actions">
+        <LinkButton href={href.signup} variant="primary">Start for free</LinkButton>
+        <LinkButton href={href.pricing} variant="secondary">See our plans</LinkButton>
+      </div>
+      <a class="more" href={`${href.home}#connect`}>Are you an AI agent? See how to connect</a>
+    </div>
+    <div class="closing-side"><Flame seed={seed + 2.4} /></div>
+  </div>
+</section>

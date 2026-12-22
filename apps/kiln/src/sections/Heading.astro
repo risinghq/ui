@@ -1,0 +1,21 @@
+---
+import { GlyphField } from "@risinghq/ui/solid/art";
+import { Icon, type IconNode } from "@risinghq/ui/solid/icon";
+
+interface Props {
+  icon: IconNode;
+  eyebrow: string;
+  lead?: string;
+  /** Picks the contour lines behind the words. */
+  seed?: number;
+}
+const { icon, eyebrow, lead, seed = 1 } = Astro.props;
+---
+
+<header class="intro frame-pad">
+  <GlyphField class="intro-field" cols={150} rows={34} scale={24} seed={seed} />
+  <p class="eyebrow"><Icon icon={icon} />{eyebrow}</p>
+  <h2 data-slot="heading" data-size="section"><slot /></h2>
+  {lead && <p data-slot="lead">{lead}</p>}
+  <slot name="actions" />
+</header>

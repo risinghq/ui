@@ -1,0 +1,11 @@
+---
+interface Props {
+  /** Four words, from the top left, clockwise. */
+  labels: [string, string, string, string];
+}
+const { labels } = Astro.props;
+---
+
+<div class="corners" aria-hidden="true">
+  {labels.map((label) => <span>[ {label} ]</span>)}
+</div>

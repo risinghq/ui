@@ -1,0 +1,67 @@
+---
+import { FeatureGrid, FeatureTile } from "@risinghq/ui/solid/art";
+import { Icon } from "@risinghq/ui/solid/icon";
+import { Coins, Database, FileText, Layers, MousePointerClick, ShieldCheck, Timer } from "lucide";
+import { actions } from "../data/home.ts";
+import { href } from "../data/site.ts";
+import { Batch, Enhanced, LiveFlow, MediaDeck, Provider, SmartWait } from "./Art.tsx";
+
+interface Props {
+  /** Shows the batch queue in place of what the scrape page says elsewhere:
+   * files, waiting and the Archive's providers. */
+  scrape?: boolean;
+}
+const { scrape = false } = Astro.props;
+---
+
+<FeatureGrid class="tiles">
+  {
+    !scrape && (
+      <>
+        <FeatureTile art="below" title="Media parsing." text="PDFs, DOCX files and spreadsheets come back as text your model can read.">
+          <Fragment slot="eyebrow"><Icon icon={FileText} />Docs to data</Fragment>
+          <MediaDeck />
+        </FeatureTile>
+        <FeatureTile art="below" title="Smart wait." text="Kiln waits for the content to arrive, not for a fixed timer to run out.">
+          <Fragment slot="eyebrow"><Icon icon={Timer} />Knows the moment</Fragment>
+          <SmartWait />
+        </FeatureTile>
+      </>
+    )
+  }
+  <FeatureTile art="below" align="center" span={2} title="Live pages and an index." text="Read from the index when you want speed, or go to the page itself when you need it fresh.">
+    <Fragment slot="eyebrow"><Icon icon={Database} />Live web data</Fragment>
+    <LiveFlow />
+  </FeatureTile>
+  <FeatureTile art="below" title="Enhanced mode." text="Rotating proxies and real browsers reach the sites that turn scrapers away.">
+    <Fragment slot="eyebrow"><Icon icon={ShieldCheck} />Hard sites</Fragment>
+    <Enhanced />
+  </FeatureTile>
+  <FeatureTile art="below" title="Actions." text="Click, type, scroll and wait before Kiln reads the page.">
+    <Fragment slot="eyebrow"><Icon icon={MousePointerClick} />Interact first</Fragment>
+    <div class="window-bar"><span>example.com</span></div>
+    <ul class="actions-grid">
+      {
+        actions.map((action) => (
+          <li>
+            <span><Icon icon={action.icon} /></span>
+            {action.label}
+          </li>
+        ))
+      }
+    </ul>
+  </FeatureTile>
+  {
+    scrape ? (
+      <FeatureTile art="below" align="center" span={2} title="Thousands of URLs." text="Send one batch and Kiln runs it in parallel, then posts each result as it lands.">
+        <Fragment slot="eyebrow"><Icon icon={Layers} />Batch scrape</Fragment>
+        <Batch />
+      </FeatureTile>
+    ) : (
+      <FeatureTile art="below" align="center" span={2} title="Data providers get paid." text="Each read from the Archive shares its revenue with the site it came from." href={`${href.home}#archive`} more="See the Archive">
+        <Fragment slot="eyebrow"><Icon icon={Coins} />How it is sourced</Fragment>
+        <Provider />
+      </FeatureTile>
+    )
+  }
+</FeatureGrid>

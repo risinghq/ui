@@ -1,61 +1,69 @@
-/** What teams build on Kiln, each with the research run it shows. */
-export const cases = [
-  {
-    value: "research",
-    label: "Market research",
-    summary: "Pull filings, news and pricing pages into one brief.",
-    run: "Market research",
-    rows: [
-      ["Company filings", 14],
-      ["News articles", 38],
-      ["Pricing pages", 9],
-      ["Product reviews", 61],
-    ],
-  },
-  {
-    value: "leads",
-    label: "Lead enrichment",
-    summary: "Turn a domain into a company profile your CRM can use.",
-    run: "Lead enrichment",
-    rows: [
-      ["Company sites", 120],
-      ["Team pages", 44],
-      ["Job posts", 73],
-      ["Press mentions", 18],
-    ],
-  },
-  {
-    value: "seo",
-    label: "SEO audits",
-    summary: "Map a site and check every page's title, links and speed.",
-    run: "SEO audit",
-    rows: [
-      ["Pages mapped", 412],
-      ["Broken links", 7],
-      ["Missing titles", 23],
-      ["Slow pages", 11],
-    ],
-  },
-  {
-    value: "agents",
-    label: "Deep research agents",
-    summary: "Give an agent search and read access to the live web.",
-    run: "Agent research",
-    rows: [
-      ["Searches run", 26],
-      ["Pages read", 154],
-      ["Sources cited", 31],
-      ["Follow-ups", 5],
-    ],
-  },
-] as const;
+import type { IconNode } from "@risinghq/ui/icon";
+import type { CodeLang } from "@risinghq/ui/solid/code";
+import {
+  Anchor,
+  BookOpen,
+  Camera,
+  Clock,
+  FileText,
+  Feather,
+  Globe,
+  Hexagon,
+  Keyboard,
+  Layers,
+  ListTree,
+  MessageSquare,
+  Moon,
+  Mountain,
+  MousePointerClick,
+  Newspaper,
+  Pointer,
+  Radio,
+  ScanLine,
+  Server,
+  Telescope,
+  Terminal,
+  TreePine,
+  Waves,
+  Wind,
+} from "lucide";
 
-export type Sample = { value: string; label: string; code: string };
+type Named = { name: string; icon: IconNode };
+
+export const customers: Named[] = [
+  { name: "Northfold", icon: Wind },
+  { name: "Quillmate", icon: Feather },
+  { name: "Brightwater", icon: Waves },
+  { name: "Larchline", icon: TreePine },
+  { name: "Paperkite", icon: Mountain },
+  { name: "Tidewell", icon: Anchor },
+  { name: "Hollowbrook", icon: Moon },
+  { name: "Ledgerline", icon: Hexagon },
+];
+
+/** The kinds of page the Archive holds. */
+export const sources: Named[] = [
+  { name: "News", icon: Newspaper },
+  { name: "Docs", icon: BookOpen },
+  { name: "Research papers", icon: Telescope },
+  { name: "Product pages", icon: Globe },
+  { name: "Forums", icon: MessageSquare },
+  { name: "Changelogs", icon: ListTree },
+  { name: "Filings", icon: FileText },
+];
+
+export type Sample = {
+  value: string;
+  label: string;
+  lang: CodeLang;
+  code: string;
+};
 
 export const samples: Sample[] = [
   {
     value: "python",
     label: "Python",
+    lang: "python",
     code: `from kiln import Kiln
 
 app = Kiln(api_key="kl-YOUR-KEY")
@@ -69,6 +77,7 @@ print(doc.markdown)`,
   {
     value: "node",
     label: "Node.js",
+    lang: "ts",
     code: `import Kiln from "@kiln/sdk";
 
 const app = new Kiln({ apiKey: "kl-YOUR-KEY" });
@@ -81,6 +90,7 @@ console.log(doc.markdown);`,
   {
     value: "curl",
     label: "cURL",
+    lang: "bash",
     code: `curl -X POST https://api.kiln.example/v2/scrape \\
   -H "Authorization: Bearer kl-YOUR-KEY" \\
   -H "Content-Type: application/json" \\
@@ -92,6 +102,7 @@ console.log(doc.markdown);`,
   {
     value: "cli",
     label: "CLI",
+    lang: "bash",
     code: `npx kiln-cli scrape https://example.com/pricing \\
   --format markdown,links`,
   },
@@ -112,73 +123,41 @@ export const output = `{
   }
 }`;
 
-/** The three ways in, shown as cards above the code. */
-export const products = [
-  {
-    name: "Search",
-    body: "Search the web and get the full content of every result.",
-  },
-  {
-    name: "Scrape",
-    body: "Turn any URL into clean Markdown, JSON or a screenshot.",
-  },
-  {
-    name: "The Archive",
-    body: "Read billions of pages Kiln has already fetched, in milliseconds.",
-  },
-];
-
-/** Coverage on a public benchmark of 1,000 hard pages. */
-export const coverage = [
+/** Coverage on a public benchmark of 1,000 hard pages. A row without an icon
+ * is Kiln's own. */
+export const coverage: { name: string; value: number; icon?: IconNode }[] = [
   { name: "Kiln", value: 96 },
-  { name: "Scraper A", value: 79 },
-  { name: "Scraper B", value: 75 },
+  { name: "Browser farm", value: 79, icon: Server },
+  { name: "Plain request", value: 61, icon: Terminal },
 ];
 
 export const latency = [
-  { url: "example.com/blog", crawl: 312, scrape: 188 },
-  { url: "example.org/docs", crawl: 401, scrape: 214 },
-  { url: "example.net/news", crawl: 356, scrape: 197 },
-  { url: "example.com/shop", crawl: 489, scrape: 251 },
+  { host: "example.com", path: "/blog", crawl: 312, scrape: 188 },
+  { host: "example.org", path: "/docs", crawl: 401, scrape: 214 },
+  { host: "example.net", path: "/news", crawl: 356, scrape: 197 },
+  { host: "example.com", path: "/shop", crawl: 489, scrape: 251 },
+  { host: "example.org", path: "/jobs", crawl: 344, scrape: 203 },
 ];
 
-export const parts = [
-  {
-    title: "Media parsing",
-    body: "PDFs, DOCX files and images come back as text.",
-  },
-  {
-    title: "Smart wait",
-    body: "Kiln waits for the content, not for a fixed timer.",
-  },
-  {
-    title: "Live web data",
-    body: "Every request reads the page as it is now.",
-  },
-  {
-    title: "Enhanced mode",
-    body: "Rotating proxies and browsers for the hardest sites.",
-  },
-  {
-    title: "Actions",
-    body: "Click, type, scroll and wait before Kiln reads the page.",
-  },
-  {
-    title: "Data providers get paid",
-    body: "Archive reads share revenue with the sites they came from.",
-  },
+/** A page's parts, by share of its tokens, and whether Kiln keeps them. */
+export const tokens = [
+  { tag: "<nav>", width: 72, kept: false },
+  { tag: "<h1>", width: 34, kept: true },
+  { tag: "<aside>", width: 88, kept: false },
+  { tag: "<p>", width: 46, kept: true },
+  { tag: "<footer>", width: 80, kept: false },
 ];
 
-/** Each action a scrape can run first, with its type in the API. */
-export const actions = [
-  { label: "Click", type: "click" },
-  { label: "Type", type: "write" },
-  { label: "Scroll", type: "scroll" },
-  { label: "Wait", type: "wait" },
-  { label: "Press key", type: "press" },
-  { label: "Screenshot", type: "screenshot" },
-  { label: "Run script", type: "executeJavascript" },
-  { label: "Scrape", type: "scrape" },
+/** Each action a scrape can run before it reads the page. */
+export const actions: { label: string; icon: IconNode }[] = [
+  { label: "Click", icon: MousePointerClick },
+  { label: "Scroll", icon: Layers },
+  { label: "Type", icon: Keyboard },
+  { label: "Wait", icon: Clock },
+  { label: "Hover", icon: Pointer },
+  { label: "Press key", icon: Radio },
+  { label: "Screenshot", icon: Camera },
+  { label: "Scrape", icon: ScanLine },
 ];
 
 export type Quote = { body: string; name: string; role: string };
@@ -227,9 +206,42 @@ export const quotes: Quote[] = [
 ];
 
 export const pulls = [
-  { title: "Add retry budget to crawl jobs", number: 2841, state: "Merged" },
-  { title: "Parse tables in DOCX files", number: 2836, state: "Merged" },
-  { title: "Stream crawl results as they land", number: 2829, state: "Open" },
+  {
+    title: "Stream crawl results as they land",
+    number: 2844,
+    state: "Open",
+    date: "Dec 21",
+    author: "mei-tanaka",
+  },
+  {
+    title: "Add retry budget to crawl jobs",
+    number: 2841,
+    state: "Merged",
+    date: "Dec 19",
+    author: "daniel-osei",
+  },
+  {
+    title: "Parse tables in DOCX files",
+    number: 2836,
+    state: "Merged",
+    date: "Dec 18",
+    author: "sofia-marin",
+  },
+  {
+    title: "Keep code fences in Markdown output",
+    number: 2829,
+    state: "Merged",
+    date: "Dec 16",
+    author: "lucas-brandt",
+  },
+];
+
+export const contributors = [
+  "Mei Tanaka",
+  "Daniel Osei",
+  "Sofia Marin",
+  "Lucas Brandt",
+  "Amara Nwosu",
 ];
 
 export type FaqGroup = {
