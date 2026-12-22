@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import { Ascii } from "../src/ascii.tsx";
 import { Contents } from "../src/contents.tsx";
 import { Tabs } from "../src/disclosure.tsx";
-import { Badge, Breadcrumbs, Stat } from "../src/elements.tsx";
+import { Badge, Breadcrumbs, PointList, Stat } from "../src/elements.tsx";
 import { StreamText, Swap, SwapItem } from "../src/feedback.tsx";
 import { Fluid } from "../src/fluid.tsx";
 import {
@@ -203,4 +203,24 @@ test("renders streaming text as one chunk, busy, with a caret", () => {
   expect(html).toMatch(/^<p[^>]*aria-busy="true"/);
   expect(html.match(/data-slot="stream-chunk"/g)).toHaveLength(1);
   expect(html).toContain('data-slot="stream-caret"');
+});
+
+test("a point list counts its points and links the title, not the tag", () => {
+  const html = renderToString(() => (
+    <PointList
+      numbered
+      columns={3}
+      level={4}
+      items={[
+        { title: "Scout", tag: "new", href: "/scout/", text: "Reads code" },
+        { title: "Relay" },
+      ]}
+    />
+  )).replaceAll(/ data-hk="[^"]*"|<!--.*?-->/g, "");
+  expect(html).toMatch(/^<ol[^>]*data-columns="3"/);
+  expect(html).not.toContain("data-frame");
+  expect(html).toMatch(
+    /<h4[^>]*><a href="\/scout\/"[^>]*>Scout<\/a> <span data-slot="point-tag">new<\/span><\/h4><p>Reads code<\/p>/,
+  );
+  expect(html).toMatch(/<li data-slot="point"><h4[^>]*>Relay<\/h4><\/li>/);
 });

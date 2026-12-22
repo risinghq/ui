@@ -139,6 +139,7 @@ Look the need up here before you write a part by hand. Paths are under
 | Sort, search, page and select rows          | `data-table`                                  | `DataTable` from `/data-table`                                                               |
 | Rows with no controls                       | `table`, `description-list`                   | `Table`, `DescriptionList` from `/elements`                                                  |
 | Rows of text with a badge or an action      | `list`                                        | Plain HTML with `data-slot`                                                                  |
+| Short titled points: features, steps, terms | `point-list`                                  | `PointList` (`columns`, `frame`, `numbered`) from `/elements`                                |
 | Values over time or by category             | `chart`, `sparkline`, `bar-list`, `tracker`   | `LineChart`, `BarChart`, `Sparkline`, `BarList`, `Tracker` from `/chart`                     |
 | A headline figure                           | `stat`                                        | `Stat` from `/elements`                                                                      |
 | Progress and measures                       | `progress`, `meter`                           | `Progress`, `Meter` from `/range`                                                            |

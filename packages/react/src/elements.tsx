@@ -4,6 +4,8 @@
 
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 
+import { Icon, type IconNode } from "./icon.tsx";
+
 export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
 
 const tone = (t?: Tone) => (t === "neutral" ? undefined : t);
@@ -214,6 +216,64 @@ export function Breadcrumbs({
         ))}
       </ol>
     </nav>
+  );
+}
+
+export type Point = {
+  title: string;
+  text?: ReactNode;
+  /** A few muted words after the title. */
+  tag?: string;
+  icon?: IconNode;
+  /** The page the whole point links to. */
+  href?: string;
+};
+
+export type PointListProps = Omit<ComponentProps<"ul">, "ref"> & {
+  items: readonly Point[];
+  /** The most columns a row takes; fewer fit on a narrow page. */
+  columns?: 1 | 2 | 3 | 4;
+  /** A border round each point, or a rule between the columns. */
+  frame?: "none" | "card" | "rule";
+  /** Counts the points and puts each number beside its words. */
+  numbered?: boolean;
+  level?: 2 | 3 | 4;
+};
+
+/** Short titled points, with no section or heading of their own. */
+export function PointList({
+  items,
+  columns = 1,
+  frame = "none",
+  numbered,
+  level = 3,
+  ...rest
+}: PointListProps) {
+  const List = numbered ? "ol" : "ul";
+  const Title = `h${level}` as const;
+  return (
+    <List
+      {...rest}
+      data-slot="point-list"
+      data-columns={columns}
+      data-frame={frame === "none" ? undefined : frame}
+    >
+      {items.map((item) => (
+        <li key={item.title} data-slot="point">
+          {item.icon && <Icon icon={item.icon} />}
+          <Title>
+            {item.href ? <a href={item.href}>{item.title}</a> : item.title}
+            {item.tag && (
+              <>
+                {" "}
+                <span data-slot="point-tag">{item.tag}</span>
+              </>
+            )}
+          </Title>
+          {item.text && <p>{item.text}</p>}
+        </li>
+      ))}
+    </List>
   );
 }
 

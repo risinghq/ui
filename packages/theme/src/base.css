@@ -51,7 +51,7 @@
     letter-spacing: var(--heading-tracking);
     line-height: var(--leading-heading);
     text-box: var(--heading-trim);
-    text-wrap: balance;
+    text-wrap-style: balance;
   }
 
   /* --font-accent has no default: unset, the declaration is invalid at
@@ -63,7 +63,8 @@
 
   p,
   li {
-    text-wrap: pretty;
+    /* The text-wrap shorthand would undo an inherited nowrap. */
+    text-wrap-style: pretty;
   }
 
   code,

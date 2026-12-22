@@ -9,7 +9,7 @@ import {
 } from "@risinghq/ui/solid/art";
 import { CallToAction, LogoRow } from "@risinghq/ui/solid/blocks";
 import { LinkButton } from "@risinghq/ui/solid/button";
-import { Badge } from "@risinghq/ui/solid/elements";
+import { Badge, PointList } from "@risinghq/ui/solid/elements";
 import { Icon } from "@risinghq/ui/solid/icon";
 import { Heading, Section } from "@risinghq/ui/solid/section";
 import {
@@ -177,15 +177,7 @@ const wall = [
   <Section class="home-section">
     <Heading>A platform you can build on. <em>Start with a team of three.</em></Heading>
     <div class="home-stack">
-      <ul class="home-platform">
-        {platform.map((item) => (
-          <li>
-            <Icon icon={item.icon} />
-            <h3><a href={item.href}>{item.title}<Icon icon={ArrowRight} /></a></h3>
-            <p>{item.text}</p>
-          </li>
-        ))}
-      </ul>
+      <PointList class="home-platform" columns={3} items={platform} />
       <div class="home-quotes" data-wide="start">
         {quotes.slice(2).map((quote) => <Quote {...quote} />)}
       </div>

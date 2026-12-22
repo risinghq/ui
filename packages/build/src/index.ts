@@ -859,6 +859,11 @@ function dropUnusedAtRules(
       if (name) vars.add(name);
     }
   }
+  // Declarations inside a nested at-rule are a rule of their own.
+  walk(rules, (rule) => {
+    if (!children(rule) && rule.type !== "keyframes")
+      collectStrings(rule, strings);
+  });
   const keep = (list: Rule[]): Rule[] =>
     list.flatMap((rule): Rule[] => {
       if (rule.type === "keyframes") {

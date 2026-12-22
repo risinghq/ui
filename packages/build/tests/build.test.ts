@@ -139,6 +139,17 @@ describe("uiVisitor", () => {
     );
   });
 
+  it("keeps a keyframes rule only a nested at-rule names", () => {
+    const css = `
+      @keyframes glow { to { opacity: 1 } }
+      @keyframes gone { to { opacity: 0 } }
+      .x { @media (prefers-reduced-motion: no-preference) { animation: glow 1s; } }
+    `;
+    const out = compile(css, {}, `<i class="x">`);
+    expect(out).toContain("@keyframes glow");
+    expect(out).not.toContain("@keyframes gone");
+  });
+
   it("drops a :root custom property a later :root rule in the same or a later layer sets again", () => {
     const css = `
       @layer tokens {

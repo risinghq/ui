@@ -1,0 +1,40 @@
+---
+parts: [PointList]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/point-list/basic.tsx";
+import Numbered from "../../src/solid/demos/point-list/numbered.tsx";
+
+## Example
+
+`PointList` holds the short titled points of a section and brings no heading of
+its own. An `icon` stands over its words.
+
+<Live name="point-list/basic">
+  <Basic client:load />
+</Live>
+
+`columns` is the most a row takes. Fewer fit on a narrow page, and a last row
+that is not full keeps its columns. A point with an `href` is one link.
+
+## Numbered
+
+`numbered` renders an ordered list with each number beside its words. `tag` adds
+a few muted words after a title.
+
+<Live name="point-list/numbered">
+  <Numbered client:load />
+</Live>
+
+| Prop       | Sets                                                            |
+| ---------- | --------------------------------------------------------------- |
+| `columns`  | The most columns in a row, 1 to 4. The default is 1.            |
+| `frame`    | `card` borders each point; `rule` draws a line between columns. |
+| `numbered` | Counts the points.                                              |
+| `level`    | The titles' heading level. The default is 3.                    |
+
+| Token            | Default | Sets                                     |
+| ---------------- | ------- | ---------------------------------------- |
+| `--point-min`    | `14rem` | The narrowest a column gets.             |
+| `--point-number` | `01`    | The number's text, as a `content` value. |

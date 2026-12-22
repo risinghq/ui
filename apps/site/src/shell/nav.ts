@@ -195,6 +195,11 @@ export const NAV: Group[] = [
           "Label and value pairs, one per row.",
         ],
         [
+          "point-list",
+          "Point list",
+          "Short titled points in columns, cards or numbered rows.",
+        ],
+        [
           "data-table",
           "Data table",
           "A table that sorts, searches, pages and selects rows.",

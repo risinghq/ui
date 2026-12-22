@@ -160,6 +160,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     gap: var(--space-8) var(--space-6);
+    min-block-size: var(--feature-min, auto);
     padding: var(--feature-padding, var(--space-8));
     border: solid var(--border);
     border-width: 0 1px 1px 0;
@@ -193,6 +194,10 @@
       font-size: inherit;
       letter-spacing: inherit;
       line-height: inherit;
+    }
+
+    & > :is(h2, h3, h4) {
+      display: var(--feature-title-display, inline);
     }
 
     & > p {
