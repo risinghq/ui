@@ -1,0 +1,396 @@
+/* Chat: a conversation with an agent. Messages, a typing indicator, notes,
+   reasoning and tool calls stack in a log; a composer sends the next message;
+   reactions sit under a message.
+
+   <div data-slot="chat" role="log">
+     <article data-slot="message" data-from="user">..</article>
+     <p data-slot="chat-note">..</p>
+     <details data-slot="reasoning">
+       <summary data-slot="reasoning-summary">Worked for 8 sec</summary>
+       <div data-slot="reasoning-body">..</div>
+     </details>
+     <details data-slot="tool-call" data-state="running|done|error">
+       <summary data-slot="tool-call-summary">
+         <span data-slot="tool-call-icon"></span> Searching issues
+       </summary>
+       <div data-slot="tool-call-body">..</div>
+     </details>
+     <span data-slot="typing" role="status"><span data-slot="typing-dot"></span> ..</span>
+   </div>
+   <form data-slot="composer">
+     <textarea data-slot="composer-input"></textarea>
+     <div data-slot="composer-toolbar">
+       <button data-slot="composer-tool"></button> .. <button data-slot="composer-send"></button>
+     </div>
+   </form>
+   <div data-slot="reactions">
+     <button data-slot="reaction" aria-pressed="true">..</button>
+     <div data-slot="reaction-options"><button data-slot="reaction-option" style="--i: 0">..</button> ..</div>
+   </div>
+
+   Nothing moves under prefers-reduced-motion: reduce or with
+   data-motion="off" on <html>. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="chat"] {
+    --chat-gap: var(--space-4);
+    --chat-bubble: color-mix(in oklch, var(--fg) 7%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: var(--chat-gap);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  [data-slot="message"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+
+    & > :where(p, ul, ol) {
+      margin: 0;
+    }
+  }
+
+  [data-slot="message"][data-from="user"] {
+    align-self: flex-end;
+    max-inline-size: min(85%, 32rem);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-card);
+    background: var(--chat-bubble);
+  }
+
+  [data-slot="chat-note"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+
+    & > svg {
+      width: 1em;
+      height: 1em;
+      flex: none;
+    }
+  }
+
+  [data-slot="typing"] {
+    --typing-dot: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--typing-dot) * 0.6);
+    block-size: 1lh;
+    color: var(--fg-muted);
+  }
+
+  [data-slot="typing-dot"] {
+    inline-size: var(--typing-dot);
+    block-size: var(--typing-dot);
+    border-radius: var(--radius-full);
+    background: currentcolor;
+    opacity: 0.5;
+  }
+
+  :is([data-slot="reasoning"], [data-slot="tool-call"]) {
+    color: var(--fg-muted);
+  }
+
+  :is([data-slot="reasoning-summary"], [data-slot="tool-call-summary"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--fg);
+    }
+
+    & > [data-slot="chat-chevron"] {
+      display: inline-grid;
+      width: 0.875em;
+      height: 0.875em;
+      rotate: -90deg;
+
+      & > svg {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+
+  :is([data-slot="reasoning"], [data-slot="tool-call"])[open]
+    > summary
+    > [data-slot="chat-chevron"] {
+    rotate: 0deg;
+  }
+
+  :is([data-slot="reasoning-body"], [data-slot="tool-call-body"]) {
+    margin-block-start: var(--space-2);
+    padding-inline-start: var(--space-3);
+    border-inline-start: 1px solid var(--border);
+
+    & > :where(p, ul, ol, pre) {
+      margin: 0;
+    }
+
+    & > * + * {
+      margin-block-start: var(--space-2);
+    }
+  }
+
+  [data-slot="tool-call-icon"] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1em;
+    block-size: 1em;
+
+    & > svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  [data-slot="tool-call"][data-state="running"] [data-slot="tool-call-icon"] {
+    border: 1.5px solid currentcolor;
+    border-inline-end-color: transparent;
+    border-radius: var(--radius-full);
+    inline-size: 0.875em;
+    block-size: 0.875em;
+  }
+
+  [data-slot="tool-call"][data-state="done"] [data-slot="tool-call-icon"] {
+    color: var(--success);
+  }
+
+  [data-slot="tool-call"][data-state="error"] [data-slot="tool-call-icon"] {
+    color: var(--danger);
+  }
+
+  [data-slot="composer"] {
+    --composer-max: 12rem;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+    font-size: var(--text-sm);
+
+    &:focus-within {
+      border-color: var(--border-strong);
+    }
+  }
+
+  [data-slot="composer-input"] {
+    field-sizing: content;
+    min-block-size: 1lh;
+    max-block-size: var(--composer-max);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+
+    &::placeholder {
+      color: var(--fg-subtle);
+    }
+  }
+
+  [data-slot="composer-toolbar"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  [data-slot="composer-send"] {
+    display: inline-grid;
+    place-items: center;
+    margin-inline-start: auto;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    color: var(--on-primary);
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    & svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  [data-slot="composer-tool"] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--fg-muted);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+      color: var(--fg);
+    }
+  }
+
+  [data-slot="reactions"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  :is(
+    [data-slot="reaction"],
+    [data-slot="reactions"] > [data-slot="popover-trigger"],
+    [data-slot="reaction-option"]
+  ) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+    block-size: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--fg-muted);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  [data-slot="reaction"][aria-pressed="true"] {
+    border-color: color-mix(in oklch, var(--accent) 40%, transparent);
+    background: color-mix(in oklch, var(--accent) 10%, transparent);
+    color: var(--fg);
+  }
+
+  [data-slot="reaction-emoji"] {
+    font-size: 1.15em;
+    line-height: 1;
+  }
+
+  [data-slot="reaction-options"] {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  [data-slot="reaction-option"] {
+    padding: 0;
+    inline-size: 2rem;
+    block-size: 2rem;
+    justify-content: center;
+    border-color: transparent;
+    font-size: var(--text-base);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) {
+      & [data-slot="typing-dot"] {
+        animation: rising-typing 1.2s var(--ease-in-out) infinite;
+        animation-delay: calc(var(--i, 0) * 0.15s);
+      }
+
+      &
+        :is([data-slot="reasoning-summary"], [data-slot="tool-call-summary"])
+        > [data-slot="chat-chevron"] {
+        transition: rotate var(--duration) var(--ease-out);
+      }
+
+      &
+        [data-slot="tool-call"][data-state="running"]
+        [data-slot="tool-call-icon"] {
+        animation: rising-spin 0.8s linear infinite;
+      }
+
+      & [data-slot="chat"] > * {
+        animation: rising-chat-enter var(--duration-slow) var(--ease-out);
+      }
+
+      & [data-slot="reaction-option"] {
+        animation: rising-pop var(--duration-spring) var(--ease-spring)
+          backwards;
+        animation-delay: calc(var(--i, 0) * 30ms);
+      }
+
+      &
+        :is(
+          [data-slot="reaction"],
+          [data-slot="reactions"] > [data-slot="popover-trigger"],
+          [data-slot="reaction-option"]
+        ):active {
+        scale: 0.94;
+      }
+
+      &
+        :is(
+          [data-slot="reaction"],
+          [data-slot="reactions"] > [data-slot="popover-trigger"],
+          [data-slot="reaction-option"]
+        ) {
+        transition: scale var(--duration-fast) var(--ease-out);
+      }
+    }
+  }
+
+  @keyframes rising-typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      translate: 0 0;
+    }
+    30% {
+      opacity: 1;
+      translate: 0 -0.2em;
+    }
+  }
+
+  @keyframes rising-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes rising-chat-enter {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  @keyframes rising-pop {
+    from {
+      opacity: 0;
+      scale: 0.5;
+    }
+  }
+}

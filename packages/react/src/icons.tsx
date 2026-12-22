@@ -209,3 +209,22 @@ export const Trash = () => (
     <path d="M2.5 4.5h11m-8 0V3a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v1.5m-6.5 0 .5 8a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1l.5-8" />
   </Icon>
 );
+
+export const ArrowUp = () => (
+  <Icon>
+    <path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" />
+  </Icon>
+);
+
+export const Stop = () => (
+  <Icon>
+    <rect x="4.5" y="4.5" width="7" height="7" rx="1" fill="currentColor" />
+  </Icon>
+);
+
+export const SmilePlus = () => (
+  <Icon>
+    <path d="M13.5 8A5.5 5.5 0 1 1 8 2.5" />
+    <path d="M5.75 9.5a2.75 2.75 0 0 0 4.5 0M6 6.5h.01M10 6.5h.01M12.5 1.5v4M10.5 3.5h4" />
+  </Icon>
+);
