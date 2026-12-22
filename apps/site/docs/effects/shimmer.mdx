@@ -1,0 +1,32 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/shimmer/basic.tsx";
+
+## Example
+
+A shimmer sweeps light across text while the work it names still runs, such as
+an agent's current step. With motion off, or with forced colours, the text is
+plain.
+
+<Live name="shimmer/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { Shimmer } from "@risinghq/ui/solid/feedback";
+
+<Shimmer>Writing the fix</Shimmer>;
+```
+
+| Token                 | Default      | Sets                      |
+| --------------------- | ------------ | ------------------------- |
+| `--shimmer-base`      | `--fg-muted` | The colour of the text.   |
+| `--shimmer-highlight` | `--fg`       | The colour of the light.  |
+| `--shimmer-duration`  | `2s`         | How long one sweep takes. |
+
+## Markup
+
+```html
+<span data-slot="shimmer">Writing the fix</span>
+```

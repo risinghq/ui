@@ -1,0 +1,40 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/stream-text/basic.tsx";
+
+## Example
+
+Stream text shows an answer as it arrives. Each piece fades in as its own chunk
+and a caret blinks at the end while `streaming` is true. Pass the whole text so
+far each time; the component finds what is new. Text that does not continue the
+last text replaces it.
+
+<Live name="stream-text/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { StreamText } from "@risinghq/ui/solid/feedback";
+
+<StreamText text={answer()} streaming={pending()} />;
+```
+
+| Prop        | Default | Sets                                                           |
+| ----------- | ------- | -------------------------------------------------------------- |
+| `text`      |         | The text so far.                                               |
+| `streaming` |         | True while more may arrive: shows the caret, sets `aria-busy`. |
+| `as`        | `"p"`   | The element: `p`, `div` or `span`.                             |
+
+The chunks fade over `--duration-slow`. With motion off they appear at once and
+the caret holds still.
+
+## Markup
+
+```html
+<p data-slot="stream" aria-busy="true">
+  <span data-slot="stream-chunk">The sync failed </span>
+  <span data-slot="stream-chunk">because the token </span>
+  <span data-slot="stream-caret" aria-hidden="true"></span>
+</p>
+```

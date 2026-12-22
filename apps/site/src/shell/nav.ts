@@ -444,6 +444,36 @@ export const NAV: Group[] = [
           "Digits that roll like an odometer when the value changes.",
         ],
         [
+          "swap",
+          "Swap",
+          "One item traded for another in place, as an icon that turns solid.",
+        ],
+        [
+          "burst",
+          "Burst and shake",
+          "Particles for a success and a shake for a no, started from a script.",
+        ],
+        [
+          "success-check",
+          "Success check",
+          "A check in a ring that draws itself when a save goes through.",
+        ],
+        [
+          "shimmer",
+          "Shimmer",
+          "Light that sweeps across text while its work still runs.",
+        ],
+        [
+          "stream-text",
+          "Stream text",
+          "An answer that fades in piece by piece as it arrives.",
+        ],
+        [
+          "motion-list",
+          "Motion list",
+          "A list whose items enter, leave and slide to new places.",
+        ],
+        [
           "word-reveal",
           "Word reveal",
           "A line whose words move in turn as it scrolls into view.",

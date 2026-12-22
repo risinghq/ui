@@ -37,6 +37,8 @@
     "./tabs": "./packages/ui/src/tabs.ts",
     "./ticker": "./packages/ui/src/ticker.ts",
     "./roll": "./packages/ui/src/roll.ts",
+    "./flip": "./packages/ui/src/flip.ts",
+    "./feedback": "./packages/ui/src/feedback.ts",
     "./feed": "./packages/ui/src/feed.ts",
     "./contents": "./packages/ui/src/contents.ts",
     "./cycle": "./packages/ui/src/cycle.ts",

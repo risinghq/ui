@@ -19,6 +19,7 @@
 @import "./motifs.css";
 @import "./media.css";
 @import "./motion.css";
+@import "./feedback.css";
 @import "./scroll.css";
 
 @theme inline {

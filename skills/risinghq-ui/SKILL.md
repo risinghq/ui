@@ -156,6 +156,10 @@ Look the need up here before you write a part by hand. Paths are under
 | A loop or a player                          | `video`                                       | `Video` from `/video`                                                                        |
 | A dated post and its feed                   | `entry`                                       | Plain HTML with `class="entry"`; `rss` from `@risinghq/ui/feed`                              |
 | A price or count that rolls to a new value  | `number-roll`                                 | `NumberRoll` from `/motifs`                                                                  |
+| An icon or label that turns into another    | `swap`                                        | `Swap`, `SwapItem` from `/feedback`                                                          |
+| A success or a refusal answered with motion | `burst`, `success-check`                      | `Burst`, `shake`, `SuccessCheck` from `/feedback`                                            |
+| Work still running, an answer arriving      | `shimmer`, `stream-text`                      | `Shimmer`, `StreamText` from `/feedback`                                                     |
+| Items that enter, leave or reorder          | `motion-list`                                 | `MotionList` from `/feedback`; `listMotion` from `@risinghq/ui/flip`                         |
 | A region that scrolls                       | `scroll-area`                                 | `ScrollArea` from `/scroll-area`                                                             |
 | The reader's theme                          | `theme-select`                                | `ThemeSelect` from `/prefs`                                                                  |
 

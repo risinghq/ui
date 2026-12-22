@@ -1,0 +1,255 @@
+/* Feedback: small motion that answers an action. A swap trades one item for
+   another in place; a burst and a shake are started by @risinghq/ui/feedback;
+   a shimmer marks text still working; a success check draws itself; streamed
+   text fades in chunk by chunk; a motion list (@risinghq/ui/flip) needs only
+   to hold its leaving children.
+
+   <span data-slot="swap" data-movement="scale blur">
+     <span data-slot="swap-item" data-current>..</span>
+     <span data-slot="swap-item">..</span>
+   </span>
+   <span data-slot="burst">..the element the particles leave from</span>
+   <span data-slot="shimmer">Thinking</span>
+   <svg data-slot="success-check" viewBox="0 0 24 24">
+     <circle data-slot="success-check-ring" pathLength="1" cx="12" cy="12" r="10" />
+     <path data-slot="success-check-mark" pathLength="1" d="m7 12.5 3.5 3.5 6.5-7" />
+   </svg>
+   <p data-slot="stream" aria-busy="true">
+     <span data-slot="stream-chunk">..</span> ..
+     <span data-slot="stream-caret" aria-hidden="true"></span>
+   </p>
+
+   Nothing moves under prefers-reduced-motion: reduce or with
+   data-motion="off" on <html>; a swap then cuts and a shimmer is plain. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="motion-list"] {
+    position: relative;
+  }
+
+  /* Swap. Every item shares one grid cell, so the slot is as large as the
+     largest item and nothing around it moves. */
+  [data-slot="swap"] {
+    --swap-duration: var(--duration-slow);
+    --swap-ease: var(--ease-out);
+    --swap-distance: 0.5em;
+    --swap-scale: 0.6;
+    --swap-blur: 4px;
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+  }
+
+  [data-slot="swap-item"] {
+    grid-area: 1 / 1;
+    display: inline-flex;
+
+    &:not([data-current]) {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+
+  [data-slot="swap"][data-movement~="scale"]
+    > [data-slot="swap-item"]:not([data-current]) {
+    scale: var(--swap-scale);
+  }
+
+  [data-slot="swap"][data-movement~="blur"]
+    > [data-slot="swap-item"]:not([data-current]) {
+    filter: blur(var(--swap-blur));
+  }
+
+  /* Rise: an item before the current one leaves upward, an item after it
+     waits below, so stepping forward reads as moving up the list. */
+  [data-slot="swap"][data-movement~="rise"] {
+    overflow: clip;
+    overflow-clip-margin: 0.1em;
+
+    & > [data-slot="swap-item"]:has(~ [data-current]) {
+      translate: 0 calc(var(--swap-distance) * -1);
+    }
+
+    & > [data-current] ~ [data-slot="swap-item"] {
+      translate: 0 var(--swap-distance);
+    }
+  }
+
+  /* Burst. The particles are painted over the element's middle and leave
+     along --angle. */
+  [data-slot="burst"] {
+    --burst-color: currentcolor;
+    --burst-size: 0.3em;
+    --burst-distance: 1.1em;
+    --burst-duration: var(--duration-slow);
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: fit-content;
+  }
+
+  [data-slot="burst-particle"] {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    width: var(--burst-size);
+    height: var(--burst-size);
+    margin: calc(var(--burst-size) / -2);
+    border-radius: 50%;
+    background: var(--burst-color);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  [data-slot="shimmer"] {
+    --shimmer-base: var(--fg-muted);
+    --shimmer-highlight: var(--fg);
+    --shimmer-duration: 2s;
+    color: var(--shimmer-base);
+  }
+
+  [data-slot="success-check"] {
+    --success-check-color: var(--success);
+    --success-check-duration: var(--duration-spring);
+    width: 1.5em;
+    height: 1.5em;
+    fill: none;
+    stroke: var(--success-check-color);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  [data-slot="stream-caret"] {
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-inline-start: 0.1em;
+    vertical-align: text-bottom;
+    background: currentcolor;
+  }
+
+  [data-slot="stream"]:not([aria-busy="true"]) > [data-slot="stream-caret"] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) {
+      & [data-slot="swap-item"] {
+        transition-property: opacity, scale, translate, filter, visibility;
+        transition-duration: var(--swap-duration);
+        transition-timing-function: var(--swap-ease);
+      }
+
+      & [data-slot="burst-particle"] {
+        animation: rising-burst var(--burst-duration) var(--ease-out);
+      }
+
+      & [data-shake] {
+        animation: rising-shake var(--duration-slow) var(--ease-in-out);
+      }
+
+      & [data-slot="shimmer"] {
+        background: linear-gradient(
+            90deg,
+            var(--shimmer-base) 0 40%,
+            var(--shimmer-highlight) 50%,
+            var(--shimmer-base) 60% 100%
+          )
+          0 0 / 250% 100%;
+        background-clip: text;
+        color: transparent;
+        animation: rising-shimmer var(--shimmer-duration) linear infinite;
+      }
+
+      &
+        :is(
+          [data-slot="success-check-ring"],
+          [data-slot="success-check-mark"]
+        ) {
+        stroke-dasharray: 1;
+        animation: rising-draw var(--success-check-duration) var(--ease-out)
+          backwards;
+      }
+
+      & [data-slot="success-check-mark"] {
+        animation-delay: calc(var(--success-check-duration) / 2);
+      }
+
+      & [data-slot="stream-chunk"] {
+        animation: rising-fade var(--duration-slow) var(--ease-out);
+      }
+
+      & [data-slot="stream-caret"] {
+        animation: rising-blink 1s steps(1) infinite;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="shimmer"] {
+      background: none;
+      color: CanvasText;
+    }
+  }
+
+  @keyframes rising-burst {
+    0% {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+    100% {
+      opacity: 0;
+      scale: 0;
+      translate: calc(cos(var(--angle)) * var(--burst-distance))
+        calc(sin(var(--angle)) * var(--burst-distance));
+    }
+  }
+
+  @keyframes rising-shake {
+    0%,
+    100% {
+      translate: 0;
+    }
+    20%,
+    60% {
+      translate: -0.25rem;
+    }
+    40%,
+    80% {
+      translate: 0.25rem;
+    }
+  }
+
+  @keyframes rising-shimmer {
+    from {
+      background-position-x: 100%;
+    }
+    to {
+      background-position-x: 0%;
+    }
+  }
+
+  @keyframes rising-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes rising-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rising-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}

@@ -1,0 +1,51 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/swap/basic.tsx";
+
+## Example
+
+A swap trades one item for another in the same place, such as an outline heart
+that turns solid. The items share one cell, so nothing around the swap moves.
+Assistive tech reads only the item shown. With motion off the items cut.
+
+This like button puts a swap inside a [burst](/effects/burst/) and next to a
+[number roll](/effects/number-roll/), in a pressed toggle.
+
+<Live name="swap/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { Swap, SwapItem } from "@risinghq/ui/solid/feedback";
+
+<Swap value={copied() ? "done" : "copy"}>
+  <SwapItem value="copy">Copy</SwapItem>
+  <SwapItem value="done">Copied</SwapItem>
+</Swap>;
+```
+
+| Prop       | Default        | Sets                                                      |
+| ---------- | -------------- | --------------------------------------------------------- |
+| `value`    |                | The `SwapItem` to show.                                   |
+| `movement` | `"scale blur"` | How the items move as they fade: `scale`, `blur`, `rise`. |
+
+`rise` moves an item up and out as the next one rises in from below, as a
+counter does. List the items in that order.
+
+| Token             | Default           | Sets                                 |
+| ----------------- | ----------------- | ------------------------------------ |
+| `--swap-duration` | `--duration-slow` | How long the trade takes.            |
+| `--swap-ease`     | `--ease-out`      | The curve it follows.                |
+| `--swap-scale`    | `0.6`             | How small an item is when it leaves. |
+| `--swap-blur`     | `4px`             | How blurred it is when it leaves.    |
+| `--swap-distance` | `0.5em`           | How far `rise` moves it.             |
+
+## Markup
+
+```html
+<span data-slot="swap" data-movement="scale blur">
+  <span data-slot="swap-item">Copy</span>
+  <span data-slot="swap-item" data-current>Copied</span>
+</span>
+```
