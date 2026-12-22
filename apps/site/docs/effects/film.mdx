@@ -1,0 +1,61 @@
+---
+parts: []
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/film/basic.tsx";
+
+## Example
+
+A film plays a scripted scene of the product at work: a question typed into the
+composer, sent, and answered word by word. Each cue runs at a set time. The film
+plays only while it is on screen in a visible tab and resumes where it stopped,
+so a reader who scrolls back sees the scene they left. With motion off it runs
+every cue at once and shows the final frame.
+
+<Live name="film/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { film } from "@risinghq/ui/film";
+
+const movie = film(scene, {
+  cues: [
+    { at: 0, run: reset },
+    { at: 600, run: () => setDraft("Why did the sync fail?") },
+    { at: 1800, run: send },
+  ],
+});
+```
+
+| Option     | Default | Sets                                                      |
+| ---------- | ------- | --------------------------------------------------------- |
+| `cues`     |         | `{ at, run }` pairs, `at` in milliseconds from the start. |
+| `autoplay` | `true`  | Plays as soon as the scene is shown.                      |
+| `onState`  |         | Runs with the new state when it changes.                  |
+
+Put the scene's reset in a cue at 0, so a replay starts from a clean frame. The
+returned film has `play()`, `pause()`, `restart()`, `state()` and `destroy()`.
+`play()` after the end starts over.
+
+Give the reader a pause button: a scene that moves for more than five seconds
+needs one. Keep the controls the film drives disabled, so a reader does not type
+against the script.
+
+## Markup
+
+The scene's root carries the state, for styles that differ while it plays:
+
+```html
+<div data-film="playing">…</div>
+```
+
+| `data-film` | When                                  |
+| ----------- | ------------------------------------- |
+| `playing`   | The film runs.                        |
+| `paused`    | Paused by the reader, or off screen.  |
+| `ended`     | The last cue ran.                     |
+| `still`     | Motion is off; every cue ran at once. |

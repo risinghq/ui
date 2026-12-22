@@ -159,6 +159,8 @@ Look the need up here before you write a part by hand. Paths are under
 | An icon or label that turns into another    | `swap`                                        | `Swap`, `SwapItem` from `/feedback`                                                          |
 | A success or a refusal answered with motion | `burst`, `success-check`                      | `Burst`, `shake`, `SuccessCheck` from `/feedback`                                            |
 | Work still running, an answer arriving      | `shimmer`, `stream-text`                      | `Shimmer`, `StreamText` from `/feedback`                                                     |
+| A caption that changes with its scene       | `scramble-text`                               | `ScrambleText` from `/motifs`; `scramble` from `@risinghq/ui/scramble`                       |
+| A scripted product scene that plays itself  | `film`                                        | `film` from `@risinghq/ui/film`                                                              |
 | Items that enter, leave or reorder          | `motion-list`                                 | `MotionList` from `/feedback`; `listMotion` from `@risinghq/ui/flip`                         |
 | A conversation with an agent                | `chat`                                        | `Chat`, `Message`, `ChatNote`, `TypingIndicator`, `Reasoning`, `ToolCall` from `/chat`       |
 | A message field, reactions on a message     | `composer`, `reactions`                       | `Composer`, `Reactions` from `/chat`                                                         |

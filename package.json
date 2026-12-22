@@ -43,6 +43,8 @@
     "./contents": "./packages/ui/src/contents.ts",
     "./cycle": "./packages/ui/src/cycle.ts",
     "./timeline": "./packages/ui/src/timeline.ts",
+    "./film": "./packages/ui/src/film.ts",
+    "./scramble": "./packages/ui/src/scramble.ts",
     "./board": "./packages/ui/src/board/index.ts",
     "./flow": "./packages/ui/src/flow/index.ts",
     "./canvas": "./packages/ui/src/canvas/index.ts",

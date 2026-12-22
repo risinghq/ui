@@ -484,6 +484,16 @@ export const NAV: Group[] = [
           "An answer that fades in piece by piece as it arrives.",
         ],
         [
+          "scramble-text",
+          "Scramble text",
+          "A caption that resolves out of random glyphs when it changes.",
+        ],
+        [
+          "film",
+          "Film",
+          "A scripted scene of the product at work that plays while on screen.",
+        ],
+        [
           "motion-list",
           "Motion list",
           "A list whose items enter, leave and slide to new places.",

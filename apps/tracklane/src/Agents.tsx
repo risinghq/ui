@@ -1,3 +1,4 @@
+import { type Cue, type Film, film } from "@risinghq/ui/film";
 import { Button } from "@risinghq/ui/solid/button";
 import {
   CarouselContent,
@@ -17,6 +18,7 @@ import {
 } from "@risinghq/ui/solid/chat";
 import { StreamText } from "@risinghq/ui/solid/feedback";
 import { Close, Fit, Minus } from "@risinghq/ui/solid/icons";
+import { ScrambleText } from "@risinghq/ui/solid/motifs";
 import {
   Actions,
   Copy,
@@ -86,7 +88,7 @@ export function Agents() {
         </CarouselViewport>
         <div class="page agent-strip-foot">
           <p class="agent-caption" aria-live="polite">
-            {scene().caption}
+            <ScrambleText text={scene().caption} />
           </p>
           <CarouselPrevious aria-label="Previous agent" />
           <CarouselNext aria-label="Next agent" />
@@ -101,44 +103,62 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
   const [shown, setShown] = createSignal("");
   const [draft, setDraft] = createSignal("");
   const [replies, setReplies] = createSignal<Reply[]>([]);
-  const steps = timeline();
+  const [root, setRoot] = createSignal<HTMLElement>();
+  const replying = timeline();
+  let movie: Film | undefined;
   let played: number | undefined;
-  const clear = () => steps.cancel();
-  const at = steps.at;
-  onCleanup(clear);
+  onCleanup(() => {
+    replying.cancel();
+    movie?.destroy();
+  });
 
-  const play = () => {
-    clear();
-    setReplies([]);
-    const answer = props.scene.answer;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(answer);
-      setPhase("done");
-      return;
-    }
-    setShown("");
-    setPhase("asked");
-    at(600, () => setPhase("thinking"));
-    const words = answer.split(" ");
+  const script = (scene: Scene): Cue[] => {
+    const words = scene.answer.split(" ");
     const start = 2400;
-    at(start, () => setPhase("answer"));
-    words.forEach((_, i) => {
-      at(start + i * WORD_MS, () => setShown(words.slice(0, i + 1).join(" ")));
-    });
-    at(start + words.length * WORD_MS + 250, () => setPhase("done"));
+    return [
+      {
+        at: 0,
+        run() {
+          replying.cancel();
+          setReplies([]);
+          setShown("");
+          setPhase("asked");
+        },
+      },
+      { at: 600, run: () => setPhase("thinking") },
+      { at: start, run: () => setPhase("answer") },
+      ...words.map((_, i) => ({
+        at: start + i * WORD_MS,
+        run: () => setShown(words.slice(0, i + 1).join(" ")),
+      })),
+      { at: start + words.length * WORD_MS + 250, run: () => setPhase("done") },
+    ];
   };
 
+  // The active window plays once per run, holds while another is active, and
+  // resumes when it is active again unless the reader stopped it.
   createEffect(
-    () => (props.active ? props.run : undefined),
-    (run) => {
-      if (run === undefined || run === played) return;
-      played = run;
-      play();
+    () => ({
+      el: root(),
+      scene: props.scene,
+      active: props.active,
+      run: props.run,
+    }),
+    ({ el, scene, active, run }) => {
+      if (!el) return;
+      movie ??= film(el, { cues: script(scene), autoplay: false });
+      if (!active) movie.pause();
+      else if (run !== played) {
+        played = run;
+        movie.restart();
+      } else if (movie.state() === "paused" && phase() !== "stopped")
+        movie.play();
     },
   );
 
   const stop = () => {
-    clear();
+    movie?.pause();
+    replying.cancel();
     setPhase("stopped");
     setReplies((list) => list.filter((reply) => reply.answered));
   };
@@ -146,7 +166,7 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
     setDraft("");
     const index = replies().length;
     setReplies([...replies(), { text, answered: false }]);
-    at(1400, () =>
+    replying.at(1400, () =>
       setReplies((list) =>
         list.map((reply, i) =>
           i === index ? { ...reply, answered: true } : reply,
@@ -162,6 +182,7 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
 
   return (
     <section
+      ref={setRoot}
       class="agent-window"
       aria-label={`${props.scene.agent}: ${props.scene.caption}`}
       data-active={props.active ? "" : undefined}
