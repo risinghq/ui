@@ -8,6 +8,7 @@
  */
 import type { Plugin } from "vite";
 
+import { INTRO_SCRIPT } from "../../theme/src/intro.ts";
 import { prefsPrePaint } from "../../theme/src/prefs.ts";
 import { compile } from "./prune.ts";
 
@@ -26,9 +27,22 @@ export interface UiPluginOptions {
    * before the first paint, through an inline script in every page.
    */
   prefs?: boolean;
+  /**
+   * Plays the entrances inside `[data-intro]` on a reader's first visit to a
+   * page in a session only, through an inline script in every page.
+   */
+  intro?: boolean;
 }
 
 export const SCHEME_SCRIPT = prefsPrePaint({ theme: false, context: false });
+
+/** The inline scripts a page runs before its first paint, by the options. */
+export function prePaintScripts(options: UiPluginOptions): string[] {
+  return [
+    ...(options.prefs ? [SCHEME_SCRIPT] : []),
+    ...(options.intro ? [INTRO_SCRIPT] : []),
+  ];
+}
 
 export const CSS =
   /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;

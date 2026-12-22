@@ -18,24 +18,18 @@ import {
   ChartPie,
   Cloud,
   Code,
-  Ellipsis,
   FileText,
   GitBranch,
   GitPullRequest,
   Headset,
   Inbox,
-  Laptop,
   Mail,
-  Maximize2,
   MessageCircle,
   MessagesSquare,
   MousePointer2,
   Phone,
-  Route,
-  SquarePen,
   Star,
   Webhook,
-  X,
 } from "lucide";
 import {
   AutopilotMenu,
@@ -47,6 +41,7 @@ import {
   Specs,
   Workbench,
 } from "../art/Tiles.tsx";
+import { AgentPanel } from "../AgentPanel.tsx";
 import { Workspace } from "../art/Workspace.tsx";
 import Base from "../Base.astro";
 import { ContactSales } from "../ContactSales.tsx";
@@ -64,13 +59,7 @@ const wall = [
 ---
 
 <Base title="Tracklane · Plan, build and review software" description="Tracklane is where teams and their agents plan, build and review software: issues, documents, code review and automations in one place.">
-  <script is:inline slot="head">
-    try {
-      if (sessionStorage.getItem("tracklane-intro")) document.documentElement.dataset.intro = "seen";
-      else sessionStorage.setItem("tracklane-intro", "1");
-    } catch {}
-  </script>
-  <div class="page home-hero">
+  <div class="page home-hero" data-intro>
     <h1 data-stagger="rise blur">
       <span>Where</span> <span>your</span> <span>team</span> <span>plans,</span><br />
       <span>builds</span> <span>and</span> <span>reviews</span> <span>software</span>
@@ -84,7 +73,7 @@ const wall = [
       </a>
     </div>
   </div>
-  <div class="page home-shot" data-enter="rise blur">
+  <div class="page home-shot" data-intro data-enter="rise blur">
     <div class="home-stack">
     <span class="home-stack-edge" data-enter="rise" aria-hidden="true"></span>
     <span class="home-stack-edge" data-enter="rise" aria-hidden="true"></span>
@@ -98,20 +87,7 @@ const wall = [
       <Workspace />
     </Vignette>
     </div>
-    <div class="home-composer" aria-hidden="true" data-enter="rise blur">
-      <div class="composer-bar">
-        <span><Icon icon={SquarePen} />Issue</span>
-        <span><Icon icon={MessageCircle} />Chat</span>
-        <span data-selected><Icon icon={Code} />Code</span>
-        <span class="composer-rule"></span>
-        <span><Icon icon={Laptop} />Your machine</span>
-        <Icon icon={Ellipsis} />
-        <span class="composer-end"><Icon icon={Maximize2} /><Icon icon={X} /></span>
-      </div>
-      <p class="composer-input">
-        <span class="composer-chip"><Icon icon={Route} />Offline receipts</span> <span class="composer-typed">build this</span><span class="composer-caret"></span>
-      </p>
-    </div>
+    <AgentPanel client:load />
   </div>
 
   <LogoRow label="Used by teams that ship every week" logos={logos} />

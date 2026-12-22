@@ -71,6 +71,33 @@ describe("ui vite plugin", () => {
     expect(await page({ theme: "console" })).not.toContain("localStorage");
   });
 
+  it("lands a page's intro at once on a repeat visit when asked", async () => {
+    const sheet = SHEET + `[data-intro-seen] .card { transition: none; }`;
+    const page = async (options: UiPluginOptions) => {
+      const out = (await build({
+        root: app(sheet),
+        configFile: false,
+        logLevel: "silent",
+        plugins: [ui(options)],
+        build: { write: false },
+      })) as Rolldown.RolldownOutput;
+      const file = (name: string) =>
+        (
+          out.output.find((f) =>
+            f.fileName.endsWith(name),
+          ) as Rolldown.OutputAsset
+        ).source.toString();
+      return { html: file(".html"), css: file(".css") };
+    };
+    const { html, css } = await page({ theme: "console", intro: true });
+    expect(html.indexOf("sessionStorage")).toBeGreaterThan(-1);
+    expect(html.indexOf("sessionStorage")).toBeLessThan(html.indexOf("main"));
+    expect(css).toContain("[data-intro-seen]");
+    const plain = await page({ theme: "console" });
+    expect(plain.html).not.toContain("sessionStorage");
+    expect(plain.css).not.toContain("[data-intro-seen]");
+  });
+
   it("builds the sheet for the pinned theme with only what the app uses", async () => {
     const root = app(SHEET, `document.body.className = "late";`);
     expect(await builtCss(root, { theme: "console" })).toBe(

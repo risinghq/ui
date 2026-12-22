@@ -1,7 +1,7 @@
 ---
 name: risinghq-ui
 description:
-  Add a risinghq/ui effect (fluid gradient, ASCII glyphs, dithered picture,
+  Add a risinghq/ui effect (fluid gradient, ASCII glyphs, moving glyph fields, dithered picture,
   engraved solid, cinematic shot of live markup) to a Solid or React project
   from the @risinghq/ui package, and set its options; or give a site the shared
   risinghq theme (Geist type, colour roles, spacing tokens, enter, stagger and
@@ -38,8 +38,8 @@ fails the build with an unresolved import that names it.
 | `@risinghq/ui/theme.css`        | The theme                                        |
 | `@risinghq/ui/theme/<file>.css` | One theme file, such as `fonts.css`              |
 
-Effects: `fluid`, `ascii`, `dither`, `engraving`, `shot`. Frameworks: `solid`,
-`react`.
+Effects: `fluid`, `ascii`, `glyphs`, `dither`, `engraving`, `shot`. Frameworks:
+`solid`, `react`.
 
 Complete when the import below typechecks and the page shows the canvas.
 
@@ -163,6 +163,7 @@ Look the need up here before you write a part by hand. Paths are under
 | A success or a refusal answered with motion | `burst`, `success-check`                      | `Burst`, `shake`, `SuccessCheck` from `/feedback`                                            |
 | Work still running, an answer arriving      | `shimmer`, `stream-text`                      | `Shimmer`, `StreamText` from `/feedback`                                                     |
 | A caption that changes with its scene       | `scramble-text`                               | `ScrambleText` from `/motifs`; `scramble` from `@risinghq/ui/scramble`                       |
+| A hero that plays in on load                | `motion`                                      | `data-enter`, `data-stagger`, `--enter-delay`, `data-intro`; `film` for a scripted scene     |
 | A scripted product scene that plays itself  | `film`                                        | `film` from `@risinghq/ui/film`                                                              |
 | Items that enter, leave or reorder          | `motion-list`                                 | `MotionList` from `/feedback`; `listMotion` from `@risinghq/ui/flip`                         |
 | A conversation with an agent                | `chat`                                        | `Chat`, `Message`, `ChatNote`, `TypingIndicator`, `Reasoning`, `ToolCall` from `/chat`       |
@@ -256,6 +257,14 @@ takes `rise`, `scale` or `blur`, or none for a fade. Tune them with
 `--stagger` and `--reveal-range`. Same-document view transitions take the theme
 timing. All of it stops under reduced motion or `data-motion="off"`.
 
+A hero that plays in on load sequences its parts with `--enter-delay`: the
+heading words through `data-stagger` on spans, then the actions, then the
+picture. Delays count from load, not from a parent's entrance. Put `data-intro`
+on the hero and `intro: true` in the build plugin, and the intro plays on the
+first visit to the page in a session only. A scripted scene over the picture,
+such as an agent typing into a field, is a `film` or a `Composer`, not
+hand-written keyframes.
+
 Complete when a `<dialog data-enter="scale">` scales in on open.
 
 ## Scroll
@@ -316,6 +325,12 @@ React imports from `@risinghq/ui/react/<scene>` and takes `className`.
 `pointer`, `ink` (glyph colour), `rimShades` (three, outermost first),
 `background` (behind the breakdown stages), `stage` and `band` (for a
 breakdown).
+
+`glyphs`: `field` (`dunes`, `flame`, `embers`, `cloud`, `contour`, `waves`,
+`burst`, or a function of x, y, time and aspect that returns 0..1), `ramp`
+(characters from empty to full), `size` (cell px), `seed`, `fps`, `speed`,
+`ink`. It is decoration with no pointer use; set its colour with `--glyph-color`
+and fade its edges with a `mask-image`.
 
 A colour option takes any CSS colour, so `colors={["var(--accent-3)", ...]}`
 follows the theme: a new `--hue` on `<html>` or a scheme change redraws the

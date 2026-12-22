@@ -76,6 +76,18 @@ picture. An exit never waits.
 }
 ```
 
+An intro plays on the first visit to a page in a session. Put `data-intro` on
+the hero and pass `intro: true` to the build plugin, `ui({ intro: true })`. An
+inline script marks a repeat visit with `data-intro-seen` on `<html>`, and every
+entrance inside `[data-intro]` lands at once. A keyframe animation of the app
+skips itself the same way:
+
+```css
+:root:not([data-intro-seen]) .hero-caret {
+  animation: blink 1s steps(2) infinite;
+}
+```
+
 ## Stagger
 
 Each child of a `data-stagger` list enters `--stagger` after the one before it.
