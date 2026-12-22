@@ -66,9 +66,11 @@ export function FormField(props: FrameProps & { children: JSX.Element }) {
   );
 }
 
+// The input primitive handles input events itself and drops a caller's
+// onInput, so edits are read through onValueChange.
 type InputAttrs = Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,
-  "name" | "disabled" | "class"
+  "name" | "disabled" | "class" | "onInput"
 >;
 
 export type TextFieldProps = FrameProps & InputOptions & InputAttrs;
@@ -84,7 +86,7 @@ export function TextField(props: TextFieldProps) {
 
 type TextareaAttrs = Omit<
   JSX.TextareaHTMLAttributes<HTMLTextAreaElement>,
-  "name" | "disabled" | "class" | "onSubmit"
+  "name" | "disabled" | "class" | "onSubmit" | "onInput"
 >;
 
 export type TextareaFieldProps = FrameProps & TextareaOptions & TextareaAttrs;

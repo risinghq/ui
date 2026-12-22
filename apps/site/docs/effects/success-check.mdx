@@ -1,0 +1,51 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/success-check/basic.tsx";
+
+## Example
+
+A success check draws its ring, then its mark, when it appears. Show it when a
+save or a payment goes through. With motion off it appears drawn.
+
+<Live name="success-check/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { SuccessCheck } from "@risinghq/ui/solid/feedback";
+
+<Show when={saved()}>
+  <SuccessCheck label="Saved" />
+</Show>;
+```
+
+| Prop    | Default | Sets                                                          |
+| ------- | ------- | ------------------------------------------------------------- |
+| `label` |         | What the check confirms. Without it, the check is decoration. |
+
+The check is `1.5em` square, so it scales with the text beside it.
+
+| Token                      | Default             | Sets                        |
+| -------------------------- | ------------------- | --------------------------- |
+| `--success-check-color`    | `--success`         | The colour of the stroke.   |
+| `--success-check-duration` | `--duration-spring` | How long the drawing takes. |
+
+## Markup
+
+```html
+<svg data-slot="success-check" viewBox="0 0 24 24" aria-hidden="true">
+  <circle
+    data-slot="success-check-ring"
+    pathLength="1"
+    cx="12"
+    cy="12"
+    r="10"
+  />
+  <path
+    data-slot="success-check-mark"
+    pathLength="1"
+    d="m7 12.5 3.5 3.5 6.5-7"
+  />
+</svg>
+```

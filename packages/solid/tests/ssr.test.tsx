@@ -5,6 +5,7 @@ import { Ascii } from "../src/ascii.tsx";
 import { Contents } from "../src/contents.tsx";
 import { Tabs } from "../src/disclosure.tsx";
 import { Badge, Breadcrumbs, Stat } from "../src/elements.tsx";
+import { StreamText, Swap, SwapItem } from "../src/feedback.tsx";
 import { Fluid } from "../src/fluid.tsx";
 import {
   Marquee,
@@ -182,4 +183,24 @@ test("renders video without fetching it and the embed without its frame", () => 
   expect(html).toContain('data-src="https://v.test/e?id=1"');
   expect(html).toContain('aria-label="Play Tour"');
   expect(html).not.toContain("<iframe");
+});
+
+test("renders a swap with only the current item shown", () => {
+  const html = renderToString(() => (
+    <Swap value="on">
+      <SwapItem value="off">Like</SwapItem>
+      <SwapItem value="on">Liked</SwapItem>
+    </Swap>
+  )).replaceAll(/ data-hk="[^"]*"/g, "");
+  expect(html.match(/data-current/g)).toHaveLength(1);
+  expect(html).toMatch(/data-current[^>]*>Liked</);
+});
+
+test("renders streaming text as one chunk, busy, with a caret", () => {
+  const html = renderToString(() => (
+    <StreamText text="Hello there" streaming />
+  )).replaceAll(/ data-hk="[^"]*"/g, "");
+  expect(html).toMatch(/^<p[^>]*aria-busy="true"/);
+  expect(html.match(/data-slot="stream-chunk"/g)).toHaveLength(1);
+  expect(html).toContain('data-slot="stream-caret"');
 });

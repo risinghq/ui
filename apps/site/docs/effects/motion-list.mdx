@@ -1,0 +1,43 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/motion-list/basic.tsx";
+
+## Example
+
+A motion list animates its children as the list changes. A new child fades in, a
+removed child fades out where it stood, and the rest slide to their new places.
+Render the list as usual: the motion follows the DOM, so it works with any loop.
+Children that enter together come in turn.
+
+<Live name="motion-list/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { MotionList } from "@risinghq/ui/solid/feedback";
+
+<MotionList movement={["rise"]}>
+  <For each={issues()}>{(issue) => <li>{issue().title}</li>}</For>
+</MotionList>;
+```
+
+| Prop       | Default     | Sets                                                               |
+| ---------- | ----------- | ------------------------------------------------------------------ |
+| `as`       | `"ul"`      | The element: `ul`, `ol` or `div`.                                  |
+| `movement` | `["scale"]` | How a child moves as it fades in and out: `rise`, `scale`, `blur`. |
+
+A leaving child stays in place, inert and hidden from assistive tech, until it
+has faded. The list reads `--duration-slow`, `--ease-out`, `--stagger` and the
+`--enter-*` distances. With motion off it changes at once.
+
+## Markup
+
+Without a framework, call `listMotion` on the list. It returns a function that
+stops it.
+
+```ts
+import { listMotion } from "@risinghq/ui/flip";
+
+const stop = listMotion(list, { movement: ["rise"] });
+```

@@ -92,7 +92,7 @@ function Field(props: {
       label={c.label}
       type={c.kind === "color" ? "color" : "text"}
       value={String(props.value)}
-      onInput={(e) => props.onChange(e.currentTarget.value)}
+      onValueChange={(value) => props.onChange(value)}
     />
   );
 }

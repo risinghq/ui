@@ -1,0 +1,52 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/burst/basic.tsx";
+
+## Example
+
+A burst sends particles out from an element when an action succeeds, such as a
+like or a redeemed code. A shake says no, such as for a code that is not valid.
+Both start from a script and run once. With motion off neither moves, so pair
+each with text that says what happened.
+
+Enter a wrong code to see the field shake, then `WELCOME` to see the burst.
+
+<Live name="burst/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { Burst, shake } from "@risinghq/ui/solid/feedback";
+
+<Burst when={liked()}>
+  <HeartIcon />
+</Burst>;
+
+shake(fieldElement);
+```
+
+| Prop    | Default | Sets                                                   |
+| ------- | ------- | ------------------------------------------------------ |
+| `when`  |         | Bursts each time it turns true after the first render. |
+| `count` | `8`     | How many particles leave.                              |
+
+| Token              | Default           | Sets                         |
+| ------------------ | ----------------- | ---------------------------- |
+| `--burst-color`    | `currentcolor`    | The colour of the particles. |
+| `--burst-size`     | `0.3em`           | How large a particle is.     |
+| `--burst-distance` | `1.1em`           | How far a particle travels.  |
+| `--burst-duration` | `--duration-slow` | How long the burst lasts.    |
+
+## Markup
+
+Without a framework, call the functions on any element. `burst` adds the
+particles and removes them when they land; `shake` sets `data-shake` until the
+shake ends.
+
+```ts
+import { burst, shake } from "@risinghq/ui/feedback";
+
+burst(button, { count: 10 });
+shake(field);
+```
