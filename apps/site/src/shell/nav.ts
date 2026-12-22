@@ -254,6 +254,11 @@ export const NAV: Group[] = [
           "Page buttons or links with an ellipsis for long runs.",
         ],
         ["popover", "Popover", "A panel anchored to its trigger."],
+        [
+          "product-art",
+          "Product art",
+          "Feature tiles with pictures made from the product's own parts.",
+        ],
         ["progress", "Progress", "How far a task has run."],
         ["radio-group", "Radio group", "One of a few options, all in view."],
         [

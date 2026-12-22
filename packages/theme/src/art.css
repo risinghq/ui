@@ -1,0 +1,542 @@
+/* Pictures of a product made from its own interface. The markup:
+
+   <div data-slot="vignette" role="img" aria-label=".." data-fade="corner"
+     style="--art-width: 640; --art-height: 400; --art-min: 0.6">
+     <div data-slot="vignette-frame"> <div data-slot="vignette-stage" inert>..</div> </div>
+   </div>
+   <div data-slot="app-window">
+     <div data-slot="app-window-bar"> <span data-slot="app-window-dots"></span>
+       <span data-slot="app-window-title">..</span> <span data-slot="app-window-actions">..</span> </div>
+     ..
+   </div>
+   <div data-slot="feature-grid" data-columns="3">
+     <article data-slot="feature-tile" data-span="2">
+       <span data-slot="feature-badge">..</span> <div data-slot="feature-art">..</div>
+       <div data-slot="feature-caption"> <h3>..</h3> <p>..</p> </div> <a data-slot="feature-link">..</a>
+     </article>
+   </div>
+   <ol data-slot="pipeline" data-feedback>
+     <li> <span data-slot="pipeline-step">..</span> <span data-slot="pipeline-arrow"></span>
+       <span data-slot="pipeline-riser"></span> </li>
+   </ol>
+   <div data-slot="orbit"> <span data-slot="orbit-center">..</span>
+     <span data-slot="orbit-ring" style="--ring: 0"> <span data-slot="orbit-item" style="--turn: 0.25"> <span>..</span> </span> </span>
+   </div>
+   <div data-slot="card-stack"> <span data-slot="card-stack-back"></span>.. <div data-slot="card-stack-front">..</div> </div>
+   <div data-slot="icon-wall"> <div data-slot="icon-wall-row"> <span data-slot="icon-wall-tile">..</span> </div>
+     <span data-slot="icon-wall-center">..</span> </div>
+   <pre data-slot="glyph-field" aria-hidden="true">..</pre> */
+@layer rising-components {
+  [data-slot="vignette"] {
+    container-type: inline-size;
+    inline-size: 100%;
+    min-inline-size: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* The stage lays out at its design width and shrinks with the container.
+     Under --art-min it stops shrinking and is cropped, so its text stays
+     readable on a phone. tan(atan2()) divides two lengths into a number. */
+  [data-slot="vignette-frame"] {
+    --art-scale: clamp(
+      var(--art-min),
+      tan(atan2(100cqi, var(--art-width) * 1px)),
+      1
+    );
+    position: relative;
+    block-size: calc(var(--art-height) * 1px * var(--art-scale));
+    overflow: clip;
+  }
+
+  [data-slot="vignette-stage"] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: max(var(--art-width) * 1px, 100cqi / var(--art-scale));
+    block-size: calc(var(--art-height) * 1px);
+    transform: scale(var(--art-scale));
+    transform-origin: 0 0;
+  }
+
+  [data-slot="vignette"][data-fade="bottom"] > * {
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+
+  [data-slot="vignette"][data-fade="right"] > * {
+    mask-image: linear-gradient(90deg, #000 45%, transparent);
+  }
+
+  [data-slot="vignette"][data-fade="corner"] > * {
+    mask-image:
+      linear-gradient(#000 45%, transparent),
+      linear-gradient(90deg, #000 55%, transparent);
+    mask-composite: intersect;
+  }
+
+  [data-slot="vignette"][data-fade="edges"] > * {
+    mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  }
+
+  [data-slot="app-window"] {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--window-bg, var(--surface-raised));
+    box-shadow: var(--window-shadow, 0 0 #0000);
+    font-size: var(--text-sm);
+    overflow: clip;
+  }
+
+  [data-slot="app-window-bar"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-4);
+    border-block-end: 1px solid var(--border);
+  }
+
+  [data-slot="app-window-dots"] {
+    --dot: radial-gradient(
+      circle closest-side,
+      var(--border-strong) 95%,
+      #0000
+    );
+    flex: none;
+    inline-size: 2.625rem;
+    block-size: 0.625rem;
+    background:
+      var(--dot) 0 / 0.625rem no-repeat,
+      var(--dot) 50% / 0.625rem no-repeat,
+      var(--dot) 100% / 0.625rem no-repeat;
+  }
+
+  [data-slot="app-window-title"] {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    font-weight: var(--title-weight);
+    white-space: nowrap;
+  }
+
+  [data-slot="app-window-actions"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--fg-muted);
+  }
+
+  /* Tiles that share their borders. Each draws its end and bottom edge one
+     pixel into the next, and the grid clips the outermost pair. */
+  [data-slot="feature-grid"] {
+    container-type: inline-size;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: clip;
+
+    & > [data-slot="feature-tiles"] {
+      display: grid;
+      margin: 0 -1px -1px 0;
+    }
+  }
+
+  [data-slot="feature-tile"] {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-8) var(--space-6);
+    padding: var(--feature-padding, var(--space-8));
+    border: solid var(--border);
+    border-width: 0 1px 1px 0;
+
+    &:has(> [data-slot="feature-badge"]) {
+      grid-template-rows: auto 1fr auto;
+    }
+  }
+
+  [data-slot="feature-art"] {
+    grid-column: 1 / -1;
+    align-self: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot="feature-badge"] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-block-end: calc(var(--space-4) * -1);
+  }
+
+  [data-slot="feature-caption"] {
+    max-inline-size: 28rem;
+    font-size: var(--feature-size, var(--text-lg));
+    line-height: 1.5;
+    text-wrap: pretty;
+
+    & > * {
+      display: inline;
+      margin: 0;
+      font-size: inherit;
+      letter-spacing: inherit;
+      line-height: inherit;
+    }
+
+    & > p {
+      color: var(--fg-muted);
+    }
+  }
+
+  /* The link covers its tile, so the whole tile is the target. */
+  [data-slot="feature-link"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--fg);
+    transition: background-color var(--duration) var(--ease-out);
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    [data-slot="feature-tile"]:has(> &:focus-visible) {
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: calc(var(--focus-width) * -2);
+    }
+
+    @media (hover: hover) {
+      [data-slot="feature-tile"]:hover > & {
+        background: var(--control-bg-hover);
+      }
+    }
+  }
+
+  @container (min-width: 44rem) {
+    [data-columns="2"] > [data-slot="feature-tiles"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-columns="3"] > [data-slot="feature-tiles"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    [data-slot="feature-tile"][data-span="2"] {
+      grid-column: span 2;
+    }
+
+    [data-slot="feature-tile"][data-span="3"] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Steps in a row. With data-feedback, lines under the row join every step to
+     whatever stands below the first one. */
+  [data-slot="pipeline"] {
+    --pipeline-gap: 4rem;
+    --pipeline-line: var(--border-strong);
+    --pipeline-inset: 2.5rem;
+    --head-end: conic-gradient(
+      from 240deg at 100% 50%,
+      var(--pipeline-line) 60deg,
+      #0000 0
+    );
+    --head-up: conic-gradient(
+      from 150deg at 50% 0,
+      var(--pipeline-line) 60deg,
+      #0000 0
+    );
+    --head-down: conic-gradient(
+      from -30deg at 50% 100%,
+      var(--pipeline-line) 60deg,
+      #0000 0
+    );
+    display: grid;
+    gap: var(--pipeline-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &[data-feedback] {
+      margin-block-end: var(--space-8);
+    }
+
+    & > li {
+      position: relative;
+    }
+  }
+
+  [data-slot="pipeline-step"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 4rem;
+    padding-inline: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    font-weight: var(--title-weight);
+
+    & > svg {
+      flex: none;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      color: var(--fg-muted);
+    }
+  }
+
+  [data-slot="pipeline-arrow"] {
+    position: absolute;
+    inset-block-start: calc(100% + 1rem);
+    inset-inline-start: var(--pipeline-inset);
+    inline-size: 7px;
+    block-size: calc(var(--pipeline-gap) - 2rem);
+    background:
+      var(--head-down) 50% 100% / 7px 7px no-repeat,
+      linear-gradient(var(--pipeline-line) 0 0) 50% / 1px 100% no-repeat;
+
+    li:last-child > & {
+      display: none;
+    }
+  }
+
+  [data-slot="pipeline-riser"] {
+    display: none;
+  }
+
+  @media (min-width: 56rem) {
+    [data-slot="pipeline"] {
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+    }
+
+    [data-slot="pipeline-arrow"] {
+      inset-block-start: calc(50% - 3px);
+      inset-inline-start: calc(100% + 1rem);
+      inline-size: calc(var(--pipeline-gap) - 2rem);
+      block-size: 7px;
+      background:
+        var(--head-end) 100% 50% / 7px 7px no-repeat,
+        linear-gradient(var(--pipeline-line) 0 0) 50% / 100% 1px no-repeat;
+    }
+
+    [data-slot="pipeline"][data-feedback] {
+      margin-block-end: 0;
+      padding-block-end: 11rem;
+    }
+
+    [data-feedback] [data-slot="pipeline-riser"] {
+      position: absolute;
+      inset-block-start: calc(100% + 1.25rem);
+      inset-inline: calc(var(--pipeline-inset) - 100% - var(--pipeline-gap))
+        calc(100% - var(--pipeline-inset));
+      display: block;
+      block-size: 4.5rem;
+      border: solid var(--pipeline-line);
+      border-width: 0 1px 1px 0;
+      border-end-end-radius: 1rem;
+
+      &::before {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: -4px;
+        inline-size: 7px;
+        block-size: 7px;
+        background: var(--head-up);
+        content: "";
+      }
+    }
+
+    [data-feedback] > li:first-child > [data-slot="pipeline-riser"] {
+      inset-inline: calc(var(--pipeline-inset) - 1px) auto;
+      inline-size: 1px;
+      block-size: 8.5rem;
+      border-width: 0 1px 0 0;
+      border-radius: 0;
+
+      &::before,
+      &::after {
+        inset-inline-end: -4px;
+      }
+
+      &::after {
+        position: absolute;
+        inset-block-end: 0;
+        inline-size: 7px;
+        block-size: 7px;
+        background: var(--head-down);
+        content: "";
+      }
+    }
+  }
+
+  [data-slot="orbit"] {
+    --orbit-size: 20rem;
+    --orbit-item: 3rem;
+    --orbit-time: 60s;
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: min(100%, var(--orbit-size));
+    margin-inline: auto;
+    aspect-ratio: 1;
+  }
+
+  [data-slot="orbit-ring"] {
+    position: absolute;
+    inset: calc(var(--orbit-item) / 2 + var(--ring) * 19%);
+    border: 1px dashed var(--border-strong);
+    border-radius: 50%;
+    animation: rising-orbit var(--orbit-time) linear infinite;
+
+    &:nth-of-type(odd) {
+      animation-direction: reverse;
+    }
+  }
+
+  /* A point on the ring at --turn, as a share of one turn from the top. */
+  [data-slot="orbit-item"] {
+    position: absolute;
+    inset-block-start: calc(50% - cos(var(--turn) * 1turn) * 50%);
+    inset-inline-start: calc(50% + sin(var(--turn) * 1turn) * 50%);
+    translate: -50% -50%;
+    animation: inherit;
+    animation-name: none;
+
+    & > * {
+      display: grid;
+      place-items: center;
+      inline-size: var(--orbit-item);
+      block-size: var(--orbit-item);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface-raised);
+      animation: inherit;
+      animation-name: rising-orbit-back;
+    }
+  }
+
+  [data-slot="orbit-center"] {
+    display: grid;
+    z-index: 1;
+    place-items: center;
+  }
+
+  @keyframes rising-orbit {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes rising-orbit-back {
+    to {
+      rotate: -1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="orbit-ring"] {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="off"] [data-slot="orbit-ring"] {
+    animation: none;
+  }
+
+  [data-slot="card-stack"] {
+    display: grid;
+
+    & > * {
+      grid-area: 1 / 1;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface-raised);
+    }
+  }
+
+  [data-slot="card-stack-back"] {
+    rotate: calc(var(--depth) * var(--stack-turn, 3deg));
+    transform-origin: 0 100%;
+  }
+
+  [data-slot="card-stack-front"] {
+    position: relative;
+    padding: var(--space-5);
+  }
+
+  /* Rows of app tiles, each shifted half a tile from the one above, around one
+     large tile. */
+  [data-slot="icon-wall"] {
+    --wall-tile: 4rem;
+    --wall-gap: 0.5rem;
+    position: relative;
+    display: grid;
+    justify-content: center;
+    gap: var(--wall-gap);
+    overflow: clip;
+    color: var(--fg-muted);
+    mask-image: radial-gradient(closest-side, #000 40%, transparent);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  [data-slot="icon-wall-row"] {
+    display: flex;
+    justify-content: center;
+    gap: var(--wall-gap);
+  }
+
+  [data-slot="icon-wall-tile"],
+  [data-slot="icon-wall-center"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--wall-tile);
+    block-size: var(--wall-tile);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+
+    & > svg {
+      inline-size: 40%;
+      block-size: 40%;
+    }
+  }
+
+  [data-slot="icon-wall-center"] {
+    --wall-tile: 6rem;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    color: var(--fg);
+    box-shadow: 0 0.5rem 2rem
+      color-mix(in oklch, var(--surface) 60%, transparent);
+  }
+
+  [data-slot="glyph-field"] {
+    margin: 0;
+    color: var(--glyph-color, var(--border-strong));
+    font-family: var(--font-mono);
+    font-size: var(--glyph-size, 0.625rem);
+    line-height: 1.2;
+    overflow: clip;
+    pointer-events: none;
+    user-select: none;
+  }
+}

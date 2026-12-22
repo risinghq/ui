@@ -53,4 +53,22 @@ describe("reader scheme", () => {
       await browser.close();
     }
   });
+
+  it("keeps the one scheme a brand sets", async () => {
+    const css = await themeCss();
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage({ colorScheme: "light" });
+      await page.setContent(
+        `<style>${css}
+        @layer rising-brand { :root { color-scheme: dark } }</style>`,
+      );
+      const scheme = await page.evaluate(
+        () => getComputedStyle(document.documentElement).colorScheme,
+      );
+      expect(scheme).toBe("dark");
+    } finally {
+      await browser.close();
+    }
+  });
 });

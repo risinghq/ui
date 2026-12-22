@@ -69,16 +69,6 @@
     --ui-font-sans: var(--font-body);
     --ui-font-mono: var(--font-mono);
   }
-
-  /* web.css sets color-scheme: light dark on :root in a layer that beats
-     rising-tokens, so the reader's scheme from themes.css is restated here. */
-  :root[data-scheme="light"] {
-    color-scheme: light;
-  }
-
-  :root[data-scheme="dark"] {
-    color-scheme: dark;
-  }
 }
 
 @layer rising-components {

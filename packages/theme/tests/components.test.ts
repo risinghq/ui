@@ -144,9 +144,7 @@ describe("components.css", () => {
           ),
         );
       };
-      // The theme sets the page's color-scheme, which every element inherits.
-      const scheme = ":root { color-scheme: light dark }";
-      const untouched = await looks(scheme, "data-bare");
+      const untouched = await looks("", "data-bare");
       expect(await looks(css, "data-bare")).toEqual(untouched);
       expect(await looks(css, "")).not.toEqual(untouched);
     } finally {

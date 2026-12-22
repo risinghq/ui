@@ -147,7 +147,8 @@ Look the need up here before you write a part by hand. Paths are under
 | An icon by a label or alone in a button     | `icon`                                        | `Icon` from `/icon`, drawing an icon imported from `lucide`                                  |
 | A box                                       | `card`                                        | `Card` and its parts from `/elements`                                                        |
 | A rule between blocks                       | `divider`                                     | Plain HTML with `data-slot`                                                                  |
-| Code or a command to copy                   | `code-block`, `snippet`                       | `CodeBlock`, `Snippet` from `/elements`                                                      |
+| Code or a command to copy                   | `code-block`, `snippet`                       | `CodeBlock`, `Snippet` from `/elements`; `Code` from `/code`, coloured by language           |
+| A feature with a picture of the product     | `product-art`                                 | `FeatureGrid`, `FeatureTile`, `Vignette` and the pictures from `/art`                        |
 | A person                                    | `avatar`                                      | `Avatar` from `/avatar`                                                                      |
 | Sections that open, panels in turn          | `accordion`, `collapsible`, `tabs`            | `Accordion`, `Collapsible`, `Tabs` from `/disclosure`                                        |
 | A site's main links                         | `navigation-menu`                             | `NavigationMenu` from `/navigation-menu`                                                     |

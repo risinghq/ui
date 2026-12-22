@@ -1,0 +1,14 @@
+---
+interface Props {
+  text: string;
+  name: string;
+  role: string;
+  tone: "blue" | "ink" | "paper" | "lime";
+}
+const { text, name, role, tone } = Astro.props;
+---
+
+<figure class="quote" data-tone={tone}>
+  <blockquote>{text}</blockquote>
+  <figcaption><strong>{name}</strong><span>{role}</span></figcaption>
+</figure>

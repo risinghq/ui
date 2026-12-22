@@ -9,6 +9,9 @@
 // part, such as [data-slot], and every button rule skip parts that carry
 // data-bare.
 //
+// The page's color-scheme is dropped too. This sheet's layer sits over the
+// brand's, so its `light dark` would undo a brand that sets one scheme.
+//
 // `--check` fails when the copy no longer matches the installed web.css.
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -161,6 +164,9 @@ export function sdkCss(source: string): string {
     filename: "web.css",
     code: new TextEncoder().encode(source),
     visitor: {
+      Declaration: {
+        "color-scheme": () => [],
+      },
       Rule: {
         style(rule) {
           const selectors = rule.value.selectors

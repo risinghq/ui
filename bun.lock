@@ -167,6 +167,7 @@
         "@ui-sdk/solid": "0.1.0-beta.26",
         "astro": "^7.5.1",
         "lightningcss": "^1.33.0",
+        "lucide": "^1.95.0",
         "solid-js": "^2.0.5",
       },
     },
