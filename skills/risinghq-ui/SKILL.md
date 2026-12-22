@@ -144,6 +144,7 @@ Look the need up here before you write a part by hand. Paths are under
 | Progress and measures                       | `progress`, `meter`                           | `Progress`, `Meter` from `/range`                                                            |
 | Loading, nothing yet                        | `spinner`, `skeleton`, `empty`                | `Spinner`, `Skeleton`, `EmptyState` from `/elements`                                         |
 | Labels and callouts                         | `badge`, `status`, `note`, `kbd`              | `Badge`, `Status`, `Note`, `Kbd` from `/elements`                                            |
+| An icon by a label or alone in a button     | `icon`                                        | `Icon` from `/icon`, drawing an icon imported from `lucide`                                  |
 | A box                                       | `card`                                        | `Card` and its parts from `/elements`                                                        |
 | A rule between blocks                       | `divider`                                     | Plain HTML with `data-slot`                                                                  |
 | Code or a command to copy                   | `code-block`, `snippet`                       | `CodeBlock`, `Snippet` from `/elements`                                                      |
@@ -184,6 +185,9 @@ Facts the props do not show:
   handler on a row.
 - An action inside a sentence, such as "Resend the code", is a `TextButton` from
   `/button`.
+- Draw no icon path by hand: `bun add lucide` and pass its icon to `Icon`, as
+  `<Icon icon={Download} />`. A brand logo is the exception. An icon alone in a
+  button needs the button's `aria-label`.
 
 Complete when a `<Button data-variant="primary">` renders in the accent colour.
 
@@ -197,7 +201,7 @@ header, sidebar or mobile menu by hand.
   <SkipLink />
   <Sidebar>
     <SidebarSection title="Work">
-      <SidebarLink href="/" icon={<House />} current>
+      <SidebarLink href="/" icon={<Icon icon={House} />} current>
         Overview
       </SidebarLink>
     </SidebarSection>

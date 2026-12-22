@@ -664,6 +664,7 @@
 .pulls {
   max-width: 34rem;
   margin-inline: auto;
+  padding-block-end: var(--band-pad);
 
   & ol {
     padding: 0;
@@ -682,6 +683,11 @@
     color: var(--fg-muted);
     font-family: var(--font-mono);
     font-size: 0.75rem;
+  }
+
+  & .more {
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
   }
 }
 
@@ -841,6 +847,24 @@
 
   & output {
     font-family: var(--font-mono);
+  }
+}
+
+/* The yearly saving under a paid plan's billing switch. */
+.saving {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  color: var(--fg);
+  font-size: 0.8125rem;
+
+  &::before {
+    content: "";
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: var(--heat);
   }
 }
 

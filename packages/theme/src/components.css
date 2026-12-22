@@ -657,6 +657,13 @@
     gap: var(--space-3);
   }
 
+  /* Items too wide for the space wrap onto a second row. The indicator
+     follows, since @ui-sdk measures each item's box. */
+  [data-slot="segmented-control"] {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+  }
+
   [data-slot="switch"] {
     --switch-width: 2rem;
     --switch-pad: 2px;

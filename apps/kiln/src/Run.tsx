@@ -1,6 +1,8 @@
 import { Button } from "@risinghq/ui/solid/button";
 import { SegmentedControl } from "@risinghq/ui/solid/choice";
+import { Icon } from "@risinghq/ui/solid/icon";
 import { typewriter, type Typewriter } from "@risinghq/ui/typewriter";
+import { ArrowRight } from "lucide";
 import { Show, createEffect, createSignal, onCleanup } from "solid-js";
 
 import { endpoints, href } from "./data/site.ts";
@@ -57,16 +59,7 @@ export function Run() {
           variant="primary"
           aria-label={`Run ${endpoint().label}`}
         >
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path
-              d="M3 8h10M9 4l4 4-4 4"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <Icon icon={ArrowRight} />
         </Button>
       </div>
       <p role="status">

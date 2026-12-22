@@ -527,8 +527,9 @@ export type Plan = {
   features: JSX.Element[];
   /** The plan's calls to action, usually one Button or link, or two. */
   action: JSX.Element;
-  /** Outlines the plan and adds a badge. */
+  /** Outlines the plan. */
   featured?: boolean;
+  /** A label above the plan name, featured or not. */
   badge?: JSX.Element;
 };
 
@@ -564,7 +565,7 @@ export function Pricing(props: PricingProps) {
               >
                 <Dynamic component={level()} data-slot="plan-name">
                   {plan.name}
-                  <Show when={plan.featured && plan.badge}>
+                  <Show when={plan.badge}>
                     <span data-slot="badge" data-tone="accent">
                       {plan.badge}
                     </span>

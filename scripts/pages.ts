@@ -264,10 +264,15 @@ async function checkKeyboard(page: Page): Promise<string[]> {
   );
   const failures = await checkFocus(page);
   if (!(await page.$("[data-nav-toggle]"))) return failures;
-  await page.goto(page.url(), { waitUntil: "load" });
-  await page.waitForFunction(
-    () => !document.querySelector("astro-island[ssr][client=load]"),
-  );
+  // The next Tab starts from the top of the document again, as on a fresh
+  // load: Chrome keeps a removed focus target's place as its starting point.
+  await page.evaluate(() => {
+    const start = document.createElement("span");
+    start.tabIndex = -1;
+    document.body.prepend(start);
+    start.focus();
+    start.remove();
+  });
   const isFocusIn = (selector: string) =>
     page.evaluate(
       (within) => !!document.activeElement?.closest(within),

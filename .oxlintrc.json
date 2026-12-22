@@ -1,16 +1,20 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["import", "typescript", "vitest", "react"],
+  "plugins": ["import", "typescript", "vitest"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
     "perf": "error"
   },
   "rules": {
-    "react/react-in-jsx-scope": "off",
     "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }]
   },
   "overrides": [
+    {
+      "files": ["packages/react/**", "apps/site/src/react/**"],
+      "plugins": ["react"],
+      "rules": { "react/react-in-jsx-scope": "off" }
+    },
     {
       "files": ["scripts/pages.ts"],
       "rules": { "no-await-in-loop": "off" }
@@ -25,17 +29,8 @@
         "packages/react/src/elements.tsx",
         "packages/react/src/comparison.tsx"
       ],
+      "plugins": ["react"],
       "rules": { "react/no-array-index-key": "off" }
-    },
-    {
-      "files": [
-        "packages/solid/**",
-        "apps/demo/**",
-        "apps/longhand/**",
-        "apps/tracklane/**",
-        "apps/site/src/solid/**"
-      ],
-      "rules": { "react/jsx-no-constructed-context-values": "off" }
     }
   ],
   "ignorePatterns": ["**/node_modules/**", "**/dist/**"]
