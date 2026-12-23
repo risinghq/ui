@@ -41,6 +41,32 @@
     scrollbar-width: none;
   }
 
+  /* A bleed carousel spans the full width and starts its slides at the
+     .page column, so the next ones run off the screen's edge. The edge is in
+     container units because @ui-sdk reads the computed scroll-padding with
+     parseFloat to find where a slide rests: a percentage reads as 0, and the
+     browser's snap then pulls the slide back each time it settles. */
+  [data-slot="carousel"][data-bleed]:where(:not([data-bare])) {
+    container-type: inline-size;
+    max-width: none;
+
+    & > [data-slot="carousel-viewport"] {
+      --_edge: calc(
+        max(0px, (100cqi - var(--page-width)) / 2) + var(--page-margin)
+      );
+
+      padding-inline: var(--_edge)
+        max(0px, 100cqi - var(--_edge) - var(--carousel-slide, 100%));
+      scroll-padding-inline: var(--_edge);
+    }
+
+    /* The end padding counts toward the scroll range only when the track is
+       as wide as its slides. */
+    & [data-slot="carousel-content"] {
+      inline-size: max-content;
+    }
+  }
+
   /* Every slide of a fade fills the same cell, and the tallest sets its
      height. */
   [data-slot="carousel-viewport"][data-transition="fade"]:where(

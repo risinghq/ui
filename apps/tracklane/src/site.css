@@ -120,29 +120,10 @@
   padding-block: clamp(4rem, 9vw, 7rem) var(--space-12);
 }
 
-/* The strip runs to the window's edges; its first window lines up with the
-   page column, and every snap lands there. */
 .agent-strip {
-  --carousel-width: none;
   --carousel-slide: min(25rem, 82vw);
   --carousel-gap: var(--space-4);
-  --strip-edge: calc(
-    max(0px, (100% - var(--page-width)) / 2) + var(--page-margin)
-  );
   row-gap: var(--space-5);
-
-  & > [data-slot="carousel-viewport"] {
-    padding-inline: var(--strip-edge);
-    scroll-padding-inline: var(--strip-edge);
-
-    /* Room for the last window to reach the start, where it plays. */
-    padding-inline-end: calc(100% - var(--strip-edge) - var(--carousel-slide));
-  }
-
-  /* As wide as its windows, so that room comes after the last one. */
-  & [data-slot="carousel-content"] {
-    inline-size: max-content;
-  }
 }
 
 .agent-strip-foot {
