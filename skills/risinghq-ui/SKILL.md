@@ -273,7 +273,9 @@ picture. Delays count from load, not from a parent's entrance. Put `data-intro`
 on the hero and `intro: true` in the build plugin, and the intro plays on the
 first visit to the page in a session only. A scripted scene over the picture,
 such as an agent typing into a field, is a `film` or a `Composer`, not
-hand-written keyframes.
+hand-written keyframes. Below the fold, add `data-onview` beside `data-enter` or
+`data-stagger` and `onView: true` in the build plugin, so the entrance plays
+when it scrolls in. `Flock` flies a glyph in from a side this way.
 
 Complete when a `<dialog data-enter="scale">` scales in on open.
 

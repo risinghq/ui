@@ -454,3 +454,32 @@
     font-size: 1.125rem;
   }
 }
+
+/* The closing picture: a hand reaches in from the right towards a flock of
+   pointers that fly in from the left. The photo's black ground melts into the
+   page through lighten. */
+.agents-reach {
+  position: relative;
+  block-size: clamp(12rem, 26vw, 24rem);
+  overflow: clip;
+}
+
+.agents-flock {
+  --flock-size: clamp(1.25rem, 2.2vw, 2rem);
+  --flock-turn: 90deg;
+  --flock-fill: #fff;
+  position: absolute;
+  inset: 8% 58% 4% 0;
+  color: #08090a;
+}
+
+.agents-hand {
+  --enter-travel: 10rem;
+  --enter-duration: 1.4s;
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: min(64%, 58rem);
+  block-size: auto;
+  mix-blend-mode: lighten;
+}

@@ -1,3 +1,4 @@
+import { motionAllowed } from "@risinghq/ui";
 import { type Cue, type Film, film } from "@risinghq/ui/film";
 import { Button } from "@risinghq/ui/solid/button";
 import {
@@ -14,10 +15,13 @@ import {
   Composer,
   Message,
   Reasoning,
+  ToolCall,
   TypingIndicator,
 } from "@risinghq/ui/solid/chat";
 import { StreamText } from "@risinghq/ui/solid/feedback";
+import { Icon } from "@risinghq/ui/solid/icon";
 import { Close, Fit, Minus } from "@risinghq/ui/solid/icons";
+import { Menu } from "@risinghq/ui/solid/menu";
 import { ScrambleText } from "@risinghq/ui/solid/motifs";
 import {
   Actions,
@@ -27,22 +31,55 @@ import {
   Lead,
 } from "@risinghq/ui/solid/section";
 import { timeline } from "@risinghq/ui/timeline";
-import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
+import { FileCode, Sparkles } from "lucide";
+import {
+  For,
+  Show,
+  createEffect,
+  createSignal,
+  onCleanup,
+  onSettled,
+} from "solid-js";
 
 import { type Scene, type Status, scenes } from "./data/agents.ts";
 import { Mark } from "./Mark.tsx";
 
-type Phase = "asked" | "thinking" | "answer" | "done" | "stopped";
+type Phase = "asked" | "thinking" | "answer" | "tool" | "done" | "stopped";
 type Reply = { text: string; answered: boolean };
 
+const THINK_MS = 600;
+const ANSWER_MS = 2400;
 const WORD_MS = 55;
+/** How long a finished conversation stays before the strip moves on. */
+const HOLD_MS = 3500;
+
+const skills = ["Triage", "Summarize", "Draft issue", "Find owner"];
+
+/** When the parts of a scene's conversation start, in ms from its start. */
+function timing(scene: Scene) {
+  const words = scene.answer.split(" ").length;
+  const tool = ANSWER_MS + words * WORD_MS + 250;
+  const done = tool + (scene.tool?.seconds ?? 0) * 1000;
+  return { tool, done };
+}
 
 /** The hero and its strip of agent windows. The active window plays its
-    conversation when it becomes active and again on "Watch example". */
+    conversation when it becomes active and again on "Watch example". The
+    strip moves on once a conversation has been read, under the carousel's
+    own rules for pausing and stopping, until the reader watches one. */
 export function Agents() {
   const [page, setPage] = createSignal(1);
   const [run, setRun] = createSignal(0);
+  const [playing, setPlaying] = createSignal(false);
   const scene = () => scenes[page() - 1] ?? scenes[0];
+  onSettled(() => {
+    setPlaying(motionAllowed());
+  });
+
+  const watch = () => {
+    setPlaying(false);
+    setRun(run() + 1);
+  };
 
   return (
     <>
@@ -59,7 +96,7 @@ export function Agents() {
             hard problem together, or delegate an issue from start to finish.
           </Lead>
           <Actions>
-            <Button variant="primary" onClick={() => setRun(run() + 1)}>
+            <Button variant="primary" onClick={watch}>
               Watch example
             </Button>
           </Actions>
@@ -71,6 +108,10 @@ export function Agents() {
         aria-label="Agents at work"
         page={page()}
         onPageChange={setPage}
+        loop
+        playing={playing()}
+        onPlayingChange={setPlaying}
+        interval={timing(scene()).done + HOLD_MS}
       >
         <CarouselViewport>
           <CarouselContent>
@@ -104,40 +145,57 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
   const [shown, setShown] = createSignal("");
   const [draft, setDraft] = createSignal("");
   const [replies, setReplies] = createSignal<Reply[]>([]);
+  const [ticks, setTicks] = createSignal(0);
   const [root, setRoot] = createSignal<HTMLElement>();
   const replying = timeline();
   let movie: Film | undefined;
-  let played: number | undefined;
   onCleanup(() => {
     replying.cancel();
     movie?.destroy();
   });
 
+  const reset = () => {
+    replying.cancel();
+    setReplies([]);
+    setShown("");
+    setTicks(0);
+    setPhase("asked");
+  };
+
   const script = (scene: Scene): Cue[] => {
     const words = scene.answer.split(" ");
-    const start = 2400;
+    const at = timing(scene);
+    const seconds = Array.from(
+      { length: scene.tool?.seconds ?? 0 },
+      (_, i) => i,
+    );
     return [
-      {
-        at: 0,
-        run() {
-          replying.cancel();
-          setReplies([]);
-          setShown("");
-          setPhase("asked");
-        },
-      },
-      { at: 600, run: () => setPhase("thinking") },
-      { at: start, run: () => setPhase("answer") },
+      { at: 0, run: reset },
+      { at: THINK_MS, run: () => setPhase("thinking") },
+      { at: ANSWER_MS, run: () => setPhase("answer") },
       ...words.map((_, i) => ({
-        at: start + i * WORD_MS,
+        at: ANSWER_MS + i * WORD_MS,
         run: () => setShown(words.slice(0, i + 1).join(" ")),
       })),
-      { at: start + words.length * WORD_MS + 250, run: () => setPhase("done") },
+      ...seconds.map((i) => ({
+        at: at.tool + i * 1000,
+        run() {
+          setTicks(i);
+          setPhase("tool");
+        },
+      })),
+      {
+        at: at.done,
+        run() {
+          setTicks(seconds.length);
+          setPhase("done");
+        },
+      },
     ];
   };
 
-  // The active window plays once per run, holds while another is active, and
-  // resumes when it is active again unless the reader stopped it.
+  // A window plays from the start each time it becomes active or the reader
+  // asks to watch again, and an idle window shows only its question.
   createEffect(
     () => ({
       el: root(),
@@ -145,15 +203,14 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
       active: props.active,
       run: props.run,
     }),
-    ({ el, scene, active, run }) => {
+    ({ el, scene, active }) => {
       if (!el) return;
       movie ??= film(el, { cues: script(scene), autoplay: false });
-      if (!active) movie.pause();
-      else if (run !== played) {
-        played = run;
-        movie.restart();
-      } else if (movie.state() === "paused" && phase() !== "stopped")
-        movie.play();
+      if (active) movie.restart();
+      else {
+        movie.pause();
+        reset();
+      }
     },
   );
 
@@ -192,6 +249,9 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
       <header class="agent-window-head">
         <Mark size={14} />
         <span>{props.scene.agent}</span>
+        <Show when={props.scene.model}>
+          <span class="agent-window-model">{props.scene.model}</span>
+        </Show>
         <span class="agent-window-controls" aria-hidden="true">
           <Minus />
           <Fit />
@@ -219,7 +279,27 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
                 <StreamText text={shown()} streaming={phase() === "answer"} />
               </p>
             </Show>
+            <Show when={phase() === "tool" || phase() === "done"}>
+              <Show when={props.scene.tool}>
+                {(tool) => (
+                  <ToolCall
+                    state={phase() === "tool" ? "running" : "done"}
+                    label={
+                      <>
+                        {tool().label}
+                        <time class="agent-tool-clock">{clock(ticks())}</time>
+                      </>
+                    }
+                  >
+                    {tool().detail}
+                  </ToolCall>
+                )}
+              </Show>
+            </Show>
             <Show when={phase() === "done"}>
+              <Show when={props.scene.files}>
+                {(files) => <CodeReferences files={files()} />}
+              </Show>
               <IssueCard card={props.scene.card} />
               <p>{props.scene.closing}</p>
             </Show>
@@ -253,8 +333,44 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
         onStop={stop}
         busy={busy()}
         disabled={!props.active}
-      />
+      >
+        <Menu
+          variant="ghost"
+          label={
+            <>
+              <Icon icon={Sparkles} />
+              Skills
+            </>
+          }
+          items={skills}
+          onAction={(skill) => setDraft(`/${String(skill).toLowerCase()} `)}
+        />
+      </Composer>
     </section>
+  );
+}
+
+/** Seconds as a stopwatch reads them: 00:07. */
+function clock(seconds: number) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+}
+
+function CodeReferences(props: { files: string[] }) {
+  return (
+    <div class="code-refs">
+      <p>Code references</p>
+      <ul>
+        <For each={props.files}>
+          {(file) => (
+            <li>
+              <Icon icon={FileCode} />
+              <code>{file}</code>
+            </li>
+          )}
+        </For>
+      </ul>
+    </div>
   );
 }
 

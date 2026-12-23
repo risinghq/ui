@@ -88,6 +88,18 @@ skips itself the same way:
 }
 ```
 
+An entrance further down the page plays when it scrolls into view. Add
+`data-onview` next to `data-enter` or `data-stagger` and pass `onView: true` to
+the build plugin. An inline script holds each such entrance at its starting
+state and plays it once, the first time the element enters the viewport. Without
+the script, or with reduced motion, the content shows at once.
+
+```html
+<ul data-stagger="rise" data-onview>
+  ...
+</ul>
+```
+
 ## Stagger
 
 Each child of a `data-stagger` list enters `--stagger` after the one before it.

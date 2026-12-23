@@ -211,10 +211,15 @@
     }
   }
 
+  /* A button or menu placed in the toolbar takes the tools' height. */
   [data-slot="composer-toolbar"] {
+    --control: 1.75rem;
+    --button-padding: var(--space-2);
+
     display: flex;
     align-items: center;
     gap: var(--space-1);
+    font-size: var(--text-sm);
   }
 
   [data-slot="composer-send"] {

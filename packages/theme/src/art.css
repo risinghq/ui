@@ -29,7 +29,9 @@
    </div>
    <div data-slot="card-stack"> <span data-slot="card-stack-back"></span>.. <div data-slot="card-stack-front">..</div> </div>
    <div data-slot="icon-wall"> <div data-slot="icon-wall-row"> <span data-slot="icon-wall-tile">..</span> </div>
-     <span data-slot="icon-wall-center">..</span> </div> */
+     <span data-slot="icon-wall-center">..</span> </div>
+   <div data-slot="flock" data-stagger="left blur" data-onview aria-hidden="true">
+     <span data-slot="flock-item" style="--x: 20%; --y: 40%">..</span> </div> */
 @layer rising-components {
   [data-slot="vignette"] {
     container-type: inline-size;
@@ -608,5 +610,37 @@
     font-family: var(--font-mono);
     pointer-events: none;
     user-select: none;
+  }
+
+  /* Each item rests at its --x and --y in the box. Its entrance, from
+     motion.css, carries it in from the side data-stagger names. Margins
+     centre it, since the entrance owns translate. */
+  [data-slot="flock"] {
+    --flock-size: 1.5rem;
+    --flock-turn: 0deg;
+    --flock-fill: none;
+    --enter-travel: 40vw;
+    --enter-blur: 10px;
+    --enter-duration: 1.1s;
+    --stagger: 70ms;
+    position: relative;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  [data-slot="flock-item"] {
+    position: absolute;
+    inset-inline-start: var(--x);
+    inset-block-start: var(--y);
+    margin: calc(var(--flock-size) / -2);
+    font-size: var(--flock-size);
+    line-height: 0;
+    rotate: var(--flock-turn);
+
+    & svg {
+      inline-size: 1em;
+      block-size: 1em;
+      fill: var(--flock-fill);
+    }
   }
 }

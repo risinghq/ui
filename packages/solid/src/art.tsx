@@ -309,3 +309,37 @@ export function IconWall(props: IconWallProps) {
     </div>
   );
 }
+
+export type FlockProps = Attrs<HTMLDivElement> & {
+  glyph: Glyph;
+  /** Where each copy rests, as percentages of the box: `[x, y]`. */
+  points: readonly (readonly [number, number])[];
+  /** The side the copies come in from. */
+  from?: "left" | "right";
+};
+
+/** Copies of one glyph that fly in from a side, blurred, and settle on their
+    points once the box scrolls into view. Decoration, hidden from readers. */
+export function Flock(props: FlockProps) {
+  const rest = omit(props, "glyph", "points", "from");
+  return (
+    <div
+      {...rest}
+      data-slot="flock"
+      data-stagger={`${props.from ?? "left"} blur`}
+      data-onview
+      aria-hidden="true"
+    >
+      <For each={props.points}>
+        {(point) => (
+          <span
+            data-slot="flock-item"
+            style={{ "--x": `${point[0]}%`, "--y": `${point[1]}%` }}
+          >
+            <Drawn glyph={props.glyph} />
+          </span>
+        )}
+      </For>
+    </div>
+  );
+}
