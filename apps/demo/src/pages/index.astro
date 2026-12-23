@@ -86,7 +86,7 @@ const layers = [
     <div class="page">
       <h1 data-slot="heading" data-size="display">Know who is behind every card charge</h1>
       <div class="scene">
-        <div class="object"><Shape of={["coin"]} turn={0.35} client:load /></div>
+        <div class="object"><Shape of={["coin"]} turn={0.35} spin={1} client:load /></div>
         <Live client:load />
       </div>
       <p data-slot="lead">
@@ -296,7 +296,7 @@ const layers = [
       </p>
       <LinkButton variant="secondary" href={developersHref}>See the API</LinkButton>
     </div>
-    <div class="frame object"><Shape of={["laptop"]} turn={0.3} client:visible /></div>
+    <div class="frame object"><Shape of={["laptop"]} turn={0.3} spin={1} client:visible /></div>
     <div class="dark" data-ground="ink"><Code title="Response, 200" code={response} /></div>
   </section>
 </Base>

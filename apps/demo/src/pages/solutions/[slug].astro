@@ -46,7 +46,7 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
       <p data-slot="lead">{solution.lead}</p>
       <LinkButton variant="primary" size="lg" href={contactHref}>Contact sales</LinkButton>
     </div>
-    <div class="solid"><Shape of={[solution.solid]} sweep={0.5} cuts={52} client:load /></div>
+    <div class="solid"><Shape of={[solution.solid]} sweep={0.5} cuts={52} spin={1} client:load /></div>
   </section>
 
   <Logos />
@@ -88,7 +88,7 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
               <span class="tag">{s.name}</span>
               <h3 data-slot="heading" data-size="item">{s.title}</h3>
               <p>{s.short}</p>
-              <div class="figure"><Shape of={[s.solid]} cuts={30} client:visible /></div>
+              <div class="figure" data-scrub><Shape of={[s.solid]} cuts={30} sweep={0.25} progress={null} client:visible /></div>
             </a>
           ))
         }
