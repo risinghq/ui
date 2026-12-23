@@ -92,7 +92,9 @@ An entrance further down the page plays when it scrolls into view. Add
 `data-onview` next to `data-enter` or `data-stagger` and pass `onView: true` to
 the build plugin. An inline script holds each such entrance at its starting
 state and plays it once, the first time the element enters the viewport. Without
-the script, or with reduced motion, the content shows at once.
+the script, or with reduced motion, the content shows at once. Entrances that
+come into view at the same moment, such as a row of tiles, go in page order,
+each `--view-stagger` after the one before.
 
 ```html
 <ul data-stagger="rise" data-onview>
@@ -121,6 +123,7 @@ twelve, and the rest enter with the twelfth.
 | `--enter-blur`     | `6px`                  |
 | `--enter-delay`    | `0s`                   |
 | `--stagger`        | `50ms`                 |
+| `--view-stagger`   | `100ms`                |
 | `--reveal-range`   | `entry 10% cover 30%`  |
 
 Set a token on any element to change the motion below it.

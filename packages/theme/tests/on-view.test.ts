@@ -31,7 +31,9 @@ const page = (script: string, css: string) =>
   `<style>${css} :root { --enter-duration: 400ms; }</style>` +
   `<h1 id="top" data-enter data-onview>Hello</h1>` +
   `<div style="height: 3000px"></div>` +
-  `<ul data-stagger data-onview><li id="tile">One</li><li>Two</li></ul>`;
+  `<ul data-stagger data-onview><li id="tile">One</li><li>Two</li></ul>` +
+  `<div style="display: flex"><p id="left" data-enter data-onview>A</p>` +
+  `<p id="right" data-enter data-onview>B</p></div>`;
 
 describe("on-view entrance", () => {
   it("holds an entrance below the fold until it scrolls into view", async () => {
@@ -56,6 +58,17 @@ describe("on-view entrance", () => {
       await tab.evaluate(() => scrollTo(0, document.body.scrollHeight));
       await tab.waitForTimeout(900);
       expect(await opacity("tile")).toBe(1);
+
+      const delay = (id: string) =>
+        tab.evaluate(
+          (name) =>
+            getComputedStyle(
+              document.getElementById(name)!,
+            ).transitionDelay.split(",")[0],
+          id,
+        );
+      expect(await delay("left")).toBe("0s");
+      expect(await delay("right")).toBe("0.1s");
 
       const plain = await browser.newPage();
       await plain.setContent(page("", css));
