@@ -51,6 +51,11 @@ the options above except `previous`, `next` and `indicators`, and adds
 Arrows that are children of the root sit on either side of the slides. Put them
 in an element of your own to place them anywhere else.
 
+`data-bleed` on the root spans the full width and starts the slides at the
+`.page` column, so the next slides run off the edge of the screen. Each slide
+rests at that column. Set `--carousel-slide` to a width under the screen, such
+as `min(25rem, 82vw)`.
+
 <Live name="carousel/parts">
   <Parts client:load />
 </Live>

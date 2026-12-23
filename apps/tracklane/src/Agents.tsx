@@ -67,6 +67,7 @@ export function Agents() {
       </div>
       <CarouselRoot
         class="agent-strip"
+        data-bleed
         aria-label="Agents at work"
         page={page()}
         onPageChange={setPage}
