@@ -1,10 +1,12 @@
 ---
-import { FeatureGrid, FeatureTile, Vignette } from "@risinghq/ui/solid/art";
+import { FeatureGrid, FeatureTile, Flock, Vignette } from "@risinghq/ui/solid/art";
 import { LinkButton } from "@risinghq/ui/solid/button";
 import { PointList } from "@risinghq/ui/solid/elements";
 import { Icon } from "@risinghq/ui/solid/icon";
 import { Actions, Copy, Heading, Lead, Pair, Section } from "@risinghq/ui/solid/section";
 import { ArrowRight } from "lucide";
+import { PointingHand } from "../../art/glyphs.ts";
+import reach from "../../assets/reach.webp";
 import { Agents } from "../../Agents.tsx";
 import { Activity, Assigned, Mention, Notice, Properties, Reply } from "../../art/AgentTiles.tsx";
 import Base from "../../Base.astro";
@@ -14,6 +16,11 @@ import { href } from "../../data/plans.ts";
 import { Mark } from "../../Mark.tsx";
 import "../../home.css";
 import "../../agents.css";
+
+const flock: [number, number][] = [
+  [4, 30], [12, 62], [18, 18], [24, 82], [31, 44], [38, 70], [44, 26],
+  [52, 58], [58, 84], [63, 36], [70, 66], [76, 48], [82, 78], [88, 58],
+];
 ---
 
 <Base
@@ -31,22 +38,22 @@ import "../../agents.css";
       </Lead>
     </Pair>
     <FeatureGrid class="agent-tiles" columns={2}>
-      <FeatureTile title="Fast, focused and reliable" text="Mention an agent in any issue or comment. It answers with the same context as the rest of your team.">
+      <FeatureTile data-enter="rise" data-onview title="Fast, focused and reliable" text="Mention an agent in any issue or comment. It answers with the same context as the rest of your team.">
         <Vignette label="A comment that mentions Tracklane Agent, with the mention menu open." width={400} height={190} min={0.66}>
           <Mention tools text="Can you spec out this issue" query="tra" matches={["Tracklane Agent", "Tracy Moss", "Travis Ito"]} />
         </Vignette>
       </FeatureTile>
-      <FeatureTile title="Delegate issues, not accountability" text="An agent joins the issue as a contributor. The person who assigned it stays the owner.">
+      <FeatureTile data-enter="rise" data-onview title="Delegate issues, not accountability" text="An agent joins the issue as a contributor. The person who assigned it stays the owner.">
         <Vignette label="Three issues in progress, in review and done. A person owns each one, with an agent under their name." width={560} height={290} min={0.62} fade="corner">
           <Properties />
         </Vignette>
       </FeatureTile>
-      <FeatureTile title="Stay in the loop every step of the way" text="Each move an agent makes lands in the issue's activity, beside the team's own updates.">
+      <FeatureTile data-enter="rise" data-onview title="Stay in the loop every step of the way" text="Each move an agent makes lands in the issue's activity, beside the team's own updates.">
         <Vignette label="An issue's activity: Adrien delegates it to Tracklane Code, which moves it to In Progress, links a pull request and moves it to In Review." width={500} height={200} min={0.72} fade="right">
           <Activity />
         </Vignette>
       </FeatureTile>
-      <FeatureTile title="Orchestrate tasks at scale" text="Select a batch of issues and hand them to an agent in one step. Each one moves on its own.">
+      <FeatureTile data-enter="rise" data-onview title="Orchestrate tasks at scale" text="Select a batch of issues and hand them to an agent in one step. Each one moves on its own.">
         <Vignette label="Tracklane Code's own page, with four issues it is working on at once." width={480} height={310} min={0.72} fade="corner">
           <Assigned />
         </Vignette>
@@ -67,8 +74,8 @@ import "../../agents.css";
         </a>
       </div>
     </Pair>
-    <ul class="agent-cards">
-      <li class="agent-card">
+    <ul class="agent-cards" data-stagger="rise" data-onview>
+      <li class="agent-card" data-ground="paper" data-scheme="light">
         <Mark size={40} />
         <Vignette label="A reply on an issue that asks Tracklane to fix it." width={360} height={166} min={0.7}>
           <Reply />
@@ -112,4 +119,8 @@ import "../../agents.css";
       </Actions>
     </Copy>
   </Section>
+  <div class="agents-reach">
+    <Flock class="agents-flock" glyph={PointingHand} points={flock} />
+    <img class="agents-hand" src={reach.src} width={reach.width} height={reach.height} alt="" loading="lazy" data-enter="right blur" data-onview />
+  </div>
 </Base>

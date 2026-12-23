@@ -65,6 +65,7 @@
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",
     "./theme/intro": "./packages/theme/src/intro.ts",
+    "./theme/on-view": "./packages/theme/src/on-view.ts",
     "./theme/docs": "./packages/theme/src/docs.ts",
     "./theme/*": "./packages/theme/src/*",
     "./build": {

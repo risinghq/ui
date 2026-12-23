@@ -21,11 +21,17 @@ export type Scene = {
   /** The line under the strip while this window is the active one. */
   caption: string;
   agent: string;
+  /** The model the agent runs, shown beside its name. */
+  model?: string;
   question: string;
   context: string;
   seconds: number;
   reasoning: string;
   answer: string;
+  /** A tool the agent runs after its answer, timed in seconds. */
+  tool?: { label: string; seconds: number; detail: string };
+  /** Files the answer cites, shown under it. */
+  files?: string[];
   card: { title: string; summary?: string; items: CardItem[] };
   closing: string;
 };
@@ -34,6 +40,7 @@ export const scenes: Scene[] = [
   {
     caption: "Identify urgent tasks",
     agent: "Tracklane Agent",
+    model: "Kestrel 4.5",
     question:
       "What are the three most important customer requests around permissions? Add them to the Access Controls project.",
     context: "Access Controls",
@@ -104,6 +111,7 @@ export const scenes: Scene[] = [
   {
     caption: "Stay ahead of risk",
     agent: "Tracklane Agent",
+    model: "Kestrel 4.5",
     question: "What could delay the API launch?",
     context: "API launch",
     seconds: 12,
@@ -168,6 +176,7 @@ export const scenes: Scene[] = [
   {
     caption: "Find your way around the code",
     agent: "Tracklane Agent",
+    model: "Kestrel 4.5",
     question: "Where does notification grouping happen, and who knows it best?",
     context: "web-app",
     seconds: 11,
@@ -175,6 +184,7 @@ export const scenes: Scene[] = [
       "Searched the repository for the notification types, followed the callers to the digest job, and read the last six changes to it.",
     answer:
       "Grouping happens in the digest job, before anything is sent. It collects events for ten minutes, then keeps one entry per issue. Yann Okafor wrote most of it.",
+    files: ["jobs/digest.ts", "notify/group.ts", "notify/deliver.ts"],
     card: {
       title: "Start here",
       items: [
@@ -200,6 +210,7 @@ export const scenes: Scene[] = [
   {
     caption: "Turn a thread into a plan",
     agent: "Tracklane Agent",
+    model: "Kestrel 4.5",
     question:
       "Draft the requirements for offline receipts from this thread and split them into issues.",
     context: "Offline receipts",
@@ -243,6 +254,11 @@ export const scenes: Scene[] = [
       "Reproduced the overlap at 1280 pixels. The tooltip kept its first position after the board scrolled, so I moved the measurement into the scroll handler.",
     answer:
       "Fixed. The tooltip now measures its card each time the board scrolls, and it flips above when there is no room below.",
+    tool: {
+      label: "Running the board tests",
+      seconds: 5,
+      detail: "board/tooltip.test.ts: 14 passed",
+    },
     card: {
       title: "Pull request 1882",
       items: [

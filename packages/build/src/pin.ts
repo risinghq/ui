@@ -9,6 +9,7 @@
 import type { Plugin } from "vite";
 
 import { INTRO_SCRIPT } from "../../theme/src/intro.ts";
+import { ON_VIEW_SCRIPT } from "../../theme/src/on-view.ts";
 import { prefsPrePaint } from "../../theme/src/prefs.ts";
 import { compile } from "./prune.ts";
 
@@ -32,6 +33,11 @@ export interface UiPluginOptions {
    * page in a session only, through an inline script in every page.
    */
   intro?: boolean;
+  /**
+   * Holds each entrance marked `data-onview` until it scrolls into view,
+   * through an inline script in every page.
+   */
+  onView?: boolean;
 }
 
 export const SCHEME_SCRIPT = prefsPrePaint({ theme: false, context: false });
@@ -41,6 +47,7 @@ export function prePaintScripts(options: UiPluginOptions): string[] {
   return [
     ...(options.prefs ? [SCHEME_SCRIPT] : []),
     ...(options.intro ? [INTRO_SCRIPT] : []),
+    ...(options.onView ? [ON_VIEW_SCRIPT] : []),
   ];
 }
 

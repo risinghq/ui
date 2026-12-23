@@ -9,6 +9,7 @@ parts:
     IconWall,
     Orbit,
     Pipeline,
+    Flock,
   ]
 ---
 
@@ -50,13 +51,17 @@ With `art="below"` the picture follows the words and runs to the tile's edges.
 Build a picture from the product's own parts instead of a screenshot. It stays
 sharp and follows the theme.
 
-| Part        | What it draws                                                                     |
-| ----------- | --------------------------------------------------------------------------------- |
-| `Vignette`  | Its children at a fixed `width` and `height`, scaled to the space.                |
-| `AppWindow` | A window with an optional bar: `dots`, `title`, `actions`.                        |
-| `CardStack` | A card with the edges of more cards behind it.                                    |
-| `IconWall`  | Rows of tiles that fade out around a `center`.                                    |
-| `Orbit`     | Items on `rings`, outside in, that circle a `center`. Still under reduced motion. |
+| Part        | What it draws                                                                      |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `Vignette`  | Its children at a fixed `width` and `height`, scaled to the space.                 |
+| `AppWindow` | A window with an optional bar: `dots`, `title`, `actions`.                         |
+| `CardStack` | A card with the edges of more cards behind it.                                     |
+| `IconWall`  | Rows of tiles that fade out around a `center`.                                     |
+| `Orbit`     | Items on `rings`, outside in, that circle a `center`. Still under reduced motion.  |
+| `Flock`     | Copies of a `glyph` that fly in `from` a side and rest on `points`, `[x, y]` in %. |
+
+`Flock` is decoration, hidden from readers, and waits to be scrolled into view
+when the build plugin has `onView: true` ([Motion](/foundations/motion/)).
 
 `Vignette`, `IconWall` and `Orbit` need a `label` that says what the picture
 shows. A screen reader reads that one label, and the parts inside a vignette
