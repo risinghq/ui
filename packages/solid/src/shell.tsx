@@ -224,10 +224,29 @@ export type PanelProps = Attrs<HTMLElement> & {
   /** Shows a close button and closes on Escape. Under 64rem the panel covers
    * the main column, so render it only while it has something to show. */
   onClose?: () => void;
+  /** Keeps the panel beside the main column from 64rem and folds it away under
+   * that. A PanelButton opens and closes it at either width. */
+  foldable?: boolean;
 };
 
+/** Opens and closes a foldable Panel. Name the panel's content in its text. */
+export function PanelButton(
+  props: JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+) {
+  return (
+    <button
+      data-slot="button"
+      data-variant="ghost"
+      data-size="sm"
+      type="button"
+      {...props}
+      data-panel-toggle
+    />
+  );
+}
+
 export function Panel(props: PanelProps) {
-  const rest = omit(props, "class", "children", "onClose");
+  const rest = omit(props, "class", "children", "onClose", "foldable");
   onSettled(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented) props.onClose?.();
@@ -244,29 +263,33 @@ export function Panel(props: PanelProps) {
         aria-orientation="vertical"
         aria-label="Resize panel"
       />
-      <aside aria-label="Details" {...rest} class={["app-panel", props.class]}>
-        <Show when={props.onClose}>
-          {(close) => (
-            <button
-              type="button"
-              class="app-panel-close"
-              data-slot="button"
-              data-variant="ghost"
-              data-size="sm"
-              aria-label="Close panel"
-              onClick={() => close()()}
+      <aside
+        aria-label="Details"
+        {...rest}
+        class={["app-panel", props.class]}
+        data-foldable={props.foldable ? "" : undefined}
+      >
+        <Show when={props.onClose || props.foldable}>
+          <button
+            type="button"
+            class="app-panel-close"
+            data-slot="button"
+            data-variant="ghost"
+            data-size="sm"
+            data-panel-toggle={props.foldable ? "" : undefined}
+            aria-label="Close panel"
+            onClick={() => props.onClose?.()}
+          >
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <path d="M4 4l8 8M12 4l-8 8" />
-              </svg>
-            </button>
-          )}
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
         </Show>
         {props.children}
       </aside>

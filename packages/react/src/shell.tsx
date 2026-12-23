@@ -239,9 +239,32 @@ export type PanelProps = ComponentProps<"aside"> & {
   /** Shows a close button and closes on Escape. Under 64rem the panel covers
    * the main column, so render it only while it has something to show. */
   onClose?: () => void;
+  /** Keeps the panel beside the main column from 64rem and folds it away under
+   * that. A PanelButton opens and closes it at either width. */
+  foldable?: boolean;
 };
 
-export function Panel({ className, children, onClose, ...rest }: PanelProps) {
+/** Opens and closes a foldable Panel. Name the panel's content in its text. */
+export function PanelButton(props: ComponentProps<"button">) {
+  return (
+    <button
+      data-slot="button"
+      data-variant="ghost"
+      data-size="sm"
+      type="button"
+      {...props}
+      data-panel-toggle=""
+    />
+  );
+}
+
+export function Panel({
+  className,
+  children,
+  onClose,
+  foldable,
+  ...rest
+}: PanelProps) {
   const close = useEffectEvent(() => onClose?.());
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -263,16 +286,18 @@ export function Panel({ className, children, onClose, ...rest }: PanelProps) {
         aria-label="Details"
         {...rest}
         className={cx("app-panel", className)}
+        data-foldable={foldable ? "" : undefined}
       >
-        {onClose ? (
+        {onClose || foldable ? (
           <button
             type="button"
             className="app-panel-close"
             data-slot="button"
             data-variant="ghost"
             data-size="sm"
+            data-panel-toggle={foldable ? "" : undefined}
             aria-label="Close panel"
-            onClick={() => onClose()}
+            onClick={() => onClose?.()}
           >
             <svg
               viewBox="0 0 16 16"

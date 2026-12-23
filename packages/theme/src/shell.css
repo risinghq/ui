@@ -35,6 +35,10 @@
      Each link needs an icon then; its text hides.
    - --panel-width: the side panel's width, clamped to --panel-min and
      --panel-max. Under 64rem the panel overlays the main column.
+   - data-open on .app-panel[data-foldable]: whether the reader opened the
+     panel. Until they choose, it shows from 64rem and hides under it, and
+     crossing 64rem drops the choice. A [data-panel-toggle] button opens and
+     closes it.
    - --sidebar-width: the sidebar's width, clamped to --sidebar-min and
      --sidebar-max. The handle after the sidebar is optional.
 
@@ -164,6 +168,10 @@
 
     & section + section {
       margin-block-start: var(--space-6);
+    }
+
+    & > .search-open + section {
+      margin-block-start: var(--space-4);
     }
 
     & h2 {
@@ -436,9 +444,15 @@
       box-shadow: var(--shadow-3);
     }
 
-    .app-panel-handle {
+    .app-panel-handle,
+    .app-panel[data-foldable]:not([data-open="true"]) {
       display: none;
     }
+  }
+
+  .app-panel[data-foldable][data-open="false"],
+  .app-panel-handle:has(+ .app-panel[data-foldable][data-open="false"]) {
+    display: none;
   }
 
   @media (max-width: 47.99rem) {

@@ -125,10 +125,15 @@ export function FlowCanvas<Data = unknown>({
   );
 }
 
+export type FlowToolsProps = Div & {
+  /** The edge of the canvas they sit on. The bottom by default. */
+  side?: "top" | "bottom";
+};
+
 /** Holds the buttons over the canvas: all of them when it has no children. */
-export function FlowTools({ children, ...props }: Div) {
+export function FlowTools({ children, side, ...props }: FlowToolsProps) {
   return (
-    <parts.Tools {...(props as object)}>
+    <parts.Tools {...(props as object)} data-side={side}>
       {({ readonly }) =>
         children ?? (
           <>

@@ -784,6 +784,29 @@
     }
   }
 
+  /* The top bar is one line tall, so long names shorten there. */
+  .app-topbar [data-slot="breadcrumbs"] {
+    min-width: 0;
+
+    & > ol {
+      flex-wrap: nowrap;
+    }
+
+    & li {
+      min-width: 0;
+
+      &:not(:last-child) {
+        flex-shrink: 4;
+      }
+    }
+
+    & a {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
   /* Label and value pairs, one per row, the label in a fixed column. */
   [data-slot="description-list"] {
     display: grid;

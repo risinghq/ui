@@ -209,9 +209,53 @@ function saveWidth(edge: Edge, pane: HTMLElement) {
   } catch {}
 }
 
+const foldable = () =>
+  document.querySelector<HTMLElement>(".app-panel[data-foldable]");
+/** From here the panel sits beside the main column; under it, it covers it. */
+const BESIDE = "(min-width: 64rem)";
+const shown = (panel: HTMLElement) =>
+  getComputedStyle(panel).display !== "none";
+
+function describePanel() {
+  const panel = foldable();
+  if (!panel) return;
+  const expanded = String(shown(panel));
+  for (const toggle of document.querySelectorAll(
+    "[data-panel-toggle]:not(.app-panel *)",
+  ))
+    toggle.setAttribute("aria-expanded", expanded);
+}
+
+// A panel that covers the page takes focus and gives it back. Closing always
+// moves focus out, since the button that closed it is gone.
+function setPanel(panel: HTMLElement, open: boolean) {
+  panel.setAttribute("data-open", String(open));
+  describePanel();
+  describeAll();
+  if (!open) {
+    document
+      .querySelector<HTMLElement>("[data-panel-toggle]:not(.app-panel *)")
+      ?.focus();
+  } else if (!matchMedia(BESIDE).matches) {
+    panel.querySelector<HTMLElement>("[data-panel-toggle]")?.focus();
+  }
+}
+
+// Closing a panel that covered the page says nothing about one beside it.
+function onBeside() {
+  foldable()?.removeAttribute("data-open");
+  describePanel();
+  describeAll();
+}
+
 function onClick(e: MouseEvent) {
   const target = e.target;
   if (!(target instanceof Element)) return;
+  const panel = target.closest("[data-panel-toggle]") && foldable();
+  if (panel) {
+    setPanel(panel, !shown(panel));
+    return;
+  }
   const toggle = target.closest<HTMLElement>("[data-nav-toggle]");
   if (toggle) {
     if (root().hasAttribute(OPEN)) setOpen(false);
@@ -231,6 +275,16 @@ function onKeydown(e: KeyboardEvent) {
   if (e.key === "Escape" && root().hasAttribute(OPEN)) {
     setOpen(false);
     opener?.focus();
+    return;
+  }
+  const panel = foldable();
+  if (
+    e.key === "Escape" &&
+    !e.defaultPrevented &&
+    panel?.contains(document.activeElement) &&
+    !matchMedia(BESIDE).matches
+  ) {
+    setPanel(panel, false);
     return;
   }
   const at = edgeAt(e.target);
@@ -301,6 +355,7 @@ function onFocusin(e: FocusEvent) {
 let users = 0;
 let hides = false;
 let wide: MediaQueryList | undefined;
+let beside: MediaQueryList | undefined;
 
 /** Wires the shell and returns a function that unwires it. Each component
  * that renders a shell part may call it: the listeners are added once and
@@ -312,6 +367,8 @@ export function startShell(): () => void {
     document.addEventListener("pointerdown", onPointerdown);
     wide = matchMedia("(min-width: 48rem)");
     wide.addEventListener("change", onWide);
+    beside = matchMedia(BESIDE);
+    beside.addEventListener("change", onBeside);
     addEventListener("pagehide", saveSidebarScroll);
   }
   if (!hides && document.querySelector(HIDE_HEADER)) {
@@ -322,6 +379,7 @@ export function startShell(): () => void {
   }
   restoreSidebarScroll();
   describeAll();
+  describePanel();
   setOpen(root().hasAttribute(OPEN));
   for (const toggle of document.querySelectorAll("[data-nav-collapse]")) {
     toggle.setAttribute(
@@ -338,6 +396,7 @@ export function startShell(): () => void {
     document.removeEventListener("keydown", onKeydown);
     document.removeEventListener("pointerdown", onPointerdown);
     wide?.removeEventListener("change", onWide);
+    beside?.removeEventListener("change", onBeside);
     removeEventListener("pagehide", saveSidebarScroll);
     unfence();
     opener = undefined;

@@ -32,7 +32,8 @@ returns it with the coordinates.
 `FlowCanvas` takes a function that draws the body of a node, and `FlowTools`
 takes the buttons to show. Name a node's `outputs` to give it a port for each
 result. `FlowAdd` adds a node in the middle of the view: its `node` returns what
-the new node holds, and a child replaces the plus and the word.
+the new node holds, and a child replaces the plus and the word. A second
+`FlowTools` with `side="top"` holds a row of them, one for each kind of node.
 
 <Live name="flow/release">
   <Release client:load />

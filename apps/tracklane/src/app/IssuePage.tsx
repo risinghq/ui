@@ -1,11 +1,10 @@
-import { Button } from "@risinghq/ui/solid/button";
 import { Badge } from "@risinghq/ui/solid/elements";
 import { Icon } from "@risinghq/ui/solid/icon";
 import { Select } from "@risinghq/ui/solid/select";
-import { Panel } from "@risinghq/ui/solid/shell";
+import { Panel, PanelButton } from "@risinghq/ui/solid/shell";
 import { Timeline, type TimelineEvent } from "@risinghq/ui/solid/timeline";
 import { PanelRight } from "lucide";
-import { For, Show, createSignal, onSettled } from "solid-js";
+import { For, Show } from "solid-js";
 
 import {
   ISSUES,
@@ -51,19 +50,6 @@ export function IssuePage(props: { id: string }) {
   const seed = ISSUES.find((i) => i.id === props.id)!;
   const issue = () => edited(props.id) ?? seed;
   const p = () => project(issue().project);
-  // Wide screens show the properties beside the issue; under 64rem the panel
-  // covers the issue, so there it waits for the Properties button. Until the
-  // reader picks, CSS decides by width, so the server render does not guess.
-  const [open, setOpen] = createSignal<boolean>();
-  const [wide, setWide] = createSignal(true);
-  onSettled(() => {
-    const query = matchMedia("(min-width: 64rem)");
-    const update = () => setWide(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  });
-  const shown = () => open() ?? wide();
   return (
     <Frame
       crumbs={[
@@ -72,26 +58,13 @@ export function IssuePage(props: { id: string }) {
         { label: issue().id, href: href.issue(issue().id) },
       ]}
       actions={
-        <Button
-          class="issue-props-toggle"
-          variant="ghost"
-          size="sm"
-          aria-expanded={String(shown()) as "true" | "false"}
-          aria-controls="issue-props"
-          onClick={() => setOpen(!shown())}
-        >
+        <PanelButton>
           <Icon icon={PanelRight} />
           Properties
-        </Button>
+        </PanelButton>
       }
       panel={
-        <Panel
-          id="issue-props"
-          aria-label="Properties"
-          class="issue-props"
-          data-open={open() === undefined ? undefined : String(open())}
-          onClose={() => setOpen(false)}
-        >
+        <Panel foldable aria-label="Properties" class="issue-props">
           <h2>Properties</h2>
           <Select
             label="Status"

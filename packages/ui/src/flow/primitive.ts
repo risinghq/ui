@@ -213,18 +213,25 @@ export const flow = /* @__PURE__ */ definePrimitive({
       history.record(value, { group });
       recorded = value;
     };
-    // The page may have changed the value since the last edit here.
+    const showHistory = () =>
+      store.set({ canUndo: history.canUndo(), canRedo: history.canRedo() });
+    // The page may have changed the value since the last edit here, such as
+    // from a form beside the canvas. That edit can be undone too.
+    const isAhead = () => {
+      const { value } = store.get();
+      return (
+        value !== recorded && JSON.stringify(value) !== JSON.stringify(recorded)
+      );
+    };
     const settle = () => {
       const { value } = store.get();
-      if (value === recorded) return;
-      if (JSON.stringify(value) !== JSON.stringify(recorded)) {
+      if (isAhead()) {
         history.seal();
         record(value);
+        showHistory();
       }
       recorded = value;
     };
-    const showHistory = () =>
-      store.set({ canUndo: history.canUndo(), canRedo: history.canRedo() });
 
     const commit = (
       value: FlowGraph,
@@ -523,6 +530,8 @@ export const flow = /* @__PURE__ */ definePrimitive({
       connect,
       roving,
       measure,
+      canUndo: () => store.get().canUndo || isAhead(),
+      canRedo: () => store.get().canRedo && !isAhead(),
       undo: (event?: Event) => travel("undo", event),
       redo: (event?: Event) => travel("redo", event),
       tidy: (event?: Event) => {
@@ -927,8 +936,8 @@ export const flow = /* @__PURE__ */ definePrimitive({
       attrs: (state, { key, api }) => {
         const label = api.labels()[key as FlowTool];
         const off =
-          (key === "undo" && !state.canUndo) ||
-          (key === "redo" && !state.canRedo) ||
+          (key === "undo" && !api.canUndo()) ||
+          (key === "redo" && !api.canRedo()) ||
           (key === "tidy" && state.value.nodes.length < 2);
         // A disabled button drops focus, and undo is pressed until it runs out.
         return {
