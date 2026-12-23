@@ -123,6 +123,9 @@ function setCollapsed(collapsed: boolean) {
 type Edge = {
   handle: string;
   property: string;
+  /** The custom properties that bound the width. */
+  min: string;
+  max: string;
   key: string;
   pane: (handle: Element) => Element | null;
   /** The pane's width with the pointer at `x`. */
@@ -135,6 +138,8 @@ const EDGES: Edge[] = [
   {
     handle: ".app-panel-handle",
     property: "--panel-width",
+    min: "--panel-min",
+    max: "--panel-max",
     key: PANEL_KEY,
     pane: (handle) => handle.nextElementSibling,
     width: (pane, x) => pane.getBoundingClientRect().right - x,
@@ -143,6 +148,8 @@ const EDGES: Edge[] = [
   {
     handle: ".app-sidebar-handle",
     property: "--sidebar-width",
+    min: "--sidebar-min",
+    max: "--sidebar-max",
     key: SIDEBAR_KEY,
     pane: (handle) => handle.previousElementSibling,
     width: (pane, x) => x - pane.getBoundingClientRect().left,
@@ -160,9 +167,38 @@ function edgeAt(target: EventTarget | null) {
   }
 }
 
+/** A length in px or rem, as the shell's width bounds are written. */
+function pixels(length: string): number | undefined {
+  const n = Number.parseFloat(length);
+  if (length.endsWith("rem"))
+    return n * Number.parseFloat(getComputedStyle(root()).fontSize);
+  if (length.endsWith("px")) return n;
+}
+
+// A separator that takes focus must give its value, and the value needs its
+// range: ARIA's default range is 0 to 100.
+function describe(edge: Edge, handle: Element, pane: HTMLElement) {
+  const style = getComputedStyle(pane);
+  const min = pixels(style.getPropertyValue(edge.min).trim());
+  const max = pixels(style.getPropertyValue(edge.max).trim());
+  if (min === undefined || max === undefined) return;
+  handle.setAttribute("aria-valuemin", String(Math.round(min)));
+  handle.setAttribute("aria-valuemax", String(Math.round(max)));
+  handle.setAttribute("aria-valuenow", String(pane.offsetWidth));
+}
+
+function describeAll() {
+  for (const edge of EDGES) {
+    for (const handle of document.querySelectorAll(edge.handle)) {
+      const pane = edge.pane(handle);
+      if (pane instanceof HTMLElement) describe(edge, handle, pane);
+    }
+  }
+}
+
 function resize(edge: Edge, handle: Element, pane: HTMLElement, px: number) {
   root().style.setProperty(edge.property, `${Math.round(px)}px`);
-  handle.setAttribute("aria-valuenow", String(pane.offsetWidth));
+  describe(edge, handle, pane);
 }
 
 // CSS clamps the width, so the pane's rendered width is the one kept.
@@ -285,6 +321,7 @@ export function startShell(): () => void {
     document.addEventListener("focusin", onFocusin);
   }
   restoreSidebarScroll();
+  describeAll();
   setOpen(root().hasAttribute(OPEN));
   for (const toggle of document.querySelectorAll("[data-nav-collapse]")) {
     toggle.setAttribute(
