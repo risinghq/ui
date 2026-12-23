@@ -3,8 +3,11 @@
   "name": "ui",
   "account_id": "87dbfa4b79d775c28dda68b15f58a0cb",
   "compatibility_date": "2026-12-11",
+  "main": "./apps/site/src/worker.ts",
   "assets": {
     "directory": "./apps/site/dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*.mp3"],
   },
   "routes": [{ "pattern": "ui.rising.sh", "custom_domain": true }],
 }
