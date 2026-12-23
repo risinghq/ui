@@ -107,6 +107,8 @@ export default defineConfig({
     server: { strictPort: !!process.env.PORT },
     // Node would load ui-sdk's browser build; Vite compiles its JSX instead.
     ssr: { noExternal: ["@ui-sdk/solid"] },
+    // MapLibre is one 990 kB chunk that only the map part imports, on demand.
+    build: { chunkSizeWarningLimit: 1000 },
   },
   devToolbar: { enabled: false },
 });
