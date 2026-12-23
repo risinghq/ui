@@ -1,5 +1,5 @@
 // Behaviour for the shells in shell.css and layout.css: the menu button,
-// the sidebar collapse, the panel resize and a site header that hides on
+// the sidebar collapse, the sidebar and panel resize and a site header that hides on
 // scroll. Every listener sits on the
 // document, so markup a framework renders after the call works too, and all
 // state is an attribute or a custom property on <html>.
@@ -8,6 +8,7 @@ const OPEN = "data-nav-open";
 const COLLAPSED = "data-nav-collapsed";
 const COLLAPSED_KEY = "nav-collapsed";
 const PANEL_KEY = "panel-width";
+const SIDEBAR_KEY = "sidebar-width";
 const STEP = 16;
 
 // Each page of a multi-page site renders a new sidebar at the top of its
@@ -48,10 +49,10 @@ function restoreSidebarScroll() {
  * same for a site that does not inline it, after its script runs. */
 export const sidebarPrePaint = `addEventListener("pagehide",${saveSidebarScroll});requestAnimationFrame(${restoreSidebarScroll});`;
 
-/** Restores the saved collapse, panel width and sidebar scroll. Inline it in
+/** Restores the saved collapse, panel and sidebar widths, and sidebar scroll. Inline it in
  * a blocking script in <head>, so the shell paints at its saved size instead
  * of shifting once a module script runs. */
-export const shellPrePaint = `try{var r=document.documentElement;if(localStorage.getItem("${COLLAPSED_KEY}")==="1")r.setAttribute("${COLLAPSED}","");var w=Number(localStorage.getItem("${PANEL_KEY}"));if(w>0)r.style.setProperty("--panel-width",w+"px")}catch(e){}${sidebarPrePaint}`;
+export const shellPrePaint = `try{var r=document.documentElement;if(localStorage.getItem("${COLLAPSED_KEY}")==="1")r.setAttribute("${COLLAPSED}","");var w=Number(localStorage.getItem("${PANEL_KEY}"));if(w>0)r.style.setProperty("--panel-width",w+"px");w=Number(localStorage.getItem("${SIDEBAR_KEY}"));if(w>0)r.style.setProperty("--sidebar-width",w+"px")}catch(e){}${sidebarPrePaint}`;
 
 const root = () => document.documentElement;
 
@@ -118,20 +119,57 @@ function setCollapsed(collapsed: boolean) {
   } catch {}
 }
 
-function setPanelWidth(handle: Element, px: number) {
-  const panel = handle.nextElementSibling;
-  root().style.setProperty("--panel-width", `${Math.round(px)}px`);
-  if (panel instanceof HTMLElement) {
-    handle.setAttribute("aria-valuenow", String(panel.offsetWidth));
+/** A pane a handle resizes. The handle sits on the pane's inner edge. */
+type Edge = {
+  handle: string;
+  property: string;
+  key: string;
+  pane: (handle: Element) => Element | null;
+  /** The pane's width with the pointer at `x`. */
+  width: (pane: Element, x: number) => number;
+  /** The arrow key that widens the pane. */
+  grow: string;
+};
+
+const EDGES: Edge[] = [
+  {
+    handle: ".app-panel-handle",
+    property: "--panel-width",
+    key: PANEL_KEY,
+    pane: (handle) => handle.nextElementSibling,
+    width: (pane, x) => pane.getBoundingClientRect().right - x,
+    grow: "ArrowLeft",
+  },
+  {
+    handle: ".app-sidebar-handle",
+    property: "--sidebar-width",
+    key: SIDEBAR_KEY,
+    pane: (handle) => handle.previousElementSibling,
+    width: (pane, x) => x - pane.getBoundingClientRect().left,
+    grow: "ArrowRight",
+  },
+];
+
+/** The edge whose handle holds `target`, with that handle and its pane. */
+function edgeAt(target: EventTarget | null) {
+  if (!(target instanceof Element)) return;
+  for (const edge of EDGES) {
+    const handle = target.closest<HTMLElement>(edge.handle);
+    const pane = handle && edge.pane(handle);
+    if (handle && pane instanceof HTMLElement) return { edge, handle, pane };
   }
 }
 
-function savePanelWidth(handle: Element) {
-  const panel = handle.nextElementSibling;
-  if (!(panel instanceof HTMLElement)) return;
-  root().style.setProperty("--panel-width", `${panel.offsetWidth}px`);
+function resize(edge: Edge, handle: Element, pane: HTMLElement, px: number) {
+  root().style.setProperty(edge.property, `${Math.round(px)}px`);
+  handle.setAttribute("aria-valuenow", String(pane.offsetWidth));
+}
+
+// CSS clamps the width, so the pane's rendered width is the one kept.
+function saveWidth(edge: Edge, pane: HTMLElement) {
+  root().style.setProperty(edge.property, `${pane.offsetWidth}px`);
   try {
-    localStorage.setItem(PANEL_KEY, String(panel.offsetWidth));
+    localStorage.setItem(edge.key, String(pane.offsetWidth));
   } catch {}
 }
 
@@ -159,30 +197,28 @@ function onKeydown(e: KeyboardEvent) {
     opener?.focus();
     return;
   }
-  const handle =
-    e.target instanceof Element ? e.target.closest(".app-panel-handle") : null;
-  const panel = handle?.nextElementSibling;
-  if (!handle || !(panel instanceof HTMLElement)) return;
-  const grow = { ArrowLeft: STEP, ArrowRight: -STEP }[e.key];
-  if (grow === undefined) return;
+  const at = edgeAt(e.target);
+  if (!at || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
   e.preventDefault();
-  setPanelWidth(handle, panel.offsetWidth + grow);
-  savePanelWidth(handle);
+  const { edge, handle, pane } = at;
+  const step = e.key === edge.grow ? STEP : -STEP;
+  resize(edge, handle, pane, pane.offsetWidth + step);
+  saveWidth(edge, pane);
 }
 
 function onPointerdown(e: PointerEvent) {
-  const handle =
-    e.target instanceof HTMLElement && e.target.closest(".app-panel-handle");
-  if (!(handle instanceof HTMLElement) || e.button !== 0) return;
+  const at = edgeAt(e.target);
+  if (!at || e.button !== 0) return;
   e.preventDefault();
-  const end = handle.parentElement?.getBoundingClientRect().right ?? innerWidth;
+  const { edge, handle, pane } = at;
   handle.setPointerCapture(e.pointerId);
   handle.setAttribute("data-dragging", "");
-  const move = (m: PointerEvent) => setPanelWidth(handle, end - m.clientX);
+  const move = (m: PointerEvent) =>
+    resize(edge, handle, pane, edge.width(pane, m.clientX));
   const up = () => {
     handle.removeEventListener("pointermove", move);
     handle.removeAttribute("data-dragging");
-    savePanelWidth(handle);
+    saveWidth(edge, pane);
   };
   handle.addEventListener("pointermove", move);
   handle.addEventListener("pointerup", up, { once: true });

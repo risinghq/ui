@@ -8,6 +8,7 @@ export const href = {
   signup: "/tracklane/signup/",
   signupEmail: "/tracklane/signup/email/",
   agents: "/tracklane/agents/",
+  app: "/tracklane/app/",
 };
 
 export type PlanId = "free" | "basic" | "business" | "enterprise";

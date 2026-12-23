@@ -85,7 +85,7 @@ export interface Sheet {
 
 export interface PruneOptions {
   theme?: string;
-  context?: string;
+  context?: string | false;
   words: ReadonlySet<string>;
   minify: boolean;
   /** Called for each text role below WCAG AA contrast. */

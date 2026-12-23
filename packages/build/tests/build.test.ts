@@ -44,6 +44,23 @@ describe("uiVisitor", () => {
     ).toBe(":root{--hue:150;color:var(--hue)}:root .card{padding:1px}");
   });
 
+  it("keeps the context selectors the markup sets when context is false", () => {
+    const css = `
+      :root, [data-context="site"] { --gap: 2px; }
+      [data-context="app"] { --gap: 1px; }
+      .card { padding: var(--gap); }
+    `;
+    expect(
+      compile(
+        css,
+        { context: false },
+        `<html data-context="app"><div class="card">`,
+      ),
+    ).toBe(
+      ":root{--gap:2px}[data-context=app]{--gap:1px}.card{padding:var(--gap)}",
+    );
+  });
+
   it("keeps declarations lightningcss does not parse", () => {
     const css = `p { text-wrap: pretty; --unused: 1px; scrollbar-width: none }`;
     expect(compile(css, {}, "<p>")).toBe(

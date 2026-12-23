@@ -1,16 +1,16 @@
 import { Button } from "@risinghq/ui/solid/button";
 import { TextField } from "@risinghq/ui/solid/field";
-import { Show, createSignal } from "solid-js";
 
-/** The email step of log-in and sign-up. */
+import { href } from "./data/plans.ts";
+
+/** The email step of log-in and sign-up. It opens the demo workspace. */
 export function EmailStep() {
-  const [sent, setSent] = createSignal(false);
   return (
     <form
       class="auth-actions"
       onSubmit={(event) => {
         event.preventDefault();
-        setSent(true);
+        location.assign(href.app);
       }}
     >
       <TextField
@@ -26,11 +26,6 @@ export function EmailStep() {
       <Button type="submit" size="lg">
         Continue with email
       </Button>
-      <p role="status">
-        <Show when={sent()}>
-          This is a demo, so there is no account to open.
-        </Show>
-      </p>
     </form>
   );
 }

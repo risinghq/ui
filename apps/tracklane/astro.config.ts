@@ -9,7 +9,7 @@ export default defineConfig({
   base: "/tracklane",
   trailingSlash: "always",
   outDir: "../site/dist/tracklane",
-  integrations: [solid(), ui({ intro: true, onView: true })],
+  integrations: [solid(), ui({ context: false, intro: true, onView: true })],
   fonts: [
     {
       provider: fontProviders.npm({ remote: false }),

@@ -1,0 +1,31 @@
+/* Status and priority marks: an icon whose colour says how far the work is. */
+.mark {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--fg-muted);
+
+  &[data-status="backlog"] {
+    color: var(--fg-subtle);
+  }
+
+  &[data-status="progress"] {
+    color: var(--warning);
+  }
+
+  &[data-status="review"] {
+    color: var(--success);
+  }
+
+  &[data-status="done"] {
+    color: var(--accent);
+  }
+
+  &[data-priority="urgent"] {
+    color: var(--danger);
+  }
+
+  &[data-priority="none"] {
+    color: var(--fg-subtle);
+  }
+}

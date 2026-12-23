@@ -1,0 +1,19 @@
+/* The issue list: filters in the table's toolbar, and the cells that pair a
+   mark or an avatar with a name. */
+.issue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  & [data-slot="field"] {
+    width: auto;
+  }
+}
+
+.issue-status,
+.issue-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}

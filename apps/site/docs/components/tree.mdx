@@ -12,7 +12,8 @@ import Load from "../../src/solid/demos/tree/load.tsx";
 A `Tree` draws nested items. Give each a `value` and a `label`, and give a
 branch its `children`. Arrow keys open, close and move, and typing finds a
 label. `detail` adds a short note at the end of a row, and `href` makes a row a
-link.
+link. `current` names the row for the open page, which marks it with
+`aria-current`.
 
 <Live name="tree/basic">
   <Basic client:load />

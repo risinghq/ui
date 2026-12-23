@@ -216,8 +216,8 @@ function badFocus(): string | undefined {
   const isHidden =
     !at.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
     box.width * box.height < 4;
-  const ringOf = (el: Element) => {
-    const style = getComputedStyle(el);
+  const ringOf = (el: Element, pseudo?: string) => {
+    const style = getComputedStyle(el, pseudo);
     const outline =
       style.outlineStyle !== "none" &&
       Number.parseFloat(style.outlineWidth) > 0;
@@ -227,14 +227,18 @@ function badFocus(): string | undefined {
   };
   if (!isHidden && ringOf(at)) return undefined;
   // A field set in a box, like a chat composer, or a hidden native input in a
-  // slider thumb, lets the box draw the ring. It counts only when the box draws
-  // it because of the focus, so a shadow the box always has does not pass.
-  const boxes: Element[] = [];
-  for (let el = at.parentElement; el && boxes.length < 3; el = el.parentElement)
-    boxes.push(el);
-  const focused = boxes.map(ringOf);
+  // slider thumb, lets the box draw the ring. A table row link draws it on its
+  // ::after, which covers the row. Either counts only when drawn because of the
+  // focus, so a shadow the box always has does not pass.
+  const boxes: [Element, string?][] = [
+    [at, "::before"],
+    [at, "::after"],
+  ];
+  for (let el = at.parentElement; boxes.length < 5 && el; el = el.parentElement)
+    boxes.push([el]);
+  const focused = boxes.map(([el, pseudo]) => ringOf(el, pseudo));
   (at as HTMLElement).blur();
-  const blurred = boxes.map(ringOf);
+  const blurred = boxes.map(([el, pseudo]) => ringOf(el, pseudo));
   (at as HTMLElement).focus({ preventScroll: true });
   const isDrawn = boxes.some(
     (_, i) => focused[i] !== undefined && focused[i] !== blurred[i],

@@ -10,6 +10,7 @@
  * if <html> carries `data-theme` and `data-context` with the given values and
  * no other element carries either. It rewrites those selectors to `:root` and
  * drops the other themes and contexts, so the markup sets neither attribute.
+ * With `context: false` the context selectors stay, and the markup sets them.
  * Then it drops what the app never uses: a selector whose class, `data-*`
  * attribute or element name appears in no content file, a custom property no
  * kept declaration reads, a `:root` custom property a later `:root` rule in
@@ -46,8 +47,12 @@ export { type FoldOptions, foldConstants } from "./fold.ts";
 export interface UiCssOptions {
   /** The theme the app wears; omit for the default look. */
   theme?: string;
-  /** `app` or `site`; omit for `site`. */
-  context?: string;
+  /**
+   * `app` or `site`; omit for `site`. `false` keeps every context's rules, for
+   * a site whose pages set data-context themselves, such as an app beside its
+   * marketing pages.
+   */
+  context?: string | false;
   /** Globs of the files that render markup. */
   content?: string[];
   /** Directory the globs resolve against; defaults to the working directory. */
@@ -106,10 +111,9 @@ export function contentWords(
  * so a returned `5%` would print as `5.0%`.
  */
 export function uiVisitor(options: UiCssOptions): Visitor<CustomAtRules> {
-  const pinned: Pinned = new Map([
-    ["data-theme", options.theme],
-    ["data-context", options.context ?? "site"],
-  ]);
+  const pinned = new Map([["data-theme", options.theme]]);
+  if (options.context !== false)
+    pinned.set("data-context", options.context ?? "site");
   const prune = options.prune !== false;
   const words = !prune
     ? new EveryWord()

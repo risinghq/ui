@@ -79,14 +79,27 @@ export type ProgressProps = {
   label: string;
   /** From 0 to 100. `null` shows work of unknown length. */
   value: number | null;
+  /** Shows the bar alone, for a row that already says what it measures. The label still names it. */
+  hideLabel?: boolean;
   className?: string;
 };
 
-export function Progress({ label, value, className }: ProgressProps) {
+export function Progress({
+  label,
+  value,
+  hideLabel,
+  className,
+}: ProgressProps) {
   return (
-    <BaseProgress value={value} className={className}>
-      <ProgressLabel>{label}</ProgressLabel>
-      <ProgressValue />
+    <BaseProgress
+      value={value}
+      className={className}
+      data-label={hideLabel ? "hidden" : undefined}
+    >
+      <ProgressLabel className={hideLabel ? "visually-hidden" : undefined}>
+        {label}
+      </ProgressLabel>
+      {hideLabel ? null : <ProgressValue />}
       <ProgressTrack>
         <ProgressIndicator />
       </ProgressTrack>

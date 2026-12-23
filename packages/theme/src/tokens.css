@@ -433,6 +433,8 @@
     --section-gap: var(--space-16);
 
     --radius-base: 0.5rem;
+    /* The space above and below a table cell's text. */
+    --cell-block: var(--space-3);
 
     /* Controls: the height of a button, input or select trigger. */
     --control-sm-base: 1.75rem;
@@ -475,6 +477,7 @@
     --section-gap: var(--space-8);
 
     --radius-base: 0.375rem;
+    --cell-block: var(--space-2);
 
     --control-sm-base: 1.5rem;
     --control-base: 1.75rem;

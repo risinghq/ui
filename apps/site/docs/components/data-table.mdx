@@ -7,7 +7,9 @@ import Sheet from "../../src/solid/demos/data-table/sheet.tsx";
 
 A data table sorts by a column header, filters with `search`, and pages with
 `pageSize`. `selectable` adds a checkbox to each row, and `actions` renders the
-buttons for the selected rows.
+buttons for the selected rows. `filters` puts controls such as selects beside
+the search; the caller narrows `rows` itself. `stack` turns each row into label
+and value pairs when the table is under 40rem wide.
 
 <Live name="data-table/basic">
   <Basic client:load />

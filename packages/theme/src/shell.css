@@ -13,6 +13,7 @@
          <ul><li><a> Child </a></li></ul> </li></ul> </section>
        <footer> <button data-nav-collapse>..</button> </footer>
      </nav>
+     <div class="app-sidebar-handle" role="separator" tabindex="0" aria-label="Resize sidebar"></div>
      <main class="app-main">
        <div class="app-topbar"> breadcrumbs, actions </div>
        ..
@@ -34,6 +35,8 @@
      Each link needs an icon then; its text hides.
    - --panel-width: the side panel's width, clamped to --panel-min and
      --panel-max. Under 64rem the panel overlays the main column.
+   - --sidebar-width: the sidebar's width, clamped to --sidebar-min and
+     --sidebar-max. The handle after the sidebar is optional.
 
    data-nav="row" on .app replaces the phone sheet with a row of pills under
    the header, for a page with no script.
@@ -43,6 +46,8 @@
 @layer rising-layout {
   :root {
     --sidebar-width: 15rem;
+    --sidebar-min: 12rem;
+    --sidebar-max: 24rem;
     --sidebar-rail: 3.25rem;
     --panel-width: 25rem;
     --panel-min: 20rem;
@@ -98,7 +103,11 @@
 
   .app {
     --_top: var(--header-height);
-    --_sidebar: var(--sidebar-width);
+    --_sidebar: clamp(
+      var(--sidebar-min),
+      var(--sidebar-width),
+      var(--sidebar-max)
+    );
 
     display: flex;
     width: 100%;
@@ -176,12 +185,20 @@
       list-style: none;
     }
 
-    & a {
+    /* A tree's rows keep the SDK's padding, which indents each level. */
+    & a:not([data-slot="tree-label"]) {
+      padding: var(--space-1) var(--space-2);
+    }
+
+    & [data-slot="tree"] {
+      max-width: none;
+    }
+
+    & :is(a, [data-slot="tree-label"]) {
       display: flex;
       align-items: center;
       gap: var(--space-2);
       min-height: var(--control-sm);
-      padding: var(--space-1) var(--space-2);
       overflow: hidden;
       border-radius: var(--radius-sm);
       color: var(--fg-muted);
@@ -318,15 +335,29 @@
     margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 var(--space-2);
   }
 
-  /* Sits on the panel's border; its hit area is wider than the line. */
+  /* Each handle sits on its pane's border; its hit area is wider than the
+     line. */
+  .app-sidebar-handle {
+    margin-inline-start: -1px;
+  }
+
   .app-panel-handle {
+    margin-inline-end: -1px;
+  }
+
+  /* The sidebar eases its width only for a collapse, so a drag tracks the
+     pointer and a key press shows its step at once. */
+  .app-sidebar:has(+ .app-sidebar-handle:is(:focus-visible, [data-dragging])) {
+    transition: none;
+  }
+
+  :is(.app-panel-handle, .app-sidebar-handle) {
     position: sticky;
     top: var(--_top);
     z-index: var(--z-sticky);
     flex: none;
     width: 1px;
     height: calc(100dvh - var(--_top));
-    margin-inline-end: -1px;
     outline: none;
     cursor: col-resize;
     touch-action: none;
@@ -377,8 +408,16 @@
           font-size: 0;
         }
 
-        & li > ul {
+        & li > ul,
+        & [data-slot="tree-group"],
+        & [data-slot="tree-indicator"] {
           display: none;
+        }
+
+        & [data-slot="tree-label"] {
+          justify-content: center;
+          padding-inline: 0;
+          font-size: 0;
         }
       }
     }
@@ -400,6 +439,16 @@
     .app-panel-handle {
       display: none;
     }
+  }
+
+  @media (max-width: 47.99rem) {
+    .app-sidebar-handle {
+      display: none;
+    }
+  }
+
+  :root[data-nav-collapsed] .app-sidebar-handle {
+    display: none;
   }
 
   /* Under 48rem the sidebar is a sheet from the start edge over a backdrop.

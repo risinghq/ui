@@ -101,10 +101,6 @@
   & > [data-slot="button"] {
     width: 100%;
   }
-
-  & > [role="status"]:empty {
-    display: none;
-  }
 }
 
 /* Google's button takes the brand's indigo. */

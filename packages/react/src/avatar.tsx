@@ -12,6 +12,8 @@ export type AvatarProps = {
   /** The person's name: the image's alt text and the source of the initials. */
   name: string;
   src?: string;
+  /** sm fits a table row or a card; the default fits a list or a header. */
+  size?: "sm";
 };
 
 function initials(name: string) {
@@ -23,9 +25,9 @@ function initials(name: string) {
     .join("");
 }
 
-export function Avatar({ name, src }: AvatarProps) {
+export function Avatar({ name, src, size }: AvatarProps) {
   return (
-    <Base>
+    <Base data-size={size}>
       {src ? <AvatarImage src={src} alt={name} /> : null}
       <AvatarFallback>
         <span aria-hidden="true">{initials(name)}</span>

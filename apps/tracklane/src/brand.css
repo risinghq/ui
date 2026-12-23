@@ -22,14 +22,7 @@
     --heading-item-size: 1.25rem;
     --title-weight: 510;
     --label-weight: 510;
-    --page-width: 84rem;
-    --page-margin: clamp(1.25rem, 4vw, 2rem);
-    --header-height: 4rem;
     --radius-scale: 0.8;
-    --button-radius: 999px;
-    --control-sm-base: 2rem;
-    --control-base: 2.5rem;
-    --control-lg-base: 2.75rem;
     --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
     --duration-fast: 120ms;
     --duration: 160ms;
@@ -43,6 +36,19 @@
     --fg: #f7f8f8;
     --fg-muted: #8a8f98;
     --nav-size: 0.8125rem;
+  }
+
+  /* The marketing pages read roomier than the app, which keeps the app
+     context's sizes. */
+  :root:not([data-context="app"]),
+  [data-context="site"] {
+    --page-width: 84rem;
+    --page-margin: clamp(1.25rem, 4vw, 2rem);
+    --header-height: 4rem;
+    --button-radius: 999px;
+    --control-sm-base: 2rem;
+    --control-base: 2.5rem;
+    --control-lg-base: 2.75rem;
   }
 
   :root,
