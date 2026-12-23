@@ -40,8 +40,9 @@ export default defineConfig({
         package: "@fontsource-variable/crimson-pro",
         file: "wght-italic.css",
       },
+      // Astro checks a set `styles` against index.css, whatever `file` says,
+      // and warns that italic is missing. The file holds only italic faces.
       weights: ["200 900"],
-      styles: ["italic"],
       subsets: ["latin"],
       fallbacks: ["serif"],
     },
