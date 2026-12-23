@@ -2,6 +2,7 @@
 import "./brand.css";
 import "./site.css";
 import { SkipLink } from "@risinghq/ui/solid/shell";
+import { Font } from "astro:assets";
 import { changelog, changelogHref } from "./data/changelog.ts";
 import { href } from "./data/plans.ts";
 import { Header } from "./Header.tsx";
@@ -48,6 +49,7 @@ const columns = [
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <Font cssVariable="--font-inter" preload />
     <link rel="alternate" type="application/rss+xml" title="Tracklane Changelog" href={`${changelogHref()}rss.xml`} />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23f7f8f8'/></svg>" />
   </head>

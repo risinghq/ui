@@ -1,6 +1,4 @@
 @import "@risinghq/ui/theme.css";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
 
 /* Kiln: an off-white ground ruled by hairlines, near-black type in Geist and
    one heat orange. The full-strength heat is about 3:1 on the ground, so it
@@ -12,8 +10,8 @@
     --hue: 40;
     --accent-hue: 40;
     --tint: 0;
-    --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+    --font-sans: var(--font-geist);
+    --font-mono: var(--font-geist-mono);
     --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem);
     --display-weight: 500;
     --display-tracking: -0.035em;

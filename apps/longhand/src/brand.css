@@ -1,7 +1,4 @@
 @import "@risinghq/ui/theme.css";
-@import "@fontsource-variable/figtree";
-@import "@fontsource-variable/crimson-pro";
-@import "@fontsource-variable/crimson-pro/wght-italic.css";
 
 /* Longhand: white paper, grey panels, ink bands, one brick red. A sans for
    headings and controls, a book serif for reading. */
@@ -11,8 +8,8 @@
     --hue: 30;
     --tint: 0;
     --accent-hue: 30;
-    --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-    --serif: "Crimson Pro Variable", ui-serif, Georgia, serif;
+    --font-sans: var(--font-figtree);
+    --serif: var(--font-crimson);
     --text-display: clamp(2rem, 1.2rem + 3.2vw, 3.75rem);
     --display-weight: 620;
     --display-tracking: -0.02em;

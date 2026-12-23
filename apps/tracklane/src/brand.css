@@ -1,5 +1,4 @@
 @import "@risinghq/ui/theme.css";
-@import "@fontsource-variable/inter";
 
 /* Tracklane: near-black ground, quiet grey text, ink pills for actions and one
    indigo for checked state and focus. Dark in every colour scheme. */
@@ -13,7 +12,7 @@
     --hue: 260;
     --tint: 0;
     --accent-hue: 277;
-    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-inter);
     --text-display: clamp(2.5rem, 1.9rem + 2.4vw, 4rem);
     --display-weight: 510;
     --display-tracking: -0.022em;

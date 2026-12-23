@@ -2,6 +2,7 @@
 import "./brand.css";
 import "./site.css";
 import { SkipLink } from "@risinghq/ui/solid/shell";
+import { Font } from "astro:assets";
 import { bookHref, books } from "./data/books.ts";
 import { episodeHref, episodes } from "./data/episodes.ts";
 import { href } from "./data/site.ts";
@@ -55,6 +56,8 @@ const columns = [
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <Font cssVariable="--font-figtree" preload />
+    <Font cssVariable="--font-crimson" preload={[{ style: "normal" }]} />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23c52100'/></svg>" />
   </head>
   <body class="site">

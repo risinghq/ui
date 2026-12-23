@@ -63,12 +63,15 @@ function timing(scene: Scene) {
   return { tool, done };
 }
 
-/** The hero and its strip of agent windows. The active window plays its
-    conversation when it becomes active and again on "Watch example". The
-    strip moves on once a conversation has been read, under the carousel's
-    own rules for pausing and stopping, until the reader watches one. */
+/** The hero and its strip of agent windows. The window nearest the strip's
+    start is active and plays its conversation, so a drag wakes the next
+    window while it moves. The strip moves on once a conversation has been
+    read, and keeps going after a drag or a press: it is a film, not a
+    slideshow the reader has taken over. Keyboard focus and reduced motion
+    still stop it. */
 export function Agents() {
   const [page, setPage] = createSignal(1);
+  const [near, setNear] = createSignal(0);
   const [run, setRun] = createSignal(0);
   const [playing, setPlaying] = createSignal(false);
   const scene = () => scenes[page() - 1] ?? scenes[0];
@@ -76,10 +79,25 @@ export function Agents() {
     setPlaying(motionAllowed());
   });
 
-  const watch = () => {
-    setPlaying(false);
-    setRun(run() + 1);
+  const follow = (next: boolean, details: { reason: string }) => {
+    if (next || details.reason === "focus-in") setPlaying(next);
   };
+  const watch = () => {
+    setRun(run() + 1);
+    // Rotation restarts, so the replay gets a full interval.
+    setPlaying(false);
+    requestAnimationFrame(() => setPlaying(motionAllowed()));
+  };
+
+  let frame = 0;
+  const track = (event: Event) => {
+    const viewport = event.currentTarget as HTMLElement;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => setNear(nearest(viewport)));
+  };
+  onCleanup(() => {
+    if (frame) cancelAnimationFrame(frame);
+  });
 
   return (
     <>
@@ -110,17 +128,17 @@ export function Agents() {
         onPageChange={setPage}
         loop
         playing={playing()}
-        onPlayingChange={setPlaying}
+        onPlayingChange={follow}
         interval={timing(scene()).done + HOLD_MS}
       >
-        <CarouselViewport>
+        <CarouselViewport onScroll={track}>
           <CarouselContent>
             <For each={scenes}>
               {(item, i) => (
                 <CarouselItem>
                   <AgentWindow
                     scene={item}
-                    active={page() === i() + 1}
+                    active={near() === i()}
                     run={run()}
                   />
                 </CarouselItem>
@@ -138,6 +156,21 @@ export function Agents() {
       </CarouselRoot>
     </>
   );
+}
+
+/** The index of the window whose start sits closest to the viewport's snap
+    edge. A looping strip moves windows out of DOM order, so it measures. */
+function nearest(viewport: HTMLElement) {
+  const edge =
+    viewport.getBoundingClientRect().left +
+    parseFloat(getComputedStyle(viewport).scrollPaddingInlineStart);
+  let best = 0;
+  let gap = Infinity;
+  viewport.querySelectorAll<HTMLElement>(".agent-window").forEach((el, i) => {
+    const distance = Math.abs(el.getBoundingClientRect().left - edge);
+    if (distance < gap) [best, gap] = [i, distance];
+  });
+  return best;
 }
 
 function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
@@ -194,8 +227,19 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
     ];
   };
 
+  const finish = (scene: Scene) => {
+    replying.cancel();
+    setReplies([]);
+    setShown(scene.answer);
+    setTicks(scene.tool?.seconds ?? 0);
+    setPhase("done");
+  };
+
   // A window plays from the start each time it becomes active or the reader
-  // asks to watch again, and an idle window shows only its question.
+  // asks to watch again. Once it has played, an idle window holds the whole
+  // conversation, so nothing a reader saw vanishes as the strip moves; one
+  // that has not played yet shows only its question.
+  let played = false;
   createEffect(
     () => ({
       el: root(),
@@ -206,10 +250,12 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
     ({ el, scene, active }) => {
       if (!el) return;
       movie ??= film(el, { cues: script(scene), autoplay: false });
-      if (active) movie.restart();
-      else {
+      if (active) {
+        played = true;
+        movie.restart();
+      } else {
         movie.pause();
-        reset();
+        if (played) finish(scene);
       }
     },
   );
