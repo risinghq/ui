@@ -1,0 +1,70 @@
+---
+parts: [Audio, AudioChapters, AudioTranscript, AudioJump]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Chapters from "../../src/solid/demos/audio/chapters.tsx";
+import Transcript from "../../src/solid/demos/audio/transcript.tsx";
+
+## Chapters
+
+`Audio` plays a recording with a play button, the time heard, a seek bar, the
+length and a speed button that steps through 1, 1.25, 1.5 and 2×.
+`AudioChapters` lists the chapters inside it. A chapter plays the recording from
+its start, and the chapter being heard is bold.
+
+<Live name="audio/chapters">
+  <Chapters client:load />
+</Live>
+
+The seek bar is a native range: arrow keys step a second, and Page Up and Page
+Down a tenth of the recording. `seconds` is the length shown before the file
+loads its metadata; the file's own length replaces it.
+
+## Transcript
+
+`AudioTranscript` prints what was said, turn by turn. Each turn's time plays
+from there, and the time of the turn being heard takes the accent.
+
+<Live name="audio/transcript">
+  <Transcript client:load />
+</Live>
+
+`AudioJump` is the button both lists are made of. Put one anywhere inside
+`Audio` to play from `at`, such as a timestamp in show notes. Give it `label`
+when its text is only a time.
+
+## Options
+
+| Prop       | On                | Does                                                   |
+| ---------- | ----------------- | ------------------------------------------------------ |
+| `src`      | `Audio`           | The recording. MP3 plays in every browser.             |
+| `title`    | `Audio`           | Names the play button and the seek bar. Required.      |
+| `seconds`  | `Audio`           | The length shown until the file reports its own.       |
+| `chapters` | `AudioChapters`   | `{ at, title }` in order, `at` in seconds.             |
+| `turns`    | `AudioTranscript` | `{ at, who, text }` in order.                          |
+| `at`       | `AudioJump`       | The second to play from.                               |
+| `label`    | `AudioJump`       | The button's name, when its text alone is only a time. |
+
+A recording plays only when the reader presses a button; it never starts on its
+own. The page does not scroll to follow the transcript.
+
+## Tokens
+
+| Token             | Default                 | Sets                                                 |
+| ----------------- | ----------------------- | ---------------------------------------------------- |
+| `--audio-gap`     | `var(--space-6)`        | The space between the controls and the lists inside. |
+| `--audio-radius`  | `var(--radius-card)`    | The corner radius of the controls.                   |
+| `--audio-surface` | `var(--surface-raised)` | The ground of the controls.                          |
+
+The play button and the seek bar take `--primary`; the cue being heard takes
+`--accent`.
+
+## Markup
+
+The script in `@risinghq/ui/audio` runs the player on any markup with the same
+slots: `player(root)` starts it and returns the teardown. Any `[data-at]` button
+inside the root seeks, and in each `[data-cues]` list the cue being heard
+carries `aria-current="true"`. The root carries `data-playing` while it plays
+and `--audio-progress` from 0 to 1. `clock(seconds)` prints a time as `m:ss`, or
+`h:mm:ss` from an hour.

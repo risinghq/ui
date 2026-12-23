@@ -59,6 +59,7 @@
     "./rotator": "./packages/ui/src/rotator.ts",
     "./polaroids": "./packages/ui/src/polaroids.ts",
     "./chart": "./packages/ui/src/chart.ts",
+    "./audio": "./packages/ui/src/audio.ts",
     "./video": "./packages/ui/src/video.ts",
     "./world-clock": "./packages/ui/src/world-clock.ts",
     "./theme.css": "./packages/theme/src/index.css",

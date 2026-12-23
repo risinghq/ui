@@ -21,6 +21,7 @@ const ENTRIES = {
   dither: "packages/ui/src/dither/index.ts",
   engraving: "packages/ui/src/engraving/index.ts",
   chart: "packages/ui/src/chart.ts",
+  audio: "packages/ui/src/audio.ts",
   video: "packages/ui/src/video.ts",
   cycle: "packages/ui/src/cycle.ts",
   marquee: "packages/ui/src/marquee.ts",

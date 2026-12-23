@@ -165,6 +165,7 @@ Look the need up here before you write a part by hand. Paths are under
 | Search a site                               | `search`                                      | `Search` from `/search`                                                                      |
 | Slides                                      | `carousel`                                    | `CarouselRoot` and its parts from `/carousel`, `FadeCarousel` from `/fade-carousel`          |
 | A loop or a player                          | `video`                                       | `Video` from `/video`                                                                        |
+| A recording, its chapters and transcript    | `audio`                                       | `Audio`, `AudioChapters`, `AudioTranscript`, `AudioJump` from `/audio`                       |
 | A dated post and its feed                   | `entry`                                       | Plain HTML with `class="entry"`; `rss` from `@risinghq/ui/feed`                              |
 | A price or count that rolls to a new value  | `number-roll`                                 | `NumberRoll` from `/motifs`                                                                  |
 | An icon or label that turns into another    | `swap`                                        | `Swap`, `SwapItem` from `/feedback`                                                          |

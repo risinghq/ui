@@ -14,7 +14,7 @@ export const perks: Perk[] = [
   },
   {
     label: "Edited transcripts",
-    text: "Read an episode in twenty minutes instead of listening for an hour.",
+    text: "Every transcript checked against the recording, with links to each source.",
     icon: "M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7",
   },
   {
