@@ -1,6 +1,7 @@
 ---
 import "../brand.css";
 import "../site.css";
+import { Font } from "astro:assets";
 import { Board } from "../Board.tsx";
 ---
 
@@ -12,6 +13,8 @@ import { Board } from "../Board.tsx";
     <meta name="robots" content="noindex" />
     <title>Whiteboard</title>
     <meta name="description" content="A whiteboard that keeps your drawing in this browser." />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-kalam" preload />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%236d4fd8'/></svg>" />
   </head>
   <body>

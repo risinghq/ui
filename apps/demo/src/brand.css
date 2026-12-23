@@ -1,6 +1,4 @@
 @import "@risinghq/ui/theme.css";
-@import "@fontsource-variable/schibsted-grotesk";
-@import "@fontsource-variable/martian-mono";
 
 /* Tamber: white and sage paper, bottle-green panels, lime ink, mono labels. */
 @layer rising-brand {
@@ -9,9 +7,8 @@
     --hue: 132;
     --tint: 1;
     --accent-hue: 132;
-    --font-sans:
-      "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "Martian Mono Variable", ui-monospace, Menlo, monospace;
+    --font-sans: var(--font-schibsted);
+    --font-mono: var(--font-martian);
     --text-display: clamp(2.75rem, 1.4rem + 4.6vw, 5.25rem);
     --display-weight: 540;
     --display-tracking: -0.02em;

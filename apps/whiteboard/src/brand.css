@@ -1,6 +1,4 @@
 @import "@risinghq/ui/theme.css";
-@import "@fontsource-variable/inter";
-@import "@fontsource/kalam/400.css";
 
 /* Whiteboard: white paper, grey dots, a hand-lettered font on the board and
    one violet for the tool in hand and focus. */
@@ -10,8 +8,8 @@
     --hue: 270;
     --tint: 0.2;
     --accent-hue: 277;
-    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-    --canvas-font: "Kalam", "Comic Sans MS", cursive;
+    --font-sans: var(--font-inter);
+    --canvas-font: var(--font-kalam);
     --canvas-height: 100dvh;
     --canvas-border: none;
     --canvas-radius: 0;

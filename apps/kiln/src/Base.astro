@@ -1,6 +1,7 @@
 ---
 import "./brand.css";
 import "./site.css";
+import { Font } from "astro:assets";
 import "./sections.css";
 import { Glyphs } from "@risinghq/ui/solid/glyphs";
 import { SkipLink } from "@risinghq/ui/solid/shell";
@@ -24,6 +25,8 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-geist-mono" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23fa5d19'/></svg>" />
   </head>
   <body class="site">

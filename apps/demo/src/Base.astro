@@ -1,6 +1,7 @@
 ---
 import "./brand.css";
 import "./site.css";
+import { Font } from "astro:assets";
 import { LinkButton } from "@risinghq/ui/solid/button";
 import { SkipLink } from "@risinghq/ui/solid/shell";
 import {
@@ -56,6 +57,8 @@ const columns = [
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <Font cssVariable="--font-schibsted" preload />
+    <Font cssVariable="--font-martian" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 2h12v4h-4v8H6V6H2z' fill='%23648a3a'/></svg>" />
   </head>
   <body class="site">
