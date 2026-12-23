@@ -1,13 +1,5 @@
----
-interface Props {
-  number?: number;
-}
-const { number } = Astro.props;
----
-
-<div class="show-art" role="img" aria-label={number ? `The Long Answer, episode ${number}` : "The Long Answer podcast"}>
+<div class="show-art" role="img" aria-label="The Long Answer podcast">
   <span>The Long Answer</span>
-  {number && <small>No. {number}</small>}
 </div>
 
 <style>
@@ -16,7 +8,6 @@ const { number } = Astro.props;
     container-type: inline-size;
     display: inline-grid;
     vertical-align: top;
-    align-content: space-between;
     aspect-ratio: 1;
     width: 100%;
     padding: 10%;
@@ -32,12 +23,6 @@ const { number } = Astro.props;
       max-width: 6ch;
       font: 650 17cqi / 1 var(--font-sans);
       letter-spacing: -0.03em;
-    }
-
-    & small {
-      font: 600 0.75rem / 1 var(--font-sans);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
     }
   }
 </style>

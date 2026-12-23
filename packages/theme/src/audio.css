@@ -27,6 +27,8 @@
 @layer rising-components {
   [data-slot="audio"] {
     display: grid;
+    /* An auto column grows to its widest child, past a phone's screen. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--audio-gap, var(--space-6));
   }
 

@@ -47,5 +47,11 @@ export const episodes: Episode[] = [
 export const episodeHref = (episode: Episode) =>
   to(`/podcast/${episode.slug}/`);
 
+/** The silent loop a page opens on, and its first frame. */
+export const filmOf = (name: string) => ({
+  src: to(`/video/${name}.mp4`),
+  poster: to(`/video/${name}.jpg`),
+});
+
 export const recordingOf = (episode: Episode): Recording =>
   recordings[episode.slug];
