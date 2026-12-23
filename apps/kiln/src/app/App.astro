@@ -1,0 +1,27 @@
+---
+import "../brand.css";
+import { shellPrePaint } from "@risinghq/ui/theme/shell";
+import { Font } from "astro:assets";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-context="app">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>{`${title} · Kiln`}</title>
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-geist-mono" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23fa5d19'/></svg>" />
+    <script is:inline set:html={shellPrePaint} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

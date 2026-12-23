@@ -9,7 +9,7 @@ export default defineConfig({
   base: "/kiln",
   trailingSlash: "always",
   outDir: "../site/dist/kiln",
-  integrations: [solid(), ui()],
+  integrations: [solid(), ui({ context: false })],
   fonts: [
     {
       provider: fontProviders.npm({ remote: false }),

@@ -1,0 +1,21 @@
+/* The regions page: the map, the table that drives it, and the clocks. */
+.regions {
+  --map-height: clamp(18rem, 45dvh, 28rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+
+  & h2 {
+    margin-block-end: var(--space-4);
+    font-size: var(--text-base);
+    font-weight: var(--heading-weight);
+  }
+
+  /* Six regions fill rows of three, two or one. */
+  & [data-slot="world-clock"] {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(12rem, 30%)), 1fr)
+    );
+  }
+}
