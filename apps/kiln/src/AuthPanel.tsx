@@ -1,27 +1,21 @@
-import { Button } from "@risinghq/ui/solid/button";
-import { Show, createSignal } from "solid-js";
+import { LinkButton } from "@risinghq/ui/solid/button";
 
-/** The sign-up choices. Every provider ends in a demo line. */
+import { href } from "./data/site.ts";
+
+/** The sign-up choices. Every provider opens the same sample account. */
 export function AuthPanel() {
-  const [sent, setSent] = createSignal(false);
-  const demo = () => setSent(true);
-
   return (
     <div class="auth-actions">
-      <Button variant="primary" size="lg" onClick={demo}>
+      <LinkButton variant="primary" size="lg" href={href.console}>
         Continue with GitHub
-      </Button>
-      <Button size="lg" onClick={demo}>
+      </LinkButton>
+      <LinkButton size="lg" href={href.console}>
         Continue with Google
-      </Button>
-      <Button size="lg" onClick={demo}>
+      </LinkButton>
+      <LinkButton size="lg" href={href.console}>
         Continue with email
-      </Button>
-      <p role="status">
-        <Show when={sent()}>
-          This is a demo, so there is no account to open.
-        </Show>
-      </p>
+      </LinkButton>
+      <p>This is a demo: each one opens the same sample account.</p>
     </div>
   );
 }

@@ -1,0 +1,50 @@
+/* The console's frame: each page's title, and the page that fills the window. */
+.console-head {
+  margin-block-end: var(--space-6);
+
+  & h1 {
+    font-size: var(--text-xl);
+    font-weight: var(--heading-weight);
+    letter-spacing: var(--heading-tracking);
+  }
+
+  & p {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+}
+
+/* The page's own title is right under the bar, so a phone keeps only the way
+   back. */
+@media (max-width: 47.99rem) {
+  .app-topbar [data-slot="breadcrumbs"] li:last-child:not(:first-child) {
+    display: none;
+  }
+}
+
+.app-back {
+  margin-block-end: var(--space-1);
+}
+
+.console-fill {
+  display: flex;
+  flex-direction: column;
+
+  @media (min-width: 48rem) {
+    padding-block-end: var(--space-4);
+  }
+
+  & > .app-topbar {
+    flex: none;
+    margin-block-end: var(--space-4);
+  }
+
+  & > .console-head {
+    margin-block-end: var(--space-4);
+  }
+
+  & > :last-child {
+    flex: 1;
+    min-height: 22rem;
+  }
+}

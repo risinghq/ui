@@ -1,0 +1,17 @@
+---
+import App from "../../../../app/App.astro";
+import { PIPELINES } from "../../../../app/data.ts";
+import { Editor } from "../../../../app/Editor.tsx";
+
+export function getStaticPaths() {
+  return PIPELINES.map(({ slug, name }) => ({
+    params: { slug },
+    props: { name },
+  }));
+}
+
+const { slug } = Astro.params;
+const { name } = Astro.props;
+---
+
+<App title={name}><Editor slug={slug} client:load /></App>

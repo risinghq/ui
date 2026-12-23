@@ -230,8 +230,9 @@ header, sidebar or mobile menu by hand.
 `frame="viewport"` keeps the frame still and scrolls the main column. `Topbar`
 brings the button that opens the sidebar on a small screen. `TabBar` with
 `TabBarLink`, last inside `AppShell`, puts the main places at the bottom of a
-phone. `Panel` is a side column. `SchemeToggle` comes from `/prefs`. A site for
-readers uses `Site`, `SiteHeader` and `SiteFooter` instead.
+phone. `Panel` is a side column. `Panel foldable` folds away under 64rem, and a
+`PanelButton` in the `Topbar` opens and closes it. `SchemeToggle` comes from
+`/prefs`. A site for readers uses `Site`, `SiteHeader` and `SiteFooter` instead.
 
 Complete when the sidebar opens from the top bar at 390px wide.
 

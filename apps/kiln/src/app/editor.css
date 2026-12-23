@@ -1,0 +1,118 @@
+/* The pipeline editor: its canvas, the steps on it and the settings panel. */
+.editor {
+  --flow-height: auto;
+  --flow-node-width: 13rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  & [data-slot="empty"] {
+    align-self: center;
+  }
+}
+
+.step-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--heading-weight);
+
+  & svg {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+.step-summary {
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-unset {
+  color: var(--warning);
+}
+
+.step-state {
+  display: inline-flex;
+  margin-inline-start: auto;
+  color: var(--success);
+
+  &[data-state="running"] {
+    color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-state="running"] svg {
+      animation: step-turn 1s linear infinite;
+    }
+  }
+}
+
+@keyframes step-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.editor-panel {
+  font-size: var(--text-sm);
+
+  & > * + * {
+    margin-block-start: var(--space-4);
+  }
+
+  & h2,
+  & h3 {
+    font-size: var(--text-sm);
+    font-weight: var(--heading-weight);
+  }
+
+  & h3 {
+    margin-block: var(--space-6) var(--space-2);
+  }
+
+  & h3 + * {
+    margin-block-start: 0;
+  }
+
+  & > a {
+    display: inline-block;
+  }
+}
+
+.editor-list {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.editor-problem {
+  padding: var(--space-1) 0;
+  color: var(--accent);
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.editor-run {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+
+  & > :last-child {
+    color: var(--fg-muted);
+  }
+}
+
+.editor-panel h2:focus {
+  outline: none;
+}

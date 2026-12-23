@@ -40,9 +40,9 @@ export type DataTableProps<Row> = {
   searchPlaceholder?: string;
   /** Controls beside the search that narrow the rows, such as selects. The
    * caller filters `rows` itself. */
+  filters?: JSX.Element;
   /** Stacks each row as label and value pairs when the table is under 40rem wide. A column whose header is not a string shows no label. */
   stack?: boolean;
-  filters?: JSX.Element;
   defaultSort?: SortState;
   /** Rows per page. Defaults to 10. */
   pageSize?: number;

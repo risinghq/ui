@@ -1,0 +1,11 @@
+/* The new pipeline page: one question at a time, in a narrow column. */
+.create {
+  max-width: 40rem;
+}
+
+.create-fields {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 28rem;
+  padding-block: var(--space-4);
+}

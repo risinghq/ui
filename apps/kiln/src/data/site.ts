@@ -10,6 +10,7 @@ export const href = {
   about: to("/about/"),
   careers: to("/careers/"),
   signup: to("/signup/"),
+  console: to("/app/"),
   github: "https://github.com/risinghq/ui",
 };
 

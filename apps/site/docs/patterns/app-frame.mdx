@@ -7,6 +7,7 @@ parts:
     Topbar,
     Main,
     Panel,
+    PanelButton,
     TabBar,
     TabBarLink,
     SkipLink,
@@ -24,6 +25,15 @@ by pointer or arrow keys. `Sidebar resizable` adds the same handle to the
 sidebar, between `--sidebar-min` and `--sidebar-max`.
 
 <Example name="app-frame" />
+
+## A panel that folds
+
+`Panel` covers the main column under 64rem, so render it only while it has
+something to show. `Panel foldable` stays on the page instead: it sits beside
+the main column from 64rem and hides under that. A `PanelButton` in the topbar
+opens and closes it at either width. Where the panel covers the page, opening it
+moves focus into it, and Escape closes it. Crossing 64rem forgets the reader's
+choice, so a panel closed on a phone is back when the window widens.
 
 ## Subtrees and bottom tabs
 
