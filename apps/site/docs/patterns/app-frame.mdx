@@ -20,7 +20,8 @@ import Example from "../../src/shell/Example.astro";
 `AppShell frame="viewport"` fills the window and scrolls each column on its own.
 `Sidebar` collapses to a rail with `CollapseButton` and becomes a sheet under
 48rem. `Topbar` stays pinned over `Main`, and `Panel` is resized from its handle
-by pointer or arrow keys.
+by pointer or arrow keys. `Sidebar resizable` adds the same handle to the
+sidebar, between `--sidebar-min` and `--sidebar-max`.
 
 <Example name="app-frame" />
 
@@ -67,7 +68,8 @@ Under 48rem the main column drops its inset.
 
 The shell keeps its state in attributes on `<html>`, and `startShell()` from
 `@risinghq/ui/theme/shell` wires the menu, collapse and panel resize in any
-framework. The collapsed sidebar and the panel width persist across reloads. The
-sidebar keeps its scroll position when a link loads the next page, and the
-current link scrolls into view if that position hides it. Inline `shellPrePaint`
-in a `<head>` script so all of this applies before the first paint.
+framework. The collapsed sidebar and the sidebar and panel widths persist across
+reloads. The sidebar keeps its scroll position when a link loads the next page,
+and the current link scrolls into view if that position hides it. Inline
+`shellPrePaint` in a `<head>` script so all of this applies before the first
+paint.

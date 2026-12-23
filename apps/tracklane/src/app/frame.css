@@ -1,0 +1,31 @@
+/* The app's frame: the team mark, the top bar's trail and actions, and the
+   link back to the marketing site. */
+.team-mark {
+  color: var(--chart-2);
+}
+
+.app-topbar [data-slot="breadcrumbs"] {
+  min-width: 0;
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  & svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+.app-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.app-back {
+  margin-block-end: var(--space-1);
+}

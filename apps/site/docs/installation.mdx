@@ -106,9 +106,11 @@ const { code } = await bundleAsync({
 });
 ```
 
-With either, the page sets no `data-theme` or `data-context`. A class or
-`data-*` value counts as used when it appears as a whole word in the source, so
-write it whole, never built by concatenation.
+With either, the page sets no `data-theme` or `data-context`. A site that holds
+an app beside its marketing pages passes `context: false`: the context rules
+stay, and each page sets `data-context` on `<html>`. A class or `data-*` value
+counts as used when it appears as a whole word in the source, so write it whole,
+never built by concatenation.
 
 ## Import a component
 

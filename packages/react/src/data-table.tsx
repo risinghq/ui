@@ -37,6 +37,11 @@ export type DataTableProps<Row> = {
   /** Shows a search box that keeps the rows `search` accepts. */
   search?: (row: Row, query: string) => boolean;
   searchPlaceholder?: string;
+  /** Controls beside the search that narrow the rows, such as selects. The
+   * caller filters `rows` itself. */
+  /** Stacks each row as label and value pairs when the table is under 40rem wide. A column whose header is not a string shows no label. */
+  stack?: boolean;
+  filters?: ReactNode;
   defaultSort?: SortState;
   /** Rows per page. Defaults to 10. */
   pageSize?: number;
@@ -66,6 +71,8 @@ export function DataTable<Row>({
   label,
   search,
   searchPlaceholder,
+  filters,
+  stack,
   defaultSort,
   pageSize = 10,
   selectable,
@@ -152,7 +159,7 @@ export function DataTable<Row>({
 
   return (
     <div data-slot="data-table">
-      {search || actions ? (
+      {search || filters || actions ? (
         <div className="toolbar">
           {search ? (
             <Input
@@ -166,6 +173,7 @@ export function DataTable<Row>({
               }}
             />
           ) : null}
+          {filters}
           <div className="toolbar-end">
             {selected.size > 0 ? (
               <>
@@ -176,7 +184,7 @@ export function DataTable<Row>({
           </div>
         </div>
       ) : null}
-      <div data-slot="table-container">
+      <div data-slot="table-container" data-stack={stack ? "" : undefined}>
         <table data-slot="table" data-variant={variant} aria-label={label}>
           <thead>
             <tr>
@@ -248,7 +256,15 @@ export function DataTable<Row>({
                         ? column.cell(row)
                         : String(row[column.key]);
                       return (
-                        <td key={column.key} data-align={column.align}>
+                        <td
+                          key={column.key}
+                          data-align={column.align}
+                          data-label={
+                            stack && typeof column.header === "string"
+                              ? column.header
+                              : undefined
+                          }
+                        >
                           {i === 0 ? opener(row, content) : content}
                         </td>
                       );

@@ -15,6 +15,7 @@ import {
   WaterfallMark,
   WaterfallRow,
   WaterfallRowHeader,
+  WaterfallTick,
   Waterfall as WaterfallRoot,
   visibleWaterfallRows,
   type WaterfallDataItem,
@@ -45,6 +46,9 @@ type Own = {
   color?: (span: Span) => string | undefined;
   /** The most labels the axis shows. */
   maxTicks?: number;
+  /** Times to label on the axis in place of round ones, such as the first of
+   * each month on a roadmap. */
+  ticks?: { time: number; label: string }[];
 };
 
 export type WaterfallProps = Own &
@@ -60,6 +64,7 @@ export function Waterfall(props: WaterfallProps) {
     "marks",
     "color",
     "maxTicks",
+    "ticks",
     "expanded",
     "defaultExpanded",
     "onExpandedChange",
@@ -87,10 +92,25 @@ export function Waterfall(props: WaterfallProps) {
           )}
         </For>
         <WaterfallColumnHeader>
-          <WaterfallAxis maxTicks={props.maxTicks} />
+          <Show
+            when={props.ticks}
+            fallback={<WaterfallAxis maxTicks={props.maxTicks} />}
+          >
+            {(ticks) => (
+              <WaterfallAxis>
+                <For each={ticks()}>
+                  {(tick) => (
+                    <WaterfallTick time={tick.time}>{tick.label}</WaterfallTick>
+                  )}
+                </For>
+              </WaterfallAxis>
+            )}
+          </Show>
           <For each={props.marks}>
             {(mark) => (
-              <WaterfallMark time={mark.time} aria-label={mark.label} />
+              <WaterfallMark time={mark.time}>
+                <span class="visually-hidden">{mark.label}</span>
+              </WaterfallMark>
             )}
           </For>
         </WaterfallColumnHeader>

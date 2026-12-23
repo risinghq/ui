@@ -1,0 +1,10 @@
+---
+import App from "../../../../app/App.astro";
+import { CYCLES } from "../../../../app/data.ts";
+import { CyclePage } from "../../../../app/Planning.tsx";
+
+export const getStaticPaths = () => CYCLES.map((cycle) => ({ params: { n: String(cycle.number) }, props: { cycle } }));
+const { cycle } = Astro.props;
+---
+
+<App title={`Cycle ${cycle.number}`}><CyclePage cycle={cycle} client:load /></App>

@@ -16,8 +16,12 @@ import { compile } from "./prune.ts";
 export interface UiPluginOptions {
   /** The theme the app wears; omit for the default look. */
   theme?: string;
-  /** `app` or `site`; omit for `site`. */
-  context?: string;
+  /**
+   * `app` or `site`; omit for `site`. `false` keeps every context's rules, for
+   * a site whose pages set data-context themselves, such as an app beside its
+   * marketing pages.
+   */
+  context?: string | false;
   /**
    * Globs, against Vite's root, of files whose markup the bundle never
    * renders, such as a static generator's templates built after the sheet.

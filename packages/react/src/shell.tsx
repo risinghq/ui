@@ -78,9 +78,30 @@ export function Logo({ className, ...rest }: ComponentProps<"a">) {
   return <a {...rest} className={cx("app-logo", className)} />;
 }
 
-export function Sidebar({ className, ...rest }: ComponentProps<"nav">) {
+export type SidebarProps = ComponentProps<"nav"> & {
+  /** Adds a handle on its edge that resizes it by drag or arrow keys. The
+   * width is kept in localStorage; shellPrePaint restores it. */
+  resizable?: boolean;
+};
+
+export function Sidebar({ className, resizable, ...rest }: SidebarProps) {
   return (
-    <nav aria-label="Main" {...rest} className={cx("app-sidebar", className)} />
+    <>
+      <nav
+        aria-label="Main"
+        {...rest}
+        className={cx("app-sidebar", className)}
+      />
+      {resizable ? (
+        <div
+          className="app-sidebar-handle"
+          role="separator"
+          tabIndex={0}
+          aria-orientation="vertical"
+          aria-label="Resize sidebar"
+        />
+      ) : null}
+    </>
   );
 }
 

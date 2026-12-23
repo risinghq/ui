@@ -1,0 +1,10 @@
+---
+import App from "../../../../app/App.astro";
+import { PROJECTS } from "../../../../app/data.ts";
+import { ProjectPage } from "../../../../app/Planning.tsx";
+
+export const getStaticPaths = () => PROJECTS.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+const { project } = Astro.props;
+---
+
+<App title={project.name}><ProjectPage project={project} client:load /></App>

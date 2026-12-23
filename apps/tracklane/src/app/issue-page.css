@@ -1,0 +1,64 @@
+/* An issue: its text and activity, and the properties panel beside it. */
+.issue {
+  max-width: var(--prose-width);
+
+  & h1 {
+    margin-block: var(--space-1) var(--space-4);
+    font-size: var(--text-2xl);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    text-wrap: balance;
+  }
+
+  & h2 {
+    margin-block: var(--space-10) var(--space-4);
+    font-size: var(--text-base);
+    font-weight: var(--heading-weight);
+  }
+}
+
+.issue-id {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.issue-body {
+  text-wrap: pretty;
+}
+
+.issue-props {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+
+  & h2 {
+    font-size: var(--text-sm);
+    font-weight: var(--heading-weight);
+  }
+
+  & [data-slot="description-list"] {
+    margin-block-start: var(--space-2);
+  }
+
+  & dd:has([data-slot="badge"]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+}
+
+/* Until the reader opens or closes the panel, the width decides: beside the
+   issue from 64rem, behind the Properties button under it. */
+@media (max-width: 63.99rem) {
+  .issue-props:not([data-open="true"]) {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .issue-props[data-open="false"],
+  .app-panel-handle:has(+ .issue-props[data-open="false"]) {
+    display: none;
+  }
+}

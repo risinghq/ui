@@ -72,10 +72,27 @@ export function Logo(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
   return <a {...rest} class={["app-logo", props.class]} />;
 }
 
-export function Sidebar(props: Attrs<HTMLElement>) {
-  const rest = omit(props, "class");
+export type SidebarProps = Attrs<HTMLElement> & {
+  /** Adds a handle on its edge that resizes it by drag or arrow keys. The
+   * width is kept in localStorage; shellPrePaint restores it. */
+  resizable?: boolean;
+};
+
+export function Sidebar(props: SidebarProps) {
+  const rest = omit(props, "class", "resizable");
   return (
-    <nav aria-label="Main" {...rest} class={["app-sidebar", props.class]} />
+    <>
+      <nav aria-label="Main" {...rest} class={["app-sidebar", props.class]} />
+      <Show when={props.resizable}>
+        <div
+          class="app-sidebar-handle"
+          role="separator"
+          tabindex="0"
+          aria-orientation="vertical"
+          aria-label="Resize sidebar"
+        />
+      </Show>
+    </>
   );
 }
 

@@ -38,6 +38,11 @@ export type DataTableProps<Row> = {
   /** Shows a search box that keeps the rows `search` accepts. */
   search?: (row: Row, query: string) => boolean;
   searchPlaceholder?: string;
+  /** Controls beside the search that narrow the rows, such as selects. The
+   * caller filters `rows` itself. */
+  /** Stacks each row as label and value pairs when the table is under 40rem wide. A column whose header is not a string shows no label. */
+  stack?: boolean;
+  filters?: JSX.Element;
   defaultSort?: SortState;
   /** Rows per page. Defaults to 10. */
   pageSize?: number;
@@ -162,7 +167,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
   return (
     <div data-slot="data-table">
-      <Show when={props.search || props.actions}>
+      <Show when={props.search || props.filters || props.actions}>
         <div class="toolbar">
           <Show when={props.search}>
             <Input
@@ -176,6 +181,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               }}
             />
           </Show>
+          {props.filters}
           <div class="toolbar-end">
             <Show when={selected().size > 0}>
               <span data-slot="table-count">{selected().size} selected</span>
@@ -184,7 +190,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           </div>
         </div>
       </Show>
-      <div data-slot="table-container">
+      <div
+        data-slot="table-container"
+        data-stack={props.stack ? "" : undefined}
+      >
         <table
           data-slot="table"
           data-variant={props.variant}
@@ -261,7 +270,14 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                             ? column.cell(row)
                             : String(row[column.key]);
                         return (
-                          <td data-align={column.align}>
+                          <td
+                            data-align={column.align}
+                            data-label={
+                              props.stack && typeof column.header === "string"
+                                ? column.header
+                                : undefined
+                            }
+                          >
                             <Show when={i() === 0} fallback={content()}>
                               <Opener
                                 row={row}

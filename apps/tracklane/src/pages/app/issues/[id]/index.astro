@@ -1,0 +1,11 @@
+---
+import App from "../../../../app/App.astro";
+import { ISSUES } from "../../../../app/data.ts";
+import { IssuePage } from "../../../../app/IssuePage.tsx";
+
+export const getStaticPaths = () => ISSUES.map((issue) => ({ params: { id: issue.id } }));
+const { id } = Astro.params;
+const issue = ISSUES.find((i) => i.id === id)!;
+---
+
+<App title={`${issue.id} ${issue.title}`}><IssuePage id={issue.id} client:load /></App>

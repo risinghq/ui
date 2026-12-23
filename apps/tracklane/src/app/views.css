@@ -1,0 +1,54 @@
+/* The board's cards and the roadmap's picked project. */
+.issue-card {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+
+  & strong {
+    font-weight: var(--weight-medium);
+    text-wrap: pretty;
+  }
+}
+
+.issue-card-top,
+.issue-card-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.issue-card-top {
+  justify-content: space-between;
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.roadmap-pick {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--prose-width);
+  margin-block-start: var(--space-8);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+
+  & header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  & h2 {
+    font-size: var(--text-lg);
+    font-weight: var(--heading-weight);
+  }
+
+  & p {
+    color: var(--fg-muted);
+  }
+
+  & a {
+    justify-self: start;
+  }
+}

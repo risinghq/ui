@@ -120,6 +120,25 @@ test("the data table sorts every row, then shows the first page", () => {
   expect(out).toContain('data-slot="pagination"');
 });
 
+test("a stacked data table names each cell by its column", () => {
+  const out = html(() => (
+    <DataTable
+      rows={ROWS}
+      label="Invoices"
+      rowKey={(row) => row.id}
+      pageSize={1}
+      stack
+      columns={[
+        { key: "id", header: "Invoice" },
+        { key: "amount", header: <span>Amount</span>, align: "end" },
+      ]}
+    />
+  ));
+  expect(out).toContain('data-slot="table-container" data-stack');
+  expect(out).toContain('data-label="Invoice"');
+  expect(out).toMatch(/<td data-align="end">\d+<\/td>/);
+});
+
 test("the data table shows its empty line when no row is left", () => {
   const out = html(() => (
     <DataTable

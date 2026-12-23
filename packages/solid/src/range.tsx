@@ -25,6 +25,7 @@ import {
   SliderValue,
   type NumberFormat,
 } from "@ui-sdk/solid/slider";
+import { Show } from "solid-js";
 
 import { FormField, type FrameProps } from "./field.tsx";
 
@@ -74,14 +75,24 @@ export type ProgressProps = {
   label: string;
   /** From 0 to 100. `null` shows work of unknown length. */
   value: number | null;
+  /** Shows the bar alone, for a row that already says what it measures. The label still names it. */
+  hideLabel?: boolean;
   class?: string;
 };
 
 export function Progress(props: ProgressProps) {
   return (
-    <BaseProgress value={props.value} class={props.class}>
-      <ProgressLabel>{props.label}</ProgressLabel>
-      <ProgressValue />
+    <BaseProgress
+      value={props.value}
+      class={props.class}
+      data-label={props.hideLabel ? "hidden" : undefined}
+    >
+      <ProgressLabel class={props.hideLabel ? "visually-hidden" : undefined}>
+        {props.label}
+      </ProgressLabel>
+      <Show when={!props.hideLabel}>
+        <ProgressValue />
+      </Show>
       <ProgressTrack>
         <ProgressIndicator />
       </ProgressTrack>
