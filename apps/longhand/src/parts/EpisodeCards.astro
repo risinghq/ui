@@ -1,0 +1,79 @@
+---
+import { clock } from "@risinghq/ui/audio";
+import { type Episode, episodeHref, filmOf, recordingOf } from "../data/episodes.ts";
+
+interface Props {
+  episodes: Episode[];
+}
+const { episodes } = Astro.props;
+---
+
+<ul class="cards">
+  {
+    episodes.map((episode) => (
+      <li>
+        <a class="card" href={episodeHref(episode)}>
+          <span class="still">
+            <img src={filmOf(episode.slug).poster} alt="" width="960" height="540" loading="lazy" decoding="async" />
+          </span>
+          <span class="number">No. {episode.number}</span>
+          <strong>{episode.title}</strong>
+          <span class="guest serif">{episode.guest}, {clock(recordingOf(episode).seconds)}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min, 17rem)), 1fr));
+    gap: 2.5rem clamp(1.5rem, 3vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: grid;
+    color: var(--fg);
+    text-decoration: none;
+
+    & strong {
+      font-size: var(--text-xl);
+      font-weight: 600;
+      line-height: 1.3;
+      text-wrap: balance;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    &:hover strong {
+      color: var(--brick);
+    }
+  }
+
+  .still {
+    overflow: clip;
+    margin-bottom: 1rem;
+    background: var(--surface-sunken);
+
+    & img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  .number {
+    color: var(--brick);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 2;
+  }
+
+  .guest {
+    margin-top: 0.25rem;
+    color: var(--fg-muted);
+  }
+</style>

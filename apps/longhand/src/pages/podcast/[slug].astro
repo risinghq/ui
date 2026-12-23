@@ -2,10 +2,11 @@
 import { clock } from "@risinghq/ui/audio";
 import { Audio, AudioChapters, AudioTranscript } from "@risinghq/ui/solid/audio";
 import { LinkButton } from "@risinghq/ui/solid/button";
+import { Video } from "@risinghq/ui/solid/video";
 import Base from "../../Base.astro";
-import { type Episode, episodeHref, episodes, recordingOf } from "../../data/episodes.ts";
+import { type Episode, episodes, filmOf, recordingOf } from "../../data/episodes.ts";
 import { href } from "../../data/site.ts";
-import ShowArt from "../../parts/ShowArt.astro";
+import EpisodeCards from "../../parts/EpisodeCards.astro";
 
 export function getStaticPaths() {
   return episodes.map((episode) => ({ params: { slug: episode.slug }, props: { episode } }));
@@ -19,12 +20,12 @@ const others = episodes.filter((e) => e !== episode).slice(0, 3);
 <Base title={`${episode.title} | The Long Answer`} description={episode.summary}>
   <section class="head">
     <div class="page episode-head">
-      <div class="art"><ShowArt number={episode.number} /></div>
       <div data-slot="copy">
         <p data-slot="eyebrow">The Long Answer · Episode {episode.number}</p>
         <h1 data-slot="heading" data-size="section">{episode.title}</h1>
         <p data-slot="lead">With {episode.guest}. {clock(recording.seconds)} long.</p>
       </div>
+      <Video {...filmOf(episode.slug)} client:load />
     </div>
   </section>
   <section class="listen">
@@ -54,8 +55,8 @@ const others = episodes.filter((e) => e !== episode).slice(0, 3);
   <section class="others" data-ground="paper">
     <div class="page">
       <h2>More episodes:</h2>
-      <ul class="rows">{others.map((e) => <li><a href={episodeHref(e)}>{e.title}</a></li>)}</ul>
-      <LinkButton href={href.podcast}>All episodes</LinkButton>
+      <EpisodeCards episodes={others} />
+      <p><LinkButton href={href.podcast}>All episodes</LinkButton></p>
     </div>
   </section>
 </Base>
@@ -64,17 +65,14 @@ const others = episodes.filter((e) => e !== episode).slice(0, 3);
   .episode-head {
     --copy-gap: 1rem;
     --heading-section-measure: 20ch;
+    --video-radius: 0;
 
     display: grid;
     align-items: center;
-    gap: 2rem;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
 
-    @media (min-width: 48rem) {
-      grid-template-columns: 11rem 1fr;
-    }
-
-    & .art {
-      width: min(11rem, 50%);
+    @media (min-width: 56rem) {
+      grid-template-columns: 5fr 7fr;
     }
   }
 
@@ -94,6 +92,11 @@ const others = episodes.filter((e) => e !== episode).slice(0, 3);
 
   .others {
     padding-block: clamp(3rem, 6vw, 5rem);
+
+    & .page {
+      display: grid;
+      gap: 1.5rem;
+    }
 
     & h2 {
       font-size: var(--text-sm);

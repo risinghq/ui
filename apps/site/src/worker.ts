@@ -1,6 +1,6 @@
-/** Static assets answer a Range request with the whole file, and Chromium
-    cannot seek media served that way. Media paths come through here, which
-    cuts the asset to the requested bytes. */
+/** Static assets answer a Range request with the whole file. Chromium
+    cannot seek media served that way, and Safari does not play video. Media
+    paths come through here, which cuts the asset to the requested bytes. */
 
 type Env = { ASSETS: { fetch(request: Request): Promise<Response> } };
 

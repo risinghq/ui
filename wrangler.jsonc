@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./apps/site/dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/*.mp3"],
+    "run_worker_first": ["/*.mp3", "/*.mp4"],
   },
   "routes": [{ "pattern": "ui.rising.sh", "custom_domain": true }],
 }

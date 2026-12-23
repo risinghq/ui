@@ -1,14 +1,13 @@
 ---
-import { clock } from "@risinghq/ui/audio";
+import { Video } from "@risinghq/ui/solid/video";
 import Base from "../../Base.astro";
-import { episodeHref, episodes, recordingOf } from "../../data/episodes.ts";
-import ShowArt from "../../parts/ShowArt.astro";
+import { episodes, filmOf } from "../../data/episodes.ts";
+import EpisodeCards from "../../parts/EpisodeCards.astro";
 ---
 
 <Base title="The Long Answer | Longhand" description="A podcast with people who think for a living, about how they work, decide and learn.">
   <section class="head">
     <div class="page show-head">
-      <div class="art"><ShowArt /></div>
       <div data-slot="copy">
         <p data-slot="eyebrow">Podcast</p>
         <h1 data-slot="heading" data-size="display">The Long Answer</h1>
@@ -17,26 +16,14 @@ import ShowArt from "../../parts/ShowArt.astro";
           behind their work. A new episode every other Tuesday.
         </p>
       </div>
+      <Video {...filmOf("the-long-answer")} client:load />
     </div>
   </section>
   <section class="episodes">
     <div class="page">
       <h2 class="visually-hidden">Episodes</h2>
-      <ul>
-        {
-          episodes.map((episode) => (
-            <li>
-              <a href={episodeHref(episode)}>
-                <span class="number">No. {episode.number}</span>
-                <span>
-                  <strong>{episode.title}</strong>
-                  <span class="serif">{episode.guest}, {clock(recordingOf(episode).seconds)}</span>
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      <EpisodeCards episodes={episodes} />
+      <p class="credit">Footage from <a href="https://mixkit.co">Mixkit</a>.</p>
     </div>
   </section>
 </Base>
@@ -44,64 +31,30 @@ import ShowArt from "../../parts/ShowArt.astro";
 <style>
   .show-head {
     --copy-gap: 1rem;
+    --video-radius: 0;
 
     display: grid;
     align-items: center;
-    gap: 2rem;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
 
-    & .art {
-      width: min(14rem, 60%);
-    }
-
-    @media (min-width: 48rem) {
-      grid-template-columns: 14rem 1fr;
-      gap: 3rem;
-
-      & .art {
-        width: auto;
-      }
+    @media (min-width: 56rem) {
+      grid-template-columns: 5fr 7fr;
     }
   }
 
   .episodes {
+    --card-min: 24rem;
+
     padding-bottom: clamp(4rem, 8vw, 6rem);
-
-    & ul {
-      padding: 0;
-      list-style: none;
-      border-top: 1px solid var(--border);
-    }
-
-    & a {
-      display: grid;
-      grid-template-columns: 5rem 1fr;
-      gap: 1rem;
-      padding-block: 1.75rem;
-      border-bottom: 1px solid var(--border);
-      color: var(--fg);
-      text-decoration: none;
-
-      &:hover strong {
-        color: var(--brick);
-      }
-    }
-
-    & strong {
-      display: block;
-      font-size: var(--text-xl);
-      font-weight: 600;
-      transition: color var(--duration-fast) var(--ease-out);
-    }
-
-    & .serif {
-      color: var(--fg-muted);
-    }
   }
 
-  .number {
-    color: var(--brick);
+  .credit {
+    margin-top: 3rem;
+    color: var(--fg-muted);
     font-size: var(--text-sm);
-    font-weight: 600;
-    line-height: 2;
+
+    & a {
+      color: inherit;
+    }
   }
 </style>
