@@ -19,6 +19,39 @@ face they inherit.
 
 <Example name="accent-face" />
 
+## Load a brand's face
+
+A brand that sets `--font-sans` to its own face loads that face so text does not
+change size when it arrives. In Astro, declare the face from its installed
+Fontsource package in `astro.config.ts`:
+
+```ts
+import { defineConfig, fontProviders } from "astro/config";
+
+export default defineConfig({
+  fonts: [
+    {
+      provider: fontProviders.npm({ remote: false }),
+      name: "Inter Variable",
+      cssVariable: "--font-inter",
+      options: { package: "@fontsource-variable/inter", file: "index.css" },
+      weights: ["100 900"],
+      subsets: ["latin"],
+      fallbacks: ["sans-serif"],
+    },
+  ],
+});
+```
+
+Put `<Font cssVariable="--font-inter" preload />` from `astro:assets` in each
+page's `<head>`, and point the token at it: `--font-sans: var(--font-inter);`.
+Astro preloads the file and adds a local fallback face scaled to the web font's
+metrics. Preload the body face only; a mono or accent face loads when a page
+uses it.
+
+`fonts.css` carries measured fallbacks for Geist and Geist Mono already. A page
+that uses it preloads the latin `woff2` files with a `<link rel="preload">`.
+
 ## Scale
 
 The scale carries size. Each [context](/theming/themes/#contexts) sets its own
