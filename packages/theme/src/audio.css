@@ -1,0 +1,188 @@
+/* Audio: a recording with its controls, its chapters and its transcript,
+   moved by @risinghq/ui/audio.
+
+   <div data-slot="audio">
+     <audio preload="metadata" src=".."></audio>
+     <div data-slot="audio-controls">
+       <button data-slot="audio-play" aria-pressed="false" aria-label="Play ..">
+         <svg data-icon="play">..</svg> <svg data-icon="pause">..</svg>
+       </button>
+       <span data-slot="audio-time">0:00</span>
+       <input type="range" data-slot="audio-seek" min="0" max=".." step="1" />
+       <span data-slot="audio-length">1:28</span>
+       <button data-slot="audio-rate" aria-label="Speed">1×</button>
+     </div>
+     <ol data-slot="audio-chapters" data-cues>
+       <li><button data-at="16"><span data-slot="audio-stamp">0:16</span> ..</button></li>
+     </ol>
+     <div data-slot="audio-transcript" data-cues>
+       <div data-slot="audio-turn">
+         <button data-at="16" aria-label="Play from 0:16">0:16</button>
+         <p><strong>..</strong> ..</p>
+       </div>
+     </div>
+   </div> */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="audio"] {
+    display: grid;
+    gap: var(--audio-gap, var(--space-6));
+  }
+
+  [data-slot="audio"] [data-at],
+  [data-slot="audio-play"],
+  [data-slot="audio-rate"] {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  [data-slot="audio-controls"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--audio-radius, var(--radius-card));
+    background: var(--audio-surface, var(--surface-raised));
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="audio-play"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-full);
+    color: var(--on-primary);
+    background: var(--primary);
+    transition: scale var(--duration-fast) var(--ease-out);
+
+    &:hover {
+      background: var(--primary-hover);
+    }
+
+    &:active {
+      scale: 0.96;
+    }
+
+    & svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+
+    &[aria-pressed="true"] [data-icon="play"],
+    &:not([aria-pressed="true"]) [data-icon="pause"] {
+      display: none;
+    }
+  }
+
+  [data-slot="audio-time"],
+  [data-slot="audio-length"] {
+    flex: none;
+    color: var(--fg-muted);
+  }
+
+  [data-slot="audio-seek"] {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  [data-slot="audio-rate"] {
+    flex: none;
+    min-width: 3rem;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
+    font-weight: 600;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  /* No gap between chapters: the padding inside each button is the space,
+     so a pointer between two rows still lands on one. */
+  [data-slot="audio-chapters"] {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & [data-at] {
+      display: flex;
+      gap: var(--space-3);
+      width: 100%;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-control);
+      text-align: start;
+
+      &:hover {
+        background: var(--surface-hover);
+      }
+    }
+
+    & [aria-current="true"] {
+      font-weight: 600;
+
+      & [data-slot="audio-stamp"] {
+        color: var(--accent);
+      }
+    }
+  }
+
+  [data-slot="audio-stamp"] {
+    min-width: 4ch;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="audio-transcript"] {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  [data-slot="audio-turn"] {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+
+    & > p {
+      margin: 0;
+    }
+
+    & > [data-at] {
+      justify-self: start;
+      padding: 0 var(--space-1);
+      border-radius: var(--radius-sm);
+      color: var(--fg-muted);
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 0.2em;
+
+      &:hover {
+        color: var(--fg);
+      }
+    }
+
+    & > [aria-current="true"] {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
+  }
+}

@@ -145,6 +145,11 @@ export const NAV: Group[] = [
           "Accordion",
           "Sections that open one at a time or together.",
         ],
+        [
+          "audio",
+          "Audio",
+          "A recording with chapters and a transcript that seek it.",
+        ],
         ["avatar", "Avatar", "A person's picture, or their initials."],
         ["badge", "Badge", "A short label in a pill, in any tone."],
         ["bar-list", "Bar list", "Rows ranked by value behind bars."],
