@@ -34,6 +34,10 @@ export default defineConfig({
     },
   ],
   server: { port: Number(process.env.PORT) || 5178 },
-  vite: { server: { strictPort: !!process.env.PORT } },
+  vite: {
+    server: { strictPort: !!process.env.PORT },
+    // MapLibre is one 990 kB chunk that only the regions page imports.
+    build: { chunkSizeWarningLimit: 1000 },
+  },
   devToolbar: { enabled: false },
 });
