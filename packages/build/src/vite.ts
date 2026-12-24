@@ -107,21 +107,26 @@ export function ui(options: UiPluginOptions = {}): Plugin {
         });
       },
     },
-    generateBundle(_, bundle) {
-      const sheets = Object.values(bundle).filter(
-        (file) => file.type === "asset",
-      );
-      const styles = sheets.filter((file) => file.fileName.endsWith(".css"));
-      const pruned = pruneSheets(
-        styles.map((file) => ({
-          name: file.fileName,
-          css: sheetText(file.source),
-        })),
-        { ...options, words, minify, warn: (message) => this.warn(message) },
-      );
-      styles.forEach((file, i) => {
-        file.source = pruned[i]!;
-      });
+    // Vite emits the one sheet of a `cssCodeSplit: false` build in its own
+    // generateBundle, after a normal-order one has run.
+    generateBundle: {
+      order: "post",
+      handler(_, bundle) {
+        const sheets = Object.values(bundle).filter(
+          (file) => file.type === "asset",
+        );
+        const styles = sheets.filter((file) => file.fileName.endsWith(".css"));
+        const pruned = pruneSheets(
+          styles.map((file) => ({
+            name: file.fileName,
+            css: sheetText(file.source),
+          })),
+          { ...options, words, minify, warn: (message) => this.warn(message) },
+        );
+        styles.forEach((file, i) => {
+          file.source = pruned[i]!;
+        });
+      },
     },
   };
 }

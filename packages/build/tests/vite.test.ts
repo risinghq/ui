@@ -35,6 +35,7 @@ async function builtCss(
   root: string,
   options: UiPluginOptions,
   warnings: string[] = [],
+  cssCodeSplit = true,
 ) {
   const logger = createLogger("silent");
   logger.warn = (message) => warnings.push(message);
@@ -44,7 +45,7 @@ async function builtCss(
     customLogger: logger,
     logLevel: "silent",
     plugins: [ui(options)],
-    build: { write: false },
+    build: { write: false, cssCodeSplit },
   })) as Rolldown.RolldownOutput;
   return out.output
     .filter((file) => file.fileName.endsWith(".css"))
@@ -103,6 +104,12 @@ describe("ui vite plugin", () => {
     expect(await builtCss(root, { theme: "console" })).toBe(
       ".card{color:oklch(50% .1 270)}.late{color:#00f}",
     );
+  });
+
+  it("prunes the one sheet of a build that does not split its CSS", async () => {
+    const css = await builtCss(app(SHEET), { theme: "console" }, [], false);
+    expect(css).toContain(".card");
+    expect(css).not.toContain(".ghost");
   });
 
   it("drops the rules only a tree-shaken export names", async () => {
