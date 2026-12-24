@@ -79,15 +79,18 @@ const WORD = /[\w-]+/g;
 const STRING = /(["'`])([\w-]+)\1/g;
 const PREFIX = /(?<![\w-])([A-Za-z][\w-]*-)\$\{/g;
 const DATASET = /\bdataset(?:\.|\[["'`])([A-Za-z]\w*)/g;
+const KEY = /([A-Za-z][\w-]*)["'`]?\s*:/g;
 
 /**
  * Adds every word of a text, and each whole string literal and each template
  * prefix again as `"name`: a script can join either into a longer name at
- * runtime.
+ * runtime. An object key is added again as `name:`, since @ui-sdk names its
+ * parts by key.
  */
 export function addWords(words: Set<string>, text: string): void {
   for (const word of text.match(WORD) ?? []) words.add(word);
   for (const [, , name] of text.matchAll(STRING)) words.add(`"${name}`);
+  for (const [, key] of text.matchAll(KEY)) words.add(`${key}:`);
   for (const [, prefix] of text.matchAll(PREFIX)) words.add(`"${prefix}`);
   for (const [, key = ""] of text.matchAll(DATASET))
     words.add(`data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
@@ -345,12 +348,16 @@ function isNamed(name: string, words: Words): boolean {
  * Whether the content can produce a slot name. @ui-sdk joins a component's
  * name and a part key at runtime (`"command"` and `item-icon` give
  * `command-item-icon`), so a bundle holds the two halves and never the whole.
+ * The part has to be a key or a string: as a bare word, `label` or `content`
+ * is in every bundle.
  */
 function slotNamed(slot: string, words: Words): boolean {
   if (isNamed(slot, words)) return true;
-  for (let cut = slot.indexOf("-"); cut > 0; cut = slot.indexOf("-", cut + 1))
-    if (words.has(`"${slot.slice(0, cut)}`) && words.has(slot.slice(cut + 1)))
-      return true;
+  for (let cut = slot.indexOf("-"); cut > 0; cut = slot.indexOf("-", cut + 1)) {
+    if (!words.has(`"${slot.slice(0, cut)}`)) continue;
+    const part = slot.slice(cut + 1);
+    if (words.has(`"${part}`) || words.has(`${part}:`)) return true;
+  }
   return false;
 }
 

@@ -96,11 +96,16 @@ describe("uiVisitor", () => {
     const css = `
       [data-slot="command-item-icon"] { color: red }
       [data-slot="command-group"] { color: blue }
+      [data-slot="command-list"] { color: red }
       [data-slot="slot-component"] { color: green }
     `;
-    const markup = `<div data-slot><script>slot({component:"command"},"item-icon")</script>`;
+    const markup = `<div data-slot><script>
+      const list = [];
+      slot({component:"command",group:part()},"item-icon")
+    </script>`;
     expect(compile(css, {}, markup)).toBe(
-      "[data-slot=command-item-icon]{color:red}",
+      "[data-slot=command-item-icon]{color:red}" +
+        "[data-slot=command-group]{color:#00f}",
     );
   });
 
