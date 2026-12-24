@@ -215,6 +215,19 @@
       &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
         background: color-mix(in oklch, var(--danger) 10%, var(--surface));
       }
+
+      /* The button that opens a confirm stays quiet. The one that ends it does
+         the damage, so it is filled. */
+      [data-slot="overlay-actions"] & {
+        --ledge-color: color-mix(in oklch, var(--danger-fill) 70%, #000);
+        border-color: var(--danger-fill);
+        background: var(--danger-fill);
+        color: var(--on-danger);
+
+        &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+          background: color-mix(in oklab, var(--danger-fill) 88%, var(--fg));
+        }
+      }
     }
 
     & > svg {
