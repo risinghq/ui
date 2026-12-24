@@ -23,6 +23,7 @@ const ENTRIES = {
   chart: "packages/ui/src/chart.ts",
   audio: "packages/ui/src/audio.ts",
   video: "packages/ui/src/video.ts",
+  "video-player": "packages/ui/src/video-player.ts",
   cycle: "packages/ui/src/cycle.ts",
   marquee: "packages/ui/src/marquee.ts",
   board: "packages/ui/src/board/index.ts",

@@ -16,6 +16,7 @@ import {
 } from "../src/motifs.tsx";
 import { NavigationMenu } from "../src/navigation-menu.tsx";
 import { Shot } from "../src/shot.tsx";
+import { VideoPlayer } from "../src/video-player.tsx";
 import { Video, VideoEmbed } from "../src/video.tsx";
 
 // Runs in Node, where a module that reads window at import time would throw
@@ -164,6 +165,23 @@ test("renders video without fetching it and the embed without its frame", () => 
   expect(html).toContain('data-src="https://v.test/e?id=1"');
   expect(html).toContain('aria-label="Play Tour"');
   expect(html).not.toContain("<iframe");
+});
+
+test("renders a video player on the browser's controls, with a caption row only for captions", () => {
+  const html = renderToString(
+    <VideoPlayer src="/a.mp4" title="Tour" seconds={65} captions="/a.vtt" />,
+  );
+  expect(html).toMatch(/<video[^>]*\bcontrols\b/);
+  expect(html).toMatch(/<video[^>]*preload="none"/);
+  expect(html).not.toMatch(/<video[^>]*autoplay/i);
+  expect(html).toMatch(/<track[^>]*src="\/a\.vtt"/);
+  expect(html).toMatch(/data-slot="video-length"[^>]*>1:05</);
+  expect(html).toContain('data-slot="video-caption"');
+
+  const silent = renderToString(
+    <VideoPlayer src="/a.mp4" title="Tour" seconds={65} />,
+  );
+  expect(silent).not.toMatch(/<track|video-caption/);
 });
 
 test("renders a swap with only the current item shown", () => {

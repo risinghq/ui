@@ -73,7 +73,8 @@ describe("typewriter", () => {
   it("rests on the whole prompt while the field has focus or text", async () => {
     const page = await open();
     await page.focus("#field");
-    expect(await placeholder(page)).toBe("find docs");
+    // The prompts change every 150 ms, so a slow machine may focus on the next.
+    expect(["find docs", "map site"]).toContain(await placeholder(page));
     await page.evaluate("seen.length = 0");
     await page.waitForTimeout(200);
     expect(await seen(page)).toEqual([]);

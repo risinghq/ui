@@ -1,0 +1,276 @@
+/* Video player: a spoken video with its captions and controls, moved by
+   @risinghq/ui/video-player. The captions and controls have rows of their own
+   under the picture, so nothing covers it while it plays.
+
+   <div data-slot="video-player">
+     <div data-slot="video-stage">
+       <video controls playsinline preload="none" src=".." poster="..">
+         <track kind="captions" src=".." default />
+       </video>
+       <button data-slot="video-start" aria-label="Play ..">..</button>
+       <span data-slot="video-wait"></span>
+       <div data-slot="video-problem" role="alert">
+         <p>..</p> <button data-slot="video-retry">Try again</button>
+       </div>
+     </div>
+     <p data-slot="video-caption" aria-hidden="true"></p>
+     <input type="range" data-slot="video-seek" min="0" max=".." step="0.1" />
+     <div data-slot="video-bar">
+       <button data-slot="video-play" aria-pressed="false" aria-label="Play ..">
+         <svg data-icon="off">..</svg> <svg data-icon="on">..</svg>
+       </button>
+       <span data-slot="video-clock">
+         <span data-slot="video-time">0:00</span> /
+         <span data-slot="video-length">1:28</span>
+       </span>
+       <button data-slot="video-captions" aria-pressed="true">..</button>
+       <button data-slot="video-mute" aria-pressed="false">..</button>
+       <button data-slot="video-fullscreen" aria-pressed="false">..</button>
+     </div>
+   </div> */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="video-player"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    container-type: inline-size;
+    color: var(--fg);
+    background: var(--video-player-surface, var(--surface));
+
+    /* The browser's own controls serve until the script runs. */
+    &:not([data-ready])
+      :is(
+        [data-slot="video-start"],
+        [data-slot="video-seek"],
+        [data-slot="video-bar"]
+      ) {
+      visibility: hidden;
+    }
+
+    &:fullscreen {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+
+  [data-slot="video-stage"] {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--video-ratio, 16 / 9);
+    border-radius: var(--video-radius, var(--radius-lg));
+
+    :fullscreen > & {
+      aspect-ratio: auto;
+      border-radius: 0;
+    }
+
+    & > video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: pointer;
+    }
+  }
+
+  [data-slot="video-player"] button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  [data-slot="video-player"] [data-slot="video-start"] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    border-radius: inherit;
+
+    /* The whole picture is the target; the disc is what the eye finds. */
+    & > svg {
+      box-sizing: border-box;
+      width: 4.5rem;
+      height: 4.5rem;
+      padding: 1.25rem;
+      border-radius: var(--radius-full);
+      color: var(--on-primary);
+      background: var(--primary);
+      box-shadow: var(--shadow-2);
+      transition: scale var(--duration) var(--ease-out);
+    }
+
+    &:active > svg {
+      scale: 0.96;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover > svg {
+        scale: 1.06;
+      }
+    }
+
+    &:focus-visible {
+      box-shadow: none;
+
+      & > svg {
+        box-shadow: var(--focus-ring);
+      }
+    }
+
+    [data-started] & {
+      display: none;
+    }
+  }
+
+  /* The ring waits, so a short pause to buffer shows nothing. */
+  [data-slot="video-wait"] {
+    position: absolute;
+    inset: 0;
+    display: none;
+    width: 3rem;
+    height: 3rem;
+    margin: auto;
+    border: 3px solid color-mix(in oklch, var(--primary) 25%, transparent);
+    border-top-color: var(--primary);
+    border-radius: var(--radius-full);
+    pointer-events: none;
+
+    [data-waiting] & {
+      display: block;
+      animation:
+        video-wait-in var(--duration) 400ms backwards,
+        video-wait-turn 900ms linear infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation-duration: 0s, 2.4s;
+      }
+    }
+  }
+
+  [data-slot="video-problem"] {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    text-align: center;
+    background: var(--video-player-surface, var(--surface));
+
+    & > p {
+      margin: 0;
+    }
+
+    [data-failed] & {
+      display: grid;
+    }
+  }
+
+  [data-slot="video-player"] [data-slot="video-retry"] {
+    min-height: 2.75rem;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    color: var(--on-primary);
+    background: var(--primary);
+  }
+
+  /* Room for the longest caption, so the controls hold still as it changes. */
+  [data-slot="video-caption"] {
+    min-height: 2lh;
+    margin: 0;
+    padding: var(--space-3) var(--space-4) 0;
+    box-sizing: content-box;
+    font-size: clamp(1rem, 2cqi, 1.375rem);
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+
+    @container (width < 18rem) {
+      min-height: 3lh;
+    }
+  }
+
+  [data-slot="video-seek"] {
+    width: calc(100% - 2 * var(--space-3));
+    height: 1.5rem;
+    margin: var(--space-2) var(--space-3) 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+
+    @media (pointer: coarse) {
+      height: 2.75rem;
+      margin-top: 0;
+    }
+  }
+
+  [data-slot="video-bar"] {
+    display: flex;
+    align-items: center;
+    padding: 0 var(--space-1) var(--space-1);
+
+    & > button {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      border-radius: var(--radius-control);
+
+      @container (width < 18rem) {
+        width: 2.25rem;
+      }
+
+      &[hidden] {
+        display: none;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background: var(--surface-hover);
+        }
+      }
+
+      & > svg {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+
+      &[aria-pressed="true"] > [data-icon="off"],
+      &:not([aria-pressed="true"]) > [data-icon="on"] {
+        display: none;
+      }
+    }
+  }
+
+  [data-slot="video-clock"] {
+    margin-inline: var(--space-1) auto;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @keyframes video-wait-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes video-wait-turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+}
