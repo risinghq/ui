@@ -1,0 +1,54 @@
+/* The layouts of a form. The theme imports this file; an app that takes only
+   tokens.css and components.css imports it for its raw forms. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-layout {
+  /* A column of fields with its buttons last:
+     <form class="form"> fields.. <div class="form-actions"> buttons </div> </form>
+     The buttons sit at the end of the row, the primary one last. */
+  .form {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: 28rem;
+  }
+
+  /* One field and its button. The field's rows join the row's grid, so the
+     button stays beside the input whatever text runs under it. */
+  .form-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    max-inline-size: 36rem;
+
+    & [data-slot="field-label"] {
+      margin-block-end: var(--space-2);
+    }
+
+    & :is([data-slot="field-description"], [data-slot="field-error"]) {
+      margin-block-start: var(--space-2);
+    }
+
+    & > [data-slot="button"] {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding-block-start: var(--space-2);
+  }
+}
+
+/* In the components layer, where the field's own flex rule sits. */
+@layer rising-components {
+  .form-row > [data-slot="field"] {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
