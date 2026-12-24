@@ -22,7 +22,7 @@ const PAGE = `
     </video>
     <button data-slot="video-start">Start</button>
     <button data-slot="video-retry">Try again</button>
-    <p data-slot="video-caption"></p>
+    <div data-slot="video-caption"></div>
     <div data-slot="video-controls">
       <input type="range" data-slot="video-seek" min="0" max="599" step="0.1" value="0" aria-label="Seek">
       <span data-slot="video-hover"></span>

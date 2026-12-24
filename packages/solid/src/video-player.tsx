@@ -78,7 +78,7 @@ export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
       </button>
       <span data-slot="video-wait" />
       <Show when={props.captions}>
-        <p data-slot="video-caption" aria-hidden="true" />
+        <div data-slot="video-caption" aria-hidden="true" />
       </Show>
       <div data-slot="video-controls">
         <div data-slot="video-rail">

@@ -4,7 +4,7 @@
 //     with a <track kind="captions" default> when it has captions
 //   [data-slot="video-start"]       the large play button over the poster
 //   [data-slot="video-retry"]       a button that loads a failed file again
-//   [data-slot="video-caption"]     the box the caption is written in
+//   [data-slot="video-caption"]     the box the caption is written in; not a p, whose margin pages reset
 //   [data-slot="video-controls"]    everything below, shown and hidden as one
 //   [data-slot="video-seek"]        an <input type="range"> in seconds
 //   [data-slot="video-hover"]       the time under the pointer on the seek bar

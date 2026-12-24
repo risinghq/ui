@@ -8,7 +8,7 @@
      </video>
      <button data-slot="video-start" aria-label="Play ..">..</button>
      <span data-slot="video-wait"></span>
-     <p data-slot="video-caption" aria-hidden="true"></p>
+     <div data-slot="video-caption" aria-hidden="true"></div>
      <div data-slot="video-controls">
        <div data-slot="video-rail">
          <input type="range" data-slot="video-seek" min="0" max=".." step="0.1" />
