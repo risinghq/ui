@@ -36,7 +36,7 @@ Set the new `version` in `package.json`, merge it to `master`, then push a
 matching annotated tag:
 
 ```sh
-git tag -m v0.0.10 v0.0.10 && git push origin v0.0.10
+git tag -m v0.0.11 v0.0.11 && git push origin v0.0.11
 ```
 
 [`release.yml`](../.github/workflows/release.yml) checks that the tag matches
