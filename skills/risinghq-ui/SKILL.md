@@ -164,7 +164,8 @@ Look the need up here before you write a part by hand. Paths are under
 | Place in a site or a page                   | `breadcrumbs`, `contents`, `pagination`       | `Breadcrumbs` from `/elements`, `Contents` from `/contents`, `Pagination` from `/pagination` |
 | Search a site                               | `search`                                      | `Search` from `/search`                                                                      |
 | Slides                                      | `carousel`                                    | `CarouselRoot` and its parts from `/carousel`, `FadeCarousel` from `/fade-carousel`          |
-| A loop or a player                          | `video`                                       | `Video` from `/video`                                                                        |
+| A silent loop, or a third-party player      | `video`                                       | `Video`, `VideoEmbed` from `/video`                                                          |
+| A spoken video with captions                | `video-player`                                | `VideoPlayer` from `/video-player`                                                           |
 | A recording, its chapters and transcript    | `audio`                                       | `Audio`, `AudioChapters`, `AudioTranscript`, `AudioJump` from `/audio`                       |
 | A dated post and its feed                   | `entry`                                       | Plain HTML with `class="entry"`; `rss` from `@risinghq/ui/feed`                              |
 | A price or count that rolls to a new value  | `number-roll`                                 | `NumberRoll` from `/motifs`                                                                  |

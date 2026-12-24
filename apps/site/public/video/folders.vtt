@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00.500 --> 00:03.520
+A lot of research code already has version control.
+
+00:03.737 --> 00:05.280
+There's a folder called analysis,
+
+00:05.660 --> 00:07.680
+another one called analysis final,
+
+00:07.760 --> 00:10.360
+and a third called analysis final two,
+
+00:10.400 --> 00:12.920
+which is somehow older than analysis final.
+
+00:13.187 --> 00:15.400
+And it works, as long as nobody else has to understand it.

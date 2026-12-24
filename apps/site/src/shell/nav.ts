@@ -320,6 +320,11 @@ export const NAV: Group[] = [
           "Video",
           "A muted loop that plays on screen, and a player that loads on click.",
         ],
+        [
+          "video-player",
+          "Video player",
+          "A spoken video with captions and controls that never cover it.",
+        ],
         ["tree", "Tree", "Nested items that open and close."],
         ["waterfall", "Waterfall", "Spans on a shared time axis."],
         ["world-clock", "World clock", "The time in one or more places."],

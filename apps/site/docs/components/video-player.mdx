@@ -1,0 +1,71 @@
+---
+parts: [VideoPlayer]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Captioned from "../../src/solid/demos/video-player/captioned.tsx";
+
+## Example
+
+`VideoPlayer` plays a video people listen to: a lesson, a demo, a talk. The
+captions and the controls have rows of their own under the picture, so nothing
+covers it while it plays. For a silent loop or a third-party player, use
+[Video](/components/video/).
+
+<Live name="video-player/captioned">
+  <Captioned client:load />
+</Live>
+
+Nothing but the poster loads until the reader presses play. A file that does not
+load says so and offers another try. Without JavaScript the browser's own
+controls stay.
+
+## Options
+
+| Prop       | Does                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `src`      | The video. H.264 in MP4 plays in every browser.                                           |
+| `title`    | Names the play button and the seek bar. Required.                                         |
+| `seconds`  | The length shown until the file reports its own.                                          |
+| `poster`   | The still shown before the first play.                                                    |
+| `captions` | A WebVTT file of what is said. Without one there is no caption row.                       |
+| `autoplay` | Starts at once, `autoPlay` in React. Only for a player the reader's own click has opened. |
+
+WCAG 1.2.2 asks for captions on every video with speech. They start on. Leave
+them out only when the video has no speech.
+
+## Keyboard
+
+The keys work while focus is inside the player.
+
+| Key           | Does                         |
+| ------------- | ---------------------------- |
+| Space or K    | Plays and pauses.            |
+| Left or Right | Moves five seconds.          |
+| C             | Shows and hides captions.    |
+| M             | Mutes.                       |
+| F             | Fills and leaves the screen. |
+
+## Full screen
+
+The whole player fills the screen, with its captions and controls. An iPhone
+that cannot do that opens the video in its own player, which draws the captions
+itself.
+
+## Tokens
+
+| Token                    | Default            | Sets                                     |
+| ------------------------ | ------------------ | ---------------------------------------- |
+| `--video-ratio`          | `16 / 9`           | The picture's aspect ratio.              |
+| `--video-radius`         | `var(--radius-lg)` | The corner radius of the picture.        |
+| `--video-player-surface` | `var(--surface)`   | The ground of the captions and controls. |
+
+The play button and the seek bar take `--primary`.
+
+## Markup
+
+The script in `@risinghq/ui/video-player` runs the player on any markup with the
+same slots: `videoPlayer(root)` starts it and returns the teardown, which also
+pauses the video. The root carries `data-started` from the first play,
+`data-playing` while it plays, `data-waiting` while it buffers and `data-failed`
+when the file did not load.
