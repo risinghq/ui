@@ -18,7 +18,8 @@ look from `data-slot="input"`.
 ## Choice rows
 
 `fieldset data-slot="choices"` puts each native radio or checkbox in a bordered
-row and lifts the checked row.
+row and lifts the checked row. `data-layout="row"` lays short choices side by
+side.
 
 <Example name="choices" />
 
@@ -28,6 +29,15 @@ row and lifts the checked row.
 help text join the row's grid, so the button stays level with the input.
 
 <Example name="form-row" />
+
+An app that imports `components.css` without the theme gets `.form` and
+`.form-row` from `@risinghq/ui/theme/form.css`.
+
+## Errors and busy forms
+
+An empty `field-error` takes no space, so a page can keep one ready for a
+message. Set `aria-busy="true"` on a form while it submits and on the button
+that was pressed: the other submit buttons fade, and none can be pressed again.
 
 ## Menu and dialog
 

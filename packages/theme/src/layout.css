@@ -747,47 +747,6 @@
     margin-inline-start: auto;
   }
 
-  /* A column of fields with its buttons last:
-     <form class="form"> fields.. <div class="form-actions"> buttons </div> </form>
-     The buttons sit at the end of the row, the primary one last. */
-  .form {
-    display: grid;
-    gap: var(--space-5);
-    max-inline-size: 28rem;
-  }
-
-  /* One field and its button. The field's rows join the row's grid, so the
-     button stays beside the input whatever text runs under it. The field's
-     subgrid rule lives in components.css, since the field's own flex rule
-     sits in a later layer. */
-  .form-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-2);
-    max-inline-size: 36rem;
-
-    & [data-slot="field-label"] {
-      margin-block-end: var(--space-2);
-    }
-
-    & :is([data-slot="field-description"], [data-slot="field-error"]) {
-      margin-block-start: var(--space-2);
-    }
-
-    & > [data-slot="button"] {
-      grid-column: 2;
-      grid-row: 2;
-    }
-  }
-
-  .form-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-2);
-    padding-block-start: var(--space-2);
-  }
-
   /* Fades the start and end of a scrolling row, such as a logo marquee or a
      row of chips, into the background. */
   .fade-edges {
