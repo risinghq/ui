@@ -66,7 +66,7 @@ describe("audio", () => {
     await expect.poll(() => now(page)).toBeGreaterThanOrEqual(16);
     await expect.poll(() => current(page)).toEqual([null, "true"]);
     const play = page.locator('[data-slot="audio-play"]');
-    expect(await play.getAttribute("aria-pressed")).toBe("true");
+    await expect.poll(() => play.getAttribute("aria-pressed")).toBe("true");
 
     await play.click();
     await expect.poll(() => play.getAttribute("aria-pressed")).toBe("false");
