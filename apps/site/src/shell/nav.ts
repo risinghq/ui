@@ -68,6 +68,13 @@ export const NAV: Group[] = [
           "Rename a project's tokens to the kit's and prove its pages look the same.",
       },
       {
+        title: "Check a page",
+        href: "/check/",
+        source: "check",
+        description:
+          "Find what is broken on a built page, on a phone and a desk.",
+      },
+      {
         title: "Demos",
         href: "/demos/",
         source: "demos",
