@@ -159,6 +159,37 @@ describe("ui look", () => {
     ]);
   }, 60_000);
 
+  it("names a wide drawing squeezed onto a phone, and one that is a box", async () => {
+    const { file, out } = built(`
+      <style>body { margin: 0; } svg { display: block; width: 100%; }</style>
+      <svg viewBox="0 0 1200 600">
+        <rect x="200" y="100" width="700" height="400"/>
+        <text x="200" y="80" font-size="18">High water</text>
+      </svg>
+      <svg viewBox="0 0 1440 90" height="90" preserveAspectRatio="none">
+        <text x="20" y="60" font-size="60">Low water</text>
+      </svg>`);
+    const { lines } = await run("look", file, "--site", "--out", out);
+
+    const said = lines.map((line) => line.replace(`${file} `, ""));
+    expect(said.slice(0, -1)).toEqual([
+      'phone: labels in a drawing under 11 px on this screen: "High water"; draw a version for this width',
+      'phone: letters in a drawing stretched: "Low water"; keep its proportions and draw a version for this width',
+      "desk: the main picture is a box with labels (plain shapes: 1); draw the curve, the map or the object itself",
+    ]);
+  }, 60_000);
+
+  it("accepts a main picture that draws a curve", async () => {
+    const { file, out } = built(`
+      <style>body { margin: 0; } svg { display: block; width: 100%; }</style>
+      <svg viewBox="0 0 1200 600">
+        <path d="M0 300 C200 300 200 90 400 90 C600 90 600 300 800 300"/>
+        <text x="200" y="500" font-size="48">High water</text>
+      </svg>`);
+    const { code } = await run("look", file, "--site", "--out", out);
+    expect(code).toBe(0);
+  }, 60_000);
+
   it("passes a sound page, and asks a site for a main picture", async () => {
     const { file, out } = built("<h1>Bread by eight</h1><p>Baked here.</p>");
 

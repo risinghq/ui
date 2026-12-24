@@ -10,6 +10,7 @@ import type { Browser, Page } from "playwright";
 
 import { launch } from "./browser.ts";
 import { findCollisions } from "./collisions.ts";
+import { findBareDrawing, findScaledLabels } from "./drawings.ts";
 
 const VIEWPORTS = [
   { name: "phone", width: 390, height: 844 },
@@ -91,6 +92,7 @@ async function lookOnce(
 
     defects.push(...(await page.evaluate(findDefects)));
     defects.push(...(await page.evaluate(findCollisions)));
+    defects.push(...(await page.evaluate(findScaledLabels)));
 
     if (options.site && name === "desk") {
       const covered = await page.evaluate(mainPicturePercent);
@@ -98,6 +100,7 @@ async function lookOnce(
         defects.push(
           `no main picture: the largest one covers ${covered}% of the first screen, under ${MIN_PICTURE_PERCENT}%`,
         );
+      defects.push(...(await page.evaluate(findBareDrawing)));
     }
     return defects;
   } finally {
