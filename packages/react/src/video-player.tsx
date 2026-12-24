@@ -91,7 +91,7 @@ export function VideoPlayer({
         </Icon>
       </button>
       <span data-slot="video-wait" />
-      {captions && <p data-slot="video-caption" aria-hidden="true" />}
+      {captions && <div data-slot="video-caption" aria-hidden="true" />}
       <div data-slot="video-controls">
         <div data-slot="video-rail">
           <input
