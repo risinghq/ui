@@ -179,6 +179,27 @@ describe("ui look", () => {
     ]);
   }, 60_000);
 
+  it("names a label in a font that never loaded, and a table a phone cuts", async () => {
+    const { file, out } = built(`
+      <style>body { margin: 0; } svg { display: block; width: 100%; }</style>
+      <svg viewBox="0 0 390 300">
+        <path d="M0 200 C100 200 100 90 200 90 C300 90 300 200 390 200"/>
+        <text x="20" y="40" font-size="20" font-family="Georgia, serif">Cork</text>
+      </svg>
+      <code style="font-family:monospace">bun add</code>
+      <div style="overflow-x:auto">
+        <table style="width:900px"><tr><th>Crop</th><th>Sow</th></tr></table>
+      </div>`);
+    const { lines } = await run("look", file, "--site", "--out", out);
+
+    const said = lines.map((line) => line.replace(`${file} `, ""));
+    expect(said.slice(0, -1)).toEqual([
+      'phone: text in a typeface the page did not load: "Cork" (Georgia); set it in one it did',
+      "phone: a table cut off at the edge (Crop, Sow); stack each row on this width",
+      'desk: text in a typeface the page did not load: "Cork" (Georgia); set it in one it did',
+    ]);
+  }, 60_000);
+
   it("accepts a main picture that draws a curve", async () => {
     const { file, out } = built(`
       <style>body { margin: 0; } svg { display: block; width: 100%; }</style>
