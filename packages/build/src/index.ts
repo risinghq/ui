@@ -43,6 +43,7 @@ export {
   checkContrast,
 } from "./contrast.ts";
 export { type FoldOptions, foldConstants } from "./fold.ts";
+export { type Look, type LookOptions, lookAt } from "./look.ts";
 
 export interface UiCssOptions {
   /** The theme the app wears; omit for the default look. */

@@ -9,6 +9,7 @@ import { pathToFileURL } from "node:url";
 import type { Browser, Page } from "playwright";
 
 import { launch } from "./browser.ts";
+import { findCollisions } from "./collisions.ts";
 
 const VIEWPORTS = [
   { name: "phone", width: 390, height: 844 },
@@ -26,6 +27,8 @@ export interface LookOptions {
   site: boolean;
   /** Where the pictures go. */
   out: string;
+  /** An open browser to use, which the caller closes; omit to launch one. */
+  browser?: Browser;
 }
 
 export interface Look {
@@ -38,7 +41,7 @@ export async function lookAt(options: LookOptions): Promise<Look[]> {
   const urls = options.targets.map(address);
   mkdirSync(options.out, { recursive: true });
 
-  const browser = await launch("ui look");
+  const browser = options.browser ?? (await launch("ui look"));
   try {
     return await Promise.all(
       options.targets.flatMap((target, index) =>
@@ -54,7 +57,7 @@ export async function lookAt(options: LookOptions): Promise<Look[]> {
       ),
     );
   } finally {
-    await browser.close();
+    if (!options.browser) await browser.close();
   }
 }
 
@@ -87,6 +90,7 @@ async function lookOnce(
     await page.screenshot({ path: `${shot.stem}-page.png`, fullPage: true });
 
     defects.push(...(await page.evaluate(findDefects)));
+    defects.push(...(await page.evaluate(findCollisions)));
 
     if (options.site && name === "desk") {
       const covered = await page.evaluate(mainPicturePercent);
