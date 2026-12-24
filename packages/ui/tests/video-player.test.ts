@@ -23,13 +23,18 @@ const PAGE = `
     <button data-slot="video-start">Start</button>
     <button data-slot="video-retry">Try again</button>
     <p data-slot="video-caption"></p>
-    <input type="range" data-slot="video-seek" min="0" max="599" step="0.1" value="0" aria-label="Seek">
-    <button data-slot="video-play" aria-pressed="false">Play</button>
-    <span data-slot="video-time">0:00</span>
-    <span data-slot="video-length">9:59</span>
-    <button data-slot="video-captions" aria-pressed="true">Captions</button>
-    <button data-slot="video-mute" aria-pressed="false">Mute</button>
-    <button data-slot="video-fullscreen" aria-pressed="false">Full screen</button>
+    <div data-slot="video-controls">
+      <input type="range" data-slot="video-seek" min="0" max="599" step="0.1" value="0" aria-label="Seek">
+      <span data-slot="video-hover"></span>
+      <button data-slot="video-play" aria-pressed="false">Play</button>
+      <button data-slot="video-mute" aria-pressed="false">Mute</button>
+      <input type="range" data-slot="video-volume" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+      <span data-slot="video-time">0:00</span>
+      <span data-slot="video-length">9:59</span>
+      <button data-slot="video-speed">1×</button>
+      <button data-slot="video-captions" aria-pressed="true">Captions</button>
+      <button data-slot="video-fullscreen" aria-pressed="false">Full screen</button>
+    </div>
   </div>
   <button>Outside</button>
   <script>
@@ -47,7 +52,7 @@ afterAll(() => browser?.close());
 
 /** Opens the page. While `down.media` is true the file answers 503. */
 async function open(down = { media: false }, body = PAGE): Promise<Page> {
-  const page = await browser.newPage();
+  const page = await browser.newPage({ hasTouch: true });
   const wav = silence(30);
   await page.route("http://kit.test/**", (route) => {
     const url = route.request().url();
@@ -77,6 +82,10 @@ const clip = <K extends "currentTime" | "muted" | "paused" | "controls">(
   key: K,
 ): Promise<unknown> =>
   page.evaluate((k) => document.querySelector("video")![k], key);
+const idle = (page: Page) =>
+  page
+    .locator('[data-slot="video-player"]')
+    .evaluate((root) => root.hasAttribute("data-idle"));
 const focused = (page: Page) =>
   page.evaluate(() => document.activeElement?.textContent);
 
@@ -156,6 +165,102 @@ describe("video player", () => {
     await page.getByText("Outside").focus();
     await page.keyboard.press("m");
     expect(await clip(page, "muted")).toBe(true);
+    await page.close();
+  });
+
+  it("moves the volume, and unmutes to the one last settled on", async () => {
+    const page = await open();
+    const bar = slot(page, "volume");
+    await slot(page, "start").focus();
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => bar.inputValue()).toBe("0.95");
+    expect(await bar.getAttribute("aria-valuetext")).toBe("95%");
+
+    // A drag to 0 passes through 0.4 before the finger lifts.
+    await bar.evaluate((el: HTMLInputElement) => {
+      for (const value of ["0.4", "0"]) {
+        el.value = value;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await expect.poll(() => pressed(page, "mute")).toBe("true");
+    await slot(page, "mute").click();
+    await expect.poll(() => bar.inputValue()).toBe("0.95");
+
+    await page.reload();
+    await expect.poll(() => bar.inputValue()).toBe("0.95");
+
+    // The bar's own arrows move it once, and do not seek.
+    await bar.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(() => bar.inputValue()).toBe("0.9");
+    expect(await clip(page, "currentTime")).toBe(0);
+    await page.close();
+  });
+
+  it("steps through the speeds and back to the first", async () => {
+    const page = await open();
+    const speed = slot(page, "speed");
+    const press = async (next: string) => {
+      await speed.click();
+      await expect.poll(() => speed.textContent()).toBe(next);
+    };
+    await press("1.25×");
+    await press("1.5×");
+    await press("2×");
+    await press("0.75×");
+    await press("1×");
+    expect(await speed.getAttribute("aria-label")).toBe("Speed 1×");
+    await page.close();
+  });
+
+  it("says the time under the pointer on the seek bar", async () => {
+    const page = await open();
+    await slot(page, "start").click();
+    await expect.poll(() => slot(page, "length").textContent()).toBe("0:30");
+    await slot(page, "seek").hover();
+    await expect.poll(() => slot(page, "hover").textContent()).toBe("0:15");
+    await page.close();
+  });
+
+  it("hides the controls while it plays, until the reader acts", async () => {
+    const page = await open();
+    await page.clock.install();
+    await slot(page, "start").focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => clip(page, "paused")).toBe(false);
+    expect(await idle(page)).toBe(false);
+    await page.clock.runFor(3000);
+    expect(await idle(page)).toBe(true);
+
+    await page.keyboard.press("Tab");
+    expect(await idle(page)).toBe(false);
+
+    // A mouse resting on the controls keeps them.
+    await slot(page, "play").hover();
+    await page.clock.runFor(3000);
+    expect(await idle(page)).toBe(false);
+
+    await page.mouse.move(0, 600);
+    await page.clock.runFor(3000);
+    expect(await idle(page)).toBe(true);
+    await page.keyboard.press("k");
+    await expect.poll(() => clip(page, "paused")).toBe(true);
+    await page.clock.runFor(3000);
+    expect(await idle(page)).toBe(false);
+    await page.close();
+  });
+
+  it("shows and hides the controls on a tap, without pausing", async () => {
+    const page = await open();
+    await slot(page, "start").tap();
+    await expect.poll(() => clip(page, "paused")).toBe(false);
+    await page.locator("video").tap();
+    await expect.poll(() => idle(page)).toBe(true);
+    await page.locator("video").tap();
+    await expect.poll(() => idle(page)).toBe(false);
+    expect(await clip(page, "paused")).toBe(false);
     await page.close();
   });
 

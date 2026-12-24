@@ -167,7 +167,7 @@ test("renders video without fetching it and the embed without its frame", () => 
   expect(html).not.toContain("<iframe");
 });
 
-test("renders a video player on the browser's controls, with a caption row only for captions", () => {
+test("renders a video player on the browser's controls, with a caption box only for captions", () => {
   const html = renderToString(
     <VideoPlayer src="/a.mp4" title="Tour" seconds={65} captions="/a.vtt" />,
   );
