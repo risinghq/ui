@@ -1,0 +1,387 @@
+/**
+ * Finds what touches or covers something it should not on a rendered page: text
+ * over text, a line through text, text cut off or outside its control, and a
+ * control against a line.
+ *
+ * Runs in the page, so it uses nothing from outside its own body.
+ */
+export function findCollisions(): string[] {
+  interface Box {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+  }
+  interface TextLine {
+    el: Element;
+    words: string;
+    /** The whole line, and the part its letters fill. */
+    box: Box;
+    ink: Box;
+  }
+  interface Stroke {
+    el: Element;
+    points: Array<[number, number]>;
+  }
+
+  /** Letters fill the line's box less this much at its top and bottom. */
+  const INK_TOP = 0.28;
+  const INK_BOTTOM = 0.26;
+  const MIN_OVERLAP_PX = 3;
+  const MIN_CROSSING_PX = 6;
+  const THIN_PX = 3;
+  const LINE_LENGTH_PX = 14;
+  const SAMPLE_PX = 2;
+  const MIN_GAP_PX = 3;
+  const CONTROL = "button, [role=button], a, input, select, textarea";
+
+  const boxOf = (el: Element) => el.getBoundingClientRect();
+  const overlapX = (a: Box, b: Box) =>
+    Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const overlapY = (a: Box, b: Box) =>
+    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  const intersection = (a: Box, b: Box): Box => ({
+    left: Math.max(a.left, b.left),
+    top: Math.max(a.top, b.top),
+    right: Math.min(a.right, b.right),
+    bottom: Math.min(a.bottom, b.bottom),
+  });
+  const related = (a: Element, b: Element) => a.contains(b) || b.contains(a);
+
+  const canvas = document
+    .createElement("canvas")
+    .getContext("2d", { willReadFrequently: true })!;
+  const alphaCache = new Map<string, number>();
+  const alpha = (colour: string) => {
+    const known = alphaCache.get(colour);
+    if (known !== undefined) return known;
+
+    canvas.clearRect(0, 0, 1, 1);
+    canvas.fillStyle = "transparent";
+    canvas.fillStyle = colour;
+    canvas.fillRect(0, 0, 1, 1);
+    const value = canvas.getImageData(0, 0, 1, 1).data[3]! / 255;
+    alphaCache.set(colour, value);
+    return value;
+  };
+
+  const isShown = (el: Element) =>
+    el.checkVisibility({
+      opacityProperty: true,
+      visibilityProperty: true,
+      contentVisibilityAuto: true,
+    });
+  // What stays in place while the page scrolls passes over everything.
+  const isPinned = (el: Element) => {
+    for (let at: Element | null = el; at; at = at.parentElement) {
+      const { position, animationName } = getComputedStyle(at);
+      if (position === "fixed" || position === "sticky") return true;
+      if (animationName !== "none" && at.getAnimations().length) return true;
+    }
+    return false;
+  };
+
+  /** The nearest ancestor that hides what leaves it, or null when one scrolls. */
+  const clipOf = (el: Element): Box | null => {
+    let clip: Box = { left: -1e6, top: -1e6, right: 1e6, bottom: 1e6 };
+    for (let at = el.parentElement; at; at = at.parentElement) {
+      if (at === document.body || at === document.documentElement) break;
+      const { overflowX, overflowY } = getComputedStyle(at);
+      if (/auto|scroll/.test(overflowX + overflowY)) return null;
+      if (/hidden|clip/.test(overflowX + overflowY))
+        clip = intersection(clip, boxOf(at));
+    }
+    return clip;
+  };
+
+  const shownElements = [...document.body.querySelectorAll("*")].filter(
+    (el) =>
+      !el.closest("script, style, option, template, noscript") && isShown(el),
+  );
+
+  const textLines = (): { lines: TextLine[]; cut: Set<string> } => {
+    const lines: TextLine[] = [];
+    const cut = new Set<string>();
+
+    for (const el of shownElements) {
+      const nodes = [...el.childNodes].filter(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+      );
+      const own = boxOf(el);
+      if (!nodes.length || own.width <= 1 || own.height <= 1) continue;
+      if (isPinned(el)) continue;
+
+      const clip = clipOf(el);
+      for (const node of nodes) {
+        const words = node.textContent!.trim().replace(/\s+/g, " ");
+        const range = document.createRange();
+        range.selectNodeContents(node);
+
+        for (const rect of range.getClientRects()) {
+          if (rect.width < 2 || rect.height < 2) continue;
+          const seen = clip ? intersection(rect, clip) : rect;
+          if (seen.right <= seen.left || seen.bottom <= seen.top) continue;
+
+          const lost = rect.width - (seen.right - seen.left);
+          if (lost > MIN_OVERLAP_PX) cut.add(words);
+
+          lines.push({
+            el,
+            words,
+            box: seen,
+            ink: {
+              left: seen.left,
+              right: seen.right,
+              top: seen.top + rect.height * INK_TOP,
+              bottom: seen.bottom - rect.height * INK_BOTTOM,
+            },
+          });
+        }
+      }
+
+      const { overflowX, textOverflow } = getComputedStyle(el);
+      const hides = /hidden|clip/.test(overflowX) || textOverflow !== "clip";
+      if (hides && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 1)
+        cut.add(nodes[0]!.textContent!.trim());
+    }
+    return { lines, cut };
+  };
+
+  const segment = (x1: number, y1: number, x2: number, y2: number) => {
+    const steps = Math.max(1, Math.hypot(x2 - x1, y2 - y1) / SAMPLE_PX);
+    return Array.from(
+      { length: Math.floor(steps) + 1 },
+      (_, step): [number, number] => [
+        x1 + ((x2 - x1) * step) / steps,
+        y1 + ((y2 - y1) * step) / steps,
+      ],
+    );
+  };
+
+  const drawnStroke = (el: SVGGeometryElement): Stroke | undefined => {
+    const style = getComputedStyle(el);
+    if (style.stroke === "none" || alpha(style.stroke) < 0.25) return undefined;
+    if (Number(style.strokeOpacity) * Number(style.opacity) < 0.25)
+      return undefined;
+    const matrix = el.getScreenCTM();
+    if (!matrix || el.closest("defs, clipPath, mask, pattern, symbol"))
+      return undefined;
+
+    const length = el.getTotalLength();
+    const scale = Math.hypot(matrix.a, matrix.b) || 1;
+    if (length * scale < LINE_LENGTH_PX) return undefined;
+    const step = Math.max(SAMPLE_PX / scale, length / 1500);
+    const points: Array<[number, number]> = [];
+    for (let at = 0; at <= length; at += step) {
+      const point = el.getPointAtLength(at).matrixTransform(matrix);
+      points.push([point.x, point.y]);
+    }
+    return { el, points };
+  };
+
+  const boxStrokes = (el: Element): Stroke[] => {
+    const style = getComputedStyle(el);
+    const { left, top, right, bottom } = boxOf(el);
+    const width = right - left;
+    const height = bottom - top;
+
+    const isRule =
+      (width <= THIN_PX && height >= LINE_LENGTH_PX) ||
+      (height <= THIN_PX && width >= LINE_LENGTH_PX);
+    if (isRule) {
+      const painted =
+        alpha(style.backgroundColor) > 0.25 ||
+        [style.borderLeftWidth, style.borderTopWidth].some(
+          (side) => parseFloat(side) > 0,
+        );
+      if (!painted) return [];
+      const points =
+        width <= THIN_PX
+          ? segment(left + width / 2, top, left + width / 2, bottom)
+          : segment(left, top + height / 2, right, top + height / 2);
+      return [{ el, points }];
+    }
+
+    const sides = [
+      ["Top", left, top + 0.5, right, top + 0.5],
+      ["Bottom", left, bottom - 0.5, right, bottom - 0.5],
+      ["Left", left + 0.5, top, left + 0.5, bottom],
+      ["Right", right - 0.5, top, right - 0.5, bottom],
+    ] as const;
+    return sides
+      .filter(
+        ([side]) =>
+          parseFloat(style[`border${side}Width`]) > 0 &&
+          style[`border${side}Style`] !== "none" &&
+          alpha(style[`border${side}Color`]) > 0.25,
+      )
+      .map(([, x1, y1, x2, y2]) => ({ el, points: segment(x1, y1, x2, y2) }));
+  };
+
+  /** The elements under a point of the page, topmost first. */
+  const stackAt = (x: number, y: number): Element[] => {
+    const shift = scrollY;
+    if (y - shift < 0 || y - shift >= innerHeight)
+      scrollTo({ top: y - innerHeight / 2, behavior: "instant" });
+    return document.elementsFromPoint(x, y - scrollY);
+  };
+  const isThin = (el: Element) => {
+    const { width, height } = boxOf(el);
+    return Math.min(width, height) <= THIN_PX;
+  };
+  const isOpaque = (el: Element) => {
+    if (el.matches("img, video, canvas")) return true;
+    const style = getComputedStyle(el);
+    if (el instanceof SVGGeometryElement)
+      return (
+        style.fill !== "none" &&
+        alpha(style.fill) * Number(style.fillOpacity) > 0.9
+      );
+    return el instanceof HTMLElement && alpha(style.backgroundColor) > 0.9;
+  };
+
+  /** Whether a line shows through or over the text at a point they share. */
+  const crosses = (line: TextLine, stroke: Element, x: number, y: number) => {
+    const text = getComputedStyle(line.el);
+    const hasHalo =
+      line.el.closest("svg") && text.paintOrder.startsWith("stroke");
+    if (hasHalo) return false;
+
+    const stack = stackAt(x, y);
+    const textAt = stack.indexOf(line.el);
+    const strokeAt = stack.indexOf(stroke);
+    if (textAt < 0 || strokeAt < 0) return false;
+
+    const between = stack.slice(textAt, strokeAt);
+    return strokeAt < textAt || !between.some(isOpaque);
+  };
+
+  /** Whether an opaque part of something else lies on the text. */
+  const isCovered = (line: TextLine) => {
+    const { left, top, right, bottom } = line.ink;
+    const middle = (top + bottom) / 2;
+    return [0.03, 0.2, 0.4, 0.6, 0.8, 0.97].some((part) => {
+      const stack = stackAt(left + (right - left) * part, middle);
+      const textAt = stack.indexOf(line.el);
+      return stack
+        .slice(0, Math.max(textAt, 0))
+        .some(
+          (el) =>
+            !related(el, line.el) &&
+            !isPinned(el) &&
+            !isThin(el) &&
+            isOpaque(el),
+        );
+    });
+  };
+
+  const quote = (words: string) => `"${words.slice(0, 32)}"`;
+  const say = (found: Set<string>, what: string) =>
+    found.size ? [`${what}: ${[...found].slice(0, 5).join(", ")}`] : [];
+
+  const { lines, cut } = textLines();
+  const strokes = shownElements
+    .filter((el) => !isPinned(el))
+    .flatMap((el) => {
+      if (el instanceof SVGGeometryElement) {
+        const stroke = drawnStroke(el);
+        return stroke ? [stroke] : [];
+      }
+      return el instanceof HTMLElement ? boxStrokes(el) : [];
+    });
+
+  // Hit tests must see every painted thing, also what ignores the pointer.
+  const reachable = document.createElement("style");
+  reachable.textContent = "* { pointer-events: auto !important; }";
+  document.head.append(reachable);
+
+  const covered = new Set<string>();
+  lines.forEach((line, index) => {
+    for (const other of lines.slice(index + 1)) {
+      if (line.el === other.el || related(line.el, other.el)) continue;
+      // The same words twice are a printed shadow.
+      if (line.words === other.words) continue;
+      if (
+        overlapX(line.ink, other.ink) > MIN_OVERLAP_PX &&
+        overlapY(line.ink, other.ink) > MIN_OVERLAP_PX
+      )
+        covered.add(`${quote(line.words)} and ${quote(other.words)}`);
+    }
+  });
+
+  const hidden = new Set(
+    lines.filter(isCovered).map((line) => quote(line.words)),
+  );
+
+  const crossed = new Set<string>();
+  for (const line of lines) {
+    const { left, top, right, bottom } = line.ink;
+    const control = line.el.closest(CONTROL);
+    const hit = strokes.some((stroke) => {
+      if (stroke.el === control) return false;
+      const inside = stroke.points.filter(
+        ([x, y]) => x > left + 1 && x < right - 1 && y > top && y < bottom,
+      );
+      if (inside.length < 2) return false;
+      const [first, last] = [inside[0]!, inside.at(-1)!];
+      const reach = Math.hypot(last[0] - first[0], last[1] - first[1]);
+      const enough = Math.min(MIN_CROSSING_PX, (bottom - top) * 0.7);
+      if (reach < enough) return false;
+      return [0.25, 0.5, 0.75].some((part) => {
+        const [x, y] = inside[Math.floor(inside.length * part)]!;
+        return crosses(line, stroke.el, x, y);
+      });
+    });
+    if (hit) crossed.add(quote(line.words));
+  }
+
+  reachable.remove();
+  scrollTo({ top: 0, behavior: "instant" });
+
+  const spilled = new Set<string>();
+  const jammed = new Set<string>();
+  for (const control of shownElements.filter((el) => el.matches(CONTROL))) {
+    const style = getComputedStyle(control);
+    const isDrawn =
+      alpha(style.backgroundColor) > 0.25 || parseFloat(style.borderTopWidth);
+    if (!isDrawn || isPinned(control)) continue;
+    const box = boxOf(control);
+    const name = quote(
+      control.textContent?.trim().replace(/\s+/g, " ") ||
+        control.getAttribute("aria-label") ||
+        control.tagName.toLowerCase(),
+    );
+
+    const labels = lines.filter((line) => control.contains(line.el));
+    if (
+      labels.some(
+        ({ ink }) => ink.right > box.right + 1 || ink.left < box.left - 1,
+      )
+    )
+      spilled.add(name);
+
+    // A line on both sides is a cell the control fills on purpose.
+    const touches = (edge: number) =>
+      strokes.some(({ el, points }) => {
+        if (control.contains(el) || el.matches(CONTROL)) return false;
+        const flat = Math.abs(points[0]![1] - points.at(-1)![1]) < 1;
+        const y = points[0]![1];
+        const near = points.filter(([x]) => x > box.left && x < box.right);
+        return (
+          flat &&
+          Math.abs(y - edge) < MIN_GAP_PX &&
+          near.length * SAMPLE_PX > (box.right - box.left) / 2
+        );
+      });
+    if (touches(box.top) !== touches(box.bottom)) jammed.add(name);
+  }
+
+  return [
+    ...say(covered, "text over other text"),
+    ...say(hidden, "something covers text"),
+    ...say(crossed, "a line runs through text"),
+    ...say(new Set([...cut].map(quote)), "text cut off"),
+    ...say(spilled, "text wider than its button"),
+    ...say(jammed, "a button sits on a line with no gap"),
+  ];
+}

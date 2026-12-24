@@ -122,6 +122,43 @@ describe("ui look", () => {
     ]);
   }, 60_000);
 
+  it("names what collides, and leaves a line behind a card alone", async () => {
+    const { file, out } = built(`
+      <style>
+        div { position: absolute; }
+        .rule { height: 1px; width: 300px; background: #111; }
+        .card { background: #fff; padding: 9px; }
+        button { font: 16px Own; border: 1px solid; height: 40px; }
+      </style>
+      <div style="top:20px">Below the other</div>
+      <div style="top:24px">Printed on top</div>
+      <div style="top:100px">Struck through</div>
+      <div class="rule" style="top:110px"></div>
+      <div class="rule" style="top:160px"></div>
+      <div class="card" style="top:141px">On its own card</div>
+      <div style="top:220px;width:60px;overflow:hidden;white-space:nowrap">Longer than its box</div>
+      <div style="top:260px">Half hidden</div>
+      <div class="card" style="top:255px;left:50px;width:60px;height:20px"></div>
+      <div style="top:300px"><button style="width:50px;white-space:nowrap">Spills out</button></div>
+      <div style="top:360px"><button>Sits low</button></div>
+      <div class="rule" style="top:401px"></div>
+      <div style="top:440px"><button>Has room</button></div>
+      <div class="rule" style="top:500px"></div>`);
+    const { lines } = await run("look", file, "--out", out);
+
+    const onDesk = lines
+      .filter((line) => line.includes(" desk: "))
+      .map((line) => line.replace(`${file} desk: `, ""));
+    expect(onDesk).toEqual([
+      'text over other text: "Below the other" and "Printed on top"',
+      'something covers text: "Half hidden"',
+      'a line runs through text: "Struck through"',
+      'text cut off: "Longer than its box"',
+      'text wider than its button: "Spills out"',
+      'a button sits on a line with no gap: "Sits low"',
+    ]);
+  }, 60_000);
+
   it("passes a sound page, and asks a site for a main picture", async () => {
     const { file, out } = built("<h1>Bread by eight</h1><p>Baked here.</p>");
 
