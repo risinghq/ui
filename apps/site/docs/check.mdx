@@ -1,0 +1,52 @@
+---
+lead: own
+---
+
+<div class="lead">
+  `ui look` opens a built page on a phone and a desk, takes its pictures and
+  fails on the defects a script can see.
+</div>
+
+## Look at a page
+
+Give it built files or the URLs of a running server:
+
+```sh
+bunx ui look dist/index.html --site
+```
+
+```
+dist/index.html phone: contrast too low: "Free delivery over $40"
+dist/index.html desk: no main picture: the largest one covers 12% of the first screen, under 30%
+FAIL 2 defects; pictures in /tmp/ui-look
+```
+
+It exits 0 only when it finds nothing. Then look at the pictures: a script
+cannot tell whether a page is good, only that it is not broken.
+
+| Option      | Effect                                                                |
+| ----------- | --------------------------------------------------------------------- |
+| `--site`    | For a page people visit: its first desk screen needs a main picture.  |
+| `--out dir` | Where the pictures go. Defaults to `ui-look` in the temporary folder. |
+
+## Make it part of the project's check
+
+```json
+{
+  "scripts": {
+    "check": "vite build && ui look dist/index.html --site"
+  }
+}
+```
+
+## What it finds
+
+The page is loaded at 390 by 844 and 1440 by 900, in the light scheme.
+
+- Text under 12 px, or under WCAG AA contrast. Text over a picture is left to
+  the eye.
+- Two or more small labels in capitals, or a small label above a heading.
+- A page that scrolls sideways.
+- A field under 16 px on a phone, where an iPhone zooms in on focus.
+- Characters a phone draws as emoji.
+- No web font loaded, or a script error.

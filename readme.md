@@ -75,6 +75,9 @@ project's `AGENTS.md`.
   `@risinghq/ui/<effect>` and a component at
   `@risinghq/ui/<framework>/<effect>`. Fluid, ASCII and Shot follow breakdowns
   by [easebysrish](https://www.instagram.com/easebysrish/).
+- **Checks.** `ui look` opens a built page on a phone and a desk, takes its
+  pictures and fails on the defects a script can see
+  ([Check a page](https://ui.rising.sh/check/)).
 - **Adoption.** `ui migrate` renames a project's tokens to the kit's names, and
   `ui diff` compares its pages before and after at zero pixel tolerance
   ([Adopt](https://ui.rising.sh/adopt/)).

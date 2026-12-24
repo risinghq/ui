@@ -1,6 +1,6 @@
 /**
- * The `ui` command line: `ui diff` and `ui migrate`. `main` returns the exit
- * code so the commands run in tests without a child process.
+ * The `ui` command line: `ui look`, `ui diff` and `ui migrate`. `main` returns
+ * the exit code so the commands run in tests without a child process.
  */
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 import { diffPages, type DiffPage } from "./diff.ts";
+import { lookAt } from "./look.ts";
 import {
   parseMap,
   planMigration,
@@ -16,6 +17,7 @@ import {
 } from "./migrate.ts";
 
 const USAGE = `usage:
+  ui look <file.html|url>... [--site] [--out dir]
   ui diff <before-url> <after-url> [path...] [--pages file.json]
           [--cookie name=value]... [--out dir]
   ui migrate --map map.json [dir...] [--root dir] [--write]`;
@@ -23,6 +25,7 @@ const USAGE = `usage:
 export async function main(argv: string[], log = console.log): Promise<number> {
   const [command, ...rest] = argv;
   try {
+    if (command === "look") return await look(rest, log);
     if (command === "diff") return await diff(rest, log);
     if (command === "migrate") return migrate(rest, log);
   } catch (error) {
@@ -35,6 +38,34 @@ export async function main(argv: string[], log = console.log): Promise<number> {
   return command === undefined || command === "help" || command === "--help"
     ? 0
     : 2;
+}
+
+async function look(
+  argv: string[],
+  log: (line: string) => void,
+): Promise<number> {
+  const { values, positionals: targets } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      site: { type: "boolean", default: false },
+      out: { type: "string" },
+    },
+  });
+  if (!targets.length) throw new Error("needs a built page or a URL");
+  const out = resolve(values.out ?? join(tmpdir(), "ui-look"));
+
+  const looks = await lookAt({ targets, site: values.site, out });
+  const defects = looks.flatMap((seen) =>
+    seen.defects.map((text) => `${seen.target} ${seen.viewport}: ${text}`),
+  );
+  for (const defect of defects) log(defect);
+  log(
+    defects.length
+      ? `FAIL ${defects.length} defects; pictures in ${out}`
+      : `PASS; now look at the pictures in ${out}`,
+  );
+  return defects.length ? 1 : 0;
 }
 
 async function diff(

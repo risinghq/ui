@@ -382,6 +382,14 @@ backdrop, build an `AsciiSource` whose frames carry a `matte`. Several ascii or
 dither canvases on one `videoSource(url)` or `imageSource(img)` share one
 decode.
 
+## Check the page
+
+Run `bunx ui look <built file or URL>` after each build, with `--site` for a
+page people visit. It needs `playwright`. It opens the page on a phone and a
+desk and lists small or faint text, capital labels, sideways scroll and a
+missing main picture or font. Put it in the project's `check` script. The page
+is done when the command exits 0 and its four pictures look right to you.
+
 ## Runtime behaviour
 
 - A scene draws only while its canvas is on screen and visible.

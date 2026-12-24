@@ -91,6 +91,50 @@ describe("ui diff", () => {
   }, 60_000);
 });
 
+describe("ui look", () => {
+  const FONT = `<style>@font-face{font-family:Own;src:local("DejaVu Sans"),local("Arial"),local("Liberation Sans")}body{font:16px Own;color:#111}</style>`;
+
+  function built(body: string) {
+    const root = mkdtempSync(join(tmpdir(), "ui-look-"));
+    const file = join(root, "index.html");
+    writeFileSync(file, `<!doctype html>${FONT}${body}`);
+    return { file, out: join(root, "pictures") };
+  }
+
+  it("names what a person would have to fix, on the screen it shows on", async () => {
+    const { file, out } = built(`
+      <p style="color:#bbb">Pale words</p>
+      <p style="color:#bbb">·</p>
+      <p style="font-size:10px">Tiny words</p>
+      <input value="zooms" style="font-size:13px">
+      <div style="width:600px">Wide</div>`);
+    const { code, lines } = await run("look", file, "--out", out);
+
+    expect(code).toBe(1);
+    const said = lines.map((line) => line.replace(`${file} `, ""));
+    expect(said.slice(0, -1)).toEqual([
+      'phone: text under 12 px: "Tiny words"',
+      'phone: contrast too low: "Pale words"',
+      "phone: the page scrolls sideways by 218 px",
+      "phone: a field under 16 px, so an iPhone zooms in on focus",
+      'desk: text under 12 px: "Tiny words"',
+      'desk: contrast too low: "Pale words"',
+    ]);
+  }, 60_000);
+
+  it("passes a sound page, and asks a site for a main picture", async () => {
+    const { file, out } = built("<h1>Bread by eight</h1><p>Baked here.</p>");
+
+    const screen = await run("look", file, "--out", out);
+    expect(screen.lines).toEqual([`PASS; now look at the pictures in ${out}`]);
+    expect(screen.code).toBe(0);
+
+    const site = await run("look", file, "--site", "--out", out);
+    expect(site.code).toBe(1);
+    expect(site.lines[0]).toContain("desk: no main picture");
+  }, 60_000);
+});
+
 describe("ui migrate", () => {
   function project(files: Record<string, string>) {
     const root = mkdtempSync(join(tmpdir(), "ui-migrate-"));

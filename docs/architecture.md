@@ -230,6 +230,10 @@ regular expression over custom property names. Each name is looked up in the map
 once, so renames never chain. It refuses a target that a file declares and the
 map does not rename away.
 
+[`packages/build/src/look.ts`](../packages/build/src/look.ts) opens a built page
+on a phone and a desk and lists the defects a script can see. It shares
+[`browser.ts`](../packages/build/src/browser.ts) with `ui diff`.
+
 [`packages/build/src/diff.ts`](../packages/build/src/diff.ts) imports Playwright
 on first use. It opens one browser context per viewport and colour scheme and
 shoots each page on both servers. Byte-equal PNGs count as 0 px. Otherwise a

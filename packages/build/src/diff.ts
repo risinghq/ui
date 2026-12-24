@@ -10,6 +10,8 @@ import { join } from "node:path";
 
 import type { Browser, BrowserContext, Page } from "playwright";
 
+import { launch } from "./browser.ts";
+
 export const VIEWPORTS = [
   { name: "desk", width: 1366, height: 900 },
   { name: "phone", width: 390, height: 844 },
@@ -39,30 +41,11 @@ export interface ShotResult {
   pixels: number;
 }
 
-const INSTALL =
-  "bun add -d playwright && bunx playwright install chromium-headless-shell";
-
-async function launch(): Promise<Browser> {
-  let playwright: typeof import("playwright");
-  try {
-    playwright = await import("playwright");
-  } catch {
-    throw new Error(`ui diff needs Playwright: ${INSTALL}`);
-  }
-  try {
-    return await playwright.chromium.launch();
-  } catch (error) {
-    throw new Error(`Playwright found no Chromium: ${INSTALL}`, {
-      cause: error,
-    });
-  }
-}
-
 /** Shot pairs in flight at once; more makes the servers the bottleneck. */
 const CONCURRENCY = 4;
 
 export async function diffPages(options: DiffOptions): Promise<ShotResult[]> {
-  const browser = await launch();
+  const browser = await launch("ui diff");
   try {
     const compare = await browser.newPage();
     const jobs = SCHEMES.flatMap((scheme) =>
