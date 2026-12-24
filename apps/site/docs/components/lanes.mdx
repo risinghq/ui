@@ -1,0 +1,26 @@
+---
+parts: [Lanes]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/lanes/basic.tsx";
+
+## Who is where, and until when
+
+Each lane is a room, a person or a machine, and its items sit where they fall on
+the clock. Times are minutes after midnight, so 9:30 is `570`.
+
+`now` draws the line of the present. It splits a running item into what is over
+and what is left, and dims the ones that ended. Pass a new `now` each minute
+with `onTick` from `@risinghq/ui/world-clock`.
+
+<Live name="lanes/basic">
+  <Basic client:load />
+</Live>
+
+`free` labels the empty stretches still ahead that last `freeFrom` minutes or
+more, 15 by default. `onSelect` turns every item into a button.
+
+On a narrow box the hours scroll sideways and open at the present.
+`--lanes-hour` sets the least width of an hour, `--lanes-name` the column of
+names and `--lane-height` the height of a lane.

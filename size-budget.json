@@ -9,12 +9,13 @@
   "chart": 2271,
   "audio": 1094,
   "video": 987,
-  "video-player": 1514,
+  "video-player": 1531,
   "cycle": 934,
   "marquee": 587,
   "board": 17748,
-  "flow": 28224,
+  "flow": 28245,
   "canvas": 30160,
   "map": 5920,
-  "world-clock": 721
+  "world-clock": 721,
+  "lanes": 451
 }

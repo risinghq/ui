@@ -109,9 +109,10 @@ button, trigger or input. `data-align="center"` on `[data-slot="copy"]` centres
 a heading and its lead. A checkbox, radio or select indicator left empty gets a
 drawn mark; one with an icon shows the icon.
 
-Look the need up here before you write a part by hand. Paths are under
-`@risinghq/ui/solid` or `@risinghq/ui/react`, and each name has a page at
-`https://ui.rising.sh/components/<name>/`.
+Before you write a page, list what it shows and what a person does there, and
+find each of those in this table. Write by hand only what the table lacks. Paths
+are under `@risinghq/ui/solid` or `@risinghq/ui/react`, and each name has a page
+at `https://ui.rising.sh/components/<name>/`.
 
 | Need                                        | Name                                          | Import                                                                                       |
 | ------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -143,6 +144,7 @@ Look the need up here before you write a part by hand. Paths are under
 | Cards moved between columns (kanban)        | `board`                                       | `Board` from `/board`                                                                        |
 | A color to pick or type                     | `color-field`                                 | `ColorField` from `/color-field`                                                             |
 | A trace, a build or a page load over time   | `waterfall`                                   | `Waterfall` from `/waterfall`                                                                |
+| Rooms, people or machines against the clock | `lanes`                                       | `Lanes` from `/lanes`                                                                        |
 | The time in one or more places              | `world-clock`                                 | `WorldClock` from `/world-clock`                                                             |
 | Sort, search, page and select rows          | `data-table`                                  | `DataTable` from `/data-table`                                                               |
 | Rows with no controls                       | `table`, `description-list`                   | `Table`, `DescriptionList` from `/elements`                                                  |
