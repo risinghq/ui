@@ -11,6 +11,7 @@ import type { Browser, Page } from "playwright";
 import { launch } from "./browser.ts";
 import { findCollisions } from "./collisions.ts";
 import { findBareDrawing, findScaledLabels } from "./drawings.ts";
+import { findFallbackText } from "./fonts.ts";
 
 const VIEWPORTS = [
   { name: "phone", width: 390, height: 844 },
@@ -91,8 +92,12 @@ async function lookOnce(
     await page.screenshot({ path: `${shot.stem}-page.png`, fullPage: true });
 
     defects.push(...(await page.evaluate(findDefects)));
+    defects.push(...(await page.evaluate(findFallbackText)));
     defects.push(...(await page.evaluate(findCollisions)));
     defects.push(...(await page.evaluate(findScaledLabels)));
+
+    if (options.site && name === "phone")
+      defects.push(...(await page.evaluate(findCutTables)));
 
     if (options.site && name === "desk") {
       const covered = await page.evaluate(mainPicturePercent);
@@ -273,6 +278,34 @@ function findDefects(): string[] {
     found.push("no web font loaded: check the import and the family name");
 
   return found;
+}
+
+/**
+ * Runs in the page: names tables whose last columns are out of sight, in a box
+ * that scrolls sideways. A visitor to a site does not know they are there.
+ */
+function findCutTables(): string[] {
+  const MIN_HIDDEN_PX = 8;
+
+  const isCut = (table: Element) => {
+    for (let at: Element | null = table; at; at = at.parentElement)
+      if (/auto|scroll/.test(getComputedStyle(at).overflowX))
+        return at.scrollWidth - at.clientWidth > MIN_HIDDEN_PX;
+    return false;
+  };
+  const headings = (table: Element) =>
+    [...table.querySelectorAll("th")]
+      .map((cell) => cell.textContent!.trim())
+      .filter(Boolean)
+      .slice(0, 4)
+      .join(", ");
+
+  return [...document.querySelectorAll("table")]
+    .filter(isCut)
+    .map(
+      (table) =>
+        `a table cut off at the edge (${headings(table)}); stack each row on this width`,
+    );
 }
 
 /** Runs in the page: how much of the first screen its largest picture covers. */
