@@ -110,6 +110,16 @@ async function open(page: Page, url: string): Promise<void> {
   // A file has no HTTP answer to check.
   if (!url.startsWith("file:") && !response?.ok())
     throw new Error(`${url} answered ${response?.status() ?? "nothing"}`);
+
+  // A headless browser hides the scrollbar and keeps the room the page reserves
+  // for it, which the pictures would show as an empty stripe.
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty(
+      "scrollbar-gutter",
+      "auto",
+      "important",
+    ),
+  );
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(SETTLE_MS);
 }
