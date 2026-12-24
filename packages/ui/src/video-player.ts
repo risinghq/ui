@@ -216,8 +216,13 @@ export function videoPlayer(root: HTMLElement): () => void {
     show();
   });
 
+  // A video takes focus only with its own controls, and a dialog may have given
+  // it focus already.
+  const focused = document.activeElement === clip;
   clip.controls = false;
   root.toggleAttribute("data-ready", true);
+  if (focused) start?.focus({ preventScroll: true });
+
   sized();
   muted();
   mark();

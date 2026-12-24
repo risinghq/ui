@@ -46,7 +46,7 @@ beforeAll(async () => {
 afterAll(() => browser?.close());
 
 /** Opens the page. While `down.media` is true the file answers 503. */
-async function open(down = { media: false }): Promise<Page> {
+async function open(down = { media: false }, body = PAGE): Promise<Page> {
   const page = await browser.newPage();
   const wav = silence(30);
   await page.route("http://kit.test/**", (route) => {
@@ -61,7 +61,7 @@ async function open(down = { media: false }): Promise<Page> {
       return route.fulfill({ contentType: "text/vtt", body: CAPTIONS });
     return route.fulfill({
       contentType: "text/html; charset=utf-8",
-      body: `<script>${script}</script>${PAGE}`,
+      body: `<script>${script}</script>${body}`,
     });
   });
   await page.goto("http://kit.test/");
@@ -93,6 +93,16 @@ describe("video player", () => {
 
     await page.keyboard.press("Space");
     await expect.poll(() => clip(page, "paused")).toBe(true);
+    await page.close();
+  });
+
+  it("keeps the focus a dialog gave the video before the script ran", async () => {
+    const focusFirst = "<script>document.querySelector('video').focus();";
+    const page = await open(undefined, PAGE.replace("<script>", focusFirst));
+    expect(await focused(page)).toBe("Start");
+
+    await page.keyboard.press("k");
+    await expect.poll(() => focused(page)).toBe("Play");
     await page.close();
   });
 
