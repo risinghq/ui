@@ -19,7 +19,8 @@
     "packages/react/src",
     "packages/solid/src",
     "packages/theme/src",
-    "packages/ui/src"
+    "packages/ui/src",
+    "skills"
   ],
   "type": "module",
   "sideEffects": [

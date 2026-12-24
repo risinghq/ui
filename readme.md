@@ -36,6 +36,10 @@ The components and theme ship as TypeScript and CSS source; the project's Vite,
 Astro or Bun build compiles them. The Vite plugin at `@risinghq/ui/vite` and the
 Astro integration at `@risinghq/ui/astro` ship as JavaScript.
 
+The package brings its own guide for a coding agent, at
+`node_modules/@risinghq/ui/skills/risinghq-ui/SKILL.md`. Name that file in the
+project's `AGENTS.md`.
+
 ## Features
 
 - **Theme.** Colour roles for light and dark, a type scale, 4 px spacing,
