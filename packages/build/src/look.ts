@@ -97,6 +97,8 @@ async function lookOnce(
     defects.push(...(await page.evaluate(findCollisions)));
     defects.push(...(await page.evaluate(findScaledLabels)));
 
+    if (options.site) defects.push(...(await page.evaluate(findEmDashes)));
+
     if (options.site && name === "phone")
       defects.push(...(await page.evaluate(findCutTables)));
 
@@ -186,7 +188,30 @@ function findDefects(): string[] {
       if (style.backgroundImage !== "none") return null;
       const colour = rgba(style.backgroundColor);
       if (colour[3] === 255) return colour;
-      if (colour[3]! > 0 || style.position === "absolute") return null;
+      if (colour[3]! > 0) return null;
+      if (style.position === "absolute") return groundUnder(el);
+    }
+    return [255, 255, 255, 255];
+  };
+
+  // A positioned box can sit on a sibling, so its ground is what the screen
+  // paints under it and not its parents' colour.
+  const groundUnder = (el: Element) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    const box = el.getBoundingClientRect();
+    const layers = document.elementsFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+    );
+    if (!layers.includes(el)) return null;
+
+    for (const layer of layers.slice(layers.indexOf(el))) {
+      const style = getComputedStyle(layer);
+      const isPicture = layer.closest("svg, img, picture, canvas, video");
+      if (isPicture || style.backgroundImage !== "none") return null;
+      const colour = rgba(style.backgroundColor);
+      if (colour[3] === 255) return colour;
+      if (colour[3]! > 0) return null;
     }
     return [255, 255, 255, 255];
   };
@@ -248,9 +273,15 @@ function findDefects(): string[] {
     );
 
   // A lone dot or dash is an ornament, so only words and numbers count.
+  // Decoration that lets clicks through is hidden from elementsFromPoint.
+  const solid = document.createElement("style");
+  solid.textContent = "* { pointer-events: auto !important; }";
+  document.head.append(solid);
   const faint = texts.filter(
     (el) => /[\p{L}\p{N}]/u.test(ownText(el)) && isFaint(el),
   );
+  solid.remove();
+  scrollTo({ top: 0, behavior: "instant" });
   if (faint.length) found.push(`contrast too low: ${quoted(faint)}`);
 
   const emoji = document.body.innerText.match(
@@ -279,6 +310,17 @@ function findDefects(): string[] {
     found.push("no web font loaded: check the import and the family name");
 
   return found;
+}
+
+/** Runs in the page: quotes the copy around its em dashes. */
+function findEmDashes(): string[] {
+  const dashes = document.body.innerText.match(/.{0,20}\u2014.{0,20}/g);
+  if (!dashes) return [];
+
+  const quoted = dashes.slice(0, 4).map((dash) => `"${dash.trim()}"`);
+  return [
+    `em dash: ${quoted.join(", ")}; use a full stop, a comma, or "to" in a range`,
+  ];
 }
 
 /**

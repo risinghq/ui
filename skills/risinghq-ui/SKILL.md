@@ -389,9 +389,9 @@ page people visit. It needs `playwright`. It opens the page on a phone and a
 desk and lists small or faint text, text that collides, text in a typeface that
 never loaded, capital labels, sideways scroll, a table a phone cuts off, a
 drawing shrunk until its labels cannot be read, a missing or bare main picture,
-and sections that all have the same shape. Put it in the project's `check`
-script. The page is done when the command exits 0 and its four pictures look
-right to you.
+em dashes, and sections that all have the same shape. Put it in the project's
+`check` script. The page is done when the command exits 0 and its four pictures
+look right to you.
 
 ## Runtime behaviour
 
