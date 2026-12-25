@@ -4,8 +4,8 @@
 // height. A flip half-way continues from the frame on screen.
 //
 // Timing comes from the root, read after the flip, so each layout may set its
-// own: --layout-duration (or --duration-slow) and --ease-out. Nothing animates
-// under reduced motion or data-motion="off".
+// own: --layout-duration (or --duration-slow) and --layout-ease (or
+// --ease-out). Nothing animates under reduced motion or data-motion="off".
 
 import { milliseconds } from "./css-time.ts";
 import { motionAllowed } from "./motion.ts";
@@ -70,7 +70,7 @@ export function layoutMotion(
       duration: milliseconds(
         read("--layout-duration") || read("--duration-slow"),
       ),
-      easing: read("--ease-out") || "ease-out",
+      easing: read("--layout-ease") || read("--ease-out") || "ease-out",
     });
     animation.id = MOVE;
     return animation;

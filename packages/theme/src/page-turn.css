@@ -1,5 +1,6 @@
 /* The paper of a turning page (@risinghq/ui/page-turn).
-   --page-turn-duration sets how long a turn takes. */
+   --page-turn-duration sets how long a turn takes, and --page-turn-ease bends
+   the time it runs on. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @layer rising-components {

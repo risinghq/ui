@@ -8,49 +8,71 @@
 
    The slide and the turn keep separate times. Opening, every card leaves at
    once and turns one after another; closing, they face front before they are
-   back together. */
+   back together.
+
+   A site sets the --card-fan-* tokens on the fan or on anything around it. The
+   rules read them through the --_ names, which hold the defaults. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @layer rising-components {
   [data-slot="card-fan"] {
+    --_time: var(--card-fan-duration, var(--duration-slow));
+    --_turn-time: calc(var(--_time) * 1.25);
+    --_lift-time: var(--card-fan-lift-duration, calc(var(--_time) * 0.95));
+    --_stagger: 0ms;
+    --_angle: var(--card-fan-angle, 70deg);
+    --_step: var(--card-fan-step, 0.2315);
+    --_lift: var(--card-fan-lift, 0.255);
     /* A spring with no bounce, sampled at 20 steps. */
-    --card-fan-ease: linear(
-      0,
-      0.062,
-      0.192,
-      0.338,
-      0.477,
-      0.596,
-      0.694,
-      0.771,
-      0.831,
-      0.877,
-      0.911,
-      0.937,
-      0.955,
-      0.969,
-      0.979,
-      0.986,
-      0.991,
-      0.994,
-      0.997,
-      0.999,
-      1
+    --_ease: var(
+      --card-fan-ease,
+      linear(
+        0,
+        0.062,
+        0.192,
+        0.338,
+        0.477,
+        0.596,
+        0.694,
+        0.771,
+        0.831,
+        0.877,
+        0.911,
+        0.937,
+        0.955,
+        0.969,
+        0.979,
+        0.986,
+        0.991,
+        0.994,
+        0.997,
+        0.999,
+        1
+      )
     );
     container-type: inline-size;
     inline-size: 100%;
     text-align: center;
   }
 
+  [data-slot="card-fan"][data-open] {
+    --_turn-time: calc(var(--_time) * 1.05);
+    --_stagger: var(--card-fan-stagger, calc(var(--_time) * 0.116));
+  }
+
   [data-slot="card-fan-deck"] {
-    /* The open row is 1.34 cards wide with its last card lifted. */
-    --card-fan-w: min(var(--card-fan-size, 26.5rem), 100cqi / 1.34);
+    /* The open row's width in cards: the steps, and one turned, lifted card. */
+    --_row: max(
+      1,
+      (var(--count) - 1) * var(--_step) + cos(var(--_angle)) * 1.216
+    );
+    --card-fan-w: min(var(--card-fan-size, 26.5rem), 100cqi / var(--_row));
     --card-fan-h: calc(var(--card-fan-w) / var(--card-fan-ratio, 1.71));
     position: relative;
     isolation: isolate;
-    inline-size: calc(var(--card-fan-w) * 1.34);
+    inline-size: calc(var(--card-fan-w) * var(--_row));
     block-size: calc(var(--card-fan-h) * 1.28);
-    margin: calc(var(--card-fan-h) * 0.47 + 0.75rem) auto 0;
+    margin: calc(var(--card-fan-h) * (0.215 + var(--_lift)) + 0.75rem) auto 0;
     padding: 0;
     list-style: none;
     pointer-events: none;
@@ -75,14 +97,15 @@
     /* Its flat box lies over its neighbours; only the turned link is a target. */
     pointer-events: none;
     translate: 0 calc(3.2% + var(--peek) + (var(--scale) - 1) * 50%);
-    transition: translate calc(var(--duration-slow) * 1.8) var(--card-fan-ease);
+    transition: translate calc(var(--_time) * 1.8) var(--_ease);
   }
 
   [data-slot="card-fan"][data-open] [data-slot="card-fan-item"] {
-    translate: calc((var(--index) - (var(--count) - 1) / 2) * 23.15%) 0;
-    transition-duration: calc(
-      var(--duration-slow) * (1.12 + 0.21 * var(--index))
-    );
+    translate: calc(
+        (var(--index) - (var(--count) - 1) / 2) * var(--_step) * 100%
+      )
+      0;
+    transition-duration: calc(var(--_time) * (1.12 + 0.21 * var(--index)));
   }
 
   /* No perspective: the turned cards stay parallel and the same height. */
@@ -100,7 +123,8 @@
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
     transform: rotateX(0deg) rotateY(0deg) scale(var(--scale));
-    transition: transform calc(var(--duration-slow) * 1.25) var(--card-fan-ease);
+    transition: transform var(--_turn-time) var(--_ease)
+      calc(var(--_stagger) * var(--index));
 
     &:focus-visible {
       outline: none;
@@ -108,23 +132,24 @@
   }
 
   [data-slot="card-fan"][data-open] [data-slot="card-fan-link"] {
-    transform: rotateX(5.4deg) rotateY(70deg) scale(1.105);
-    transition-duration: calc(var(--duration-slow) * 1.05);
-    transition-delay: calc(var(--duration-slow) * 0.116 * var(--index));
+    transform: rotateX(5.4deg) rotateY(var(--_angle)) scale(1.105);
   }
 
   [data-slot="card-fan-card"] {
+    --_radius: calc(var(--card-fan-w) * 0.047);
     position: relative;
     display: block;
     block-size: 100%;
-    border-radius: calc(var(--card-fan-w) * 0.047);
+    border-radius: var(--_radius) / var(--_radius);
     background: var(--card-bg);
     box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.08);
     pointer-events: none;
     transition:
-      translate calc(var(--duration-slow) * 0.95) var(--card-fan-ease),
-      scale calc(var(--duration-slow) * 0.95) var(--card-fan-ease),
-      box-shadow var(--duration-slow) var(--ease-out);
+      translate var(--_lift-time) var(--_ease),
+      scale var(--_lift-time) var(--_ease),
+      box-shadow var(--_lift-time) var(--ease-out),
+      border-radius calc(var(--_turn-time) * 0.5) steps(4)
+        calc(var(--_stagger) * var(--index));
 
     & > :first-child {
       display: block;
@@ -151,7 +176,7 @@
       );
       mix-blend-mode: overlay;
       opacity: 0;
-      transition: opacity var(--duration-slow) var(--ease-out);
+      transition: opacity var(--_lift-time) var(--ease-out);
     }
 
     &::after {
@@ -159,8 +184,16 @@
     }
   }
 
+  /* Turning narrows a card and its corners with it, which reads as a cut edge.
+     The corners are drawn wider by as much, so they still look round. They
+     change in steps while the card turns, since each step paints it anew. */
+  [data-slot="card-fan"][data-open] [data-slot="card-fan-card"] {
+    border-radius: min(50%, var(--_radius) / cos(var(--_angle))) /
+      var(--_radius);
+  }
+
   [data-slot="card-fan-item"][data-active] [data-slot="card-fan-card"] {
-    translate: 0 -25.5%;
+    translate: 0 calc(var(--_lift) * -100%);
     scale: 1.1;
     box-shadow: 0 1.25rem 3.5rem rgb(0 0 0 / 0.28);
 
@@ -192,16 +225,14 @@
     transition:
       opacity var(--duration) var(--ease-out),
       filter var(--duration) var(--ease-out),
-      translate calc(var(--duration-slow) * 0.95) var(--card-fan-ease);
+      translate var(--_lift-time) var(--_ease);
   }
 
   [data-slot="card-fan-item"][data-active] [data-slot="card-fan-label"] {
     opacity: 1;
     filter: none;
-    translate: -50% calc(-50% - var(--card-fan-h) * 1.105);
-    transition-duration:
-      var(--duration-slow), var(--duration-slow),
-      calc(var(--duration-slow) * 0.95);
+    translate: -50% calc(-50% - var(--card-fan-h) * (0.85 + var(--_lift)));
+    transition-duration: var(--_lift-time);
   }
 
   [data-slot="card-fan-caption"] {
@@ -212,14 +243,27 @@
     line-height: 1.5;
     translate: 0 0.4375rem;
     transition:
-      translate calc(var(--duration-slow) * 1.22) var(--card-fan-ease),
-      scale calc(var(--duration-slow) * 1.22) var(--card-fan-ease),
-      color var(--duration-slow) var(--ease-out);
+      translate calc(var(--_time) * 1.22) var(--_ease),
+      scale calc(var(--_time) * 1.22) var(--_ease),
+      color var(--_time) var(--ease-out);
   }
 
   [data-slot="card-fan"][data-open] [data-slot="card-fan-caption"] {
     color: var(--fg-muted);
     translate: 0 0;
     scale: 0.92;
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="card-fan"] [data-slot],
+    [data-slot="card-fan"] [data-slot]::before {
+      transition: none;
+    }
+  }
+
+  :root[data-motion="off"] [data-slot="card-fan"] [data-slot],
+  :root[data-motion="off"] [data-slot="card-fan"] [data-slot]::before {
+    transition: none;
   }
 }

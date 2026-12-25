@@ -184,6 +184,7 @@ at `https://ui.rising.sh/components/<name>/`.
 | A caption that changes with its scene        | `scramble-text`                               | `ScrambleText` from `/motifs`; `scramble` from `@risinghq/ui/scramble`                       |
 | A hero that plays in on load                 | `motion`                                      | `data-enter`, `data-stagger`, `--enter-delay`, `data-intro`; `film` for a scripted scene     |
 | A scripted product scene that plays itself   | `film`                                        | `film` from `@risinghq/ui/film`; `loop: true` for a panel that repeats                       |
+| A move with three or more moments            | `keyframes`                                   | `playKeyframes`, `keyframes` from `@risinghq/ui/keyframes`                                   |
 | Items that enter, leave or reorder           | `motion-list`                                 | `MotionList` from `/feedback`; `listMotion` from `@risinghq/ui/flip`                         |
 | A conversation with an agent                 | `chat`                                        | `Chat`, `Message`, `ChatNote`, `TypingIndicator`, `Reasoning`, `ToolCall` from `/chat`       |
 | A message field, reactions on a message      | `composer`, `reactions`                       | `Composer`, `Reactions` from `/chat`                                                         |
@@ -278,6 +279,12 @@ takes `rise`, `scale` or `blur`, or none for a fade. Tune them with
 `--enter-duration`, `--enter-distance`, `--enter-scale`, `--enter-blur`,
 `--stagger` and `--reveal-range`. Same-document view transitions take the theme
 timing. All of it stops under reduced motion or `data-motion="off"`.
+
+A component's own motion is tuned with its tokens, set on the component or on
+anything around it: `--card-fan-duration`, `--page-turn-ease`,
+`--run-card-open-duration` and the rest are in the table on its page. Curves are
+tokens too: `--ease-out`, `--ease-spring`, and the keyframe presets
+`--ease-easy`, `--ease-easy-in`, `--ease-easy-out` and `--ease-hold`.
 
 A hero that plays in on load sequences its parts with `--enter-delay`: the
 heading words through `data-stagger` on spans, then the actions, then the

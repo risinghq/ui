@@ -1,0 +1,73 @@
+---
+parts: []
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/keyframes/basic.tsx";
+
+## Example
+
+Keyframes time a move that has more than two moments. Each keyframe has a preset
+that says how the value arrives at it and how it leaves. Choose one for each
+keyframe and compare the curve with the dot.
+
+<Live name="keyframes/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```ts
+import { playKeyframes } from "@risinghq/ui/keyframes";
+
+playKeyframes(
+  card,
+  [
+    {
+      property: "translate",
+      keys: [
+        { at: 0, value: 40, ease: "easy-ease" },
+        { at: 0.6, value: -8, ease: "auto-bezier" },
+        { at: 1, value: 0, ease: "easy-ease" },
+      ],
+      format: (y) => `0 ${y}px`,
+    },
+    {
+      property: "opacity",
+      keys: [
+        { at: 0, value: 0 },
+        { at: 0.3, value: 1 },
+      ],
+    },
+  ],
+  { duration: 600, fill: "both" },
+);
+```
+
+`at` runs from 0 to 1 over the duration. Each property has its own keyframes,
+and a property that starts late or ends early holds its value until then.
+
+`playKeyframes` returns the `Animation`. Under reduced motion or
+`data-motion="off"` it ends at once in its last state. `keyframes(...tracks)`
+returns the frames alone, for `element.animate`.
+
+## Presets
+
+| Preset          | Before the keyframe     | After the keyframe      |
+| --------------- | ----------------------- | ----------------------- |
+| `linear`        | Constant speed          | Constant speed          |
+| `easy-ease`     | Slows to a stop         | Leaves slowly           |
+| `easy-ease-in`  | Slows to a stop         | Constant speed          |
+| `easy-ease-out` | Constant speed          | Leaves slowly           |
+| `auto-bezier`   | Passes through smoothly | Passes through smoothly |
+| `hold`          | As the one before sets  | Stays, then jumps       |
+
+"In" and "out" are the sides of a keyframe, as in a motion editor. CSS names
+them for the whole move, so `easy-ease-in` lands softly like the CSS `ease-out`.
+
+`influence` sets how much of the time to its neighbour an eased side takes, from
+0 to 1. It is a third by default. A higher one makes a sharper move with a
+longer rest.
+
+A move with two moments needs no script. The same presets are
+[easing tokens](/foundations/motion/#keyframe-presets).
