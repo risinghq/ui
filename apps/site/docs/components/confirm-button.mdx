@@ -1,0 +1,91 @@
+---
+parts: [ConfirmButton]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/confirm-button/basic.tsx";
+import States from "../../src/solid/demos/confirm-button/states.tsx";
+import Tuned from "../../src/solid/demos/confirm-button/tuned.tsx";
+
+## Press, choose, confirm
+
+The button opens into what to choose and the button that confirms it. It waits
+there while the work runs, says that it is done, and comes back.
+
+<Live name="confirm-button/basic">
+  <Basic client:load />
+</Live>
+
+`action` receives the chosen value and returns a promise. The button is busy
+until the promise settles, so a second press does nothing. The second press of a
+double click does not confirm either.
+
+Give the options in `options`, each with a `value`, a `label` and, if it helps,
+an `icon`. The list is the platform's own, so a phone shows its picker. Choose
+with `value` and `onValueChange`, or let the button keep the choice.
+
+Use it for one decision with one short choice, such as a card, a role or a
+place. For more than that, open a [Dialog](/components/dialog/). For work whose
+progress is known, use a [Progress button](/components/progress-button/).
+
+## One thing to confirm, and errors
+
+With a single option there is no list: the first button names the act, and the
+opened one says what it is about to do.
+
+When the promise rejects, the choice comes back and `onError` receives the
+error. Say what went wrong beside the button, as the second one does here.
+
+<Live name="confirm-button/states">
+  <States client:load />
+</Live>
+
+## Place
+
+The button keeps the room of its widest state, so nothing around it moves.
+`align="start"` keeps its start edge still, in line with the text of a form. In
+a narrow place the option's text is cut short, never the confirm button.
+
+## Keyboard and screen readers
+
+Enter or Space moves the focus to the choice, and Tab goes on to the confirm
+button. A press with a pointer keeps the focus inside but shows no ring. Escape,
+a press outside or leaving with Tab closes it. At the end the focus is back on
+the first button. A screen reader hears `busyLabel`, then `doneLabel` or
+`failedLabel`. Under reduced motion each state replaces the last at once.
+
+## Look and motion
+
+Set these on the button, or on anything around it to tune every one inside.
+
+<Live name="confirm-button/tuned">
+  <Tuned client:load />
+</Live>
+
+| Token                             | Default               | Sets                                                                      |
+| --------------------------------- | --------------------- | ------------------------------------------------------------------------- |
+| `--confirm-button-height`         | 1.2 of `--control-lg` | The shell's height.                                                       |
+| `--confirm-button-padding`        | `2em`                 | The room beside the first label and the last.                             |
+| `--confirm-button-inset`          | 0.175 of height       | Between the shell and the confirm button.                                 |
+| `--confirm-button-done-inset`     | 0.1 of height         | Between the shell and the end's fill.                                     |
+| `--confirm-button-size`           | `--text-sm`           | The text size.                                                            |
+| `--confirm-button-bg`             | A light grey          | The shell.                                                                |
+| `--confirm-button-fg`             | `--fg`                | The label and the choice.                                                 |
+| `--confirm-button-edge`           | A darker grey         | The line around the shell.                                                |
+| `--confirm-button-edge-width`     | `1px`                 | The width of that line. `0px` for none.                                   |
+| `--confirm-button-go-bg`          | `--primary`           | The confirm button.                                                       |
+| `--confirm-button-go-fg`          | `--on-primary`        | Its label and its loader.                                                 |
+| `--confirm-button-done-bg`        | `--success`           | The fill at the end.                                                      |
+| `--confirm-button-done-fg`        | `--surface`           | The tick and the text at the end.                                         |
+| `--confirm-button-duration`       | `793ms`               | Each change. The shell opens in `924ms`, and going back takes 0.63 of it. |
+| `--confirm-button-ease`           | A spring, bounce 0.35 | The curve of each change. The shell opens with 0.48.                      |
+| `--confirm-button-press`          | `1.05`                | The size of either button while pressed.                                  |
+| `--confirm-button-fade`           | `140ms`               | Each fade of text and colour.                                             |
+| `--confirm-button-blur`           | `0.25em`              | The blur of what fades. `0px` for none.                                   |
+| `--confirm-button-loop`           | `740ms`               | The loader, there and back.                                               |
+| `--confirm-button-shine`          | A lighter end fill    | The light that crosses the end.                                           |
+| `--confirm-button-shine-duration` | `420ms`               | How long it takes to cross.                                               |
+| `--confirm-button-hold`           | `2100ms`              | How long the end stays.                                                   |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/), as the sliders above do.

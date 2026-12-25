@@ -202,6 +202,11 @@ export const NAV: Group[] = [
           "A message field that grows and sends on Enter.",
         ],
         [
+          "confirm-button",
+          "Confirm button",
+          "A button that opens into a choice and its confirm button.",
+        ],
+        [
           "contents",
           "Contents",
           "Links to a page's sections that mark the one in view.",
