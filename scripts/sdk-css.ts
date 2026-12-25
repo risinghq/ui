@@ -10,7 +10,9 @@
 // data-bare.
 //
 // The page's color-scheme is dropped too. This sheet's layer sits over the
-// brand's, so its `light dark` would undo a brand that sets one scheme.
+// brand's, so its `light dark` would undo a brand that sets one scheme. So are
+// the --lightningcss-* switches beside it: a site whose targets lower
+// light-dark() reads them, and these would hold every colour at light.
 //
 // `--check` fails when the copy no longer matches the installed web.css.
 
@@ -166,6 +168,9 @@ export function sdkCss(source: string): string {
     visitor: {
       Declaration: {
         "color-scheme": () => [],
+        custom(property) {
+          if (property.name.startsWith("--lightningcss-")) return [];
+        },
       },
       Rule: {
         style(rule) {

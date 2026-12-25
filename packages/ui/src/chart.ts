@@ -149,15 +149,25 @@ export function formatNumber(
   return withUnit(unit, sign, digits);
 }
 
+// Every digit `ticks` leaves in a value, so two ticks never print the same.
 const compact = new Intl.NumberFormat("en", {
   notation: "compact",
-  maximumFractionDigits: 1,
+  maximumFractionDigits: 12,
+});
+const cents = new Intl.NumberFormat("en", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 12,
 });
 
-/** An axis tick: compact, with the unit only when it is a symbol. */
+/**
+ * An axis tick from `ticks`: compact, with the unit only when it is a symbol.
+ * An amount of money that is not whole shows its cents.
+ */
 export function formatTick(value: number, unit = ""): string {
   const sign = value < 0 ? MINUS : "";
-  const digits = compact.format(Math.abs(value));
+  const size = Math.abs(value);
+  const money = unit === "$" && size < 1000 && !Number.isInteger(size);
+  const digits = (money ? cents : compact).format(size);
   return unit === "%" || unit === "$"
     ? withUnit(unit, sign, digits)
     : sign + digits;
