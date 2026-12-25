@@ -41,6 +41,7 @@ const ENTRIES = {
   "card-fan": "packages/ui/src/card-fan.ts",
   "progress-button": "packages/ui/src/progress-button.ts",
   "confirm-button": "packages/ui/src/confirm-button.ts",
+  ink: "packages/ui/src/ink.ts",
 };
 
 async function measure(entry: string): Promise<number> {

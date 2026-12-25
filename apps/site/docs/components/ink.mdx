@@ -1,0 +1,49 @@
+---
+parts: [Ink]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/ink/basic.tsx";
+
+## Work it out by hand
+
+A sheet of dotted paper for working by hand, such as a calculation beside an
+exercise. The paper grows as you write down it.
+
+<Live name="ink/basic">
+  <Basic client:load />
+</Live>
+
+`onValueChange` receives every stroke after each change. The strokes are plain
+data: save them as JSON and pass them back as `defaultValue`. To show another
+drawing, mount another sheet.
+
+Use a [Canvas](/components/canvas/) for shapes, arrows and notes that a person
+moves around.
+
+## Pen, mouse and finger
+
+- A pen draws thicker as it presses harder. Its eraser end erases.
+- A finger draws until a pen touches the sheet. From then on a finger scrolls
+  the paper, and a resting palm does nothing.
+- Two fingers always scroll.
+- The eraser removes each whole stroke it touches.
+
+A drawing keeps its layout at any size: the sheet is always 800 units wide.
+
+## Keyboard and screen readers
+
+Ctrl+Z undoes and Ctrl+Shift+Z redoes while the focus is on the sheet. A screen
+reader hears `label` but not the drawing, so never make a drawing the only way
+to answer. `labels` names the buttons in another language.
+
+## Look
+
+| Token          | Default           | Sets                   |
+| -------------- | ----------------- | ---------------------- |
+| `--ink-height` | `28rem`           | The sheet's height.    |
+| `--ink-paper`  | `--surface`       | The paper.             |
+| `--ink-dots`   | `--border-strong` | The dots of the paper. |
+| `--ink-color`  | `--fg`            | The first pen.         |
+| `--ink-blue`   | A blue            | The second pen.        |
+| `--ink-red`    | A red             | The third pen.         |

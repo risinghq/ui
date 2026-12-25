@@ -1,0 +1,110 @@
+// A sheet to write on by hand, with a pen, a mouse or a finger. Painted by the
+// theme's ink.css and run by @risinghq/ui/ink.
+
+import {
+  ink,
+  INK_ACTIONS,
+  INK_LABELS,
+  INK_TOOLS,
+  type InkLabels,
+  type InkStroke,
+} from "@risinghq/ui/ink";
+
+import "@risinghq/ui/theme/ink.css";
+import type { JSX } from "@solidjs/web";
+import { For, createEffect, createSignal, untrack } from "solid-js";
+
+export type { InkLabels, InkStroke } from "@risinghq/ui/ink";
+
+export type InkProps = {
+  /** What the sheet is for, such as "Working for question 3". */
+  label: string;
+  /** What the sheet shows first. Mount a new sheet to show another drawing. */
+  defaultValue?: InkStroke[];
+  /** Receives every stroke after each change, as plain data to save. */
+  onValueChange?: (strokes: InkStroke[]) => void;
+  /** The names of the buttons, for another language. */
+  labels?: Partial<InkLabels>;
+  class?: string;
+};
+
+function Icon(props: { path: string }): JSX.Element {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d={props.path} />
+    </svg>
+  );
+}
+
+export function Ink(props: InkProps): JSX.Element {
+  const [root, setRoot] = createSignal<HTMLElement>();
+  const name = (part: keyof InkLabels) =>
+    props.labels?.[part] ?? INK_LABELS[part];
+  createEffect(root, (el) =>
+    el
+      ? ink(el, {
+          strokes: untrack(() => props.defaultValue),
+          onChange: (strokes) => props.onValueChange?.(strokes),
+        })
+      : undefined,
+  );
+
+  return (
+    <div
+      data-slot="ink"
+      role="group"
+      aria-label={props.label}
+      class={props.class}
+      ref={setRoot}
+    >
+      <div data-slot="ink-bar">
+        <For each={INK_TOOLS}>
+          {([tool, path]) => (
+            <button
+              type="button"
+              data-slot="ink-tool"
+              data-tool={tool}
+              aria-label={name(tool)}
+              title={name(tool)}
+            >
+              <Icon path={path} />
+            </button>
+          )}
+        </For>
+        <For each={INK_ACTIONS}>
+          {([action, path]) => (
+            <button
+              type="button"
+              data-slot="ink-action"
+              data-action={action}
+              aria-label={name(action)}
+              title={name(action)}
+            >
+              <Icon path={path} />
+            </button>
+          )}
+        </For>
+      </div>
+      <div data-slot="ink-scroller">
+        <div data-slot="ink-sheet">
+          <canvas
+            data-slot="ink-canvas"
+            tabindex="0"
+            role="img"
+            aria-label={props.label}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

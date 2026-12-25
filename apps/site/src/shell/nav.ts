@@ -248,6 +248,7 @@ export const NAV: Group[] = [
         ["flow", "Flow", "An editable canvas of nodes and connections."],
         ["hover-card", "Hover card", "A preview that opens on hover or focus."],
         ["icon", "Icon", "A stroke icon at the size and colour of its text."],
+        ["ink", "Ink", "A sheet to write on by hand, with a pen or a finger."],
         ["kbd", "Kbd", "The keys to press, in keycaps."],
         [
           "lanes",

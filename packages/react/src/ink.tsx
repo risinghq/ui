@@ -1,0 +1,120 @@
+// A sheet to write on by hand, with a pen, a mouse or a finger. Painted by the
+// theme's ink.css and run by @risinghq/ui/ink.
+
+import {
+  ink,
+  INK_ACTIONS,
+  INK_LABELS,
+  INK_TOOLS,
+  type InkLabels,
+  type InkStroke,
+} from "@risinghq/ui/ink";
+
+import "@risinghq/ui/theme/ink.css";
+import { useEffect, useRef } from "react";
+
+export type { InkLabels, InkStroke } from "@risinghq/ui/ink";
+
+export type InkProps = {
+  /** What the sheet is for, such as "Working for question 3". */
+  label: string;
+  /** What the sheet shows first. A new `key` shows another drawing. */
+  defaultValue?: InkStroke[];
+  /** Receives every stroke after each change, as plain data to save. */
+  onValueChange?: (strokes: InkStroke[]) => void;
+  /** The names of the buttons, for another language. */
+  labels?: Partial<InkLabels>;
+  className?: string;
+};
+
+function Icon({ path }: { path: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+
+export function Ink({
+  label,
+  defaultValue,
+  onValueChange,
+  labels,
+  className,
+}: InkProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const strokes = useRef(defaultValue);
+  const change = useRef(onValueChange);
+  useEffect(() => {
+    change.current = onValueChange;
+  });
+  useEffect(
+    () =>
+      ink(root.current!, {
+        strokes: strokes.current,
+        onChange: (next) => {
+          strokes.current = next;
+          change.current?.(next);
+        },
+      }),
+    [],
+  );
+
+  const name = (part: keyof InkLabels) => labels?.[part] ?? INK_LABELS[part];
+  return (
+    <div
+      data-slot="ink"
+      role="group"
+      aria-label={label}
+      className={className}
+      ref={root}
+    >
+      <div data-slot="ink-bar">
+        {INK_TOOLS.map(([tool, path]) => (
+          <button
+            key={tool}
+            type="button"
+            data-slot="ink-tool"
+            data-tool={tool}
+            aria-label={name(tool)}
+            title={name(tool)}
+          >
+            <Icon path={path} />
+          </button>
+        ))}
+        {INK_ACTIONS.map(([action, path]) => (
+          <button
+            key={action}
+            type="button"
+            data-slot="ink-action"
+            data-action={action}
+            aria-label={name(action)}
+            title={name(action)}
+          >
+            <Icon path={path} />
+          </button>
+        ))}
+      </div>
+      <div data-slot="ink-scroller">
+        <div data-slot="ink-sheet">
+          <canvas
+            data-slot="ink-canvas"
+            tabIndex={0}
+            role="img"
+            aria-label={label}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
