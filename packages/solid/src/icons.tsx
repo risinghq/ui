@@ -222,6 +222,31 @@ export const Stop = () => (
   </Icon>
 );
 
+export const Clock = () => (
+  <Icon>
+    <circle cx="8" cy="8" r="5.75" />
+    <path d="M8 4.75V8l2 1.5" />
+  </Icon>
+);
+
+export const Handoff = () => (
+  <Icon>
+    <path d="M2.5 5.5h9m-2.5-3 3 3-3 3M13.5 10.5h-9m2.5-3-3 3 3 3" />
+  </Icon>
+);
+
+export const Steps = () => (
+  <Icon>
+    <path d="m2.5 4.5 1 1 2-2M2.5 11l1 1 2-2M8.5 4.5h5M8.5 11h5" />
+  </Icon>
+);
+
+export const Dots = () => (
+  <Icon>
+    <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" stroke-width="2" />
+  </Icon>
+);
+
 export const SmilePlus = () => (
   <Icon>
     <path d="M13.5 8A5.5 5.5 0 1 1 8 2.5" />

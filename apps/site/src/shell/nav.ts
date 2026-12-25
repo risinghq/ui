@@ -289,6 +289,11 @@ export const NAV: Group[] = [
           "Emoji chips with counts and a picker to add one.",
         ],
         [
+          "run-card",
+          "Run card",
+          "Agents at work, and a live timeline of the steps they hand over.",
+        ],
+        [
           "scroll-area",
           "Scroll area",
           "A bounded region with its own scrollbar that fades its edges while more content waits.",

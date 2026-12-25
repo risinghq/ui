@@ -149,6 +149,7 @@ at `https://ui.rising.sh/components/<name>/`.
 | A color to pick or type                     | `color-field`                                 | `ColorField` from `/color-field`                                                             |
 | A trace, a build or a page load over time   | `waterfall`                                   | `Waterfall` from `/waterfall`                                                                |
 | Rooms, people or machines against the clock | `lanes`                                       | `Lanes` from `/lanes`                                                                        |
+| Agents that hand steps to each other, live  | `run-card`                                    | `RunCard`, `AgentGlyph` from `/run-card`                                                     |
 | The time in one or more places              | `world-clock`                                 | `WorldClock` from `/world-clock`                                                             |
 | Sort, search, page and select rows          | `data-table`                                  | `DataTable` from `/data-table`                                                               |
 | Rows with no controls                       | `table`, `description-list`                   | `Table`, `DescriptionList` from `/elements`                                                  |

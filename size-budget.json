@@ -17,5 +17,7 @@
   "canvas": 30160,
   "map": 5920,
   "world-clock": 721,
-  "lanes": 451
+  "lanes": 451,
+  "run-card": 1744,
+  "layout-motion": 1071
 }
