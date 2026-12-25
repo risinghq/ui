@@ -1,0 +1,225 @@
+/* The look of CardFan. @risinghq/ui/card-fan sets data-open on the root and
+   data-active on the card being pointed at.
+
+   A card is three boxes, so nothing that moves decides what the pointer hits:
+     card-fan-item   slides to its place in the row
+     card-fan-link   turns in place, and takes the pointer
+     card-fan-card   lifts out of the row
+
+   The slide and the turn keep separate times. Opening, every card leaves at
+   once and turns one after another; closing, they face front before they are
+   back together. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="card-fan"] {
+    /* A spring with no bounce, sampled at 20 steps. */
+    --card-fan-ease: linear(
+      0,
+      0.062,
+      0.192,
+      0.338,
+      0.477,
+      0.596,
+      0.694,
+      0.771,
+      0.831,
+      0.877,
+      0.911,
+      0.937,
+      0.955,
+      0.969,
+      0.979,
+      0.986,
+      0.991,
+      0.994,
+      0.997,
+      0.999,
+      1
+    );
+    container-type: inline-size;
+    inline-size: 100%;
+    text-align: center;
+  }
+
+  [data-slot="card-fan-deck"] {
+    /* The open row is 1.34 cards wide with its last card lifted. */
+    --card-fan-w: min(var(--card-fan-size, 26.5rem), 100cqi / 1.34);
+    --card-fan-h: calc(var(--card-fan-w) / var(--card-fan-ratio, 1.71));
+    position: relative;
+    isolation: isolate;
+    inline-size: calc(var(--card-fan-w) * 1.34);
+    block-size: calc(var(--card-fan-h) * 1.28);
+    margin: calc(var(--card-fan-h) * 0.47 + 0.75rem) auto 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+  }
+
+  [data-slot="card-fan"][data-open] [data-slot="card-fan-deck"] {
+    pointer-events: auto;
+  }
+
+  [data-slot="card-fan-item"] {
+    --scale: max(0.6, 1 - 0.05 * var(--index));
+    /* Two cards show above the front one; the rest wait behind the third. */
+    --behind: min(var(--index), 2);
+    --peek: calc(var(--behind) * (0.8% * var(--behind) - 7.65%));
+    position: absolute;
+    top: calc(50% - var(--card-fan-h) / 2);
+    left: calc(50% - var(--card-fan-w) / 2);
+    z-index: calc(var(--count) - var(--index));
+    inline-size: var(--card-fan-w);
+    block-size: var(--card-fan-h);
+    margin: 0;
+    /* Its flat box lies over its neighbours; only the turned link is a target. */
+    pointer-events: none;
+    translate: 0 calc(3.2% + var(--peek) + (var(--scale) - 1) * 50%);
+    transition: translate calc(var(--duration-slow) * 1.8) var(--card-fan-ease);
+  }
+
+  [data-slot="card-fan"][data-open] [data-slot="card-fan-item"] {
+    translate: calc((var(--index) - (var(--count) - 1) / 2) * 23.15%) 0;
+    transition-duration: calc(
+      var(--duration-slow) * (1.12 + 0.21 * var(--index))
+    );
+  }
+
+  /* No perspective: the turned cards stay parallel and the same height. */
+  [data-slot="card-fan-link"] {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    transform: rotateX(0deg) rotateY(0deg) scale(var(--scale));
+    transition: transform calc(var(--duration-slow) * 1.25) var(--card-fan-ease);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  [data-slot="card-fan"][data-open] [data-slot="card-fan-link"] {
+    transform: rotateX(5.4deg) rotateY(70deg) scale(1.105);
+    transition-duration: calc(var(--duration-slow) * 1.05);
+    transition-delay: calc(var(--duration-slow) * 0.116 * var(--index));
+  }
+
+  [data-slot="card-fan-card"] {
+    position: relative;
+    display: block;
+    block-size: 100%;
+    border-radius: calc(var(--card-fan-w) * 0.047);
+    background: var(--card-bg);
+    box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.08);
+    pointer-events: none;
+    transition:
+      translate calc(var(--duration-slow) * 0.95) var(--card-fan-ease),
+      scale calc(var(--duration-slow) * 0.95) var(--card-fan-ease),
+      box-shadow var(--duration-slow) var(--ease-out);
+
+    & > :first-child {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+
+    /* A pale rim, and the light that falls on a lifted card from above. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    &::before {
+      background: linear-gradient(
+        rgb(255 255 255 / 0.75),
+        rgb(255 255 255 / 0.42) 45%,
+        transparent 80%
+      );
+      mix-blend-mode: overlay;
+      opacity: 0;
+      transition: opacity var(--duration-slow) var(--ease-out);
+    }
+
+    &::after {
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+    }
+  }
+
+  [data-slot="card-fan-item"][data-active] [data-slot="card-fan-card"] {
+    translate: 0 -25.5%;
+    scale: 1.1;
+    box-shadow: 0 1.25rem 3.5rem rgb(0 0 0 / 0.28);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+
+  [data-slot="card-fan-link"]:focus-visible [data-slot="card-fan-card"] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  [data-slot="card-fan-label"] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    max-inline-size: 14rem;
+    overflow: hidden;
+    color: var(--fg);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(4px);
+    translate: -50% calc(-50% - var(--card-fan-h) * 0.85);
+    transition:
+      opacity var(--duration) var(--ease-out),
+      filter var(--duration) var(--ease-out),
+      translate calc(var(--duration-slow) * 0.95) var(--card-fan-ease);
+  }
+
+  [data-slot="card-fan-item"][data-active] [data-slot="card-fan-label"] {
+    opacity: 1;
+    filter: none;
+    translate: -50% calc(-50% - var(--card-fan-h) * 1.105);
+    transition-duration:
+      var(--duration-slow), var(--duration-slow),
+      calc(var(--duration-slow) * 0.95);
+  }
+
+  [data-slot="card-fan-caption"] {
+    inline-size: fit-content;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 0.5rem;
+    color: var(--fg);
+    line-height: 1.5;
+    translate: 0 0.4375rem;
+    transition:
+      translate calc(var(--duration-slow) * 1.22) var(--card-fan-ease),
+      scale calc(var(--duration-slow) * 1.22) var(--card-fan-ease),
+      color var(--duration-slow) var(--ease-out);
+  }
+
+  [data-slot="card-fan"][data-open] [data-slot="card-fan-caption"] {
+    color: var(--fg-muted);
+    translate: 0 0;
+    scale: 0.92;
+  }
+}

@@ -263,7 +263,7 @@ function stripFrames(start: number, poses: Pose[], sheet: Sheet): Keyframe[][] {
 const shadeFrames = (poses: Pose[]): Keyframe[] =>
   poses.map((pose) => ({
     transform: `translateY(${pose.fold}px) scaleY(${pose.radius / SHADE_RADIUS})`,
-    opacity: Math.max(0.65, clamp(2.2 - angleAt(0, pose) * 0.7)),
+    opacity: Math.max(0.65, clamp(3.1 - angleAt(0, pose) * 0.7)),
   }));
 
 /** The shadow below the paper, which draws in as the paper leaves the page. */

@@ -97,7 +97,7 @@
       color-mix(in oklab, var(--_shade) 12%, transparent) 24%,
       transparent 28%,
       transparent 29%,
-      color-mix(in oklab, var(--_shade) 20%, transparent) 33%,
+      color-mix(in oklab, var(--_shade) 30%, transparent) 33%,
       color-mix(in oklab, var(--_shade) 75%, transparent) 37%
     );
   }

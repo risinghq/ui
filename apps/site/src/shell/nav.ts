@@ -171,6 +171,11 @@ export const NAV: Group[] = [
         ],
         ["card", "Card", "A raised box with a header, content and footer."],
         [
+          "card-fan",
+          "Card fan",
+          "A deck of photos or cards that opens into a row and lifts the one you point at.",
+        ],
+        [
           "carousel",
           "Carousel",
           "Slides that page with arrows, dots, swipes and keys.",
