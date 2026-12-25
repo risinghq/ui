@@ -1,0 +1,745 @@
+/* The look of ConfirmButton. @risinghq/ui/confirm-button sets data-state on the
+   root ("open", "busy", "done", or none at rest) and the widths it measured:
+   --rest, --open and --done for the shell, --go for the confirm button.
+
+   Everything sits in one box as wide as the widest state, and a clip-path cuts
+   the shell of each state out of it. A clip may be larger than its box, so a
+   spring that passes its end needs no room kept for it. The confirm button is
+   the same: one fill, cut to a pill, that becomes the whole shell when the work
+   is done.
+
+   A site sets the --confirm-button-* tokens on the button or on anything around
+   it. The rules read them through the --_ names, which hold the defaults. */
+@import "./visually-hidden.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+/* How far the choice and the confirm button are from their place. */
+@property --rising-confirm-slide {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer rising-components {
+  [data-slot="confirm-button"] {
+    /* A spring of 506 ms with a bounce of 0.35. Going back is shorter. */
+    --_time: calc(var(--confirm-button-duration, 793ms) * 0.63);
+    --_ease: var(
+      --confirm-button-ease,
+      linear(
+        0,
+        0.061,
+        0.203,
+        0.379,
+        0.556,
+        0.714,
+        0.843,
+        0.939,
+        1.005,
+        1.044,
+        1.063,
+        1.068,
+        1.063,
+        1.053,
+        1.041,
+        1.029,
+        1.019,
+        1.01,
+        1.004,
+        0.999,
+        0.997,
+        0.996,
+        0.995,
+        0.996,
+        0.996,
+        0.997,
+        1
+      )
+    );
+    --_shell-time: var(--_time);
+    --_shell-ease: var(--_ease);
+    --_fade: var(--confirm-button-fade, 140ms);
+    --_blur: blur(var(--confirm-button-blur, 0.25em));
+    --_height: var(--confirm-button-height, calc(var(--control-lg) * 1.2));
+    --_padding: var(--confirm-button-padding, 2em);
+    /* Between the shell and the confirm button, and the shell and the end. */
+    --_inset: var(--confirm-button-inset, calc(var(--_height) * 0.175));
+    --_done-inset: var(--confirm-button-done-inset, calc(var(--_height) * 0.1));
+    --_press: var(--confirm-button-press, 1.05);
+    --_bg: var(
+      --confirm-button-bg,
+      light-dark(
+        color-mix(in oklch, var(--fg) 5%, var(--surface)),
+        color-mix(in oklch, var(--fg) 14%, var(--surface))
+      )
+    );
+    --_edge: var(
+      --confirm-button-edge,
+      color-mix(in oklch, var(--fg) 9%, var(--_bg))
+    );
+    --_edge-width: var(--confirm-button-edge-width, 1px);
+    --_fg: var(--confirm-button-fg, var(--fg));
+    --_go-bg: var(--confirm-button-go-bg, var(--primary));
+    --_go-fg: var(--confirm-button-go-fg, var(--on-primary));
+    --_done-bg: var(--confirm-button-done-bg, var(--success));
+    --_done-fg: var(--confirm-button-done-fg, var(--surface));
+
+    /* The shell now: its width, and where it sits from 0 at the left to 1. */
+    --_now: var(--rest);
+    --_at: 0.5;
+    --_left: calc((100% - var(--_now)) * var(--_at));
+    --_right: calc((100% - var(--_now)) * (1 - var(--_at)));
+    --_round: calc(var(--_height) / 2);
+    position: relative;
+    display: inline-block;
+    /* A stretched root would leave the shell adrift in it. */
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    vertical-align: middle;
+    color: var(--_fg);
+    font-size: var(--confirm-button-size, var(--text-sm));
+    font-weight: var(--label-weight);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  [data-slot="confirm-button"]:is([data-state="open"], [data-state="busy"]) {
+    --_now: var(--open);
+    --_time: var(--confirm-button-duration, 793ms);
+    /* The shell plays more than what it holds, which so trails behind it: a
+       spring of 475 ms with a bounce of 0.48. */
+    --_shell-time: var(--confirm-button-duration, 924ms);
+    --_shell-ease: var(
+      --confirm-button-ease,
+      linear(
+        0,
+        0.063,
+        0.217,
+        0.414,
+        0.616,
+        0.797,
+        0.943,
+        1.048,
+        1.113,
+        1.143,
+        1.146,
+        1.131,
+        1.105,
+        1.075,
+        1.046,
+        1.021,
+        1.002,
+        0.989,
+        0.981,
+        0.978,
+        0.979,
+        0.982,
+        0.986,
+        0.99,
+        0.995,
+        0.998,
+        1.001,
+        1.002,
+        1.003,
+        1.003,
+        1.003,
+        1.002,
+        1
+      )
+    );
+  }
+
+  [data-slot="confirm-button"][data-state="done"] {
+    --_now: var(--done);
+    --_time: var(--confirm-button-duration, 793ms);
+  }
+
+  [data-slot="confirm-button"]:is(
+    [data-align="start"]:dir(ltr),
+    [data-align="end"]:dir(rtl)
+  ) {
+    --_at: 0;
+  }
+
+  [data-slot="confirm-button"]:is(
+    [data-align="end"]:dir(ltr),
+    [data-align="start"]:dir(rtl)
+  ) {
+    --_at: 1;
+  }
+
+  [data-slot="confirm-button"]:has(
+    [data-slot="confirm-button-trigger"]:disabled
+  ) {
+    opacity: 0.5;
+  }
+
+  /* The shell */
+
+  [data-slot="confirm-button-shape"] {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    transform-origin: calc(100% * var(--_at)) 50%;
+    transition:
+      clip-path var(--_shell-time) var(--_shell-ease),
+      scale var(--_shell-time) var(--_shell-ease);
+
+    & > * {
+      grid-area: 1 / 1;
+      max-inline-size: 100%;
+    }
+  }
+
+  [data-slot="confirm-button"][data-align="start"]
+    [data-slot="confirm-button-shape"] {
+    justify-items: start;
+  }
+
+  [data-slot="confirm-button"][data-align="end"]
+    [data-slot="confirm-button-shape"] {
+    justify-items: end;
+  }
+
+  [data-slot="confirm-button"][data-ready] [data-slot="confirm-button-shape"] {
+    clip-path: inset(0 var(--_right) 0 var(--_left) round var(--_round));
+
+    /* The edge, then the shell in it. Both reach past the box, for the clip to
+       cut. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(var(--_height) * -1);
+      z-index: -1;
+      background: var(--_edge);
+    }
+
+    &::after {
+      /* The box is a height larger on every side. */
+      --_cut: calc(var(--_height) + var(--_edge-width));
+      --_wide: calc(100% - 2 * var(--_height) - var(--_now));
+      background: var(--_bg);
+      clip-path: inset(
+        var(--_cut) calc(var(--_cut) + var(--_wide) * (1 - var(--_at)))
+          var(--_cut) calc(var(--_cut) + var(--_wide) * var(--_at)) round
+          calc(var(--_round) - var(--_edge-width))
+      );
+      transition:
+        clip-path var(--_shell-time) var(--_shell-ease),
+        background-color var(--duration-fast) var(--ease-out);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="confirm-button"][data-ready]:has(
+        [data-slot="confirm-button-trigger"]:enabled:hover
+      )
+      [data-slot="confirm-button-shape"]::after {
+      background: color-mix(in oklch, var(--_fg) 4%, var(--_bg));
+    }
+  }
+
+  /* It swells under the press, and the change starts from there. */
+  [data-slot="confirm-button"]:not([data-state]):has(
+      [data-slot="confirm-button-trigger"]:enabled:active
+    )
+    [data-slot="confirm-button-shape"] {
+    scale: var(--_press);
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* The button at rest */
+
+  [data-slot="confirm-button-trigger"] {
+    block-size: var(--_height);
+    margin: 0;
+    padding: 0 var(--_padding);
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--_round);
+    background: var(--_bg);
+    color: inherit;
+    font: inherit;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      opacity var(--_fade) linear calc(var(--_fade) * 0.5),
+      filter var(--_fade) linear calc(var(--_fade) * 0.5);
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="confirm-button"][data-ready]
+    [data-slot="confirm-button-trigger"] {
+    background: none;
+  }
+
+  [data-slot="confirm-button"][data-state]
+    [data-slot="confirm-button-trigger"] {
+    opacity: 0;
+    filter: var(--_blur);
+    transition-delay: 0s;
+  }
+
+  /* What it opens into. Until it is measured it only holds its room. */
+
+  [data-slot="confirm-button"]:not([data-ready])
+    :is(
+      [data-slot="confirm-button-panel"],
+      [data-slot="confirm-button-fill"],
+      [data-slot="confirm-button-done"]
+    ) {
+    visibility: hidden;
+  }
+
+  [data-slot="confirm-button-panel"] {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    box-sizing: border-box;
+    block-size: var(--_height);
+    padding: var(--_inset);
+    outline: none;
+  }
+
+  /* The choice keeps to one edge of the shell and the confirm button to the
+     other. On the way back they stay until they have faded. A transition of
+     translate would run on the compositor, a frame ahead of the clip-path under
+     it, so what moves here is a length. */
+  [data-slot="confirm-button-choice"],
+  [data-slot="confirm-button-go"] {
+    opacity: 0;
+    filter: var(--_blur);
+    transition:
+      opacity var(--_fade) linear,
+      filter var(--_fade) linear,
+      --rising-confirm-slide 0s var(--_fade);
+  }
+
+  [data-slot="confirm-button"][data-state]
+    :is([data-slot="confirm-button-choice"], [data-slot="confirm-button-go"]) {
+    transition:
+      opacity var(--_fade) linear,
+      filter var(--_fade) linear,
+      --rising-confirm-slide var(--_time) var(--_ease);
+  }
+
+  [data-slot="confirm-button"]:is([data-state="open"], [data-state="busy"])
+    :is([data-slot="confirm-button-choice"], [data-slot="confirm-button-go"]) {
+    opacity: 1;
+    filter: none;
+    transition-delay: calc(var(--_fade) * 0.5), calc(var(--_fade) * 0.5), 0s;
+  }
+
+  [data-slot="confirm-button-choice"] {
+    --_from: var(--_at);
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.6em;
+    min-inline-size: 0;
+    block-size: 100%;
+    padding-inline: 0.45em;
+    border-radius: var(--_round);
+    --rising-confirm-slide: calc((var(--open) - var(--_now)) * var(--_from));
+    translate: var(--rising-confirm-slide) 0;
+
+    &:dir(rtl) {
+      --_from: calc(var(--_at) - 1);
+    }
+
+    &:has(:focus-visible) {
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  /* Every option holds its place, so the button is one size whatever is
+     chosen. */
+  [data-slot="confirm-button-options"] {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  [data-slot="confirm-button-option"] {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    min-inline-size: 0;
+    opacity: 0;
+    filter: var(--_blur);
+    transition:
+      opacity var(--_fade) linear,
+      filter var(--_fade) linear;
+
+    &[data-chosen] {
+      opacity: 1;
+      filter: none;
+    }
+
+    & > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & > svg {
+      flex: none;
+      inline-size: auto;
+      block-size: 1.35em;
+    }
+  }
+
+  [data-slot="confirm-button-choice"] > svg {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    color: var(--fg-muted);
+  }
+
+  /* The platform's own list, over what it chose. A phone zooms into a field
+     whose text is under 16px. */
+  [data-slot="confirm-button-choice"] > select {
+    position: absolute;
+    inset: calc(var(--_inset) * -1) 0;
+    inline-size: 100%;
+    margin: 0;
+    font-size: 1rem;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  [data-slot="confirm-button-go"] {
+    --_from: calc(var(--_at) - 1);
+    position: relative;
+    z-index: 2;
+    display: grid;
+    flex: none;
+    place-items: center;
+    block-size: 100%;
+    margin: 0;
+    padding: 0 1.5em;
+    border: 0;
+    border-radius: var(--_round);
+    background: none;
+    color: var(--_go-fg);
+    font: inherit;
+    cursor: pointer;
+    --rising-confirm-slide: calc((var(--open) - var(--_now)) * var(--_from));
+    translate: var(--rising-confirm-slide) 0;
+    -webkit-tap-highlight-color: transparent;
+
+    &:dir(rtl) {
+      --_from: var(--_at);
+    }
+
+    /* The whole end of the shell takes a finger. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--_inset) * -1);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+
+    & > * {
+      grid-area: 1 / 1;
+      transition:
+        opacity var(--_fade) linear,
+        filter var(--_fade) linear;
+    }
+  }
+
+  [data-slot="confirm-button"][data-state="busy"]
+    [data-slot="confirm-button-go"]
+    > span:first-child,
+  [data-slot="confirm-button-track"] {
+    opacity: 0;
+    filter: var(--_blur);
+  }
+
+  /* The fill, first under the confirm button and then the whole shell. Its own
+     clip follows the shell, and at the end stays a done-inset inside it: a pill
+     that bounces past its end stops there and never meets the shell's edge. */
+
+  [data-slot="confirm-button-fill"] {
+    --_keep: 0px;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    max-inline-size: none;
+    opacity: 0;
+    pointer-events: none;
+    clip-path: inset(
+      var(--_keep) calc(var(--_right) + var(--_keep)) var(--_keep)
+        calc(var(--_left) + var(--_keep)) round var(--_round)
+    );
+    transition:
+      opacity var(--_fade) linear,
+      clip-path var(--_shell-time) var(--_shell-ease);
+
+    &::before {
+      /* How far the press swells it. */
+      --_swell: 0;
+      --_y: calc(
+        var(--_inset) - var(--_swell) * (var(--_height) / 2 - var(--_inset))
+      );
+      --_near: calc(var(--_inset) - var(--_swell) * var(--go) / 2);
+      --_far: calc(100% - var(--_near) - var(--go) * (1 + var(--_swell)));
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--_go-bg);
+      clip-path: inset(
+        var(--_y) calc(var(--_right) + var(--_near)) var(--_y)
+          calc(var(--_far) - var(--_right)) round var(--_round)
+      );
+      transition:
+        clip-path 0s var(--_fade),
+        background-color 0s var(--_fade);
+    }
+  }
+
+  [data-slot="confirm-button"]:dir(rtl)
+    [data-slot="confirm-button-fill"]::before {
+    clip-path: inset(
+      var(--_y) calc(var(--_far) - var(--_left)) var(--_y)
+        calc(var(--_left) + var(--_near)) round var(--_round)
+    );
+  }
+
+  [data-slot="confirm-button"][data-state] [data-slot="confirm-button-fill"] {
+    opacity: 1;
+    transition-delay: calc(var(--_fade) * 0.5), 0s;
+
+    &::before {
+      transition:
+        clip-path var(--_time) var(--_ease),
+        background-color var(--_fade) linear;
+    }
+  }
+
+  [data-slot="confirm-button"][data-state="open"]:has(
+      [data-slot="confirm-button-go"]:active
+    )
+    [data-slot="confirm-button-fill"]::before {
+    --_swell: calc(var(--_press) - 1);
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  [data-slot="confirm-button"][data-state="done"]
+    [data-slot="confirm-button-fill"] {
+    --_keep: var(--_done-inset);
+  }
+
+  :root
+    [data-slot="confirm-button"][data-state="done"]
+    [data-slot="confirm-button-fill"]::before {
+    background: var(--_done-bg);
+    clip-path: inset(
+      var(--_done-inset) calc(var(--_right) + var(--_done-inset))
+        var(--_done-inset) calc(var(--_left) + var(--_done-inset)) round
+        var(--_round)
+    );
+  }
+
+  /* While it works */
+
+  [data-slot="confirm-button-track"] {
+    position: absolute;
+    inset-inline: 18%;
+    block-size: 0.5em;
+    border-radius: 1em;
+    background: color-mix(in oklch, currentcolor 28%, transparent);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 25%;
+      left: 35%;
+      inline-size: 30%;
+      border-radius: inherit;
+      background: currentcolor;
+      box-shadow: 0 0 0.6em color-mix(in oklch, currentcolor 70%, transparent);
+    }
+  }
+
+  [data-slot="confirm-button"][data-state="busy"]
+    [data-slot="confirm-button-track"] {
+    opacity: 1;
+    filter: none;
+  }
+
+  /* The end */
+
+  [data-slot="confirm-button-done"] {
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    box-sizing: border-box;
+    block-size: var(--_height);
+    padding: 0 var(--_padding);
+    color: var(--_done-fg);
+    opacity: 0;
+    filter: var(--_blur);
+    pointer-events: none;
+    transition:
+      opacity var(--_fade) linear,
+      filter var(--_fade) linear;
+
+    & > svg {
+      flex: none;
+      inline-size: 1.15em;
+      block-size: 1.15em;
+      fill: currentcolor;
+    }
+  }
+
+  [data-slot="confirm-button"][data-state="done"]
+    [data-slot="confirm-button-done"] {
+    opacity: 1;
+    filter: none;
+    transition-delay: calc(var(--_fade) * 0.8);
+  }
+
+  /* The clip would cut the ring of what fills the shell. */
+  [data-slot="confirm-button"]:is(:not([data-state]), [data-state="done"]):has(
+      :focus-visible
+    )::after {
+    content: "";
+    position: absolute;
+    inset: 0 var(--_right) 0 var(--_left);
+    border-radius: var(--_round);
+    box-shadow: var(--focus-ring);
+    pointer-events: none;
+  }
+
+  [data-slot="confirm-button"][data-state="done"]
+    [data-slot="confirm-button-go"] {
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="confirm-button"] {
+      &[data-state="busy"] [data-slot="confirm-button-track"]::before {
+        animation: rising-confirm-wait
+          calc(var(--confirm-button-loop, 740ms) / 2) linear infinite alternate;
+      }
+
+      /* Light that comes once the pill is there, waits at one side, then
+         crosses. */
+      &[data-state="done"] [data-slot="confirm-button-fill"]::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        left: calc(var(--_left) + var(--_done-inset));
+        inline-size: calc(var(--done) - 2 * var(--_done-inset));
+        background: linear-gradient(
+          105deg,
+          transparent 25%,
+          var(
+              --confirm-button-shine,
+              oklch(from var(--_done-bg) calc(l + 0.14) c h)
+            )
+            48%,
+          transparent 78%
+        );
+        animation:
+          rising-confirm-shine var(--confirm-button-shine-duration, 420ms)
+            cubic-bezier(0.4, 0, 0.6, 1) calc(var(--_time) * 0.56) both,
+          rising-confirm-appear var(--_fade) linear calc(var(--_time) * 0.3)
+            backwards;
+      }
+
+      /* The ring waits for the shell to be its size. */
+      &[data-state="done"]::after {
+        animation: rising-confirm-appear var(--_fade) linear
+          calc(var(--_time) * 0.3) backwards;
+      }
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="confirm-button"] [data-slot],
+    :root:root:root [data-slot="confirm-button"] [data-slot]::before,
+    :root:root:root [data-slot="confirm-button"] [data-slot]::after,
+    :root:root:root [data-slot="confirm-button"] [data-slot] > span {
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="confirm-button"] [data-slot],
+  :root:root:root[data-motion="off"]
+    [data-slot="confirm-button"]
+    [data-slot]::before,
+  :root:root:root[data-motion="off"]
+    [data-slot="confirm-button"]
+    [data-slot]::after,
+  :root:root:root[data-motion="off"]
+    [data-slot="confirm-button"]
+    [data-slot]
+    > span {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="confirm-button"] {
+      --_bg: ButtonFace;
+      --_edge: ButtonText;
+      --_fg: ButtonText;
+      --_go-bg: ButtonText;
+      --_go-fg: ButtonFace;
+      --_done-bg: Highlight;
+      --_done-fg: HighlightText;
+    }
+
+    [data-slot="confirm-button-shape"] {
+      forced-color-adjust: none;
+    }
+  }
+
+  @keyframes rising-confirm-wait {
+    from {
+      translate: -103% 0;
+    }
+
+    to {
+      translate: 103% 0;
+    }
+  }
+
+  @keyframes rising-confirm-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rising-confirm-shine {
+    from {
+      translate: -58% 0;
+    }
+
+    to {
+      translate: 80% 0;
+    }
+  }
+}

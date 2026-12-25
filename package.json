@@ -73,6 +73,7 @@
     "./wall-calendar": "./packages/ui/src/wall-calendar.ts",
     "./card-fan": "./packages/ui/src/card-fan.ts",
     "./progress-button": "./packages/ui/src/progress-button.ts",
+    "./confirm-button": "./packages/ui/src/confirm-button.ts",
     "./theme.css": "./packages/theme/src/index.css",
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",
