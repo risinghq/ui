@@ -1,0 +1,43 @@
+---
+parts: [RunCard]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/run-card/basic.tsx";
+
+## Who is at work, and what comes next
+
+A run is a few agents that hand steps to each other. Closed, the card names the
+one at work. Open, it puts every step on a timeline: the present stays in place
+and the steps slide past it.
+
+<Live name="run-card/basic">
+  <Basic client:load />
+</Live>
+
+Each step names its `agent`, its `start` and `end` in seconds since the run
+began, and the steps it waits for in `after`. An `end` ahead of the present is
+your estimate, so pass new `steps` when it changes. A step that starts while the
+one before it still runs branches off its side.
+
+## The clock
+
+Pass `elapsed` and `running`. The card counts on from `elapsed` by itself and
+starts again when either changes, so send them when the run starts, stops or
+drifts, not each second. It counts handoffs, runtime and finished steps from
+them. `progress` is yours, from 0 to 100, and `facts` adds rows of your own.
+
+The timeline rests while the card is off screen. With reduced motion it steps
+once a second, and the card opens at once.
+
+## Agents
+
+`dots` draws an agent's glyph: three rows of three, with `x` for a dot. `color`
+takes any CSS colour, and the chart colours follow in turn without it.
+`AgentGlyph` draws the same glyph elsewhere.
+
+## Size
+
+`--run-card-size` caps the width, 24.75rem by default. `--run-now` places the
+present on the timeline, and `tick` sets the seconds between two labels: raise
+it for runs of minutes. `labels` holds the card's own words, for a translation.

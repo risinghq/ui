@@ -32,6 +32,8 @@ const ENTRIES = {
   map: "packages/ui/src/map/index.ts",
   "world-clock": "packages/ui/src/world-clock.ts",
   lanes: "packages/ui/src/lanes.ts",
+  "run-card": "packages/ui/src/run-card.ts",
+  "layout-motion": "packages/ui/src/layout-motion.ts",
 };
 
 async function measure(entry: string): Promise<number> {
