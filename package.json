@@ -67,6 +67,8 @@
     "./lanes": "./packages/ui/src/lanes.ts",
     "./layout-motion": "./packages/ui/src/layout-motion.ts",
     "./run-card": "./packages/ui/src/run-card.ts",
+    "./page-turn": "./packages/ui/src/page-turn.ts",
+    "./wall-calendar": "./packages/ui/src/wall-calendar.ts",
     "./theme.css": "./packages/theme/src/index.css",
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",

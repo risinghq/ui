@@ -7,6 +7,7 @@
 // own: --layout-duration (or --duration-slow) and --ease-out. Nothing animates
 // under reduced motion or data-motion="off".
 
+import { milliseconds } from "./css-time.ts";
 import { motionAllowed } from "./motion.ts";
 
 export type LayoutMotionOptions = {
@@ -24,12 +25,6 @@ export type LayoutMotionOptions = {
 type Point = { x: number; y: number };
 
 const MOVE = "rising-layout";
-
-function milliseconds(value: string): number {
-  const n = Number.parseFloat(value);
-  if (Number.isNaN(n)) return 0;
-  return value.endsWith("ms") ? n : n * 1000;
-}
 
 function running(el: Element): Animation | undefined {
   return el.getAnimations().find((animation) => animation.id === MOVE);

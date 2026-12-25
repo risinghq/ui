@@ -215,7 +215,7 @@ export function NumberRoll({
     <span data-slot="roll" className={className}>
       <span data-slot="visually-hidden">{text}</span>
       <span data-slot="roll-value" aria-hidden="true">
-        {rollCells(text).map((cell) =>
+        {rollCells(text).map((cell, index) =>
           cell.digit === undefined ? (
             <span key={cell.key} data-slot="roll-char">
               {cell.char}
@@ -224,7 +224,9 @@ export function NumberRoll({
             <span
               key={cell.key}
               data-slot="roll-digit"
-              style={{ "--digit": cell.digit } as CSSProperties}
+              style={
+                { "--digit": cell.digit, "--place": index } as CSSProperties
+              }
             >
               {cell.char}
               <span data-slot="roll-faces">
