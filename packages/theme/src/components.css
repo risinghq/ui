@@ -160,6 +160,7 @@
       height: var(--control-sm);
       padding-inline: var(--button-padding-sm, var(--space-2));
       border-radius: var(--button-radius, var(--radius-control-sm));
+      font-size: var(--label-size-sm, var(--label-size, var(--text-sm)));
     }
 
     &[data-size="lg"] {
@@ -349,7 +350,7 @@
     padding-inline: var(--space-3);
     border: 1px solid var(--field-edge);
     border-radius: var(--radius-field);
-    background: var(--surface-raised);
+    background: var(--field-bg);
     color: var(--fg);
     font-size: var(--text-sm);
     transition:
@@ -597,7 +598,7 @@
     padding-inline: var(--space-3);
     border: 1px solid var(--field-edge);
     border-radius: var(--radius-field);
-    background: var(--surface-raised);
+    background: var(--field-bg);
     color: var(--fg-muted);
     font-size: var(--text-sm);
 
@@ -651,6 +652,11 @@
     min-height: 6rem;
     padding-block: var(--space-2);
     resize: vertical;
+
+    /* A textarea that sets rows takes its height from them. */
+    &[rows] {
+      min-height: 0;
+    }
   }
 
   /* Checkbox, radio and switch */

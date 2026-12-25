@@ -347,6 +347,7 @@
     --control-bg: var(--surface-raised);
     --control-bg-hover: color-mix(in oklch, var(--fg) 5%, var(--control-bg));
     --control-bg-active: color-mix(in oklch, var(--fg) 9%, var(--control-bg));
+    --field-bg: var(--surface-raised);
     --field-edge: var(--border);
     --field-edge-focus: var(--fg-muted);
     --control-shadow: var(--shadow-1);
@@ -402,8 +403,8 @@
     /* Type roles: a role carries a brand's type personality, and the scale
        carries size. display is a page's large lines (hero, page title,
        price, stat); heading is h1 to h4; title names a card, dialog or
-       feature; label names a control. A brand can also set --label-font and
-       --label-size, which buttons read. */
+       feature; label names a control. A brand can also set --label-font,
+       --label-size and --label-size-sm, which buttons read. */
     --display-weight: var(--heading-weight);
     --display-tracking: var(--tracking-tight);
     --heading-weight: var(--weight-strong);
