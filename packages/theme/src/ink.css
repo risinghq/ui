@@ -1,0 +1,110 @@
+/* The look of Ink. @risinghq/ui/ink sets aria-pressed on the tools,
+   aria-disabled on the actions, --ink-scale on the root and the sheet's height.
+
+   A site sets --ink-height, --ink-color, --ink-blue, --ink-red, --ink-paper and
+   --ink-dots on the sheet or on anything around it. */
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="ink"] {
+    display: flex;
+    flex-direction: column;
+    height: var(--ink-height, 28rem);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--ink-paper, var(--surface));
+  }
+
+  [data-slot="ink-bar"] {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-bottom: 1px solid var(--border);
+  }
+
+  [data-slot="ink-bar"] [data-action="undo"] {
+    margin-inline-start: auto;
+  }
+
+  [data-slot="ink-tool"],
+  [data-slot="ink-action"] {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--fg-muted);
+    cursor: pointer;
+  }
+
+  [data-slot="ink-tool"]:hover,
+  [data-slot="ink-action"]:hover {
+    background: var(--surface-hover);
+  }
+
+  [data-slot="ink-tool"]:focus-visible,
+  [data-slot="ink-action"]:focus-visible,
+  [data-slot="ink-canvas"]:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  [data-slot="ink-tool"][aria-pressed="true"] {
+    background: var(--surface-active);
+  }
+
+  [data-slot="ink-tool"][data-tool="ink"] {
+    color: var(--ink-color, var(--fg));
+  }
+
+  [data-slot="ink-tool"][data-tool="blue"] {
+    color: var(--ink-blue, light-dark(#1d4ed8, #7db0ff));
+  }
+
+  [data-slot="ink-tool"][data-tool="red"] {
+    color: var(--ink-red, light-dark(#c8261b, #ff8a7d));
+  }
+
+  [data-slot="ink-action"][aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  [data-slot="ink-scroller"] {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-slot="ink-sheet"] {
+    --_gap: calc(25px * var(--ink-scale, 1));
+    min-height: 100%;
+    background: radial-gradient(
+        circle,
+        var(--ink-dots, var(--border-strong)) 1px,
+        transparent 1.2px
+      )
+      0 0 / var(--_gap) var(--_gap);
+  }
+
+  /* The runtime scrolls for a finger, since a browser cannot let a finger pan
+     and a pen draw on the same element. */
+  [data-slot="ink-canvas"] {
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: crosshair;
+  }
+}

@@ -162,6 +162,7 @@ at `https://ui.rising.sh/components/<name>/`.
 | Progress and measures                        | `progress`, `meter`                           | `Progress`, `Meter` from `/range`                                                            |
 | A button that shows the progress of its work | `progress-button`                             | `ProgressButton` from `/progress-button`                                                     |
 | A button that opens into a choice to confirm | `confirm-button`                              | `ConfirmButton` from `/confirm-button`                                                       |
+| Working or notes written by hand             | `ink`                                         | `Ink` from `/ink`                                                                            |
 | Loading, nothing yet                         | `spinner`, `skeleton`, `empty`                | `Spinner`, `Skeleton`, `EmptyState` from `/elements`                                         |
 | Labels and callouts                          | `badge`, `status`, `note`, `kbd`              | `Badge`, `Status`, `Note`, `Kbd` from `/elements`                                            |
 | An icon by a label or alone in a button      | `icon`                                        | `Icon` from `/icon`, drawing an icon imported from `lucide`                                  |
