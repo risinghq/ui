@@ -4,6 +4,7 @@ parts: [CardFan]
 
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/card-fan/basic.tsx";
+import Tuned from "../../src/solid/demos/card-fan/tuned.tsx";
 
 ## A deck that opens
 
@@ -33,9 +34,32 @@ motion the deck opens at once, with no slide and no turn.
 
 ## Size
 
-| Token              | Default   | Sets                                          |
-| ------------------ | --------- | --------------------------------------------- |
-| `--card-fan-size`  | `26.5rem` | The widest a card grows. The row needs 1.34×. |
-| `--card-fan-ratio` | `1.71`    | A card's width divided by its height.         |
+| Token              | Default   | Sets                                  |
+| ------------------ | --------- | ------------------------------------- |
+| `--card-fan-size`  | `26.5rem` | The widest a card grows.              |
+| `--card-fan-ratio` | `1.71`    | A card's width divided by its height. |
 
-The fan keeps room above the deck for the lifted card and its name.
+The cards shrink until the open row fits, and the fan keeps room above the deck
+for the lifted card and its name.
+
+## Motion
+
+Set these on the fan, or on anything around it to tune every fan inside. Change
+the values, then point at the deck.
+
+<Live name="card-fan/tuned">
+  <Tuned client:load />
+</Live>
+
+| Token                      | Default               | Sets                                                        |
+| -------------------------- | --------------------- | ----------------------------------------------------------- |
+| `--card-fan-duration`      | `--duration-slow`     | The pace of the deck. The slides and turns are parts of it. |
+| `--card-fan-lift-duration` | 0.95 of the duration  | How long a card takes to lift.                              |
+| `--card-fan-stagger`       | 0.116 of the duration | How far apart two neighbouring cards start to turn.         |
+| `--card-fan-ease`          | A spring, no bounce   | The curve of every move.                                    |
+| `--card-fan-angle`         | `70deg`               | How far an open card turns, under `90deg`.                  |
+| `--card-fan-step`          | `0.2315`              | The distance between two open cards, in card widths.        |
+| `--card-fan-lift`          | `0.255`               | How far a card lifts, in card heights.                      |
+
+The curve can be any CSS easing, such as `var(--ease-spring)` or one of the
+[keyframe presets](/foundations/motion/#keyframe-presets).

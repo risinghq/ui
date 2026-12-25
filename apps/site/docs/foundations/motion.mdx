@@ -18,6 +18,27 @@ the curves to compare them.
 The durations are `--duration-fast` (`100ms`), `--duration` (`150ms`),
 `--duration-slow` (`300ms`) and `--duration-spring` (`400ms`).
 
+Set a token on `:root` to change it across the site, or on one element to change
+it there. A component with a motion of its own has tokens for it too, listed on
+its page.
+
+## Keyframe presets
+
+These curves carry the names a motion editor gives them.
+
+<Eases names={["ease-easy", "ease-easy-in", "ease-easy-out", "ease-hold"]} />
+
+| Token             | Default                                | Behaviour                              |
+| ----------------- | -------------------------------------- | -------------------------------------- |
+| `--ease-easy`     | `cubic-bezier(0.333, 0, 0.667, 1)`     | Leaves slowly and lands slowly.        |
+| `--ease-easy-in`  | `cubic-bezier(0.167, 0.167, 0.667, 1)` | Leaves at full speed and lands slowly. |
+| `--ease-easy-out` | `cubic-bezier(0.333, 0, 0.833, 0.833)` | Leaves slowly and lands at full speed. |
+| `--ease-hold`     | `steps(1, end)`                        | Stays, then jumps at the end.          |
+
+"In" is the way into a keyframe, so `--ease-easy-in` lands softly like
+`--ease-out`. Auto bezier needs the keyframes on both sides, so it comes with
+[keyframes](/effects/keyframes/).
+
 ## Springs
 
 `--ease-spring` passes its end by 1.5% and settles. Pair it with

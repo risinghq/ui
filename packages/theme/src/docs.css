@@ -886,7 +886,7 @@
 
     & li {
       display: grid;
-      grid-template-columns: 6rem 1fr;
+      grid-template-columns: 7.5rem 1fr;
       align-items: center;
       container-type: inline-size;
     }
@@ -903,7 +903,7 @@
     }
 
     &:is(:hover, :focus-visible) li::after {
-      translate: calc(100cqi - 6rem - 0.75rem);
+      translate: calc(100cqi - 7.5rem - 0.75rem);
       transition: translate 900ms var(--track-ease);
     }
 

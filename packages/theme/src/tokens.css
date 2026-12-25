@@ -78,6 +78,12 @@
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
     --ease-in: cubic-bezier(0.4, 0, 1, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    /* Keyframe presets, as motion editors name them: "in" softens the arrival
+       at a keyframe and "out" the departure, the reverse of CSS. */
+    --ease-easy: cubic-bezier(0.333, 0, 0.667, 1);
+    --ease-easy-in: cubic-bezier(0.167, 0.167, 0.667, 1);
+    --ease-easy-out: cubic-bezier(0.333, 0, 0.833, 0.833);
+    --ease-hold: steps(1, end);
     /* A spring with a bounce of 0.2, sampled at 24 steps. */
     --ease-spring: linear(
       0,

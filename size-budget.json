@@ -18,9 +18,10 @@
   "map": 5875,
   "world-clock": 716,
   "lanes": 451,
+  "keyframes": 937,
   "run-card": 1744,
-  "layout-motion": 1085,
-  "page-turn": 2670,
+  "layout-motion": 1090,
+  "page-turn": 2700,
   "wall-calendar": 559,
   "card-fan": 747
 }

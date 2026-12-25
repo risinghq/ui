@@ -8,8 +8,9 @@
 // positioned, isolated parent: the element at z-index 1, the binding at 2. The
 // sheet bends under the binding, then over it at 3, and sinks behind at 0.
 //
-// Timing comes from the element: --page-turn-duration. Nothing turns under
-// reduced motion or data-motion="off".
+// Timing comes from the element: --page-turn-duration, and --page-turn-ease over
+// the pace the poses already have. Nothing turns under reduced motion or
+// data-motion="off".
 
 import { milliseconds } from "./css-time.ts";
 import { motionAllowed } from "./motion.ts";
@@ -348,10 +349,10 @@ export function pageTurner(page: HTMLElement): PageTurner {
   };
 
   const play = (direction: 1 | -1, under?: HTMLElement) => {
+    const style = getComputedStyle(page);
     const { layers, animations } = rollUp(page, {
-      duration: milliseconds(
-        getComputedStyle(page).getPropertyValue("--page-turn-duration"),
-      ),
+      duration: milliseconds(style.getPropertyValue("--page-turn-duration")),
+      easing: style.getPropertyValue("--page-turn-ease").trim() || "linear",
       direction: direction === 1 ? "normal" : "reverse",
       fill: "both",
     });

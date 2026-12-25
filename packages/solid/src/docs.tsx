@@ -557,11 +557,11 @@ export function SurfaceTiles() {
   );
 }
 
-/** A dot per easing curve that crosses its track on hover or focus. */
-export function Eases() {
+/** A dot per easing token that crosses its track on hover or focus. */
+export function Eases(props: { names?: string[] }) {
   return (
     <ul class="brand-motion" tabindex="0" aria-label="Easing curves">
-      <For each={BRAND_EASES}>
+      <For each={props.names ?? BRAND_EASES}>
         {(ease) => (
           <li style={{ "--track-ease": `var(--${ease})` }}>
             <code>{ease}</code>

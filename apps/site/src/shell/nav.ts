@@ -512,6 +512,11 @@ export const NAV: Group[] = [
           "Digits that roll like an odometer when the value changes.",
         ],
         [
+          "keyframes",
+          "Keyframes",
+          "A move with several moments, each with a preset for how it eases.",
+        ],
+        [
           "swap",
           "Swap",
           "One item traded for another in place, as an icon that turns solid.",

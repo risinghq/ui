@@ -25,7 +25,8 @@
     --run-lane: 2.375rem;
     --run-axis: 1.75rem;
     --run-stack: 1.3125rem;
-    --layout-duration: 220ms;
+    --layout-duration: var(--run-card-close-duration, 220ms);
+    --layout-ease: var(--run-card-ease, var(--ease-out));
     position: relative;
     container-type: inline-size;
     box-sizing: border-box;
@@ -40,7 +41,7 @@
     line-height: 1.25rem;
 
     &[data-open] {
-      --layout-duration: var(--duration-slow);
+      --layout-duration: var(--run-card-open-duration, var(--duration-slow));
     }
   }
 
