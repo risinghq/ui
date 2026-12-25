@@ -287,6 +287,11 @@ export const NAV: Group[] = [
           "Feature tiles with pictures made from the product's own parts.",
         ],
         ["progress", "Progress", "How far a task has run."],
+        [
+          "progress-button",
+          "Progress button",
+          "A button that becomes the progress bar of what it started, then a tick.",
+        ],
         ["radio-group", "Radio group", "One of a few options, all in view."],
         [
           "reactions",

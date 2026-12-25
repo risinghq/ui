@@ -1,0 +1,91 @@
+---
+parts: [ProgressButton]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/progress-button/basic.tsx";
+import States from "../../src/solid/demos/progress-button/states.tsx";
+import Tuned from "../../src/solid/demos/progress-button/tuned.tsx";
+
+## Press, wait, done
+
+The button opens into the bar of what it started. When the work ends the bar
+closes into a tick, and the button comes back.
+
+<Live name="progress-button/basic">
+  <Basic client:load />
+</Live>
+
+`action` starts the work and returns a promise. The button is busy until the
+promise settles, so a second press does nothing. Call `report` with a number
+from 0 to 100 as the work advances. The number stops at 99 until the promise
+resolves.
+
+Pick a `busyLabel` that starts like the `label`, such as "Update" and
+"Updating". The letters they share stay, and only the ending changes.
+
+Use it for work of two seconds or more that a person waits for. For a shorter
+wait use a [Button](/components/button/), and for work started elsewhere a
+[Progress](/components/progress/).
+
+## Unknown length and errors
+
+`indeterminate` is for work that cannot say how far it is. A piece crosses the
+bar and no number shows.
+
+When the promise rejects, the button comes back and `onError` receives the
+error. Say what went wrong beside the button, as the second one does here.
+
+<Live name="progress-button/states">
+  <States client:load />
+</Live>
+
+## Place
+
+The button keeps the room of its open bar and label, so nothing around it moves.
+`align="start"` puts it at the start of that room, in line with the text of a
+form.
+
+## Keyboard and screen readers
+
+The button keeps the focus the whole time. A screen reader hears `busyLabel`,
+then `doneLabel` or `failedLabel`, and can read the bar as a progress bar. Under
+reduced motion each state replaces the last at once, with no dots.
+
+## Look and motion
+
+Set these on the button, or on anything around it to tune every one inside.
+
+<Live name="progress-button/tuned">
+  <Tuned client:load />
+</Live>
+
+| Token                          | Default        | Sets                                    |
+| ------------------------------ | -------------- | --------------------------------------- |
+| `--progress-button-width`      | `14em`         | The bar's width.                        |
+| `--progress-button-height`     | `--control-lg` | The button's height, and the disc.      |
+| `--progress-button-track`      | 0.25 of height | The bar's height.                       |
+| `--progress-button-padding`    | `1.6em`        | The room beside the label.              |
+| `--progress-button-size`       | `--text-sm`    | The label's text size.                  |
+| `--progress-button-drop`       | Fits the bar   | How far the label moves down.           |
+| `--progress-button-bg`         | A light grey   | The button and the empty bar.           |
+| `--progress-button-fg`         | `--fg`         | The label and the number.               |
+| `--progress-button-busy-fg`    | `--fg-muted`   | The label under the bar.                |
+| `--progress-button-fill`       | `--primary`    | The full part of the bar, and the disc. |
+| `--progress-button-on-fill`    | `--on-primary` | The tick and the dots.                  |
+| `--progress-button-duration`   | `585ms`        | Each change of shape.                   |
+| `--progress-button-ease`       | A spring, 0.3  | The curve of that change.               |
+| `--progress-button-press`      | `1.05`         | The size while pressed.                 |
+| `--progress-button-fade`       | `180ms`        | Each fade of text and colour.           |
+| `--progress-button-blur`       | `0.2em`        | The blur of what fades. `0` for none.   |
+| `--progress-button-stagger`    | `50ms`         | Between two arriving letters.           |
+| `--progress-button-step`       | `250ms`        | The bar's move to a new value.          |
+| `--progress-button-roll`       | `330ms`        | A digit's roll to the next.             |
+| `--progress-button-loop`       | `1.4s`         | One crossing, for unknown length.       |
+| `--progress-button-hold`       | `1100ms`       | How long the tick stays.                |
+| `--progress-button-dots`       | `48`           | How many dots. `0` for none.            |
+| `--progress-button-burst`      | `900ms`        | How long the dots fly.                  |
+| `--progress-button-tick-width` | `2`            | The tick's stroke.                      |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/), as the sliders above do.
