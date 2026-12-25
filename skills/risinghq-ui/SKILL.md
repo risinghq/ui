@@ -151,6 +151,7 @@ at `https://ui.rising.sh/components/<name>/`.
 | Rooms, people or machines against the clock  | `lanes`                                       | `Lanes` from `/lanes`                                                                        |
 | A month with marked days, as a wall calendar | `wall-calendar`                               | `WallCalendar` from `/wall-calendar`; `pageTurner` from `@risinghq/ui/page-turn`             |
 | Agents that hand steps to each other, live   | `run-card`                                    | `RunCard`, `AgentGlyph` from `/run-card`                                                     |
+| Albums or projects in a deck that fans out   | `card-fan`                                    | `CardFan` from `/card-fan`                                                                   |
 | The time in one or more places               | `world-clock`                                 | `WorldClock` from `/world-clock`                                                             |
 | Sort, search, page and select rows           | `data-table`                                  | `DataTable` from `/data-table`                                                               |
 | Rows with no controls                        | `table`, `description-list`                   | `Table`, `DescriptionList` from `/elements`                                                  |

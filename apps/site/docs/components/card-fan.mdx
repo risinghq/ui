@@ -1,0 +1,41 @@
+---
+parts: [CardFan]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/card-fan/basic.tsx";
+
+## A deck that opens
+
+A card fan keeps a few albums, projects or places in one small deck. Point at
+the deck and its cards turn into a row. Point at a card and it lifts out of the
+row, with its name above it.
+
+<Live name="card-fan/basic">
+  <Basic client:load />
+</Live>
+
+Each card has a `label` and a `content` function that draws it. The label is
+also what a screen reader reads, so give a photo in the card an empty `alt`.
+`href` makes the card a link. Without it the card is a button, and `onSelect`
+receives the card that was pressed.
+
+Three to seven cards fit. Use a [Carousel](/components/carousel/) for more, or
+when each picture needs to be seen whole.
+
+## Touch and keyboard
+
+The first tap opens the deck, the next lifts a card, and a tap on the lifted
+card follows its link. A tap outside closes the deck.
+
+Tab opens the deck and lifts each card in turn. Escape closes it. Under reduced
+motion the deck opens at once, with no slide and no turn.
+
+## Size
+
+| Token              | Default   | Sets                                          |
+| ------------------ | --------- | --------------------------------------------- |
+| `--card-fan-size`  | `26.5rem` | The widest a card grows. The row needs 1.34×. |
+| `--card-fan-ratio` | `1.71`    | A card's width divided by its height.         |
+
+The fan keeps room above the deck for the lifted card and its name.
