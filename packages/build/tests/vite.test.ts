@@ -1,6 +1,7 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { SourceMap, type SourceMapping } from "node:module";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { build, createLogger, createServer, type Rolldown } from "vite";
@@ -197,6 +198,50 @@ describe("ui vite plugin", () => {
       expect(code).toContain(".ghost");
       expect(code).not.toContain("data-theme");
       expect(code).not.toContain("--hue: 270");
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("leads each rule in dev back to the line that wrote it", async () => {
+    const root = app(`@import "./parts.css";\n${SHEET}`);
+    writeFileSync(
+      join(root, "parts.css"),
+      `/* One comment\n   on two lines. */\n[data-theme="stage"] .part { color: red; }\n`,
+    );
+    const server = await createServer({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      css: { devSourcemap: true },
+      plugins: [ui({ theme: "stage" })],
+      server: { middlewareMode: true, ws: false },
+    });
+    try {
+      const module = await server.transformRequest("/app.css");
+      const text = /__vite__css = (".*")/.exec(module?.code ?? "")![1]!;
+      const [css, inlined] = (JSON.parse(text) as string).split(
+        /\/\*# sourceMappingURL=data:application\/json;base64,/,
+      );
+      const map = new SourceMap(
+        JSON.parse(Buffer.from(inlined!, "base64").toString()),
+      );
+      const written = (selector: string) => {
+        const line = css!
+          .split("\n")
+          .findIndex((each) => each.includes(`${selector} {`));
+        const entry = map.findEntry(line, 0) as SourceMapping;
+        const source = readFileSync(entry.originalSource, "utf8");
+        return `${basename(entry.originalSource)}: ${source.split("\n")[entry.originalLine]!.trim()}`;
+      };
+
+      expect(written(".part")).toBe(
+        `parts.css: [data-theme="stage"] .part { color: red; }`,
+      );
+      expect(written(".card")).toBe(
+        "app.css: .card { color: oklch(0.5 0.1 var(--hue)); }",
+      );
+      expect(written(".late")).toBe("app.css: .late { color: blue; }");
     } finally {
       await server.close();
     }

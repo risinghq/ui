@@ -6,12 +6,13 @@
  * `?inline` fails the build: every sheet enters as a plain import. Dev accepts
  * them, since it prunes nothing.
  */
+import { transform } from "lightningcss";
 import type { Plugin } from "vite";
 
 import { INTRO_SCRIPT } from "../../theme/src/intro.ts";
 import { ON_VIEW_SCRIPT } from "../../theme/src/on-view.ts";
 import { prefsPrePaint } from "../../theme/src/prefs.ts";
-import { compile } from "./prune.ts";
+import { uiVisitor } from "./index.ts";
 
 export interface UiPluginOptions {
   /** The theme the app wears; omit for the default look. */
@@ -65,25 +66,32 @@ const PINNED = /data-(?:theme|context)/;
 // Pinning is a pure function of the options and the sheet. Astro's client and
 // server environments, and every build one process runs, compile the same
 // sheets, so the last result for each sheet is shared across plugin instances.
-const pinnedSheets = new Map<string, { code: string; css: string }>();
+// It carries its source map: without one, a browser and every tool that reads a
+// rule in dev lose the file and line that wrote it.
+interface Pinned {
+  code: string;
+  map: string;
+}
+const pinnedSheets = new Map<string, { source: string; pinned: Pinned }>();
 
 function pin(
   id: string,
-  code: string,
+  source: string,
   options: UiPluginOptions,
   onBrandInTokens: (names: string[]) => void,
-): string {
+): Pinned {
   const key = JSON.stringify([options.theme, options.context, id]);
   const last = pinnedSheets.get(key);
-  if (last?.code === code) return last.css;
-  const css = compile(
-    id,
-    code,
-    { ...options, prune: false, onBrandInTokens },
-    false,
-  );
-  pinnedSheets.set(key, { code, css });
-  return css;
+  if (last?.source === source) return last.pinned;
+  const { code, map } = transform({
+    filename: id,
+    code: Buffer.from(source),
+    sourceMap: true,
+    visitor: uiVisitor({ ...options, prune: false, onBrandInTokens }),
+  });
+  const pinned = { code: code.toString(), map: map!.toString() };
+  pinnedSheets.set(key, { source, pinned });
+  return pinned;
 }
 
 export function pinning(options: UiPluginOptions) {
@@ -115,14 +123,13 @@ export function pinning(options: UiPluginOptions) {
     transform(code, id) {
       if (!CSS.test(id)) return null;
       if (!PINNED.test(code)) return null;
-      const css = pin(id, code, options, (names) =>
+      return pin(id, code, options, (names) =>
         this.warn(
           `${id.split("?")[0]} sets ${names.join(", ")} again on :root in rising-tokens, ` +
             `so every [data-context] resets them. Declare a brand in ` +
             `@layer rising-brand { :root, [data-context] { ... } }.`,
         ),
       );
-      return { code: css, map: null };
     },
   } satisfies Plugin;
 }

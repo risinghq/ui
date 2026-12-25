@@ -63,7 +63,7 @@ export function addMarkupWords(words: Set<string>, html: string): void {
   }
 }
 
-export function compile(
+function compile(
   filename: string,
   code: string,
   options: Parameters<typeof uiVisitor>[0],
