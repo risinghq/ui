@@ -28,6 +28,10 @@ export function findCollisions(): string[] {
   const INK_TOP = 0.28;
   const INK_BOTTOM = 0.26;
   const MIN_OVERLAP_PX = 3;
+  const MIN_LOST_INK_PX = 0.5;
+  /** From this size a line's box holds much empty room, so it tells nothing. */
+  const DISPLAY_TEXT_PX = 24;
+  const MAX_SHARED_LINE = 0.25;
   const MIN_CROSSING_PX = 6;
   const THIN_PX = 3;
   const LINE_LENGTH_PX = 14;
@@ -111,7 +115,11 @@ export function findCollisions(): string[] {
       if (!nodes.length || own.width <= 1 || own.height <= 1) continue;
       if (isPinned(el)) continue;
 
+      const { overflowX, overflowY, textOverflow } = getComputedStyle(el);
       const clip = clipOf(el);
+      const sight =
+        clip && /hidden|clip/.test(overflowY) ? intersection(clip, own) : clip;
+
       for (const node of nodes) {
         const words = node.textContent!.trim().replace(/\s+/g, " ");
         const range = document.createRange();
@@ -124,6 +132,18 @@ export function findCollisions(): string[] {
 
           const lost = rect.width - (seen.right - seen.left);
           if (lost > MIN_OVERLAP_PX) cut.add(words);
+
+          const inkTop = rect.top + rect.height * INK_TOP;
+          const inkBottom = rect.bottom - rect.height * INK_BOTTOM;
+          if (sight) {
+            // A line wholly out of sight is hidden on purpose, as in a clamp.
+            if (inkBottom <= sight.top || inkTop >= sight.bottom) continue;
+            const lostInk = Math.max(
+              sight.top - inkTop,
+              inkBottom - sight.bottom,
+            );
+            if (lostInk > MIN_LOST_INK_PX) cut.add(words);
+          }
 
           lines.push({
             el,
@@ -139,7 +159,6 @@ export function findCollisions(): string[] {
         }
       }
 
-      const { overflowX, textOverflow } = getComputedStyle(el);
       const hides = /hidden|clip/.test(overflowX) || textOverflow !== "clip";
       if (hides && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 1)
         cut.add(nodes[0]!.textContent!.trim());
@@ -295,17 +314,39 @@ export function findCollisions(): string[] {
   reachable.textContent = "* { pointer-events: auto !important; }";
   document.head.append(reachable);
 
+  const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+  /** Turned text has a box taller than its line, which says nothing of gaps. */
+  const isTurned = (el: Element) => {
+    if (el instanceof SVGGraphicsElement && el.getScreenCTM()?.b) return true;
+    for (let at: Element | null = el; at; at = at.parentElement) {
+      const { rotate, transform } = getComputedStyle(at);
+      if (rotate !== "none" || new DOMMatrix(transform).b) return true;
+    }
+    return false;
+  };
+  /** Whether two lines sit closer than any line spacing would set them. */
+  const crowds = (a: TextLine, b: TextLine) => {
+    const height = Math.min(a.box.bottom - a.box.top, b.box.bottom - b.box.top);
+    return (
+      overlapY(a.box, b.box) > height * MAX_SHARED_LINE &&
+      Math.max(fontSize(a.el), fontSize(b.el)) < DISPLAY_TEXT_PX &&
+      !isTurned(a.el) &&
+      !isTurned(b.el)
+    );
+  };
+
   const covered = new Set<string>();
+  const crowded = new Set<string>();
   lines.forEach((line, index) => {
     for (const other of lines.slice(index + 1)) {
       if (line.el === other.el || related(line.el, other.el)) continue;
       // The same words twice are a printed shadow.
       if (line.words === other.words) continue;
-      if (
-        overlapX(line.ink, other.ink) > MIN_OVERLAP_PX &&
-        overlapY(line.ink, other.ink) > MIN_OVERLAP_PX
-      )
-        covered.add(`${quote(line.words)} and ${quote(other.words)}`);
+      if (overlapX(line.ink, other.ink) <= MIN_OVERLAP_PX) continue;
+
+      const pair = `${quote(line.words)} and ${quote(other.words)}`;
+      if (overlapY(line.ink, other.ink) > MIN_OVERLAP_PX) covered.add(pair);
+      else if (crowds(line, other)) crowded.add(pair);
     }
   });
 
@@ -378,6 +419,7 @@ export function findCollisions(): string[] {
 
   return [
     ...say(covered, "text over other text"),
+    ...say(crowded, "text almost touches other text"),
     ...say(hidden, "something covers text"),
     ...say(crossed, "a line runs through text"),
     ...say(new Set([...cut].map(quote)), "text cut off"),
