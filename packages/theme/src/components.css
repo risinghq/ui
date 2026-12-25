@@ -172,6 +172,7 @@
     /* A button that holds only an icon is square. Bare text beside the icon still
        matches, since `:only-child` counts elements, so the button can grow around it. */
     &:is([aria-label], [aria-labelledby]):has(> svg:only-child) {
+      width: auto;
       min-width: var(--control);
       padding-inline: var(--space-1);
 
