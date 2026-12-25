@@ -183,11 +183,10 @@ function findDefects(): string[] {
   const ground = (el: Element) => {
     for (let at: Element | null = el; at; at = at.parentElement) {
       const style = getComputedStyle(at);
-      if (style.backgroundImage !== "none" || style.position === "absolute")
-        return null;
+      if (style.backgroundImage !== "none") return null;
       const colour = rgba(style.backgroundColor);
       if (colour[3] === 255) return colour;
-      if (colour[3]! > 0) return null;
+      if (colour[3]! > 0 || style.position === "absolute") return null;
     }
     return [255, 255, 255, 255];
   };
