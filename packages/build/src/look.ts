@@ -257,6 +257,7 @@ function findDefects(): string[] {
       `small labels in capitals: ${quoted(capitals)}; write them as normal words or delete them`,
     );
 
+  // A label with a number is a date or a count, which the heading does not say.
   const eyebrows = [...document.querySelectorAll("h1, h2, h3")]
     .map((heading) => heading.previousElementSibling)
     .filter((el) => el !== null)
@@ -265,6 +266,7 @@ function findDefects(): string[] {
         texts.includes(el) &&
         fontSize(el) <= MAX_EYEBROW_PX &&
         ownText(el).length < MAX_LABEL_LENGTH &&
+        !/\p{N}/u.test(ownText(el)) &&
         !el.matches("a, button, time"),
     );
   if (eyebrows.length)

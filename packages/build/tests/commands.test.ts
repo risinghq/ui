@@ -112,17 +112,21 @@ describe("ui look", () => {
       <div style="position:absolute;top:600px;color:#bbb">Over a picture</div>
       <p style="font-size:10px">Tiny words</p>
       <input value="zooms" style="font-size:13px">
-      <div style="width:600px">Wide</div>`);
+      <div style="width:600px">Wide</div>
+      <div>Our story</div><h2>How it began</h2>
+      <div>Weeks 1 and 2</div><h2>Setting type</h2>`);
     const { code, lines } = await run("look", file, "--out", out);
 
     expect(code).toBe(1);
     const said = lines.map((line) => line.replace(`${file} `, ""));
     expect(said.slice(0, -1)).toEqual([
       'phone: text under 12 px: "Tiny words"',
+      'phone: a small label above a heading: "Our story"; delete it, the heading says it',
       'phone: contrast too low: "Pale words", "Pale card", "Pale on a sibling"',
       "phone: the page scrolls sideways by 218 px",
       "phone: a field under 16 px, so an iPhone zooms in on focus",
       'desk: text under 12 px: "Tiny words"',
+      'desk: a small label above a heading: "Our story"; delete it, the heading says it',
       'desk: contrast too low: "Pale words", "Pale card", "Pale on a sibling"',
     ]);
   }, 60_000);
