@@ -50,31 +50,36 @@ const FRAMES = 48;
 /**
  * The path of the paper: the moment, where the bend starts in heights of the
  * page, the angle the whole page bends through, and the rise in heights of the
- * page. The free edge climbs at an even speed, and the page is over its binding
- * by three quarters of the turn.
+ * page. The foot of the paper climbs at an even speed. The free edge is thrown:
+ * it slows into its highest point two thirds through, and falls.
  */
 const PATH = [
-  [0, 0.5, 0.05, 0],
-  [0.07, 0.34, 1.37, 0.1],
-  [0.13, 0.22, 1.78, 0.11],
-  [0.22, 0.14, 2.2, 0.11],
-  [0.29, 0.1, 2.54, 0.095],
-  [0.36, 0.02, 2.6, 0.08],
-  [0.42, -0.025, 2.76, 0.07],
-  [0.49, -0.056, 3.02, 0.06],
-  [0.56, -0.097, 3.34, 0.05],
-  [0.63, -0.15, 3.62, 0.04],
-  [0.69, -0.24, 3.8, 0.035],
-  [0.76, -0.357, 4.4, 0],
-  [0.83, -0.59, 4.4, 0],
-  [0.89, -0.74, 4.4, 0],
-  [1, -1.07, 4.4, 0],
+  [0, 0.235, 0.06, 0],
+  [0.04, 0.283, 0.78, 0.105],
+  [0.08, 0.307, 1.36, 0.168],
+  [0.14, 0.284, 2, 0.189],
+  [0.2, 0.221, 2.38, 0.156],
+  [0.27, 0.129, 2.51, 0.113],
+  [0.34, 0.04, 2.57, 0.089],
+  [0.42, -0.041, 2.66, 0.074],
+  [0.5, -0.105, 2.85, 0.066],
+  [0.58, -0.165, 3.09, 0.062],
+  [0.66, -0.215, 3.55, 0.055],
+  [0.72, -0.283, 4.04, 0.046],
+  [0.78, -0.427, 4.43, 0.02],
+  [0.86, -0.631, 4.49, 0],
+  [0.93, -0.824, 4.43, 0],
+  [1, -1.053, 4.39, 0],
 ] as const;
 type Column = 1 | 2 | 3;
 /** The lean at which the sheet has cleared the page and goes behind it. */
-const CLEARED = 1.35;
+const CLEARED = Math.PI / 2;
+/** How far the binding reaches down the page, in heights of the page. */
+const BOUND = 0.05;
 /** The radius the shade is drawn for; its gradient spans four half turns. */
 const SHADE_RADIUS = 20;
+/** The angle at which paper has all of its rise, so a loose edge tilts most. */
+const LOOSE = 2.6;
 /** How far a part may paint outside its box, such as a badge. */
 const OVERHANG = 8;
 /** Quick presses stack sheets up to this many. */
@@ -151,7 +156,8 @@ function reachOf(curl: Curl, { height }: Sheet) {
  */
 function layerOf(pose: Pose, sheet: Sheet): 0 | 1 | 3 {
   if (angleAt(0, pose) > CLEARED) return 0;
-  return reachOf(pose, sheet).top < 0 ? 3 : 1;
+  const looseCorner = curlPoint(sheet.height, pose).y - pose.rise / 2;
+  return looseCorner < BOUND * sheet.height ? 3 : 1;
 }
 
 function box(slot: string, width: number, height: number): HTMLElement {
@@ -237,9 +243,8 @@ function stripFrames(start: number, poses: Pose[], sheet: Sheet): Keyframe[][] {
   return [
     poses.map((pose, i) => {
       const { y, z } = curlPoint(start, pose);
-      // Paper that still hangs stays level, and upright paper has all the rise.
-      const rise =
-        pose.rise * smooth(clamp(angleAt(start, pose) / (Math.PI / 2)));
+      // Paper that still hangs stays level.
+      const rise = pose.rise * smooth(clamp(angleAt(start, pose) / LOOSE));
       const place = `translate3d(0, ${y - start}px, ${z}px)`;
       return {
         transform: `${place} ${slant(rise, sheet)} rotateX(${angles[i]}rad)`,
@@ -251,11 +256,28 @@ function stripFrames(start: number, poses: Pose[], sheet: Sheet): Keyframe[][] {
   ];
 }
 
-/** Keeps the shade, drawn for one radius, on the paper that is bent. */
+/**
+ * Keeps the shade, drawn for one radius, on the paper that is bent. It softens
+ * as the paper sinks upright behind the page.
+ */
 const shadeFrames = (poses: Pose[]): Keyframe[] =>
-  poses.map(({ fold, radius }) => ({
-    transform: `translateY(${fold}px) scaleY(${radius / SHADE_RADIUS})`,
+  poses.map((pose) => ({
+    transform: `translateY(${pose.fold}px) scaleY(${pose.radius / SHADE_RADIUS})`,
+    opacity: Math.max(0.65, clamp(2.2 - angleAt(0, pose) * 0.7)),
   }));
+
+/** The shadow below the paper, which draws in as the paper leaves the page. */
+function castFrames(poses: Pose[], sheet: Sheet): Keyframe[] {
+  return poses.map((pose, i) => {
+    const { foot } = reachOf(pose, sheet);
+    const length = clamp(0.4 + (2.5 * foot) / sheet.height);
+    return {
+      // It starts under the lip, so no light shows between the two.
+      transform: `translateY(${foot - 4}px) ${slant(pose.rise * smooth(Math.PI / 2 / LOOSE), sheet)} scaleY(${length})`,
+      opacity: clamp(i / 4) * clamp(2 - angleAt(0, pose)),
+    };
+  });
+}
 
 /** Builds the sheet and its shadow, and returns their animations. */
 function rollUp(page: HTMLElement, options: KeyframeAnimationOptions) {
@@ -271,16 +293,9 @@ function rollUp(page: HTMLElement, options: KeyframeAnimationOptions) {
 
   const shadow = box("page-turn-shadow", width, height);
   shadow.style.borderRadius = getComputedStyle(page).borderRadius;
-  const cast = box("page-turn-cast", width, height * 0.3);
+  const cast = box("page-turn-cast", width, height * 0.23);
   shadow.append(cast);
-  animate(
-    cast,
-    poses.map((pose, i) => ({
-      // It starts under the lip, so no light shows between the two.
-      transform: `translateY(${reachOf(pose, sheet).foot - 4}px) ${slant(pose.rise, sheet)}`,
-      opacity: clamp(i / 6) * clamp(2 - angleAt(0, pose)),
-    })),
-  );
+  animate(cast, castFrames(poses, sheet));
 
   const stage = box("page-turn", width, height);
   stage.style.perspective = `${height * 10}px`;

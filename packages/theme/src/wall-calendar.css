@@ -7,12 +7,13 @@
 
 @layer rising-components {
   [data-slot="wall-calendar"] {
-    --wall-calendar-ring: 1.125rem;
+    --wall-calendar-ring: 1.375rem;
     position: relative;
+    --_quiet: light-dark(var(--fg-subtle), var(--fg-muted));
     isolation: isolate;
     width: 100%;
     max-width: var(--wall-calendar-size, 21rem);
-    padding-block: calc(var(--wall-calendar-ring) * 0.4) 0.5rem;
+    padding-block: calc(var(--wall-calendar-ring) * 0.35) 0.5rem;
   }
 
   /* The rings hold the top edge of the page: half above it, half on it. As
@@ -23,8 +24,8 @@
     inset-block-start: 0;
     inset-inline: 7%;
     height: var(--wall-calendar-ring);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cdefs%3E%3ClinearGradient id='m'%3E%3Cstop stop-color='%23777'/%3E%3Cstop offset='.35' stop-color='%23f4f4f4'/%3E%3Cstop offset='.6' stop-color='%23b4b4b4'/%3E%3Cstop offset='1' stop-color='%23696969'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='.55' stop-opacity='0'/%3E%3Cstop offset='1' stop-opacity='.45'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='12' cy='14.6' rx='4' ry='3' fill='%23000' fill-opacity='.28'/%3E%3Crect x='9.5' y='.5' width='5' height='15.5' rx='2.5' fill='url(%23m)'/%3E%3Crect x='9.5' y='.5' width='5' height='15.5' rx='2.5' fill='url(%23s)'/%3E%3C/svg%3E")
-      0 0 / calc(var(--wall-calendar-ring) * 4 / 3) 100% space no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.5 0 19 18'%3E%3Cdefs%3E%3ClinearGradient id='m'%3E%3Cstop stop-color='%23777'/%3E%3Cstop offset='.35' stop-color='%23f4f4f4'/%3E%3Cstop offset='.6' stop-color='%23b4b4b4'/%3E%3Cstop offset='1' stop-color='%23696969'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='.55' stop-opacity='0'/%3E%3Cstop offset='1' stop-opacity='.45'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='12' cy='14.6' rx='4' ry='3' fill='%23000' fill-opacity='.28'/%3E%3Crect x='9.5' y='.5' width='5' height='15.5' rx='2.5' fill='url(%23m)'/%3E%3Crect x='9.5' y='.5' width='5' height='15.5' rx='2.5' fill='url(%23s)'/%3E%3C/svg%3E")
+      0 0 / calc(var(--wall-calendar-ring) * 19 / 18) 100% space no-repeat;
     pointer-events: none;
   }
 
@@ -40,33 +41,37 @@
 
     &:not([data-page-copy]) {
       box-shadow:
+        0 2px 3px -1px light-dark(oklch(0 0 0 / 22%), oklch(0 0 0 / 60%)),
         0 0.25rem 0 -1px var(--card-bg),
         0 0.25rem 0 0 var(--_edge),
-        0 0.5rem 0 -1px var(--card-bg),
-        0 0.5rem 0 0 var(--_edge),
-        0 1.25rem 1.5rem -0.75rem light-dark(oklch(0 0 0 / 12%), transparent);
+        0 0.4375rem 0 -1px var(--card-bg),
+        0 0.4375rem 0 0 var(--_edge),
+        0 1rem 2rem -0.5rem light-dark(oklch(0 0 0 / 14%), transparent);
     }
   }
 
   [data-slot="wall-calendar"] [data-slot="calendar"] {
     display: block;
-    padding: 1.125rem var(--space-3) var(--space-3);
+    padding: 0.8125rem 0.875rem;
     background: none;
     border: 0;
     border-radius: 0;
   }
 
   [data-slot="wall-calendar-header"] {
+    container-type: inline-size;
     display: flex;
     align-items: center;
-    padding-inline-start: var(--space-2);
+    margin-block-end: -0.25rem;
+    margin-inline: 0.3125rem -0.5rem;
 
     & [data-slot="calendar-heading"] {
       flex: 1;
       min-width: 0;
-      color: var(--fg-muted);
-      font-size: var(--text-lg);
-      font-weight: 500;
+      color: var(--_quiet);
+      /* The longest month stays on one line in a narrow page. */
+      font-size: min(1.0625rem, 7cqi);
+      font-weight: 400;
       letter-spacing: -0.01em;
       text-align: start;
     }
@@ -77,8 +82,9 @@
     }
 
     & :is([data-slot="calendar-previous"], [data-slot="calendar-next"]) {
-      width: 2.25rem;
-      height: 2.25rem;
+      --ui-icon-size: 1.3125rem;
+      width: 2.5rem;
+      height: 2.5rem;
       color: var(--fg-muted);
       background: none;
       border: 0;
@@ -103,7 +109,7 @@
 
   /* A page keeps its size: a month of six weeks sets them closer. */
   [data-slot="wall-calendar"] [data-slot="calendar-grid"] {
-    --_days: var(--wall-calendar-days, 13.125rem);
+    --_days: var(--wall-calendar-days, 12.875rem);
     --_day: calc(var(--_days) / 5);
     width: 100%;
     table-layout: fixed;
@@ -118,21 +124,24 @@
 
     & [data-slot="calendar-weekday"] {
       width: auto;
-      height: 2rem;
+      height: 1.875rem;
+      color: var(--_quiet);
       font-size: var(--text-xs);
+      letter-spacing: -0.01em;
     }
 
     & [data-slot="calendar-day"] {
       width: auto;
       height: var(--_day);
-      font-size: var(--text-sm);
+      font-size: 0.875rem;
+      font-variant-numeric: normal;
       font-weight: 500;
       text-decoration: none;
       background: none;
       border-radius: var(--radius-field);
 
       &[data-outside] {
-        color: var(--fg-muted);
+        color: var(--_quiet);
       }
     }
   }
@@ -141,8 +150,8 @@
     position: relative;
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
     margin: auto;
     border-radius: var(--radius-full);
   }
@@ -172,8 +181,8 @@
     grid-area: 1 / 1;
     place-items: center;
     box-sizing: border-box;
-    width: 1.8125rem;
-    height: 1.8125rem;
+    width: 1.75rem;
+    height: 1.75rem;
     overflow: clip;
     color: var(--fg);
     background: var(--card-bg);
@@ -182,6 +191,7 @@
       0 0 0 1px light-dark(oklch(0 0 0 / 6%), oklch(1 0 0 / 16%)),
       0 1px 3px oklch(0 0 0 / 16%);
     rotate: var(--mark-tilt);
+    translate: -0.0625rem -0.0625rem;
 
     & > svg {
       width: 100%;
@@ -191,7 +201,7 @@
     /* A second mark looks out from behind the first. */
     &:nth-child(2) {
       z-index: -1;
-      translate: 0.25rem -0.25rem;
+      translate: 0.1875rem -0.3125rem;
       rotate: calc(var(--mark-tilt) * -2);
     }
   }
@@ -204,11 +214,11 @@
 
   [data-slot="wall-calendar-tag"] {
     position: absolute;
-    inset-block-end: -0.1875rem;
-    inset-inline-end: -0.3125rem;
+    inset-block-end: -0.375rem;
+    inset-inline-end: -0.4375rem;
     display: flex;
     align-items: center;
-    padding-inline: 0.25rem;
+    padding-inline: 0.1875rem;
     color: var(--fg);
     background: light-dark(
       var(--card-bg),
