@@ -109,6 +109,32 @@ describe("uiVisitor", () => {
     );
   });
 
+  it("keeps a slot only where the content sets data-slot to it", () => {
+    const css = `
+      [data-slot="card"] { color: red }
+      [data-slot="menu"] { color: green }
+      [data-slot="tabs"] { color: blue }
+      [data-slot="label"] { color: red }
+      [data-slot="label-icon"] { color: red }
+    `;
+    const written = `<p data-slot=card>
+      <script>
+        h("p", {"data-slot":"menu"}, "label");
+        el.setAttribute("data-slot", "tabs");
+        const label = { icon: el.getAttribute("data-slot") };
+        el.querySelector("[data-slot]");
+      </script>`;
+    const literal =
+      "[data-slot=card]{color:red}[data-slot=menu]{color:green}" +
+      "[data-slot=tabs]{color:#00f}";
+    expect(compile(css, {}, written)).toBe(literal);
+
+    const computed = `${written}<script>el.dataset.slot = pick()</script>`;
+    expect(compile(css, {}, computed)).toBe(
+      `${literal}[data-slot=label],[data-slot=label-icon]{color:red}`,
+    );
+  });
+
   it("keeps names a script builds from a prefix or a dataset key", () => {
     const css = `
       .cal-day { color: red }
@@ -137,11 +163,16 @@ describe("uiVisitor", () => {
       :is(.gone, span.used) { color: blue }
       :not(.used, a.gone) { color: green }
       :not(.other, .gone) { color: red }
+      :not(.used, .a .gone, .b .gone) { color: blue }
+      .used:where(:not(.gone)) { color: red }
+      .other :where(:not(.gone)) { color: red }
     `;
     const markup = `<span class="used other">`;
     expect(compile(css, {}, markup)).toBe(
       ":is(#gone,.used){color:red}:is(span.used){color:#00f}" +
-        ":not(.used,a.gone){color:green}:not(.other){color:red}",
+        ":not(.used,a.gone){color:green}:not(.other){color:red}" +
+        ":not(.used,.a .gone){color:#00f}" +
+        ".used,.other :where(:not(.gone)){color:red}",
     );
   });
 
