@@ -87,9 +87,11 @@ export default function Subscriptions() {
         width: "100%",
         "max-width": "21rem",
         "margin-inline": "auto",
+        // The page swings up to half its height over its rings.
+        "padding-block-start": "var(--space-10)",
         // The total and its caption answer once the page is out of their way.
-        "--roll-delay": "700ms",
-        "--swap-delay": "700ms",
+        "--roll-delay": "750ms",
+        "--swap-delay": "750ms",
       }}
     >
       <Stat
