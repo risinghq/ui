@@ -152,7 +152,17 @@ describe("ui look", () => {
       <div style="top:360px"><button>Sits low</button></div>
       <div class="rule" style="top:401px"></div>
       <div style="top:440px"><button>Has room</button></div>
-      <div class="rule" style="top:500px"></div>`);
+      <div class="rule" style="top:500px"></div>
+      <div style="top:540px">Close above</div>
+      <div style="top:552px">Close below</div>
+      <div style="top:600px;height:12px;overflow:hidden">Feet cut away</div>
+      <div style="top:640px;height:18px;width:80px;overflow:hidden">Clamped to one line</div>
+      <div style="top:680px;width:200px;height:30px;overflow:hidden">
+        <p style="margin:0">Whole in its box</p>
+        <div style="top:0;left:250px">Past the edge</div>
+      </div>
+      <div style="top:740px;rotate:-8deg">Stamped above</div>
+      <div style="top:757px;rotate:-8deg">Stamped below</div>`);
     const { lines } = await run("look", file, "--out", out);
 
     const onDesk = lines
@@ -160,9 +170,10 @@ describe("ui look", () => {
       .map((line) => line.replace(`${file} desk: `, ""));
     expect(onDesk).toEqual([
       'text over other text: "Below the other" and "Printed on top"',
+      'text almost touches other text: "Close above" and "Close below"',
       'something covers text: "Half hidden"',
       'a line runs through text: "Struck through"',
-      'text cut off: "Longer than its box"',
+      'text cut off: "Longer than its box", "Feet cut away"',
       'text wider than its button: "Spills out"',
       'a button sits on a line with no gap: "Sits low"',
     ]);

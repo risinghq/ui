@@ -195,9 +195,11 @@ function findDefects(): string[] {
   };
 
   // A positioned box can sit on a sibling, so its ground is what the screen
-  // paints under it and not its parents' colour.
+  // paints under it and not its parents' colour. Only the window scrolls:
+  // scrollIntoView also moves a box that hides its overflow, and leaves it so.
   const groundUnder = (el: Element) => {
-    el.scrollIntoView({ block: "center", behavior: "instant" });
+    const middle = scrollY + el.getBoundingClientRect().top - innerHeight / 2;
+    scrollTo({ top: middle, behavior: "instant" });
     const box = el.getBoundingClientRect();
     const layers = document.elementsFromPoint(
       box.left + box.width / 2,
