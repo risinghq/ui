@@ -207,7 +207,7 @@ describe("ui vite plugin", () => {
     const root = app(`@import "./parts.css";\n${SHEET}`);
     writeFileSync(
       join(root, "parts.css"),
-      `/* One comment\n   on two lines. */\n[data-theme="stage"] .part { color: red; }\n`,
+      `:root {\n  --edge: color-mix(\n    in oklch,\n    var(--hue),\n    blue\n  );\n}\n[data-theme="stage"] .part { color: red; }\n`,
     );
     const server = await createServer({
       root,
@@ -231,6 +231,8 @@ describe("ui vite plugin", () => {
           .split("\n")
           .findIndex((each) => each.includes(`${selector} {`));
         const entry = map.findEntry(line, 0) as SourceMapping;
+        // `findEntry` answers with an earlier line when this one has none.
+        if (entry.generatedLine !== line) return "nothing";
         const source = readFileSync(entry.originalSource, "utf8");
         return `${basename(entry.originalSource)}: ${source.split("\n")[entry.originalLine]!.trim()}`;
       };
