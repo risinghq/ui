@@ -106,6 +106,9 @@ describe("ui look", () => {
       <p style="color:#bbb">Pale words</p>
       <p style="color:#bbb">·</p>
       <div style="position:absolute;top:500px;background:#fff;color:#bbb">Pale card</div>
+      <div style="position:absolute;top:540px;width:300px;height:40px;background:#fff"></div>
+      <div style="position:absolute;top:550px;color:#bbb">Pale on a sibling</div>
+      <svg style="position:absolute;top:590px;pointer-events:none" width="300" height="40"></svg>
       <div style="position:absolute;top:600px;color:#bbb">Over a picture</div>
       <p style="font-size:10px">Tiny words</p>
       <input value="zooms" style="font-size:13px">
@@ -116,11 +119,11 @@ describe("ui look", () => {
     const said = lines.map((line) => line.replace(`${file} `, ""));
     expect(said.slice(0, -1)).toEqual([
       'phone: text under 12 px: "Tiny words"',
-      'phone: contrast too low: "Pale words", "Pale card"',
+      'phone: contrast too low: "Pale words", "Pale card", "Pale on a sibling"',
       "phone: the page scrolls sideways by 218 px",
       "phone: a field under 16 px, so an iPhone zooms in on focus",
       'desk: text under 12 px: "Tiny words"',
-      'desk: contrast too low: "Pale words", "Pale card"',
+      'desk: contrast too low: "Pale words", "Pale card", "Pale on a sibling"',
     ]);
   }, 60_000);
 
@@ -213,8 +216,8 @@ describe("ui look", () => {
     expect(code).toBe(0);
   }, 60_000);
 
-  it("passes a sound page, and asks a site for a main picture", async () => {
-    const { file, out } = built("<h1>Bread by eight</h1><p>Baked here.</p>");
+  it("passes a sound page, and asks a site for a main picture and plain copy", async () => {
+    const { file, out } = built("<h1>Bread by eight</h1><p>Open 7 — 13.</p>");
 
     const screen = await run("look", file, "--out", out);
     expect(screen.lines).toEqual([`PASS; now look at the pictures in ${out}`]);
@@ -222,7 +225,8 @@ describe("ui look", () => {
 
     const site = await run("look", file, "--site", "--out", out);
     expect(site.code).toBe(1);
-    expect(site.lines[0]).toContain("desk: no main picture");
+    expect(site.lines[0]).toContain('phone: em dash: "Open 7 — 13."');
+    expect(site.lines.join("\n")).toContain("desk: no main picture");
   }, 60_000);
 
   it("names a site whose sections all put the content beside the heading", async () => {
