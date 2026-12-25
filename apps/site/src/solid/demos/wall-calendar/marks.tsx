@@ -61,7 +61,7 @@ export const SpotifyMark = () => (
 
 export const FigmaMark = () => (
   <Tile fill="#1e1e1e">
-    <g transform="translate(6 6) scale(1.25)">
+    <g transform="translate(4 3.5) scale(1.55)">
       <path d="M8 .5H5.5a2.5 2.5 0 0 0 0 5H8z" fill="#f24e1e" />
       <path d="M8 .5h2.5a2.5 2.5 0 0 1 0 5H8z" fill="#ff7262" />
       <path d="M8 5.5H5.5a2.5 2.5 0 0 0 0 5H8z" fill="#a259ff" />

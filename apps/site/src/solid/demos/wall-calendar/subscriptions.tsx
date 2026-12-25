@@ -1,4 +1,3 @@
-import { Stat } from "@risinghq/ui/solid/elements";
 import { Swap, SwapItem } from "@risinghq/ui/solid/feedback";
 import { Toolbar } from "@risinghq/ui/solid/layout";
 import { NumberRoll } from "@risinghq/ui/solid/motifs";
@@ -94,21 +93,34 @@ export default function Subscriptions() {
         "--swap-delay": "750ms",
       }}
     >
-      <Stat
+      <div
         style={{
-          "grid-template-columns": "auto",
+          display: "grid",
+          gap: "0.375rem",
           "justify-items": "center",
-          "margin-block-end": "var(--space-6)",
+          "margin-block-end": "2.375rem",
         }}
-        label={
+      >
+        <strong
+          style={{
+            "font-size": "2.875rem",
+            "font-weight": "600",
+            "letter-spacing": "-0.03em",
+            "line-height": "1",
+          }}
+        >
+          <NumberRoll value={total()} format={dollars} />
+        </strong>
+        <span
+          style={{ color: "var(--fg-muted)", "font-size": "var(--text-sm)" }}
+        >
           <Swap value={month()} movement="blur">
             <For each={captions()}>
               {(shown) => <SwapItem value={shown}>{caption(shown)}</SwapItem>}
             </For>
           </Swap>
-        }
-        value={<NumberRoll value={total()} format={dollars} />}
-      />
+        </span>
+      </div>
 
       <WallCalendar
         label="Subscriptions"

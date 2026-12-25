@@ -39,10 +39,13 @@
   }
 
   [data-slot="page-turn-cast"] {
+    --_shadow: light-dark(oklch(0 0 0 / 14%), oklch(0 0 0 / 60%));
+    transform-origin: 50% 0;
     background: linear-gradient(
       to bottom,
-      light-dark(oklch(0 0 0 / 16%), oklch(0 0 0 / 60%)),
-      light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 24%)) 40%,
+      var(--_shadow),
+      color-mix(in oklab, var(--_shadow) 72%, transparent) 40%,
+      color-mix(in oklab, var(--_shadow) 18%, transparent) 80%,
       transparent
     );
   }
@@ -71,27 +74,31 @@
       var(--card-bg),
       color-mix(in oklab, var(--card-bg), white 9%)
     );
-    border: 1px solid light-dark(var(--card-edge), oklch(1 0 0 / 14%));
+    border: 1px solid light-dark(oklch(0 0 0 / 5%), oklch(1 0 0 / 14%));
     border-radius: inherit;
   }
 
   /* Down the paper from the fold: a quarter of the way it has gone half round
-     the bend. It is darkest at the foot, clear on the back that faces the
-     reader, and dims again over the crest. */
+     the bend. Its light depends only on its angle: darkest edge-on at the foot,
+     clear where the back faces the reader, and dusk again over the crest. */
   [data-slot="page-turn-shade"] {
-    --_shade: light-dark(oklch(0 0 0 / 17%), oklch(0 0 0 / 55%));
+    --_shade: light-dark(oklch(0 0 0 / 28%), oklch(0 0 0 / 65%));
     top: 0;
     z-index: 3;
     transform-origin: 50% 0;
     background: linear-gradient(
       to bottom,
-      transparent,
-      color-mix(in oklab, var(--_shade) 30%, transparent) 7%,
-      var(--_shade) 14%,
-      color-mix(in oklab, var(--_shade) 55%, transparent) 19%,
-      color-mix(in oklab, var(--_shade) 15%, transparent) 25%,
-      color-mix(in oklab, var(--_shade) 10%, transparent) 30%,
-      color-mix(in oklab, var(--_shade) 65%, transparent) 38%
+      transparent 8%,
+      color-mix(in oklab, var(--_shade) 27%, transparent) 11%,
+      var(--_shade) 12.5%,
+      color-mix(in oklab, var(--_shade) 75%, transparent) 14%,
+      color-mix(in oklab, var(--_shade) 50%, transparent) 18%,
+      color-mix(in oklab, var(--_shade) 30%, transparent) 21%,
+      color-mix(in oklab, var(--_shade) 12%, transparent) 24%,
+      transparent 28%,
+      transparent 29%,
+      color-mix(in oklab, var(--_shade) 20%, transparent) 33%,
+      color-mix(in oklab, var(--_shade) 75%, transparent) 37%
     );
   }
 }
