@@ -42,6 +42,7 @@
      An action at its end: <div data-slot="note-action"> <a data-slot="button">..</a> </div>
    <ul data-slot="list">
      <li data-slot="list-item">
+       <span data-slot="avatar">..</span> (optional)
        <div data-slot="list-text"> <strong>..</strong> <span>..</span> </div>
        <div data-slot="list-end">..</div>
      </li>
@@ -1026,6 +1027,7 @@
     display: grid;
     gap: 2px;
     min-inline-size: 0;
+    margin-inline-end: auto;
 
     & > span {
       color: var(--fg-muted);

@@ -1,0 +1,65 @@
+---
+parts: [WallCalendar]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/wall-calendar/basic.tsx";
+import Subscriptions from "../../src/solid/demos/wall-calendar/subscriptions.tsx";
+
+## A month and what falls on it
+
+A wall calendar shows one month and marks the days that hold something. Press
+Next and the page rolls up over the rings, with the new month already under it.
+Previous brings the page back down.
+
+<Live name="wall-calendar/basic">
+  <Basic client:load />
+</Live>
+
+Each mark names its `date`, a `label` for screen readers and an `icon`, a
+function that draws the tile. `done` adds a check to the day's tag. A day draws
+its first two marks and reads out all of them. Use
+[Calendar](/components/calendar/) to pick a date in a form.
+
+## With the rest of a screen
+
+Pass `month` and `onMonthChange` to move other parts with the calendar. Here the
+total rolls once the page is out of its way: `--roll-delay` holds it back.
+
+<Live name="wall-calendar/subscriptions">
+  <Subscriptions client:load />
+</Live>
+
+## The page turn
+
+The new month takes presses from the first frame, so quick presses stack pages
+and none is lost. Arrow keys and Page Down change the month with no turn, and so
+does reduced motion.
+
+The turn works on any element. The element sits at `z-index: 1` in a positioned,
+isolated parent, and what binds it sits at 2. Import
+`@risinghq/ui/theme/page-turn.css`, and call `turn` before the content changes:
+
+```ts
+import { pageTurner } from "@risinghq/ui/page-turn";
+
+const turner = pageTurner(page);
+
+function next() {
+  turner.turn(1);
+  showNextPage();
+}
+```
+
+The sheet is a copy of the element, so a canvas or a video in it comes out
+blank.
+
+## Size
+
+| Token                  | Default     | Sets                                |
+| ---------------------- | ----------- | ----------------------------------- |
+| `--wall-calendar-size` | `21rem`     | The widest the calendar grows.      |
+| `--wall-calendar-days` | `13.125rem` | The height of the days together.    |
+| `--page-turn-duration` | `950ms`     | How long a page takes to turn over. |
+
+The page keeps its height in a month of four, five or six weeks.

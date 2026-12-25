@@ -262,12 +262,15 @@ export function NumberRoll(props: NumberRollProps): JSX.Element {
       <span data-slot="visually-hidden">{text()}</span>
       <span data-slot="roll-value" aria-hidden="true">
         <For each={rollCells(text())} keyed={(cell) => cell.key}>
-          {(cell) => (
+          {(cell, index) => (
             <Show
               when={cell().digit !== undefined}
               fallback={<span data-slot="roll-char">{cell().char}</span>}
             >
-              <span data-slot="roll-digit" style={{ "--digit": cell().digit }}>
+              <span
+                data-slot="roll-digit"
+                style={{ "--digit": cell().digit, "--place": index() }}
+              >
                 {cell().char}
                 <span data-slot="roll-faces">
                   <For each={ROLL_FACES}>{(face) => <span>{face}</span>}</For>

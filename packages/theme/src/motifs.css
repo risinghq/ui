@@ -54,6 +54,12 @@
     display: inline-block;
     visibility: hidden;
     clip-path: inset(0 -0.1em);
+    mask-image: linear-gradient(
+      transparent,
+      #000 0.15em,
+      #000 calc(100% - 0.15em),
+      transparent
+    );
   }
 
   [data-slot="roll-faces"] {
@@ -69,6 +75,9 @@
     translate: 0 calc(var(--digit, 0) * -10%);
     transition: translate var(--roll-duration, var(--duration-spring))
       var(--roll-ease, var(--ease-out));
+    transition-delay: calc(
+      var(--roll-delay, 0ms) + var(--place, 0) * var(--roll-stagger, 30ms)
+    );
   }
 
   /* Word rotator. Every word sits in one grid cell, so the slot is as wide

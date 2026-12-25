@@ -32,11 +32,13 @@ import { NumberRoll } from "@risinghq/ui/solid/motifs";
 Columns are counted from the right, so when a value gains a digit the ones
 column still rolls and the new column appears in place.
 
-| Token             | Default             | Sets                       |
-| ----------------- | ------------------- | -------------------------- |
-| `--roll-duration` | `--duration-spring` | How long a digit takes.    |
-| `--roll-ease`     | `--ease-out`        | The curve a digit follows. |
-| `--roll-color`    | `currentcolor`      | The colour of the digits.  |
+| Token             | Default             | Sets                                         |
+| ----------------- | ------------------- | -------------------------------------------- |
+| `--roll-duration` | `--duration-spring` | How long a digit takes.                      |
+| `--roll-ease`     | `--ease-out`        | The curve a digit follows.                   |
+| `--roll-stagger`  | `30ms`              | How far apart two neighbouring digits start. |
+| `--roll-delay`    | `0ms`               | How long the first digit waits.              |
+| `--roll-color`    | `currentcolor`      | The colour of the digits.                    |
 
 ## Markup
 

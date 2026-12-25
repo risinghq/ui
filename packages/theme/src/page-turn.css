@@ -1,0 +1,100 @@
+/* The paper of a turning page (@risinghq/ui/page-turn).
+   --page-turn-duration sets how long a turn takes. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  :root {
+    --page-turn-duration: 950ms;
+  }
+
+  :is(
+    [data-slot="page-turn"],
+    [data-slot="page-turn-shadow"],
+    [data-page-copy]
+  ) {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Shadows of the page itself would be cut at each strip. */
+  [data-page-copy] {
+    box-sizing: border-box;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  [data-slot="page-turn-shadow"] {
+    overflow: clip;
+  }
+
+  :is(
+    [data-slot="page-turn-cast"],
+    [data-slot="page-turn-strips"],
+    [data-slot="page-turn-strip"],
+    [data-slot="page-turn-paper"],
+    [data-slot="page-turn-back"],
+    [data-slot="page-turn-shade"]
+  ) {
+    position: absolute;
+  }
+
+  [data-slot="page-turn-cast-shade"] {
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      light-dark(oklch(0 0 0 / 16%), oklch(0 0 0 / 60%)) 12%,
+      light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 24%)) 40%,
+      transparent
+    );
+  }
+
+  :is([data-slot="page-turn-hinge"], [data-slot="page-turn-strips"]) {
+    transform-style: preserve-3d;
+  }
+
+  [data-slot="page-turn-hinge"] {
+    transform-origin: 50% 0;
+  }
+
+  [data-slot="page-turn-strip"] {
+    overflow: hidden;
+    transform-origin: 50% 0;
+  }
+
+  [data-slot="page-turn-paper"] {
+    overflow: hidden;
+
+    & > :not([data-slot="page-turn-shade"]) {
+      inset: 0;
+    }
+  }
+
+  [data-slot="page-turn-back"] {
+    z-index: 2;
+    box-sizing: border-box;
+    background: light-dark(
+      var(--card-bg),
+      color-mix(in oklab, var(--card-bg), white 9%)
+    );
+    border: 1px solid light-dark(var(--card-edge), oklch(1 0 0 / 14%));
+    border-radius: inherit;
+  }
+
+  /* Down the paper from the fold: a quarter of the way it has gone half round
+     the roll. It is darkest just past its foot and clears up the back. */
+  [data-slot="page-turn-shade"] {
+    --_shade: light-dark(oklch(0 0 0 / 17%), oklch(0 0 0 / 55%));
+    top: 0;
+    z-index: 3;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklab, var(--_shade) 30%, transparent) 7%,
+      var(--_shade) 14%,
+      color-mix(in oklab, var(--_shade) 60%, transparent) 25%,
+      color-mix(in oklab, var(--_shade) 28%, transparent) 50%,
+      transparent
+    );
+  }
+}

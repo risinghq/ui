@@ -136,7 +136,7 @@ test("renders a roll's value for assistive tech and a column per digit", () => {
   expect(html).toContain('<span data-slot="visually-hidden">$16</span>');
   expect(html).toContain('<span data-slot="roll-char">$</span>');
   expect(html.match(/data-slot="roll-digit"/g)).toHaveLength(2);
-  expect(html).toMatch(/style="--digit:6">6</);
+  expect(html).toMatch(/style="--digit:6[^"]*">6</);
 });
 
 test("renders rotating tabs with their interval", () => {

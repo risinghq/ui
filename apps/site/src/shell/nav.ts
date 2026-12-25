@@ -343,6 +343,11 @@ export const NAV: Group[] = [
           "A spoken video with captions and controls that never cover it.",
         ],
         ["tree", "Tree", "Nested items that open and close."],
+        [
+          "wall-calendar",
+          "Wall calendar",
+          "A month with marked days, whose page turns over its rings.",
+        ],
         ["waterfall", "Waterfall", "Spans on a shared time axis."],
         ["world-clock", "World clock", "The time in one or more places."],
       ]),

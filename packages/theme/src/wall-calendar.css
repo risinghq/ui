@@ -1,0 +1,237 @@
+/* The look of WallCalendar. --wall-calendar-size caps its width and
+   --wall-calendar-days sets the height of its days together. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@import "./page-turn.css";
+@import "./visually-hidden.css";
+
+@layer rising-components {
+  [data-slot="wall-calendar"] {
+    --wall-calendar-ring: 1.125rem;
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: var(--wall-calendar-size, 21rem);
+    padding-block: calc(var(--wall-calendar-ring) * 0.4) 0.5rem;
+  }
+
+  /* The rings hold the top edge of the page: half above it, half on it. As
+     many as fit, spread evenly. */
+  [data-slot="wall-calendar-binding"] {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0;
+    inset-inline: 7%;
+    height: var(--wall-calendar-ring);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cdefs%3E%3ClinearGradient id='m'%3E%3Cstop stop-color='%23777'/%3E%3Cstop offset='.35' stop-color='%23f4f4f4'/%3E%3Cstop offset='.6' stop-color='%23b4b4b4'/%3E%3Cstop offset='1' stop-color='%23696969'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='.55' stop-opacity='0'/%3E%3Cstop offset='1' stop-opacity='.45'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='12' cy='14.6' rx='4' ry='3' fill='%23000' fill-opacity='.28'/%3E%3Crect x='9.5' y='.5' width='5' height='15.5' rx='2.5' fill='url(%23m)'/%3E%3Crect x='9.5' y='.5' width='5' height='15.5' rx='2.5' fill='url(%23s)'/%3E%3C/svg%3E")
+      0 0 / calc(var(--wall-calendar-ring) * 4 / 3) 100% space no-repeat;
+    pointer-events: none;
+  }
+
+  /* The next pages show under the foot of this one. */
+  [data-slot="wall-calendar-page"] {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    --_edge: light-dark(var(--card-edge), oklch(1 0 0 / 14%));
+    background: var(--card-bg);
+    border: 1px solid var(--_edge);
+    border-radius: calc(1.125rem * var(--radius-scale));
+
+    &:not([data-page-copy]) {
+      box-shadow:
+        0 0.25rem 0 -1px var(--card-bg),
+        0 0.25rem 0 0 var(--_edge),
+        0 0.5rem 0 -1px var(--card-bg),
+        0 0.5rem 0 0 var(--_edge),
+        0 1.25rem 1.5rem -0.75rem light-dark(oklch(0 0 0 / 12%), transparent);
+    }
+  }
+
+  [data-slot="wall-calendar"] [data-slot="calendar"] {
+    display: block;
+    padding: 1.125rem var(--space-3) var(--space-3);
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  [data-slot="wall-calendar-header"] {
+    display: flex;
+    align-items: center;
+    padding-inline-start: var(--space-2);
+
+    & [data-slot="calendar-heading"] {
+      flex: 1;
+      min-width: 0;
+      color: var(--fg-muted);
+      font-size: var(--text-lg);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-align: start;
+    }
+
+    & [data-slot="calendar-heading"] b {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    & :is([data-slot="calendar-previous"], [data-slot="calendar-next"]) {
+      width: 2.25rem;
+      height: 2.25rem;
+      color: var(--fg-muted);
+      background: none;
+      border: 0;
+      border-radius: var(--radius-full);
+      transition: background-color var(--duration-fast) ease;
+
+      &:active {
+        background: var(--surface-active);
+      }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="wall-calendar-header"]
+      :is(
+        [data-slot="calendar-previous"],
+        [data-slot="calendar-next"]
+      ):hover:not(:active) {
+      background: var(--surface-hover);
+    }
+  }
+
+  /* A page keeps its size: a month of six weeks sets them closer. */
+  [data-slot="wall-calendar"] [data-slot="calendar-grid"] {
+    --_days: var(--wall-calendar-days, 13.125rem);
+    --_day: calc(var(--_days) / 5);
+    width: 100%;
+    table-layout: fixed;
+
+    &:has(tbody > :nth-child(6)) {
+      --_day: calc(var(--_days) / 6);
+    }
+
+    &:not(:has(tbody > :nth-child(5))) {
+      --_day: calc(var(--_days) / 4);
+    }
+
+    & [data-slot="calendar-weekday"] {
+      width: auto;
+      height: 2rem;
+      font-size: var(--text-xs);
+    }
+
+    & [data-slot="calendar-day"] {
+      width: auto;
+      height: var(--_day);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      text-decoration: none;
+      background: none;
+      border-radius: var(--radius-field);
+
+      &[data-outside] {
+        color: var(--fg-muted);
+        opacity: 0.5;
+      }
+    }
+  }
+
+  [data-slot="wall-calendar-day"] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin: auto;
+    border-radius: var(--radius-full);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="calendar-day"]:hover:not([data-outside], [data-disabled])
+      > [data-slot="wall-calendar-day"]:not([data-marked]) {
+      background: var(--surface-hover);
+    }
+  }
+
+  [data-slot="calendar-day"][data-selected]
+    > [data-slot="wall-calendar-day"]:not([data-marked]) {
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1.5px var(--fg);
+  }
+
+  [data-slot="calendar-day"][data-today]:not([data-outside])
+    > [data-slot="wall-calendar-day"]:not([data-marked]) {
+    color: var(--surface);
+    background: var(--fg);
+  }
+
+  /* A mark is stuck on by hand, with the day on a tag at its corner. */
+  [data-slot="wall-calendar-mark"] {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+    box-sizing: border-box;
+    width: 1.8125rem;
+    height: 1.8125rem;
+    overflow: clip;
+    color: var(--fg);
+    background: var(--card-bg);
+    border-radius: 0.5rem;
+    box-shadow:
+      0 0 0 1px light-dark(oklch(0 0 0 / 6%), oklch(1 0 0 / 16%)),
+      0 1px 3px oklch(0 0 0 / 16%);
+    rotate: var(--mark-tilt);
+
+    & > svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* A second mark looks out from behind the first. */
+    &:nth-child(2) {
+      z-index: -1;
+      translate: 0.25rem -0.25rem;
+      rotate: calc(var(--mark-tilt) * -2);
+    }
+  }
+
+  [data-slot="calendar-day"][data-selected]
+    [data-slot="wall-calendar-mark"]:first-child {
+    outline: 1.5px solid var(--fg);
+    outline-offset: 1.5px;
+  }
+
+  [data-slot="wall-calendar-tag"] {
+    position: absolute;
+    inset-block-end: -0.1875rem;
+    inset-inline-end: -0.3125rem;
+    display: flex;
+    align-items: center;
+    padding-inline: 0.25rem;
+    color: var(--fg);
+    background: light-dark(
+      var(--card-bg),
+      color-mix(in oklab, var(--card-bg), white 14%)
+    );
+    border-radius: var(--radius-full);
+    box-shadow: 0 1px 2px oklch(0 0 0 / 18%);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 0.9375rem;
+
+    & svg {
+      width: 0.5625rem;
+      height: 0.5625rem;
+      margin-inline-end: 0.0625rem;
+      color: var(--success);
+      stroke-width: 2.5;
+    }
+  }
+
+  [data-slot="calendar-day"][data-today] [data-slot="wall-calendar-tag"] {
+    color: var(--surface);
+    background: var(--fg);
+  }
+}
