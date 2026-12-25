@@ -1,22 +1,76 @@
 import { Eases } from "@risinghq/ui/solid/docs";
 import Example from "../../src/shell/Example.astro";
+import Live from "../../src/shell/Live.astro";
+import Picker from "../../src/solid/demos/motion/picker.tsx";
+
+## Pick a motion
+
+Choose what moves. Each token holds a duration and the curve that suits it. Tune
+it if you need to, then copy the CSS.
+
+<Live name="motion/picker">
+  <Picker client:load />
+</Live>
+
+| Token               | For                            | Default           |
+| ------------------- | ------------------------------ | ----------------- |
+| `--motion-feedback` | A hover, a press, a colour     | `100ms`, `out`    |
+| `--motion-enter`    | Something appears              | `300ms`, `out`    |
+| `--motion-leave`    | Something goes away            | `150ms`, `out`    |
+| `--motion-move`     | Something changes place        | `300ms`, `in-out` |
+| `--motion-slide`    | A sheet or a panel             | `400ms`, `smooth` |
+| `--motion-land`     | A card is dropped or lands     | `400ms`, `spring` |
+| `--motion-pop`      | A small reward, such as a like | `480ms`, `bouncy` |
+
+The second value is the `--ease-*` curve.
+
+Give an opacity or a colour `--motion-feedback` or `--motion-enter`, even beside
+a spring. It cannot go past its end, so a spring on it only flickers.
+
+```css
+.card {
+  transition:
+    translate var(--motion-land),
+    opacity var(--motion-feedback);
+}
+```
+
+Set a `--motion-*` token on `:root` to change that move across your own styles.
+On one element, set the whole token there: a new `--duration-slow` on the
+element does not reach it. The kit's components read the durations and curves
+below.
+
+A time you write yourself runs under reduced motion too. Put it inside
+`@media (prefers-reduced-motion: no-preference)`, as the picker does.
 
 ## Easing and duration
 
 Every transition in the kit takes its curve and its duration from a token. Hover
 the curves to compare them.
 
-<Eases />
+<Eases
+  names={[
+    "ease-out",
+    "ease-in",
+    "ease-in-out",
+    "ease-smooth",
+    "ease-spring",
+    "ease-bouncy",
+  ]}
+/>
 
-| Token           | Default                          | For                          |
-| --------------- | -------------------------------- | ---------------------------- |
-| `--ease-out`    | `cubic-bezier(0.2, 0, 0, 1)`     | Entering and resting motion. |
-| `--ease-in`     | `cubic-bezier(0.4, 0, 1, 1)`     | A popup leaving.             |
-| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | A move between two places.   |
-| `--ease-spring` | `linear(…)`, a bounce of 0.2     | A panel or card that lands.  |
+| Token           | Default                          | For                              |
+| --------------- | -------------------------------- | -------------------------------- |
+| `--ease-out`    | `cubic-bezier(0.2, 0, 0, 1)`     | Entering and leaving.            |
+| `--ease-in`     | `cubic-bezier(0.4, 0, 1, 1)`     | A fall. On a control it is late. |
+| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | A move between two places.       |
+| `--ease-smooth` | `linear(…)`, no bounce           | A large surface.                 |
+| `--ease-spring` | `linear(…)`, a bounce of 0.2     | A panel or card that lands.      |
+| `--ease-bouncy` | `linear(…)`, a bounce of 0.4     | A small reward.                  |
 
 The durations are `--duration-fast` (`100ms`), `--duration` (`150ms`),
-`--duration-slow` (`300ms`) and `--duration-spring` (`400ms`).
+`--duration-slow` (`300ms`), `--duration-spring` (`400ms`) and
+`--duration-bouncy` (`480ms`).
 
 Set a token on `:root` to change it across the site, or on one element to change
 it there. A component with a motion of its own has tokens for it too, listed on
@@ -26,14 +80,25 @@ its page.
 
 These curves carry the names a motion editor gives them.
 
-<Eases names={["ease-easy", "ease-easy-in", "ease-easy-out", "ease-hold"]} />
+<Eases
+  names={[
+    "ease-easy",
+    "ease-easy-in",
+    "ease-easy-out",
+    "ease-overshoot",
+    "ease-anticipate",
+    "ease-hold",
+  ]}
+/>
 
-| Token             | Default                                | Behaviour                              |
-| ----------------- | -------------------------------------- | -------------------------------------- |
-| `--ease-easy`     | `cubic-bezier(0.333, 0, 0.667, 1)`     | Leaves slowly and lands slowly.        |
-| `--ease-easy-in`  | `cubic-bezier(0.167, 0.167, 0.667, 1)` | Leaves at full speed and lands slowly. |
-| `--ease-easy-out` | `cubic-bezier(0.333, 0, 0.833, 0.833)` | Leaves slowly and lands at full speed. |
-| `--ease-hold`     | `steps(1, end)`                        | Stays, then jumps at the end.          |
+| Token               | Default                                  | Behaviour                              |
+| ------------------- | ---------------------------------------- | -------------------------------------- |
+| `--ease-easy`       | `cubic-bezier(0.333, 0, 0.667, 1)`       | Leaves slowly and lands slowly.        |
+| `--ease-easy-in`    | `cubic-bezier(0.167, 0.167, 0.667, 1)`   | Leaves at full speed and lands slowly. |
+| `--ease-easy-out`   | `cubic-bezier(0.333, 0, 0.833, 0.833)`   | Leaves slowly and lands at full speed. |
+| `--ease-overshoot`  | `cubic-bezier(0.167, 0.167, 0.667, 1.5)` | Goes a tenth past its end and returns. |
+| `--ease-anticipate` | `cubic-bezier(0.333, -0.5, 0.667, 1)`    | Winds back a tenth before it leaves.   |
+| `--ease-hold`       | `steps(1, end)`                          | Stays, then jumps at the end.          |
 
 "In" is the way into a keyframe, so `--ease-easy-in` lands softly like
 `--ease-out`. Auto bezier needs the keyframes on both sides, so it comes with
@@ -41,33 +106,32 @@ These curves carry the names a motion editor gives them.
 
 ## Springs
 
-`--ease-spring` passes its end by 1.5% and settles. Pair it with
-`--duration-spring`.
+A spring keeps its shape at any duration, so a slower one changes only the
+duration. Another bounce needs another curve. `spring` makes it:
 
-```css
-.card {
-  transition: translate var(--duration-spring) var(--ease-spring);
+```ts
+import { motionAllowed } from "@risinghq/ui";
+import { spring } from "@risinghq/ui/spring";
+
+const { duration, easing } = spring({ duration: 300, bounce: 0.3 });
+
+if (motionAllowed()) {
+  card.animate({ translate: ["0 -4rem", "0 0"] }, { duration, easing });
 }
 ```
 
-The curve keeps its shape at any duration, so a slower spring changes only the
-duration. Another bounce needs another curve.
-[Motion](https://motion.dev/docs/spring) prints one as a duration and a
-`linear()`:
+For CSS, write it as `${duration}ms ${easing}`, or tune the picker above and
+copy the result.
 
-```js
-import { spring } from "motion";
+You give the time the move seems to take. You get the longer time until the
+spring is still, which is what CSS needs.
 
-String(spring({ keyframes: [0, 1], duration: 600, bounce: 0.35 }));
-```
-
-A component that moves from Motion to CSS keeps its timing with these values:
-
-| Motion transition                                | CSS                                         |
-| ------------------------------------------------ | ------------------------------------------- |
-| `{ type: "spring", duration: 0.4, bounce: 0.2 }` | `var(--duration-spring) var(--ease-spring)` |
-| `{ type: "spring", duration, bounce }`           | The printed duration and `linear()`         |
-| None, on `opacity` or a colour                   | `0.3s cubic-bezier(0.25, 0.1, 0.35, 1)`     |
+| Bounce | Feels like                                   |
+| ------ | -------------------------------------------- |
+| `0`    | Smooth. It never passes its end.             |
+| `0.2`  | A touch of weight. The default.              |
+| `0.4`  | Playful. It passes its end by a tenth.       |
+| `0.8`  | The most it takes. It swings back and forth. |
 
 ## Enter and exit
 

@@ -283,8 +283,17 @@ timing. All of it stops under reduced motion or `data-motion="off"`.
 A component's own motion is tuned with its tokens, set on the component or on
 anything around it: `--card-fan-duration`, `--page-turn-ease`,
 `--run-card-open-duration` and the rest are in the table on its page. Curves are
-tokens too: `--ease-out`, `--ease-spring`, and the keyframe presets
-`--ease-easy`, `--ease-easy-in`, `--ease-easy-out` and `--ease-hold`.
+tokens too: `--ease-out`, `--ease-smooth`, `--ease-spring`, `--ease-bouncy`, and
+the keyframe presets `--ease-easy`, `--ease-easy-in`, `--ease-easy-out`,
+`--ease-overshoot`, `--ease-anticipate` and `--ease-hold`.
+
+For a transition of your own, take a duration and its curve together, by what
+moves: `transition: translate var(--motion-land)`. The names are
+`--motion-feedback` (hover, press, colour), `--motion-enter`, `--motion-leave`,
+`--motion-move` (changes place), `--motion-slide` (a sheet), `--motion-land` (a
+card dropped) and `--motion-pop` (a small reward). Never put a spring on opacity
+or a colour. `spring({ duration, bounce })` from `@risinghq/ui/spring` makes any
+other spring.
 
 A hero that plays in on load sequences its parts with `--enter-delay`: the
 heading words through `data-stagger` on spans, then the actions, then the

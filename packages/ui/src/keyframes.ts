@@ -18,6 +18,10 @@ export type Interpolation =
   | "easy-ease-out"
   /** Passes through at a speed set by the keyframes on either side. */
   | "auto-bezier"
+  /** Goes a tenth past the keyframe and comes back, then leaves slowly. */
+  | "overshoot"
+  /** Slows to a stop at the keyframe, then winds back before it leaves. */
+  | "anticipate"
   /** Stays at this value until the next keyframe, then jumps. */
   | "hold";
 
@@ -45,6 +49,12 @@ type Handle = { influence: number; speed: number };
 
 const EASED = 1 / 3;
 const STRAIGHT = 1 / 6;
+
+/** How far a handle pulls past its keyframe. The curve goes a fifth as far. */
+const PULL = 0.5;
+
+/** The side on which each of these presets passes its keyframe. */
+const PASSES = { overshoot: "in", anticipate: "out" } as const;
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -80,6 +90,10 @@ function handle(
   const { ease = "linear", influence = EASED } = keys[i]!;
   if (ease === "auto-bezier") {
     return { influence: EASED, speed: speedThrough(keys, i) };
+  }
+  if (ease === "overshoot" || ease === "anticipate") {
+    const backwards = (-PULL * straight) / influence;
+    return { influence, speed: PASSES[ease] === side ? backwards : 0 };
   }
   if (ease === "easy-ease" || ease === `easy-ease-${side}`) {
     return { influence, speed: 0 };

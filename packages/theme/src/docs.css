@@ -879,6 +879,8 @@
   /* Each dot crosses its track on its curve while the list is hovered or
      focused, so the curves can be compared side by side. */
   .brand-motion {
+    --label: 10.5rem;
+
     display: grid;
     gap: var(--space-3);
     max-width: 32rem;
@@ -886,7 +888,7 @@
 
     & li {
       display: grid;
-      grid-template-columns: 7.5rem 1fr;
+      grid-template-columns: var(--label) 1fr;
       align-items: center;
       container-type: inline-size;
     }
@@ -903,7 +905,8 @@
     }
 
     &:is(:hover, :focus-visible) li::after {
-      translate: calc(100cqi - 7.5rem - 0.75rem);
+      /* A curve may pass either end by a tenth. */
+      translate: calc((100cqi - var(--label) - 0.75rem) * 0.9);
       transition: translate 900ms var(--track-ease);
     }
 

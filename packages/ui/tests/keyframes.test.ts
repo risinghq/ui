@@ -19,6 +19,10 @@ test.each<[Interpolation, Interpolation, string]>([
   ["easy-ease-out", "linear", "cubic-bezier(0.333, 0, 0.833, 0.833)"],
   ["easy-ease-in", "easy-ease-out", "linear"],
   ["hold", "easy-ease", "steps(1, end)"],
+  ["linear", "overshoot", "cubic-bezier(0.167, 0.167, 0.667, 1.5)"],
+  ["overshoot", "easy-ease", "cubic-bezier(0.333, 0, 0.667, 1)"],
+  ["anticipate", "easy-ease", "cubic-bezier(0.333, -0.5, 0.667, 1)"],
+  ["linear", "anticipate", "cubic-bezier(0.167, 0.167, 0.667, 1)"],
 ])("%s to %s is %s", (from, to, easing) => {
   const keys = [
     { at: 0, value: 0, ease: from },

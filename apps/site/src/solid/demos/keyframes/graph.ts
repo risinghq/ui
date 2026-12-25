@@ -15,11 +15,17 @@ function segment(
   easing: string,
 ) {
   if (easing.startsWith("steps")) return `H${to.x}V${to.y}`;
-  if (!easing.startsWith("cubic-bezier")) return `L${to.x} ${to.y}`;
 
-  const [x1, y1, x2, y2] = easing.match(/-?[\d.]+/g)!.map(Number);
+  const numbers = (easing.match(/-?[\d.]+/g) ?? []).map(Number);
   const along = (x: number, y: number) =>
     `${from.x + x * (to.x - from.x)} ${from.y + y * (to.y - from.y)}`;
+  if (easing.startsWith("linear(")) {
+    const last = numbers.length - 1;
+    return numbers.map((value, i) => `L${along(i / last, value)}`).join("");
+  }
+  if (!easing.startsWith("cubic-bezier")) return `L${to.x} ${to.y}`;
+
+  const [x1, y1, x2, y2] = numbers;
   return `C${along(x1!, y1!)} ${along(x2!, y2!)} ${to.x} ${to.y}`;
 }
 

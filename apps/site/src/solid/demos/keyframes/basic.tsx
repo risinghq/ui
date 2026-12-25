@@ -23,6 +23,8 @@ const presets = [
   { value: "easy-ease-in", label: "Easy ease in" },
   { value: "easy-ease-out", label: "Easy ease out" },
   { value: "auto-bezier", label: "Auto bezier" },
+  { value: "overshoot", label: "Overshoot" },
+  { value: "anticipate", label: "Anticipate" },
   { value: "hold", label: "Hold" },
 ];
 
@@ -66,7 +68,7 @@ export default function Basic() {
   return (
     <div class="stack" style={{ width: "min(100%, 27rem)" }}>
       <svg
-        viewBox={`-6 -6 ${GRAPH.width + 12} ${GRAPH.height + 12}`}
+        viewBox={`-6 -14 ${GRAPH.width + 12} ${GRAPH.height + 28}`}
         width="100%"
         role="img"
         aria-label="The value over time"

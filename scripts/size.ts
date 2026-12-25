@@ -33,6 +33,7 @@ const ENTRIES = {
   "world-clock": "packages/ui/src/world-clock.ts",
   lanes: "packages/ui/src/lanes.ts",
   keyframes: "packages/ui/src/keyframes.ts",
+  spring: "packages/ui/src/spring.ts",
   "run-card": "packages/ui/src/run-card.ts",
   "layout-motion": "packages/ui/src/layout-motion.ts",
   "page-turn": "packages/ui/src/page-turn.ts",

@@ -23,7 +23,7 @@ function entry(code: string): Plugin {
       id === ENTRY
         ? code
         : id === DOCS
-          ? "export const Demo = (props) => props.children;"
+          ? "export const Demo = (props) => props.children; export const CopyButton = () => null;"
           : null,
   };
 }

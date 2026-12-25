@@ -996,10 +996,10 @@
       opacity: 0;
     }
 
-    /* A popup leaves faster than it came, accelerating away. */
+    /* A popup leaves faster than it came. */
     &[data-ending-style] {
       transition-duration: var(--duration-fast);
-      transition-timing-function: var(--ease-in);
+      transition-timing-function: var(--ease-out);
     }
   }
 

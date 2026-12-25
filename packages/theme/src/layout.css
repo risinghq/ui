@@ -287,8 +287,8 @@
         var(--nav-panel-ease, var(--ease-out));
 
       transition:
-        opacity var(--_close) var(--ease-in),
-        translate var(--_close) var(--ease-in),
+        opacity var(--_close) var(--ease-out),
+        translate var(--_close) var(--ease-out),
         visibility 0s var(--_close);
 
       & a {
@@ -339,8 +339,8 @@
           opacity: 0;
           translate: calc(-1 * var(--drawer-distance, 1.5rem)) 0;
           transition:
-            opacity var(--_close) var(--ease-in),
-            translate var(--_close) var(--ease-in);
+            opacity var(--_close) var(--ease-out),
+            translate var(--_close) var(--ease-out);
 
           &:dir(rtl) {
             translate: var(--drawer-distance, 1.5rem) 0;

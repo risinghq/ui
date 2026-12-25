@@ -57,6 +57,11 @@
   --ease-easy-in: var(--ease-easy-in);
   --ease-easy-out: var(--ease-easy-out);
   --ease-hold: var(--ease-hold);
+  --ease-overshoot: var(--ease-overshoot);
+  --ease-anticipate: var(--ease-anticipate);
+  --ease-smooth: var(--ease-smooth);
+  --ease-spring: var(--ease-spring);
+  --ease-bouncy: var(--ease-bouncy);
 
   --color-surface: var(--surface);
   --color-surface-sunken: var(--surface-sunken);
