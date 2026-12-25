@@ -39,6 +39,7 @@ const ENTRIES = {
   "page-turn": "packages/ui/src/page-turn.ts",
   "wall-calendar": "packages/ui/src/wall-calendar.ts",
   "card-fan": "packages/ui/src/card-fan.ts",
+  "progress-button": "packages/ui/src/progress-button.ts",
 };
 
 async function measure(entry: string): Promise<number> {

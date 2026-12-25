@@ -1,0 +1,615 @@
+/* The look of ProgressButton. @risinghq/ui/progress-button sets data-state on
+   the root ("busy", "done", or none at rest), --value from 0 to 100, and
+   --width, the button's own width.
+
+   The box that changes is as wide as the bar at all times, and a clip-path
+   cuts the button, the bar and the disc out of it. So a change paints one
+   element and lays out none. The label is one row in one place, moved by its
+   translate alone.
+
+   A site sets the --progress-button-* tokens on the button or on anything
+   around it. The rules read them through the --_ names, which hold the
+   defaults. */
+@import "./visually-hidden.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="progress-button"] {
+    --_time: var(--progress-button-duration, 585ms);
+    /* A spring of 400 ms with a bounce of 0.3. */
+    --_ease: var(
+      --progress-button-ease,
+      linear(
+        0,
+        0.061,
+        0.202,
+        0.374,
+        0.545,
+        0.696,
+        0.818,
+        0.91,
+        0.974,
+        1.014,
+        1.036,
+        1.045,
+        1.045,
+        1.04,
+        1.033,
+        1.025,
+        1.017,
+        1.011,
+        1.006,
+        1.002,
+        1,
+        0.999,
+        0.998,
+        0.998,
+        1
+      )
+    );
+    --_fade: var(--progress-button-fade, 180ms);
+    --_height: var(--progress-button-height, var(--control-lg));
+    --_track: var(--progress-button-track, calc(var(--_height) * 0.25));
+    --_padding: var(--progress-button-padding, 1.6em);
+    --_drop: var(--progress-button-drop, calc(var(--_track) / 2 + 1.35em));
+    --_blur: blur(var(--progress-button-blur, 0.2em));
+    --_bg: var(
+      --progress-button-bg,
+      light-dark(
+        color-mix(in oklch, var(--fg) 6%, var(--surface)),
+        color-mix(in oklch, var(--fg) 14%, var(--surface))
+      )
+    );
+    --_fg: var(--progress-button-fg, var(--fg));
+    --_fill: var(--progress-button-fill, var(--primary));
+    --_on-fill: var(--progress-button-on-fill, var(--on-primary));
+    /* Room around the shape for a spring that passes its end. */
+    --_room: 0.5em;
+    /* Where the button sits along the bar, from 0 at the left to 1. */
+    --_at: 0.5;
+    /* 1 fills to the right, -1 to the left. */
+    --_forward: 1;
+    position: relative;
+    isolation: isolate;
+    display: inline-grid;
+    grid-template-columns: minmax(
+      min-content,
+      var(--progress-button-width, 14em)
+    );
+    justify-items: center;
+    /* A stretched root would pull the bar past its width. */
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    /* The label's room under the bar, kept so nothing below moves. */
+    padding-block-end: max(0px, var(--_drop) + 0.7em - var(--_height) / 2);
+    color: var(--_fg);
+    font-size: var(--progress-button-size, var(--text-sm));
+    font-weight: var(--label-weight);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  [data-slot="progress-button"][data-align="start"] {
+    --_at: 0;
+    justify-items: start;
+  }
+
+  [data-slot="progress-button"][data-align="end"] {
+    --_at: 1;
+    justify-items: end;
+  }
+
+  [data-slot="progress-button"]:dir(rtl) {
+    --_forward: -1;
+
+    &[data-align="start"] {
+      --_at: 1;
+    }
+
+    &[data-align="end"] {
+      --_at: 0;
+    }
+  }
+
+  [data-slot="progress-button-control"] {
+    block-size: var(--_height);
+    margin: 0;
+    padding: 0 var(--_padding);
+    border: 0;
+    border-radius: calc(var(--_height) / 2);
+    background: var(--_bg);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="progress-button"]:has(:disabled) {
+    opacity: 0.5;
+  }
+
+  /* Until it is measured the button paints itself. After that it is only the
+     name and the target, under the shape. */
+  [data-slot="progress-button"][data-ready]
+    [data-slot="progress-button-control"] {
+    background: none;
+    box-shadow: none;
+
+    & > span {
+      opacity: 0;
+    }
+  }
+
+  [data-slot="progress-button"]:not([data-ready])
+    :is(
+      [data-slot="progress-button-shape"],
+      [data-slot="progress-button-text"]
+    ) {
+    display: none;
+  }
+
+  /* The shape */
+
+  [data-slot="progress-button-shape"] {
+    --_spare: calc(100% - 2 * var(--_room) - var(--width));
+    position: absolute;
+    inset: calc(var(--_room) * -1);
+    inset-block-end: auto;
+    block-size: calc(var(--_height) + 2 * var(--_room));
+    overflow: hidden;
+    background: var(--_bg);
+    pointer-events: none;
+    transform-origin: calc(
+        var(--_room) + (100% - 2 * var(--_room)) * var(--_at)
+      )
+      50%;
+    clip-path: inset(
+      var(--_room) calc(var(--_room) + var(--_spare) * (1 - var(--_at)))
+        var(--_room) calc(var(--_room) + var(--_spare) * var(--_at)) round
+        calc(var(--_height) / 2)
+    );
+    transition:
+      clip-path var(--_time) var(--_ease),
+      scale var(--_time) var(--_ease),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  [data-slot="progress-button"][data-state="busy"]
+    [data-slot="progress-button-shape"] {
+    clip-path: inset(
+      calc(50% - var(--_track) / 2) var(--_room) round calc(var(--_height) / 2)
+    );
+  }
+
+  [data-slot="progress-button"][data-state="done"]
+    [data-slot="progress-button-shape"] {
+    --_spare: calc(100% - 2 * var(--_room) - var(--_height));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="progress-button"]:not([data-state]):has(
+        [data-slot="progress-button-control"]:enabled:hover
+      )
+      [data-slot="progress-button-shape"] {
+      background: color-mix(in oklch, var(--_fg) 4%, var(--_bg));
+    }
+  }
+
+  /* It swells under the press, and the change starts from there. */
+  [data-slot="progress-button"]:not([data-state]):has(
+      [data-slot="progress-button-control"]:enabled:active
+    )
+    [data-slot="progress-button-shape"] {
+    scale: var(--progress-button-press, 1.05);
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* The fill is the bar's height while the bar shows, for a round end, and the
+     whole box once it is done. */
+  [data-slot="progress-button-fill"] {
+    position: absolute;
+    inset: 0 var(--_room);
+    background: var(--_fill);
+    clip-path: inset(calc(50% - var(--_track) / 2) 0 round var(--_height));
+    opacity: 0;
+    translate: calc(-101% * var(--_forward)) 0;
+    transition:
+      opacity var(--_fade) linear,
+      clip-path 0s var(--_fade),
+      translate 0s var(--_fade);
+  }
+
+  [data-slot="progress-button"][data-state] [data-slot="progress-button-fill"] {
+    opacity: 1;
+    /* At 0 it stays out of the room a spring opens past the bar's end. */
+    translate: calc(
+        (var(--value) / 100 - 1) * (100% + var(--_room)) * var(--_forward)
+      )
+      0;
+    transition:
+      opacity var(--_fade) linear calc(var(--_time) * 0.4),
+      translate var(--progress-button-step, 250ms) linear,
+      clip-path var(--_time) var(--_ease);
+  }
+
+  [data-slot="progress-button"][data-state="done"]
+    [data-slot="progress-button-fill"] {
+    clip-path: inset(0 0 round 0px);
+  }
+
+  /* Work of unknown length: a piece that crosses the bar. */
+  [data-slot="progress-button"][data-state="busy"][data-indeterminate]
+    [data-slot="progress-button-shape"]::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - var(--_track) / 2) auto calc(50% - var(--_track) / 2)
+      var(--_room);
+    inline-size: 40%;
+    border-radius: var(--_track);
+    background: var(--_fill);
+    translate: 75% 0;
+  }
+
+  [data-slot="progress-button"][data-indeterminate]
+    [data-slot="progress-button-value"] {
+    display: none;
+  }
+
+  /* The label */
+
+  [data-slot="progress-button-text"] {
+    position: absolute;
+    inset-block-start: 0;
+    left: calc(100% * var(--_at));
+    display: flex;
+    align-items: center;
+    block-size: var(--_height);
+    pointer-events: none;
+    white-space: pre;
+    /* At rest the first label is centred in the button, wherever the longer row
+       would sit. */
+    translate: calc(var(--width) * var(--_at) * -1 + var(--_padding)) 0;
+    transition:
+      translate var(--_time) var(--_ease),
+      color var(--_fade) linear,
+      opacity var(--_fade) linear calc(var(--_fade) * 0.45),
+      filter var(--_fade) linear calc(var(--_fade) * 0.45);
+  }
+
+  /* The row reads as its own words do, whatever the page around it does. */
+  [data-slot="progress-button"] [data-slot="progress-button-text"]:dir(rtl) {
+    left: auto;
+    right: calc(100% * (1 - var(--_at)));
+    translate: calc(var(--width) * (1 - var(--_at)) - var(--_padding)) 0;
+  }
+
+  [data-slot="progress-button"][data-state="busy"]
+    [data-slot="progress-button-text"] {
+    color: var(--progress-button-busy-fg, var(--fg-muted));
+    translate: calc(-100% * var(--_at)) var(--_drop);
+  }
+
+  [data-slot="progress-button"][data-state="busy"]
+    [data-slot="progress-button-text"]:dir(rtl) {
+    translate: calc(100% * (1 - var(--_at))) var(--_drop);
+  }
+
+  /* It blurs away where it is, and goes back to its place unseen. */
+  [data-slot="progress-button"][data-state="done"]
+    [data-slot="progress-button-text"] {
+    opacity: 0;
+    filter: var(--_blur);
+    transition:
+      opacity calc(var(--_fade) * 1.4) linear,
+      filter calc(var(--_fade) * 1.4) linear,
+      translate 0s calc(var(--_fade) * 1.4),
+      color 0s calc(var(--_fade) * 1.4);
+  }
+
+  [data-slot="progress-button-tail"] {
+    position: relative;
+  }
+
+  [data-slot="progress-button-from"] {
+    position: absolute;
+    inset-inline-start: 0;
+    transition:
+      opacity var(--_fade) linear,
+      filter var(--_fade) linear,
+      translate var(--_time) var(--_ease);
+  }
+
+  [data-slot="progress-button"][data-state="busy"]
+    [data-slot="progress-button-from"] {
+    opacity: 0;
+    filter: var(--_blur);
+    /* As far up as the label goes down, so it stays behind in the shape. */
+    translate: 0 calc(var(--_drop) * -1 - 0.15em);
+  }
+
+  [data-slot="progress-button-letter"],
+  [data-slot="progress-button-value"] {
+    display: inline-block;
+    opacity: 0;
+    transition: opacity var(--_fade) var(--ease-out);
+  }
+
+  [data-slot="progress-button-letter"] {
+    filter: var(--_blur);
+    translate: 0 0.5em;
+    transition:
+      opacity var(--_fade) var(--ease-out),
+      filter var(--_fade) var(--ease-out),
+      translate var(--_fade) var(--ease-out);
+  }
+
+  [data-slot="progress-button"][data-state="busy"]
+    :is(
+      [data-slot="progress-button-letter"],
+      [data-slot="progress-button-value"]
+    ) {
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+  }
+
+  [data-slot="progress-button"][data-state="busy"]
+    [data-slot="progress-button-letter"] {
+    transition-delay: calc(
+      var(--_time) * 0.2 + var(--index) * var(--progress-button-stagger, 50ms)
+    );
+  }
+
+  [data-slot="progress-button"][data-state="done"]
+    :is(
+      [data-slot="progress-button-from"],
+      [data-slot="progress-button-letter"],
+      [data-slot="progress-button-value"]
+    ) {
+    transition: all 0s calc(var(--_fade) * 1.4);
+  }
+
+  /* The number */
+
+  [data-slot="progress-button-value"] {
+    margin-inline-start: 0.35em;
+    color: var(--_fg);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+  }
+
+  [data-slot="progress-button-digit"] {
+    display: inline-grid;
+  }
+
+  [data-slot="progress-button-face"] {
+    grid-area: 1 / 1;
+
+    &[data-old] {
+      opacity: 0;
+    }
+  }
+
+  /* The tick and the dots */
+
+  [data-slot="progress-button-disc"] {
+    position: absolute;
+    top: var(--_room);
+    left: calc(
+      var(--_room) + (100% - 2 * var(--_room) - var(--_height)) * var(--_at)
+    );
+    inline-size: var(--_height);
+    block-size: var(--_height);
+    color: var(--_on-fill);
+    opacity: 0;
+    transition: opacity var(--_fade) linear calc(var(--_fade) * 0.35);
+  }
+
+  [data-slot="progress-button"][data-state="done"]
+    [data-slot="progress-button-disc"] {
+    opacity: 1;
+    transition: none;
+  }
+
+  [data-slot="progress-button-tick"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--progress-button-tick-width, 2);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    filter: var(--_blur);
+    transition:
+      opacity var(--_fade) linear calc(var(--_fade) * 0.35),
+      filter var(--_fade) linear calc(var(--_fade) * 0.35);
+  }
+
+  [data-slot="progress-button"][data-state="done"]
+    [data-slot="progress-button-tick"] {
+    opacity: 1;
+    filter: none;
+    transition-delay: calc(var(--_time) * 0.1);
+  }
+
+  [data-slot="progress-button-dot"] {
+    --_width: calc(var(--_height) * var(--size));
+    position: absolute;
+    top: calc(50% - var(--_width) / 2);
+    left: calc(50% - var(--_width) / 2);
+    inline-size: var(--_width);
+    block-size: var(--_width);
+    border-radius: 50%;
+    background: currentcolor;
+    opacity: 0;
+  }
+
+  /* The focus ring follows the shape, which the clip would cut it from. */
+  [data-slot="progress-button"][data-ready]:has(
+      [data-slot="progress-button-control"]:focus-visible
+    )::after {
+    --_ring: var(--width);
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc((100% - var(--_ring)) * var(--_at));
+    inline-size: var(--_ring);
+    block-size: var(--_height);
+    border-radius: calc(var(--_height) / 2);
+    box-shadow: var(--focus-ring);
+    pointer-events: none;
+  }
+
+  [data-slot="progress-button"][data-state="busy"]:has(
+      [data-slot="progress-button-control"]:focus-visible
+    )::after {
+    --_ring: 100%;
+    top: calc((var(--_height) - var(--_track)) / 2);
+    block-size: var(--_track);
+  }
+
+  [data-slot="progress-button"][data-state="done"]:has(
+      [data-slot="progress-button-control"]:focus-visible
+    )::after {
+    --_ring: var(--_height);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) {
+      & [data-slot="progress-button-face"][data-new] {
+        animation: rising-digit-in var(--progress-button-roll, 330ms)
+          var(--ease-out) backwards;
+      }
+
+      & [data-slot="progress-button-face"][data-old] {
+        animation: rising-digit-out var(--progress-button-roll, 330ms)
+          var(--ease-out) backwards;
+      }
+
+      &
+        [data-slot="progress-button-digit"]:first-child
+        > [data-slot="progress-button-face"] {
+        animation-delay: calc(var(--progress-button-roll, 330ms) * 0.15);
+      }
+
+      & [data-slot="progress-button-dot"] {
+        --_burst: var(--progress-button-burst, 900ms);
+        animation:
+          rising-dot-fly var(--_burst) cubic-bezier(0.1, 0.6, 0.4, 1)
+            calc(var(--_time) * 0.38),
+          rising-dot-fade var(--_burst) linear calc(var(--_time) * 0.38);
+      }
+
+      &
+        [data-slot="progress-button"][data-state="busy"][data-indeterminate]
+        [data-slot="progress-button-shape"]::before {
+        animation: rising-bar-cross var(--progress-button-loop, 1.4s)
+          var(--ease-in-out) infinite;
+      }
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root [data-slot="progress-button"] [data-slot][data-slot] {
+      transition: none;
+    }
+  }
+
+  :root[data-motion="off"] [data-slot="progress-button"] [data-slot] {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="progress-button"] {
+      --_bg: ButtonFace;
+      --_fg: ButtonText;
+      --_fill: Highlight;
+      --_on-fill: HighlightText;
+    }
+
+    [data-slot="progress-button-shape"] {
+      forced-color-adjust: none;
+    }
+
+    [data-slot="progress-button"][data-state="busy"] {
+      --_bg: color-mix(in srgb, ButtonText 25%, ButtonFace);
+    }
+
+    [data-slot="progress-button"]:not([data-state])
+      [data-slot="progress-button-control"] {
+      outline: 1px solid ButtonText;
+    }
+  }
+
+  @keyframes rising-digit-in {
+    from {
+      opacity: 0;
+      filter: blur(0.12em);
+      translate: 0 0.55em;
+    }
+  }
+
+  @keyframes rising-digit-out {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+      filter: blur(0.12em);
+      translate: 0 -0.55em;
+    }
+  }
+
+  @keyframes rising-dot-fly {
+    from {
+      translate: 0 0;
+    }
+
+    to {
+      translate: calc(var(--_height) * var(--x)) calc(var(--_height) * var(--y));
+    }
+  }
+
+  @keyframes rising-dot-fade {
+    0%,
+    30% {
+      opacity: 0.85;
+      scale: 1;
+    }
+
+    100% {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+
+  @keyframes rising-bar-cross {
+    from {
+      translate: -100% 0;
+    }
+
+    to {
+      translate: 250% 0;
+    }
+  }
+}
