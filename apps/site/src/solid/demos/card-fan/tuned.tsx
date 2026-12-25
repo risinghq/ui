@@ -17,10 +17,14 @@ const albums = [
 
 const curves = [
   { value: "var(--ease-spring)", label: "Spring" },
+  { value: "var(--ease-smooth)", label: "Smooth spring" },
+  { value: "var(--ease-bouncy)", label: "Bouncy spring" },
   { value: "var(--ease-out)", label: "Ease out" },
   { value: "var(--ease-easy)", label: "Easy ease" },
   { value: "var(--ease-easy-in)", label: "Easy ease in" },
   { value: "var(--ease-easy-out)", label: "Easy ease out" },
+  { value: "var(--ease-overshoot)", label: "Overshoot" },
+  { value: "var(--ease-anticipate)", label: "Anticipate" },
   { value: "var(--ease-hold)", label: "Hold" },
 ];
 

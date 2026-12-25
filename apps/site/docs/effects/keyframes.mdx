@@ -60,6 +60,8 @@ returns the frames alone, for `element.animate`.
 | `easy-ease-in`  | Slows to a stop         | Constant speed          |
 | `easy-ease-out` | Constant speed          | Leaves slowly           |
 | `auto-bezier`   | Passes through smoothly | Passes through smoothly |
+| `overshoot`     | Passes it, comes back   | Leaves slowly           |
+| `anticipate`    | Slows to a stop         | Winds back, then leaves |
 | `hold`          | As the one before sets  | Stays, then jumps       |
 
 "In" and "out" are the sides of a keyframe, as in a motion editor. CSS names
@@ -68,6 +70,9 @@ them for the whole move, so `easy-ease-in` lands softly like the CSS `ease-out`.
 `influence` sets how much of the time to its neighbour an eased side takes, from
 0 to 1. It is a third by default. A higher one makes a sharper move with a
 longer rest.
+
+`overshoot` and `anticipate` go a tenth of the distance past the keyframe. Use
+them on a position or a size. An opacity cannot go past its end.
 
 A move with two moments needs no script. The same presets are
 [easing tokens](/foundations/motion/#keyframe-presets).

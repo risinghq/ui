@@ -122,7 +122,7 @@
 
     &[data-ending-style] {
       transition-duration: var(--nav-panel-exit, var(--duration-fast));
-      transition-timing-function: var(--ease-in);
+      transition-timing-function: var(--ease-out);
     }
   }
 
