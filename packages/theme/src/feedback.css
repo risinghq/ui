@@ -139,6 +139,7 @@
       & [data-slot="swap-item"] {
         transition-property: opacity, scale, translate, filter, visibility;
         transition-duration: var(--swap-duration);
+        transition-delay: var(--swap-delay, 0ms);
         transition-timing-function: var(--swap-ease);
       }
 

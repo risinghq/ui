@@ -51,6 +51,12 @@ function billsOf(month: string) {
   });
 }
 
+function monthsFrom(month: string, count: number) {
+  const first = new Date(`${month}-01T00:00:00Z`);
+  first.setUTCMonth(first.getUTCMonth() + count);
+  return first.toISOString().slice(0, 7);
+}
+
 function caption(month: string) {
   if (month === THIS_MONTH) return "Left this month";
   const name = show(`${month}-01`, { month: "long" });
@@ -58,10 +64,12 @@ function caption(month: string) {
 }
 
 export default function Subscriptions() {
-  const [months, setMonths] = createSignal([THIS_MONTH]);
+  const [month, setMonth] = createSignal(THIS_MONTH);
   const [order, setOrder] = createSignal<string | null>("date");
-  const month = () => months().at(-1)!;
   const bills = () => billsOf(month());
+
+  // The captions either side are ready, so the next one has a state to fade from.
+  const captions = () => [-1, 0, 1].map((count) => monthsFrom(month(), count));
 
   // This month lists what is still to come; any other lists all of it.
   const listed = () => {
@@ -79,8 +87,9 @@ export default function Subscriptions() {
         width: "100%",
         "max-width": "21rem",
         "margin-inline": "auto",
-        // The total answers once the page is out of its way.
+        // The total and its caption answer once the page is out of their way.
         "--roll-delay": "700ms",
+        "--swap-delay": "700ms",
       }}
     >
       <Stat
@@ -91,7 +100,7 @@ export default function Subscriptions() {
         }}
         label={
           <Swap value={month()} movement="blur">
-            <For each={months()}>
+            <For each={captions()}>
               {(shown) => <SwapItem value={shown}>{caption(shown)}</SwapItem>}
             </For>
           </Swap>
@@ -102,7 +111,7 @@ export default function Subscriptions() {
       <WallCalendar
         label="Subscriptions"
         month={month()}
-        onMonthChange={(next) => setMonths([month(), next])}
+        onMonthChange={setMonth}
         today={TODAY}
         weekStartsOn={1}
         marks={bills()}
