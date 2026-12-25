@@ -6,12 +6,12 @@
  * `?inline` fails the build: every sheet enters as a plain import. Dev accepts
  * them, since it prunes nothing.
  */
-import { transform } from "lightningcss";
 import type { Plugin } from "vite";
 
 import { INTRO_SCRIPT } from "../../theme/src/intro.ts";
 import { ON_VIEW_SCRIPT } from "../../theme/src/on-view.ts";
 import { prefsPrePaint } from "../../theme/src/prefs.ts";
+import { compileMapped, type Mapped } from "./compile-mapped.ts";
 import { uiVisitor } from "./index.ts";
 
 export interface UiPluginOptions {
@@ -68,28 +68,22 @@ const PINNED = /data-(?:theme|context)/;
 // sheets, so the last result for each sheet is shared across plugin instances.
 // It carries its source map: without one, a browser and every tool that reads a
 // rule in dev lose the file and line that wrote it.
-interface Pinned {
-  code: string;
-  map: string;
-}
-const pinnedSheets = new Map<string, { source: string; pinned: Pinned }>();
+const pinnedSheets = new Map<string, { source: string; pinned: Mapped }>();
 
 function pin(
   id: string,
   source: string,
   options: UiPluginOptions,
   onBrandInTokens: (names: string[]) => void,
-): Pinned {
+): Mapped {
   const key = JSON.stringify([options.theme, options.context, id]);
   const last = pinnedSheets.get(key);
   if (last?.source === source) return last.pinned;
-  const { code, map } = transform({
-    filename: id,
-    code: Buffer.from(source),
-    sourceMap: true,
-    visitor: uiVisitor({ ...options, prune: false, onBrandInTokens }),
-  });
-  const pinned = { code: code.toString(), map: map!.toString() };
+  const pinned = compileMapped(
+    id,
+    source,
+    uiVisitor({ ...options, prune: false, onBrandInTokens }),
+  );
   pinnedSheets.set(key, { source, pinned });
   return pinned;
 }

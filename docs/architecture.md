@@ -14,12 +14,13 @@ The package exports TypeScript and CSS source; the consumer's build compiles it.
 The `./build` and `./vite` entries are the exception: they run in Node from the
 consumer's `node_modules`, where Node strips no types, so
 [`tsdown.config.ts`](../tsdown.config.ts) compiles them to `packages/build/dist`
-when the package is packed. Every dependency (the frameworks, the `@ui-sdk`
-packages, the font packages, lightningcss and Tailwind) is an optional peer, so
-a consumer installs only what its imports use; the root's dev dependencies hold
-them all for the site and the tests. Source inside `packages/` imports its
-siblings by the package name, such as `@risinghq/ui/fluid`, which resolves to
-the root through the `exports` map.
+when the package is packed. What a consumer chooses (the frameworks, the
+`@ui-sdk` packages, the font packages, lightningcss and Tailwind) is an optional
+peer, so it installs only what its imports use; the root's dev dependencies hold
+them all for the site and the tests. The one plain dependency is the source map
+codec of the `./vite` plugin. Source inside `packages/` imports its siblings by
+the package name, such as `@risinghq/ui/fluid`, which resolves to the root
+through the `exports` map.
 
 The root's one workspace is `apps/*`:
 
@@ -182,6 +183,9 @@ sheet with `?inline`. Its `transform` hook runs after Vite compiles a sheet, and
 folds any sheet that names `data-theme` or `data-context` with `prune: false`.
 It keeps the last result per sheet across plugin instances, so Astro's
 environments and repeated builds in one process compile each sheet once.
+[`compile-mapped.ts`](../packages/build/src/compile-mapped.ts) compiles the
+sheet for it with a source map, so the browser and other tools find the file and
+line of each rule.
 
 [`packages/build/src/prune.ts`](../packages/build/src/prune.ts) prunes the
 sheets of one build against the words the build uses, plus the `var()` reads of
