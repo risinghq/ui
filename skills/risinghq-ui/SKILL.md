@@ -16,6 +16,10 @@ description:
 A scene draws into a canvas; a shot films the markup inside it. The project
 imports both from the `@risinghq/ui` package and does not copy its files.
 
+Before you build a new page, settle its first screen, typeface, colours and main
+picture. The package gives the page its controls, states and tokens. It does not
+choose a composition.
+
 ## Install
 
 ```sh
