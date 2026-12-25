@@ -152,8 +152,11 @@ sheet once and plans which rules and custom properties live:
    `:root`; one with another value, or one that excludes `<html>`, is dead. A
    class, type or `data-*` name the content files never name is dead. A script
    names a prefix it builds on, as in `` `pin-${kind}` ``, and an attribute it
-   sets by `dataset` key. Arguments of `:not()`, `:is()` and `:has()` stay, so
-   specificity holds.
+   sets by `dataset` key. A slot is stricter, since `label` or `switch` is a
+   plain word in every bundle: it counts only as a value of `data-slot`. Once a
+   script computes a slot, any whole string can name it. Of the arguments of
+   `:not()`, `:is()` and `:has()` that match nothing, only one that sets the
+   specificity stays.
 2. A `:root` custom property that a later unconditional `:root` rule in the same
    layer sets again is dropped, and so is a layered one that an unconditional,
    unlayered `:root` rule sets.

@@ -55,8 +55,10 @@ export function addMarkupWords(words: Set<string>, html: string): void {
     words.add(name!.toLowerCase());
     for (const [, key, ...values] of attributes!.matchAll(ATTRIBUTE)) {
       words.add(key!.toLowerCase());
-      if (!PROSE.has(key!.toLowerCase()))
-        addWords(words, values.find((v) => v !== undefined) ?? "");
+      const value = values.find((v) => v !== undefined) ?? "";
+      if (!PROSE.has(key!.toLowerCase())) addWords(words, value);
+      if (key!.toLowerCase() === "data-slot")
+        addWords(words, `data-slot="${value}"`);
     }
   }
 }

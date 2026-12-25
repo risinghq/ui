@@ -81,14 +81,29 @@ const STRING = /(["'`])([\w-]+)\1/g;
 const PREFIX = /(?<![\w-])([A-Za-z][\w-]*-)\$\{/g;
 const DATASET = /\bdataset(?:\.|\[["'`])([A-Za-z]\w*)/g;
 const KEY = /([A-Za-z][\w-]*)["'`]?\s*:/g;
+// Where a text names the slot attribute. `[data-slot` opens a CSS selector.
+const SLOT = /(?<!\[)data-slot(?![\w-])|\bdataset\.slot\b/g;
+// What follows it: `"button"` after `=`, `:` or `,`, or markup's bare `=button`.
+const SLOT_VALUE =
+  /^(?:\\?["'`]?\]?\s*[=:,]\s*(\\?["'`])([\w-]+)\1|=([\w-]+)(?=[\s>/]))/;
+const SLOT_READ = /^\\?["'`]\s*\)/;
+/** Stands for a slot set to something other than a literal. */
+const ANY_SLOT = "data-slot=";
 
 /**
  * Adds every word of a text, and each whole string literal and each template
  * prefix again as `"name`: a script can join either into a longer name at
  * runtime. An object key is added again as `name:`, since @ui-sdk names its
- * parts by key.
+ * parts by key. The value of a slot is added again as `data-slot=name`.
  */
 export function addWords(words: Set<string>, text: string): void {
+  for (const { index, 0: name } of text.matchAll(SLOT)) {
+    const start = index + name.length;
+    const rest = text.slice(start, start + 80);
+    if (SLOT_READ.test(rest)) continue;
+    const [, , quoted, bare] = SLOT_VALUE.exec(rest) ?? [];
+    words.add(ANY_SLOT + (quoted ?? bare ?? ""));
+  }
   for (const word of text.match(WORD) ?? []) words.add(word);
   for (const [, , name] of text.matchAll(STRING)) words.add(`"${name}`);
   for (const [, key] of text.matchAll(KEY)) words.add(`${key}:`);
@@ -330,30 +345,32 @@ const isTag = (selector: Selector, tag: string) =>
   selector[0]?.type === "type" &&
   selector[0].name === tag;
 
-/**
- * Whether the content holds a name, or the start of one that a script finishes
- * at runtime. `data-` starts every data attribute and proves nothing alone, so
- * the rest of the name has to appear as well.
- */
-function isNamed(name: string, words: Words): boolean {
-  if (words.has(name)) return true;
+/** Whether the content holds the start of a name that a script finishes at runtime. */
+function isStarted(name: string, words: Words): boolean {
   for (let cut = name.indexOf("-"); cut > 0; cut = name.indexOf("-", cut + 1)) {
     const prefix = name.slice(0, cut + 1);
     if (!words.has(`"${prefix}`)) continue;
+    // `data-` starts every data attribute and proves nothing alone, so the
+    // rest of the name has to appear as well.
     if (prefix !== "data-" || words.has(name.slice(cut + 1))) return true;
   }
   return false;
 }
 
+const isNamed = (name: string, words: Words) =>
+  words.has(name) || isStarted(name, words);
+
 /**
- * Whether the content can produce a slot name. @ui-sdk joins a component's
- * name and a part key at runtime (`"command"` and `item-icon` give
- * `command-item-icon`), so a bundle holds the two halves and never the whole.
- * The part has to be a key or a string: as a bare word, `label` or `content`
- * is in every bundle.
+ * Whether the content can set a slot. `label`, `switch` and `progress` are in
+ * every bundle as plain words, so a slot counts only as a value of `data-slot`.
+ * Once a script computes one, any whole string can be the name, and so can the
+ * two halves @ui-sdk joins: `"command"` and the key or string `item-icon` give
+ * `command-item-icon`.
  */
 function slotNamed(slot: string, words: Words): boolean {
-  if (isNamed(slot, words)) return true;
+  if (words.has(ANY_SLOT + slot)) return true;
+  if (!words.has(ANY_SLOT)) return false;
+  if (words.has(`"${slot}`) || isStarted(slot, words)) return true;
   for (let cut = slot.indexOf("-"); cut > 0; cut = slot.indexOf("-", cut + 1)) {
     if (!words.has(`"${slot.slice(0, cut)}`)) continue;
     const part = slot.slice(cut + 1);
@@ -409,6 +426,15 @@ function compileSelector(
     } else if (part.type === "pseudo-class" && ANY_OF.has(part.kind)) {
       const inner = (part as { selectors: Selector[] }).selectors;
       const where = part.kind === "where";
+      // `:where()` adds no specificity, so one that matches everything says
+      // nothing. Alone in its compound it is what the compound matches.
+      const alone = !out.length || out.at(-1)!.type === "combinator";
+      if (
+        where &&
+        !alone &&
+        inner.some((s) => excludesNothing(s, pinned, words))
+      )
+        continue;
       const selectors = pruneArguments(inner, where, pinned, words);
       if (!selectors.length) return null;
       out.push({ ...part, selectors } as SelectorComponent);
@@ -434,11 +460,27 @@ function compileSelector(
   return compoundOk() ? out : null;
 }
 
+/** Whether a selector is one `:not()` whose every argument matches nothing. */
+function excludesNothing(
+  selector: Selector,
+  pinned: Pinned,
+  words: Words,
+): boolean {
+  const [part, ...rest] = selector;
+  return (
+    !rest.length &&
+    part?.type === "pseudo-class" &&
+    part.kind === "not" &&
+    part.selectors.every((s) => compileSelector(s, pinned, words) === null)
+  );
+}
+
 /**
  * The live arguments of a selector-list pseudo-class, compiled, or none when
  * nothing matches. A pseudo-class takes the specificity of its most specific
- * argument (:where takes none), so a dead argument above the live maximum, or
- * of a specificity this cannot compute, stays and still matches nothing.
+ * argument (:where takes none), so the first dead argument to rise above the
+ * ones before it, or one of a specificity this cannot compute, stays and still
+ * matches nothing.
  */
 function pruneArguments(
   args: Selector[],
@@ -449,7 +491,7 @@ function pruneArguments(
   const compiled = args.map((s) => compileSelector(s, pinned, words));
   const live = compiled.filter((s): s is Selector => s !== null);
   if (!live.length || where) return live;
-  const ceiling = live.reduce<Specificity | null>(
+  let ceiling = live.reduce<Specificity | null>(
     (max, s) => higher(max, specificity(s)),
     [0, 0, 0],
   );
@@ -457,9 +499,11 @@ function pruneArguments(
     const kept = compiled[i];
     if (kept) return [kept];
     const own = specificity(arg);
-    return ceiling && own && higher(ceiling, own) === ceiling
-      ? []
-      : [resolvePinned(arg, pinned)];
+    if (ceiling && own) {
+      if (higher(ceiling, own) === ceiling) return [];
+      ceiling = own;
+    }
+    return [resolvePinned(arg, pinned)];
   });
 }
 
