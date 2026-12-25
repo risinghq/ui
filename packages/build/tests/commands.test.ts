@@ -222,6 +222,32 @@ describe("ui look", () => {
     expect(site.code).toBe(1);
     expect(site.lines[0]).toContain("desk: no main picture");
   }, 60_000);
+
+  it("names a site whose sections all put the content beside the heading", async () => {
+    const beside = (heading: string) => `
+      <section class="beside"><h2>${heading}</h2><p>Rye, water and salt.</p></section>`;
+    const below = (heading: string) => `
+      <section><h2>${heading}</h2><p>Rye, water and salt.</p></section>`;
+    const site = (...sections: string[]) =>
+      built(`
+        <style>
+          .beside { display: grid; grid-template-columns: 1fr 2fr; }
+          .beside p { height: 200px; }
+        </style>
+        <h1>Bread by eight</h1>${sections.join("")}`);
+    const seen = async ({ file, out }: ReturnType<typeof built>) => {
+      const { lines } = await run("look", file, "--site", "--out", out);
+      return lines.filter((line) => line.includes(" sections set "));
+    };
+
+    const alike = site(beside("Flour"), beside("Oven"), beside("Prices"));
+    expect(await seen(alike)).toEqual([
+      `${alike.file} desk: 3 of 3 sections set the heading at the left and the content beside it; keep one and give each other section its own shape`,
+    ]);
+
+    const varied = site(beside("Flour"), below("Oven"), below("Prices"));
+    expect(await seen(varied)).toEqual([]);
+  }, 60_000);
 });
 
 describe("ui migrate", () => {

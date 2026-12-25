@@ -24,10 +24,10 @@ FAIL 2 defects; pictures in /tmp/ui-look
 It exits 0 only when it finds nothing. Then look at the pictures: a script
 cannot tell whether a page is good, only that it is not broken.
 
-| Option      | Effect                                                                |
-| ----------- | --------------------------------------------------------------------- |
-| `--site`    | For a page people visit: its first desk screen needs a main picture.  |
-| `--out dir` | Where the pictures go. Defaults to `ui-look` in the temporary folder. |
+| Option      | Effect                                                                          |
+| ----------- | ------------------------------------------------------------------------------- |
+| `--site`    | For a page people visit: also asks for a main picture and sections that differ. |
+| `--out dir` | Where the pictures go. Defaults to `ui-look` in the temporary folder.           |
 
 ## Make it part of the project's check
 
@@ -53,6 +53,8 @@ The page is loaded at 390 by 844 and 1440 by 900, in the light scheme.
   than its button, and a button that touches a line.
 - Labels in an SVG that the screen scales under 11 px, or stretches.
 - With `--site`, a main picture that is only a few plain boxes and lines.
+- With `--site`, three or more sections, and over half of the page, that all set
+  the heading at the left and the content beside it.
 - With `--site`, a table whose last columns a phone hides in a box that scrolls
   sideways.
 - No web font loaded, or text whose first family never loaded. `system-ui`, the

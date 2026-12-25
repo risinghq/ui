@@ -12,6 +12,7 @@ import { launch } from "./browser.ts";
 import { findCollisions } from "./collisions.ts";
 import { findBareDrawing, findScaledLabels } from "./drawings.ts";
 import { findFallbackText } from "./fonts.ts";
+import { findRepeatedSections } from "./sections.ts";
 
 const VIEWPORTS = [
   { name: "phone", width: 390, height: 844 },
@@ -25,7 +26,7 @@ const MIN_PICTURE_PERCENT = 30;
 export interface LookOptions {
   /** Built HTML files or URLs. */
   targets: string[];
-  /** A page people visit: its first desk screen needs a main picture. */
+  /** A page people visit: it needs a main picture and sections that differ. */
   site: boolean;
   /** Where the pictures go. */
   out: string;
@@ -106,6 +107,7 @@ async function lookOnce(
           `no main picture: the largest one covers ${covered}% of the first screen, under ${MIN_PICTURE_PERCENT}%`,
         );
       defects.push(...(await page.evaluate(findBareDrawing)));
+      defects.push(...(await page.evaluate(findRepeatedSections)));
     }
     return defects;
   } finally {
