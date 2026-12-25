@@ -24,6 +24,23 @@ test("numbers carry a true minus, their unit, and a sign when asked", () => {
   expect(formatNumber(340, { unit: "ms" })).toBe("340 ms");
 });
 
+test("the ticks of a narrow range all print differently", () => {
+  const printed = (values: number[], unit?: string) =>
+    lineChart({
+      labels: ["a", "b"],
+      series: [{ name: "s", values }],
+      unit,
+    }).yTicks.map((tick) => tick.text);
+  expect(printed([0.01, 0.07], "$")).toEqual([
+    "$0",
+    "$0.02",
+    "$0.04",
+    "$0.06",
+    "$0.08",
+  ]);
+  expect(printed([1010, 1900])).toEqual(["1K", "1.25K", "1.5K", "1.75K", "2K"]);
+});
+
 test("the last x label replaces a tick that would crowd it", () => {
   const labels = "abcdefghij".split("");
   const chart = lineChart({

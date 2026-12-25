@@ -502,10 +502,11 @@
   }
 
   /* A sortable header is a button that fills its cell; the chevron shows
-     only on the sorted column and on hover. */
+     only on the sorted column and on hover. The words set the baseline: with
+     both centred, a reversed row takes it from the chevron. */
   [data-slot="table-sort"] {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--space-1);
     margin: 0;
     padding: 0;
@@ -521,6 +522,7 @@
 
     &::after {
       content: "";
+      align-self: center;
       inline-size: 0.875rem;
       block-size: 0.875rem;
       background: currentColor;
@@ -1057,7 +1059,9 @@
       block-size: 100%;
     }
 
+    /* Chrome centres an absolute bar on the top edge of a block parent. */
     &::-webkit-meter-bar {
+      position: static;
       block-size: 100%;
       border: 0;
       border-radius: inherit;

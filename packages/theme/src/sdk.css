@@ -1,7 +1,5 @@
 @layer ui-sdk {
   :where(:root, :host) {
-    --lightningcss-light: initial;
-    --lightningcss-dark: ;
     --ui-background: light-dark(oklch(100% 0 0), oklch(14.5% 0 0));
     --ui-foreground: light-dark(oklch(14.5% 0 0), oklch(98.5% 0 0));
     --ui-muted: light-dark(oklch(96.7% 0 0), oklch(22.6% 0 0));
