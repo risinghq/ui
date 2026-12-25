@@ -4,7 +4,7 @@
 
 @layer rising-components {
   :root {
-    --page-turn-duration: 950ms;
+    --page-turn-duration: 750ms;
   }
 
   :is(
@@ -30,7 +30,6 @@
 
   :is(
     [data-slot="page-turn-cast"],
-    [data-slot="page-turn-strips"],
     [data-slot="page-turn-strip"],
     [data-slot="page-turn-paper"],
     [data-slot="page-turn-back"],
@@ -39,22 +38,17 @@
     position: absolute;
   }
 
-  [data-slot="page-turn-cast-shade"] {
+  [data-slot="page-turn-cast"] {
     background: linear-gradient(
       to bottom,
-      transparent,
-      light-dark(oklch(0 0 0 / 16%), oklch(0 0 0 / 60%)) 12%,
+      light-dark(oklch(0 0 0 / 16%), oklch(0 0 0 / 60%)),
       light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 24%)) 40%,
       transparent
     );
   }
 
-  :is([data-slot="page-turn-hinge"], [data-slot="page-turn-strips"]) {
+  [data-slot="page-turn"] {
     transform-style: preserve-3d;
-  }
-
-  [data-slot="page-turn-hinge"] {
-    transform-origin: 50% 0;
   }
 
   [data-slot="page-turn-strip"] {
@@ -82,19 +76,22 @@
   }
 
   /* Down the paper from the fold: a quarter of the way it has gone half round
-     the roll. It is darkest just past its foot and clears up the back. */
+     the bend. It is darkest at the foot, clear on the back that faces the
+     reader, and dims again over the crest. */
   [data-slot="page-turn-shade"] {
     --_shade: light-dark(oklch(0 0 0 / 17%), oklch(0 0 0 / 55%));
     top: 0;
     z-index: 3;
+    transform-origin: 50% 0;
     background: linear-gradient(
       to bottom,
       transparent,
       color-mix(in oklab, var(--_shade) 30%, transparent) 7%,
       var(--_shade) 14%,
-      color-mix(in oklab, var(--_shade) 60%, transparent) 25%,
-      color-mix(in oklab, var(--_shade) 28%, transparent) 50%,
-      transparent
+      color-mix(in oklab, var(--_shade) 55%, transparent) 19%,
+      color-mix(in oklab, var(--_shade) 15%, transparent) 25%,
+      color-mix(in oklab, var(--_shade) 10%, transparent) 30%,
+      color-mix(in oklab, var(--_shade) 65%, transparent) 38%
     );
   }
 }
