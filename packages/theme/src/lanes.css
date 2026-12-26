@@ -26,6 +26,11 @@
       var(--name) + var(--lanes-hours) * var(--lanes-hour, 5rem)
     );
     padding-block-start: var(--axis);
+
+    &:has([data-slot="lanes-now"]) {
+      --foot: 1.75rem;
+      padding-block-end: var(--foot);
+    }
   }
 
   :is([data-slot="lanes-list"], [data-slot="lane-track"]) {
@@ -56,24 +61,17 @@
     padding-inline-start: var(--space-1);
     color: var(--fg-muted);
     border-inline-start: 1px solid var(--border);
-
-    &[data-covered] {
-      color: transparent;
-    }
-  }
-
-  [data-slot="lanes-now"] {
-    z-index: 1;
   }
 
   [data-slot="lanes-now-line"] {
-    inset-block-start: calc(var(--axis) - 0.375rem);
+    inset-block: var(--axis) var(--foot);
     border-inline-start: 2px solid var(--fg);
   }
 
+  /* The time stands under the lanes: beside the hours it would cover one. */
   [data-slot="lanes-now-time"] {
     position: absolute;
-    inset-block-end: 100%;
+    inset-block-start: 100%;
     inset-inline-start: -1px;
     padding: 0.125rem var(--space-2);
     color: var(--surface);
@@ -111,7 +109,7 @@
     [data-slot="lane-note"],
     [data-slot="lane-item-label"],
     [data-slot="lane-item-note"],
-    [data-slot="lane-free"] > span
+    [data-slot="lane-free"]
   ) {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -142,6 +140,12 @@
     padding-inline: 1px;
   }
 
+  /* The line of the present passes behind an item, which shows it by its tone,
+     so it never runs through a name. */
+  [data-slot="lane-place"] {
+    z-index: 1;
+  }
+
   [data-slot="lane-free"] {
     display: grid;
     align-content: center;
@@ -164,11 +168,12 @@
     block-size: 100%;
     padding: 0 var(--space-2);
     color: var(--fg);
-    background: linear-gradient(
-      to right,
-      var(--over) var(--split),
-      var(--ahead) var(--split)
-    );
+    background: var(--surface)
+      linear-gradient(
+        to right,
+        var(--over) var(--split),
+        var(--ahead) var(--split)
+      );
     border: 0;
     border-radius: var(--radius-sm);
     font: inherit;
@@ -176,7 +181,7 @@
     text-align: start;
 
     &:dir(rtl) {
-      background: linear-gradient(
+      background-image: linear-gradient(
         to left,
         var(--over) var(--split),
         var(--ahead) var(--split)
@@ -230,8 +235,13 @@
     max-inline-size: 100%;
   }
 
+  /* A name too long for a short item takes a second line before it is cut. */
   [data-slot="lane-item-label"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     font-weight: var(--weight-medium);
+    white-space: normal;
   }
 
   [data-slot="lane-item-note"] {
