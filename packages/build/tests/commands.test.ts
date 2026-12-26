@@ -105,6 +105,7 @@ describe("ui look", () => {
     const { file, out } = built(`
       <p style="color:#bbb">Pale words</p>
       <p style="color:#bbb">·</p>
+      <button disabled style="font:inherit;color:#bbb;background:#fff">Pale while off</button>
       <div style="position:absolute;top:500px;background:#fff;color:#bbb">Pale card</div>
       <div style="position:absolute;top:540px;width:300px;height:40px;background:#fff"></div>
       <div style="position:absolute;top:550px;color:#bbb">Pale on a sibling</div>
@@ -122,12 +123,42 @@ describe("ui look", () => {
     expect(said.slice(0, -1)).toEqual([
       'phone: text under 12 px: "Tiny words"',
       'phone: a small label above a heading: "Our story"; delete it, the heading says it',
-      'phone: contrast too low: "Pale words", "Pale card", "Pale on a sibling"',
       "phone: the page scrolls sideways by 218 px",
       "phone: a field under 16 px, so an iPhone zooms in on focus",
+      'phone: contrast too low: "Pale words", "Pale card", "Pale on a sibling", "Over a picture"',
       'desk: text under 12 px: "Tiny words"',
       'desk: a small label above a heading: "Our story"; delete it, the heading says it',
-      'desk: contrast too low: "Pale words", "Pale card", "Pale on a sibling"',
+      'desk: contrast too low: "Pale words", "Pale card", "Pale on a sibling", "Over a picture"',
+    ]);
+  }, 60_000);
+
+  it("names a drawing's labels that are lost on a shape or touch each other", async () => {
+    const { file, out } = built(`
+      <svg width="380" height="400" font-size="16">
+        <rect width="200" height="120" fill="#222"/>
+        <text x="20" y="30" fill="#fff">On its shape</text>
+        <text x="100" y="60" fill="#fff">Half off its shape</text>
+        <text x="20" y="90" fill="#444">Dark on dark</text>
+        <path d="M0 160H380" stroke="#ddd"/>
+        <text x="20" y="165">On a grid line</text>
+
+        <text x="20" y="220">First glimpse</text>
+        <text x="20" y="235">21:00</text>
+        <text x="20" y="280" textLength="80">Beside</text>
+        <text x="103" y="280">it</text>
+        <text x="20" y="330">Has room<tspan x="20" dy="18">in two lines</tspan></text>
+        <text x="20" y="370">below it</text>
+      </svg>`);
+    const { lines } = await run("look", file, "--out", out);
+
+    const onDesk = lines
+      .filter((line) => line.includes(" desk: "))
+      .map((line) => line.replace(`${file} desk: `, ""));
+    expect(onDesk).toEqual([
+      'contrast too low: "Dark on dark"',
+      'text runs onto a colour it cannot be read on; move it clear of the edge: "Half off its shape"',
+      'text almost touches other text: "First glimpse" and "21:00", "Beside" and "it"',
+      'a line runs through text: "On a grid line"',
     ]);
   }, 60_000);
 
