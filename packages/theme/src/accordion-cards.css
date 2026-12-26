@@ -1,0 +1,266 @@
+/* The "cards" look of the accordion: closed items share one card, and an open
+   item splits off into a card of its own. It adds to accordion.css.
+
+   Three registered numbers go from 0 to 1 on one spring, so every edge keeps
+   step with the others: how open an item is, and how far the group is split
+   above and below it. An item owns the space above it, never the space below.
+   The spring passes 0 on the way back, which pulls the rows together for a
+   moment. Only the numbers that must stay in range are clamped. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-accordion-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-accordion-above {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --rising-accordion-below {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="accordion"][data-variant="cards"]:where(:not([data-bare])) {
+    /* A spring of 430 ms with a bounce of 0.46. */
+    --_time: var(--accordion-duration, 816ms);
+    --_ease: var(
+      --accordion-ease,
+      linear(
+        0,
+        0.064,
+        0.218,
+        0.413,
+        0.612,
+        0.79,
+        0.933,
+        1.035,
+        1.098,
+        1.128,
+        1.132,
+        1.12,
+        1.097,
+        1.07,
+        1.044,
+        1.022,
+        1.004,
+        0.992,
+        0.985,
+        0.982,
+        0.983,
+        0.985,
+        0.988,
+        0.992,
+        0.995,
+        0.998,
+        1,
+        1.001,
+        1.002,
+        1.002,
+        1.002,
+        1
+      )
+    );
+    /* A spring of 600 ms with a bounce of 0.5. */
+    --_turn-ease: var(
+      --accordion-turn-ease,
+      linear(
+        0,
+        0.065,
+        0.222,
+        0.424,
+        0.631,
+        0.817,
+        0.966,
+        1.071,
+        1.134,
+        1.161,
+        1.159,
+        1.139,
+        1.108,
+        1.074,
+        1.042,
+        1.015,
+        0.995,
+        0.982,
+        0.975,
+        0.973,
+        0.976,
+        0.98,
+        0.986,
+        0.991,
+        0.996,
+        1,
+        1.002,
+        1.004,
+        1.004,
+        1.004,
+        1.004,
+        1.003,
+        1
+      )
+    );
+    --_fade: var(--accordion-fade, 200ms);
+    --_padding: var(--accordion-padding, var(--space-4));
+    --_radius: var(--accordion-radius, 1.25rem);
+    --_inset: var(--accordion-hover-inset, 0.25rem);
+    --_edge-width: var(--accordion-edge-width, 1px);
+    --_edge: var(--accordion-edge, var(--card-edge));
+    --_bg: var(--accordion-bg, var(--card-bg));
+
+    --_icon-size: 1.25rem;
+
+    border-top: 0;
+
+    & > [data-slot="accordion-item"] {
+      --_above: clamp(0, var(--rising-accordion-above), 1);
+      --_below: clamp(0, var(--rising-accordion-below), 1);
+
+      margin-top: calc(
+        var(--accordion-split, 0.625rem) * var(--rising-accordion-above)
+      );
+      border: var(--_edge-width) solid var(--_edge);
+      border-top-color: color-mix(
+        in oklch,
+        var(--_edge) calc(var(--_above) * 100%),
+        transparent
+      );
+      border-bottom-color: color-mix(
+        in oklch,
+        var(--_edge) calc(var(--_below) * 100%),
+        transparent
+      );
+      border-radius: calc(var(--_radius) * var(--_above))
+        calc(var(--_radius) * var(--_above))
+        calc(var(--_radius) * var(--_below))
+        calc(var(--_radius) * var(--_below));
+      background: var(--_bg);
+      transition:
+        --rising-accordion-open var(--_time) var(--_ease),
+        --rising-accordion-above var(--_time) var(--_ease),
+        --rising-accordion-below var(--_time) var(--_ease),
+        background-color var(--_fade);
+
+      &:is(:first-child, [data-open], [data-open] + *) {
+        --rising-accordion-above: 1;
+      }
+
+      &:is(:last-child, [data-open], :has(+ [data-open])) {
+        --rising-accordion-below: 1;
+      }
+
+      &:first-child {
+        margin-top: 0;
+      }
+
+      &[data-open] {
+        --rising-accordion-open: 1;
+
+        background: var(
+          --accordion-open-bg,
+          color-mix(in oklch, var(--fg) 2%, var(--_bg))
+        );
+      }
+    }
+
+    /* The row covers the item's edge, so a row is as tall as its padding and
+       its title, and the whole of it can be pressed. */
+    & > * > [data-slot="accordion-header"] {
+      margin: calc(-1 * var(--_edge-width));
+    }
+
+    & > * > * > [data-slot="accordion-trigger"] {
+      --accordion-turn: rotate var(--accordion-turn-duration, 1176ms)
+        var(--_turn-ease);
+
+      position: relative;
+      isolation: isolate;
+      gap: var(--accordion-gap, var(--space-3));
+      padding: var(--_padding);
+      border-radius: var(--_radius);
+
+      /* Inside the row, so the ring does not cross the answer. */
+      &:focus-visible {
+        outline-offset: calc(-1 * var(--_inset) - 2px);
+      }
+
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: var(--_inset);
+        border-radius: calc(var(--_radius) - var(--_inset));
+        transition: background-color var(--_fade);
+      }
+
+      &:hover:not([data-disabled]) {
+        text-decoration: var(--accordion-hover-decoration, none);
+
+        &:not([data-open])::before {
+          background: var(--accordion-hover-bg, var(--surface-hover));
+        }
+      }
+    }
+
+    & > * > [data-slot="accordion-panel"] {
+      overflow: hidden;
+      height: var(--accordion-panel-height);
+
+      /* The answer sits a little closer to its title than two paddings. */
+      margin-top: calc(var(--rising-accordion-open) * var(--_padding) * -0.4);
+      padding-block: 0;
+      padding-inline: var(--_padding);
+      transition:
+        height var(--_time) var(--_ease),
+        opacity var(--_fade) linear;
+
+      /* A height stops at 0. Past it, the spring pulls the next row up. */
+      margin-bottom: clamp(
+        -0.5rem,
+        var(--rising-accordion-open) * var(--accordion-panel-height),
+        0px
+      );
+
+      /* Space inside the height, which padding would add to it. */
+      &::after {
+        content: "";
+        display: block;
+        height: calc(var(--_padding) * 0.75);
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        height: 0;
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="accordion"][data-variant="cards"] {
+      & > [data-slot="accordion-item"],
+      & [data-slot="accordion-trigger"]::before,
+      & [data-slot="accordion-trigger"]::after,
+      & [data-slot="accordion-icon"],
+      & [data-slot="accordion-panel"] {
+        transition: none;
+      }
+    }
+  }
+
+  :root:root:root[data-motion="off"]
+    [data-slot="accordion"][data-variant="cards"] {
+    & > [data-slot="accordion-item"],
+    & [data-slot="accordion-trigger"]::before,
+    & [data-slot="accordion-trigger"]::after,
+    & [data-slot="accordion-icon"],
+    & [data-slot="accordion-panel"] {
+      transition: none;
+    }
+  }
+}

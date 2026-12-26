@@ -217,6 +217,21 @@ test("an accordion draws the chevron unless it is given an icon", () => {
   );
 });
 
+test("an accordion of cards marks its root and draws what leads a title", () => {
+  const ruled = renderToString(<Accordion variant="ruled" items={FAQ} />);
+  expect(ruled).not.toMatch(/data-variant|accordion-leading/);
+
+  const cards = renderToString(
+    <Accordion variant="cards" items={[{ ...FAQ[0], leading: <b>i</b> }]} />,
+  );
+  expect(cards).toMatch(
+    /data-slot="accordion"[^>]*data-variant="cards"|data-variant="cards"[^>]*data-slot="accordion"/,
+  );
+  expect(cards).toMatch(
+    /data-slot="accordion-leading"[^>]*>(<!--.*?-->)*<b[^>]*>i<\/b>/,
+  );
+});
+
 test("every bare accordion part is marked and keeps its slot", () => {
   const out = renderToString(
     <bare.AccordionRoot defaultValue={["a"]}>

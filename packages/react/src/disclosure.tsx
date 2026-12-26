@@ -83,6 +83,7 @@ export {
   Accordion,
   type AccordionItemData,
   type AccordionProps,
+  type AccordionVariant,
 } from "./accordion.tsx";
 
 export type CollapsibleProps = {

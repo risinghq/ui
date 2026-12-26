@@ -19,6 +19,7 @@
 @import "@ui-sdk/core/layer.css";
 @import "./sdk.css" layer(rising-sdk);
 @import "./accordion.css";
+@import "./accordion-cards.css";
 @import "./carousel.css";
 @import "./navigation-menu.css";
 @import "./visually-hidden.css";
