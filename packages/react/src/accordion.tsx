@@ -7,29 +7,55 @@ import {
   AccordionHeader,
   AccordionItem,
   AccordionPanel,
-  Accordion as AccordionRoot,
+  Accordion as BaseRoot,
   AccordionTrigger as BaseTrigger,
 } from "@ui-sdk/react/accordion";
 import type { ComponentProps, ReactNode } from "react";
 
-export { AccordionHeader, AccordionItem, AccordionPanel, AccordionRoot };
+export { AccordionHeader, AccordionItem, AccordionPanel };
+
+/** "ruled" draws a line between items. "cards" joins them in one card, and an
+ * open item splits off into its own. */
+export type AccordionVariant = "ruled" | "cards";
+
+export type AccordionRootProps = ComponentProps<typeof BaseRoot> & {
+  /** "ruled" when absent. */
+  variant?: AccordionVariant;
+};
+
+export function AccordionRoot({ variant, ...props }: AccordionRootProps) {
+  return (
+    <BaseRoot
+      data-variant={variant === "cards" ? "cards" : undefined}
+      {...props}
+    />
+  );
+}
 
 export type AccordionTriggerProps = Omit<
   ComponentProps<typeof BaseTrigger>,
   "children"
 > & {
   children?: ReactNode;
+  /** Drawn before the title, such as an icon. */
+  leading?: ReactNode;
   /** Replaces the chevron. `false` leaves the trigger without an icon. */
   icon?: ReactNode;
 };
 
 export function AccordionTrigger({
+  leading,
   icon,
   children,
   ...props
 }: AccordionTriggerProps) {
   return (
     <BaseTrigger data-icon={icon === false ? "none" : undefined} {...props}>
+      {leading ? (
+        <span data-slot="accordion-leading" aria-hidden="true">
+          {leading}
+        </span>
+      ) : null}
       {children}
       {icon ? (
         <span data-slot="accordion-icon" aria-hidden="true">
@@ -43,11 +69,14 @@ export function AccordionTrigger({
 export type AccordionItemData = {
   value: string;
   title: ReactNode;
+  /** Drawn before the title, such as an icon. */
+  leading?: ReactNode;
   content: ReactNode;
 };
 
 export type AccordionProps = {
   items: AccordionItemData[];
+  variant?: AccordionVariant;
   /** Lets more than one item stay open. */
   multiple?: boolean;
   value?: string[];
@@ -59,6 +88,7 @@ export type AccordionProps = {
 
 export function Accordion({
   items,
+  variant,
   multiple,
   value,
   defaultValue,
@@ -67,6 +97,7 @@ export function Accordion({
 }: AccordionProps) {
   return (
     <AccordionRoot
+      variant={variant}
       value={value}
       defaultValue={defaultValue}
       onValueChange={(v) => onValueChange?.(v)}
@@ -75,7 +106,9 @@ export function Accordion({
       {items.map((item) => (
         <AccordionItem key={item.value} value={item.value}>
           <AccordionHeader>
-            <AccordionTrigger icon={icon}>{item.title}</AccordionTrigger>
+            <AccordionTrigger leading={item.leading} icon={icon}>
+              {item.title}
+            </AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>{item.content}</AccordionPanel>
         </AccordionItem>

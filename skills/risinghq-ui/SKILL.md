@@ -118,81 +118,81 @@ find each of those in this table. Write by hand only what the table lacks. Paths
 are under `@risinghq/ui/solid` or `@risinghq/ui/react`, and each name has a page
 at `https://ui.rising.sh/components/<name>/`.
 
-| Need                                         | Name                                          | Import                                                                                       |
-| -------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Pick a date or a date range                  | `date-field`                                  | `DateField`, `DateRangeField` from `/date-field`                                             |
-| Pick a time                                  | `time-field`                                  | `TimeField` from `/time-field`                                                               |
-| A month always in view                       | `calendar`                                    | `Calendar` from `/calendar`                                                                  |
-| Print a date or a range in words             | `date-field`                                  | `formatDate`, `formatDateRange` from `@ui-sdk/<fw>/date`                                     |
-| Text, long text                              | `field`                                       | `TextField`, `TextareaField` from `/field`                                                   |
-| A number, a password, a one-time code        | `number-field`, `password-field`, `otp-field` | `NumberField`, `PasswordField`, `OtpField` from the path of the same name                    |
-| One option of a list, with a search          | `select`, `combobox`                          | `Select` from `/select`, `Combobox` from `/combobox`                                         |
-| One of a few options in view                 | `radio-group`, `segmented-control`            | `RadioGroup`, `SegmentedControl` from `/choice`                                              |
-| On or off                                    | `checkbox`, `switch`, `toggle`                | `Checkbox`, `Switch` from `/checkbox`, `Toggle` from `/choice`                               |
-| A value on a scale                           | `slider`                                      | `Slider` from `/range`                                                                       |
-| Upload files                                 | `file-drop`                                   | `FileDrop` from `/file-drop`                                                                 |
-| A form with no script                        | `native`                                      | Plain HTML with `data-slot`                                                                  |
-| An action                                    | `button`                                      | `Button`, `LinkButton` from `/button`                                                        |
-| Commands under a button                      | `menu`                                        | `Menu` from `/menu`                                                                          |
-| Commands from a filtered list                | `command`                                     | `Command` from `/command`                                                                    |
-| A window, a side sheet                       | `dialog`, `drawer`                            | `Dialog`, `Drawer` from `/overlay`                                                           |
-| A panel, a preview or a hint by its trigger  | `popover`, `hover-card`, `tooltip`            | `Popover`, `HoverCard`, `Tooltip` from `/overlay`                                            |
-| A passing message                            | `toast`                                       | `Toaster`, `toast` from `/overlay`                                                           |
-| Places, routes or regions on a map           | `map`                                         | `MapView` from `/map`                                                                        |
-| A pipeline or flow chart, edited or viewed   | `flow`                                        | `Flow`, `FlowCanvas`, `FlowTools` from `/flow`                                               |
-| A whiteboard: shapes, arrows, pen and text   | `canvas`                                      | `Canvas`, `CanvasBoard`, `CanvasTools`, `CanvasActions` and their lists from `/canvas`       |
-| Events in order, the progress of an order    | `timeline`                                    | `Timeline` from `/timeline`                                                                  |
-| A task or form in steps                      | `stepper`                                     | `Stepper` from `/stepper`                                                                    |
-| Files or items inside items                  | `tree`                                        | `Tree` from `/tree`                                                                          |
-| Panels with a handle to drag between them    | `resizable`                                   | `Resizable` from `/resizable`                                                                |
-| Cards moved between columns (kanban)         | `board`                                       | `Board` from `/board`                                                                        |
-| A color to pick or type                      | `color-field`                                 | `ColorField` from `/color-field`                                                             |
-| A trace, a build or a page load over time    | `waterfall`                                   | `Waterfall` from `/waterfall`                                                                |
-| Rooms, people or machines against the clock  | `lanes`                                       | `Lanes` from `/lanes`                                                                        |
-| A month with marked days, as a wall calendar | `wall-calendar`                               | `WallCalendar` from `/wall-calendar`; `pageTurner` from `@risinghq/ui/page-turn`             |
-| Agents that hand steps to each other, live   | `run-card`                                    | `RunCard`, `AgentGlyph` from `/run-card`                                                     |
-| Albums or projects in a deck that fans out   | `card-fan`                                    | `CardFan` from `/card-fan`                                                                   |
-| The time in one or more places               | `world-clock`                                 | `WorldClock` from `/world-clock`                                                             |
-| Sort, search, page and select rows           | `data-table`                                  | `DataTable` from `/data-table`                                                               |
-| Rows with no controls                        | `table`, `description-list`                   | `Table`, `DescriptionList` from `/elements`                                                  |
-| Rows of text with a badge or an action       | `list`                                        | Plain HTML with `data-slot`                                                                  |
-| Short titled points: features, steps, terms  | `point-list`                                  | `PointList` (`columns`, `frame`, `numbered`) from `/elements`                                |
-| Values over time or by category              | `chart`, `sparkline`, `bar-list`, `tracker`   | `LineChart`, `BarChart`, `Sparkline`, `BarList`, `Tracker` from `/chart`                     |
-| A headline figure                            | `stat`                                        | `Stat` from `/elements`                                                                      |
-| Progress and measures                        | `progress`, `meter`                           | `Progress`, `Meter` from `/range`                                                            |
-| A button that shows the progress of its work | `progress-button`                             | `ProgressButton` from `/progress-button`                                                     |
-| A button that opens into a choice to confirm | `confirm-button`                              | `ConfirmButton` from `/confirm-button`                                                       |
-| Working or notes written by hand             | `ink`                                         | `Ink` from `/ink`                                                                            |
-| Loading, nothing yet                         | `spinner`, `skeleton`, `empty`                | `Spinner`, `Skeleton`, `EmptyState` from `/elements`                                         |
-| Labels and callouts                          | `badge`, `status`, `note`, `kbd`              | `Badge`, `Status`, `Note`, `Kbd` from `/elements`                                            |
-| An icon by a label or alone in a button      | `icon`                                        | `Icon` from `/icon`, drawing an icon imported from `lucide`                                  |
-| A box                                        | `card`                                        | `Card` and its parts from `/elements`                                                        |
-| A rule between blocks                        | `divider`                                     | Plain HTML with `data-slot`                                                                  |
-| Code or a command to copy                    | `code-block`, `snippet`                       | `CodeBlock`, `Snippet` from `/elements`; `Code` from `/code`, coloured by language           |
-| A feature with a picture of the product      | `product-art`                                 | `FeatureGrid`, `FeatureTile`, `Vignette` and the pictures from `/art`                        |
-| A person                                     | `avatar`                                      | `Avatar` from `/avatar`                                                                      |
-| Sections that open, panels in turn           | `accordion`, `collapsible`, `tabs`            | `Accordion`, `Collapsible`, `Tabs` from `/disclosure`                                        |
-| A site's main links                          | `navigation-menu`                             | `NavigationMenu` from `/navigation-menu`                                                     |
-| Place in a site or a page                    | `breadcrumbs`, `contents`, `pagination`       | `Breadcrumbs` from `/elements`, `Contents` from `/contents`, `Pagination` from `/pagination` |
-| Search a site                                | `search`                                      | `Search` from `/search`                                                                      |
-| Slides                                       | `carousel`                                    | `CarouselRoot` and its parts from `/carousel`, `FadeCarousel` from `/fade-carousel`          |
-| A silent loop, or a third-party player       | `video`                                       | `Video`, `VideoEmbed` from `/video`                                                          |
-| A spoken video with captions                 | `video-player`                                | `VideoPlayer` from `/video-player`                                                           |
-| A recording, its chapters and transcript     | `audio`                                       | `Audio`, `AudioChapters`, `AudioTranscript`, `AudioJump` from `/audio`                       |
-| A dated post and its feed                    | `entry`                                       | Plain HTML with `class="entry"`; `rss` from `@risinghq/ui/feed`                              |
-| A price or count that rolls to a new value   | `number-roll`                                 | `NumberRoll` from `/motifs`                                                                  |
-| An icon or label that turns into another     | `swap`                                        | `Swap`, `SwapItem` from `/feedback`                                                          |
-| A success or a refusal answered with motion  | `burst`, `success-check`                      | `Burst`, `shake`, `SuccessCheck` from `/feedback`                                            |
-| Work still running, an answer arriving       | `shimmer`, `stream-text`                      | `Shimmer`, `StreamText` from `/feedback`                                                     |
-| A caption that changes with its scene        | `scramble-text`                               | `ScrambleText` from `/motifs`; `scramble` from `@risinghq/ui/scramble`                       |
-| A hero that plays in on load                 | `motion`                                      | `data-enter`, `data-stagger`, `--enter-delay`, `data-intro`; `film` for a scripted scene     |
-| A scripted product scene that plays itself   | `film`                                        | `film` from `@risinghq/ui/film`; `loop: true` for a panel that repeats                       |
-| A move with three or more moments            | `keyframes`                                   | `playKeyframes`, `keyframes` from `@risinghq/ui/keyframes`                                   |
-| Items that enter, leave or reorder           | `motion-list`                                 | `MotionList` from `/feedback`; `listMotion` from `@risinghq/ui/flip`                         |
-| A conversation with an agent                 | `chat`                                        | `Chat`, `Message`, `ChatNote`, `TypingIndicator`, `Reasoning`, `ToolCall` from `/chat`       |
-| A message field, reactions on a message      | `composer`, `reactions`                       | `Composer`, `Reactions` from `/chat`                                                         |
-| A region that scrolls                        | `scroll-area`                                 | `ScrollArea` from `/scroll-area`                                                             |
-| The reader's theme                           | `theme-select`                                | `ThemeSelect` from `/prefs`                                                                  |
+| Need                                         | Name                                          | Import                                                                                            |
+| -------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Pick a date or a date range                  | `date-field`                                  | `DateField`, `DateRangeField` from `/date-field`                                                  |
+| Pick a time                                  | `time-field`                                  | `TimeField` from `/time-field`                                                                    |
+| A month always in view                       | `calendar`                                    | `Calendar` from `/calendar`                                                                       |
+| Print a date or a range in words             | `date-field`                                  | `formatDate`, `formatDateRange` from `@ui-sdk/<fw>/date`                                          |
+| Text, long text                              | `field`                                       | `TextField`, `TextareaField` from `/field`                                                        |
+| A number, a password, a one-time code        | `number-field`, `password-field`, `otp-field` | `NumberField`, `PasswordField`, `OtpField` from the path of the same name                         |
+| One option of a list, with a search          | `select`, `combobox`                          | `Select` from `/select`, `Combobox` from `/combobox`                                              |
+| One of a few options in view                 | `radio-group`, `segmented-control`            | `RadioGroup`, `SegmentedControl` from `/choice`                                                   |
+| On or off                                    | `checkbox`, `switch`, `toggle`                | `Checkbox`, `Switch` from `/checkbox`, `Toggle` from `/choice`                                    |
+| A value on a scale                           | `slider`                                      | `Slider` from `/range`                                                                            |
+| Upload files                                 | `file-drop`                                   | `FileDrop` from `/file-drop`                                                                      |
+| A form with no script                        | `native`                                      | Plain HTML with `data-slot`                                                                       |
+| An action                                    | `button`                                      | `Button`, `LinkButton` from `/button`                                                             |
+| Commands under a button                      | `menu`                                        | `Menu` from `/menu`                                                                               |
+| Commands from a filtered list                | `command`                                     | `Command` from `/command`                                                                         |
+| A window, a side sheet                       | `dialog`, `drawer`                            | `Dialog`, `Drawer` from `/overlay`                                                                |
+| A panel, a preview or a hint by its trigger  | `popover`, `hover-card`, `tooltip`            | `Popover`, `HoverCard`, `Tooltip` from `/overlay`                                                 |
+| A passing message                            | `toast`                                       | `Toaster`, `toast` from `/overlay`                                                                |
+| Places, routes or regions on a map           | `map`                                         | `MapView` from `/map`                                                                             |
+| A pipeline or flow chart, edited or viewed   | `flow`                                        | `Flow`, `FlowCanvas`, `FlowTools` from `/flow`                                                    |
+| A whiteboard: shapes, arrows, pen and text   | `canvas`                                      | `Canvas`, `CanvasBoard`, `CanvasTools`, `CanvasActions` and their lists from `/canvas`            |
+| Events in order, the progress of an order    | `timeline`                                    | `Timeline` from `/timeline`                                                                       |
+| A task or form in steps                      | `stepper`                                     | `Stepper` from `/stepper`                                                                         |
+| Files or items inside items                  | `tree`                                        | `Tree` from `/tree`                                                                               |
+| Panels with a handle to drag between them    | `resizable`                                   | `Resizable` from `/resizable`                                                                     |
+| Cards moved between columns (kanban)         | `board`                                       | `Board` from `/board`                                                                             |
+| A color to pick or type                      | `color-field`                                 | `ColorField` from `/color-field`                                                                  |
+| A trace, a build or a page load over time    | `waterfall`                                   | `Waterfall` from `/waterfall`                                                                     |
+| Rooms, people or machines against the clock  | `lanes`                                       | `Lanes` from `/lanes`                                                                             |
+| A month with marked days, as a wall calendar | `wall-calendar`                               | `WallCalendar` from `/wall-calendar`; `pageTurner` from `@risinghq/ui/page-turn`                  |
+| Agents that hand steps to each other, live   | `run-card`                                    | `RunCard`, `AgentGlyph` from `/run-card`                                                          |
+| Albums or projects in a deck that fans out   | `card-fan`                                    | `CardFan` from `/card-fan`                                                                        |
+| The time in one or more places               | `world-clock`                                 | `WorldClock` from `/world-clock`                                                                  |
+| Sort, search, page and select rows           | `data-table`                                  | `DataTable` from `/data-table`                                                                    |
+| Rows with no controls                        | `table`, `description-list`                   | `Table`, `DescriptionList` from `/elements`                                                       |
+| Rows of text with a badge or an action       | `list`                                        | Plain HTML with `data-slot`                                                                       |
+| Short titled points: features, steps, terms  | `point-list`                                  | `PointList` (`columns`, `frame`, `numbered`) from `/elements`                                     |
+| Values over time or by category              | `chart`, `sparkline`, `bar-list`, `tracker`   | `LineChart`, `BarChart`, `Sparkline`, `BarList`, `Tracker` from `/chart`                          |
+| A headline figure                            | `stat`                                        | `Stat` from `/elements`                                                                           |
+| Progress and measures                        | `progress`, `meter`                           | `Progress`, `Meter` from `/range`                                                                 |
+| A button that shows the progress of its work | `progress-button`                             | `ProgressButton` from `/progress-button`                                                          |
+| A button that opens into a choice to confirm | `confirm-button`                              | `ConfirmButton` from `/confirm-button`                                                            |
+| Working or notes written by hand             | `ink`                                         | `Ink` from `/ink`                                                                                 |
+| Loading, nothing yet                         | `spinner`, `skeleton`, `empty`                | `Spinner`, `Skeleton`, `EmptyState` from `/elements`                                              |
+| Labels and callouts                          | `badge`, `status`, `note`, `kbd`              | `Badge`, `Status`, `Note`, `Kbd` from `/elements`                                                 |
+| An icon by a label or alone in a button      | `icon`                                        | `Icon` from `/icon`, drawing an icon imported from `lucide`                                       |
+| A box                                        | `card`                                        | `Card` and its parts from `/elements`                                                             |
+| A rule between blocks                        | `divider`                                     | Plain HTML with `data-slot`                                                                       |
+| Code or a command to copy                    | `code-block`, `snippet`                       | `CodeBlock`, `Snippet` from `/elements`; `Code` from `/code`, coloured by language                |
+| A feature with a picture of the product      | `product-art`                                 | `FeatureGrid`, `FeatureTile`, `Vignette` and the pictures from `/art`                             |
+| A person                                     | `avatar`                                      | `Avatar` from `/avatar`                                                                           |
+| Sections that open, panels in turn           | `accordion`, `collapsible`, `tabs`            | `Accordion` (`variant="cards"` splits the open one off), `Collapsible`, `Tabs` from `/disclosure` |
+| A site's main links                          | `navigation-menu`                             | `NavigationMenu` from `/navigation-menu`                                                          |
+| Place in a site or a page                    | `breadcrumbs`, `contents`, `pagination`       | `Breadcrumbs` from `/elements`, `Contents` from `/contents`, `Pagination` from `/pagination`      |
+| Search a site                                | `search`                                      | `Search` from `/search`                                                                           |
+| Slides                                       | `carousel`                                    | `CarouselRoot` and its parts from `/carousel`, `FadeCarousel` from `/fade-carousel`               |
+| A silent loop, or a third-party player       | `video`                                       | `Video`, `VideoEmbed` from `/video`                                                               |
+| A spoken video with captions                 | `video-player`                                | `VideoPlayer` from `/video-player`                                                                |
+| A recording, its chapters and transcript     | `audio`                                       | `Audio`, `AudioChapters`, `AudioTranscript`, `AudioJump` from `/audio`                            |
+| A dated post and its feed                    | `entry`                                       | Plain HTML with `class="entry"`; `rss` from `@risinghq/ui/feed`                                   |
+| A price or count that rolls to a new value   | `number-roll`                                 | `NumberRoll` from `/motifs`                                                                       |
+| An icon or label that turns into another     | `swap`                                        | `Swap`, `SwapItem` from `/feedback`                                                               |
+| A success or a refusal answered with motion  | `burst`, `success-check`                      | `Burst`, `shake`, `SuccessCheck` from `/feedback`                                                 |
+| Work still running, an answer arriving       | `shimmer`, `stream-text`                      | `Shimmer`, `StreamText` from `/feedback`                                                          |
+| A caption that changes with its scene        | `scramble-text`                               | `ScrambleText` from `/motifs`; `scramble` from `@risinghq/ui/scramble`                            |
+| A hero that plays in on load                 | `motion`                                      | `data-enter`, `data-stagger`, `--enter-delay`, `data-intro`; `film` for a scripted scene          |
+| A scripted product scene that plays itself   | `film`                                        | `film` from `@risinghq/ui/film`; `loop: true` for a panel that repeats                            |
+| A move with three or more moments            | `keyframes`                                   | `playKeyframes`, `keyframes` from `@risinghq/ui/keyframes`                                        |
+| Items that enter, leave or reorder           | `motion-list`                                 | `MotionList` from `/feedback`; `listMotion` from `@risinghq/ui/flip`                              |
+| A conversation with an agent                 | `chat`                                        | `Chat`, `Message`, `ChatNote`, `TypingIndicator`, `Reasoning`, `ToolCall` from `/chat`            |
+| A message field, reactions on a message      | `composer`, `reactions`                       | `Composer`, `Reactions` from `/chat`                                                              |
+| A region that scrolls                        | `scroll-area`                                 | `ScrollArea` from `/scroll-area`                                                                  |
+| The reader's theme                           | `theme-select`                                | `ThemeSelect` from `/prefs`                                                                       |
 
 Facts the props do not show:
 
