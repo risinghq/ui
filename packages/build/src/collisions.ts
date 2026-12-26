@@ -39,6 +39,7 @@ export function findCollisions(): string[] {
   const LINE_LENGTH_PX = 14;
   const SAMPLE_PX = 1;
   const MIN_GAP_PX = 3;
+  const MIN_LABEL_GAP_PX = 2;
   /** A thinner outline in the ground's colour leaves the line touching. */
   const MIN_HALO_PX = 4;
   const CONTROL = "button, [role=button], a, input, select, textarea";
@@ -402,6 +403,40 @@ export function findCollisions(): string[] {
     );
   };
 
+  /** The height the drawn letters really take, which large type needs. */
+  const glyphInk = (line: TextLine): Box => {
+    const { fontStyle, fontWeight, fontFamily } = getComputedStyle(line.el);
+    canvas.font = `${fontStyle} ${fontWeight} 100px ${fontFamily}`;
+    const drawn = canvas.measureText(line.words);
+    const ascent = drawn.fontBoundingBoxAscent;
+    const scale =
+      (line.box.bottom - line.box.top) /
+      (ascent + drawn.fontBoundingBoxDescent);
+    return {
+      ...line.ink,
+      top: line.box.top + (ascent - drawn.actualBoundingBoxAscent) * scale,
+      bottom: line.box.top + (ascent + drawn.actualBoundingBoxDescent) * scale,
+    };
+  };
+
+  /**
+   * Whether two labels of a drawing read as one. Each is placed by its own
+   * numbers, so nothing keeps them apart as a line height or a gap does.
+   */
+  const labelsTouch = (a: TextLine, b: TextLine) => {
+    const [labelA, labelB] = [a.el.closest("text"), b.el.closest("text")];
+    if (!labelA || !labelB || labelA === labelB) return false;
+    if (isTurned(a.el) || isTurned(b.el)) return false;
+
+    const [inkA, inkB] = [glyphInk(a), glyphInk(b)];
+    const height = Math.min(inkA.bottom - inkA.top, inkB.bottom - inkB.top);
+    const across = -overlapX(inkA, inkB);
+    const down = -overlapY(inkA, inkB);
+    const stacked = across < -MIN_OVERLAP_PX && down < MIN_LABEL_GAP_PX;
+    const sideBySide = down < -height / 2 && across < height / 2;
+    return stacked || sideBySide;
+  };
+
   const covered = new Set<string>();
   const crowded = new Set<string>();
   lines.forEach((line, index) => {
@@ -409,11 +444,16 @@ export function findCollisions(): string[] {
       if (line.el === other.el || related(line.el, other.el)) continue;
       // The same words twice are a printed shadow.
       if (line.words === other.words) continue;
-      if (overlapX(line.ink, other.ink) <= MIN_OVERLAP_PX) continue;
 
       const pair = `${quote(line.words)} and ${quote(other.words)}`;
-      if (overlapY(line.ink, other.ink) > MIN_OVERLAP_PX) covered.add(pair);
-      else if (crowds(line, other)) crowded.add(pair);
+      const sharesColumn = overlapX(line.ink, other.ink) > MIN_OVERLAP_PX;
+      const sharesRow = overlapY(line.ink, other.ink) > MIN_OVERLAP_PX;
+      if (sharesColumn && sharesRow) covered.add(pair);
+      else if (
+        (sharesColumn && crowds(line, other)) ||
+        labelsTouch(line, other)
+      )
+        crowded.add(pair);
     }
   });
 
@@ -467,22 +507,6 @@ export function findCollisions(): string[] {
 
   reachable.remove();
   scrollTo({ top: 0, behavior: "instant" });
-
-  /** The height the drawn letters really take, which large type needs. */
-  const glyphInk = (line: TextLine): Box => {
-    const { fontStyle, fontWeight, fontFamily } = getComputedStyle(line.el);
-    canvas.font = `${fontStyle} ${fontWeight} 100px ${fontFamily}`;
-    const drawn = canvas.measureText(line.words);
-    const ascent = drawn.fontBoundingBoxAscent;
-    const scale =
-      (line.box.bottom - line.box.top) /
-      (ascent + drawn.fontBoundingBoxDescent);
-    return {
-      ...line.ink,
-      top: line.box.top + (ascent - drawn.actualBoundingBoxAscent) * scale,
-      bottom: line.box.top + (ascent + drawn.actualBoundingBoxDescent) * scale,
-    };
-  };
 
   const spilled = new Set<string>();
   const jammed = new Set<string>();

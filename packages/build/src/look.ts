@@ -12,6 +12,7 @@ import { launch } from "./browser.ts";
 import { findCollisions } from "./collisions.ts";
 import { findBareDrawing, findScaledLabels } from "./drawings.ts";
 import { findFallbackText } from "./fonts.ts";
+import { findUnreadableText } from "./grounds.ts";
 import { findEmptySides, findUnevenEdges } from "./layout.ts";
 import { findRepeatedSections } from "./sections.ts";
 
@@ -98,6 +99,7 @@ async function lookOnce(
     await page.screenshot({ path: `${shot.stem}-page.png`, fullPage: true });
 
     defects.push(...(await page.evaluate(findDefects)));
+    defects.push(...(await findUnreadableText(page)));
     defects.push(...(await page.evaluate(findFallbackText)));
     defects.push(...(await page.evaluate(findCollisions)));
     defects.push(...(await page.evaluate(findScaledLabels)));
@@ -151,13 +153,8 @@ function findDefects(): string[] {
   const MAX_LABEL_PX = 15;
   const MAX_EYEBROW_PX = 16;
   const MAX_LABEL_LENGTH = 50;
-  const LARGE_TEXT_PX = 24;
   const MIN_FIELD_PX = 16;
   const PHONE_BELOW_PX = 500;
-
-  const canvas = document
-    .createElement("canvas")
-    .getContext("2d", { willReadFrequently: true })!;
 
   const ownText = (el: Element) =>
     [...el.childNodes]
@@ -170,70 +167,6 @@ function findDefects(): string[] {
       .slice(0, 4)
       .join(", ");
   const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
-
-  const rgba = (colour: string) => {
-    canvas.clearRect(0, 0, 1, 1);
-    canvas.fillStyle = colour;
-    canvas.fillRect(0, 0, 1, 1);
-    return [...canvas.getImageData(0, 0, 1, 1).data];
-  };
-  const luminance = (colour: number[]) => {
-    const [red, green, blue] = colour
-      .slice(0, 3)
-      .map((channel) => channel / 255)
-      .map((channel) =>
-        channel <= 0.04045
-          ? channel / 12.92
-          : ((channel + 0.055) / 1.055) ** 2.4,
-      );
-    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
-  };
-
-  // null when a picture or a see-through layer is behind the text: only an eye
-  // can judge that.
-  const ground = (el: Element) => {
-    for (let at: Element | null = el; at; at = at.parentElement) {
-      const style = getComputedStyle(at);
-      if (style.backgroundImage !== "none") return null;
-      const colour = rgba(style.backgroundColor);
-      if (colour[3] === 255) return colour;
-      if (colour[3]! > 0) return null;
-      if (style.position === "absolute") return groundUnder(el);
-    }
-    return [255, 255, 255, 255];
-  };
-
-  // A positioned box can sit on a sibling, so its ground is what the screen
-  // paints under it and not its parents' colour. Only the window scrolls:
-  // scrollIntoView also moves a box that hides its overflow, and leaves it so.
-  const groundUnder = (el: Element) => {
-    const middle = scrollY + el.getBoundingClientRect().top - innerHeight / 2;
-    scrollTo({ top: middle, behavior: "instant" });
-    const box = el.getBoundingClientRect();
-    const layers = document.elementsFromPoint(
-      box.left + box.width / 2,
-      box.top + box.height / 2,
-    );
-    if (!layers.includes(el)) return null;
-
-    for (const layer of layers.slice(layers.indexOf(el))) {
-      const style = getComputedStyle(layer);
-      const isPicture = layer.closest("svg, img, picture, canvas, video");
-      if (isPicture || style.backgroundImage !== "none") return null;
-      const colour = rgba(style.backgroundColor);
-      if (colour[3] === 255) return colour;
-      if (colour[3]! > 0) return null;
-    }
-    return [255, 255, 255, 255];
-  };
-  const isFaint = (el: Element) => {
-    const behind = ground(el);
-    if (!behind) return false;
-    const text = luminance(rgba(getComputedStyle(el).color));
-    const back = luminance(behind);
-    const ratio = (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
-    return ratio < (fontSize(el) >= LARGE_TEXT_PX ? 3 : 4.5);
-  };
 
   const isCapitalLabel = (el: Element) => {
     const text = ownText(el);
@@ -284,18 +217,6 @@ function findDefects(): string[] {
     found.push(
       `a small label above a heading: ${quoted(eyebrows)}; delete it, the heading says it`,
     );
-
-  // A lone dot or dash is an ornament, so only words and numbers count.
-  // Decoration that lets clicks through is hidden from elementsFromPoint.
-  const solid = document.createElement("style");
-  solid.textContent = "* { pointer-events: auto !important; }";
-  document.head.append(solid);
-  const faint = texts.filter(
-    (el) => /[\p{L}\p{N}]/u.test(ownText(el)) && isFaint(el),
-  );
-  solid.remove();
-  scrollTo({ top: 0, behavior: "instant" });
-  if (faint.length) found.push(`contrast too low: ${quoted(faint)}`);
 
   const emoji = document.body.innerText.match(
     /(?![©®™])\p{Extended_Pictographic}/gu,
