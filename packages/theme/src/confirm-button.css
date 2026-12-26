@@ -563,6 +563,8 @@
   /* While it works */
 
   [data-slot="confirm-button-track"] {
+    /* A cell of the grid would start after the padding, and set it off centre. */
+    grid-area: auto;
     position: absolute;
     inset-inline: 18%;
     block-size: 0.5em;
