@@ -135,10 +135,11 @@ have the behaviour and no look. A bare part keeps its `data-slot` and carries
 
 Variants and sizes are attributes on the part: `data-variant` `primary`, `ghost`
 or `danger`, and `data-size` `sm` or `lg`. Control heights come from
-`--control-sm`, `--control` and `--control-lg` in `tokens.css`. A site sets
-`--button-padding` and `--button-padding-sm` to change a button's side padding.
-On a touch screen a small button is pressed in a band taller than it looks, and
-inputs use text of at least 16px so the browser does not zoom into them.
+`--control-sm`, `--control` and `--control-lg` in `tokens.css`, which are taller
+on a touch screen. A site sets `--button-padding` and `--button-padding-sm` to
+change a button's side padding. On a touch screen a small button is also pressed
+in a band taller than it looks, and inputs use text of at least 16px so the
+browser does not zoom into them.
 
 The site imports `@risinghq/ui/theme.css` and its font files at the top of
 [`src/shell/shell.css`](../apps/site/src/shell/shell.css).

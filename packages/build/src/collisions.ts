@@ -32,11 +32,15 @@ export function findCollisions(): string[] {
   /** From this size a line's box holds much empty room, so it tells nothing. */
   const DISPLAY_TEXT_PX = 24;
   const MAX_SHARED_LINE = 0.25;
-  const MIN_CROSSING_PX = 6;
+  const MIN_CROSSING_PX = 4;
   const THIN_PX = 3;
+  /** A thicker border is a shape, such as a triangle made of borders. */
+  const MAX_LINE_PX = 12;
   const LINE_LENGTH_PX = 14;
-  const SAMPLE_PX = 2;
+  const SAMPLE_PX = 1;
   const MIN_GAP_PX = 3;
+  /** A thinner outline in the ground's colour leaves the line touching. */
+  const MIN_HALO_PX = 4;
   const CONTROL = "button, [role=button], a, input, select, textarea";
 
   const boxOf = (el: Element) => el.getBoundingClientRect();
@@ -115,7 +119,10 @@ export function findCollisions(): string[] {
       if (!nodes.length || own.width <= 1 || own.height <= 1) continue;
       if (isPinned(el)) continue;
 
-      const { overflowX, overflowY, textOverflow } = getComputedStyle(el);
+      const { overflowX, overflowY, textOverflow, letterSpacing } =
+        getComputedStyle(el);
+      // Tracking also follows the last letter, where nothing is drawn.
+      const tracking = Math.max(parseFloat(letterSpacing) || 0, 0);
       const clip = clipOf(el);
       const sight =
         clip && /hidden|clip/.test(overflowY) ? intersection(clip, own) : clip;
@@ -151,7 +158,7 @@ export function findCollisions(): string[] {
             box: seen,
             ink: {
               left: seen.left,
-              right: seen.right,
+              right: seen.right - tracking,
               top: seen.top + rect.height * INK_TOP,
               bottom: seen.bottom - rect.height * INK_BOTTOM,
             },
@@ -189,7 +196,7 @@ export function findCollisions(): string[] {
     const length = el.getTotalLength();
     const scale = Math.hypot(matrix.a, matrix.b) || 1;
     if (length * scale < LINE_LENGTH_PX) return undefined;
-    const step = Math.max(SAMPLE_PX / scale, length / 1500);
+    const step = Math.max(SAMPLE_PX / scale, length / 4000);
     const points: Array<[number, number]> = [];
     for (let at = 0; at <= length; at += step) {
       const point = el.getPointAtLength(at).matrixTransform(matrix);
@@ -198,9 +205,61 @@ export function findCollisions(): string[] {
     return { el, points };
   };
 
-  const boxStrokes = (el: Element): Stroke[] => {
-    const style = getComputedStyle(el);
-    const { left, top, right, bottom } = boxOf(el);
+  /** A frame or a rule is often a pseudo-element placed inside its owner. */
+  const pseudoStrokes = (el: Element): Stroke[] =>
+    ["::before", "::after"].flatMap((part) => {
+      const style = getComputedStyle(el, part);
+      const isPlaced =
+        !/^(none|normal)$/.test(style.content) &&
+        style.position === "absolute" &&
+        getComputedStyle(el).position !== "static" &&
+        style.transform === "none";
+      if (!isPlaced) return [];
+
+      const owner = boxOf(el);
+      const left = owner.left + el.clientLeft + parseFloat(style.left);
+      const top = owner.top + el.clientTop + parseFloat(style.top);
+      const extra = (sides: string[]) =>
+        style.boxSizing === "border-box"
+          ? 0
+          : sides.reduce(
+              (sum, side) => sum + parseFloat(style.getPropertyValue(side)),
+              0,
+            );
+      const width =
+        parseFloat(style.width) +
+        extra([
+          "padding-left",
+          "padding-right",
+          "border-left-width",
+          "border-right-width",
+        ]);
+      const height =
+        parseFloat(style.height) +
+        extra([
+          "padding-top",
+          "padding-bottom",
+          "border-top-width",
+          "border-bottom-width",
+        ]);
+      const box = { left, top, right: left + width, bottom: top + height };
+      return Object.values(box).every(Number.isFinite)
+        ? edgeStrokes(el, box, style)
+        : [];
+    });
+
+  const boxStrokes = (el: Element): Stroke[] => [
+    ...edgeStrokes(el, boxOf(el), getComputedStyle(el)),
+    ...pseudoStrokes(el),
+  ];
+
+  const edgeStrokes = (
+    el: Element,
+    { left, top, right, bottom }: Box,
+    style: CSSStyleDeclaration,
+  ): Stroke[] => {
+    // A clip can cut the edges off, and nothing here says which are left.
+    if (style.clipPath !== "none") return [];
     const width = right - left;
     const height = bottom - top;
 
@@ -231,6 +290,7 @@ export function findCollisions(): string[] {
       .filter(
         ([side]) =>
           parseFloat(style[`border${side}Width`]) > 0 &&
+          parseFloat(style[`border${side}Width`]) <= MAX_LINE_PX &&
           style[`border${side}Style`] !== "none" &&
           alpha(style[`border${side}Color`]) > 0.25,
       )
@@ -259,12 +319,19 @@ export function findCollisions(): string[] {
     return el instanceof HTMLElement && alpha(style.backgroundColor) > 0.9;
   };
 
+  /** How wide the outline is that a drawing paints behind its letters. */
+  const haloOf = (el: Element) => {
+    if (!(el instanceof SVGGraphicsElement)) return 0;
+    const { paintOrder, stroke, strokeWidth } = getComputedStyle(el);
+    if (!paintOrder.startsWith("stroke") || alpha(stroke) < 0.9) return 0;
+    const matrix = el.getScreenCTM();
+    const scale = matrix ? Math.hypot(matrix.a, matrix.b) : 1;
+    return parseFloat(strokeWidth) * scale;
+  };
+
   /** Whether a line shows through or over the text at a point they share. */
   const crosses = (line: TextLine, stroke: Element, x: number, y: number) => {
-    const text = getComputedStyle(line.el);
-    const hasHalo =
-      line.el.closest("svg") && text.paintOrder.startsWith("stroke");
-    if (hasHalo) return false;
+    if (haloOf(line.el) >= MIN_HALO_PX) return false;
 
     const stack = stackAt(x, y);
     const textAt = stack.indexOf(line.el);
@@ -354,6 +421,28 @@ export function findCollisions(): string[] {
     lines.filter(isCovered).map((line) => quote(line.words)),
   );
 
+  /** Whether a drawn upright line stands against the first or last letter. */
+  const isAgainst = (line: TextLine, { el, points }: Stroke) => {
+    const [first, last] = [points[0]!, points.at(-1)!];
+    const isUpright =
+      Math.abs(first[0] - last[0]) < 1 &&
+      Math.abs(first[1] - last[1]) >= LINE_LENGTH_PX;
+    if (!isUpright || el instanceof SVGElement || isTurned(line.el))
+      return false;
+
+    const { left, top, right, bottom } = line.ink;
+    const beside =
+      Math.min(first[1], last[1]) <= top &&
+      Math.max(first[1], last[1]) >= bottom;
+    const gap = Math.min(Math.abs(first[0] - left), Math.abs(first[0] - right));
+    return beside && gap < MIN_GAP_PX;
+  };
+  const against = new Set(
+    lines
+      .filter((line) => strokes.some((stroke) => isAgainst(line, stroke)))
+      .map((line) => quote(line.words)),
+  );
+
   const crossed = new Set<string>();
   for (const line of lines) {
     const { left, top, right, bottom } = line.ink;
@@ -366,7 +455,7 @@ export function findCollisions(): string[] {
       if (inside.length < 2) return false;
       const [first, last] = [inside[0]!, inside.at(-1)!];
       const reach = Math.hypot(last[0] - first[0], last[1] - first[1]);
-      const enough = Math.min(MIN_CROSSING_PX, (bottom - top) * 0.7);
+      const enough = Math.min(MIN_CROSSING_PX, (bottom - top) * 0.5);
       if (reach < enough) return false;
       return [0.25, 0.5, 0.75].some((part) => {
         const [x, y] = inside[Math.floor(inside.length * part)]!;
@@ -379,8 +468,25 @@ export function findCollisions(): string[] {
   reachable.remove();
   scrollTo({ top: 0, behavior: "instant" });
 
+  /** The height the drawn letters really take, which large type needs. */
+  const glyphInk = (line: TextLine): Box => {
+    const { fontStyle, fontWeight, fontFamily } = getComputedStyle(line.el);
+    canvas.font = `${fontStyle} ${fontWeight} 100px ${fontFamily}`;
+    const drawn = canvas.measureText(line.words);
+    const ascent = drawn.fontBoundingBoxAscent;
+    const scale =
+      (line.box.bottom - line.box.top) /
+      (ascent + drawn.fontBoundingBoxDescent);
+    return {
+      ...line.ink,
+      top: line.box.top + (ascent - drawn.actualBoundingBoxAscent) * scale,
+      bottom: line.box.top + (ascent + drawn.actualBoundingBoxDescent) * scale,
+    };
+  };
+
   const spilled = new Set<string>();
   const jammed = new Set<string>();
+  const overControl = new Set<string>();
   for (const control of shownElements.filter((el) => el.matches(CONTROL))) {
     const style = getComputedStyle(control);
     const isDrawn =
@@ -392,6 +498,21 @@ export function findCollisions(): string[] {
         control.getAttribute("aria-label") ||
         control.tagName.toLowerCase(),
     );
+
+    // Text wholly inside is a prefix or a badge; a label may sit on a border.
+    const own = [...((control as HTMLInputElement).labels ?? [])];
+    for (const line of lines) {
+      if (related(line.el, control) || own.some((el) => el.contains(line.el)))
+        continue;
+      const ink = glyphInk(line);
+      const shared = intersection(ink, box);
+      const wide = shared.right - shared.left;
+      const tall = shared.bottom - shared.top;
+      const isInside =
+        tall >= ink.bottom - ink.top - 1 && wide >= ink.right - ink.left - 1;
+      if (Math.min(wide, tall) > MIN_OVERLAP_PX && !isInside)
+        overControl.add(`${quote(line.words)} and ${name}`);
+    }
 
     const labels = lines.filter((line) => control.contains(line.el));
     if (
@@ -422,6 +543,8 @@ export function findCollisions(): string[] {
     ...say(crowded, "text almost touches other text"),
     ...say(hidden, "something covers text"),
     ...say(crossed, "a line runs through text"),
+    ...say(against, "text against the edge beside it, with no padding"),
+    ...say(overControl, "text runs over a button or field"),
     ...say(new Set([...cut].map(quote)), "text cut off"),
     ...say(spilled, "text wider than its button"),
     ...say(jammed, "a button sits on a line with no gap"),

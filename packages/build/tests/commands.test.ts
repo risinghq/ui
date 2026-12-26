@@ -138,6 +138,20 @@ describe("ui look", () => {
         .rule { height: 1px; width: 300px; background: #111; }
         .card { background: #fff; padding: 9px; }
         button { font: 16px Own; border: 1px solid; height: 40px; }
+        .framed::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border: 1px solid #111;
+        }
+        .flap::before {
+          content: "";
+          position: absolute;
+          inset: 0 0 auto;
+          height: 30px;
+          border-bottom: 1px solid #111;
+          clip-path: polygon(0 0, 100% 0, 50% 100%);
+        }
       </style>
       <div style="top:20px">Below the other</div>
       <div style="top:24px">Printed on top</div>
@@ -162,7 +176,18 @@ describe("ui look", () => {
         <div style="top:0;left:250px">Past the edge</div>
       </div>
       <div style="top:740px;rotate:-8deg">Stamped above</div>
-      <div style="top:757px;rotate:-8deg">Stamped below</div>`);
+      <div style="top:757px;rotate:-8deg">Stamped below</div>
+      <svg style="position:absolute;top:800px" width="300" height="60">
+        <path d="M40 0L52 60" stroke="#111" stroke-width="2"/>
+        <text x="30" y="34" font-size="12">02:00</text>
+        <path d="M140 0L152 60" stroke="#111" stroke-width="2"/>
+        <text x="130" y="34" font-size="12" stroke="#fff" stroke-width="6" paint-order="stroke">03:00</text>
+      </svg>
+      <div class="framed" style="top:880px">Jammed in a frame</div>
+      <div class="framed" style="top:920px;padding:8px">Padded in a frame</div>
+      <div style="top:980px"><button>Under a number</button></div>
+      <div style="top:1000px;font-size:60px;line-height:1">31</div>
+      <div class="flap" style="top:1100px;padding:20px">Under a flap</div>`);
     const { lines } = await run("look", file, "--out", out);
 
     const onDesk = lines
@@ -172,7 +197,9 @@ describe("ui look", () => {
       'text over other text: "Below the other" and "Printed on top"',
       'text almost touches other text: "Close above" and "Close below"',
       'something covers text: "Half hidden"',
-      'a line runs through text: "Struck through"',
+      'a line runs through text: "Struck through", "02:00", "31"',
+      'text against the edge beside it, with no padding: "Jammed in a frame"',
+      'text runs over a button or field: "31" and "Under a number"',
       'text cut off: "Longer than its box", "Feet cut away"',
       'text wider than its button: "Spills out"',
       'a button sits on a line with no gap: "Sits low"',
@@ -217,6 +244,28 @@ describe("ui look", () => {
       'phone: text in a typeface the page did not load: "Cork" (Georgia); set it in one it did',
       "phone: a table cut off at the edge (Crop, Sow); stack each row on this width",
       'desk: text in a typeface the page did not load: "Cork" (Georgia); set it in one it did',
+    ]);
+  }, 60_000);
+
+  it("opens the phone with a touch screen, and names a button too short for it", async () => {
+    const { file, out } = built(`
+      <style>
+        body { margin: 0; }
+        svg { display: block; width: 100%; }
+        a { display: inline-block; background: #111; color: #fff; }
+        .grows { height: 30px; }
+        @media (pointer: coarse) { .grows { height: 44px; } }
+      </style>
+      <svg viewBox="0 0 390 300">
+        <path d="M0 200 C100 200 100 90 200 90 C300 90 300 200 390 200"/>
+      </svg>
+      <a style="height:32px">Too short</a>
+      <a class="grows">Grows on touch</a>`);
+    const { lines } = await run("look", file, "--site", "--out", out);
+
+    const said = lines.map((line) => line.replace(`${file} `, ""));
+    expect(said.slice(0, -1)).toEqual([
+      'phone: a button under 40 px tall, hard to press with a thumb: "Too short" (32 px)',
     ]);
   }, 60_000);
 
