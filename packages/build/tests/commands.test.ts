@@ -148,6 +148,11 @@ describe("ui look", () => {
         <text x="103" y="280">it</text>
         <text x="20" y="330">Has room<tspan x="20" dy="18">in two lines</tspan></text>
         <text x="20" y="370">below it</text>
+
+        <text x="250" y="230">Struck by a dot</text>
+        <circle cx="260" cy="225" r="4" fill="#c22"/>
+        <text x="250" y="280">Clear of a dot</text>
+        <circle cx="240" cy="275" r="4" fill="#c22"/>
       </svg>`);
     const { lines } = await run("look", file, "--out", out);
 
@@ -157,8 +162,30 @@ describe("ui look", () => {
     expect(onDesk).toEqual([
       'contrast too low: "Dark on dark"',
       'text runs onto a colour it cannot be read on; move it clear of the edge: "Half off its shape"',
+      'a drawn mark runs into a label: "Struck by a dot"',
       'text almost touches other text: "First glimpse" and "21:00", "Beside" and "it"',
       'a line runs through text: "On a grid line"',
+    ]);
+  }, 60_000);
+
+  it("names text cut by the edge between two colours, not text on a gradient", async () => {
+    const { file, out } = built(`
+      <style>
+        div { position: absolute; left: 0; width: 380px; height: 100px; }
+        p { margin: 0; line-height: 20px; padding-top: 40px; }
+      </style>
+      <div style="top:0;background:linear-gradient(#fee 50px,#fa9 50px)"><p>Across the edge</p></div>
+      <div style="top:100px;background:linear-gradient(90deg,#fee 60px,#fa9 60px)"><p>Across a side edge</p></div>
+      <div style="top:200px;background:linear-gradient(#fee 70px,#fa9 70px)"><p>Above the edge</p></div>
+      <div style="top:300px;background:linear-gradient(#fee,#fa9)"><p>On a gradient</p></div>
+      <div style="top:400px"><p><mark style="background:linear-gradient(#fff 50%,#fd6 50%)">Under a marker pen</mark></p></div>`);
+    const { lines } = await run("look", file, "--out", out);
+
+    const onDesk = lines
+      .filter((line) => line.includes(" desk: "))
+      .map((line) => line.replace(`${file} desk: `, ""));
+    expect(onDesk).toEqual([
+      'the edge between two colours cuts through text; put the line on one of them: "Across the edge", "Across a side edge"',
     ]);
   }, 60_000);
 
@@ -218,15 +245,22 @@ describe("ui look", () => {
       <div class="framed" style="top:920px;padding:8px">Padded in a frame</div>
       <div style="top:980px"><button>Under a number</button></div>
       <div style="top:1000px;font-size:60px;line-height:1">31</div>
-      <div class="flap" style="top:1100px;padding:20px">Under a flap</div>`);
+      <div class="flap" style="top:1100px;padding:20px">Under a flap</div>
+      <div style="top:1200px;line-height:20px">Right above</div>
+      <div style="top:1220px"><button>Pressed on</button></div>
+      <div style="top:1300px;line-height:20px">Well above</div>
+      <div style="top:1336px"><button>Set apart</button></div>
+      <div style="top:1400px;font-size:60px;line-height:1">Big</div>
+      <div style="top:1450px">Under its feet</div>`);
     const { lines } = await run("look", file, "--out", out);
 
     const onDesk = lines
       .filter((line) => line.includes(" desk: "))
       .map((line) => line.replace(`${file} desk: `, ""));
     expect(onDesk).toEqual([
+      'a drawn mark runs into a label: "02:00"',
       'text over other text: "Below the other" and "Printed on top"',
-      'text almost touches other text: "Close above" and "Close below"',
+      'text almost touches other text: "Close above" and "Close below", "Big" and "Under its feet"',
       'something covers text: "Half hidden"',
       'a line runs through text: "Struck through", "02:00", "31"',
       'text against the edge beside it, with no padding: "Jammed in a frame"',
@@ -234,6 +268,7 @@ describe("ui look", () => {
       'text cut off: "Longer than its box", "Feet cut away"',
       'text wider than its button: "Spills out"',
       'a button sits on a line with no gap: "Sits low"',
+      'no gap between text and a button: "Right above" and "Pressed on"',
     ]);
   }, 60_000);
 

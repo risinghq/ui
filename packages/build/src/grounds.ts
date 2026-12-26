@@ -2,7 +2,8 @@
  * Finds text that cannot be read on what is painted behind it. It hides the
  * letters, takes a picture of the page, and compares the colour of each line
  * with the pixels its letters stood on, so a drawing, a photo and a sibling
- * count like any other ground.
+ * count like any other ground. The same pixels show a line that stands half on
+ * one colour and half on another, and a mark drawn behind a label.
  */
 import type { Page } from "playwright";
 
@@ -12,6 +13,10 @@ interface TextLine {
   colour: [number, number, number, number];
   isLarge: boolean;
   isTurned: boolean;
+  /** A label of a drawing, which marks are drawn around. */
+  isLabel: boolean;
+  /** Its own box paints a picture behind the words, such as a marker pen. */
+  isMarked: boolean;
   /** The part of the page the letters fill. */
   left: number;
   top: number;
@@ -179,6 +184,8 @@ function readTextLines(): TextLine[] {
     colour,
     isLarge: sizeOf(el) >= LARGE_TEXT_PX,
     isTurned: isTurned(el),
+    isLabel: el instanceof SVGElement,
+    isMarked: getComputedStyle(el).backgroundImage !== "none",
     left: rect.left,
     top: rect.top + rect.height * INK_TOP,
     width: rect.width,
@@ -201,6 +208,15 @@ async function compareWithGround({
   /** A rule or a tick never fills a cell, so only an area counts as lost. */
   const CELL_PX = 4;
   const MIN_LOST_WIDTH_PX = 5;
+  /** How far one channel moves within a flat colour, and between two. */
+  const SAME_COLOUR = 10;
+  const OTHER_COLOUR = 24;
+  /** A sharp edge changes colour within this, and a gradient does not. */
+  const MAX_EDGE_PX = 3;
+  /** Of a row or column, the part that must share its colour. */
+  const FLAT_PART = 0.9;
+  const MARK_COLOUR = 60;
+  const MIN_MARK_AREA_PX = 12;
 
   const bytes = Uint8Array.from(atob(picture), (char) => char.charCodeAt(0));
   const image = await createImageBitmap(new Blob([bytes]));
@@ -257,6 +273,63 @@ async function compareWithGround({
     });
   };
 
+  const pixelsUnder = (line: TextLine) => {
+    const left = Math.max(Math.round(line.left), 0);
+    const top = Math.max(Math.round(line.top), 0);
+    const width = Math.floor(
+      Math.min(line.left + line.width, image.width) - left,
+    );
+    const height = Math.floor(
+      Math.min(line.top + line.height, image.height) - top,
+    );
+    if (width < 1 || height < 1) return [];
+
+    const { data } = context.getImageData(left, top, width, height);
+    return Array.from({ length: height }, (_, y) =>
+      Array.from({ length: width }, (_pixel, x) => {
+        const at = (y * width + x) * 4;
+        return [...data.slice(at, at + 3)];
+      }),
+    );
+  };
+  const distance = (a: number[], b: number[]) =>
+    Math.max(...a.map((channel, index) => Math.abs(channel - b[index]!)));
+  const middleColour = (pixels: number[][]) =>
+    [0, 1, 2].map((channel) => median(pixels.map((pixel) => pixel[channel]!)));
+
+  /** Whether strips of pixels go from one flat colour to another at an edge. */
+  const changesColour = (strips: number[][][]) => {
+    const colours = strips.map((strip) => {
+      const colour = middleColour(strip);
+      const same = strip.filter(
+        (pixel) => distance(pixel, colour) <= SAME_COLOUR,
+      );
+      return same.length >= strip.length * FLAT_PART ? colour : null;
+    });
+    const [first, last] = [colours[0], colours.at(-1)];
+    if (!first || !last || distance(first, last) < OTHER_COLOUR) return false;
+
+    const isNot = (wanted: number[]) => (colour: number[] | null) =>
+      !colour || distance(colour, wanted) > SAME_COLOUR;
+    const firstEnds = colours.findIndex(isNot(first));
+    const lastStarts = colours.findLastIndex(isNot(last)) + 1;
+    return lastStarts - firstEnds <= MAX_EDGE_PX;
+  };
+  const straddles = (rows: number[][][]) =>
+    changesColour(rows) ||
+    changesColour(rows[0]!.map((_, x) => rows.map((row) => row[x]!)));
+
+  const hasMarkBehind = (rows: number[][][]) => {
+    const pixels = rows.flat();
+    const ground = middleColour(pixels);
+    const marks = pixels.filter(
+      (pixel) => distance(pixel, ground) > MARK_COLOUR,
+    );
+    return marks.length >= MIN_MARK_AREA_PX;
+  };
+
+  const split = new Set<string>();
+  const marked = new Set<string>();
   const faint = new Set<string>();
   const lost = new Set<string>();
   for (const line of lines) {
@@ -273,8 +346,16 @@ async function compareWithGround({
     // The box of turned text reaches past its letters.
     const lostArea =
       cells.filter((cell) => cell < LOST_CONTRAST).length * CELL_PX ** 2;
-    if (!line.isTurned && lostArea >= line.height * MIN_LOST_WIDTH_PX)
+    if (line.isTurned) continue;
+    if (lostArea >= line.height * MIN_LOST_WIDTH_PX) {
       lost.add(words);
+      continue;
+    }
+
+    const rows = pixelsUnder(line);
+    if (!rows.length || line.isMarked) continue;
+    if (straddles(rows)) split.add(words);
+    else if (line.isLabel && hasMarkBehind(rows)) marked.add(words);
   }
 
   const say = (found: Set<string>, what: string) =>
@@ -285,5 +366,10 @@ async function compareWithGround({
       lost,
       "text runs onto a colour it cannot be read on; move it clear of the edge",
     ),
+    ...say(
+      split,
+      "the edge between two colours cuts through text; put the line on one of them",
+    ),
+    ...say(marked, "a drawn mark runs into a label"),
   ];
 }

@@ -40,6 +40,7 @@ export function findCollisions(): string[] {
   const SAMPLE_PX = 1;
   const MIN_GAP_PX = 3;
   const MIN_LABEL_GAP_PX = 2;
+  const MIN_BUTTON_GAP_PX = 4;
   /** A thinner outline in the ground's colour leaves the line touching. */
   const MIN_HALO_PX = 4;
   const CONTROL = "button, [role=button], a, input, select, textarea";
@@ -437,6 +438,24 @@ export function findCollisions(): string[] {
     return stacked || sideBySide;
   };
 
+  /**
+   * Whether large type stands on the text above or below it. Its lines may be
+   * set tight among themselves, but other text needs a gap.
+   */
+  const touchesDisplay = (a: TextLine, b: TextLine) => {
+    const isDisplay = [a, b].some(({ el }) => fontSize(el) >= DISPLAY_TEXT_PX);
+    const isOneText =
+      fontSize(a.el) === fontSize(b.el) ||
+      Boolean(a.el.closest("h1, h2, h3")?.contains(b.el));
+    // Labels of a drawing and of a control have rules of their own.
+    const hasOwnRule = [a, b].some(
+      ({ el }) => el instanceof SVGElement || el.closest(CONTROL),
+    );
+    if (!isDisplay || isOneText || hasOwnRule) return false;
+    if (isTurned(a.el) || isTurned(b.el)) return false;
+    return -overlapY(glyphInk(a), glyphInk(b)) < MIN_LABEL_GAP_PX;
+  };
+
   const covered = new Set<string>();
   const crowded = new Set<string>();
   lines.forEach((line, index) => {
@@ -450,7 +469,8 @@ export function findCollisions(): string[] {
       const sharesRow = overlapY(line.ink, other.ink) > MIN_OVERLAP_PX;
       if (sharesColumn && sharesRow) covered.add(pair);
       else if (
-        (sharesColumn && crowds(line, other)) ||
+        (sharesColumn &&
+          (crowds(line, other) || touchesDisplay(line, other))) ||
         labelsTouch(line, other)
       )
         crowded.add(pair);
@@ -510,6 +530,7 @@ export function findCollisions(): string[] {
 
   const spilled = new Set<string>();
   const jammed = new Set<string>();
+  const pressed = new Set<string>();
   const overControl = new Set<string>();
   for (const control of shownElements.filter((el) => el.matches(CONTROL))) {
     const style = getComputedStyle(control);
@@ -537,6 +558,19 @@ export function findCollisions(): string[] {
       if (Math.min(wide, tall) > MIN_OVERLAP_PX && !isInside)
         overControl.add(`${quote(line.words)} and ${name}`);
     }
+
+    // A field has its label near on purpose.
+    const isAction = control.matches("button, [role=button], a");
+    const stacked = lines.filter((line) => {
+      const { el } = line;
+      if (!isAction || related(el, control) || el.closest(CONTROL))
+        return false;
+      const text = fontSize(el) >= DISPLAY_TEXT_PX ? glyphInk(line) : line.box;
+      const gap = Math.max(box.top - text.bottom, text.top - box.bottom);
+      const isBeside = overlapX(text, box) <= MIN_OVERLAP_PX;
+      return !isBeside && Math.abs(gap) < MIN_BUTTON_GAP_PX;
+    });
+    for (const line of stacked) pressed.add(`${quote(line.words)} and ${name}`);
 
     const labels = lines.filter((line) => control.contains(line.el));
     if (
@@ -572,5 +606,6 @@ export function findCollisions(): string[] {
     ...say(new Set([...cut].map(quote)), "text cut off"),
     ...say(spilled, "text wider than its button"),
     ...say(jammed, "a button sits on a line with no gap"),
+    ...say(pressed, "no gap between text and a button"),
   ];
 }
