@@ -10,6 +10,7 @@ import type { Browser, Page } from "playwright";
 
 import { launch } from "./browser.ts";
 import { findCollisions } from "./collisions.ts";
+import { findUnfinishedParts } from "./drawing-parts.ts";
 import { findBareDrawing, findScaledLabels } from "./drawings.ts";
 import { findFallbackText } from "./fonts.ts";
 import { findUnreadableText } from "./grounds.ts";
@@ -103,6 +104,7 @@ async function lookOnce(
     defects.push(...(await page.evaluate(findFallbackText)));
     defects.push(...(await page.evaluate(findCollisions)));
     defects.push(...(await page.evaluate(findScaledLabels)));
+    defects.push(...(await page.evaluate(findUnfinishedParts)));
 
     if (options.site) defects.push(...(await page.evaluate(findEmDashes)));
 

@@ -168,6 +168,37 @@ describe("ui look", () => {
     ]);
   }, 60_000);
 
+  it("names a drawing cut where nothing shows its side, and a line that points at nothing", async () => {
+    const { file, out } = built(`
+      <style>svg { position: absolute; left: 40px; }</style>
+      <svg aria-label="Cut wave" width="300" height="150" style="top:0">
+        <path d="M20 100Q160 40 340 100V130H20Z" fill="#275"/>
+      </svg>
+      <svg aria-label="Scene" width="300" height="150" style="top:160px">
+        <rect width="300" height="150" fill="#cde"/>
+        <path d="M20 100Q160 40 340 100V130H20Z" fill="#275"/>
+      </svg>
+      <svg aria-label="Panel" width="300" height="150" style="top:320px;background:#cde">
+        <path d="M20 100Q160 40 340 100V130H20Z" fill="#275"/>
+      </svg>
+      <svg aria-label="Parts" width="300" height="300" style="top:480px" stroke="#111">
+        <circle cx="220" cy="40" r="20" fill="none"/>
+        <g stroke="none"><text x="20" y="45">Finds it</text><text x="20" y="125">Falls short</text><text x="20" y="205">2 m</text></g>
+        <path d="M90 40H215"/>
+        <path d="M100 120L190 140"/>
+        <path d="M60 200H280"/>
+      </svg>`);
+    const { lines } = await run("look", file, "--out", out);
+
+    const onDesk = lines
+      .filter((line) => line.includes(" desk: "))
+      .map((line) => line.replace(`${file} desk: `, ""));
+    expect(onDesk).toEqual([
+      "a drawing cut off at an edge nobody can see (Cut wave: right); keep every shape inside its viewBox, or run it to the edge of the screen",
+      'a line from a label that points at nothing: "Falls short"; end it on the part it names',
+    ]);
+  }, 60_000);
+
   it("names text cut by the edge between two colours, not text on a gradient", async () => {
     const { file, out } = built(`
       <style>
