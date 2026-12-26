@@ -447,8 +447,11 @@ export function findCollisions(): string[] {
     const isOneText =
       fontSize(a.el) === fontSize(b.el) ||
       Boolean(a.el.closest("h1, h2, h3")?.contains(b.el));
-    const isDrawn = [a, b].some(({ el }) => el instanceof SVGElement);
-    if (!isDisplay || isOneText || isDrawn) return false;
+    // Labels of a drawing and of a control have rules of their own.
+    const hasOwnRule = [a, b].some(
+      ({ el }) => el instanceof SVGElement || el.closest(CONTROL),
+    );
+    if (!isDisplay || isOneText || hasOwnRule) return false;
     if (isTurned(a.el) || isTurned(b.el)) return false;
     return -overlapY(glyphInk(a), glyphInk(b)) < MIN_LABEL_GAP_PX;
   };
