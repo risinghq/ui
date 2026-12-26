@@ -191,6 +191,7 @@ at `https://ui.rising.sh/components/<name>/`.
 | Items that enter, leave or reorder           | `motion-list`                                 | `MotionList` from `/feedback`; `listMotion` from `@risinghq/ui/flip`                              |
 | A conversation with an agent                 | `chat`                                        | `Chat`, `Message`, `ChatNote`, `TypingIndicator`, `Reasoning`, `ToolCall` from `/chat`            |
 | A message field, reactions on a message      | `composer`, `reactions`                       | `Composer`, `Reactions` from `/chat`                                                              |
+| Tools that open into a field to reply from   | `reply-bar`                                   | `ReplyBar` from `/reply-bar`                                                                      |
 | A region that scrolls                        | `scroll-area`                                 | `ScrollArea` from `/scroll-area`                                                                  |
 | The reader's theme                           | `theme-select`                                | `ThemeSelect` from `/prefs`                                                                       |
 
