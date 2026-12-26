@@ -416,9 +416,9 @@ desk and lists small or faint text, text that collides with text, a line, an
 edge or a button, text in a typeface that never loaded, capital labels, sideways
 scroll, a button too short for a thumb, a table a phone cuts off, a drawing
 shrunk until its labels cannot be read, a missing or bare main picture, em
-dashes, and sections that all have the same shape. Put it in the project's
-`check` script. The page is done when the command exits 0 and its four pictures
-look right to you.
+dashes, sections that all have the same shape, headings just out of line, and a
+wide page with an empty right half. Put it in the project's `check` script. The
+page is done when the command exits 0 and its four pictures look right to you.
 
 ## Runtime behaviour
 

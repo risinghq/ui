@@ -318,6 +318,40 @@ describe("ui look", () => {
     const varied = site(beside("Flour"), below("Oven"), below("Prices"));
     expect(await seen(varied)).toEqual([]);
   }, 60_000);
+
+  it("names a site with an empty right half, and headings just out of line", async () => {
+    const site = (columns: string, oven: string) =>
+      built(`
+        <style>
+          body { margin: 0; }
+          svg { display: block; width: 100%; }
+          section { padding: 0 40px; border-bottom: 1px solid; }
+          ul { list-style: none; margin: 0; padding: 0; }
+          li { font-size: 100px; line-height: 160px; }
+          @media (min-width: 1000px) {
+            ul { display: grid; grid-template-columns: ${columns}; }
+          }
+        </style>
+        <svg viewBox="0 0 1200 600">
+          <path d="M0 300 C200 300 200 90 400 90 C600 90 600 300 800 300"/>
+        </svg>
+        <section><h2>Flour</h2><ul><li>Rye<li>Wheat<li>Spelt</ul></section>
+        <section style="padding-left:${oven}"><h2>Oven</h2></section>`);
+    const seen = async ({ file, out }: ReturnType<typeof built>) => {
+      const { lines } = await run("look", file, "--site", "--out", out);
+      return lines
+        .slice(0, -1)
+        .map((line) =>
+          line.replace(`${file} `, "").replace(/\d+ px from/, "N px from"),
+        );
+    };
+
+    expect(await seen(site("1fr", "64px"))).toEqual([
+      'desk: headings start at different left edges: "Flour" at 40 px, "Oven" at 64 px; start every section at one line',
+      'desk: everything sits in the left half of the page for N px from "Flour"; use the full width: larger entries, columns, or a picture beside them',
+    ]);
+    expect(await seen(site("repeat(3, 1fr)", "40px"))).toEqual([]);
+  }, 60_000);
 });
 
 describe("ui migrate", () => {

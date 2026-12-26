@@ -12,6 +12,7 @@ import { launch } from "./browser.ts";
 import { findCollisions } from "./collisions.ts";
 import { findBareDrawing, findScaledLabels } from "./drawings.ts";
 import { findFallbackText } from "./fonts.ts";
+import { findEmptySides, findUnevenEdges } from "./layout.ts";
 import { findRepeatedSections } from "./sections.ts";
 
 const VIEWPORTS = [
@@ -116,6 +117,8 @@ async function lookOnce(
         );
       defects.push(...(await page.evaluate(findBareDrawing)));
       defects.push(...(await page.evaluate(findRepeatedSections)));
+      defects.push(...(await page.evaluate(findUnevenEdges)));
+      defects.push(...(await page.evaluate(findEmptySides)));
     }
     return defects;
   } finally {
