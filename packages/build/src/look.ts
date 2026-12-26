@@ -15,8 +15,8 @@ import { findFallbackText } from "./fonts.ts";
 import { findRepeatedSections } from "./sections.ts";
 
 const VIEWPORTS = [
-  { name: "phone", width: 390, height: 844 },
-  { name: "desk", width: 1440, height: 900 },
+  { name: "phone", width: 390, height: 844, isTouch: true },
+  { name: "desk", width: 1440, height: 900, isTouch: false },
 ] as const;
 
 /** Time for entrance motion to settle before the pictures. */
@@ -80,8 +80,12 @@ async function lookOnce(
   options: LookOptions,
   shot: { url: string; viewport: (typeof VIEWPORTS)[number]; stem: string },
 ): Promise<string[]> {
-  const { width, height, name } = shot.viewport;
-  const page = await browser.newPage({ viewport: { width, height } });
+  const { width, height, name, isTouch } = shot.viewport;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    // Not isMobile: it zooms out until a page that is too wide fits.
+    hasTouch: isTouch,
+  });
   const defects: string[] = [];
   page.on("pageerror", (error) =>
     defects.push(`script error: ${error.message}`),
@@ -99,8 +103,10 @@ async function lookOnce(
 
     if (options.site) defects.push(...(await page.evaluate(findEmDashes)));
 
-    if (options.site && name === "phone")
+    if (options.site && name === "phone") {
       defects.push(...(await page.evaluate(findCutTables)));
+      defects.push(...(await page.evaluate(findShortButtons)));
+    }
 
     if (options.site && name === "desk") {
       const covered = await page.evaluate(mainPicturePercent);
@@ -353,6 +359,46 @@ function findCutTables(): string[] {
       (table) =>
         `a table cut off at the edge (${headings(table)}); stack each row on this width`,
     );
+}
+
+/** Runs in the page: names drawn buttons too short for a thumb. */
+function findShortButtons(): string[] {
+  const MIN_HEIGHT_PX = 40;
+
+  const isDrawn = (el: Element) => {
+    const { backgroundColor, backgroundImage, borderTopWidth, borderTopStyle } =
+      getComputedStyle(el);
+    const hasFill =
+      backgroundImage !== "none" ||
+      !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(backgroundColor);
+    const hasEdge = parseFloat(borderTopWidth) > 0 && borderTopStyle !== "none";
+    return hasFill || hasEdge;
+  };
+  const short = [
+    ...document.querySelectorAll<HTMLElement>("button, [role=button], a"),
+  ].filter((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    return (
+      el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+      el.innerText?.trim() &&
+      width > 1 &&
+      height > 1 &&
+      height < MIN_HEIGHT_PX &&
+      getComputedStyle(el).display !== "inline" &&
+      isDrawn(el)
+    );
+  });
+  if (!short.length) return [];
+
+  const named = short
+    .slice(0, 4)
+    .map(
+      (el) =>
+        `"${el.innerText.trim().slice(0, 32)}" (${Math.round(el.offsetHeight)} px)`,
+    );
+  return [
+    `a button under ${MIN_HEIGHT_PX} px tall, hard to press with a thumb: ${named.join(", ")}`,
+  ];
 }
 
 /** Runs in the page: how much of the first screen its largest picture covers. */

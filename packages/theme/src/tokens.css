@@ -557,6 +557,23 @@
     --control-base: 1.75rem;
     --control-lg-base: 2rem;
   }
+
+  /* A finger needs about 2.75rem. An app gives up a little of it, so a
+     toolbar still fits. */
+  @media (pointer: coarse) {
+    :root,
+    [data-context="site"] {
+      --control-sm-base: 2.25rem;
+      --control-base: 2.75rem;
+      --control-lg-base: 3rem;
+    }
+
+    [data-context="app"] {
+      --control-sm-base: 2rem;
+      --control-base: 2.5rem;
+      --control-lg-base: 2.75rem;
+    }
+  }
 }
 
 /* In a layer after rising-brand, so a brand's durations stop too. */
