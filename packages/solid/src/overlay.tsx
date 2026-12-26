@@ -110,7 +110,10 @@ export function Dialog(props: DialogProps) {
 export type DrawerProps = Omit<ComponentProps<typeof BaseDrawer>, "children"> &
   Framed;
 
-/** A sheet that slides in from an edge, with a title, a body and actions. */
+/**
+ * A sheet that slides in from an edge, with a title, a body and actions.
+ * `modal={false}` leaves the page behind it lit and in use.
+ */
 export function Drawer(props: DrawerProps) {
   const options = omit(props, ...FRAMED);
   return (
@@ -120,7 +123,9 @@ export function Drawer(props: DrawerProps) {
           {props.trigger}
         </DrawerTrigger>
       </Show>
-      <DrawerBackdrop />
+      <Show when={props.modal !== false}>
+        <DrawerBackdrop />
+      </Show>
       <DrawerContent>
         <DrawerTitle>{props.title}</DrawerTitle>
         <Show when={props.description}>
