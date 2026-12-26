@@ -39,11 +39,6 @@ export function laneTicks(start: number, end: number, every: number): number[] {
   return ticks;
 }
 
-/** Whether the time of the present would print over a tick's label. */
-export function tickCovered(at: number, now: number | undefined): boolean {
-  return now !== undefined && at - now < 20 && now - at < 50;
-}
-
 /** How far along the axis a moment sits, from 0 to 1. */
 export function axisShare(at: number, start: number, end: number): number {
   return Math.min(1, Math.max(0, (at - start) / (end - start)));

@@ -10,9 +10,10 @@ import Basic from "../../src/solid/demos/lanes/basic.tsx";
 Each lane is a room, a person or a machine, and its items sit where they fall on
 the clock. Times are minutes after midnight, so 9:30 is `570`.
 
-`now` draws the line of the present. It splits a running item into what is over
-and what is left, and dims the ones that ended. Pass a new `now` each minute
-with `onTick` from `@risinghq/ui/world-clock`.
+`now` draws the line of the present, with its time under the lanes. The line
+passes behind a running item, whose tone splits it into what is over and what is
+left. Items that ended are dim. Pass a new `now` each minute with `onTick` from
+`@risinghq/ui/world-clock`.
 
 <Live name="lanes/basic">
   <Basic client:load />

@@ -7,7 +7,6 @@ import {
   doneShare,
   freeGaps,
   laneTicks,
-  tickCovered,
   type Gap,
   type Lane,
   type LaneItem,
@@ -80,7 +79,6 @@ export function Lanes(props: LanesProps) {
             {(at) => (
               <span
                 data-slot="lanes-tick"
-                data-covered={tickCovered(at, props.now) ? "" : undefined}
                 style={{ "--lane-start": share(at) }}
               >
                 {print(at)}
