@@ -305,6 +305,11 @@ export const NAV: Group[] = [
           "Emoji chips with counts and a picker to add one.",
         ],
         [
+          "reply-bar",
+          "Reply bar",
+          "Tools whose first one opens them into a field to send from.",
+        ],
+        [
           "run-card",
           "Run card",
           "Agents at work, and a live timeline of the steps they hand over.",

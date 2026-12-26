@@ -1,0 +1,409 @@
+/* The look of ReplyBar. @risinghq/ui/reply-bar sets data-state on the root
+   ("open", "busy", or none at rest) and --room, the root's width.
+
+   One number, --rising-reply-open, goes from 0 to 1 on a spring, and every
+   place is worked out from it. So the shell's end, the send button it uncovers
+   and the tools that leave are never a frame apart, and a press half-way turns
+   all of them back from where they are. The fades run on their own clock.
+
+   The shell widens for real, not by a clip-path, so that its edge, shadow and
+   corners follow. It is out of the flow and holds two elements.
+
+   Sizes are parts of the height, so one token scales the bar. A site sets the
+   --reply-bar-* tokens on the bar or on anything around it. The rules read them
+   through the --_ names, which hold the defaults. */
+@import "./visually-hidden.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-reply-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="reply-bar"] {
+    /* A spring of 465 ms with a bounce of 0.3. */
+    --_time: var(--reply-bar-duration, 650ms);
+    --_ease: var(
+      --reply-bar-ease,
+      linear(
+        0,
+        0.056,
+        0.187,
+        0.35,
+        0.514,
+        0.663,
+        0.786,
+        0.882,
+        0.952,
+        0.998,
+        1.026,
+        1.04,
+        1.044,
+        1.042,
+        1.037,
+        1.03,
+        1.022,
+        1.016,
+        1.01,
+        1.006,
+        1.002,
+        1,
+        0.999,
+        0.998,
+        1
+      )
+    );
+    --_fade: var(--reply-bar-fade, 230ms);
+    --_fade-ease: var(--reply-bar-fade-ease, cubic-bezier(0.4, 0, 0.6, 1));
+    --_height: var(--reply-bar-height, 3.25rem);
+    --_blur: blur(var(--reply-bar-blur, calc(var(--_height) * 0.13)));
+    --_travel: var(--reply-bar-travel, 1);
+    --_gap: var(--reply-bar-gap, calc(var(--_height) * 0.655));
+    --_inset: var(--reply-bar-inset, calc(var(--_height) * 0.079));
+    --_pitch: var(--reply-bar-pitch, calc(var(--_height) * 0.945));
+    --_icon: var(--reply-bar-icon, calc(var(--_height) * 0.437));
+    --_send: var(--reply-bar-send, calc(var(--_height) * 1.338));
+    --_radius: var(--reply-bar-radius, calc(var(--_height) / 2));
+    --_bg: var(--reply-bar-bg, var(--surface-raised));
+    --_fg: var(--reply-bar-fg, var(--fg));
+    --_edge: var(--reply-bar-edge, var(--border));
+    --_edge-width: var(--reply-bar-edge-width, 1px);
+    --_fill: var(--reply-bar-fill, var(--primary));
+    --_on-fill: var(--reply-bar-on-fill, var(--on-primary));
+    --_hover: var(
+      --reply-bar-hover,
+      color-mix(in oklch, var(--_fg) 7%, transparent)
+    );
+
+    /* What moves, from 0 at rest to 1 open, and back the other way. */
+    --_p: var(--rising-reply-open);
+    --_q: calc(1 - var(--_p));
+    --_step: calc(var(--_height) * var(--_travel) * var(--_way));
+    --_way: 1;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: var(--reply-bar-width, auto);
+    max-inline-size: 100%;
+    block-size: var(--_height);
+    vertical-align: middle;
+    color: var(--_fg);
+    /* A phone zooms into a field whose text is under 16px. */
+    font-size: max(1rem, var(--reply-bar-size, 1rem));
+    transition: --rising-reply-open var(--_time) var(--_ease);
+
+    &:dir(rtl) {
+      --_way: -1;
+    }
+
+    &[data-state] {
+      --rising-reply-open: 1;
+    }
+  }
+
+  /* The gap, as a part that gives way where there is no room for all of it. */
+  [data-slot="reply-bar"]:has(> [data-slot="reply-bar-end"])::after {
+    content: "";
+    order: 1;
+    flex: 0 1 auto;
+    inline-size: var(--_gap);
+  }
+
+  [data-slot="reply-bar-bar"] {
+    position: relative;
+    display: flex;
+    flex: none;
+    box-sizing: border-box;
+    block-size: 100%;
+    padding-inline: calc(var(--_height) * 0.158);
+  }
+
+  /* The tools */
+
+  [data-slot="reply-bar-tools"] {
+    position: relative;
+    z-index: 2;
+    display: flex;
+  }
+
+  [data-slot="reply-bar-opener"],
+  [data-slot="reply-bar-tools"] > * {
+    --_i: 0;
+    position: relative;
+    z-index: 2;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--_pitch);
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+
+    /* What lights up is wider than the room between two tools. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: var(--_inset) calc((var(--_pitch) - var(--_height) * 1.1) / 2);
+      border-radius: var(--_radius);
+      transition: background-color var(--duration-fast) var(--ease-out);
+    }
+
+    &:focus-visible::before {
+      box-shadow: var(--focus-ring);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="reply-bar"] svg {
+    position: relative;
+    display: block;
+    inline-size: var(--_icon);
+    block-size: var(--_icon);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="reply-bar"]:not([data-state])
+      :is(
+        [data-slot="reply-bar-opener"],
+        [data-slot="reply-bar-tools"] > *
+      ):not(:disabled):hover::before {
+      background: var(--_hover);
+    }
+  }
+
+  [data-slot="reply-bar-opener"] {
+    translate: calc(var(--_step) * var(--_p) * -0.069) 0;
+  }
+
+  /* Each tool goes further than the one before, so they close up as they go. */
+  [data-slot="reply-bar-tools"] > * {
+    translate: calc(var(--_step) * var(--_p) * (-0.36 - 0.276 * var(--_i))) 0;
+
+    &:nth-child(2) {
+      --_i: 1;
+    }
+
+    &:nth-child(3) {
+      --_i: 2;
+    }
+
+    &:nth-child(n + 4) {
+      --_i: 3;
+    }
+  }
+
+  [data-slot="reply-bar-tools"],
+  [data-slot="reply-bar-end"],
+  [data-slot="reply-bar-input"],
+  [data-slot="reply-bar-send"] {
+    transition:
+      opacity var(--_fade) var(--_fade-ease),
+      filter var(--_fade) var(--_fade-ease);
+  }
+
+  [data-slot="reply-bar"][data-state]
+    :is([data-slot="reply-bar-tools"], [data-slot="reply-bar-end"]),
+  [data-slot="reply-bar"]:not([data-state])
+    :is([data-slot="reply-bar-input"], [data-slot="reply-bar-send"]) {
+    opacity: 0;
+    filter: var(--_blur);
+  }
+
+  /* The shell. A percentage is the bar at rest, --room the whole. */
+
+  [data-slot="reply-bar-form"] {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: calc(100% + (var(--room, 100%) - 100%) * var(--_p));
+    margin: 0;
+    overflow: clip;
+    border-radius: var(--_radius);
+    background: var(--_bg);
+    box-shadow:
+      inset 0 0 0 var(--_edge-width) var(--_edge),
+      var(--reply-bar-shadow, var(--shadow-1));
+  }
+
+  [data-slot="reply-bar-input"] {
+    --_start: calc(var(--_height) * 0.94);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--_start);
+    block-size: 100%;
+    min-block-size: 0;
+    box-sizing: border-box;
+    inline-size: calc(
+      var(--room, 100%) - var(--_start) - var(--_send) - 3 * var(--_inset)
+    );
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--reply-bar-weight, inherit);
+    outline: none;
+    translate: calc(var(--_step) * var(--_q) * 0.6) 0;
+
+    &::placeholder {
+      color: var(--reply-bar-placeholder, var(--fg-muted));
+      opacity: 1;
+    }
+  }
+
+  /* The two filled buttons */
+
+  [data-slot="reply-bar-send"],
+  [data-slot="reply-bar-end"] > * {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--_radius);
+    background: var(--_fill);
+    color: var(--_on-fill);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  /* It keeps to the root's end, and the shell's own end uncovers it. */
+  [data-slot="reply-bar-send"] {
+    position: absolute;
+    inset-block: var(--_inset);
+    inset-inline-start: calc(var(--room, 100%) - var(--_send) - var(--_inset));
+    inline-size: var(--_send);
+    translate: calc(var(--_step) * var(--_q) * -0.917) 0;
+
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+
+    & > svg {
+      grid-area: 1 / 1;
+      transition: opacity var(--_fade) var(--_fade-ease);
+    }
+
+    &:dir(rtl) > svg {
+      scale: -1 1;
+    }
+
+    /* While it sends */
+    &::after {
+      content: "";
+      grid-area: 1 / 1;
+      box-sizing: border-box;
+      inline-size: calc(var(--_icon) * 0.85);
+      block-size: calc(var(--_icon) * 0.85);
+      border: calc(var(--_icon) * 0.1) solid
+        color-mix(in oklch, currentcolor 30%, transparent);
+      border-block-start-color: currentcolor;
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity var(--_fade) var(--_fade-ease);
+    }
+  }
+
+  [data-slot="reply-bar"][data-state="busy"] [data-slot="reply-bar-send"] {
+    & > svg {
+      opacity: 0;
+    }
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  [data-slot="reply-bar-end"] {
+    order: 2;
+    flex: none;
+    translate: calc(var(--_step) * var(--_p) * 0.42) 0;
+
+    & > * {
+      inline-size: var(--reply-bar-end, calc(var(--_height) * 1.448));
+      block-size: calc(var(--_height) * 0.952);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"])
+      [data-slot="reply-bar"][data-state="busy"]
+      [data-slot="reply-bar-send"]::after {
+      animation: rising-reply-wait var(--reply-bar-loop, 800ms) linear infinite;
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. The fades
+     stay under reduced motion, without the blur. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="reply-bar"] {
+      --_blur: none;
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="reply-bar"],
+  :root:root:root[data-motion="off"] [data-slot="reply-bar"] [data-slot],
+  :root:root:root[data-motion="off"] [data-slot="reply-bar"] svg,
+  :root:root:root[data-motion="off"] [data-slot="reply-bar-send"]::after {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="reply-bar"] {
+      --_bg: Canvas;
+      --_fg: ButtonText;
+      --_fill: ButtonText;
+      --_on-fill: ButtonFace;
+    }
+
+    [data-slot="reply-bar-form"] {
+      border: 1px solid ButtonText;
+    }
+
+    [data-slot="reply-bar-send"],
+    [data-slot="reply-bar-end"] > * {
+      forced-color-adjust: none;
+    }
+
+    [data-slot="reply-bar-form"]:has(> input:focus-visible),
+    [data-slot="reply-bar-send"]:focus-visible,
+    [data-slot="reply-bar-end"] > :focus-visible,
+    [data-slot="reply-bar-opener"]:focus-visible::before,
+    [data-slot="reply-bar-tools"] > :focus-visible::before {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  @keyframes rising-reply-wait {
+    to {
+      rotate: 1turn;
+    }
+  }
+}

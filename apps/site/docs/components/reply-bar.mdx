@@ -1,0 +1,92 @@
+---
+parts: [ReplyBar]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/reply-bar/basic.tsx";
+import States from "../../src/solid/demos/reply-bar/states.tsx";
+import Tuned from "../../src/solid/demos/reply-bar/tuned.tsx";
+
+## Press, write, send
+
+The first tool opens the bar into a field. The other tools and the button beside
+the bar leave, and the send button comes out from under the bar's end. The same
+tool closes it again.
+
+<Live name="reply-bar/basic">
+  <Basic client:load />
+</Live>
+
+`action` receives the text and returns a promise. The bar is busy until the
+promise settles, then it clears the field and closes. A second press while it is
+busy does nothing, and neither does sending an empty field.
+
+Put the other tools in the children and the button that stands apart in `end`.
+Each is your own `<button>` with an icon and an `aria-label`. The bar sizes and
+moves them.
+
+Use it under a post, a photo or a message, where writing is one act among
+others. Where writing is the main act, use a [Composer](/components/composer/).
+The bar holds a `<form>`, so keep it out of another form.
+
+## Errors, and no button beside it
+
+When the promise rejects, the text stays in the field and `onError` receives the
+error. Say what went wrong beside the bar.
+
+The open field takes the room of the whole bar, `end` included. Without `end`,
+or for a wider field, set `--reply-bar-width`.
+
+<Live name="reply-bar/states">
+  <States client:load />
+</Live>
+
+## Keyboard and screen readers
+
+Opening the bar moves the focus to the field, and a phone shows its keyboard.
+Enter sends. Escape closes the bar and gives the focus back to the first tool.
+Leaving an empty field closes it. A field with text in it stays open, and the
+text is kept when the bar is closed. A screen reader hears `busyLabel`, then
+`doneLabel` or `failedLabel`. Under reduced motion the parts change places at
+once and only fade.
+
+## Look and motion
+
+Set these on the bar, or on anything around it to tune every one inside.
+
+<Live name="reply-bar/tuned">
+  <Tuned client:load />
+</Live>
+
+| Token                     | Default              | Sets                                                    |
+| ------------------------- | -------------------- | ------------------------------------------------------- |
+| `--reply-bar-height`      | `3.25rem`            | The bar's height. Every size below follows it.          |
+| `--reply-bar-width`       | Its content          | The whole width, which the open field fills.            |
+| `--reply-bar-gap`         | 0.655 of height      | Between the bar and `end`.                              |
+| `--reply-bar-pitch`       | 0.945 of height      | From one tool to the next.                              |
+| `--reply-bar-icon`        | 0.437 of height      | The icons.                                              |
+| `--reply-bar-inset`       | 0.079 of height      | Between the bar and the send button.                    |
+| `--reply-bar-send`        | 1.338 of height      | The send button's width.                                |
+| `--reply-bar-end`         | 1.448 of height      | The width of the button in `end`.                       |
+| `--reply-bar-radius`      | Half the height      | The corners.                                            |
+| `--reply-bar-size`        | `1rem`               | The text size, never under `1rem`, or a phone zooms in. |
+| `--reply-bar-weight`      | Inherited            | The text's weight.                                      |
+| `--reply-bar-bg`          | `--surface-raised`   | The bar.                                                |
+| `--reply-bar-fg`          | `--fg`               | The tools and the text.                                 |
+| `--reply-bar-placeholder` | `--fg-muted`         | The placeholder.                                        |
+| `--reply-bar-hover`       | A tint of the text   | Behind a tool under the pointer.                        |
+| `--reply-bar-edge`        | `--border`           | The line around the bar.                                |
+| `--reply-bar-edge-width`  | `1px`                | The width of that line. `0px` for none.                 |
+| `--reply-bar-shadow`      | `--shadow-1`         | The bar's shadow.                                       |
+| `--reply-bar-fill`        | `--primary`          | The send button and the one in `end`.                   |
+| `--reply-bar-on-fill`     | `--on-primary`       | Their icons.                                            |
+| `--reply-bar-duration`    | `650ms`              | How long the parts move.                                |
+| `--reply-bar-ease`        | A spring, bounce 0.3 | The curve they move on.                                 |
+| `--reply-bar-travel`      | `1`                  | How far the parts inside go. `0` leaves them in place.  |
+| `--reply-bar-fade`        | `230ms`              | How long they fade.                                     |
+| `--reply-bar-fade-ease`   | An even ease         | The curve of the fade.                                  |
+| `--reply-bar-blur`        | 0.13 of height       | The blur of what fades. `0px` for none.                 |
+| `--reply-bar-loop`        | `800ms`              | One turn of the send button's loader.                   |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/), as the sliders above do.
