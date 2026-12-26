@@ -122,10 +122,16 @@
       --_above: clamp(0, var(--rising-accordion-above), 1);
       --_below: clamp(0, var(--rising-accordion-below), 1);
 
+      /* A joined edge has no width. A clear one would still cut the end of the
+         side edges on a slant, which shows as a nick between two rows. */
+      --_top: min(var(--_edge-width), var(--_above) * 1000px);
+      --_bottom: min(var(--_edge-width), var(--_below) * 1000px);
+
       margin-top: calc(
         var(--accordion-split, 0.625rem) * var(--rising-accordion-above)
       );
-      border: var(--_edge-width) solid var(--_edge);
+      border: solid var(--_edge);
+      border-width: var(--_top) var(--_edge-width) var(--_bottom);
       border-top-color: color-mix(
         in oklch,
         var(--_edge) calc(var(--_above) * 100%),
@@ -172,7 +178,8 @@
     /* The row covers the item's edge, so a row is as tall as its padding and
        its title, and the whole of it can be pressed. */
     & > * > [data-slot="accordion-header"] {
-      margin: calc(-1 * var(--_edge-width));
+      margin: calc(-1 * var(--_top)) calc(-1 * var(--_edge-width))
+        calc(-1 * var(--_bottom));
     }
 
     & > * > * > [data-slot="accordion-trigger"] {
