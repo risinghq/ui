@@ -1,0 +1,215 @@
+/* The "steps" look of tabs: a column of steps, each with a line beside it, and
+   a panel that swaps behind a blur. The shown step's line fills as its time
+   passes. It adds to the vertical tabs of components.css, which come later, so
+   a rule here names the orientation to win over them.
+
+   Panels share one grid cell. @ui-sdk keeps the old one mounted until its
+   transition ends, so the two cross while both are blurred. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="tabs"][data-variant="steps"][data-orientation="vertical"] {
+    --_mark-size: var(--tabs-mark-size, 0.3125rem);
+    --_mark-color: var(--tabs-mark-color, var(--fg));
+    --_mark-track: var(
+      --tabs-mark-track,
+      color-mix(in oklab, var(--fg) 12%, transparent)
+    );
+    --_mark-gap: var(--tabs-mark-gap, 0.6875rem);
+    --_step-gap: var(--tabs-step-gap, 1.75rem);
+    --_step-hover: var(--tabs-step-hover, 1.09);
+
+    /* A spring of 216 ms with a bounce of 0.33. */
+    --_step-time: var(--tabs-step-duration, 337ms);
+    --_step-ease: var(
+      --tabs-step-ease,
+      linear(
+        0,
+        0.064,
+        0.212,
+        0.393,
+        0.571,
+        0.727,
+        0.852,
+        0.943,
+        1.004,
+        1.039,
+        1.055,
+        1.059,
+        1.053,
+        1.044,
+        1.034,
+        1.023,
+        1.014,
+        1.007,
+        1.003,
+        0.999,
+        0.997,
+        0.997,
+        0.997,
+        0.997,
+        0.998,
+        1
+      )
+    );
+    --_swap-time: var(--tabs-swap-duration, 450ms);
+    --_swap-ease: var(--tabs-swap-ease, ease);
+    --_swap-blur: var(--tabs-swap-blur, 0.75rem);
+
+    align-items: center;
+    row-gap: var(--tabs-gap, var(--space-6));
+
+    & > [data-slot="tabs-list"] {
+      grid-row: 1;
+      gap: var(--_step-gap);
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    /* The step grows from its line's edge. The width leaves room for it, so
+       a grown step never reaches past the list. */
+    & > [data-slot="tabs-list"] > [data-slot="tabs-tab"] {
+      --tab-selected-shadow-vertical: none;
+
+      display: grid;
+      justify-items: start;
+      gap: 0;
+      width: fit-content;
+      max-width: calc(100% / max(1, var(--_step-hover)));
+      margin: 0;
+      padding: 0;
+      padding-inline-start: calc(var(--_mark-size) + var(--_mark-gap));
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: none;
+      box-shadow: none;
+      color: var(--fg);
+      font-size: var(--tab-size, var(--text-base));
+      font-weight: var(--tabs-step-weight, 600);
+      line-height: 1.5;
+      transform-origin: left center;
+      transition: scale var(--_step-time) var(--_step-ease);
+
+      &:dir(rtl) {
+        transform-origin: right center;
+      }
+
+      &:focus-visible {
+        outline-offset: 4px;
+      }
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: var(--_mark-size);
+        border-radius: var(--radius-full);
+        background: var(--_mark-track);
+      }
+
+      /* The mark is uncovered, not stretched, so its ends stay round. */
+      &::after {
+        background: var(--_mark-color);
+        clip-path: inset(0 0 100% round 99px);
+      }
+
+      &[data-selected]::after {
+        --tabs-progress-from: 1 1;
+        --tabs-progress-clip: inset(0 0 100% round 99px);
+
+        clip-path: inset(0 round 99px);
+        transition: clip-path var(--duration) var(--ease-out);
+      }
+    }
+
+    & [data-slot="tabs-tab-description"] {
+      color: var(--tabs-description-color, var(--fg-muted));
+      font-weight: var(--tabs-description-weight, 500);
+    }
+
+    & > [data-slot="tabs-panel"] {
+      grid-row: 2;
+      min-width: 0;
+      padding: 0;
+      transition:
+        opacity var(--_swap-time) var(--_swap-ease),
+        filter var(--_swap-time) var(--_swap-ease);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        filter: blur(var(--_swap-blur));
+      }
+
+      &[data-ending-style] {
+        pointer-events: none;
+      }
+    }
+  }
+
+  /* The picked step settles back, which answers the press. */
+  @media (hover: hover) {
+    [data-slot="tabs"][data-variant="steps"][data-orientation="vertical"]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"]:hover:not([data-selected], [data-disabled]) {
+      scale: var(--_step-hover);
+    }
+  }
+
+  @container (width >= 32rem) {
+    [data-slot="tabs"][data-variant="steps"][data-orientation="vertical"] {
+      & > [data-slot="tabs-list"] {
+        grid-column: 2;
+      }
+
+      & > [data-slot="tabs-panel"] {
+        grid-row: 1;
+        grid-column: 1;
+      }
+    }
+  }
+
+  [data-slot="tabs"][data-variant="steps"][data-orientation="vertical"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--tabs-list-size, 1fr));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root
+      [data-slot="tabs"][data-variant="steps"][data-orientation="vertical"] {
+      & > [data-slot="tabs-panel"],
+      & > [data-slot="tabs-list"] > [data-slot="tabs-tab"],
+      & > [data-slot="tabs-list"] > [data-slot="tabs-tab"]::after {
+        transition: none;
+      }
+    }
+  }
+
+  :root:root:root[data-motion="off"]
+    [data-slot="tabs"][data-variant="steps"][data-orientation="vertical"] {
+    & > [data-slot="tabs-panel"],
+    & > [data-slot="tabs-list"] > [data-slot="tabs-tab"],
+    & > [data-slot="tabs-list"] > [data-slot="tabs-tab"]::after {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="tabs"][data-variant="steps"][data-orientation="vertical"]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"] {
+      &::before,
+      &::after {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+        background: Canvas;
+      }
+
+      &::after {
+        background: CanvasText;
+      }
+    }
+  }
+}

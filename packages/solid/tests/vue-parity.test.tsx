@@ -91,6 +91,10 @@ const tabs = [
   { value: "a", label: "A", content: "Alpha" },
   { value: "b", label: "B", content: "Beta" },
 ];
+const steps = [
+  { value: "a", label: "A", description: "First", content: "Alpha" },
+  { value: "b", label: "B", content: "Beta" },
+];
 const points = [
   { title: "Fast", text: "It is.", tag: "new", href: "/fast" },
   { title: "Small" },
@@ -224,6 +228,12 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
     () => <SolidDisclosure.Tabs label="Parts" items={tabs} interval={4000} />,
     () =>
       h(VueDisclosure.Tabs, { label: "Parts", items: tabs, interval: 4000 }),
+  ],
+  [
+    "Tabs steps",
+    () => <SolidDisclosure.Tabs variant="steps" label="Parts" items={steps} />,
+    () =>
+      h(VueDisclosure.Tabs, { variant: "steps", label: "Parts", items: steps }),
   ],
   [
     "Accordion",

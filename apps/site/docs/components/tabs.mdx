@@ -1,6 +1,8 @@
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/tabs/basic.tsx";
 import Rotating from "../../src/solid/demos/tabs/rotating.tsx";
+import Steps from "../../src/solid/demos/tabs/steps.tsx";
+import Tuned from "../../src/solid/demos/tabs/tuned.tsx";
 
 ## Panels
 
@@ -26,8 +28,9 @@ room. A label can hold a title and a sentence. These set its space:
 
 `interval` selects the next tab after that many milliseconds, and a mark fills
 under the selected tab until it does. The rotation holds while the pointer or
-focus is in the tabs and while they are off screen. It stops for good once the
-reader picks a tab. With motion off, no mark runs and the tabs stay put.
+keyboard focus is in the tabs and while they are off screen. It stops for good
+once the reader picks a tab, unless `resume` is set. With motion off, no mark
+runs and the tabs stay put.
 
 <Live name="tabs/rotating">
   <Rotating client:load />
@@ -42,3 +45,44 @@ import { cycleTabs } from "@risinghq/ui/tabs";
 element.style.setProperty("--tabs-interval", "4000ms");
 const stop = cycleTabs(element);
 ```
+
+`cycleTabs(element, { resume: true })` goes on from the tab the reader picks.
+
+## Steps
+
+With `variant="steps"`, the tabs are a column of steps beside the panel, and
+`description` puts a sentence under a label. A step grows under the pointer and
+settles once it is picked, and the panels swap behind a blur. With `interval`,
+the line beside the shown step fills until the next one. Without it, the line is
+full. Give the panels one height, so the swap moves nothing around it.
+
+<Live name="tabs/steps">
+  <Steps client:load />
+</Live>
+
+The list sits above the panel until there is room for both. With reduced motion,
+the panels change at once.
+
+<Live name="tabs/tuned">
+  <Tuned client:load />
+</Live>
+
+| Token                       | Default       | Sets                                     |
+| --------------------------- | ------------- | ---------------------------------------- |
+| `--tabs-swap-duration`      | `450ms`       | How long the panels take to swap.        |
+| `--tabs-swap-ease`          | `ease`        | The curve of the swap.                   |
+| `--tabs-swap-blur`          | `0.75rem`     | The blur of a panel that is away.        |
+| `--tabs-step-hover`         | `1.09`        | The scale of a step under the pointer.   |
+| `--tabs-step-duration`      | `337ms`       | Until a step is still.                   |
+| `--tabs-step-ease`          | a spring      | The curve of a step's growth.            |
+| `--tabs-step-gap`           | `1.75rem`     | The space between steps.                 |
+| `--tabs-step-weight`        | `600`         | The weight of a label.                   |
+| `--tabs-description-color`  | `--fg-muted`  | The colour of a description.             |
+| `--tabs-description-weight` | `500`         | The weight of a description.             |
+| `--tabs-mark-size`          | `0.3125rem`   | The width of the line.                   |
+| `--tabs-mark-gap`           | `0.6875rem`   | The space between the line and the text. |
+| `--tabs-mark-color`         | `--fg`        | The part of the line that has filled.    |
+| `--tabs-mark-track`         | `--fg` at 12% | The rest of the line.                    |
+
+`--tab-size`, `--tabs-gap`, `--tabs-list-size` and `--tabs-column-gap` work here
+too. The panel and the list are equally wide until `--tabs-list-size` is set.

@@ -15,16 +15,24 @@ import {
   TabsPanel,
   TabsTab,
 } from "@ui-sdk/solid/tabs";
-import { For, createEffect, createSignal } from "solid-js";
+import { For, Show, createEffect, createSignal } from "solid-js";
+
+/** "line" underlines the shown tab. "steps" is a column beside the panel,
+ * where a line fills beside the shown step and the panels swap in a blur. */
+export type TabsVariant = "line" | "steps";
 
 export type TabItem = {
   value: string;
   label: JSX.Element;
+  /** A sentence under the label. */
+  description?: JSX.Element;
   content: JSX.Element;
 };
 
 export type TabsProps = {
   items: TabItem[];
+  /** "line" when absent. "steps" is always vertical. */
+  variant?: TabsVariant;
   /** Names the tab list for assistive technology. */
   label: string;
   value?: string;
@@ -33,16 +41,21 @@ export type TabsProps = {
   orientation?: "horizontal" | "vertical";
   /**
    * Milliseconds each tab shows before the next is selected. Rotation holds
-   * on hover and focus and stops once the reader picks a tab.
+   * on hover and keyboard focus and stops once the reader picks a tab.
    */
   interval?: number;
+  /** Goes on rotating from the tab the reader picks, once the pointer leaves. */
+  resume?: boolean;
 };
 
 export function Tabs(props: TabsProps) {
   const [root, setRoot] = createSignal<HTMLElement>();
   createEffect(
-    () => ({ el: root(), on: Boolean(props.interval) }),
-    ({ el, on }) => (el && on ? cycleTabs(el) : undefined),
+    () => ({
+      el: props.interval ? root() : undefined,
+      resume: props.resume,
+    }),
+    ({ el, resume }) => (el ? cycleTabs(el, { resume }) : undefined),
   );
 
   return (
@@ -50,7 +63,8 @@ export function Tabs(props: TabsProps) {
       value={props.value}
       defaultValue={props.defaultValue ?? props.items[0]?.value}
       onValueChange={(value) => props.onValueChange?.(value)}
-      orientation={props.orientation}
+      orientation={props.variant === "steps" ? "vertical" : props.orientation}
+      data-variant={props.variant === "steps" ? "steps" : undefined}
       style={
         props.interval
           ? { "--tabs-interval": `${props.interval}ms` }
@@ -60,7 +74,14 @@ export function Tabs(props: TabsProps) {
     >
       <TabsList aria-label={props.label}>
         <For each={props.items}>
-          {(item) => <TabsTab value={item.value}>{item.label}</TabsTab>}
+          {(item) => (
+            <TabsTab value={item.value}>
+              {item.label}
+              <Show when={item.description}>
+                <span data-slot="tabs-tab-description">{item.description}</span>
+              </Show>
+            </TabsTab>
+          )}
         </For>
       </TabsList>
       <For each={props.items}>
