@@ -55,6 +55,7 @@ Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
 | [`scroll.css`](../packages/theme/src/scroll.css)                   | `rising-base`, `rising-components`   | Scrolling keyed on attributes. `--scrollbar-thumb` and `--scrollbar-track` colour every scrollbar, and `data-scrollbar` (`thin`, `none` or `auto`) sets its width. `data-sticky` pins a block past `--sticky-top` and, through a `scroll-state(stuck: top)` query, shadows it while stuck. `data-slot="scroll-progress"` scales on a `scroll(root)` timeline, or `scroll(nearest)` with `data-scroll="nearest"`, and stays hidden where scroll timelines are missing.                                                                                                                                                                           |
 | [`elements.css`](../packages/theme/src/elements.css)               | `rising-components`                  | Display elements keyed on `data-slot`: `badge` and `status`, `card` with its header, title, description, content and footer, `stat`, `table-container` and `table`, `empty`, `skeleton`, `spinner`, `kbd`, `snippet`, `note`, `breadcrumbs` and `description-list`. `data-tone` (`accent`, `success`, `warning` or `danger`) colours a badge, status, note or stat delta. A `stat-chart` block holds a small chart under a stat.                                                                                                                                                                                                                |
 | [`charts.css`](../packages/theme/src/charts.css)                   | `rising-components`                  | Charts and data displays keyed on `data-slot`: `chart` with its header, legend, axes, plot, rules, lines, areas, bars, guides, end labels and hover readout, `sparkline`, `bar-list` and `tracker`. Positions are fractions in custom properties (`--at`, `--x`, `--w`, `--y0`, `--y1`, `--share`), so the server renders the final layout. The palette is `--chart-1` (the accent) to `--chart-6`, turned from the accent's hue, with `--chart-context` for greyed series.                                                                                                                                                                     |
+| [`overlay.css`](../packages/theme/src/overlay.css)                 | `rising-components`                  | How a `<dialog>` and an anchored `popover` open, close and sit beside their trigger. The Vue overlays import it; `components.css` paints the same slots.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [`blocks.css`](../packages/theme/src/blocks.css)                   | `rising-components`                  | Whole page sections. Keyed on `data-slot`, so a block never takes a class a site uses. App blocks fill a main column: `dashboard` with a `stat-row`, `settings` with a sticky `settings-nav` and section cards, and `list-detail`, which shows one pane at a time under a 40rem container. Site blocks carry their own `.page`: `hero`, `logo-row`, `features`, `pricing` with `plan` cards or columns, `comparison` and `faq`.                                                                                                                                                                                                                 |
 | [`prefs.ts`](../packages/theme/src/prefs.ts)                       | none                                 | The `./prefs` export. `THEMES` and `CONTEXTS`, and a getter and setter each for the theme, the colour scheme and the size context, which write `data-theme`, `data-scheme` and `data-context` on `<html>` and save to `localStorage`. `prefsPrePaint({ theme, context })` is the inline `<head>` script that restores them, from `?theme=` and `?context=` first, before the first paint. `setScheme(scheme, centreOf(button))` draws the new scheme as a circle growing from the control, in a view transition `motion.css` times.                                                                                                             |
 | [`docs.css`](../packages/theme/src/docs.css)                       | `rising-components`                  | The documentation parts of `solid/docs`: the search trigger and palette, the look selects, the page with its contents column, `.doc` article type and the pager. Not imported by `index.css`.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -294,6 +295,21 @@ renders them. Given a speed, it sets the time of one loop and keeps the row
 where it is. It pauses the row off screen. `MeasuredMarquee` runs on it;
 `Marquee` is CSS alone.
 
+The overlays of the Vue components run on the browser's own `<dialog>` and
+popover, without @ui-sdk. [`modal.ts`](../packages/ui/src/modal.ts) runs a
+dialog or a drawer: the browser traps the focus and closes on Escape, and the
+module adds the press outside, the held page and a way for the owner to refuse.
+[`popup.ts`](../packages/ui/src/popup.ts) runs a panel anchored to its trigger,
+opened by a press or by rest. [`toast.ts`](../packages/ui/src/toast.ts) holds
+the toasts and draws their region, which moves into an open modal because a
+modal makes the rest of the page inert.
+[`swipe.ts`](../packages/ui/src/swipe.ts) throws a drawer or a toast over an
+edge, and [`announce.ts`](../packages/ui/src/announce.ts) says a line to a
+screen reader. [`overlay.css`](../packages/theme/src/overlay.css) opens, closes
+and places them, and `components.css` paints them. A panel placed by CSS anchors
+carries `data-anchored`, since @ui-sdk sets `popover` on panels it places by
+hand.
+
 `mount` sizes the backing store to the canvas's box at up to 2 device pixels,
 capped at `maxWidth`. It draws only while the canvas is on screen, the document
 is visible and the canvas is not hidden by CSS, so a sticky stage's inactive
@@ -367,7 +383,9 @@ collapsed rail.
 The Vue files are render functions in plain `.ts`, so `tsc` checks them with no
 `.vue` compiler. [`component.ts`](../packages/vue/src/component.ts) gives each
 one its props, takes children from the default slot, and lets a named slot fill
-the prop of its name. `LogoRow` takes a `logos` array there.
+the prop of its name. `LogoRow` takes a `logos` array there. Buttons and
+overlays are the kit's own code on the cores in `packages/ui`, not @ui-sdk, and
+render the same `data-slot` markup.
 
 Vue has the parts its projects use, not all of them.
 [`scripts/vue-parts.ts`](../scripts/vue-parts.ts), part of `bun run lint`, fails

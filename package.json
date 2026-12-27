@@ -29,6 +29,7 @@
   ],
   "exports": {
     ".": "./packages/ui/src/index.ts",
+    "./announce": "./packages/ui/src/announce.ts",
     "./gl": "./packages/ui/src/gl.ts",
     "./fluid": "./packages/ui/src/fluid/index.ts",
     "./ascii": "./packages/ui/src/ascii/index.ts",
@@ -56,6 +57,10 @@
     "./flow": "./packages/ui/src/flow/index.ts",
     "./canvas": "./packages/ui/src/canvas/index.ts",
     "./narrow": "./packages/ui/src/narrow.ts",
+    "./modal": "./packages/ui/src/modal.ts",
+    "./popup": "./packages/ui/src/popup.ts",
+    "./swipe": "./packages/ui/src/swipe.ts",
+    "./toast": "./packages/ui/src/toast.ts",
     "./map": "./packages/ui/src/map/index.ts",
     "./marquee": "./packages/ui/src/marquee.ts",
     "./pages": "./packages/ui/src/pages.ts",

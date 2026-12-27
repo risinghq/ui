@@ -83,6 +83,11 @@ const open = ref(false);
 </template>
 ```
 
+Vue's buttons and overlays run on the browser's own `<button>`, `<dialog>` and
+popover, so a dialog adds about 4 KB to a page. A dialog or a drawer renders its
+content only while it is open. A finger can throw a drawer or a toast over its
+edge. A toast with an `action` stays until it is pressed or closed.
+
 ### Not in Vue yet
 
 Vue has every effect and most components. These files are in Solid and React

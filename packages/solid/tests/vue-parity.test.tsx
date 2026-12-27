@@ -55,6 +55,12 @@ function attribute(name: string, value = ""): string {
 const TAG = /<([\w-]+)((?:\s+[^\s=>/]+(?:=(?:"[^"]*"|[^\s">]+))?)*)\s*\/?>/g;
 const ATTRIBUTE = /([^\s=]+)(?:="([^"]*)"|=\S+)?/g;
 
+/** An id nothing in the markup names is one framework's own bookkeeping. */
+const isNamed = (html: string, id: string) =>
+  [...html.matchAll(/ (?:for|aria-[a-z]+)="([^"]*)"/g)].some(([, ids]) =>
+    ids!.split(" ").includes(id),
+  );
+
 /** One tag or text run per line, without what differs by framework alone:
  * hydration marks, attribute order, ids and spacing. */
 function markup(html: string): string {
@@ -63,6 +69,7 @@ function markup(html: string): string {
     .replaceAll(TAG, (_, tag: string, attrs: string) => {
       const list = [...attrs.matchAll(ATTRIBUTE)]
         .filter(([, name]) => name !== "_hk")
+        .filter(([, name, id]) => name !== "id" || isNamed(html, id!))
         .map(([, name, value]) => attribute(name!, value))
         .filter((text) => text !== 'class=""' && text !== 'style=""')
         .toSorted();

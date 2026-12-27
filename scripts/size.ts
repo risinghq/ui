@@ -43,6 +43,9 @@ const ENTRIES = {
   "confirm-button": "packages/ui/src/confirm-button.ts",
   "reply-bar": "packages/ui/src/reply-bar.ts",
   ink: "packages/ui/src/ink.ts",
+  modal: "packages/ui/src/modal.ts",
+  popup: "packages/ui/src/popup.ts",
+  toast: "packages/ui/src/toast.ts",
   "vue-dialog": "scripts/size-entries/vue-dialog.ts",
 };
 

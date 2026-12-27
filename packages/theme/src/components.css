@@ -217,7 +217,7 @@
       color: var(--danger);
 
       &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
-        background: color-mix(in oklch, var(--danger) 10%, var(--surface));
+        background: color-mix(in oklab, var(--danger) 10%, var(--surface));
       }
 
       /* The button that opens a confirm stays quiet. The one that ends it does
@@ -1093,6 +1093,19 @@
     }
   }
 
+  [data-slot="drawer-content"] {
+    border-color: var(--modal-edge);
+    background: var(--modal-bg);
+    box-shadow: var(--modal-shadow);
+  }
+
+  [data-slot="hover-card-content"] {
+    border-color: var(--popover-edge);
+    border-radius: var(--radius-popover);
+    background: var(--popover-bg);
+    box-shadow: var(--popover-shadow);
+  }
+
   :is(
     [data-slot="popover-content"],
     [data-slot="menu-content"],
@@ -1541,7 +1554,7 @@
     }
 
     &[data-type="error"] {
-      border-color: color-mix(in oklch, var(--danger) 40%, var(--border));
+      border-color: color-mix(in oklab, var(--danger) 40%, var(--border));
     }
   }
 

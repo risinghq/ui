@@ -29,5 +29,8 @@
   "confirm-button": 1230,
   "reply-bar": 943,
   "ink": 3478,
-  "vue-dialog": 64321
+  "modal": 2369,
+  "popup": 1050,
+  "toast": 3821,
+  "vue-dialog": 21503
 }
