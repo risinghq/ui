@@ -46,7 +46,11 @@ export function Board<Card extends BoardCard>({
   ...rest
 }: BoardProps<Card>) {
   return (
-    <parts.Root aria-label={label} {...(rest as BoardOptions)}>
+    <parts.Root
+      aria-label={label}
+      opens={Boolean(rest.onCardOpen)}
+      {...(rest as BoardOptions)}
+    >
       {({ view, labels, opens }) => (
         <>
           {(view as BoardView<Card>[]).map(({ column, cards }) => (

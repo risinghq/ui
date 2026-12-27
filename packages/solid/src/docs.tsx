@@ -170,10 +170,10 @@ function Toc(props: { headings: DocsHeading[] }) {
   return (
     <Contents
       class="doc-toc"
-      items={props.headings.map((h) => ({
-        href: `#${h.slug}`,
-        label: h.text,
-        level: h.depth === 3 ? 3 : 2,
+      items={props.headings.map((heading) => ({
+        href: `#${heading.slug}`,
+        label: heading.text,
+        level: heading.depth === 3 ? 3 : 2,
       }))}
     />
   );

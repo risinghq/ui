@@ -48,8 +48,8 @@ function Icon(props: { path: string }): JSX.Element {
 
 export function Ink(props: InkProps): JSX.Element {
   const [root, setRoot] = createSignal<HTMLElement>();
-  const name = (part: keyof InkLabels) =>
-    props.labels?.[part] ?? INK_LABELS[part];
+  const name = (tool: keyof InkLabels) =>
+    props.labels?.[tool] ?? INK_LABELS[tool];
   createEffect(root, (el) =>
     el
       ? ink(el, {

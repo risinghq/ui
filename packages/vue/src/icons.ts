@@ -43,3 +43,115 @@ export const EyeOff = icon(() => [
 export const Upload = icon(() => [
   path("M8 10.5V2.5m-3 3 3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"),
 ]);
+export const Grip = icon(() => [
+  path("M6 4v.01M6 8v.01M6 12v.01M10 4v.01M10 8v.01M10 12v.01"),
+]);
+export const Pipette = icon(() => [
+  path(
+    "m8.5 5.5 2 2-6 6h-2v-2zM7.5 4.5l4 4M9.5 6.5l2.3-2.3a1.1 1.1 0 0 0-2-2L7.5 4.5",
+  ),
+]);
+export const Undo = icon(() => [
+  path("M5.5 3 2.5 6l3 3M2.5 6h7a3.75 3.75 0 0 1 0 7.5H6"),
+]);
+export const Redo = icon(() => [
+  path("m10.5 3 3 3-3 3M13.5 6h-7a3.75 3.75 0 0 0 0 7.5H10"),
+]);
+export const Fit = icon(() => [
+  path("M2.5 6V2.5H6m4 0h3.5V6m0 4v3.5H10m-4 0H2.5V10"),
+]);
+export const Tidy = icon(() => [
+  path(
+    "M2.5 6h3.5v4H2.5zM10 2.5h3.5v3.5H10zM10 10h3.5v3.5H10zM6 8h2m2-3.75H8v7.5h2",
+  ),
+]);
+export const Download = icon(() => [
+  path("M8 2.5v8m-3-3 3 3 3-3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"),
+]);
+export const Pointer = icon(() => [path("m3.5 2.5 9 4-4 1.5-1.5 4z")]);
+export const Hand = icon(() => [
+  path(
+    "M5.5 8V3.75a1 1 0 0 1 2 0V7.5m0-4.75a1 1 0 0 1 2 0V7.5m0-3.25a1 1 0 0 1 2 0V9.5a4 4 0 0 1-4 4h-.5a4 4 0 0 1-3.2-1.6L2 9.6a1 1 0 0 1 1.5-1.3l2 1.7",
+  ),
+]);
+export const Square = icon(() => [
+  h("rect", { x: "2.5", y: "3.5", width: "11", height: "9", rx: "1" }),
+]);
+export const Circle = icon(() => [
+  h("ellipse", { cx: "8", cy: "8", rx: "5.5", ry: "4.5" }),
+]);
+export const Diamond = icon(() => [path("m8 2.5 5.5 5.5L8 13.5 2.5 8z")]);
+export const Line = icon(() => [path("m3 13 10-10")]);
+export const Arrow = icon(() => [path("m3 13 10-10m-5 0h5v5")]);
+export const Pen = icon(() => [
+  path("M2.5 13.5c2-.5 3-3 5-5.5s4-4.5 5.5-3.5-1 3.5-3 5-1.5 3 1.5 3.5"),
+]);
+export const Type = icon(() => [path("M3.5 4.5v-1h9v1M8 3.5v9m-2 0h4")]);
+export const Fill = icon(() => [
+  h("rect", { x: "2.5", y: "3.5", width: "11", height: "9", rx: "1" }),
+  h("path", {
+    d: "M2.5 8.5h11v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z",
+    fill: "currentColor",
+  }),
+]);
+export const Front = icon(() => [
+  h("rect", {
+    x: "2.5",
+    y: "2.5",
+    width: "7",
+    height: "7",
+    rx: "1",
+    fill: "currentColor",
+  }),
+  path("M11.5 6.5h1a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-1"),
+]);
+export const Back = icon(() => [
+  h("rect", {
+    x: "6.5",
+    y: "6.5",
+    width: "7",
+    height: "7",
+    rx: "1",
+    fill: "currentColor",
+  }),
+  path("M4.5 9.5h-1a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"),
+]);
+export const Copy = icon(() => [
+  h("rect", { x: "5.5", y: "5.5", width: "8", height: "8", rx: "1" }),
+  path("M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"),
+]);
+export const Trash = icon(() => [
+  path(
+    "M2.5 4.5h11m-8 0V3a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v1.5m-6.5 0 .5 8a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1l.5-8",
+  ),
+]);
+export const ArrowUp = icon(() => [path("M8 13V3.5M3.5 8 8 3.5 12.5 8")]);
+export const Stop = icon(() => [
+  h("rect", {
+    x: "4.5",
+    y: "4.5",
+    width: "7",
+    height: "7",
+    rx: "1",
+    fill: "currentColor",
+  }),
+]);
+export const Clock = icon(() => [
+  h("circle", { cx: "8", cy: "8", r: "5.75" }),
+  path("M8 4.75V8l2 1.5"),
+]);
+export const Handoff = icon(() => [
+  path("M2.5 5.5h9m-2.5-3 3 3-3 3M13.5 10.5h-9m2.5-3-3 3 3 3"),
+]);
+export const Steps = icon(() => [
+  path("m2.5 4.5 1 1 2-2M2.5 11l1 1 2-2M8.5 4.5h5M8.5 11h5"),
+]);
+export const Dots = icon(() => [
+  h("path", { d: "M3.5 8h.01M8 8h.01M12.5 8h.01", "stroke-width": "2" }),
+]);
+export const SmilePlus = icon(() => [
+  path("M13.5 8A5.5 5.5 0 1 1 8 2.5"),
+  path(
+    "M5.75 9.5a2.75 2.75 0 0 0 4.5 0M6 6.5h.01M10 6.5h.01M12.5 1.5v4M10.5 3.5h4",
+  ),
+]);

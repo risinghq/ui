@@ -15,8 +15,9 @@ import {
 import { h } from "vue";
 
 import { component, type Child, type PropsOf } from "./component.ts";
-import { frame, splitFrame, type FrameProps } from "./field.ts";
+import { splitFrame, type FrameProps } from "./field.ts";
 import { Upload } from "./icons.ts";
+import { sdkFrame } from "./sdk-frame.ts";
 
 export type FileDropProps = FrameProps &
   Omit<PropsOf<typeof FileInput>, "name" | "disabled" | "class" | "title"> & {
@@ -32,7 +33,7 @@ export const FileDrop = component<FileDropProps>(
   (props) => {
     const { frame: f, control } = splitFrame(props);
     const { title, hint, trigger, ...input } = control;
-    return frame(
+    return sdkFrame(
       f,
       h(FileInput, { ...input, name: f.name, disabled: f.disabled }, () => [
         h(FileInputDropzone, () => [

@@ -3,6 +3,7 @@
 // trigger, Cmd/Ctrl-K, or "/" outside a text field.
 
 import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/overlay.css";
 import {
   Command,
   CommandEmpty,
@@ -10,19 +11,13 @@ import {
   CommandList,
   type CommandData,
 } from "@ui-sdk/vue/command";
-import {
-  Dialog,
-  DialogBackdrop,
-  DialogContent,
-  DialogShortcut,
-  DialogTitle,
-  DialogTrigger,
-} from "@ui-sdk/vue/dialog";
-import { h, onBeforeUnmount, onMounted, ref } from "vue";
+import { h, onBeforeUnmount, onMounted, shallowRef } from "vue";
 
 import { listRows } from "./command.ts";
-import { stateful } from "./component.ts";
+import { stateful, type Child } from "./component.ts";
 import { Magnifier } from "./icons.ts";
+import { openState } from "./state.ts";
+import { useWindow } from "./window.ts";
 
 export type SearchProps = {
   /** Commands and groups; a command's value is the URL it opens. */
@@ -36,80 +31,113 @@ export type SearchProps = {
   trigger?: "field" | "icon";
 };
 
-const fieldTrigger = (label: string) =>
-  h(DialogTrigger, { class: "search-open", shortcut: "mod+k" }, () => [
-    label,
-    h(DialogShortcut),
-  ]);
-
-const iconTrigger = (label: string) =>
-  h(
-    DialogTrigger,
-    {
-      class: "search-open",
-      "data-trigger": "icon",
-      shortcut: "mod+k",
-      "aria-label": label,
-    },
-    () => [h(Magnifier)],
-  );
-
 const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   !!target.closest("input, textarea, select, [contenteditable]");
 
+function isShortcut(event: KeyboardEvent) {
+  const { key, ctrlKey, metaKey, shiftKey, altKey, target } = event;
+  const isModified = ctrlKey || metaKey;
+  if (altKey || (ctrlKey && metaKey)) return false;
+  if (isModified) return !shiftKey && key.toLowerCase() === "k";
+  // Some keyboards type "/" with Shift.
+  return key === "/" && !typing(target);
+}
+
+/** The key this system uses. The server cannot know, and says Ctrl. */
+function useModifier() {
+  const isApple = shallowRef(false);
+  onMounted(() => {
+    isApple.value = /Mac|iPhone|iPad/.test(navigator.platform);
+  });
+  return isApple;
+}
+
 export const Search = stateful<SearchProps>("Search", (props) => {
-  const open = ref(false);
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key !== "/" || typing(event.target)) return;
+  const open = shallowRef(false);
+  const isApple = useModifier();
+  const renderWindow = useWindow(open, () => ({
+    onDismiss: () => {
+      open.value = false;
+    },
+  }));
+
+  function onKey(event: KeyboardEvent) {
+    if (event.defaultPrevented || !isShortcut(event)) return;
     event.preventDefault();
     open.value = true;
-  };
+  }
   onMounted(() => document.addEventListener("keydown", onKey));
   onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 
-  return () => {
-    const {
-      items,
-      emptyItems,
-      label = "Search",
-      placeholder,
-      trigger,
-    } = props();
-    return h(
-      Dialog,
+  const renderTrigger = (attributes: object, content: Child[]) =>
+    h(
+      "button",
       {
-        open: open.value,
-        onOpenChange: (next: boolean) => {
-          open.value = next;
+        type: "button",
+        class: "search-open",
+        "data-slot": "dialog-trigger",
+        "aria-haspopup": "dialog",
+        ...openState(open.value),
+        "aria-keyshortcuts": isApple.value ? "Meta+K" : "Control+K",
+        ...attributes,
+        onClick: () => {
+          open.value = true;
+        },
+      },
+      content,
+    );
+
+  const renderCommand = (label: string) => {
+    const { items, emptyItems, placeholder } = props();
+    return h(
+      Command,
+      {
+        items,
+        emptyItems,
+        onAction: (value: string) => {
+          open.value = false;
+          location.assign(value);
         },
       },
       () => [
-        trigger === "icon" ? iconTrigger(label) : fieldTrigger(label),
-        h(DialogBackdrop),
-        h(DialogContent, { class: "search" }, () => [
-          h(DialogTitle, { class: "visually-hidden" }, () => label),
-          h(
-            Command,
-            {
-              items,
-              emptyItems,
-              onAction: (value: string) => {
-                open.value = false;
-                location.assign(value);
-              },
-            },
-            () => [
-              h(CommandInput, {
-                "aria-label": label,
-                placeholder: placeholder ?? label,
-              }),
-              h(CommandEmpty, () => "No results"),
-              h(CommandList, null, listRows),
-            ],
-          ),
-        ]),
+        h(CommandInput, {
+          "aria-label": label,
+          autofocus: true,
+          placeholder: placeholder ?? label,
+        }),
+        h(CommandEmpty, () => "No results"),
+        h(CommandList, null, listRows),
       ],
     );
+  };
+
+  return () => {
+    const { label = "Search", trigger } = props();
+    const button =
+      trigger === "icon"
+        ? renderTrigger({ "data-trigger": "icon", "aria-label": label }, [
+            h(Magnifier),
+          ])
+        : renderTrigger({}, [
+            label,
+            h(
+              "span",
+              { "data-slot": "dialog-shortcut", "aria-hidden": "true" },
+              isApple.value ? "⌘K" : "Ctrl+K",
+            ),
+          ]);
+
+    return [
+      button,
+      renderWindow(
+        {
+          class: "search",
+          "data-slot": "dialog-content",
+          "aria-label": label,
+        },
+        () => renderCommand(label),
+      ),
+    ];
   };
 });

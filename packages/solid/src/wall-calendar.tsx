@@ -150,9 +150,12 @@ export function WallCalendar(props: WallCalendarProps): JSX.Element {
               {(state) => (
                 <span data-month={state.month}>
                   <For each={headingParts(state.month, locale())} keyed={false}>
-                    {(part) => (
-                      <Show when={part().year} fallback={<b>{part().text}</b>}>
-                        {part().text}
+                    {(piece) => (
+                      <Show
+                        when={piece().year}
+                        fallback={<b>{piece().text}</b>}
+                      >
+                        {piece().text}
                       </Show>
                     )}
                   </For>

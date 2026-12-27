@@ -1,0 +1,158 @@
+/*
+ * Overlays on the browser's own <dialog> and popover, which the cores in
+ * packages/ui/src/{modal,popup,toast}.ts run. components.css paints the parts;
+ * this file opens, closes and places them. [data-anchored] marks a panel that
+ * CSS anchors place: @ui-sdk puts [popover] on panels it places by hand.
+ */
+
+@layer rising-components {
+  dialog:is([data-slot="dialog-content"], [data-slot="drawer-content"]),
+  [data-anchored][popover] {
+    transition:
+      opacity var(--duration) var(--ease-out),
+      scale var(--duration) var(--ease-out),
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+
+    /* The part's own display beats the browser's rule that hides it. */
+    &:not([open], :popover-open) {
+      display: none;
+      opacity: 0;
+      transition-duration: var(--duration-fast);
+    }
+  }
+
+  dialog[data-slot="dialog-content"],
+  [data-anchored][popover] {
+    &:not([open], :popover-open) {
+      scale: 0.96;
+    }
+
+    @starting-style {
+      &:is([open], :popover-open) {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+  }
+
+  dialog:is([data-slot="dialog-content"], [data-slot="drawer-content"]) {
+    /* --swiped goes from 0 to 1 as a finger throws the window away. */
+    &::backdrop {
+      background: var(--overlay);
+      opacity: calc(1 - var(--swiped, 0));
+      transition:
+        opacity var(--duration-slow) var(--ease-out),
+        display var(--duration-slow) allow-discrete,
+        overlay var(--duration-slow) allow-discrete;
+    }
+
+    &:not([open])::backdrop {
+      opacity: 0;
+      transition-duration: var(--duration-fast);
+    }
+
+    &[data-swiping]::backdrop {
+      transition: none;
+    }
+
+    &[popover]::backdrop {
+      display: none;
+    }
+
+    @starting-style {
+      &[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
+  dialog[data-slot="drawer-content"] {
+    --away: 0 100%;
+
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transition:
+      translate var(--duration-slow) var(--ease-out),
+      transform var(--duration-slow) var(--ease-out),
+      display var(--duration-slow) allow-discrete,
+      overlay var(--duration-slow) allow-discrete;
+
+    &[data-side="top"] {
+      --away: 0 -100%;
+
+      inset: 0 0 auto;
+    }
+
+    &:is([data-side="left"], [data-side="right"]) {
+      height: 100dvh;
+      margin: 0;
+    }
+
+    &[data-side="left"] {
+      --away: -100% 0;
+
+      inset: 0 auto 0 0;
+    }
+
+    &[data-side="right"] {
+      --away: 100% 0;
+
+      inset: 0 0 0 auto;
+    }
+
+    &:not([open], :popover-open) {
+      opacity: 1;
+      translate: var(--away);
+      transition-duration: var(--duration);
+    }
+
+    &[data-swiping] {
+      transition: none;
+    }
+
+    @starting-style {
+      &:is([open], :popover-open) {
+        translate: var(--away);
+      }
+    }
+  }
+
+  [data-anchored][popover] {
+    position: fixed;
+    inset: auto;
+    max-width: min(20rem, calc(100vw - 2 * var(--space-2)));
+    max-height: calc(100dvh - 2 * var(--space-2));
+    margin: var(--space-2);
+    position-area: bottom;
+    position-try-fallbacks: flip-block, flip-inline;
+
+    &[data-side="top"] {
+      position-area: top;
+    }
+
+    &[data-side="left"] {
+      position-area: left;
+      position-try-fallbacks: flip-inline, flip-block;
+    }
+
+    &[data-side="right"] {
+      position-area: right;
+      position-try-fallbacks: flip-inline, flip-block;
+    }
+
+    &[data-slot="tooltip-content"] {
+      width: max-content;
+      max-width: 16rem;
+    }
+  }
+
+  /* Waits behind the ones on screen. */
+  [data-slot="toast"][data-limited] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

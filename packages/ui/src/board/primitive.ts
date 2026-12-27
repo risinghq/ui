@@ -50,6 +50,12 @@ export type BoardOptions<Card extends BoardCard = any> = {
   labels?: Partial<BoardLabels>;
 };
 
+type PartOptions = BoardOptions & {
+  /** Whether a card can be opened. Vue always gives `onCardOpen`, so each
+   * adapter says it. */
+  opens?: boolean;
+};
+
 // A held card gets its focus back after it is drawn in its new place.
 function showFocused(board: HTMLElement | null) {
   requestAnimationFrame(() => {
@@ -89,10 +95,11 @@ export const board = /* @__PURE__ */ definePrimitive({
     defaultValue: "value",
     onValueChange: "callback",
     onCardOpen: "callback",
+    opens: "boolean",
     readonly: "boolean",
     labels: "value",
   },
-  state: (options: BoardOptions): BoardState => ({
+  state: (options: PartOptions): BoardState => ({
     value: withColumns(
       options.value ?? options.defaultValue ?? {},
       options.columns,
@@ -145,7 +152,7 @@ export const board = /* @__PURE__ */ definePrimitive({
       }),
       readonly: () => Boolean(options().readonly),
       moving: () => store.get().moving !== null,
-      opens: () => Boolean(options().onCardOpen),
+      opens: () => Boolean(options().opens),
       open(key: string) {
         const entry = card(key);
         if (entry) options().onCardOpen?.(entry);

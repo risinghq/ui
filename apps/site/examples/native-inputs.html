@@ -1,0 +1,31 @@
+<div class="stack">
+  <label>
+    <input type="checkbox" data-slot="checkbox" checked />
+    Send a copy to me
+  </label>
+  <label>
+    <input type="checkbox" role="switch" data-slot="switch" checked />
+    Weekly report
+  </label>
+  <div role="radiogroup" aria-label="View" data-slot="segmented-control">
+    <label data-slot="segmented-control-item">
+      <input
+        type="radio"
+        name="view"
+        value="list"
+        data-slot="segmented-control-input"
+        checked
+      />
+      List
+    </label>
+    <label data-slot="segmented-control-item">
+      <input
+        type="radio"
+        name="view"
+        value="grid"
+        data-slot="segmented-control-input"
+      />
+      Grid
+    </label>
+  </div>
+</div>

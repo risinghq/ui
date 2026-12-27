@@ -3,11 +3,13 @@ import {
   Comment,
   defineComponent,
   h,
-  type DefineComponent,
+  type AllowedComponentProps,
+  type ComponentPublicInstance,
   type FunctionalComponent,
   type HTMLAttributes,
   type SetupContext,
   type VNodeChild,
+  type VNodeProps,
 } from "vue";
 
 /** What a component renders as a prop or a slot: text, nodes or nothing. */
@@ -29,19 +31,50 @@ type Slottable<P> = {
   [K in keyof P as Child extends P[K] ? K : never]?: P[K];
 };
 
+type ValueKey = "value" | "onValueChange";
+type ModelKey = "modelValue" | "onUpdate:modelValue" | "onUpdate:value";
+
+/** `P` for a caller who may bind its value with `v-model` instead. */
+export type Modelled<P> = "onValueChange" extends keyof P
+  ? P extends { value?: infer T }
+    ? Omit<P, ValueKey | ModelKey> &
+        Partial<Pick<P, ValueKey & keyof P>> & {
+          modelValue?: T;
+          "onUpdate:modelValue"?: (value: Exclude<T, undefined>) => void;
+          "onUpdate:value"?: (value: Exclude<T, undefined>) => void;
+        }
+    : P
+  : P;
+
+/** A component by its props alone. `DefineComponent` also derives its defaults
+ * and events, which for an input's hundreds of attributes is more than the
+ * compiler takes. */
+export type Stateful<P> = new () => ComponentPublicInstance & {
+  $props: Slottable<P> & VNodeProps & AllowedComponentProps;
+};
+
 type Slots = SetupContext["slots"];
 
 const keepsCase = (key: string) =>
   key.startsWith("data-") || key.startsWith("aria-");
 
+/** A slot from a render function may hold what is no node, such as a list or a
+ * condition that is false. */
+const isDrawn = (node: Child): boolean =>
+  Array.isArray(node)
+    ? node.some(isDrawn)
+    : node != null &&
+      typeof node !== "boolean" &&
+      (node as { type?: unknown }).type !== Comment;
+
 /** What a slot draws. A slot whose `v-if` is false draws only comments, and
  * counts as absent. */
-function drawn(slots: Slots, name: string): Child {
+export function drawn(slots: Slots, name: string): Child {
   const nodes = slots[name]?.();
-  return nodes?.some((node) => node.type !== Comment) ? nodes : undefined;
+  return isDrawn(nodes) ? nodes : undefined;
 }
 
-function merged(attrs: object, declared: object, slots: Slots) {
+export function merged(attrs: object, declared: object, slots: Slots) {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(attrs))
     out[keepsCase(key) ? key : camelize(key)] = value;
@@ -60,12 +93,21 @@ function merged(attrs: object, declared: object, slots: Slots) {
   return out;
 }
 
-// The declared props are only the booleans; P types the rest, which arrive
-// as attributes, so the options object cannot be typed against P.
-const declare = (booleans: readonly string[]) =>
-  Object.fromEntries(
-    booleans.map((key) => [key, { type: Boolean, default: undefined }]),
-  ) as never;
+// Boolean comes first, so a bare attribute reads as true; String lets a
+// checkbox say "indeterminate".
+const BOOLEAN = { type: [Boolean, String], default: undefined };
+const ANY = { type: null, default: undefined };
+
+// P types the props that are not declared, which arrive as attributes, so the
+// options object cannot be typed against P.
+export const declare = (
+  booleans: readonly string[],
+  held: readonly string[] = [],
+) =>
+  Object.fromEntries([
+    ...held.map((key) => [key, ANY]),
+    ...booleans.map((key) => [key, BOOLEAN]),
+  ]) as never;
 
 /**
  * A functional component that takes every attribute as a prop, the way the
@@ -82,8 +124,8 @@ const declare = (booleans: readonly string[]) =>
 export function component<P>(
   render: (props: P, ctx: Omit<SetupContext, "expose">) => VNodeChild,
   booleans: readonly string[] = [],
-): FunctionalComponent<Slottable<P>> {
-  const fc: FunctionalComponent<Slottable<P>> = (props, ctx) =>
+): FunctionalComponent<Modelled<Slottable<P>>> {
+  const fc: FunctionalComponent<Modelled<Slottable<P>>> = (props, ctx) =>
     render(merged(ctx.attrs, props as object, ctx.slots) as P, ctx);
   fc.props = declare(booleans);
   fc.inheritAttrs = false;
@@ -93,21 +135,23 @@ export function component<P>(
 /**
  * A component with state, taking props as `component` does. `props()` reads
  * them current; call it in the render or a handler. Attributes are not
- * reactive, so derive from them in the render rather than in a watch.
+ * reactive: name in `held` each prop that a watch, a computed or a part inside
+ * the slot reads.
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function stateful<P>(
   name: string,
   setup: (props: () => P, ctx: SetupContext) => () => VNodeChild,
   booleans: readonly string[] = [],
-): DefineComponent<Slottable<P>> {
+  held: readonly string[] = [],
+): Stateful<P> {
   return defineComponent({
     name,
     inheritAttrs: false,
-    props: declare(booleans),
+    props: declare(booleans, held),
     setup: (declared, ctx) =>
       setup(() => merged(ctx.attrs, declared, ctx.slots) as P, ctx),
-  }) as unknown as DefineComponent<Slottable<P>>;
+  }) as unknown as Stateful<P>;
 }
 
 /** An element that renders its tag with a data-slot and its default slot. */

@@ -1,57 +1,44 @@
-// Overlays on @ui-sdk, painted by the theme's components.css: a dialog and a
-// drawer that frame a title, a body and actions; a popover, a tooltip and a
-// hover card anchored to their trigger; and the toast region.
+// Overlays on the browser's own dialog and popover, painted by the theme's
+// components.css: a dialog and a drawer that frame a title, a body and
+// actions; a popover, a tooltip and a hover card anchored to their trigger;
+// and the toasts.
 
 import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/overlay.css";
+import type { ModalOptions } from "@risinghq/ui/modal";
 import {
-  Dialog as BaseDialog,
-  DialogBackdrop,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "@ui-sdk/vue/dialog";
+  pressPopup,
+  restPopup,
+  type PressPopup,
+  type RestOptions,
+} from "@risinghq/ui/popup";
 import {
-  Drawer as BaseDrawer,
-  DrawerBackdrop,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@ui-sdk/vue/drawer";
-import {
-  HoverCard as BaseHoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@ui-sdk/vue/hover-card";
-import {
-  Popover as BasePopover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@ui-sdk/vue/popover";
-import {
-  Toast,
-  ToastAction,
-  ToastClose,
-  ToastDescription,
-  ToastRegion,
-  ToastTitle,
   toast,
-} from "@ui-sdk/vue/toast";
+  toastRegion,
+  type RegionOptions,
+  type ToastOptions,
+} from "@risinghq/ui/toast";
 import {
-  Tooltip as BaseTooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@ui-sdk/vue/tooltip";
-import { h } from "vue";
+  h,
+  onBeforeUnmount,
+  onMounted,
+  shallowRef,
+  useId,
+  watch,
+  type AnchorHTMLAttributes,
+} from "vue";
 
-import { component, type Child, type PropsOf } from "./component.ts";
+import { component, stateful, type Attrs, type Child } from "./component.ts";
+import {
+  OPEN_BOOLEANS,
+  openState,
+  useOpen,
+  withoutOpen,
+  type OpenProps,
+} from "./state.ts";
+import { useWindow } from "./window.ts";
 
-export { DialogClose, DrawerClose, toast };
+export { toast, type ToastOptions };
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Side = "top" | "right" | "bottom" | "left";
@@ -72,54 +59,162 @@ const variantOf = (v?: Variant) => (v === "secondary" ? undefined : v);
 const footer = (actions: Child) =>
   actions ? h("footer", { "data-slot": "overlay-actions" }, [actions]) : null;
 
-export type DialogProps = PropsOf<typeof BaseDialog> & Framed;
+/* @__NO_SIDE_EFFECTS__ */
+const closer = (slot: string) =>
+  component<Attrs>((props, { slots }) =>
+    h("button", { type: "button", ...props, "data-slot": slot }, [
+      slots.default?.(),
+    ]),
+  );
+
+/** Closes the dialog around it, unless its click handler prevents that. */
+export const DialogClose = closer("dialog-close");
+
+/** Closes the drawer around it, unless its click handler prevents that. */
+export const DrawerClose = closer("drawer-close");
+
+export type DialogProps = OpenProps &
+  Framed &
+  Attrs & {
+    /** False leaves the page around it lit and in use. */
+    modal?: boolean;
+    /** False keeps it open on a press outside, for one that holds text. */
+    closeOnOutsidePress?: boolean;
+  };
+
+export type DrawerProps = DialogProps & {
+  /** The edge it slides in from, "bottom" by default. */
+  side?: Side;
+};
+
+type Kind = {
+  name: string;
+  slot: "dialog" | "drawer";
+  /** What this kind adds to the behaviour and to the element. */
+  modal?: (props: DrawerProps) => Partial<ModalOptions>;
+  attributes?: (props: DrawerProps) => object;
+  corner?: () => Child;
+};
+
+/* @__NO_SIDE_EFFECTS__ */
+const framed = <P extends DialogProps>(kind: Kind) =>
+  stateful<P>(
+    kind.name,
+    (props, { slots }) => {
+      const id = useId();
+      const { value: open, change } = useOpen(props);
+      const renderWindow = useWindow(open, () => {
+        const { modal, closeOnOutsidePress } = props();
+        return {
+          modal,
+          closeOnOutsidePress,
+          ...kind.modal?.(props()),
+          onDismiss: () => change(false),
+        };
+      });
+
+      const renderTrigger = ({ trigger, variant }: Framed) =>
+        h(
+          "button",
+          {
+            type: "button",
+            "data-slot": `${kind.slot}-trigger`,
+            "data-variant": variantOf(variant),
+            "aria-haspopup": "dialog",
+            ...openState(open.value),
+            onClick: () => change(true),
+          },
+          [trigger],
+        );
+
+      const renderContent = ({ title, description, actions }: Framed) => [
+        h("h2", { id: `${id}-title`, "data-slot": `${kind.slot}-title` }, [
+          title,
+        ]),
+        description
+          ? h(
+              "p",
+              {
+                id: `${id}-description`,
+                "data-slot": `${kind.slot}-description`,
+              },
+              [description],
+            )
+          : null,
+        slots.default?.(),
+        footer(actions),
+        kind.corner?.(),
+      ];
+
+      return () => {
+        const {
+          trigger,
+          variant,
+          title,
+          description,
+          actions,
+          modal: _modal,
+          closeOnOutsidePress: _press,
+          ...rest
+        } = withoutOpen(props() as DrawerProps);
+        const parts = { trigger, variant, title, description, actions };
+        const attributes = {
+          ...rest,
+          ...kind.attributes?.(rest as DrawerProps),
+          "data-slot": `${kind.slot}-content`,
+          "aria-labelledby": `${id}-title`,
+          "aria-describedby": description ? `${id}-description` : undefined,
+        };
+
+        return [
+          trigger ? renderTrigger(parts) : null,
+          renderWindow(attributes, () => renderContent(parts)),
+        ];
+      };
+    },
+    [...OPEN_BOOLEANS, "modal", "closeOnOutsidePress"],
+  );
 
 /** A modal window with a title, a body, actions and a close button. */
-export const Dialog = component<DialogProps>(
-  ({ trigger, variant, title, description, actions, ...options }, { slots }) =>
-    h(BaseDialog, options, () => [
-      trigger
-        ? h(DialogTrigger, { "data-variant": variantOf(variant) }, () => [
-            trigger,
-          ])
-        : null,
-      h(DialogBackdrop),
-      h(DialogContent, () => [
-        h(DialogTitle, () => [title]),
-        description ? h(DialogDescription, () => [description]) : null,
-        slots.default?.(),
-        footer(actions),
-        h(DialogClose, { "aria-label": "Close" }),
-      ]),
-    ]),
-);
+export const Dialog = framed<DialogProps>({
+  name: "Dialog",
+  slot: "dialog",
+  corner: () => h(DialogClose, { "aria-label": "Close" }),
+});
 
-export type DrawerProps = PropsOf<typeof BaseDrawer> & Framed;
+const WAY_OUT = {
+  top: "up",
+  right: "right",
+  bottom: "down",
+  left: "left",
+} as const;
 
 /**
- * A sheet that slides in from an edge, with a title, a body and actions.
- * `:modal="false"` leaves the page behind it lit and in use.
+ * A sheet that slides in from an edge, with a title, a body and actions. A
+ * finger can throw it back over that edge. `:modal="false"` leaves the page
+ * behind it lit and in use.
  */
-export const Drawer = component<DrawerProps>(
-  ({ trigger, variant, title, description, actions, ...options }, { slots }) =>
-    h(BaseDrawer, options, () => [
-      trigger
-        ? h(DrawerTrigger, { "data-variant": variantOf(variant) }, () => [
-            trigger,
-          ])
-        : null,
-      options.modal === false ? null : h(DrawerBackdrop),
-      h(DrawerContent, () => [
-        h(DrawerTitle, () => [title]),
-        description ? h(DrawerDescription, () => [description]) : null,
-        slots.default?.(),
-        footer(actions),
-      ]),
-    ]),
-);
+export const Drawer = framed<DrawerProps>({
+  name: "Drawer",
+  slot: "drawer",
+  modal: ({ side = "bottom" }) => ({ swipeTo: WAY_OUT[side] }),
+  attributes: ({ side = "bottom" }) => ({ side: undefined, "data-side": side }),
+});
 
-export type PopoverProps = PropsOf<typeof BasePopover> &
-  Omit<Framed, "title" | "trigger"> & {
+/** Ties a panel to its trigger, which places it. */
+function useAnchor() {
+  const id = useId();
+  const name = `--${id}`;
+  return {
+    id,
+    trigger: { anchorName: name },
+    panel: { positionAnchor: name },
+  };
+}
+
+export type PopoverProps = OpenProps &
+  Omit<Framed, "title" | "trigger"> &
+  Attrs & {
     /** The trigger button's label. */
     trigger: Child;
     title?: Child;
@@ -127,68 +222,241 @@ export type PopoverProps = PropsOf<typeof BasePopover> &
   };
 
 /** A panel anchored to its trigger; focus leaving it closes it. */
-export const Popover = component<PopoverProps>(
-  (
-    { trigger, variant, title, description, actions, side, ...options },
-    { slots },
-  ) =>
-    h(BasePopover, options, () => [
-      h(PopoverTrigger, { "data-variant": variantOf(variant) }, () => [
+export const Popover = stateful<PopoverProps>(
+  "Popover",
+  (props, { slots }) => {
+    const anchor = useAnchor();
+    const { value: open, change } = useOpen(props);
+    const button = shallowRef<HTMLElement>();
+    const panel = shallowRef<HTMLElement>();
+    let popup: PressPopup | undefined;
+
+    // The browser has opened or closed it already, so a caller who refuses is
+    // followed after.
+    function report(isOpen: boolean) {
+      change(isOpen);
+      popup?.sync(open.value);
+    }
+
+    onMounted(() => {
+      popup = pressPopup(button.value!, panel.value!, report);
+      popup.sync(open.value);
+    });
+    onBeforeUnmount(() => popup?.stop());
+    watch(open, (isOpen) => popup?.sync(isOpen), { flush: "post" });
+
+    return () => {
+      const {
         trigger,
-      ]),
-      h(PopoverContent, { side }, () => [
-        title ? h(PopoverTitle, () => [title]) : null,
-        description ? h(PopoverDescription, () => [description]) : null,
-        slots.default?.(),
-        footer(actions),
-      ]),
-    ]),
+        variant,
+        title,
+        description,
+        actions,
+        side = "bottom",
+        style,
+        ...rest
+      } = withoutOpen(props());
+
+      const renderedTrigger = h(
+        "button",
+        {
+          ref: button,
+          type: "button",
+          popovertarget: anchor.id,
+          style: anchor.trigger,
+          "data-slot": "popover-trigger",
+          "data-variant": variantOf(variant),
+          "aria-haspopup": "dialog",
+          ...openState(open.value),
+        },
+        [trigger],
+      );
+
+      const titleId = `${anchor.id}-title`;
+      const renderedPanel = h(
+        "div",
+        {
+          ...rest,
+          ref: panel,
+          id: anchor.id,
+          style: [style, anchor.panel],
+          popover: "auto",
+          role: "dialog",
+          tabindex: -1,
+          "data-slot": "popover-content",
+          "data-anchored": "",
+          "data-side": side,
+          "aria-labelledby": title ? titleId : undefined,
+        },
+        [
+          title
+            ? h("h2", { id: titleId, "data-slot": "popover-title" }, [title])
+            : null,
+          description
+            ? h("p", { "data-slot": "popover-description" }, [description])
+            : null,
+          slots.default?.(),
+          footer(actions),
+        ],
+      );
+
+      return [renderedTrigger, renderedPanel];
+    };
+  },
+  OPEN_BOOLEANS,
 );
 
-export type TooltipProps = PropsOf<typeof BaseTooltip> & {
-  /** The text shown on hover and focus. The default slot is the trigger
-   * button's label. */
-  content: Child;
-  variant?: Variant;
+/** Refs for a trigger and for the panel that shows while the pointer rests on
+ * it. */
+function useRest(read: () => RestOptions) {
+  const trigger = shallowRef<HTMLElement>();
+  const panel = shallowRef<HTMLElement>();
+  let stop: (() => void) | undefined;
+  const start = (el?: HTMLElement) => {
+    if (el) stop = restPopup(trigger.value!, el, read);
+  };
+  watch(panel, start, { flush: "post" });
+  onBeforeUnmount(() => stop?.());
+  return { trigger, panel };
+}
+
+type RestProps = {
+  /** Ms the pointer rests on the trigger first. */
+  delay?: number;
+  /** Ms it may be off both before the panel goes. */
+  closeDelay?: number;
   side?: Side;
 };
+
+export type TooltipProps = RestProps &
+  Attrs & {
+    /** The text shown on hover and focus. The default slot is the trigger
+     * button's label. */
+    content: Child;
+    variant?: Variant;
+  };
 
 /** A short label shown while the pointer rests on, or focus is on, its trigger. */
-export const Tooltip = component<TooltipProps>(
-  ({ content, variant, side, ...options }, { slots }) =>
-    h(BaseTooltip, options, () => [
-      h(TooltipTrigger, { "data-variant": variantOf(variant) }, () =>
-        slots.default?.(),
-      ),
-      h(TooltipContent, { side }, () => [content]),
-    ]),
-);
+export const Tooltip = stateful<TooltipProps>("Tooltip", (props, { slots }) => {
+  const anchor = useAnchor();
+  const rest = useRest(() => {
+    const { delay = 200, closeDelay = 0 } = props();
+    return { delay, closeDelay };
+  });
 
-export type HoverCardProps = PropsOf<typeof BaseHoverCard> & {
-  /** The link's text. The default slot is the preview. */
-  trigger: Child;
-  href: string;
-  side?: Side;
-};
+  return () => {
+    const {
+      content,
+      variant,
+      side = "top",
+      delay: _delay,
+      closeDelay: _close,
+      style,
+      ...attributes
+    } = props();
+
+    const renderedTrigger = h(
+      "button",
+      {
+        type: "button",
+        ...attributes,
+        ref: rest.trigger,
+        style: [style, anchor.trigger],
+        "data-slot": "tooltip-trigger",
+        "data-variant": variantOf(variant),
+        "aria-describedby": anchor.id,
+      },
+      slots.default?.(),
+    );
+    // A span, since the trigger may stand in a paragraph.
+    const renderedPanel = h(
+      "span",
+      {
+        ref: rest.panel,
+        id: anchor.id,
+        style: anchor.panel,
+        popover: "manual",
+        role: "tooltip",
+        "data-slot": "tooltip-content",
+        "data-anchored": "",
+        "data-side": side,
+      },
+      [content],
+    );
+
+    return [renderedTrigger, renderedPanel];
+  };
+});
+
+export type HoverCardProps = RestProps &
+  AnchorHTMLAttributes & {
+    /** The link's text. The default slot is the preview. */
+    trigger: Child;
+    href: string;
+  };
 
 /** A link whose target is previewed while the pointer rests on it. */
-export const HoverCard = component<HoverCardProps>(
-  ({ trigger, href, side, ...options }, { slots }) =>
-    h(BaseHoverCard, options, () => [
-      h(HoverCardTrigger, { href }, () => [trigger]),
-      h(HoverCardContent, { side }, () => slots.default?.()),
-    ]),
+export const HoverCard = stateful<HoverCardProps>(
+  "HoverCard",
+  (props, { slots }) => {
+    const anchor = useAnchor();
+    const rest = useRest(() => {
+      const { delay = 600, closeDelay = 300 } = props();
+      return { delay, closeDelay };
+    });
+    // Server HTML with a preview in a paragraph would be split by the browser.
+    const isOnPage = shallowRef(false);
+    onMounted(() => {
+      isOnPage.value = true;
+    });
+
+    return () => {
+      const {
+        trigger,
+        side = "bottom",
+        delay: _delay,
+        closeDelay: _close,
+        style,
+        ...attributes
+      } = props();
+
+      const renderedLink = h(
+        "a",
+        {
+          ...attributes,
+          ref: rest.trigger,
+          style: [style, anchor.trigger],
+          "data-slot": "hover-card-trigger",
+        },
+        [trigger],
+      );
+      const renderPanel = () =>
+        h(
+          "div",
+          {
+            ref: rest.panel,
+            id: anchor.id,
+            style: anchor.panel,
+            popover: "manual",
+            "data-slot": "hover-card-content",
+            "data-anchored": "",
+            "data-side": side,
+          },
+          slots.default?.(),
+        );
+
+      return [renderedLink, isOnPage.value ? renderPanel() : null];
+    };
+  },
 );
 
 /** Shows the toasts `toast()` adds. Place it once per page. */
-export const Toaster = () =>
-  h(ToastRegion, { toaster: toast }, () => [
-    h(Toast, () => [
-      h("div", { "data-slot": "toast-labels" }, [
-        h(ToastTitle),
-        h(ToastDescription),
-      ]),
-      h(ToastAction),
-      h(ToastClose, { "aria-label": "Dismiss" }),
-    ]),
-  ]);
+export const Toaster = stateful<RegionOptions>("Toaster", (props) => {
+  let stop: (() => void) | undefined;
+  onMounted(() => {
+    stop = toastRegion(props());
+  });
+  onBeforeUnmount(() => stop?.());
+
+  return () => null;
+});

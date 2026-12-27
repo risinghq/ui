@@ -14,7 +14,8 @@ import {
 import { h } from "vue";
 
 import { component, type PropsOf } from "./component.ts";
-import { frame, splitFrame, type FrameProps } from "./field.ts";
+import { splitFrame, type FrameProps } from "./field.ts";
+import { sdkFrame } from "./sdk-frame.ts";
 
 export type NumberFieldProps = FrameProps &
   Omit<PropsOf<typeof NumberInput>, "name" | "disabled" | "class"> & {
@@ -29,7 +30,7 @@ export const NumberField = component<NumberFieldProps>(
     const { frame: f, control } = splitFrame(props);
     const { scrub, steppers = true, ...input } = control;
     const label = f.label;
-    return frame(
+    return sdkFrame(
       { ...f, label: scrub ? undefined : label },
       h(NumberInput, { ...input, name: f.name, disabled: f.disabled }, () => [
         scrub && label

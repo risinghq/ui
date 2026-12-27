@@ -1,32 +1,89 @@
-// A labelled @ui-sdk password input with a show and hide toggle, painted by
-// the theme's components.css. web.css draws the toggle's eye icon.
+// A labelled password input with a show and hide toggle, painted by the theme's
+// components.css. sdk.css draws the toggle's eye icon.
 
 import "@risinghq/ui/theme/components.css";
-import {
-  PasswordInput,
-  PasswordInputControl,
-  PasswordInputToggle,
-} from "@ui-sdk/vue/password-input";
-import { h } from "vue";
+import { h, onBeforeUnmount, onMounted, shallowRef, useId } from "vue";
 
-import { component, type PropsOf } from "./component.ts";
-import { frame, splitFrame, type FrameProps } from "./field.ts";
+import { component, stateful } from "./component.ts";
+import {
+  FormField,
+  Input,
+  splitFrame,
+  useControl,
+  type FrameProps,
+  type InputProps,
+} from "./field.ts";
+import { VALUE_PROPS } from "./state.ts";
+
+const PasswordInput = stateful<InputProps>(
+  "PasswordInput",
+  (props) => {
+    const control = useControl();
+    const ownId = useId();
+    const isVisible = shallowRef(false);
+    const hide = () => {
+      isVisible.value = false;
+    };
+
+    // Hidden before the browser reads the form, so it can offer to save the
+    // password and does not keep it among the texts typed before.
+    const toggle = shallowRef<HTMLButtonElement>();
+    let form: HTMLFormElement | null = null;
+
+    onMounted(() => {
+      form = toggle.value?.form ?? null;
+      form?.addEventListener("submit", hide);
+      form?.addEventListener("reset", hide);
+    });
+    onBeforeUnmount(() => {
+      form?.removeEventListener("submit", hide);
+      form?.removeEventListener("reset", hide);
+    });
+
+    return () => {
+      const own = props();
+      const { id = ownId, disabled } = control(own);
+      return h("div", { "data-slot": "password-input" }, [
+        h(Input, {
+          autocomplete: "current-password",
+          autocapitalize: "off",
+          autocorrect: "off",
+          spellcheck: false,
+          ...own,
+          id,
+          "data-slot": "password-input-control",
+          type: isVisible.value ? "text" : "password",
+        }),
+        h("button", {
+          "data-slot": "password-input-toggle",
+          ref: toggle,
+          type: "button",
+          "aria-label": "Show password",
+          "aria-pressed": isVisible.value,
+          "aria-controls": id,
+          "data-visible": isVisible.value ? "" : undefined,
+          disabled,
+          // The press must not take the focus from the password.
+          onMousedown: (event: MouseEvent) => event.preventDefault(),
+          onClick: () => {
+            isVisible.value = !isVisible.value;
+          },
+        }),
+      ]);
+    };
+  },
+  ["disabled", "required", "readonly"],
+  VALUE_PROPS,
+);
 
 export type PasswordFieldProps = FrameProps &
-  Omit<PropsOf<typeof PasswordInput>, "name" | "disabled" | "class"> & {
-    placeholder?: string;
-  };
+  Omit<InputProps, "name" | "disabled" | "class" | "type">;
 
 export const PasswordField = component<PasswordFieldProps>(
   (props) => {
-    const { frame: f, control } = splitFrame(props);
-    const { placeholder, ...input } = control;
-    return frame(
-      f,
-      h(PasswordInput, { ...input, name: f.name, disabled: f.disabled }, () => [
-        h(PasswordInputControl, { placeholder }),
-        h(PasswordInputToggle),
-      ]),
+    const { frame, control } = splitFrame(props);
+    return h(FormField, { ...frame, id: props.id }, () =>
+      h(PasswordInput, control as never),
     );
   },
   ["disabled"],

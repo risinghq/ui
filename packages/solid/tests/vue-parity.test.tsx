@@ -1,16 +1,14 @@
 // The theme styles one markup, so a Vue part must render what the Solid part
 // renders for the same props.
 
-import { renderToString } from "@solidjs/web";
 import { expect, test } from "vitest";
-import { createSSRApp, h, type VNodeChild } from "vue";
-import { renderToString as renderVue } from "vue/server-renderer";
+import { h, type VNodeChild } from "vue";
 
 import * as VueAvatar from "../../vue/src/avatar.ts";
+import * as VueBare from "../../vue/src/bare/accordion.ts";
 import * as VueBlocks from "../../vue/src/blocks.ts";
 import * as VueButton from "../../vue/src/button.ts";
 import * as VueCarousel from "../../vue/src/carousel.ts";
-import * as VueChoice from "../../vue/src/choice.ts";
 import * as VueTable from "../../vue/src/data-table.ts";
 import * as VueDisclosure from "../../vue/src/disclosure.ts";
 import * as VueElements from "../../vue/src/elements.ts";
@@ -23,10 +21,10 @@ import * as VueSearch from "../../vue/src/search.ts";
 import * as VueSection from "../../vue/src/section.ts";
 import * as VueShell from "../../vue/src/shell.ts";
 import * as SolidAvatar from "../src/avatar.tsx";
+import * as SolidBare from "../src/bare/accordion.tsx";
 import * as SolidBlocks from "../src/blocks.tsx";
 import * as SolidButton from "../src/button.tsx";
 import * as SolidCarousel from "../src/carousel.tsx";
-import * as SolidChoice from "../src/choice.tsx";
 import * as SolidTable from "../src/data-table.tsx";
 import * as SolidDisclosure from "../src/disclosure.tsx";
 import * as SolidElements from "../src/elements.tsx";
@@ -38,44 +36,7 @@ import * as SolidRange from "../src/range.tsx";
 import * as SolidSearch from "../src/search.tsx";
 import * as SolidSection from "../src/section.tsx";
 import * as SolidShell from "../src/shell.tsx";
-
-/** Attributes whose value is an id each framework makes up. */
-const GENERATED =
-  /^(id|for|aria-(controls|describedby|labelledby|activedescendant))$/;
-
-function attribute(name: string, value = ""): string {
-  if (GENERATED.test(name)) return `${name}="#"`;
-  if (name === "class")
-    return `class="${value.split(/\s+/).filter(Boolean).toSorted().join(" ")}"`;
-  if (name === "style")
-    return `style="${value.replaceAll(/\s*([:;])\s*/g, "$1").replace(/;$/, "")}"`;
-  return `${name}="${value}"`;
-}
-
-const TAG = /<([\w-]+)((?:\s+[^\s=>/]+(?:=(?:"[^"]*"|[^\s">]+))?)*)\s*\/?>/g;
-const ATTRIBUTE = /([^\s=]+)(?:="([^"]*)"|=\S+)?/g;
-
-/** One tag or text run per line, without what differs by framework alone:
- * hydration marks, attribute order, ids and spacing. */
-function markup(html: string): string {
-  return html
-    .replaceAll(/<!--[\s\S]*?-->/g, "")
-    .replaceAll(TAG, (_, tag: string, attrs: string) => {
-      const list = [...attrs.matchAll(ATTRIBUTE)]
-        .filter(([, name]) => name !== "_hk")
-        .map(([, name, value]) => attribute(name!, value))
-        .filter((text) => text !== 'class=""' && text !== 'style=""')
-        .toSorted();
-      return `\n<${[tag, ...list].join(" ")}>`;
-    })
-    .replaceAll(/<\/(circle|path|input|img|line|rect)>/g, "")
-    .replaceAll("</", "\n</")
-    .trim();
-}
-
-const solid = (view: () => unknown) => markup(renderToString(view as never));
-const vue = async (view: () => VNodeChild) =>
-  markup(await renderVue(createSSRApp({ render: view })));
+import { solid, vue } from "./markup.ts";
 
 const people = [
   { id: "a", name: "Ada", amount: 3 },
@@ -199,28 +160,6 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
         name: "email",
         description: "Work address",
         error: "Enter an email",
-      }),
-  ],
-  [
-    "SegmentedControl",
-    () => (
-      <SolidChoice.SegmentedControl
-        label="View"
-        options={[
-          { value: "list", label: "List" },
-          { value: "grid", label: "Grid" },
-        ]}
-        defaultValue="list"
-      />
-    ),
-    () =>
-      h(VueChoice.SegmentedControl, {
-        label: "View",
-        options: [
-          { value: "list", label: "List" },
-          { value: "grid", label: "Grid" },
-        ],
-        defaultValue: "list",
       }),
   ],
   [
@@ -423,6 +362,28 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
           ),
         ),
       ]),
+  ],
+  [
+    "a bare accordion",
+    () => (
+      <SolidBare.AccordionRoot defaultValue={["a"]}>
+        <SolidBare.AccordionItem value="a">
+          <SolidBare.AccordionHeader>
+            <SolidBare.AccordionTrigger>Question</SolidBare.AccordionTrigger>
+          </SolidBare.AccordionHeader>
+          <SolidBare.AccordionPanel>Answer</SolidBare.AccordionPanel>
+        </SolidBare.AccordionItem>
+      </SolidBare.AccordionRoot>
+    ),
+    () =>
+      h(VueBare.AccordionRoot, { defaultValue: ["a"] }, () =>
+        h(VueBare.AccordionItem, { value: "a" }, () => [
+          h(VueBare.AccordionHeader, () =>
+            h(VueBare.AccordionTrigger, () => "Question"),
+          ),
+          h(VueBare.AccordionPanel, () => "Answer"),
+        ]),
+      ),
   ],
   [
     "SiteHeader",

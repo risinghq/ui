@@ -1,14 +1,9 @@
-// Fails when Solid and React both export a part that Vue lacks and the docs do
-// not say so. frameworks.mdx names every component file Vue does not have yet;
-// a file Vue does have must export all of its parts.
+// Fails when Solid and React both export a part that Vue lacks.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const ROOT = join(import.meta.dirname, "..");
-const PACKAGES = join(ROOT, "packages");
-const PAGE = join(ROOT, "apps/site/docs/frameworks.mdx");
-const LIST_HEADING = "### Not in Vue yet";
+const PACKAGES = join(import.meta.dirname, "../packages");
 
 /** Files that no page documents as a component of their own. */
 const INTERNAL = new Set(["icons"]);
@@ -42,11 +37,10 @@ function owed(name: string): string[] {
   );
 }
 
-/** The component files frameworks.mdx lists as missing from Vue. */
-function listedMissing(): Set<string> {
-  const [, section = ""] = readFileSync(PAGE, "utf8").split(LIST_HEADING);
-  const list = section.split(/^#+ /m)[0]!;
-  return new Set([...list.matchAll(/`([\w-]+)`/g)].map(([, name]) => name!));
+function missingFrom(name: string): string[] {
+  const path = source("vue", name, "ts");
+  const has = existsSync(path) ? exportsOf(path) : new Set<string>();
+  return owed(name).filter((part) => !has.has(part));
 }
 
 const shared = readdirSync(join(PACKAGES, "solid/src"))
@@ -55,26 +49,12 @@ const shared = readdirSync(join(PACKAGES, "solid/src"))
   .filter((name) => !INTERNAL.has(name))
   .filter((name) => existsSync(source("react", name, "tsx")));
 
-const problems: string[] = [];
-const listed = listedMissing();
-
-for (const name of shared) {
-  const path = source("vue", name, "ts");
-  if (!existsSync(path)) {
-    if (!listed.delete(name)) problems.push(`${name}: not in Vue, not listed`);
-    continue;
-  }
-
-  const has = exportsOf(path);
-  const missing = owed(name).filter((part) => !has.has(part));
-  if (missing.length > 0)
-    problems.push(`${name}: Vue lacks ${missing.join(", ")}`);
-}
-
-for (const name of listed)
-  problems.push(`${name}: listed as missing, but Vue has it or no one does`);
+const problems = shared
+  .map((name) => ({ name, missing: missingFrom(name) }))
+  .filter(({ missing }) => missing.length > 0)
+  .map(({ name, missing }) => `${name}: Vue lacks ${missing.join(", ")}`);
 
 if (problems.length > 0) {
-  console.error(`Vue is behind (${PAGE}):\n  ${problems.join("\n  ")}`);
+  console.error(`Vue is behind:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }

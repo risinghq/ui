@@ -45,6 +45,7 @@ export function Board<Card extends BoardCard>(props: BoardProps<Card>) {
   return (
     <parts.Root
       aria-label={props.label}
+      opens={Boolean(props.onCardOpen)}
       {...(omit(props, "label", "children") as unknown as BoardOptions)}
     >
       {(state) => (

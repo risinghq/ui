@@ -11,7 +11,8 @@ import {
 import { h } from "vue";
 
 import { component, type PropsOf } from "./component.ts";
-import { frame, splitFrame, type FrameProps } from "./field.ts";
+import { splitFrame, type FrameProps } from "./field.ts";
+import { sdkFrame } from "./sdk-frame.ts";
 
 export type OtpFieldProps = FrameProps &
   Omit<
@@ -42,7 +43,7 @@ export const OtpField = component<OtpFieldProps>(
   (props) => {
     const { frame: f, control } = splitFrame(props);
     const { length = 6, group = 3, ...input } = control;
-    return frame(
+    return sdkFrame(
       f,
       h(
         OTPInput,

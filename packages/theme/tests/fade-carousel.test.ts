@@ -1,40 +1,13 @@
-import { fileURLToPath } from "node:url";
-
-import solid from "@solidjs/vite-plugin";
 import { chromium, type BrowserContextOptions, type Page } from "playwright";
-import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { bundle, FRAMEWORKS, type Files } from "./framework.ts";
 
 let browser: Awaited<ReturnType<typeof chromium.launch>>;
 beforeAll(async () => {
   browser = await chromium.launch();
 });
 afterAll(() => browser?.close());
-
-/** A fixture that renders three slides, as one script and one sheet. */
-async function bundle(framework: string, name = "fade-carousel") {
-  const fixture = `../../${framework}/tests/fixtures/${name}.tsx`;
-  const out = await build({
-    configFile: false,
-    logLevel: "silent",
-    plugins: framework === "solid" ? [solid()] : [],
-    define: { "process.env.NODE_ENV": '"development"' },
-    build: {
-      write: false,
-      lib: {
-        entry: fileURLToPath(new URL(fixture, import.meta.url)),
-        formats: ["iife"],
-        name: "kit",
-      },
-    },
-  });
-  const [result] = Array.isArray(out) ? out : [out];
-  if (!("output" in result)) throw new Error("no output");
-  let css = "";
-  for (const file of result.output)
-    if (file.type === "asset") css += String(file.source);
-  return { css, js: result.output[0].code };
-}
 
 const active = (page: Page) =>
   page.locator('[data-slot="carousel-item"][data-active]').textContent();
@@ -56,8 +29,6 @@ async function holds(page: Page): Promise<boolean> {
   );
 }
 
-type Files = Awaited<ReturnType<typeof bundle>>;
-
 async function load(
   files: Files,
   options: BrowserContextOptions = {},
@@ -71,10 +42,10 @@ async function load(
   return page;
 }
 
-describe.each(["react", "solid"])("the %s fade carousel", (framework) => {
+describe.each(FRAMEWORKS)("the %s fade carousel", (framework) => {
   let files: Files;
   beforeAll(async () => {
-    files = await bundle(framework);
+    files = await bundle(framework, "fade-carousel");
   }, 60_000);
 
   const open = (options?: BrowserContextOptions) => load(files, options);
@@ -134,7 +105,7 @@ describe.each(["react", "solid"])("the %s fade carousel", (framework) => {
   });
 });
 
-describe.each(["react", "solid"])(
+describe.each(FRAMEWORKS)(
   "the %s fade carousel with a controlled playing",
   (framework) => {
     let files: Files;

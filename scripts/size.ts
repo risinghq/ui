@@ -49,7 +49,11 @@ const ENTRIES = {
   "status-picker": "packages/ui/src/status-picker.ts",
   "voice-recorder": "packages/ui/src/voice-recorder.ts",
   ink: "packages/ui/src/ink.ts",
+  modal: "packages/ui/src/modal.ts",
+  popup: "packages/ui/src/popup.ts",
+  toast: "packages/ui/src/toast.ts",
   "vue-dialog": "scripts/size-entries/vue-dialog.ts",
+  "vue-form": "scripts/size-entries/vue-form.ts",
 };
 
 async function measure(entry: string): Promise<number> {

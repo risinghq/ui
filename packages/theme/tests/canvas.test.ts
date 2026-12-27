@@ -1,39 +1,13 @@
-import { fileURLToPath } from "node:url";
-
-import solid from "@solidjs/vite-plugin";
 import { chromium, type Page } from "playwright";
-import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { bundle, FRAMEWORKS, type Files } from "./framework.ts";
 
 let browser: Awaited<ReturnType<typeof chromium.launch>>;
 beforeAll(async () => {
   browser = await chromium.launch();
 });
 afterAll(() => browser?.close());
-
-async function bundle(framework: string) {
-  const fixture = `../../${framework}/tests/fixtures/canvas.tsx`;
-  const out = await build({
-    configFile: false,
-    logLevel: "silent",
-    plugins: framework === "solid" ? [solid()] : [],
-    define: { "process.env.NODE_ENV": '"development"' },
-    build: {
-      write: false,
-      lib: {
-        entry: fileURLToPath(new URL(fixture, import.meta.url)),
-        formats: ["iife"],
-        name: "kit",
-      },
-    },
-  });
-  const [result] = Array.isArray(out) ? out : [out];
-  if (!("output" in result)) throw new Error("no output");
-  let css = "";
-  for (const file of result.output)
-    if (file.type === "asset") css += String(file.source);
-  return { css, js: result.output[0].code };
-}
 
 const shapes = (page: Page) =>
   page.locator('[data-slot="canvas-shape"]').count();
@@ -42,10 +16,10 @@ const focusInCanvas = (page: Page) =>
     () => !!document.activeElement?.closest('[data-slot="canvas"]'),
   );
 
-describe.each(["react", "solid"])("the %s canvas", (framework) => {
-  let files: Awaited<ReturnType<typeof bundle>>;
+describe.each(FRAMEWORKS)("the %s canvas", (framework) => {
+  let files: Files;
   beforeAll(async () => {
-    files = await bundle(framework);
+    files = await bundle(framework, "canvas");
   }, 60_000);
 
   it("keeps focus when an undo removes the focused shape", async () => {
