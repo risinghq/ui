@@ -2,7 +2,7 @@
 name: risinghq-ui
 description:
   Add a risinghq/ui effect (fluid gradient, ASCII glyphs, moving glyph fields, dithered picture,
-  engraved solid, cinematic shot of live markup) to a Solid or React project
+  engraved solid, cinematic shot of live markup) to a Solid, React or Vue project
   from the @risinghq/ui package, and set its options; or give a site the shared
   risinghq theme (Geist type, colour roles, spacing tokens, enter, stagger and
   scroll-reveal motion) and its components: date and time pickers, forms, data
@@ -49,7 +49,7 @@ you write Solid 2 code: `For`, `class` and effects changed from 1.x.
 | `@risinghq/ui/theme/<file>.css` | One theme file, such as `fonts.css`              |
 
 Effects: `fluid`, `ascii`, `glyphs`, `dither`, `engraving`, `shot`. Frameworks:
-`solid`, `react`.
+`solid`, `react`, `vue`.
 
 Complete when the import below typechecks and the page shows the canvas.
 
@@ -106,7 +106,7 @@ resolves in devtools.
 ## Components
 
 `@risinghq/ui/theme/components.css` styles the headless `@ui-sdk` components
-(`@ui-sdk/solid` or `@ui-sdk/react`). Import it right after the theme. Use the
+(`@ui-sdk/solid`, `/react` or `/vue`). Import it right after the theme. Use the
 components unstyled and set variants as attributes:
 `data-variant="primary" | "ghost" | "danger"` and `data-size="sm" | "lg"` on a
 button, trigger or input. `data-align="center"` on `[data-slot="copy"]` centres
@@ -115,8 +115,9 @@ drawn mark; one with an icon shows the icon.
 
 Before you write a page, list what it shows and what a person does there, and
 find each of those in this table. Write by hand only what the table lacks. Paths
-are under `@risinghq/ui/solid` or `@risinghq/ui/react`, and each name has a page
-at `https://ui.rising.sh/components/<name>/`.
+are under `@risinghq/ui/solid`, `/react` or `/vue`, and each name has a page at
+`https://ui.rising.sh/components/<name>/`. Vue has most of them; the files it
+lacks are listed at `https://ui.rising.sh/frameworks/`.
 
 | Need                                         | Name                                          | Import                                                                                            |
 | -------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -357,12 +358,15 @@ import { Shot } from "@risinghq/ui/solid/shot";
 </Shot>;
 ```
 
-React imports from `@risinghq/ui/react/<scene>` and takes `className`.
+React imports from `@risinghq/ui/react/<scene>` and takes `className`. Vue
+imports from `@risinghq/ui/vue/<scene>`. Its children are the default slot, and
+a named slot fills the prop of its name (`<template #actions>`). `v-model` binds
+a field's value and `v-model:open` a dialog's state.
 
 A canvas effect of your own is a scene: `defineScene` from `@risinghq/ui`
-describes its options and draw, and `sceneComponent` from `@risinghq/ui/solid`
-or `/react` turns it into a component with the same sizing, visibility pause and
-reduced-motion handling as the built-in ones.
+describes its options and draw, and `sceneComponent` from `@risinghq/ui/solid`,
+`/react` or `/vue` turns it into a component with the same sizing, visibility
+pause and reduced-motion handling as the built-in ones.
 
 ## Options
 
