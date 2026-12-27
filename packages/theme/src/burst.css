@@ -1,0 +1,50 @@
+/* The dots @risinghq/ui/burst puts in a disc. The part that holds the disc
+   sets --burst-size, its width, and the times. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="burst-dot"] {
+    --_dot: calc(var(--burst-size) * var(--size));
+    position: absolute;
+    top: calc(50% - var(--_dot) / 2);
+    left: calc(50% - var(--_dot) / 2);
+    inline-size: var(--_dot);
+    block-size: var(--_dot);
+    border-radius: 50%;
+    background: currentcolor;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="burst-dot"] {
+      animation:
+        rising-dot-fly var(--burst-time, 900ms) cubic-bezier(0.1, 0.6, 0.4, 1)
+          var(--burst-delay, 0ms),
+        rising-dot-fade var(--burst-time, 900ms) linear var(--burst-delay, 0ms);
+    }
+  }
+
+  @keyframes rising-dot-fly {
+    from {
+      translate: 0 0;
+    }
+
+    to {
+      translate: calc(var(--burst-size) * var(--x))
+        calc(var(--burst-size) * var(--y));
+    }
+  }
+
+  @keyframes rising-dot-fade {
+    0%,
+    30% {
+      opacity: 0.85;
+      scale: 1;
+    }
+
+    100% {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+}
