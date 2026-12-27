@@ -1,5 +1,6 @@
 ---
-parts: [ProgressButton, ProgressIconButton, ProgressSlideButton]
+parts:
+  [ProgressButton, ProgressIconButton, ProgressSlideButton, ProgressStepsButton]
 ---
 
 import Live from "../../src/shell/Live.astro";
@@ -7,6 +8,7 @@ import Basic from "../../src/solid/demos/progress-button/basic.tsx";
 import Icon from "../../src/solid/demos/progress-button/icon.tsx";
 import Slide from "../../src/solid/demos/progress-button/slide.tsx";
 import States from "../../src/solid/demos/progress-button/states.tsx";
+import Steps from "../../src/solid/demos/progress-button/steps.tsx";
 import Tuned from "../../src/solid/demos/progress-button/tuned.tsx";
 
 ## Press, wait, done
@@ -50,7 +52,22 @@ as the wider of `label` and `doneLabel`, and never changes size.
   <Slide client:load />
 </Live>
 
-All three take the same `action`, `busyLabel`, `doneLabel`, `failedLabel`,
+## Work of several steps
+
+`ProgressStepsButton` is one button for work done in turns, such as update,
+install and restart. Each press runs the step it names. When the step ends, the
+button names the next one, and after the last it starts again.
+
+<Live name="progress-button/steps">
+  <Steps client:load />
+</Live>
+
+Each entry of `steps` has its own `label`, `busyLabel` and `action`. `show`
+picks how its progress looks: `"percent"` counts inside the button, and `"ring"`
+closes the button into a circle. A step that is `indeterminate` shows a ring
+that turns. When a step fails the button stays at it, so a press tries again.
+
+The other three take the same `action`, `busyLabel`, `doneLabel`, `failedLabel`,
 `onError` and `indeterminate`.
 
 ## Unknown length and errors
@@ -167,6 +184,31 @@ Set these on the button, or on anything around it to tune every one inside.
 | `--progress-slide-button-loop`       | `1.4s`         | One crossing, for unknown length.        |
 | `--progress-slide-button-hold`       | `1100ms`       | How long the result stays.               |
 | `--progress-slide-button-tick-width` | `2`            | The tick's stroke.                       |
+
+`ProgressStepsButton` reads these:
+
+| Token                              | Default        | Sets                                        |
+| ---------------------------------- | -------------- | ------------------------------------------- |
+| `--progress-steps-button-height`   | `--control-lg` | The button's height, and the ring's circle. |
+| `--progress-steps-button-padding`  | `1.4em`        | The room beside the label.                  |
+| `--progress-steps-button-size`     | `--text-sm`    | The label's text size.                      |
+| `--progress-steps-button-ring`     | 0.52 of height | The ring's width.                           |
+| `--progress-steps-button-track`    | 0.07 of height | The ring's thickness.                       |
+| `--progress-steps-button-bg`       | A light grey   | The button.                                 |
+| `--progress-steps-button-fg`       | `--fg`         | The label and the percentage.               |
+| `--progress-steps-button-fill`     | `--primary`    | The full part of the ring.                  |
+| `--progress-steps-button-rail`     | 0.28 of `fg`   | The empty ring.                             |
+| `--progress-steps-button-duration` | `397ms`        | Each change of width.                       |
+| `--progress-steps-button-ease`     | A spring, 0.25 | The curve of that change.                   |
+| `--progress-steps-button-press`    | `1.06`         | The size while pressed.                     |
+| `--progress-steps-button-roll`     | `330ms`        | One letter's change.                        |
+| `--progress-steps-button-stagger`  | `35ms`         | Between two letters.                        |
+| `--progress-steps-button-fade`     | `120ms`        | The fade between label and ring.            |
+| `--progress-steps-button-blur`     | `0.2em`        | The blur of that fade. `0px` for none.      |
+| `--progress-steps-button-pass`     | `1.2em`        | How far label and ring slide.               |
+| `--progress-steps-button-step`     | `250ms`        | The ring's move to a new value.             |
+| `--progress-steps-button-loop`     | `1.1s`         | One turn, for unknown length.               |
+| `--progress-steps-button-hold`     | `500ms`        | How long the full state stays.              |
 
 A spring's duration and curve belong together: take both from
 [`spring()`](/foundations/motion/), as the sliders above do.

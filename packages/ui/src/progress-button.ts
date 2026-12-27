@@ -12,6 +12,7 @@
 // or none at rest.
 
 import { burst, clearBurst } from "./burst.ts";
+import { sharedEnds, splitLetters } from "./letters.ts";
 import { progressWork, still, type ProgressWork } from "./progress-work.ts";
 
 export type ProgressButtonWork = ProgressWork;
@@ -25,23 +26,15 @@ export type LabelParts = {
   to: string[];
 };
 
-/** Scripts whose letters stand apart, so one can move without its neighbours. */
-const SEPARATE_LETTERS =
-  /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{N}\p{P}\p{Zs}]*$/u;
-
 /** Splits two labels into what stays, what leaves and what arrives. */
 export function labelParts(label: string, busyLabel: string): LabelParts {
-  if (!SEPARATE_LETTERS.test(label + busyLabel)) {
-    return { stem: "", from: label, to: [busyLabel] };
-  }
-  const before = [...label.normalize()];
-  const after = [...busyLabel.normalize()];
-  let shared = 0;
-  while (shared < before.length && before[shared] === after[shared]) shared++;
+  const before = splitLetters(label);
+  const after = splitLetters(busyLabel);
+  const { start } = sharedEnds(before, after);
   return {
-    stem: before.slice(0, shared).join(""),
-    from: before.slice(shared).join(""),
-    to: after.slice(shared),
+    stem: before.slice(0, start).join(""),
+    from: before.slice(start).join(""),
+    to: after.slice(start),
   };
 }
 

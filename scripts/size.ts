@@ -42,6 +42,7 @@ const ENTRIES = {
   "progress-button": "packages/ui/src/progress-button.ts",
   "progress-icon-button": "packages/ui/src/progress-icon-button.ts",
   "progress-slide-button": "packages/ui/src/progress-slide-button.ts",
+  "progress-steps-button": "packages/ui/src/progress-steps-button.ts",
   "confirm-button": "packages/ui/src/confirm-button.ts",
   "reply-bar": "packages/ui/src/reply-bar.ts",
   ink: "packages/ui/src/ink.ts",
