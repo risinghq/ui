@@ -1,4 +1,9 @@
+---
+parts: [Avatar, StatusPicker]
+---
+
 import Live from "../../src/shell/Live.astro";
+import Status from "../../src/solid/demos/status-picker/basic.tsx";
 import Basic from "../../src/solid/demos/avatar/basic.tsx";
 
 ## Initials
@@ -10,3 +15,50 @@ card beside a line of text.
 <Live name="avatar/basic">
   <Basic client:load />
 </Live>
+
+## With a status to pick
+
+`StatusPicker` puts a dot on the picture. Pressing it opens the dot into a row
+of choices, with the name of the one you point at above it. Picking one closes
+the row into a dot of that colour.
+
+<Live name="status-picker/basic">
+  <Status client:load />
+</Live>
+
+Each option has a `value`, a `label`, an `icon` and a `color`. The picture is
+whatever stands inside: an `Avatar`, or any one element. The row and the name
+reach past the picture without moving the page, so leave room above it. `value`
+and `onValueChange` control it; `defaultValue` only sets the start.
+
+The dot is a button that says the current status. The arrow keys, Home and End
+move between the choices, Escape closes the row and gives the focus back. Near
+the screen's edge the open row moves inwards. Colour is all the closed dot
+shows, so write the status in words where others read it.
+
+These tokens set its look, on the picker or on anything around it.
+
+| Token                            | Default            | Sets                                        |
+| -------------------------------- | ------------------ | ------------------------------------------- |
+| `--status-picker-size`           | `6rem`             | The picture, which the parts below follow   |
+| `--status-picker-radius`         | `50%`              | The picture's corners                       |
+| `--status-picker-grow`           | `1.195`            | The picture's scale while it is open        |
+| `--status-picker-dot`            | `0.26` of size     | The dot                                     |
+| `--status-picker-rim`            | `0.049` of size    | The rim around the dot                      |
+| `--status-picker-choice`         | `0.433` of size    | An open choice                              |
+| `--status-picker-gap`            | `0.055` of size    | The room between two choices                |
+| `--status-picker-small`          | `0.6`              | A choice's scale before it opens            |
+| `--status-picker-blur`           | `0.035` of size    | The blur the choices and name come out of   |
+| `--status-picker-bg`             | `--surface-raised` | The row, see-through by default             |
+| `--status-picker-frost`          | `0.03` of size     | The blur behind the row                     |
+| `--status-picker-edge`           | a tint of `--fg`   | The row's hairline                          |
+| `--status-picker-shadow`         | `var(--shadow-1)`  | The row's shadow                            |
+| `--status-picker-on-fill`        | `#fff`             | The icons                                   |
+| `--status-picker-tip-bg`         | `--surface-raised` | The name's background                       |
+| `--status-picker-tip-fg`         | `var(--fg)`        | The name                                    |
+| `--status-picker-tip-size`       | `var(--text-sm)`   | The name's text size                        |
+| `--status-picker-duration`       | `600ms`            | How long it takes to open and close         |
+| `--status-picker-ease`           | a spring           | How it opens and closes                     |
+| `--status-picker-tip-duration`   | `200ms`            | How long the name takes to come or change   |
+| `--status-picker-shine`          | white, 68%         | The light that crosses the dot after a pick |
+| `--status-picker-shine-duration` | `520ms`            | How long that light takes                   |
