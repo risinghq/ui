@@ -4,7 +4,12 @@ import { createApp, h, type VNodeChild } from "vue";
 
 export { h, nextTick, ref } from "vue";
 export * from "../src/button.ts";
+export * from "../src/checkbox.ts";
+export * from "../src/choice.ts";
+export * from "../src/disclosure.ts";
+export * from "../src/field.ts";
 export * from "../src/overlay.ts";
+export * from "../src/password-field.ts";
 export * from "../src/search.ts";
 
 /** Mounts what `view` renders and returns the app. */

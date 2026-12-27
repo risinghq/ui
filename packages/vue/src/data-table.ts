@@ -1,12 +1,12 @@
 // A client-side data table: search, sortable columns, row selection and
-// pages, on elements.css's table and @ui-sdk's pagination.
+// pages, on elements.css's table.
 
 import "@risinghq/ui/theme/components.css";
-import { Input } from "@ui-sdk/vue/input";
 import { computed, defineComponent, h, ref, type PropType } from "vue";
 
 import { Checkbox } from "./checkbox.ts";
 import type { Child } from "./component.ts";
+import { Input } from "./field.ts";
 import { Pagination } from "./pagination.ts";
 
 export type Column<Row> = {

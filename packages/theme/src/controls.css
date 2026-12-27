@@ -1,0 +1,156 @@
+/* The browser's own inputs drawn as the kit's checkbox, switch, radio and
+   segmented control:
+   <input type="checkbox" data-slot="checkbox">
+   <input type="checkbox" role="switch" data-slot="switch">
+   <input type="radio" data-slot="radio">
+   components.css sizes and colours the boxes for these and for the button
+   parts; here is what an input needs, its state read from the browser. */
+@layer rising-components {
+  input:is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"]) {
+    appearance: none;
+    margin: 0;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  input[data-slot="checkbox"]:is(:checked, :indeterminate),
+  input[data-slot="radio"]:checked {
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+  }
+
+  input[data-slot="checkbox"]:checked::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    background: currentColor;
+    mask: var(--check-mark) center / contain no-repeat;
+  }
+
+  input[data-slot="checkbox"]:indeterminate::before {
+    content: "";
+    width: 0.5rem;
+    height: 2px;
+    background: currentColor;
+    mask: none;
+  }
+
+  input[data-slot="radio"]:checked::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--radius-full);
+    background: currentColor;
+  }
+
+  input[data-slot="switch"] {
+    &::before {
+      content: "";
+      width: var(--thumb);
+      height: var(--thumb);
+      border-radius: var(--radius-full);
+      background: #fff;
+      box-shadow: var(--shadow-1);
+      transition: translate var(--duration) var(--ease-out);
+    }
+
+    &:checked {
+      background: var(--accent-fill);
+    }
+
+    &:checked::before {
+      translate: calc(
+          var(--switch-width) - var(--thumb) - 2 * var(--switch-pad)
+        )
+        0;
+    }
+
+    &:checked:dir(rtl)::before {
+      translate: calc(
+          var(--thumb) + 2 * var(--switch-pad) - var(--switch-width)
+        )
+        0;
+    }
+  }
+
+  /* With the page's colours gone, only the system's own mark shows. */
+  @media (forced-colors: active) {
+    input:is(
+      [data-slot="checkbox"],
+      [data-slot="radio"],
+      [data-slot="switch"]
+    ) {
+      appearance: auto;
+
+      &::before,
+      &:checked::before {
+        content: none;
+      }
+    }
+  }
+
+  /* Each item is a label over its radio. The mark under the picked item is the
+     control's own ::before, tied to it by an anchor, so it slides from one to
+     the next and follows an item that wraps. */
+  [data-slot="segmented-control"]:has(> label) {
+    anchor-scope: --segment;
+
+    & > label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      &:has(:checked) {
+        anchor-name: --segment;
+        color: var(--fg);
+      }
+
+      &:has(:focus-visible) {
+        box-shadow: var(--focus-ring);
+      }
+    }
+
+    @supports (anchor-scope: --segment) {
+      &:has(:checked)::before {
+        content: "";
+        position: absolute;
+        position-anchor: --segment;
+        inset: anchor(inside);
+        border: 1px solid var(--ui-input);
+        border-radius: max(0px, calc(var(--ui-radius) - 3px));
+        background: var(--ui-background);
+        transition: inset var(--duration) var(--ease-out);
+      }
+    }
+
+    @supports not (anchor-scope: --segment) {
+      & > label:has(:checked) {
+        background: var(--ui-background);
+        box-shadow: 0 0 0 1px var(--ui-input);
+      }
+    }
+  }
+
+  /* Over its label's whole box, so the browser scrolls to the item and not to
+     a dot in its corner. */
+  [data-slot="segmented-control-input"] {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  /* Grows with its text. The script sets a height where the browser cannot. */
+  [data-slot="textarea"][data-grow] {
+    field-sizing: content;
+    min-height: calc(var(--rows, 3) * 1lh + 2 * var(--space-2) + 2px);
+    line-height: var(--leading-body);
+    resize: none;
+  }
+}

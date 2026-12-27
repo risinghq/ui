@@ -32,5 +32,6 @@
   "modal": 2369,
   "popup": 1050,
   "toast": 3821,
-  "vue-dialog": 21503
+  "vue-dialog": 21503,
+  "vue-form": 24930
 }

@@ -28,6 +28,54 @@ export function useHeld<T>(
   return { value, change };
 }
 
+export type ValueProps<T> = {
+  /** Undefined leaves the value to the component. */
+  value?: T;
+  defaultValue?: T;
+  onValueChange?: (value: T) => void;
+  /** What `v-model` gives and listens with. */
+  modelValue?: T;
+  "onUpdate:modelValue"?: (value: T) => void;
+  /** What `v-model:value` listens with. */
+  "onUpdate:value"?: (value: T) => void;
+};
+
+/** The props of `ValueProps` a component has to declare. */
+export const VALUE_PROPS = ["value", "modelValue"] as const;
+
+/** The value in `props`, and the props left for the element. */
+export function splitValue<T, P extends ValueProps<T>>(
+  props: P & ValueProps<T>,
+) {
+  const {
+    value,
+    modelValue,
+    defaultValue,
+    onValueChange,
+    "onUpdate:modelValue": onModel,
+    "onUpdate:value": onValue,
+    ...rest
+  } = props;
+
+  function report(next: T) {
+    onValueChange?.(next);
+    onModel?.(next);
+    onValue?.(next);
+  }
+
+  const given = value === undefined ? modelValue : value;
+  return { given, initial: defaultValue, report, rest };
+}
+
+export function useValue<T>(props: () => ValueProps<T>, initial: T) {
+  const read = () => splitValue<T, ValueProps<T>>(props());
+  return useHeld(
+    () => read().given,
+    read().initial ?? initial,
+    (next) => read().report(next),
+  );
+}
+
 export type OpenProps = {
   open?: boolean;
   defaultOpen?: boolean;

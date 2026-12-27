@@ -1,15 +1,11 @@
-// An avatar on @ui-sdk that falls back to the person's initials, painted by
-// the theme's components.css.
+// An avatar that falls back to the person's initials, painted by the theme's
+// components.css.
 
 import "@risinghq/ui/theme/components.css";
-import {
-  Avatar as Base,
-  AvatarFallback,
-  AvatarImage,
-} from "@ui-sdk/vue/avatar";
-import { h } from "vue";
+import { h, shallowRef } from "vue";
 
-import { component } from "./component.ts";
+import { attacher } from "./attach.ts";
+import { stateful } from "./component.ts";
 
 export type AvatarProps = {
   /** The person's name: the image's alt text and the source of the initials. */
@@ -28,12 +24,40 @@ function initials(name: string) {
     .join("");
 }
 
-export const Avatar = component<AvatarProps>(({ name, src, size }) =>
-  h(Base, { "data-size": size }, () => [
-    src ? h(AvatarImage, { src, alt: name }) : null,
-    h(AvatarFallback, () => [
-      h("span", { "aria-hidden": "true" }, initials(name)),
-      h("span", { "data-slot": "visually-hidden" }, name),
-    ]),
-  ]),
-);
+export const Avatar = stateful<AvatarProps>("Avatar", (props) => {
+  const broken = shallowRef<string>();
+  const markBroken = () => {
+    broken.value = props().src;
+  };
+
+  // An image in the server's HTML may have failed before this script ran.
+  const attach = attacher((el) => {
+    const image = el as HTMLImageElement;
+    if (image.complete && !image.naturalWidth) markBroken();
+    return undefined;
+  });
+
+  return () => {
+    const { name, src, size } = props();
+    const image =
+      src && src !== broken.value
+        ? h("img", {
+            key: src,
+            "data-slot": "avatar-image",
+            src,
+            alt: name,
+            onError: markBroken,
+            ref: attach as never,
+          })
+        : null;
+
+    // The image lies over the initials, which show until it is drawn.
+    return h("span", { "data-slot": "avatar", "data-size": size }, [
+      h("span", { "data-slot": "avatar-fallback" }, [
+        h("span", { "aria-hidden": "true" }, initials(name)),
+        image ? null : h("span", { "data-slot": "visually-hidden" }, name),
+      ]),
+      image,
+    ]);
+  };
+});

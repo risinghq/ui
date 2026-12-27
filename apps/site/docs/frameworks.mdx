@@ -88,6 +88,24 @@ popover, so a dialog adds about 4 KB to a page. A dialog or a drawer renders its
 content only while it is open. A finger can throw a drawer or a toast over its
 edge. A toast with an `action` stays until it is pressed or closed.
 
+Fields, checkboxes, switches, radios, tabs, accordions, tables and progress bars
+run on native elements too, so each adds 1 to 4 KB. A closed accordion answer
+stays in the page, where the browser's search finds it and opens it. `Input`,
+`Textarea` and `InputGroup` from `@risinghq/ui/vue/field` go inside a
+`FormField`, which gives them their label and error:
+
+```vue
+<FormField label="Site" :error="error">
+  <InputGroup>
+    <span>https://</span>
+    <Input v-model="site" />
+  </InputGroup>
+</FormField>
+```
+
+An input from `@ui-sdk/vue` does not read that `FormField`. Set `id` on the
+`FormField`, not on the input, when you need to know it.
+
 ### Not in Vue yet
 
 Vue has every effect and most components. These files are in Solid and React

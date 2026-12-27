@@ -20,9 +20,10 @@ import {
 import { h } from "vue";
 
 import { component } from "./component.ts";
-import { frame, splitFrame, type FrameProps } from "./field.ts";
+import { splitFrame, type FrameProps } from "./field.ts";
 import { Check, Chevron } from "./icons.ts";
 import { entryKeys } from "./list-keys.ts";
+import { sdkFrame } from "./sdk-frame.ts";
 
 export type SelectProps = FrameProps & {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
@@ -72,7 +73,7 @@ export const Select = component<SelectProps>(
     const { frame: f, control } = splitFrame(props);
     const { options, "aria-label": ariaLabel, ...select } = control;
     const keys = entryKeys(options);
-    return frame(
+    return sdkFrame(
       f,
       h(Base, { ...select, items: options, disabled: f.disabled }, () => [
         h(SelectTrigger, { "aria-label": ariaLabel }, () => [

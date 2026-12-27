@@ -21,9 +21,10 @@ import {
 import { h, ref } from "vue";
 
 import { stateful, type Child } from "./component.ts";
-import { frame, splitFrame, type FrameProps } from "./field.ts";
+import { splitFrame, type FrameProps } from "./field.ts";
 import { Check } from "./icons.ts";
 import { entryKeys } from "./list-keys.ts";
+import { sdkFrame } from "./sdk-frame.ts";
 
 export type ComboboxProps = FrameProps & {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
@@ -86,7 +87,7 @@ export const Combobox = stateful<ComboboxProps>(
         ...combobox
       } = control;
       const keys = entryKeys(options);
-      return frame(
+      return sdkFrame(
         f,
         h(Base, { ...combobox, items: options, disabled: f.disabled }, () => [
           h("div", { ref: inputGroup, "data-slot": "input-group" }, [

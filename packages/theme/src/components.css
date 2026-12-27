@@ -21,8 +21,21 @@
 @import "./accordion.css";
 @import "./accordion-cards.css";
 @import "./carousel.css";
+@import "./controls.css";
 @import "./navigation-menu.css";
 @import "./visually-hidden.css";
+
+@property --scroll-edge-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-edge-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 
 /* A rule directly in rising-sdk beats the ui-sdk layer sdk.css nests inside
    it. */
@@ -425,6 +438,12 @@
     font-size: 0.5625rem;
   }
 
+  /* Over the initials, where both are in the page. */
+  [data-slot="avatar-image"] {
+    position: absolute;
+    inset: 0;
+  }
+
   /* A panel closed to nothing keeps no padding to hold it open. */
   [data-slot="resizable-panel"][data-collapsed][inert] {
     padding: 0;
@@ -615,7 +634,11 @@
       box-shadow: var(--focus-ring);
     }
 
-    & > input {
+    &:has(> [aria-invalid="true"]) {
+      border-color: var(--danger);
+    }
+
+    & > :is(input, [data-slot="input"]) {
       flex: 1;
       min-width: 0;
       height: 100%;
@@ -624,6 +647,7 @@
       background: none;
       color: var(--fg);
       outline: none;
+      box-shadow: none;
     }
   }
 
@@ -698,9 +722,13 @@
     border-radius: var(--radius-full);
   }
 
-  /* An empty indicator draws its own mark; one holding an icon shows it. */
   /* A mask, not a rotated border box: rotated 2px borders render as a bent
      smear at fractional zoom. */
+  :is([data-slot="checkbox"], [data-slot="select-item-indicator"]) {
+    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.25 5 8.75 9.5 3.5'/%3E%3C/svg%3E");
+  }
+
+  /* An empty indicator draws its own mark; one holding an icon shows it. */
   :is(
     [data-slot="checkbox-indicator"][data-checked],
     [data-slot="select-item-indicator"]
@@ -708,8 +736,7 @@
     width: 0.75rem;
     height: 0.75rem;
     background: currentColor;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.25 5 8.75 9.5 3.5'/%3E%3C/svg%3E")
-      center / contain no-repeat;
+    mask: var(--check-mark) center / contain no-repeat;
   }
 
   [data-slot="checkbox-indicator"][data-indeterminate]:empty {
@@ -1672,6 +1699,56 @@
        header row sticks to the nearest scroller. */
     & [data-slot="table-container"] {
       overflow: visible;
+    }
+  }
+
+  /* A viewport with no script: the browser's scrollbar, and edge fades that
+     its scroll position drives. Where a browser has no scroll timelines, or
+     nothing overflows, no edge fades. */
+  [data-slot="scroll-area-viewport"][data-native] {
+    height: 100%;
+    overflow: auto;
+    scrollbar-width: thin;
+    mask-image: none;
+
+    @supports (animation-timeline: scroll()) {
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        #000 var(--scroll-edge-start),
+        #000 calc(100% - var(--scroll-edge-end)),
+        transparent
+      );
+      animation:
+        rising-scroll-edge-start linear both,
+        rising-scroll-edge-end linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range:
+        0 var(--scroll-area-fade),
+        calc(100% - var(--scroll-area-fade)) 100%;
+    }
+  }
+
+  @keyframes rising-scroll-edge-start {
+    from {
+      --scroll-edge-start: 0px;
+    }
+
+    to {
+      --scroll-edge-start: var(
+        --scroll-area-fade-start,
+        var(--scroll-area-fade)
+      );
+    }
+  }
+
+  @keyframes rising-scroll-edge-end {
+    from {
+      --scroll-edge-end: var(--scroll-area-fade);
+    }
+
+    to {
+      --scroll-edge-end: 0px;
     }
   }
 

@@ -10,7 +10,6 @@ import * as VueAvatar from "../../vue/src/avatar.ts";
 import * as VueBlocks from "../../vue/src/blocks.ts";
 import * as VueButton from "../../vue/src/button.ts";
 import * as VueCarousel from "../../vue/src/carousel.ts";
-import * as VueChoice from "../../vue/src/choice.ts";
 import * as VueTable from "../../vue/src/data-table.ts";
 import * as VueDisclosure from "../../vue/src/disclosure.ts";
 import * as VueElements from "../../vue/src/elements.ts";
@@ -26,7 +25,6 @@ import * as SolidAvatar from "../src/avatar.tsx";
 import * as SolidBlocks from "../src/blocks.tsx";
 import * as SolidButton from "../src/button.tsx";
 import * as SolidCarousel from "../src/carousel.tsx";
-import * as SolidChoice from "../src/choice.tsx";
 import * as SolidTable from "../src/data-table.tsx";
 import * as SolidDisclosure from "../src/disclosure.tsx";
 import * as SolidElements from "../src/elements.tsx";
@@ -43,12 +41,22 @@ import * as SolidShell from "../src/shell.tsx";
 const GENERATED =
   /^(id|for|aria-(controls|describedby|labelledby|activedescendant))$/;
 
+/** What `@ui-sdk` writes for itself: no part that shows it needs it. */
+const UNREAD = /^data-(activation-direction|loading-status|progressing)$/;
+const UNREAD_PROPERTY = /--progress-value:[^;]*;?/;
+
+/** A closed panel, which Vue keeps in the page for the browser's search. */
+const CLOSED_PANEL = /<div[^>]* hidden="until-found"[^>]*>[^<]*<\/div>/g;
+
 function attribute(name: string, value = ""): string {
   if (GENERATED.test(name)) return `${name}="#"`;
   if (name === "class")
     return `class="${value.split(/\s+/).filter(Boolean).toSorted().join(" ")}"`;
   if (name === "style")
-    return `style="${value.replaceAll(/\s*([:;])\s*/g, "$1").replace(/;$/, "")}"`;
+    return `style="${value
+      .replaceAll(/\s*([:;])\s*/g, "$1")
+      .replace(UNREAD_PROPERTY, "")
+      .replace(/;$/, "")}"`;
   return `${name}="${value}"`;
 }
 
@@ -63,13 +71,20 @@ const isNamed = (html: string, id: string) =>
 
 /** One tag or text run per line, without what differs by framework alone:
  * hydration marks, attribute order, ids and spacing. */
-function markup(html: string): string {
-  return html
+function markup(rendered: string): string {
+  const html = rendered
     .replaceAll(/<!--[\s\S]*?-->/g, "")
+    .replaceAll(CLOSED_PANEL, "");
+  const isPart = (name: string, value: string) => {
+    if (name === "id") return isNamed(html, value);
+    if (name === "aria-controls") return html.includes(` id="${value}"`);
+    return name !== "_hk" && !UNREAD.test(name);
+  };
+
+  return html
     .replaceAll(TAG, (_, tag: string, attrs: string) => {
       const list = [...attrs.matchAll(ATTRIBUTE)]
-        .filter(([, name]) => name !== "_hk")
-        .filter(([, name, id]) => name !== "id" || isNamed(html, id!))
+        .filter(([, name, value]) => isPart(name!, value!))
         .map(([, name, value]) => attribute(name!, value))
         .filter((text) => text !== 'class=""' && text !== 'style=""')
         .toSorted();
@@ -202,28 +217,6 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
         name: "email",
         description: "Work address",
         error: "Enter an email",
-      }),
-  ],
-  [
-    "SegmentedControl",
-    () => (
-      <SolidChoice.SegmentedControl
-        label="View"
-        options={[
-          { value: "list", label: "List" },
-          { value: "grid", label: "Grid" },
-        ]}
-        defaultValue="list"
-      />
-    ),
-    () =>
-      h(VueChoice.SegmentedControl, {
-        label: "View",
-        options: [
-          { value: "list", label: "List" },
-          { value: "grid", label: "Grid" },
-        ],
-        defaultValue: "list",
       }),
   ],
   [

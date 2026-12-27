@@ -1,14 +1,8 @@
-// A named scrolling region with a thin themed scrollbar and edge fades, on
-// @ui-sdk ScrollArea. A table inside keeps its header row in view.
+// A named scrolling region with a thin themed scrollbar and edge fades, both
+// drawn by the theme's components.css. A table inside keeps its header row in
+// view.
 
 import "@risinghq/ui/theme/components.css";
-import {
-  ScrollArea as Base,
-  ScrollAreaContent,
-  ScrollAreaScrollbar,
-  ScrollAreaThumb,
-  ScrollAreaViewport,
-} from "@ui-sdk/vue/scroll-area";
 import { h } from "vue";
 
 import { component } from "./component.ts";
@@ -24,18 +18,25 @@ export type ScrollAreaProps = {
 export const ScrollArea = component<ScrollAreaProps>(
   ({ label, height, class: className }, { slots }) =>
     h(
-      Base,
+      "div",
       {
         class: className,
+        "data-slot": "scroll-area",
         style: height ? { "--scroll-area-height": height } : undefined,
       },
-      () => [
-        h(ScrollAreaViewport, { role: "region", "aria-label": label }, () => [
-          h(ScrollAreaContent, () => slots.default?.()),
-        ]),
-        h(ScrollAreaScrollbar, { orientation: "vertical" }, () => [
-          h(ScrollAreaThumb),
-        ]),
+      [
+        h(
+          "div",
+          {
+            "data-slot": "scroll-area-viewport",
+            "data-native": "",
+            role: "region",
+            "aria-label": label,
+            // Lets the arrow keys scroll it.
+            tabindex: 0,
+          },
+          slots.default?.(),
+        ),
       ],
     ),
 );

@@ -3,11 +3,13 @@ import {
   Comment,
   defineComponent,
   h,
-  type DefineComponent,
+  type AllowedComponentProps,
+  type ComponentPublicInstance,
   type FunctionalComponent,
   type HTMLAttributes,
   type SetupContext,
   type VNodeChild,
+  type VNodeProps,
 } from "vue";
 
 /** What a component renders as a prop or a slot: text, nodes or nothing. */
@@ -27,6 +29,13 @@ type Slottable<P> = {
   [K in keyof P as Child extends P[K] ? never : K]: P[K];
 } & {
   [K in keyof P as Child extends P[K] ? K : never]?: P[K];
+};
+
+/** A component by its props alone. `DefineComponent` also derives its defaults
+ * and events, which for an input's hundreds of attributes is more than the
+ * compiler takes. */
+type Stateful<P> = new () => ComponentPublicInstance & {
+  $props: Slottable<P> & VNodeProps & AllowedComponentProps;
 };
 
 type Slots = SetupContext["slots"];
@@ -60,12 +69,18 @@ function merged(attrs: object, declared: object, slots: Slots) {
   return out;
 }
 
-// The declared props are only the booleans; P types the rest, which arrive
-// as attributes, so the options object cannot be typed against P.
-const declare = (booleans: readonly string[]) =>
-  Object.fromEntries(
-    booleans.map((key) => [key, { type: Boolean, default: undefined }]),
-  ) as never;
+// Boolean comes first, so a bare attribute reads as true; String lets a
+// checkbox say "indeterminate".
+const BOOLEAN = { type: [Boolean, String], default: undefined };
+const ANY = { type: null, default: undefined };
+
+// P types the props that are not declared, which arrive as attributes, so the
+// options object cannot be typed against P.
+const declare = (booleans: readonly string[], held: readonly string[] = []) =>
+  Object.fromEntries([
+    ...held.map((key) => [key, ANY]),
+    ...booleans.map((key) => [key, BOOLEAN]),
+  ]) as never;
 
 /**
  * A functional component that takes every attribute as a prop, the way the
@@ -93,21 +108,23 @@ export function component<P>(
 /**
  * A component with state, taking props as `component` does. `props()` reads
  * them current; call it in the render or a handler. Attributes are not
- * reactive, so derive from them in the render rather than in a watch.
+ * reactive: name in `held` each prop that a watch, a computed or a part inside
+ * the slot reads.
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function stateful<P>(
   name: string,
   setup: (props: () => P, ctx: SetupContext) => () => VNodeChild,
   booleans: readonly string[] = [],
-): DefineComponent<Slottable<P>> {
+  held: readonly string[] = [],
+): Stateful<P> {
   return defineComponent({
     name,
     inheritAttrs: false,
-    props: declare(booleans),
+    props: declare(booleans, held),
     setup: (declared, ctx) =>
       setup(() => merged(ctx.attrs, declared, ctx.slots) as P, ctx),
-  }) as unknown as DefineComponent<Slottable<P>>;
+  }) as unknown as Stateful<P>;
 }
 
 /** An element that renders its tag with a data-slot and its default slot. */
