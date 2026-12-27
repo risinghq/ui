@@ -116,8 +116,7 @@ drawn mark; one with an icon shows the icon.
 Before you write a page, list what it shows and what a person does there, and
 find each of those in this table. Write by hand only what the table lacks. Paths
 are under `@risinghq/ui/solid`, `/react` or `/vue`, and each name has a page at
-`https://ui.rising.sh/components/<name>/`. Vue has most of them; the files it
-lacks are listed at `https://ui.rising.sh/frameworks/`.
+`https://ui.rising.sh/components/<name>/`.
 
 | Need                                         | Name                                          | Import                                                                                            |
 | -------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------- |

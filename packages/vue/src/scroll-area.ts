@@ -35,7 +35,7 @@ export const ScrollArea = component<ScrollAreaProps>(
             // Lets the arrow keys scroll it.
             tabindex: 0,
           },
-          slots.default?.(),
+          [h("div", { "data-slot": "scroll-area-content" }, slots.default?.())],
         ),
       ],
     ),

@@ -21,7 +21,13 @@ server or a typecheck on a fresh checkout. `bun run check` does this itself.
 | `bun run build:lib` | Builds the `./build` and `./vite` entries into `packages/build/dist`.  |
 | `bun run size`      | Compares each core entry's minified gzip size with `size-budget.json`. |
 | `bun run fix`       | Applies oxlint fixes and oxfmt.                                        |
+| `bun run vue`       | Writes the Vue components that come from the Solid ones.               |
 | `bun run deploy`    | Builds and publishes to ui.rising.sh. A push to `master` runs it.      |
+
+## Changing a component
+
+Change the Solid file and the React file, then run `bun run vue`. When the Vue
+file does not say it was written by a script, change it by hand too.
 
 ## Size budgets
 

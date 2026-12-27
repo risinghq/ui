@@ -106,12 +106,7 @@ stays in the page, where the browser's search finds it and opens it. `Input`,
 An input from `@ui-sdk/vue` does not read that `FormField`. Set `id` on the
 `FormField`, not on the input, when you need to know it.
 
-### Not in Vue yet
-
-Vue has every effect and most components. These files are in Solid and React
-only: `art`, `audio`, `board`, `calendar`, `canvas`, `card-fan`, `chart`,
-`chat`, `code`, `color-field`, `comparison`, `confirm-button`, `contents`,
-`date-field`, `docs`, `fade-carousel`, `feedback`, `flow`, `ink`, `lanes`,
-`map`, `measured-marquee`, `navigation-menu`, `progress-button`, `reply-bar`,
-`resizable`, `run-card`, `stepper`, `time-field`, `timeline`, `tree`, `video`,
-`video-player`, `wall-calendar`, `waterfall`, `world-clock`.
+Vue has every component that Solid and React have. The ones that run on
+`@ui-sdk/vue` add more to a page: a menu, a select or a date field about 80 to
+90 KB, and a tree, a canvas or a stepper 20 to 40 KB. Load those with the page
+that shows them.

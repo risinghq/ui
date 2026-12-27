@@ -1,0 +1,121 @@
+// Written by scripts/vue-from-solid.ts from packages/solid/src/ink.tsx.
+// Change that file and run `bun run vue`.
+
+// A sheet to write on by hand, with a pen, a mouse or a finger. Painted by the
+// theme's ink.css and run by @risinghq/ui/ink.
+
+import {
+  ink,
+  INK_ACTIONS,
+  INK_LABELS,
+  INK_TOOLS,
+  type InkLabels,
+  type InkStroke,
+} from "@risinghq/ui/ink";
+
+import { component } from "./component.ts";
+import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
+
+import "@risinghq/ui/theme/ink.css";
+
+export type { InkLabels, InkStroke } from "@risinghq/ui/ink";
+
+export type InkProps = {
+  /** What the sheet is for, such as "Working for question 3". */
+  label: string;
+  /** What the sheet shows first. Mount a new sheet to show another drawing. */
+  defaultValue?: InkStroke[];
+  /** Receives every stroke after each change, as plain data to save. */
+  onValueChange?: (strokes: InkStroke[]) => void;
+  /** The names of the buttons, for another language. */
+  labels?: Partial<InkLabels>;
+  class?: string;
+};
+
+const Icon = component<{ path: string }>((props) => {
+  return h(
+    "svg",
+    {
+      viewBox: "0 0 16 16",
+      width: "18",
+      height: "18",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.5",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+    },
+    [h("path", { d: props.path })],
+  );
+});
+
+export const Ink = part<InkProps>(
+  "Ink",
+  { props: ["label", "defaultValue", "onValueChange", "labels"], booleans: [] },
+  (props) => {
+    const [root, setRoot] = createSignal<HTMLElement>();
+    const name = (tool: keyof InkLabels) =>
+      props.labels?.[tool] ?? INK_LABELS[tool];
+    createEffect(root, (el) =>
+      el
+        ? ink(el, {
+            strokes: (() => props.defaultValue)(),
+            onChange: (strokes) => props.onValueChange?.(strokes),
+          })
+        : undefined,
+    );
+
+    return () =>
+      h(
+        "div",
+        {
+          "data-slot": "ink",
+          role: "group",
+          "aria-label": props.label,
+          class: props.class,
+          ref: elementRef(setRoot),
+        },
+        [
+          h("div", { "data-slot": "ink-bar" }, [
+            INK_TOOLS.map(([tool, path]) =>
+              h(
+                "button",
+                {
+                  type: "button",
+                  "data-slot": "ink-tool",
+                  "data-tool": tool,
+                  "aria-label": name(tool),
+                  title: name(tool),
+                },
+                [h(Icon, { path })],
+              ),
+            ),
+            INK_ACTIONS.map(([action, path]) =>
+              h(
+                "button",
+                {
+                  type: "button",
+                  "data-slot": "ink-action",
+                  "data-action": action,
+                  "aria-label": name(action),
+                  title: name(action),
+                },
+                [h(Icon, { path })],
+              ),
+            ),
+          ]),
+          h("div", { "data-slot": "ink-scroller" }, [
+            h("div", { "data-slot": "ink-sheet" }, [
+              h("canvas", {
+                "data-slot": "ink-canvas",
+                tabindex: "0",
+                role: "img",
+                "aria-label": props.label,
+              }),
+            ]),
+          ]),
+        ],
+      );
+  },
+);

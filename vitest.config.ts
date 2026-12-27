@@ -1,9 +1,18 @@
 import solid from "@solidjs/vite-plugin";
 import { defineConfig } from "vitest/config";
 
+import { vueFromSolid } from "./scripts/vue-from-solid/vite.ts";
+
 export default defineConfig({
   plugins: [
-    solid({ include: ["packages/solid/**/*.tsx", /@ui-sdk\/solid\/.+\.jsx$/] }),
+    vueFromSolid(),
+    solid({
+      include: [
+        "packages/solid/**/*.tsx",
+        "apps/site/src/solid/**/*.tsx",
+        /@ui-sdk\/solid\/.+\.jsx$/,
+      ],
+    }),
   ],
   // An explicit node environment makes the Solid plugin resolve its server
   // builds; left unset, it adds the browser condition. @ui-sdk/solid ships

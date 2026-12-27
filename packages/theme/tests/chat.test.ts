@@ -1,42 +1,13 @@
-import { fileURLToPath } from "node:url";
-
-import solid from "@solidjs/vite-plugin";
 import { chromium, type Page } from "playwright";
-import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { bundle, FRAMEWORKS, type Files } from "./framework.ts";
 
 let browser: Awaited<ReturnType<typeof chromium.launch>>;
 beforeAll(async () => {
   browser = await chromium.launch();
 });
 afterAll(() => browser?.close());
-
-/** The chat fixture: a log, reactions and a composer, as one script and sheet. */
-async function bundle(framework: string) {
-  const fixture = `../../${framework}/tests/fixtures/chat.tsx`;
-  const out = await build({
-    configFile: false,
-    logLevel: "silent",
-    plugins: framework === "solid" ? [solid()] : [],
-    define: { "process.env.NODE_ENV": '"development"' },
-    build: {
-      write: false,
-      lib: {
-        entry: fileURLToPath(new URL(fixture, import.meta.url)),
-        formats: ["iife"],
-        name: "kit",
-      },
-    },
-  });
-  const [result] = Array.isArray(out) ? out : [out];
-  if (!("output" in result)) throw new Error("no output");
-  let css = "";
-  for (const file of result.output)
-    if (file.type === "asset") css += String(file.source);
-  return { css, js: result.output[0].code };
-}
-
-type Files = Awaited<ReturnType<typeof bundle>>;
 
 async function load(files: Files): Promise<Page> {
   const page = await browser.newPage();
@@ -51,10 +22,10 @@ async function load(files: Files): Promise<Page> {
 const messages = (page: Page) =>
   page.locator('[data-slot="message"]').allTextContents();
 
-describe.each(["react", "solid"])("the %s chat", (framework) => {
+describe.each(FRAMEWORKS)("the %s chat", (framework) => {
   let files: Files;
   beforeAll(async () => {
-    files = await bundle(framework);
+    files = await bundle(framework, "chat");
   }, 60_000);
 
   it("sends on Enter, breaks lines on Shift+Enter, and stops while busy", async () => {

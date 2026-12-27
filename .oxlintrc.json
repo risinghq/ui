@@ -16,7 +16,7 @@
       "rules": { "react/react-in-jsx-scope": "off" }
     },
     {
-      "files": ["scripts/pages.ts"],
+      "files": ["scripts/pages.ts", "packages/vue/tests/demos.test.ts"],
       "rules": { "no-await-in-loop": "off" }
     },
     {

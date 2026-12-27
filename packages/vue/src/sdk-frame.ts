@@ -10,8 +10,21 @@ import {
 } from "@ui-sdk/vue/field";
 import { h } from "vue";
 
-import type { Child } from "./component.ts";
+import { component, type Child } from "./component.ts";
 import type { FrameProps, ValidityKey } from "./field.ts";
+
+export type { FrameProps } from "./field.ts";
+
+/** The props that are the frame's, for a control to leave out. */
+export const FRAME_KEYS = [
+  "label",
+  "description",
+  "error",
+  "messages",
+  "name",
+  "disabled",
+  "class",
+] as const;
 
 export function sdkFrame(props: FrameProps, control: Child) {
   const { label, description, error, messages, name, disabled } = props;
@@ -30,3 +43,9 @@ export function sdkFrame(props: FrameProps, control: Child) {
     ],
   );
 }
+
+/** The frame as a component, around the control in its slot. */
+export const FormField = component<FrameProps>(
+  (props, { slots }) => sdkFrame(props, slots.default?.()),
+  ["disabled"],
+);

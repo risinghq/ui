@@ -398,12 +398,20 @@ the prop of its name. `LogoRow` takes a `logos` array there. Buttons, overlays,
 fields and disclosures are the kit's own code on the cores in `packages/ui`, not
 @ui-sdk, and render the same `data-slot` markup.
 
-Vue has the parts its projects use, not all of them.
-[`scripts/vue-parts.ts`](../scripts/vue-parts.ts), part of `bun run lint`, fails
-when a Vue file lacks a part that Solid and React both export, or when a file
-Vue does not have is missing from the list on `/frameworks/`.
-[`vue-parity.test.tsx`](../packages/solid/tests/vue-parity.test.tsx) compares
-the markup of the two.
+[`scripts/vue-from-solid.ts`](../scripts/vue-from-solid.ts) writes the Vue files
+named in [`parts.json`](../scripts/vue-from-solid/parts.json) from their Solid
+source, and each says so on its first line. They read state through a function,
+as Solid does, on [`part.ts`](../packages/vue/src/part.ts). A construct the
+script does not know stops it with the line. The other Vue files are written by
+hand.
+
+`bun run lint` fails when a written file is older than its source, and
+[`scripts/vue-parts.ts`](../scripts/vue-parts.ts) when Vue lacks a part that
+Solid and React both export.
+[`vue-parity.test.tsx`](../packages/solid/tests/vue-parity.test.tsx) and
+[`vue-demos.test.tsx`](../packages/solid/tests/vue-demos.test.tsx) compare the
+markup of the two, and [`demos.test.ts`](../packages/vue/tests/demos.test.ts)
+hydrates each demo of the site in Vue.
 
 | Entry                                                                      | Exports                                                                                                                                                                                                                                                                                                |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

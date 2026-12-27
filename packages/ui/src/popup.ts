@@ -57,6 +57,8 @@ export function pressPopup(
 
   function enter() {
     place(trigger, popup);
+    // The event comes late: a quick Tab may have entered already.
+    if (popup.contains(document.activeElement)) return;
     const first = popup.querySelector<HTMLElement>("[autofocus]") ?? popup;
     first.focus({ preventScroll: true });
   }

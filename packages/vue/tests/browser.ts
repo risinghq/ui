@@ -7,6 +7,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll } from "vitest";
 
+import { vueFromSolid } from "../../../scripts/vue-from-solid/vite.ts";
 import type * as Fixture from "./fixture.ts";
 
 declare global {
@@ -17,12 +18,17 @@ declare global {
   }
 }
 
-async function bundle(): Promise<string> {
+const ADDRESS = "http://kit.test/";
+const PAGE = '<!doctype html><div id="app"></div>';
+
+async function bundle(entry: string): Promise<string> {
   const out = await build({
     configFile: false,
+    plugins: [vueFromSolid()],
     logLevel: "silent",
     define: {
       "process.env.NODE_ENV": JSON.stringify("development"),
+      "import.meta.url": JSON.stringify(ADDRESS),
       __VUE_OPTIONS_API__: "true",
       __VUE_PROD_DEVTOOLS__: "false",
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "true",
@@ -31,7 +37,7 @@ async function bundle(): Promise<string> {
       write: false,
       minify: false,
       lib: {
-        entry: fileURLToPath(new URL("fixture.ts", import.meta.url)),
+        entry: fileURLToPath(new URL(entry, import.meta.url)),
         formats: ["iife"],
         name: "kit",
       },
@@ -43,13 +49,13 @@ async function bundle(): Promise<string> {
 }
 
 /** Opens a page for the tests of one file. `open()` gives each a fresh one with
- * `scene` run in it. */
-export function useBrowser() {
+ * `scene` run in it. `entry` is the file `kit` holds, beside this one. */
+export function useBrowser(entry = "fixture.ts") {
   let browser: Browser;
   let script: string;
 
   beforeAll(async () => {
-    [browser, script] = await Promise.all([chromium.launch(), bundle()]);
+    [browser, script] = await Promise.all([chromium.launch(), bundle(entry)]);
   });
   afterAll(() => browser?.close());
 
@@ -59,7 +65,12 @@ export function useBrowser() {
   ): Promise<Page> {
     const page = await browser.newPage(options);
     page.setDefaultTimeout(5_000);
-    await page.setContent('<!doctype html><div id="app"></div>');
+    await page.route("**", (route) =>
+      route.request().url() === ADDRESS
+        ? route.fulfill({ contentType: "text/html", body: PAGE })
+        : route.abort(),
+    );
+    await page.goto(ADDRESS);
     await page.addScriptTag({ content: script });
     await page.evaluate(() => {
       window.seen = [];

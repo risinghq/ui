@@ -312,9 +312,10 @@ function useRest(read: () => RestOptions) {
   const trigger = shallowRef<HTMLElement>();
   const panel = shallowRef<HTMLElement>();
   let stop: (() => void) | undefined;
-  onMounted(() => {
-    stop = restPopup(trigger.value!, panel.value!, read);
-  });
+  const start = (el?: HTMLElement) => {
+    if (el) stop = restPopup(trigger.value!, el, read);
+  };
+  watch(panel, start, { flush: "post" });
   onBeforeUnmount(() => stop?.());
   return { trigger, panel };
 }
@@ -367,8 +368,9 @@ export const Tooltip = stateful<TooltipProps>("Tooltip", (props, { slots }) => {
       },
       slots.default?.(),
     );
+    // A span, since the trigger may stand in a paragraph.
     const renderedPanel = h(
-      "div",
+      "span",
       {
         ref: rest.panel,
         id: anchor.id,
@@ -402,6 +404,11 @@ export const HoverCard = stateful<HoverCardProps>(
       const { delay = 600, closeDelay = 300 } = props();
       return { delay, closeDelay };
     });
+    // Server HTML with a preview in a paragraph would be split by the browser.
+    const isOnPage = shallowRef(false);
+    onMounted(() => {
+      isOnPage.value = true;
+    });
 
     return () => {
       const {
@@ -423,21 +430,22 @@ export const HoverCard = stateful<HoverCardProps>(
         },
         [trigger],
       );
-      const renderedPanel = h(
-        "div",
-        {
-          ref: rest.panel,
-          id: anchor.id,
-          style: anchor.panel,
-          popover: "manual",
-          "data-slot": "hover-card-content",
-          "data-anchored": "",
-          "data-side": side,
-        },
-        slots.default?.(),
-      );
+      const renderPanel = () =>
+        h(
+          "div",
+          {
+            ref: rest.panel,
+            id: anchor.id,
+            style: anchor.panel,
+            popover: "manual",
+            "data-slot": "hover-card-content",
+            "data-anchored": "",
+            "data-side": side,
+          },
+          slots.default?.(),
+        );
 
-      return [renderedLink, renderedPanel];
+      return [renderedLink, isOnPage.value ? renderPanel() : null];
     };
   },
 );

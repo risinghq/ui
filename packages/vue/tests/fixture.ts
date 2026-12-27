@@ -4,8 +4,10 @@ import { createApp, h, type VNodeChild } from "vue";
 
 export { h, nextTick, ref } from "vue";
 export * from "../src/button.ts";
+export { Composer } from "../src/chat.ts";
 export * from "../src/checkbox.ts";
 export * from "../src/choice.ts";
+export { DateField, DateRangeField } from "../src/date-field.ts";
 export * from "../src/disclosure.ts";
 export * from "../src/field.ts";
 export * from "../src/overlay.ts";
