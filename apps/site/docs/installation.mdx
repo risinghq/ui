@@ -47,6 +47,18 @@ nothing.
 `fonts.css` loads Geist and Geist Mono. `components.css` paints the @ui-sdk
 components.
 
+A project with a reset of its own puts it in the `rising-base` layer. In any
+other layer it can load after the kit and strip the padding and borders of the
+components:
+
+```css
+@layer rising-base {
+  button {
+    padding: 0;
+  }
+}
+```
+
 ## Ship only the CSS a project uses
 
 An app with one look fixes its theme and context at build time. In a Vite 8

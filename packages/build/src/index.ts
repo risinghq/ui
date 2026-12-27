@@ -22,7 +22,9 @@
  * Tailwind's content scan. A name a script builds at run time counts when the
  * file holds its start up to a hyphen, as `cal-${part}` or `"cal-" + part`, and
  * `dataset.fooBar` names `data-foo-bar`. A name with no such start is not seen;
- * write it whole in the source. List every file that renders markup, including
+ * write it whole in the source. A class with other characters in it, as the
+ * `sm:hover:mt-2` of Tailwind or UnoCSS, is used when each of its words is.
+ * List every file that renders markup, including
  * kit components the app renders.
  */
 import { globSync, readFileSync } from "node:fs";
@@ -360,6 +362,11 @@ function isStarted(name: string, words: Words): boolean {
 const isNamed = (name: string, words: Words) =>
   words.has(name) || isStarted(name, words);
 
+/** Whether the content holds a class, or every word of a utility such as `sm:hover:mt-2`. */
+const classNamed = (name: string, words: Words) =>
+  isNamed(name, words) ||
+  (name.match(WORD) ?? []).every((word) => isNamed(word, words));
+
 /**
  * Whether the content can set a slot. `label`, `switch` and `progress` are in
  * every bundle as plain words, so a slot counts only as a value of `data-slot`.
@@ -443,7 +450,7 @@ function compileSelector(
         if (!words.has(part.name)) return null;
         excludesHtml = true;
       }
-      if (part.type === "class" && !isNamed(part.name, words)) return null;
+      if (part.type === "class" && !classNamed(part.name, words)) return null;
       if (part.type === "attribute" && part.name.startsWith("data-")) {
         if (!isNamed(part.name, words)) return null;
         const op = part.operation;
