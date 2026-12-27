@@ -119,7 +119,10 @@
 
       &[data-selected]::after {
         --tabs-progress-from: 1 1;
-        --tabs-progress-clip: inset(0 0 100% round 99px);
+        /* From a dot, so the shown step is marked while its time holds. */
+        --tabs-progress-clip: inset(
+          0 0 calc(100% - var(--_mark-size)) round 99px
+        );
 
         clip-path: inset(0 round 99px);
         transition: clip-path var(--duration) var(--ease-out);
