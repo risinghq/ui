@@ -45,6 +45,7 @@ const ENTRIES = {
   "progress-steps-button": "packages/ui/src/progress-steps-button.ts",
   "confirm-button": "packages/ui/src/confirm-button.ts",
   "reply-bar": "packages/ui/src/reply-bar.ts",
+  "pill-slider": "packages/ui/src/pill-slider.ts",
   ink: "packages/ui/src/ink.ts",
   "vue-dialog": "scripts/size-entries/vue-dialog.ts",
 };
