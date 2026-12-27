@@ -1,0 +1,68 @@
+/* The motion of a text that changes letter by letter. @risinghq/ui/letters
+   holds each new cell at its start (data-new) and each cell that stays at its
+   old place (data-held, --shift), then lets them go. A cell that leaves has
+   data-old. --index is a cell's turn. All of it is transitions, so a change
+   can start while the last one still runs.
+
+   A part passes its own tokens on as --letters-time, --letters-stagger,
+   --letters-slide, --letters-ease, --letters-rise, --letters-scale and
+   --letters-blur. A negative --letters-rise turns the direction round. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="letters"] {
+    --_rise: var(--letters-rise, 0.55em);
+    position: relative;
+    display: inline-block;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="letters-cell"] {
+    display: inline-block;
+
+    &[data-new],
+    &[data-old] {
+      opacity: 0;
+      filter: blur(var(--letters-blur, 0.12em));
+      scale: var(--letters-scale, 0.6);
+    }
+
+    &[data-new] {
+      translate: 0 var(--_rise);
+    }
+
+    &[data-old] {
+      top: 0;
+      translate: 0 calc(var(--_rise) * -1);
+    }
+
+    &[data-held] {
+      transform: translateX(var(--shift, 0));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="letters-cell"] {
+      --_time: var(--letters-time, 330ms) var(--ease-out)
+        calc(var(--index, 0) * var(--letters-stagger, 35ms));
+      transition:
+        opacity var(--_time),
+        filter var(--_time),
+        scale var(--_time),
+        translate var(--_time),
+        transform var(--letters-slide, 300ms)
+          var(--letters-ease, var(--ease-out));
+
+      &[data-new] {
+        transition: none;
+      }
+
+      &:is([data-held], [data-old]) {
+        transition-duration:
+          var(--letters-time, 330ms), var(--letters-time, 330ms),
+          var(--letters-time, 330ms), var(--letters-time, 330ms), 0s;
+      }
+    }
+  }
+}

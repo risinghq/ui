@@ -30,11 +30,15 @@ export type WorkLook = {
   /** Starts every slot and token of the look. */
   name: string;
   meter: HTMLElement;
+  /** How long "done" stays when the site sets no --x-hold. */
+  hold?: string;
   /** Before the work starts. */
   onOpen?: () => void;
   onProgress?: (percent: number) => void;
   /** As "done" shows. */
   onDone?: () => void;
+  /** As the button comes back, after "done" or after a failure. */
+  onBack?: (isDone: boolean) => void;
   /** Once "done" is out of sight, or the button is taken away. */
   onRest?: () => void;
 };
@@ -112,11 +116,12 @@ export function progressWork(
 
     const hold = getComputedStyle(root).getPropertyValue(`--${look.name}-hold`);
     await new Promise((resolve) =>
-      setTimeout(resolve, milliseconds(hold || "1100ms")),
+      setTimeout(resolve, milliseconds(hold || look.hold || "1100ms")),
     );
     if (signal.aborted) return;
 
     rest();
+    look.onBack?.(true);
     await still(root);
     if (!isRunning) look.onRest?.();
   }
@@ -146,6 +151,7 @@ export function progressWork(
       endProgress();
       status.textContent = work.failedLabel;
       rest();
+      look.onBack?.(false);
       if (work.onError) work.onError(error);
       else reportError(error);
     }
