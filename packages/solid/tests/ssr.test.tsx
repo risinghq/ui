@@ -172,6 +172,23 @@ test("renders rotating tabs with their interval", () => {
   expect(html).toMatch(/--tabs-interval:\s?4000ms/);
 });
 
+test("renders steps with their descriptions, always vertical", () => {
+  const html = renderToString(() => (
+    <Tabs
+      variant="steps"
+      label="Plans"
+      orientation="horizontal"
+      items={[
+        { value: "a", label: "A", description: "First", content: "a" },
+        { value: "b", label: "B", content: "b" },
+      ]}
+    />
+  ));
+  expect(html).toContain('data-variant="steps"');
+  expect(html).toContain('aria-orientation="vertical"');
+  expect(html.match(/data-slot="tabs-tab-description"/g)).toHaveLength(1);
+});
+
 test("renders video without fetching it and the embed without its frame", () => {
   const html = renderToString(() => (
     <>

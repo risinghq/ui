@@ -20,30 +20,50 @@ import {
   type OpenProps,
   type ValueProps,
 } from "./state.ts";
+import { useSwap } from "./swap.ts";
+
+/** "line" underlines the shown tab. "steps" is a column beside the panel,
+ * where a line fills beside the shown step and the panels swap in a blur. */
+export type TabsVariant = "line" | "steps";
 
 export type TabItem = {
   value: string;
   label: Child;
+  /** A sentence under the label. */
+  description?: Child;
   content: Child;
 };
 
 export type TabsProps = {
   items: TabItem[];
+  /** "line" when absent. "steps" is always vertical. */
+  variant?: TabsVariant;
   /** Names the tab list for assistive technology. */
   label: string;
   orientation?: "horizontal" | "vertical";
   /**
    * Milliseconds each tab shows before the next is selected. Rotation holds
-   * on hover and focus and stops once the reader picks a tab.
+   * on hover and keyboard focus and stops once the reader picks a tab.
    */
   interval?: number;
+  /** Goes on rotating from the tab the reader picks, once the pointer leaves. */
+  resume?: boolean;
 } & ValueProps<string>;
+
+const orientationOf = ({ variant, orientation = "horizontal" }: TabsProps) =>
+  variant === "steps" ? "vertical" : orientation;
 
 export const Tabs = stateful<TabsProps>(
   "Tabs",
   (props) => {
     const base = useId();
-    const cycle = attacher(cycleTabs);
+    const cycle = attacher((el) =>
+      cycleTabs(el, {
+        get resume() {
+          return props().resume;
+        },
+      }),
+    );
     const { value: held, change } = useValue<string | undefined>(
       props as () => ValueProps<string | undefined>,
       undefined,
@@ -55,6 +75,8 @@ export const Tabs = stateful<TabsProps>(
       return items.find(({ value }) => value === held.value) ?? items[0];
     };
 
+    const swap = useSwap(() => selected()?.value);
+
     function select(item: TabItem) {
       if (item.value !== selected()?.value) change(item.value);
     }
@@ -64,7 +86,7 @@ export const Tabs = stateful<TabsProps>(
       const target = rovingTarget(
         event,
         list.querySelectorAll<HTMLElement>("[role=tab]"),
-        props().orientation,
+        orientationOf(props()),
       );
       if (!target) return;
       event.preventDefault();
@@ -77,10 +99,13 @@ export const Tabs = stateful<TabsProps>(
       const {
         items,
         label,
-        orientation = "horizontal",
+        variant,
+        orientation: _orientation,
         interval,
+        resume: _resume,
         ...root
       } = rest;
+      const orientation = orientationOf(rest);
       const shown = selected();
       const tabId = (item: TabItem) => `${base}-tab-${items.indexOf(item)}`;
       const direction = { "data-orientation": orientation };
@@ -101,7 +126,34 @@ export const Tabs = stateful<TabsProps>(
             ...direction,
             onClick: () => select(item),
           },
-          [item.label],
+          [
+            item.label,
+            item.description
+              ? h("span", { "data-slot": "tabs-tab-description" }, [
+                  item.description,
+                ])
+              : undefined,
+          ],
+        );
+      });
+
+      const panels = items.map((item) => {
+        const state = swap(item.value);
+        return (
+          state &&
+          h(
+            "div",
+            {
+              key: item.value,
+              "data-slot": "tabs-panel",
+              role: "tabpanel",
+              id: `${tabId(item)}-panel`,
+              "aria-labelledby": tabId(item),
+              ...direction,
+              ...state,
+            },
+            [item.content],
+          )
         );
       });
 
@@ -109,6 +161,7 @@ export const Tabs = stateful<TabsProps>(
         "div",
         mergeProps(root as never, {
           "data-slot": "tabs",
+          "data-variant": variant === "steps" ? variant : undefined,
           ...direction,
           style: interval ? { "--tabs-interval": `${interval}ms` } : undefined,
           ref: interval ? (cycle as never) : undefined,
@@ -127,26 +180,12 @@ export const Tabs = stateful<TabsProps>(
             },
             tabs,
           ),
-          shown
-            ? h(
-                "div",
-                {
-                  key: shown.value,
-                  "data-slot": "tabs-panel",
-                  role: "tabpanel",
-                  id: `${tabId(shown)}-panel`,
-                  "aria-labelledby": tabId(shown),
-                  "data-selected": "",
-                  ...direction,
-                },
-                [shown.content],
-              )
-            : null,
+          panels,
         ],
       );
     };
   },
-  [],
+  ["resume"],
   [...VALUE_PROPS, "items", "orientation"],
 );
 

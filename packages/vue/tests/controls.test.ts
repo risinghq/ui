@@ -274,3 +274,34 @@ test("the arrow keys pick a tab, and move among toggles without a press", async 
   await keyboard.press("Space");
   expect(await seen(page)).toEqual([["Code"]]);
 });
+
+test("a panel stays while the stylesheet moves it out, and a pick back leaves one", async () => {
+  const page = await open(() => {
+    const { h, show, Tabs } = window.kit;
+    const items = ["One", "Two"].map((label) => ({
+      value: label,
+      label,
+      content: `${label} panel`,
+    }));
+    show(() => h(Tabs, { label: "Parts", items }));
+  });
+  await page.addStyleTag({
+    content: `
+      [data-slot="tabs-panel"] { transition: opacity 60s }
+      [data-starting-style], [data-ending-style] { opacity: 0 }
+    `,
+  });
+  const panels = page.locator("[data-slot=tabs-panel]");
+  const gone = page.locator("[data-slot=tabs-panel][inert]");
+
+  await page.getByRole("tab", { name: "Two" }).click();
+  await expect.poll(() => panels.count()).toBe(2);
+  expect(await gone.textContent()).toBe("One panel");
+
+  await page.getByRole("tab", { name: "One" }).click();
+  await page.getByRole("tabpanel", { name: "One" }).waitFor();
+  await page.evaluate(() => {
+    for (const motion of document.getAnimations()) motion.finish();
+  });
+  await expect.poll(() => panels.allTextContents()).toEqual(["One panel"]);
+});

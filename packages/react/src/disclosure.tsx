@@ -16,14 +16,22 @@ import {
 } from "@ui-sdk/react/tabs";
 import type { CSSProperties, ReactNode } from "react";
 
+/** "line" underlines the shown tab. "steps" is a column beside the panel,
+ * where a line fills beside the shown step and the panels swap in a blur. */
+export type TabsVariant = "line" | "steps";
+
 export type TabItem = {
   value: string;
   label: ReactNode;
+  /** A sentence under the label. */
+  description?: ReactNode;
   content: ReactNode;
 };
 
 export type TabsProps = {
   items: TabItem[];
+  /** "line" when absent. "steps" is always vertical. */
+  variant?: TabsVariant;
   /** Names the tab list for assistive technology. */
   label: string;
   value?: string;
@@ -32,41 +40,55 @@ export type TabsProps = {
   orientation?: "horizontal" | "vertical";
   /**
    * Milliseconds each tab shows before the next is selected. Rotation holds
-   * on hover and focus and stops once the reader picks a tab.
+   * on hover and keyboard focus and stops once the reader picks a tab.
    */
   interval?: number;
+  /** Goes on rotating from the tab the reader picks, once the pointer leaves. */
+  resume?: boolean;
 };
 
-function attachCycle(el: HTMLDivElement | null) {
-  return el ? cycleTabs(el) : undefined;
-}
+// Two stable callbacks, since a new one restarts the rotation.
+const attachCycle = (el: HTMLDivElement | null) =>
+  el ? cycleTabs(el) : undefined;
+
+const attachResuming = (el: HTMLDivElement | null) =>
+  el ? cycleTabs(el, { resume: true }) : undefined;
 
 export function Tabs({
   items,
+  variant,
   label,
   value,
   defaultValue,
   onValueChange,
   orientation,
   interval,
+  resume,
 }: TabsProps) {
+  const steps = variant === "steps";
+  const attach = resume ? attachResuming : attachCycle;
+
   return (
     <BaseTabs
       value={value}
       defaultValue={defaultValue ?? items[0]?.value}
       onValueChange={(v) => onValueChange?.(v)}
-      orientation={orientation}
+      orientation={steps ? "vertical" : orientation}
+      data-variant={steps ? "steps" : undefined}
       style={
         interval
           ? ({ "--tabs-interval": `${interval}ms` } as CSSProperties)
           : undefined
       }
-      ref={interval ? attachCycle : undefined}
+      ref={interval ? attach : undefined}
     >
       <TabsList aria-label={label}>
         {items.map((item) => (
           <TabsTab key={item.value} value={item.value}>
             {item.label}
+            {item.description && (
+              <span data-slot="tabs-tab-description">{item.description}</span>
+            )}
           </TabsTab>
         ))}
       </TabsList>

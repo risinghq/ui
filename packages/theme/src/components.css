@@ -23,6 +23,7 @@
 @import "./carousel.css";
 @import "./controls.css";
 @import "./navigation-menu.css";
+@import "./tabs-steps.css";
 @import "./visually-hidden.css";
 
 @property --scroll-edge-start {
@@ -966,6 +967,14 @@
       [data-slot="tabs"][data-cycle]
       > [data-slot="tabs-list"]
       > [data-slot="tabs-tab"][data-selected]::after {
+      animation: rising-tabs-progress var(--tabs-interval, 5s) linear both;
+      animation-play-state: paused;
+    }
+
+    :root:not([data-motion="off"])
+      [data-slot="tabs"]:where(:not([data-variant="steps"]))[data-cycle]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"][data-selected]::after {
       content: "";
       position: absolute;
       inset-inline: var(--space-3);
@@ -974,8 +983,6 @@
       border-radius: var(--radius-full);
       background: var(--accent);
       transform-origin: left;
-      animation: rising-tabs-progress var(--tabs-interval, 5s) linear both;
-      animation-play-state: paused;
     }
 
     :root:not([data-motion="off"])
@@ -986,7 +993,9 @@
     }
 
     :root:not([data-motion="off"])
-      [data-slot="tabs"][data-orientation="vertical"][data-cycle]
+      [data-slot="tabs"]:where(
+        :not([data-variant="steps"])
+      )[data-orientation="vertical"][data-cycle]
       > [data-slot="tabs-list"]
       > [data-slot="tabs-tab"][data-selected]::after {
       --tabs-progress-from: 1 0;
@@ -1001,6 +1010,7 @@
   @keyframes rising-tabs-progress {
     from {
       scale: var(--tabs-progress-from, 0 1);
+      clip-path: var(--tabs-progress-clip, none);
     }
   }
 
