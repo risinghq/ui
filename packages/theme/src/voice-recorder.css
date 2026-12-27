@@ -1,0 +1,482 @@
+/* The look of VoiceRecorder. @risinghq/ui/voice-recorder sets data-state,
+   data-note, data-playing and --spent on the root, and --level on each bar.
+
+   One number, --rising-voice-open, goes from 0 to 1 on a spring. The middle
+   button's width and the way its two neighbours have come are worked out from
+   it, so they part and close as one movement.
+
+   Sizes are parts of the button's, so one token scales the whole. A site sets
+   the --voice-recorder-* tokens on the recorder or on anything around it. The
+   rules read them through the --_ names, which hold the defaults. */
+@import "./letters.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-voice-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="voice-recorder"] {
+    /* A spring of 550 ms: a bounce of 0.45 to open, of 0.33 to close. */
+    --_time: var(--voice-recorder-duration, 900ms);
+    --_ease: var(
+      --voice-recorder-ease,
+      linear(
+        0,
+        0.072,
+        0.242,
+        0.451,
+        0.658,
+        0.835,
+        0.97,
+        1.06,
+        1.109,
+        1.126,
+        1.12,
+        1.1,
+        1.074,
+        1.047,
+        1.024,
+        1.006,
+        0.994,
+        0.987,
+        0.984,
+        0.985,
+        0.987,
+        0.99,
+        0.994,
+        0.997,
+        0.999,
+        1
+      )
+    );
+    --_close-time: var(--voice-recorder-close-duration, 750ms);
+    --_close-ease: var(
+      --voice-recorder-close-ease,
+      linear(
+        0,
+        0.05,
+        0.169,
+        0.321,
+        0.48,
+        0.629,
+        0.758,
+        0.861,
+        0.94,
+        0.995,
+        1.031,
+        1.05,
+        1.058,
+        1.058,
+        1.052,
+        1.044,
+        1.034,
+        1.025,
+        1.017,
+        1.01,
+        1.005,
+        1.001,
+        0.999,
+        0.997,
+        0.997,
+        1
+      )
+    );
+    --_fade: var(--voice-recorder-fade, 190ms);
+    --_swap: var(--voice-recorder-swap, 180ms);
+    --_size: var(--voice-recorder-size, 3.5rem);
+    --_width: var(--voice-recorder-width, calc(var(--_size) * 1.9));
+    --_gap: var(--voice-recorder-gap, calc(var(--_size) * 0.1));
+    --_line: var(--voice-recorder-line, calc(var(--_size) * 0.045));
+    --_blur: var(--voice-recorder-blur, calc(var(--_size) * 0.07));
+    --_bg: var(--voice-recorder-bg, var(--surface-raised));
+    --_fg: var(--voice-recorder-fg, var(--fg));
+    --_edge: var(--voice-recorder-edge, var(--border-strong));
+    --_edge-width: var(--voice-recorder-edge-width, 1.5px);
+    --_live: var(--voice-recorder-live, var(--danger));
+    --_live-bg: var(
+      --voice-recorder-live-bg,
+      color-mix(in oklab, var(--danger) 14%, var(--surface-raised))
+    );
+
+    /* What moves, from 0 at rest to 1 open. */
+    --_p: var(--rising-voice-open);
+    --_seen: clamp(0, var(--_p), 1);
+    --_way: 1;
+    /* What it closes from takes a little longer to go. */
+    --_change: calc(var(--_fade) * 1.3);
+    position: relative;
+    display: inline-block;
+    flex: none;
+    inline-size: calc(var(--_width) + 2 * (var(--_gap) + var(--_size)));
+    block-size: var(--_size);
+    vertical-align: middle;
+    color: var(--_fg);
+    transition: --rising-voice-open var(--_close-time) var(--_close-ease);
+
+    &:dir(rtl) {
+      --_way: -1;
+    }
+
+    &:is(
+      [data-state="recording"],
+      [data-state="recorded"],
+      [data-state="playing"]
+    ) {
+      --rising-voice-open: 1;
+      --_change: var(--_fade);
+      transition: --rising-voice-open var(--_time) var(--_ease);
+    }
+  }
+
+  /* The three buttons */
+
+  [data-slot="voice-recorder"] > button {
+    position: absolute;
+    inset-block-start: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: var(--_size);
+    margin: 0;
+    padding: 0;
+    border: var(--_edge-width) solid var(--_edge);
+    border-radius: calc(var(--_size) / 2);
+    background: var(--_bg);
+    color: inherit;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  [data-slot="voice-recorder-cancel"],
+  [data-slot="voice-recorder-end"] {
+    --_far: calc(
+      (var(--_width) / 2 + var(--_gap) + var(--_size) / 2) * var(--_p) *
+        var(--_way)
+    );
+    inset-inline-start: calc(50% - var(--_size) / 2);
+    inline-size: var(--_size);
+    opacity: var(--_seen);
+
+    &:active {
+      scale: var(--voice-recorder-press, 0.91);
+    }
+
+    & svg {
+      grid-area: 1 / 1;
+      inline-size: calc(var(--_size) * 0.43);
+      block-size: calc(var(--_size) * 0.43);
+    }
+  }
+
+  [data-slot="voice-recorder-cancel"] {
+    translate: calc(var(--_far) * -1) 0;
+  }
+
+  [data-slot="voice-recorder-end"] {
+    translate: var(--_far) 0;
+  }
+
+  [data-slot="voice-recorder"]:not(
+      [data-state="recording"],
+      [data-state="recorded"],
+      [data-state="playing"]
+    )
+    > :is(
+      [data-slot="voice-recorder-cancel"],
+      [data-slot="voice-recorder-end"]
+    ) {
+    pointer-events: none;
+  }
+
+  [data-slot="voice-recorder-main"] {
+    --_across: calc(var(--_size) + (var(--_width) - var(--_size)) * var(--_p));
+    z-index: 1;
+    inset-inline-start: calc(50% - var(--_across) / 2);
+    inline-size: var(--_across);
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  @media (hover: hover) {
+    [data-slot="voice-recorder"] > button:hover:not(:disabled) {
+      border-color: color-mix(in oklch, var(--_edge) 55%, var(--_bg));
+    }
+  }
+
+  /* What the middle button shows: one of three layers, over each other */
+
+  [data-slot="voice-recorder-face"] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+    border-radius: calc(var(--_size) / 2 - var(--_edge-width));
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    /* The tint, and the light that crosses it. */
+    &::before {
+      content: "";
+      grid-area: 1 / 1;
+      place-self: stretch;
+      background: var(--_live-bg);
+      opacity: 0;
+    }
+
+    &::after {
+      content: "";
+      z-index: 1;
+      grid-area: 1 / 1;
+      place-self: stretch;
+      background: linear-gradient(
+        112deg,
+        transparent 15%,
+        var(
+            --voice-recorder-shine,
+            light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.12))
+          )
+          50%,
+        transparent 85%
+      );
+      opacity: 0;
+      translate: -100% 0;
+    }
+  }
+
+  [data-slot="voice-recorder-layer"] {
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    filter: blur(var(--_blur));
+  }
+
+  [data-slot="voice-recorder"]:is(:not([data-state]), [data-state="asking"])
+    [data-shows="rest"],
+  [data-slot="voice-recorder"][data-state="recording"] [data-shows="recording"],
+  [data-slot="voice-recorder"]:is(
+      [data-state="recorded"],
+      [data-state="playing"]
+    )
+    [data-shows="note"] {
+    opacity: 1;
+    filter: none;
+  }
+
+  [data-slot="voice-recorder"][data-state="recording"]
+    [data-slot="voice-recorder-face"]::before {
+    opacity: 1;
+  }
+
+  [data-shows="rest"] > svg {
+    inline-size: calc(var(--_size) * 0.46);
+    block-size: calc(var(--_size) * 0.46);
+  }
+
+  [data-shows="recording"] {
+    gap: calc(var(--_size) * 0.097);
+  }
+
+  [data-slot="voice-recorder-bar"] {
+    --_tall: calc(var(--_size) * 0.46);
+    --_wide: calc(var(--_size) * 0.075);
+    inline-size: var(--_wide);
+    block-size: var(--_tall);
+    background: var(--_live);
+    clip-path: inset(
+      calc((var(--_tall) - var(--_wide)) / 2 * (1 - var(--level, 0))) 0 round
+        calc(var(--_wide) / 2)
+    );
+  }
+
+  [data-shows="note"] {
+    gap: calc(var(--_size) * 0.13);
+    font-size: var(--voice-recorder-text, calc(var(--_size) * 0.38));
+    font-weight: var(--voice-recorder-weight, 600);
+    line-height: 1;
+    --letters-time: 220ms;
+
+    & svg {
+      grid-area: 1 / 1;
+      inline-size: calc(var(--_size) * 0.33);
+      block-size: calc(var(--_size) * 0.33);
+    }
+  }
+
+  /* Letter by letter, "03s" would read from the right. */
+  [data-shows="note"] > [data-slot="letters"] {
+    direction: ltr;
+  }
+
+  [data-slot="voice-recorder"][data-playing] [data-shows="note"] {
+    color: var(--_live);
+  }
+
+  /* A thick outline would close the fold. */
+  [data-icon="send"] {
+    stroke-width: 1.4;
+  }
+
+  /* Two icons that change places: one shrinks, then the other grows. */
+
+  [data-slot="voice-recorder-swap"] {
+    display: grid;
+    place-items: center;
+  }
+
+  [data-slot="voice-recorder"]:not([data-note]) [data-icon="send"],
+  [data-slot="voice-recorder"][data-note] [data-icon="done"],
+  [data-slot="voice-recorder"]:not([data-playing]) [data-icon="stop"],
+  [data-slot="voice-recorder"][data-playing] [data-icon="play"] {
+    opacity: 0;
+    scale: 0.38;
+  }
+
+  /* How much of the limit is spent, along the edge from the middle of its
+     end. The path starts where the top's straight part does. */
+
+  [data-slot="voice-recorder-line"] {
+    --_high: calc(var(--_size) - var(--_line));
+    --_straight: calc(var(--_width) - var(--_size));
+    --_round: calc(var(--_high) * 3.14159);
+    --_whole: calc(var(--_straight) * 2 + var(--_round));
+    position: absolute;
+    z-index: 1;
+    inset: calc(var(--_edge-width) * -1);
+    inline-size: calc(100% + 2 * var(--_edge-width));
+    block-size: calc(100% + 2 * var(--_edge-width));
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+
+    & > rect {
+      x: calc(var(--_line) / 2);
+      y: calc(var(--_line) / 2);
+      width: calc(100% - var(--_line));
+      height: calc(100% - var(--_line));
+      rx: calc(var(--_high) / 2);
+      ry: calc(var(--_high) / 2);
+      fill: none;
+      stroke: var(--_live);
+      stroke-width: var(--_line);
+      stroke-linecap: round;
+      stroke-dasharray: calc(var(--_whole) * var(--spent, 0))
+        calc(var(--_whole) * (1 - var(--spent, 0)));
+      stroke-dashoffset: calc((var(--_straight) + var(--_round) / 4) * -1);
+    }
+  }
+
+  [data-slot="voice-recorder"][data-state="recording"]
+    [data-slot="voice-recorder-line"] {
+    opacity: 1;
+  }
+
+  /* The state itself, faded between. Reduced motion keeps this much. */
+
+  [data-slot="voice-recorder-layer"],
+  [data-slot="voice-recorder-line"],
+  [data-slot="voice-recorder-face"]::before {
+    transition:
+      opacity var(--_change) ease-in-out,
+      filter var(--_change) ease-in-out,
+      color var(--_change) linear;
+  }
+
+  [data-slot="voice-recorder-bar"] {
+    transition: clip-path 120ms linear;
+  }
+
+  [data-slot="voice-recorder"][data-state="recording"]
+    [data-slot="voice-recorder-line"]
+    > rect {
+    transition: stroke-dasharray 100ms linear;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="voice-recorder"] {
+      & > button {
+        transition:
+          border-color var(--duration-fast) linear,
+          scale 140ms var(--ease-out);
+      }
+
+      /* The one that leaves goes first. It is unseen in one step. */
+      & [data-icon] {
+        transition:
+          scale var(--_swap) ease-out var(--_swap),
+          opacity 1ms linear var(--_swap);
+      }
+
+      &:not([data-note]) [data-icon="send"],
+      &[data-note] [data-icon="done"],
+      &:not([data-playing]) [data-icon="stop"],
+      &[data-playing] [data-icon="play"] {
+        transition:
+          scale var(--_swap) ease-in,
+          opacity 1ms linear var(--_swap);
+      }
+
+      &[data-state="recording"] [data-slot="voice-recorder-face"]::after {
+        opacity: 1;
+        animation: rising-voice-shine
+          var(--voice-recorder-shine-duration, 1450ms) linear 300ms infinite
+          backwards;
+      }
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="voice-recorder"] {
+      transition: none;
+    }
+
+    :root:root:root [data-slot="voice-recorder-layer"] {
+      filter: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="voice-recorder"] {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="voice-recorder"] {
+      --_bg: ButtonFace;
+      --_fg: ButtonText;
+      --_edge: ButtonText;
+      --_live: Highlight;
+      --_live-bg: ButtonFace;
+    }
+
+    [data-slot="voice-recorder-face"]::after {
+      display: none;
+    }
+
+    [data-slot="voice-recorder"] > button:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  @keyframes rising-voice-shine {
+    45%,
+    to {
+      translate: 100% 0;
+    }
+  }
+}

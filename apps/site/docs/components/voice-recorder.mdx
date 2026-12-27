@@ -1,0 +1,78 @@
+---
+parts: [VoiceRecorder]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/voice-recorder/basic.tsx";
+
+## Record, listen, send
+
+Press the microphone to record. The button widens to show how loud you are, and
+a button comes out on each side: one to cancel and one to finish. A finished
+note can be played before it is sent.
+
+<Live name="voice-recorder/basic">
+  <Basic client:load />
+</Live>
+
+`onSend` receives the note as `{ blob, seconds }`. The blob is in the format the
+browser records, which its `type` names: often WebM, and MP4 in Safari. The kit
+uploads nothing.
+
+`limit` is the longest note, in seconds. The line around the button shows how
+much of it is spent, and the recording finishes by itself at the end.
+
+## The microphone
+
+The browser asks for the microphone at the first press, and only on a secure
+page. When it is refused or missing, the button goes back to rest and `onError`
+receives the error. Say how to allow it beside the button.
+
+The microphone is let go when a recording finishes, is cancelled, or leaves the
+page. To record from another device, return its stream from `source`:
+
+```tsx
+<VoiceRecorder
+  source={() => navigator.mediaDevices.getUserMedia({ audio: { deviceId } })}
+  onSend={upload}
+/>
+```
+
+## Keyboard and screen readers
+
+The middle button keeps the focus, so Enter records, finishes, plays and stops.
+Escape cancels at any point. A screen reader hears that it records, how long the
+note is, and that it was sent. Put your own words in `labels`. Under reduced
+motion the parts change places at once and only fade.
+
+## Look and motion
+
+Set these on the recorder or on anything around it.
+
+| Token                             | Default                     | Sets                                                  |
+| --------------------------------- | --------------------------- | ----------------------------------------------------- |
+| `--voice-recorder-size`           | `3.5rem`                    | The button. Every size below follows it.              |
+| `--voice-recorder-width`          | 1.9 of size                 | The open button's width                               |
+| `--voice-recorder-gap`            | 0.1 of size                 | Between two buttons                                   |
+| `--voice-recorder-line`           | 0.045 of size               | The width of the line that shows the limit            |
+| `--voice-recorder-edge-width`     | `1.5px`                     | The width of a button's edge                          |
+| `--voice-recorder-text`           | 0.38 of size                | The note's length                                     |
+| `--voice-recorder-weight`         | `600`                       | Its weight                                            |
+| `--voice-recorder-bg`             | `--surface-raised`          | The buttons                                           |
+| `--voice-recorder-fg`             | `--fg`                      | The icons and the text                                |
+| `--voice-recorder-edge`           | `--border-strong`           | The buttons' edge                                     |
+| `--voice-recorder-live`           | `--danger`                  | The bars, the line, and a note that plays             |
+| `--voice-recorder-live-bg`        | 14% of `--danger`           | The button while it records                           |
+| `--voice-recorder-shine`          | White, 60%, and 12% in dark | The light that crosses it                             |
+| `--voice-recorder-shine-duration` | `1450ms`                    | One turn of that light                                |
+| `--voice-recorder-duration`       | `900ms`                     | How long the buttons take to part                     |
+| `--voice-recorder-ease`           | A spring, bounce 0.45       | How they part                                         |
+| `--voice-recorder-close-duration` | `750ms`                     | How long they take to come together                   |
+| `--voice-recorder-close-ease`     | A spring, bounce 0.33       | How they come together                                |
+| `--voice-recorder-fade`           | `190ms`                     | How long the middle takes to change                   |
+| `--voice-recorder-blur`           | 0.07 of size                | The blur it changes through. `0px` for none.          |
+| `--voice-recorder-swap`           | `180ms`                     | How long an icon takes to leave, and the next to come |
+| `--voice-recorder-press`          | `0.91`                      | The scale of a side button under a press              |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).
