@@ -75,6 +75,8 @@
     "./wall-calendar": "./packages/ui/src/wall-calendar.ts",
     "./card-fan": "./packages/ui/src/card-fan.ts",
     "./progress-button": "./packages/ui/src/progress-button.ts",
+    "./progress-icon-button": "./packages/ui/src/progress-icon-button.ts",
+    "./progress-slide-button": "./packages/ui/src/progress-slide-button.ts",
     "./confirm-button": "./packages/ui/src/confirm-button.ts",
     "./reply-bar": "./packages/ui/src/reply-bar.ts",
     "./theme.css": "./packages/theme/src/index.css",

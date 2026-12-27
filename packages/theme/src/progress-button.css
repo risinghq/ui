@@ -11,6 +11,7 @@
    around it. The rules read them through the --_ names, which hold the
    defaults. */
 @import "./visually-hidden.css";
+@import "./burst.css";
 
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
@@ -408,6 +409,9 @@
   /* The tick and the dots */
 
   [data-slot="progress-button-disc"] {
+    --burst-size: var(--_height);
+    --burst-time: var(--progress-button-burst, 900ms);
+    --burst-delay: calc(var(--_time) * 0.38);
     position: absolute;
     top: var(--_room);
     left: calc(
@@ -448,18 +452,6 @@
     opacity: 1;
     filter: none;
     transition-delay: calc(var(--_time) * 0.1);
-  }
-
-  [data-slot="progress-button-dot"] {
-    --_width: calc(var(--_height) * var(--size));
-    position: absolute;
-    top: calc(50% - var(--_width) / 2);
-    left: calc(50% - var(--_width) / 2);
-    inline-size: var(--_width);
-    block-size: var(--_width);
-    border-radius: 50%;
-    background: currentcolor;
-    opacity: 0;
   }
 
   /* The focus ring follows the shape, which the clip would cut it from. */
@@ -508,14 +500,6 @@
         [data-slot="progress-button-digit"]:first-child
         > [data-slot="progress-button-face"] {
         animation-delay: calc(var(--progress-button-roll, 330ms) * 0.15);
-      }
-
-      & [data-slot="progress-button-dot"] {
-        --_burst: var(--progress-button-burst, 900ms);
-        animation:
-          rising-dot-fly var(--_burst) cubic-bezier(0.1, 0.6, 0.4, 1)
-            calc(var(--_time) * 0.38),
-          rising-dot-fade var(--_burst) linear calc(var(--_time) * 0.38);
       }
 
       &
@@ -577,29 +561,6 @@
       opacity: 0;
       filter: blur(0.12em);
       translate: 0 -0.55em;
-    }
-  }
-
-  @keyframes rising-dot-fly {
-    from {
-      translate: 0 0;
-    }
-
-    to {
-      translate: calc(var(--_height) * var(--x)) calc(var(--_height) * var(--y));
-    }
-  }
-
-  @keyframes rising-dot-fade {
-    0%,
-    30% {
-      opacity: 0.85;
-      scale: 1;
-    }
-
-    100% {
-      opacity: 0;
-      scale: 0.4;
     }
   }
 

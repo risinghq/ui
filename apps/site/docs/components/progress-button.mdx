@@ -1,9 +1,11 @@
 ---
-parts: [ProgressButton]
+parts: [ProgressButton, ProgressIconButton, ProgressSlideButton]
 ---
 
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/progress-button/basic.tsx";
+import Icon from "../../src/solid/demos/progress-button/icon.tsx";
+import Slide from "../../src/solid/demos/progress-button/slide.tsx";
 import States from "../../src/solid/demos/progress-button/states.tsx";
 import Tuned from "../../src/solid/demos/progress-button/tuned.tsx";
 
@@ -27,6 +29,29 @@ Pick a `busyLabel` that starts like the `label`, such as "Update" and
 Use it for work of two seconds or more that a person waits for. For a shorter
 wait use a [Button](/components/button/), and for work started elsewhere a
 [Progress](/components/progress/).
+
+## An icon with a ring
+
+`ProgressIconButton` is for a toolbar or a row, where a bar has no room. A ring
+comes out from behind the button and fills, then a tick covers the icon. `label`
+names the button for a screen reader.
+
+<Live name="progress-button/icon">
+  <Icon client:load />
+</Live>
+
+## A button that keeps its size
+
+`ProgressSlideButton` holds everything inside itself: the label leaves by the
+top, the bar comes in from below, and the result takes its place. It is as wide
+as the wider of `label` and `doneLabel`, and never changes size.
+
+<Live name="progress-button/slide">
+  <Slide client:load />
+</Live>
+
+All three take the same `action`, `busyLabel`, `doneLabel`, `failedLabel`,
+`onError` and `indeterminate`.
 
 ## Unknown length and errors
 
@@ -86,6 +111,62 @@ Set these on the button, or on anything around it to tune every one inside.
 | `--progress-button-dots`       | `48`           | How many dots. `0` for none.            |
 | `--progress-button-burst`      | `900ms`        | How long the dots fly.                  |
 | `--progress-button-tick-width` | `2`            | The tick's stroke.                      |
+
+`ProgressIconButton` reads these:
+
+| Token                               | Default        | Sets                                    |
+| ----------------------------------- | -------------- | --------------------------------------- |
+| `--progress-icon-button-size`       | `--control-lg` | The button's width and height.          |
+| `--progress-icon-button-ring`       | 1.37 of size   | The ring's outer width.                 |
+| `--progress-icon-button-track`      | 0.115 of size  | The ring's thickness.                   |
+| `--progress-icon-button-icon`       | 0.46 of size   | The icon's size.                        |
+| `--progress-icon-button-icon-width` | `2.5`          | The icon's stroke.                      |
+| `--progress-icon-button-bg`         | `--surface`    | The button.                             |
+| `--progress-icon-button-fg`         | `--fg`         | The icon.                               |
+| `--progress-icon-button-fill`       | `--primary`    | The full part of the ring.              |
+| `--progress-icon-button-rail`       | A light grey   | The empty ring.                         |
+| `--progress-icon-button-done`       | `--success`    | The disc behind the tick.               |
+| `--progress-icon-button-on-done`    | `--surface`    | The tick and the dots.                  |
+| `--progress-icon-button-duration`   | `673ms`        | The ring's way out. The rest follow it. |
+| `--progress-icon-button-ease`       | A spring, 0.3  | The curve of that change.               |
+| `--progress-icon-button-press`      | `1.13`         | The size while pressed.                 |
+| `--progress-icon-button-fade`       | `180ms`        | Each fade of the icon and the tick.     |
+| `--progress-icon-button-blur`       | 0.06 of size   | The blur of what fades. `0px` for none. |
+| `--progress-icon-button-dim`        | `0.57`         | The icon's opacity while busy.          |
+| `--progress-icon-button-bob`        | `0.17`         | How far the icon moves. `0` for none.   |
+| `--progress-icon-button-loop`       | `660ms`        | One bob of the icon.                    |
+| `--progress-icon-button-step`       | `250ms`        | The ring's move to a new value.         |
+| `--progress-icon-button-hold`       | `1100ms`       | How long the tick stays.                |
+| `--progress-icon-button-dots`       | `48`           | How many dots. `0` for none.            |
+| `--progress-icon-button-burst`      | `900ms`        | How long the dots fly.                  |
+| `--progress-icon-button-shine`      | `0.55`         | The light over the disc. `0` for none.  |
+| `--progress-icon-button-tick-width` | `2.6`          | The tick's stroke.                      |
+
+`ProgressSlideButton` reads these:
+
+| Token                                | Default        | Sets                                     |
+| ------------------------------------ | -------------- | ---------------------------------------- |
+| `--progress-slide-button-height`     | `--control-lg` | The button's height.                     |
+| `--progress-slide-button-padding`    | `1.6em`        | The room beside the label.               |
+| `--progress-slide-button-size`       | `--text-sm`    | The label's text size.                   |
+| `--progress-slide-button-width`      | `66%`          | The bar's width, of the button.          |
+| `--progress-slide-button-track`      | 0.13 of height | The bar's height.                        |
+| `--progress-slide-button-travel`     | 0.65 of height | How far each part slides.                |
+| `--progress-slide-button-disc`       | `1.05em`       | The disc behind the tick.                |
+| `--progress-slide-button-bg`         | A light grey   | The button.                              |
+| `--progress-slide-button-fg`         | `--fg`         | The label and the result.                |
+| `--progress-slide-button-rail`       | 0.12 of `fg`   | The empty bar.                           |
+| `--progress-slide-button-fill`       | `--primary`    | The full part of the bar, and the disc.  |
+| `--progress-slide-button-on-fill`    | `--on-primary` | The tick.                                |
+| `--progress-slide-button-duration`   | `496ms`        | Each slide. The delays follow it.        |
+| `--progress-slide-button-ease`       | A spring, 0.25 | The curve of a slide.                    |
+| `--progress-slide-button-press`      | `1.05`         | The size while pressed.                  |
+| `--progress-slide-button-fade`       | `180ms`        | Each fade.                               |
+| `--progress-slide-button-blur`       | `0.2em`        | The blur of what leaves. `0px` for none. |
+| `--progress-slide-button-step`       | `250ms`        | The bar's move to a new value.           |
+| `--progress-slide-button-loop`       | `1.4s`         | One crossing, for unknown length.        |
+| `--progress-slide-button-hold`       | `1100ms`       | How long the result stays.               |
+| `--progress-slide-button-tick-width` | `2`            | The tick's stroke.                       |
 
 A spring's duration and curve belong together: take both from
 [`spring()`](/foundations/motion/), as the sliders above do.

@@ -1,0 +1,345 @@
+/* The look of ProgressSlideButton. @risinghq/ui/progress-slide-button sets
+   data-state on the root ("busy", "done", or none at rest) and --value from 0
+   to 100. The label leaves by the top, the bar and the result come in from
+   below, and the label drops back in. The button is as wide as the wider of
+   its two texts, so it never changes size.
+
+   A site sets the --progress-slide-button-* tokens on the button or on
+   anything around it. The rules read them through the --_ names, which hold
+   the defaults. */
+@import "./visually-hidden.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="progress-slide-button"] {
+    --_time: var(--progress-slide-button-duration, 496ms);
+    /* A spring of 400 ms with a bounce of 0.25. */
+    --_ease: var(
+      --progress-slide-button-ease,
+      linear(
+        0,
+        0.062,
+        0.203,
+        0.372,
+        0.538,
+        0.683,
+        0.799,
+        0.887,
+        0.949,
+        0.989,
+        1.013,
+        1.025,
+        1.028,
+        1.027,
+        1.023,
+        1.019,
+        1.014,
+        1.01,
+        1.006,
+        1.004,
+        1
+      )
+    );
+    --_fade: var(--progress-slide-button-fade, 180ms);
+    --_blur: blur(var(--progress-slide-button-blur, 0.2em));
+    --_height: var(--progress-slide-button-height, var(--control-lg));
+    --_travel: var(--progress-slide-button-travel, calc(var(--_height) * 0.65));
+    --_track: var(--progress-slide-button-track, calc(var(--_height) * 0.13));
+    --_bg: var(
+      --progress-slide-button-bg,
+      light-dark(
+        color-mix(in oklch, var(--fg) 6%, var(--surface)),
+        color-mix(in oklch, var(--fg) 14%, var(--surface))
+      )
+    );
+    --_fg: var(--progress-slide-button-fg, var(--fg));
+    --_fill: var(--progress-slide-button-fill, var(--primary));
+    /* 1 fills to the right, -1 to the left. */
+    --_forward: 1;
+    position: relative;
+    display: inline-grid;
+    max-inline-size: 100%;
+    color: var(--_fg);
+    font-size: var(--progress-slide-button-size, var(--text-sm));
+    font-weight: var(--label-weight);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  [data-slot="progress-slide-button"]:dir(rtl) {
+    --_forward: -1;
+  }
+
+  [data-slot="progress-slide-button-control"] {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    min-inline-size: calc(var(--_height) * 2.25);
+    block-size: var(--_height);
+    margin: 0;
+    padding: 0 var(--progress-slide-button-padding, 1.6em);
+    overflow: clip;
+    border: 0;
+    border-radius: calc(var(--_height) / 2);
+    background: var(--_bg);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      scale calc(var(--_time) * 0.75) var(--_ease),
+      background-color var(--duration-fast) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="progress-slide-button"]:has(:disabled) {
+    opacity: 0.5;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="progress-slide-button"]:not([data-state])
+      [data-slot="progress-slide-button-control"]:enabled:hover {
+      background: color-mix(in oklch, var(--_fg) 4%, var(--_bg));
+    }
+  }
+
+  [data-slot="progress-slide-button"]:not([data-state])
+    [data-slot="progress-slide-button-control"]:enabled:active {
+    scale: var(--progress-slide-button-press, 1.05);
+  }
+
+  /* The label waits above while the work runs. */
+
+  [data-slot="progress-slide-button-label"] {
+    transition:
+      translate calc(var(--_time) * 1.1) var(--_ease) calc(var(--_time) * 0.13),
+      opacity var(--_fade) linear calc(var(--_time) * 0.13);
+  }
+
+  [data-slot="progress-slide-button"][data-state]
+    [data-slot="progress-slide-button-label"] {
+    translate: 0 calc(var(--_travel) * -1);
+    opacity: 0;
+    transition:
+      translate calc(var(--_time) * 0.9) var(--_ease),
+      opacity calc(var(--_fade) * 1.4) linear,
+      filter calc(var(--_fade) * 1.4) linear;
+  }
+
+  [data-slot="progress-slide-button"][data-state="busy"]
+    [data-slot="progress-slide-button-label"] {
+    filter: var(--_blur);
+  }
+
+  /* The bar */
+
+  [data-slot="progress-slide-button-bar"] {
+    grid-area: 1 / 1;
+    place-self: center;
+    position: relative;
+    inline-size: var(--progress-slide-button-width, 66%);
+    block-size: var(--_track);
+    overflow: hidden;
+    border-radius: var(--_track);
+    background: var(
+      --progress-slide-button-rail,
+      color-mix(in oklch, var(--_fg) 12%, transparent)
+    );
+    opacity: 0;
+    translate: 0 var(--_travel);
+    pointer-events: none;
+  }
+
+  [data-slot="progress-slide-button"][data-state]
+    [data-slot="progress-slide-button-bar"] {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      translate calc(var(--_time) * 0.9) var(--_ease) calc(var(--_time) * 0.04),
+      opacity var(--_fade) linear calc(var(--_time) * 0.04),
+      filter var(--_fade) linear;
+  }
+
+  [data-slot="progress-slide-button"][data-state="done"]
+    [data-slot="progress-slide-button-bar"] {
+    opacity: 0;
+    filter: var(--_blur);
+    transition-delay: 0s;
+  }
+
+  [data-slot="progress-slide-button-fill"] {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--_fill);
+    translate: calc((var(--value, 0) - 100) * 1% * var(--_forward)) 0;
+    transition: translate var(--progress-slide-button-step, 250ms) linear;
+  }
+
+  [data-slot="progress-slide-button"]:not([data-state])
+    [data-slot="progress-slide-button-fill"] {
+    transition: none;
+  }
+
+  [data-slot="progress-slide-button"][data-state="busy"][data-indeterminate]
+    [data-slot="progress-slide-button-fill"] {
+    inline-size: 40%;
+    translate: 75% 0;
+  }
+
+  /* The result. The tick rises in the middle, then makes room for the word. */
+
+  [data-slot="progress-slide-button-done"] {
+    --_disc: var(--progress-slide-button-disc, 1.05em);
+    position: relative;
+    display: flex;
+    align-items: center;
+    block-size: var(--_disc);
+    padding-inline-start: calc(var(--_disc) + 0.4em);
+  }
+
+  [data-slot="progress-slide-button-tick"] {
+    position: absolute;
+    inset: 0;
+    translate: calc((50% - var(--_disc) / 2) * var(--_forward)) 0;
+    transition: translate 0s calc(var(--_time) * 1.35);
+
+    & > svg {
+      display: block;
+      inline-size: var(--_disc);
+      block-size: var(--_disc);
+      border-radius: 50%;
+      background: var(--_fill);
+      fill: none;
+      stroke: var(--progress-slide-button-on-fill, var(--on-primary));
+      stroke-width: var(--progress-slide-button-tick-width, 2);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  [data-slot="progress-slide-button-tick"] > svg,
+  [data-slot="progress-slide-button-word"] {
+    opacity: 0;
+    translate: 0 var(--_travel);
+    transition:
+      translate calc(var(--_time) * 1.1) var(--_ease) calc(var(--_time) * 0.05),
+      opacity var(--_fade) linear calc(var(--_time) * 0.14);
+  }
+
+  /* The word leaves a little after the tick. */
+  [data-slot="progress-slide-button-word"] {
+    transition-delay: calc(var(--_time) * 0.07), calc(var(--_time) * 0.19);
+  }
+
+  [data-slot="progress-slide-button"][data-state="busy"]
+    [data-slot="progress-slide-button-word"] {
+    translate: calc(var(--_height) * 0.06 * var(--_forward)) 0;
+    transition: none;
+  }
+
+  [data-slot="progress-slide-button"][data-state="busy"]
+    [data-slot="progress-slide-button-tick"] {
+    transition: none;
+  }
+
+  [data-slot="progress-slide-button"][data-state="done"] {
+    & [data-slot="progress-slide-button-tick"] {
+      translate: 0 0;
+      transition: translate calc(var(--_time) * 1.25) var(--_ease)
+        calc(var(--_time) * 0.38);
+
+      & > svg {
+        opacity: 1;
+        translate: 0 0;
+        transition:
+          translate calc(var(--_time) * 0.75) var(--ease-out),
+          opacity var(--_fade) linear;
+      }
+    }
+
+    & [data-slot="progress-slide-button-word"] {
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        translate var(--_time) var(--_ease) calc(var(--_time) * 0.43),
+        opacity var(--_fade) linear calc(var(--_time) * 0.43);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"])
+      [data-slot="progress-slide-button"][data-state="busy"][data-indeterminate]
+      [data-slot="progress-slide-button-fill"] {
+      animation: rising-slide-cross var(--progress-slide-button-loop, 1.4s)
+        var(--ease-in-out) infinite;
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root
+      [data-slot="progress-slide-button"]
+      :is([data-slot][data-slot][data-slot], svg) {
+      transition: none;
+    }
+  }
+
+  :root[data-motion="off"]
+    [data-slot="progress-slide-button"]
+    :is([data-slot][data-slot], svg) {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="progress-slide-button"] {
+      --_fg: ButtonText;
+      --_fill: Highlight;
+      --progress-slide-button-rail: GrayText;
+      --progress-slide-button-on-fill: HighlightText;
+    }
+
+    [data-slot="progress-slide-button-control"] {
+      border: 1px solid ButtonText;
+    }
+
+    [data-slot="progress-slide-button-control"]:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    :is(
+      [data-slot="progress-slide-button-bar"],
+      [data-slot="progress-slide-button-tick"]
+    ) {
+      forced-color-adjust: none;
+    }
+  }
+
+  @keyframes rising-slide-cross {
+    from {
+      translate: -100% 0;
+    }
+
+    to {
+      translate: 250% 0;
+    }
+  }
+}
