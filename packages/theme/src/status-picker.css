@@ -1,0 +1,398 @@
+/* The look of StatusPicker. @risinghq/ui/status-picker sets data-open, data-tip
+   and data-picked on the root, --shift, --tip-at and --tip-width.
+
+   One number, --rising-status-open, goes from 0 to 1 on a spring, and every
+   place, size, fade and blur is worked out from it. So the picture grows, the
+   dot widens into the row and the choices come apart as one movement, and a
+   press half-way turns all of it back from where it is.
+
+   The row widens for real, not by a clip-path, so its edge and corners follow.
+   It is out of the flow.
+
+   Sizes are parts of the picture's, so one token scales the whole. A site sets
+   the --status-picker-* tokens on the picker or on anything around it. The
+   rules read them through the --_ names, which hold the defaults. */
+@import "./letters.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-status-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Registered, so the script reads them in pixels. */
+@property --rising-status-row {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-status-start {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-status-end {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-status-pitch {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="status-picker"] {
+    /* A spring of 430 ms with a bounce of 0.3. */
+    --_time: var(--status-picker-duration, 600ms);
+    --_ease: var(
+      --status-picker-ease,
+      linear(
+        0,
+        0.056,
+        0.187,
+        0.35,
+        0.514,
+        0.663,
+        0.786,
+        0.882,
+        0.952,
+        0.998,
+        1.026,
+        1.04,
+        1.044,
+        1.042,
+        1.037,
+        1.03,
+        1.022,
+        1.016,
+        1.01,
+        1.006,
+        1.002,
+        1,
+        0.999,
+        0.998,
+        1
+      )
+    );
+    --_tip-time: var(--status-picker-tip-duration, 200ms);
+    --_size: var(--status-picker-size, 6rem);
+    --_grow: var(--status-picker-grow, 1.195);
+    --_dot: var(--status-picker-dot, calc(var(--_size) * 0.26));
+    --_rim: var(--status-picker-rim, calc(var(--_size) * 0.049));
+    --_choice: var(--status-picker-choice, calc(var(--_size) * 0.433));
+    --_gap: var(--status-picker-gap, calc(var(--_size) * 0.055));
+    --_blur: var(--status-picker-blur, calc(var(--_size) * 0.035));
+    --_bg: var(
+      --status-picker-bg,
+      color-mix(in oklch, var(--surface-raised) 74%, transparent)
+    );
+    --_edge: var(
+      --status-picker-edge,
+      color-mix(in oklch, var(--fg) 22%, transparent)
+    );
+    --_on-fill: var(--status-picker-on-fill, #fff);
+    --_tip-bg: var(--status-picker-tip-bg, var(--surface-raised));
+    --_tip-fg: var(--status-picker-tip-fg, var(--fg));
+    --_tip-size: var(--status-picker-tip-size, var(--text-sm));
+
+    /* What moves, from 0 at rest to 1 open. */
+    --_p: var(--rising-status-open);
+    --_seen: clamp(0, var(--_p) * 1.1, 1);
+    --_shift: calc(var(--shift, 0px) * var(--_p));
+    --_way: 1;
+
+    /* The row is a circle around the dot at rest. */
+    --_rest: calc(var(--_dot) + 2 * var(--_rim));
+    --_open: calc(var(--_choice) + 1.75 * var(--_rim));
+    --_height: calc(var(--_rest) + (var(--_open) - var(--_rest)) * var(--_p));
+    --_middle: calc(var(--_size) * (0.124 - 0.114 * var(--_p)));
+    --rising-status-pitch: calc(var(--_choice) + var(--_gap));
+    --rising-status-end: calc(var(--_open) / 2);
+    --rising-status-start: calc(var(--_size) * 0.654);
+    --rising-status-row: calc(
+      var(--_open) + (var(--count, 1) - 1) * var(--rising-status-pitch)
+    );
+    position: relative;
+    display: inline-block;
+    flex: none;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    vertical-align: middle;
+    transition: --rising-status-open var(--_time) var(--_ease);
+
+    &:dir(rtl) {
+      --_way: -1;
+    }
+
+    &[data-open] {
+      --rising-status-open: 1;
+      z-index: 1;
+    }
+  }
+
+  /* The picture */
+
+  [data-slot="status-picker-picture"] {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    scale: calc(1 + (var(--_grow) - 1) * var(--_p));
+
+    & > * {
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: var(--status-picker-radius, 50%);
+      font-size: calc(var(--_size) * 0.34);
+    }
+  }
+
+  /* The dot's button lies over the closed row, and is seen by its focus. */
+
+  [data-slot="status-picker-dot"] {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(var(--_middle) - var(--_rest) / 2);
+    inset-inline-start: var(--rising-status-start);
+    inline-size: var(--_rest);
+    block-size: var(--_rest);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+
+    /* A finger needs more room than a small dot has. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, (100% - 2.75rem) / 2);
+    }
+
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  /* The row */
+
+  [data-slot="status-picker-row"] {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(var(--_middle) - var(--_height) / 2);
+    inset-inline-start: calc(var(--rising-status-start) + var(--_shift));
+    inline-size: calc(
+      var(--_height) + (var(--rising-status-row) - var(--_open)) * var(--_p)
+    );
+    block-size: var(--_height);
+    overflow: clip;
+    border-radius: calc(var(--_open) / 2);
+    background: var(--_bg);
+    box-shadow:
+      0 0 0 1px var(--_edge),
+      var(--status-picker-shadow, var(--shadow-1));
+    backdrop-filter: blur(
+      var(--status-picker-frost, calc(var(--_size) * 0.03))
+    );
+  }
+
+  [data-slot="status-picker-choice"] {
+    /* Where its middle is: at rest, behind the dot. */
+    --_from: calc(var(--_rest) / 2);
+    --_to: calc(
+      var(--rising-status-end) + var(--index, 0) * var(--rising-status-pitch)
+    );
+    position: absolute;
+    inset-block-start: calc(50% - var(--_choice) / 2);
+    inset-inline-start: calc(var(--_choice) / -2);
+    display: grid;
+    place-items: center;
+    inline-size: var(--_choice);
+    block-size: var(--_choice);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color, var(--accent-fill));
+    color: var(--_on-fill);
+    cursor: pointer;
+    outline: none;
+    opacity: var(--_seen);
+    filter: blur(calc(var(--_blur) * (1 - var(--_seen))));
+    translate: calc(
+        (var(--_from) + (var(--_to) - var(--_from)) * var(--_p)) * var(--_way)
+      )
+      0;
+    scale: calc(
+      var(--status-picker-small, 0.6) + (1 - var(--status-picker-small, 0.6)) *
+        var(--_p)
+    );
+    -webkit-tap-highlight-color: transparent;
+
+    /* What comes before the current one waits out past the row's end. */
+    &:has(~ [aria-checked="true"]) {
+      --_from: calc(var(--_rest) / 2 - var(--_size) * 0.3);
+    }
+
+    &[aria-checked="true"] {
+      z-index: 1;
+      opacity: 1;
+      filter: none;
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 calc(var(--_choice) * 0.07) var(--_on-fill);
+    }
+
+    & > svg {
+      inline-size: 58%;
+      block-size: 58%;
+      opacity: var(--_seen);
+    }
+
+    /* The light that crosses the dot once a choice is picked. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        112deg,
+        transparent 22%,
+        var(--status-picker-shine, rgb(255 255 255 / 0.68)) 50%,
+        transparent 78%
+      );
+      translate: -100% 0;
+    }
+  }
+
+  /* The name */
+
+  [data-slot="status-picker-tip"] {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: calc(
+      100% - var(--_middle) + var(--_height) / 2 + var(--_size) * 0.045
+    );
+    inset-inline-start: calc(
+      var(--rising-status-start) + var(--_shift) + var(--tip-at, 0px)
+    );
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: var(--tip-width, auto);
+    block-size: 2.15em;
+    padding-inline: 0.95em;
+    overflow: clip;
+    border-radius: 1.075em;
+    background: var(--_tip-bg);
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--fg) 10%, transparent),
+      var(--shadow-1);
+    color: var(--_tip-fg);
+    font-size: var(--_tip-size);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    --letters-time: 190ms;
+    --letters-stagger: 14ms;
+    --letters-rise: 0.5em;
+    transform-origin: 50% 100%;
+
+    & > [data-slot="letters"] {
+      flex: none;
+    }
+  }
+
+  [data-slot="status-picker"]:not([data-tip]) [data-slot="status-picker-tip"] {
+    opacity: 0;
+    filter: blur(var(--_blur));
+    scale: 0.86;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="status-picker-tip"] {
+      transition:
+        opacity var(--_tip-time) var(--ease-out),
+        filter var(--_tip-time) var(--ease-out),
+        scale var(--_tip-time) var(--ease-out);
+    }
+
+    :root:not([data-motion="off"])
+      [data-slot="status-picker"][data-tip]
+      [data-slot="status-picker-tip"] {
+      transition:
+        opacity var(--_tip-time) var(--ease-out),
+        filter var(--_tip-time) var(--ease-out),
+        scale var(--_tip-time) var(--ease-out),
+        inline-size var(--_tip-time) var(--ease-out),
+        inset-inline-start var(--_tip-time) var(--ease-out);
+    }
+
+    :root:not([data-motion="off"])
+      [data-slot="status-picker"][data-picked]
+      [aria-checked="true"]::after {
+      animation: rising-status-shine var(--status-picker-shine-duration, 520ms)
+        cubic-bezier(0.2, 0.5, 0.5, 1) calc(var(--_time) * 0.36);
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="status-picker"] {
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="status-picker"] {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="status-picker"] {
+      --_bg: Canvas;
+      --_edge: CanvasText;
+      --_tip-bg: Canvas;
+      --_tip-fg: CanvasText;
+    }
+
+    /* The colour is the status. */
+    [data-slot="status-picker-choice"] {
+      forced-color-adjust: none;
+    }
+
+    /* Shadows are dropped here, and with them the row's edge. */
+    [data-slot="status-picker-row"] {
+      outline: 1px solid var(--_edge);
+    }
+
+    [data-slot="status-picker-tip"] {
+      border: 1px solid CanvasText;
+    }
+
+    [data-slot="status-picker-dot"]:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  @keyframes rising-status-shine {
+    to {
+      translate: 100% 0;
+    }
+  }
+}

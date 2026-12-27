@@ -8,15 +8,19 @@
 // is an error: write that part by hand, or say it more plainly in Solid.
 
 import { execFile } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 
 import { translate } from "./vue-from-solid/translate.ts";
 
 const ROOT = join(import.meta.dirname, "..");
-const LIST = join(import.meta.dirname, "vue-from-solid/parts.json");
-
 const OXFMT = join(ROOT, "node_modules/.bin/oxfmt");
 
 const sourceOf = (name: string) => join(ROOT, `packages/solid/src/${name}.tsx`);
@@ -61,11 +65,26 @@ const readOrEmpty = (path: string) => {
   }
 };
 
+const solidParts = () =>
+  readdirSync(join(ROOT, "packages/solid/src"), { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".tsx"))
+    .map((file) => file.slice(0, -".tsx".length))
+    .sort();
+
+const isInReact = (name: string) =>
+  existsSync(join(ROOT, `packages/react/src/${name}.tsx`));
+
+function isWrittenByHand(name: string): boolean {
+  const current = readOrEmpty(targetOf(name));
+  return current !== "" && !current.startsWith(heading(name));
+}
+
 const isCheck = process.argv.includes("--check");
 const asked = process.argv.slice(2).filter((word) => !word.startsWith("--"));
 const names: string[] = asked.length
   ? asked
-  : JSON.parse(readFileSync(LIST, "utf8"));
+  : solidParts().filter((name) => isInReact(name) && !isWrittenByHand(name));
 
 const modules = new Map<string, string>();
 const refused: string[] = [];

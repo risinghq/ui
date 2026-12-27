@@ -363,6 +363,11 @@ export const NAV: Group[] = [
           "Video player",
           "A spoken video with captions and controls that never cover it.",
         ],
+        [
+          "voice-recorder",
+          "Voice recorder",
+          "A button that records a voice note, plays it back and sends it.",
+        ],
         ["tree", "Tree", "Nested items that open and close."],
         [
           "wall-calendar",

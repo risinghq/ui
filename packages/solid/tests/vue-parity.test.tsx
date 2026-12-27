@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import { h, type VNodeChild } from "vue";
 
 import * as VueAvatar from "../../vue/src/avatar.ts";
+import * as VueBare from "../../vue/src/bare/accordion.ts";
 import * as VueBlocks from "../../vue/src/blocks.ts";
 import * as VueButton from "../../vue/src/button.ts";
 import * as VueCarousel from "../../vue/src/carousel.ts";
@@ -20,6 +21,7 @@ import * as VueSearch from "../../vue/src/search.ts";
 import * as VueSection from "../../vue/src/section.ts";
 import * as VueShell from "../../vue/src/shell.ts";
 import * as SolidAvatar from "../src/avatar.tsx";
+import * as SolidBare from "../src/bare/accordion.tsx";
 import * as SolidBlocks from "../src/blocks.tsx";
 import * as SolidButton from "../src/button.tsx";
 import * as SolidCarousel from "../src/carousel.tsx";
@@ -350,6 +352,28 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
           ),
         ),
       ]),
+  ],
+  [
+    "a bare accordion",
+    () => (
+      <SolidBare.AccordionRoot defaultValue={["a"]}>
+        <SolidBare.AccordionItem value="a">
+          <SolidBare.AccordionHeader>
+            <SolidBare.AccordionTrigger>Question</SolidBare.AccordionTrigger>
+          </SolidBare.AccordionHeader>
+          <SolidBare.AccordionPanel>Answer</SolidBare.AccordionPanel>
+        </SolidBare.AccordionItem>
+      </SolidBare.AccordionRoot>
+    ),
+    () =>
+      h(VueBare.AccordionRoot, { defaultValue: ["a"] }, () =>
+        h(VueBare.AccordionItem, { value: "a" }, () => [
+          h(VueBare.AccordionHeader, () =>
+            h(VueBare.AccordionTrigger, () => "Question"),
+          ),
+          h(VueBare.AccordionPanel, () => "Answer"),
+        ]),
+      ),
   ],
   [
     "SiteHeader",

@@ -378,7 +378,7 @@ export function translate(
     const isLoose = item && !item.typeAnnotation && readsSlot;
     if (isLoose && item.type === "Identifier") untyped.add(item.name);
     const params = [
-      item ? `${text(item)}${isLoose ? ": any" : ""}` : "_",
+      item ? `${text(item)}${isLoose ? ": any" : ""}` : "",
       index?.name,
     ]
       .filter(Boolean)
