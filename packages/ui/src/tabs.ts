@@ -1,9 +1,10 @@
 // Tabs that advance on their own, for any framework's markup. A progress mark
 // fills under the selected tab for --tabs-interval, and the tab after it is
 // selected when the mark ends, so the timer and the mark cannot drift apart.
-// The mark holds while the pointer or focus is in the tabs, or while they are
-// off screen. Picking a tab by hand or key stops the rotation for good. With
-// motion off no mark runs, so the tabs stay where the reader left them.
+// The mark holds while the pointer or keyboard focus is in the tabs, or while
+// they are off screen. Picking a tab by hand or key stops the rotation for
+// good, unless `resume` is set. With motion off no mark runs, so the tabs stay
+// where the reader left them.
 //
 // The markup is the theme's tabs: the root [data-slot="tabs"] holds a
 // [data-slot="tabs-list"] of [data-slot="tabs-tab"], the shown one carrying
@@ -14,8 +15,16 @@ import { watchPresence } from "./presence.ts";
 const TABS =
   ':scope > [data-slot="tabs-list"] > [data-slot="tabs-tab"]:not([data-disabled])';
 
+export type CycleTabsOptions = {
+  /** Goes on rotating from the tab the reader picks. */
+  resume?: boolean;
+};
+
 /** Starts rotating the tabs in `root`. Returns the teardown. */
-export function cycleTabs(root: HTMLElement): () => void {
+export function cycleTabs(
+  root: HTMLElement,
+  options: CycleTabsOptions = {},
+): () => void {
   let hovered = false;
   let focused = false;
 
@@ -40,12 +49,16 @@ export function cycleTabs(root: HTMLElement): () => void {
     );
   }
 
+  function picked() {
+    if (!options.resume) stop();
+  }
+
   function onClick(event: MouseEvent) {
-    if (event.isTrusted && fromList(event)) stop();
+    if (event.isTrusted && fromList(event)) picked();
   }
 
   function onKey(event: KeyboardEvent) {
-    if (event.key !== "Tab" && fromList(event)) stop();
+    if (event.key !== "Tab" && fromList(event)) picked();
   }
 
   function onHover(event: PointerEvent) {
@@ -53,9 +66,13 @@ export function cycleTabs(root: HTMLElement): () => void {
     update();
   }
 
+  // A press leaves focus on the tab, which must not hold the rotation.
   function onFocus(event: FocusEvent) {
+    const at = event.type === "focusin" ? event.target : event.relatedTarget;
     focused =
-      event.type === "focusin" || root.contains(event.relatedTarget as Node);
+      at instanceof Element &&
+      root.contains(at) &&
+      at.matches(":focus-visible");
     update();
   }
 
