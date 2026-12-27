@@ -47,6 +47,7 @@ const ENTRIES = {
   "reply-bar": "packages/ui/src/reply-bar.ts",
   "pill-slider": "packages/ui/src/pill-slider.ts",
   "status-picker": "packages/ui/src/status-picker.ts",
+  "voice-recorder": "packages/ui/src/voice-recorder.ts",
   ink: "packages/ui/src/ink.ts",
   "vue-dialog": "scripts/size-entries/vue-dialog.ts",
 };
