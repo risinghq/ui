@@ -81,6 +81,7 @@
     "./progress-steps-button": "./packages/ui/src/progress-steps-button.ts",
     "./confirm-button": "./packages/ui/src/confirm-button.ts",
     "./reply-bar": "./packages/ui/src/reply-bar.ts",
+    "./pill-slider": "./packages/ui/src/pill-slider.ts",
     "./theme.css": "./packages/theme/src/index.css",
     "./theme/shell": "./packages/theme/src/shell.ts",
     "./theme/prefs": "./packages/theme/src/prefs.ts",

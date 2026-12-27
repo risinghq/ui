@@ -1,5 +1,10 @@
+---
+parts: [Slider, PillSlider]
+---
+
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/slider/basic.tsx";
+import Pill from "../../src/solid/demos/slider/pill.tsx";
 import Steps from "../../src/solid/demos/slider/steps.tsx";
 
 ## Value
@@ -18,3 +23,42 @@ A slider sets a value by pointer or arrow keys, from 0 to 100 unless `min` and
 <Live name="slider/steps">
   <Steps client:load />
 </Live>
+
+## The value inside the slider
+
+`PillSlider` writes the value in words on its filled part. The pill follows the
+pointer between two values and settles on the nearest one when it is let go. The
+part of the text that changes rolls up as the value rises, and down as it falls.
+
+<Live name="slider/pill">
+  <Pill client:load />
+</Live>
+
+`format` writes a value as text, and a screen reader hears the same text.
+`onValueChange` runs at each new value of a drag. `onValueCommit` runs once,
+when the pointer lets go. Use it to save.
+
+A native `<input type="range">` takes the input, so the arrow keys, Home, End
+and a form's `name` work as usual. Pick it for a short scale whose values read
+well as words. For a scale of many values, `Slider` has the room.
+
+These tokens set its look, on the slider or on anything around it.
+
+| Token                    | Default           | Sets                                     |
+| ------------------------ | ----------------- | ---------------------------------------- |
+| `--pill-slider-width`    | `14.6em`          | The width, never more than its container |
+| `--pill-slider-height`   | `3.1em`           | The height, which the parts below follow |
+| `--pill-slider-inset`    | `0.078` of height | The track seen around the pill           |
+| `--pill-slider-radius`   | half the height   | The track's corners; the pill's follow   |
+| `--pill-slider-padding`  | `0.286` of height | The room before the text and at the grip |
+| `--pill-slider-grip`     | `0.055` of height | The grip's width                         |
+| `--pill-slider-size`     | `var(--text-sm)`  | The text size                            |
+| `--pill-slider-bg`       | a tint of `--fg`  | The track                                |
+| `--pill-slider-fill`     | `var(--primary)`  | The pill                                 |
+| `--pill-slider-fg`       | `--on-primary`    | The pill's text and grip                 |
+| `--pill-slider-end-fg`   | `--fg-muted`      | The last value, at the far end           |
+| `--pill-slider-shadow`   | a soft shadow     | A `filter` value; `none` removes it      |
+| `--pill-slider-follow`   | `120ms`           | How far the pill trails the pointer      |
+| `--pill-slider-duration` | `300ms`           | How long it takes to settle              |
+| `--pill-slider-ease`     | `var(--ease-out)` | How it settles                           |
+| `--pill-slider-roll`     | `220ms`           | How long a digit takes to change         |

@@ -1,0 +1,242 @@
+/* The look of PillSlider. @risinghq/ui/pill-slider sets --at on the root, from
+   0 to 1, --small, the width of the smallest pill, data-dragging while the pill
+   follows a pointer, and data-falling while the value goes down.
+
+   The pill is as wide as the track and a clip-path cuts it to its length, so a
+   drag moves nothing else. One number, --pill-slider-place, runs from the old
+   place to the new, and the clip, the grip and the far label all read it.
+
+   A site sets the --pill-slider-* tokens on the slider or on anything around
+   it. The rules read them through the --_ names, which hold the defaults. */
+@import "./letters.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --pill-slider-place {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="pill-slider"] {
+    --_height: var(--pill-slider-height, 3.1em);
+    --_inset: var(--pill-slider-inset, calc(var(--_height) * 0.078));
+    --_inner: calc(var(--_height) - var(--_inset) * 2);
+    --_radius: var(--pill-slider-radius, calc(var(--_height) / 2));
+    --_edge: var(--pill-slider-padding, calc(var(--_height) * 0.286));
+    --_grip: var(--pill-slider-grip, calc(var(--_height) * 0.055));
+    --_bg: var(
+      --pill-slider-bg,
+      light-dark(
+        color-mix(in oklch, var(--fg) 7%, var(--surface)),
+        color-mix(in oklch, var(--fg) 16%, var(--surface))
+      )
+    );
+    --_fill: var(--pill-slider-fill, var(--primary));
+    --_fg: var(--pill-slider-fg, var(--on-primary));
+    --_small: min(var(--small, 38%), 100%);
+    /* What the pill still lacks to fill the track. */
+    --_rest: calc((1 - var(--pill-slider-place)) * (100% - var(--_small)));
+    --_time: var(--pill-slider-duration, 300ms);
+    --_ease: var(--pill-slider-ease, var(--ease-out));
+    --_clip: inset(
+      0 var(--_rest) 0 0 round calc(var(--_radius) - var(--_inset))
+    );
+    --letters-time: var(--pill-slider-roll, 220ms);
+    --letters-slide: var(--pill-slider-roll, 220ms);
+    --pill-slider-place: var(--at, 0);
+    position: relative;
+    display: grid;
+    box-sizing: border-box;
+    inline-size: var(--pill-slider-width, 14.6em);
+    max-inline-size: 100%;
+    block-size: var(--_height);
+    padding: var(--_inset);
+    border-radius: var(--_radius);
+    background: var(--_bg);
+    font-size: var(--pill-slider-size, var(--text-sm));
+    font-weight: var(--label-weight);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: --pill-slider-place var(--_time) var(--_ease);
+
+    & > * {
+      grid-area: 1 / 1;
+      min-inline-size: 0;
+    }
+
+    &[data-dragging] {
+      --_time: var(--pill-slider-follow, 120ms);
+    }
+
+    &[data-falling] {
+      --letters-rise: -0.55em;
+    }
+
+    &:has(:focus-visible) {
+      box-shadow: var(--focus-ring);
+    }
+
+    &:has(:disabled) {
+      opacity: 0.5;
+    }
+  }
+
+  [data-slot="pill-slider-end"] {
+    place-self: center end;
+    padding-inline-end: calc(var(--_edge) - var(--_inset));
+    color: var(--pill-slider-end-fg, var(--fg-muted));
+    opacity: calc(1 - var(--pill-slider-place));
+    unicode-bidi: plaintext;
+  }
+
+  [data-slot="pill-slider-fill"] {
+    display: grid;
+    filter: var(
+      --pill-slider-shadow,
+      drop-shadow(0 0.15em 0.35em rgb(0 0 0 / 0.16))
+    );
+  }
+
+  [data-slot="pill-slider-pill"] {
+    display: grid;
+    align-items: center;
+    justify-items: start;
+    padding-inline-start: var(--_edge);
+    background: var(--_fill);
+    /* The box snaps to whole pixels and its clip does not, which would cut the
+       round ends flat. */
+    box-shadow: 0 0 0 1px var(--_fill);
+    color: var(--_fg);
+    clip-path: var(--_clip);
+  }
+
+  /* As wide as the pill can be, so that a share of it is a share of the pill. */
+  [data-slot="pill-slider-grip"] {
+    display: grid;
+    place-items: center end;
+    translate: calc(var(--_rest) * -1) 0;
+    pointer-events: none;
+
+    &::before {
+      content: "";
+      inline-size: var(--_grip);
+      block-size: calc(var(--_height) * 0.29);
+      margin-inline-end: var(--_edge);
+      border-radius: var(--_grip);
+      background: var(--_fg);
+      opacity: 0.65;
+      transition:
+        opacity var(--duration-fast) var(--ease-out),
+        scale var(--duration-fast) var(--ease-out);
+    }
+  }
+
+  [data-slot="pill-slider"]:dir(rtl) {
+    --_clip: inset(
+      0 0 0 var(--_rest) round calc(var(--_radius) - var(--_inset))
+    );
+
+    & [data-slot="pill-slider-grip"] {
+      translate: var(--_rest) 0;
+    }
+  }
+
+  [data-slot="pill-slider-size"] {
+    display: grid;
+    place-self: start;
+    padding-inline: var(--_edge)
+      calc(var(--_edge) + var(--_grip) + var(--_height) * 0.19);
+    visibility: hidden;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  /* The thumb is as wide as the smallest pill, so the browser's own drag puts
+     the pill's end where the pointer took it. */
+  [data-slot="pill-slider"] > input {
+    --_thumb: min(var(--small, 5em), 100%);
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &::-webkit-slider-runnable-track {
+      block-size: 100%;
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: var(--_thumb);
+      block-size: 100%;
+    }
+
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      inline-size: var(--_thumb);
+      block-size: 100%;
+      border: 0;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="pill-slider"]:has(:enabled:hover)
+      [data-slot="pill-slider-grip"]::before {
+      opacity: 0.85;
+    }
+  }
+
+  [data-slot="pill-slider"]:has(:enabled:active)
+    [data-slot="pill-slider-grip"]::before {
+    opacity: 1;
+    scale: 1 1.2;
+  }
+
+  /* The pill still follows the pointer, at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root [data-slot="pill-slider"][data-slot] {
+      --_time: 0s;
+    }
+  }
+
+  :root[data-motion="off"] [data-slot="pill-slider"][data-slot] {
+    --_time: 0s;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="pill-slider"] {
+      --_bg: Canvas;
+      --_fill: Highlight;
+      --_fg: HighlightText;
+      --pill-slider-end-fg: CanvasText;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+
+      &:has(:focus-visible) {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot="pill-slider-pill"],
+    [data-slot="pill-slider-grip"] {
+      forced-color-adjust: none;
+    }
+  }
+}
