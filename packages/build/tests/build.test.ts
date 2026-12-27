@@ -92,6 +92,17 @@ describe("uiVisitor", () => {
     );
   });
 
+  it("keeps a utility class when the content holds each of its words", () => {
+    const css = `
+      .sm\\:hover\\:mt-2 { margin: 0 }
+      .bg-fg\\/90 { color: red }
+      .sm\\:hover\\:mt-4 { margin: 1px }
+    `;
+    expect(compile(css, {}, `<p class="sm:hover:mt-2 bg-fg/90">`)).toBe(
+      ".sm\\:hover\\:mt-2{margin:0}.bg-fg\\/90{color:red}",
+    );
+  });
+
   it("keeps a slot whose name a script joins from a component and a part", () => {
     const css = `
       [data-slot="command-item-icon"] { color: red }

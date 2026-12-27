@@ -76,6 +76,9 @@ const declare = (booleans: readonly string[]) =>
  * as true. The render places class, style and listeners itself, so Vue must
  * not copy them onto the root a second time.
  */
+// The annotation lets a bundler drop a component no page imports. It only
+// counts as a comment of its own, not inside the one above.
+/* @__NO_SIDE_EFFECTS__ */
 export function component<P>(
   render: (props: P, ctx: Omit<SetupContext, "expose">) => VNodeChild,
   booleans: readonly string[] = [],
@@ -92,6 +95,7 @@ export function component<P>(
  * them current; call it in the render or a handler. Attributes are not
  * reactive, so derive from them in the render rather than in a watch.
  */
+/* @__NO_SIDE_EFFECTS__ */
 export function stateful<P>(
   name: string,
   setup: (props: () => P, ctx: SetupContext) => () => VNodeChild,
@@ -107,6 +111,7 @@ export function stateful<P>(
 }
 
 /** An element that renders its tag with a data-slot and its default slot. */
+/* @__NO_SIDE_EFFECTS__ */
 export const slotted = (tag: string, slot: string) =>
   component<Attrs>((props, { slots }) =>
     h(tag, { ...props, "data-slot": slot }, slots.default?.()),

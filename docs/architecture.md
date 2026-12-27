@@ -193,7 +193,8 @@ sheets of one build against the words the build uses, plus the `var()` reads of
 the other sheets, so a property one sheet sets and another reads stays. The
 words of a page's markup are tag names, attribute names, attribute values other
 than URLs and prose such as `alt` or `title`, and inline scripts and styles.
-Text between tags does not count.
+Text between tags does not count. A class with characters no word has, such as
+`sm:hover:mt-2`, stays when the build uses each of its words.
 
 Two exports add the words and decide when to prune. With `prefs: true` each puts
 the script that restores the saved colour scheme in the `<head>` of every page:

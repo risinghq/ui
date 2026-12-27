@@ -43,6 +43,7 @@ const ENTRIES = {
   "confirm-button": "packages/ui/src/confirm-button.ts",
   "reply-bar": "packages/ui/src/reply-bar.ts",
   ink: "packages/ui/src/ink.ts",
+  "vue-dialog": "scripts/size-entries/vue-dialog.ts",
 };
 
 async function measure(entry: string): Promise<number> {

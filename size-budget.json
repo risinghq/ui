@@ -28,5 +28,6 @@
   "progress-button": 1966,
   "confirm-button": 1230,
   "reply-bar": 943,
-  "ink": 3478
+  "ink": 3478,
+  "vue-dialog": 64321
 }
