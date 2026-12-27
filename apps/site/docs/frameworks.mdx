@@ -4,6 +4,7 @@ lead: own
 
 import ReactFluid from "../src/react/FluidDemo.tsx";
 import { FluidDemo as SolidFluid } from "../src/solid/FluidDemo.tsx";
+import VueFluid from "../src/vue/FluidDemo.ts";
 
 <div class="lead">
   One runtime pauses each scene off screen, holds a still frame under reduced
@@ -39,3 +40,55 @@ const [phrase, setPhrase] = useState("Hello");
 
 <Fluid phrase={phrase} wave={0.41} aria-label="A fluid gradient" />;
 ```
+
+## Vue
+
+<div class="demo-slot">
+  <VueFluid client:visible />
+</div>
+
+```vue
+<script setup>
+import { Fluid } from "@risinghq/ui/vue/fluid";
+import { ref } from "vue";
+
+const phrase = ref("Hello");
+</script>
+
+<template>
+  <Fluid :phrase="phrase" :wave="0.41" aria-label="A fluid gradient" />
+</template>
+```
+
+A Vue component takes the props of its Solid twin. Children go in the default
+slot, and a named slot fills the prop of its name. `v-model` binds a field's
+value, and `v-model:open` a dialog's state:
+
+```vue
+<script setup>
+import { Button } from "@risinghq/ui/vue/button";
+import { Dialog } from "@risinghq/ui/vue/overlay";
+import { ref } from "vue";
+
+const open = ref(false);
+</script>
+
+<template>
+  <Dialog v-model:open="open" trigger="Delete" title="Delete the invoice?">
+    <p>The customer keeps their copy.</p>
+    <template #actions>
+      <Button variant="danger" @click="open = false">Delete</Button>
+    </template>
+  </Dialog>
+</template>
+```
+
+### Not in Vue yet
+
+Vue has every effect and most components. These files are in Solid and React
+only: `art`, `audio`, `board`, `calendar`, `canvas`, `card-fan`, `chart`,
+`chat`, `code`, `color-field`, `comparison`, `confirm-button`, `contents`,
+`date-field`, `docs`, `fade-carousel`, `feedback`, `flow`, `ink`, `lanes`,
+`map`, `measured-marquee`, `navigation-menu`, `progress-button`, `reply-bar`,
+`resizable`, `run-card`, `stepper`, `time-field`, `timeline`, `tree`, `video`,
+`video-player`, `wall-calendar`, `waterfall`, `world-clock`.

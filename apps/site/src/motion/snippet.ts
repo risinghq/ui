@@ -5,6 +5,7 @@ import type { Effect } from "./effects.ts";
 export const FRAMEWORKS = [
   ["solid", "Solid"],
   ["react", "React"],
+  ["vue", "Vue"],
   ["vanilla", "TypeScript"],
 ] as const;
 
@@ -21,15 +22,25 @@ function object(options: Record<string, unknown>): string {
 }
 
 // String props stay plain attributes; every other value is an expression.
-const attr = (k: string, v: unknown): string =>
-  typeof v === "string" ? `${k}=${literal(v)}` : `${k}={${literal(v)}}`;
+type Attribute = (key: string, value: unknown) => string;
+
+const jsxAttribute: Attribute = (key, value) =>
+  typeof value === "string"
+    ? `${key}=${literal(value)}`
+    : `${key}={${literal(value)}}`;
+
+const vueAttribute: Attribute = (key, value) =>
+  typeof value === "string"
+    ? `${key}="${value.replaceAll('"', "&quot;")}"`
+    : `:${key}='${literal(value).replaceAll("'", "&#39;")}'`;
 
 function tag(
   name: string,
   options: Record<string, unknown>,
   children: string | null,
+  attribute: Attribute,
 ): string {
-  const attrs = Object.entries(options).map(([k, v]) => attr(k, v));
+  const attrs = Object.entries(options).map(([k, v]) => attribute(k, v));
   const inline = `<${name}${attrs.map((a) => ` ${a}`).join("")}`;
   const open =
     inline.length <= 60
@@ -62,8 +73,20 @@ import { ${name} } from "@risinghq/ui/${name}";
 mount(${name}, canvas${opts ? `, ${opts}` : ""});`;
   }
 
-  const from = `@risinghq/ui/${framework}/${name}`;
-  return `import { ${component} } from "${from}";
+  const statement = `import { ${component} } from "@risinghq/ui/${framework}/${name}";`;
 
-${tag(component, options, children)}`;
+  if (framework === "vue") {
+    const markup = tag(component, options, children, vueAttribute);
+    return `<script setup>
+${statement}
+</script>
+
+<template>
+  ${markup.replaceAll("\n", "\n  ")}
+</template>`;
+  }
+
+  return `${statement}
+
+${tag(component, options, children, jsxAttribute)}`;
 }

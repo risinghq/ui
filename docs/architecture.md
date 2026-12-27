@@ -4,11 +4,11 @@ The repository root is one package, `@risinghq/ui`, published to npm. Projects
 install it with `bun add @risinghq/ui`. Its [`package.json`](../package.json)
 maps each import path to source:
 
-| Path                                           | Import path                                                                                                     | Holds                                                                                                       |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`packages/ui`](../packages/ui)                | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/engraving`, `/shot`, `/walkthrough`, `/chart`, `/cycle` | The scene runtime, the shared WebGL2 context, the scenes, the walkthrough behaviour and the chart geometry. |
-| [`packages/solid`](../packages/solid), `react` | `@risinghq/ui/solid`, `/solid/<file>` and the same for React                                                    | One adapter per framework, with a component per scene.                                                      |
-| [`packages/theme`](../packages/theme)          | `@risinghq/ui/theme.css`, `/theme/<file>`                                                                       | The design tokens, base element styles, component styles, Tailwind map.                                     |
+| Path                                                  | Import path                                                                                                     | Holds                                                                                                       |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`packages/ui`](../packages/ui)                       | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/engraving`, `/shot`, `/walkthrough`, `/chart`, `/cycle` | The scene runtime, the shared WebGL2 context, the scenes, the walkthrough behaviour and the chart geometry. |
+| [`packages/solid`](../packages/solid), `react`, `vue` | `@risinghq/ui/solid`, `/solid/<file>` and the same for React and Vue                                            | One adapter per framework, with a component per scene.                                                      |
+| [`packages/theme`](../packages/theme)                 | `@risinghq/ui/theme.css`, `/theme/<file>`                                                                       | The design tokens, base element styles, component styles, Tailwind map.                                     |
 
 The package exports TypeScript and CSS source; the consumer's build compiles it.
 The `./build` and `./vite` entries are the exception: they run in Node from the
@@ -100,8 +100,8 @@ layer, and `rising-tokens` comes after it and wins.
 [@ui-sdk](https://github.com/vercel-labs/ui) components in the
 `rising-components` layer. @ui-sdk gives every part a `data-slot` attribute and
 its state as `data-*` attributes (`data-checked`, `data-open`,
-`data-highlighted`) the same way in each framework, so one file styles the Solid
-and React components. The file imports
+`data-highlighted`) the same way in each framework, so one file styles the
+Solid, React and Vue components. The file imports
 [`sdk.css`](../packages/theme/src/sdk.css), the library's own styles for every
 part, into the `rising-sdk` layer, which sits after `rising-base` so the reset's
 zero margins never beat a component rule.
@@ -324,10 +324,11 @@ removed later, takes its default through `resolveOptions` in
 remounts the scene when it changes. On the server each component renders a bare
 canvas marked with `data-scene`, and each package's `tests/ssr` test checks it.
 
-| Package              | Entry                                          | Builds a component with                                 |
-| -------------------- | ---------------------------------------------- | ------------------------------------------------------- |
-| `@risinghq/ui/solid` | [`index.tsx`](../packages/solid/src/index.tsx) | `sceneComponent(scene)`, on the `createScene` primitive |
-| `@risinghq/ui/react` | [`index.tsx`](../packages/react/src/index.tsx) | `sceneComponent(scene)`, on the `useScene` hook         |
+| Package              | Entry                                          | Builds a component with                                     |
+| -------------------- | ---------------------------------------------- | ----------------------------------------------------------- |
+| `@risinghq/ui/solid` | [`index.tsx`](../packages/solid/src/index.tsx) | `sceneComponent(scene)`, on the `createScene` primitive     |
+| `@risinghq/ui/react` | [`index.tsx`](../packages/react/src/index.tsx) | `sceneComponent(scene)`, on the `useScene` hook             |
+| `@risinghq/ui/vue`   | [`index.ts`](../packages/vue/src/index.ts)     | `sceneComponent(scene)`, with props typed from the defaults |
 
 Each package has one entry per effect: `./fluid` exports `Fluid`, `./ascii`
 exports `Ascii` and `./shot` exports [`Shot`](#shot).
@@ -343,7 +344,8 @@ import { Fluid } from "@risinghq/ui/solid/fluid";
 `bun run typecheck` runs two checks, because each framework types its JSX
 differently:
 
-- `tsc` on [`tsconfig.json`](../tsconfig.json): the core, React and the site.
+- `tsc` on [`tsconfig.json`](../tsconfig.json): the core, React, Vue and the
+  site.
 - `tsc -p` [`tsconfig.solid.json`](../tsconfig.solid.json): Solid, whose JSX
   compiles against `@solidjs/web`.
 
@@ -352,14 +354,26 @@ the node environment so Solid resolves its server build.
 
 ### Shell, layout and element components
 
-`@risinghq/ui/solid` and `@risinghq/ui/react` render the shells and primitives
-of `@risinghq/ui/theme.css` as components. Each one renders the markup the CSS
+`@risinghq/ui/solid`, `/react` and `/vue` render the shells and primitives of
+`@risinghq/ui/theme.css` as components. Each one renders the markup the CSS
 documents, passes native attributes through and merges `class` (`className` in
 React), so a page composes the frame from parts. The table links the Solid
 files; [`packages/react/src`](../packages/react/src) holds a file of the same
 name with the same exports and props. `LogoRow` takes each child as one logo,
 and `SidebarLink` takes a `label` string, which is also its tooltip on the
-collapsed rail:
+collapsed rail.
+
+The Vue files are render functions in plain `.ts`, so `tsc` checks them with no
+`.vue` compiler. [`component.ts`](../packages/vue/src/component.ts) gives each
+one its props, takes children from the default slot, and lets a named slot fill
+the prop of its name. `LogoRow` takes a `logos` array there.
+
+Vue has the parts its projects use, not all of them.
+[`scripts/vue-parts.ts`](../scripts/vue-parts.ts), part of `bun run lint`, fails
+when a Vue file lacks a part that Solid and React both export, or when a file
+Vue does not have is missing from the list on `/frameworks/`.
+[`vue-parity.test.tsx`](../packages/solid/tests/vue-parity.test.tsx) compares
+the markup of the two.
 
 | Entry                                                                      | Exports                                                                                                                                                                                                                                                                                                |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -606,8 +620,8 @@ sticky stage in two columns, and stack them when the container is narrower than
 ## The site
 
 [`apps/site`](../apps/site) is a static Astro build.
-[`astro.config.ts`](../apps/site/astro.config.ts) adds MDX and the Solid and
-React renderers. React compiles `src/react/` and `packages/react`; Solid
+[`astro.config.ts`](../apps/site/astro.config.ts) adds MDX and the Solid, React
+and Vue renderers. React compiles `src/react/` and `packages/react`; Solid
 compiles `src/solid/`, `examples/`, `packages/solid` and the JSX that
 `@ui-sdk/solid` ships under its `solid` export condition, which the server build
 bundles in place of the browser build.
@@ -678,9 +692,10 @@ The pages under `/layout/`, `/blocks/`, `/elements/`, `/motifs/`, `/motion/` and
 
 `/frameworks/` holds one island per adapter. Each renders the fluid scene in a
 `.demo-stage` with a phrase field bound to that framework's state:
-[`src/solid/FluidDemo.tsx`](../apps/site/src/solid/FluidDemo.tsx) and
-[`src/react/FluidDemo.tsx`](../apps/site/src/react/FluidDemo.tsx). `/solid/` and
-`/react/` redirect to its sections.
+[`src/solid/FluidDemo.tsx`](../apps/site/src/solid/FluidDemo.tsx),
+[`src/react/FluidDemo.tsx`](../apps/site/src/react/FluidDemo.tsx) and
+[`src/vue/FluidDemo.ts`](../apps/site/src/vue/FluidDemo.ts). `/solid/`,
+`/react/` and `/vue/` redirect to its sections.
 
 The Worker in [`wrangler.jsonc`](../wrangler.jsonc) serves `apps/site/dist` as
 static assets on ui.rising.sh.

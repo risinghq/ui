@@ -8,7 +8,7 @@ type Sources = Record<string, string>;
 function modules(sources: Sources) {
   const found = new Map<string, string>();
   for (const [path, source] of Object.entries(sources)) {
-    const module = path.slice(path.lastIndexOf("/") + 1, -".tsx".length);
+    const module = path.slice(path.lastIndexOf("/") + 1, path.lastIndexOf("."));
     for (const [, name, list] of source.matchAll(
       /^export (?:(?:function|const) (\w+)|\{([^}]*)\}(?: from "[^"]+")?;)/gm,
     ))
@@ -27,6 +27,15 @@ const SOLID = modules(
 );
 const REACT = modules(
   import.meta.glob<string>("../../../../packages/react/src/*.tsx", {
+    eager: true,
+    query: "?raw",
+    import: "default",
+  }),
+);
+
+// Vue has some of the parts: frameworks.mdx lists the files it lacks.
+const VUE = modules(
+  import.meta.glob<string>("../../../../packages/vue/src/*.ts", {
     eager: true,
     query: "?raw",
     import: "default",
@@ -62,13 +71,15 @@ export function importsOf(e: Entry): string | undefined {
     byModule.set(module, [...(byModule.get(module) ?? []), part]);
   }
 
-  const blocks = (["solid", "react"] as const).map((framework) =>
+  const inVue = parts.every((part) => VUE.get(part) === SOLID.get(part));
+  const frameworks = ["solid", "react", ...(inVue ? ["vue"] : [])];
+  const blocks = frameworks.map((framework) =>
     [...byModule]
       .map(([module, names]) =>
         statement(names, `@risinghq/ui/${framework}/${module}`),
       )
       .join("\n"),
   );
-  // Two one-line statements sit together; longer blocks need the gap.
+  // One-line statements sit together; longer blocks need the gap.
   return blocks.join(blocks[0]!.includes("\n") ? "\n\n" : "\n");
 }
