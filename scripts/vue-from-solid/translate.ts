@@ -39,9 +39,11 @@ const HELPERS = new Set([
 /** A part that calls one of these keeps state between two renders. */
 const STATE = /\b(create[A-Z]\w+|useContext|onSettled)\b/;
 
-const TYPES: Record<string, string> = {
-  "JSX.Element": "Child",
+/** Solid's types that Vue has under another name. */
+const VUE_TYPES: Record<string, string> = {
   "JSX.CSSProperties": "CSSProperties",
+  "JSX.ButtonHTMLAttributes": "ButtonHTMLAttributes",
+  "JSX.VideoHTMLAttributes": "VideoHTMLAttributes",
 };
 
 const ATTRIBUTES: Record<string, string> = {
@@ -244,29 +246,35 @@ export function translate(
 
   function propsOf(node: Node, skip: string[], key?: string): string {
     const tag = tagOf(node.openingElement.name);
-    const parts = key ? [`key: ${key}`] : [];
-    for (const item of node.openingElement.attributes as Node[]) {
-      if (item.type === "JSXSpreadAttribute") {
-        parts.push(`...${spread(item.argument)}`);
-        continue;
-      }
-      if (item.name.type !== "JSXIdentifier")
-        fail(item, "a namespaced attribute");
-      const name: string = item.name.name;
-      if (skip.includes(name)) continue;
-      const written = isElement(tag) ? eventOf(name) : propOf(name);
-      owner = isElement(tag) && /^on[A-Z]/.test(name) ? tag : "";
-      const value = valueOf(item);
-      owner = "";
-      // Vue hands a caller's ref the component, so there is none to pass on.
-      if (value === "props.ref") continue;
-      if (name === "ref") {
-        fromPart.add("elementRef");
-        parts.push(`ref: elementRef(${value})`);
-      } else
-        parts.push(written === value ? value : `${keyOf(written)}: ${value}`);
+    const parts = (node.openingElement.attributes as Node[])
+      .filter((item) => !skip.includes(item.name?.name))
+      .map((item) => propFrom(item, tag));
+    if (key) parts.unshift(`key: ${key}`);
+
+    const written = parts.filter(Boolean);
+    return written.length ? `{ ${written.join(", ")} }` : "null";
+  }
+
+  /** One attribute of `tag` as a prop, or nothing when Vue needs none. */
+  function propFrom(item: Node, tag: string): string | undefined {
+    if (item.type === "JSXSpreadAttribute")
+      return `...${spread(item.argument)}`;
+    if (item.name.type !== "JSXIdentifier")
+      return fail(item, "a namespaced attribute");
+
+    const name: string = item.name.name;
+    owner = isElement(tag) && /^on[A-Z]/.test(name) ? tag : "";
+    const value = valueOf(item);
+    owner = "";
+
+    // Vue hands a caller's ref the component, so there is none to pass on.
+    if (value === "props.ref") return undefined;
+    if (name === "ref") {
+      fromPart.add("elementRef");
+      return `ref: elementRef(${value})`;
     }
-    return parts.length ? `{ ${parts.join(", ")} }` : "null";
+    const written = isElement(tag) ? eventOf(name) : propOf(name);
+    return written === value ? value : `${keyOf(written)}: ${value}`;
   }
 
   function childrenList(nodes: Node[]): string[] {
@@ -654,16 +662,20 @@ export function translate(
       seen.add(name);
       return readType(types.get(name), found, seen);
     }
-    if (node.type !== "TSTypeLiteral") return;
-    for (const member of node.members as Node[]) {
-      const name: string = member.key.name ?? member.key.value;
-      const type = member.typeAnnotation ? text(member.typeAnnotation) : "";
-      found.names.add(name);
-      if (member.optional) found.optional.add(name);
-      if (/\bboolean\b/.test(type) && !/=>/.test(type))
-        found.booleans.add(name);
-      if (/JSX\.Element/.test(type) && !/=>/.test(type)) found.markup.add(name);
-    }
+    if (node.type === "TSTypeLiteral")
+      for (const member of node.members as Node[]) readMember(member, found);
+  }
+
+  function readMember(member: Node, found: Part) {
+    const name: string = member.key.name ?? member.key.value;
+    const type = member.typeAnnotation ? text(member.typeAnnotation) : "";
+    const isCallback = type.includes("=>");
+
+    found.names.add(name);
+    if (member.optional) found.optional.add(name);
+    if (isCallback) return;
+    if (/\bboolean\b/.test(type)) found.booleans.add(name);
+    if (type.includes("JSX.Element")) found.markup.add(name);
   }
 
   const omitted = (omission: Node): string[] =>
@@ -875,28 +887,37 @@ export function translate(
   function typeReference(node: Node): string {
     const name = text(node.typeName);
     const [argument] = (node.typeArguments?.params ?? []) as Node[];
+
     const limit = limits.get(name);
     if (limit) return limit;
     if (name === "Attrs" && isAttrs(types.get(name))) return attrs();
-    if (TYPES[name]) {
-      if (TYPES[name] === "Child") fromComponent.add("Child");
-      else vue(TYPES[name]!);
-      return TYPES[name]!;
-    }
+    if (name.startsWith("JSX.")) return jsxType(node, name);
+
     if (name === "ParentProps") return argument ? write(argument) : "object";
     if (name === "Accessor" && isSlotType) return write(argument!);
     if (name === "Accessor") return `(() => ${write(argument!)})`;
+    if (name === "ComponentProps") return propsType(argument!);
+    return copy(node);
+  }
+
+  function jsxType(node: Node, name: string): string {
     if (name === "JSX.HTMLAttributes") return attrs();
-    if (name === "JSX.ButtonHTMLAttributes") return vue("ButtonHTMLAttributes");
-    if (name === "JSX.VideoHTMLAttributes") return vue("VideoHTMLAttributes");
-    if (name.startsWith("JSX.")) fail(node, `the type ${name}`);
-    if (name !== "ComponentProps") return copy(node);
-    if (argument!.type === "TSTypeQuery") {
-      fromComponent.add("PropsOf");
-      return `PropsOf<${text(argument!)}>`;
+    if (name === "JSX.Element") {
+      fromComponent.add("Child");
+      return "Child";
     }
-    const tag = argument!.literal.value as string;
-    return ATTRIBUTES[tag] ? vue(ATTRIBUTES[tag]) : attrs();
+    const type = VUE_TYPES[name];
+    return type ? vue(type) : fail(node, `the type ${name}`);
+  }
+
+  /** The props of a component, or the attributes of an element. */
+  function propsType(target: Node): string {
+    if (target.type === "TSTypeQuery") {
+      fromComponent.add("PropsOf");
+      return `PropsOf<${text(target)}>`;
+    }
+    const type = ATTRIBUTES[target.literal.value];
+    return type ? vue(type) : attrs();
   }
 
   /** A short name for an element's attributes, which Vue's helper has too. */
