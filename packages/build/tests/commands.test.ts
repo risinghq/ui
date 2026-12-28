@@ -303,6 +303,31 @@ describe("ui look", () => {
     ]);
   }, 60_000);
 
+  it("names a box whose corner does not follow the box around it", async () => {
+    const { file, out } = built(`
+      <style>
+        section { position: relative; width: 300px; height: 100px; margin: 10px; border-radius: 20px; background: #ddd; }
+        div { position: absolute; inset: 8px; background: #fff; }
+      </style>
+      <p>Boxes in boxes</p>
+      <section><div class="round" style="border-radius:20px"></div></section>
+      <section><div class="square"></div></section>
+      <section><div class="matched" style="border-radius:12px"></div></section>
+      <section><div class="pill" style="border-radius:99px"></div></section>
+      <section><div class="uneven" style="inset:8px 30px"></div></section>
+      <section><div class="deep" style="inset:24px"></div></section>
+      <section><div class="flush" style="inset:0;border-radius:20px"></div></section>
+      <section><div class="badge" style="inset:-8px -8px auto auto;width:24px;height:24px"></div></section>`);
+    const { lines } = await run("look", file, "--out", out);
+
+    const onDesk = lines
+      .filter((line) => line.includes(" desk: "))
+      .map((line) => line.replace(`${file} desk: `, ""));
+    expect(onDesk).toEqual([
+      "a corner that does not follow the box around it: .round in section is 20 px, 12 px fits; .square in section is 0 px, 12 px fits; use data-nest or var(--radius-inner)",
+    ]);
+  }, 60_000);
+
   it("names a wide drawing squeezed onto a phone, and one that is a box", async () => {
     const { file, out } = built(`
       <style>body { margin: 0; } svg { display: block; width: 100%; }</style>
