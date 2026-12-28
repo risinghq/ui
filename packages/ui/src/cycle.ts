@@ -23,6 +23,8 @@ export type CycleOptions = {
   start?: number;
   /** Defaults to 3000. */
   clock?: CycleClock;
+  /** Whether it may run now, read again when the motion switches change. */
+  allowed?(): boolean;
   /** Shows `index`. Called only when the index changes. */
   onChange(index: number): void;
 };
@@ -32,7 +34,13 @@ type Clock = { start(): void; stop(): void };
 /** Starts the turns. Returns the teardown. */
 export function cycle(
   root: Element,
-  { count, start = 0, clock = 3000, onChange }: CycleOptions,
+  {
+    count,
+    start = 0,
+    clock = 3000,
+    allowed = () => true,
+    onChange,
+  }: CycleOptions,
 ): () => void {
   if (count < 2) return () => {};
   let index = start;
@@ -51,7 +59,7 @@ export function cycle(
 
   let running = false;
   const presence = watchPresence(root, () => {
-    if (presence.shown() === running) return;
+    if ((presence.shown() && allowed()) === running) return;
     running = !running;
     if (running) turns.start();
     else turns.stop();

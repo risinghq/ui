@@ -20,7 +20,12 @@ import { SegmentedControl, type Choice } from "./choice.ts";
 import { component, type Child } from "./component.ts";
 import { Contents } from "./contents.ts";
 import { createSignal, given, h, onSettled, part } from "./part.ts";
-import { ContextSelect, SchemeToggle, ThemeSelect } from "./prefs.ts";
+import {
+  ContextSelect,
+  MotionToggle,
+  SchemeToggle,
+  ThemeSelect,
+} from "./prefs.ts";
 import { Search } from "./search.ts";
 import {
   AppHeader,
@@ -75,6 +80,7 @@ export const DocsHeader = part<DocsHeaderProps>(
           props.contexts ? h(ContextSelect) : null,
           h(ThemeSelect),
           h(SchemeToggle),
+          h(MotionToggle),
           given(props.repository, (href) =>
             h(
               "a",

@@ -374,8 +374,13 @@
       border-color var(--duration-fast) var(--ease-out),
       box-shadow var(--duration-fast) var(--ease-out);
 
+    /* Mixed from the field's own ink, so a hint reads on any ground. */
     &::placeholder {
-      color: var(--fg-subtle);
+      color: color-mix(in oklab, currentColor 62%, transparent);
+
+      @media (prefers-contrast: more) {
+        color: var(--fg-muted);
+      }
     }
 
     /* Sizes match the buttons, so a field and its submit line up. */
@@ -1459,6 +1464,13 @@
 
     @media (width < 40rem) {
       min-width: 0;
+    }
+  }
+
+  /* The device's own setting has already stopped what MotionToggle stops. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="button"][data-motion-toggle] {
+      display: none;
     }
   }
 

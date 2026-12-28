@@ -1,7 +1,7 @@
-// The reader's look: the named theme, the colour scheme and the size context.
-// Each is an attribute on <html> and a localStorage entry, so it persists
-// across pages. The default theme, "rising", sets no attribute, and a scheme
-// left unset follows the device.
+// The reader's look: the named theme, the colour scheme, the size context and
+// whether motion is paused. Each is an attribute on <html> and a localStorage
+// entry, so it persists across pages. The default theme, "rising", sets no
+// attribute, and a scheme left unset follows the device.
 
 export const THEMES = [
   "rising",
@@ -82,12 +82,24 @@ export function setContext(context: Context) {
   save("context", context);
 }
 
-/** Restores the saved scheme, and the saved theme and size context unless
- * `theme` or `context` is false, from ?theme= and ?context= first. Inline it in a blocking script
+/** Whether the reader, or the page, has turned motion off. The device's own
+ * setting is separate; motionAllowed in motion.ts reads both. */
+export function motionPaused(): boolean {
+  return root().dataset.motion === "off";
+}
+
+export function pauseMotion(paused: boolean) {
+  if (paused) root().dataset.motion = "off";
+  else delete root().dataset.motion;
+  save("motion", paused ? "off" : "on");
+}
+
+/** Restores the saved scheme and paused motion, and the saved theme and size
+ * context unless `theme` or `context` is false, from ?theme= and ?context= first. Inline it in a blocking script
  * in <head>: a module script runs after the first paint, and the page would
  * draw once in the default look and then reflow. */
 export function prefsPrePaint({ theme = true, context = true } = {}): string {
   const themes = theme ? JSON.stringify(THEMES) : "[]";
   const contexts = context ? JSON.stringify(CONTEXTS) : "[]";
-  return `(()=>{try{var r=document.documentElement,q=new URLSearchParams(location.search),pick=function(list,key){var a=q.get(key),s=localStorage.getItem(key);return list.indexOf(a)>=0?a:list.indexOf(s)>=0?s:null};var t=pick(${themes},"theme");if(t&&t!=="rising")r.dataset.theme=t;var s=localStorage.getItem("scheme");if(s==="light"||s==="dark")r.dataset.scheme=s;var c=pick(${contexts},"context");if(c)r.dataset.context=c}catch(e){}})();`;
+  return `(()=>{try{var r=document.documentElement,q=new URLSearchParams(location.search),pick=function(list,key){var a=q.get(key),s=localStorage.getItem(key);return list.indexOf(a)>=0?a:list.indexOf(s)>=0?s:null};var t=pick(${themes},"theme");if(t&&t!=="rising")r.dataset.theme=t;var s=localStorage.getItem("scheme");if(s==="light"||s==="dark")r.dataset.scheme=s;if(localStorage.getItem("motion")==="off")r.dataset.motion="off";var c=pick(${contexts},"context");if(c)r.dataset.context=c}catch(e){}})();`;
 }

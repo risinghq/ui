@@ -1,3 +1,4 @@
+import { motionAllowed } from "@risinghq/ui";
 import { For, createSignal, onSettled } from "solid-js";
 
 import "./live.css";
@@ -46,9 +47,8 @@ export function Live() {
   const [held, setHeld] = createSignal(false);
 
   onSettled(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
-      if (held() || document.hidden) return;
+      if (held() || document.hidden || !motionAllowed()) return;
       const next = step() + 1;
       setStep(next);
       if (next === samples.length * 2) clearInterval(timer);

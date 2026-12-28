@@ -1,5 +1,5 @@
-// Controls for the reader's look: the theme, the colour scheme and the size
-// context, saved by prefs.ts. Each renders the server default, then follows the
+// Controls for the reader's look: the theme, the colour scheme, the size
+// context and paused motion, saved by prefs.ts. Each renders the server default, then follows the
 // attributes on <html>, where the pre-paint script has already put the saved
 // value.
 
@@ -9,6 +9,8 @@ import {
   getContext,
   getScheme,
   getTheme,
+  motionPaused,
+  pauseMotion,
   setContext,
   setScheme,
   setTheme,
@@ -31,7 +33,7 @@ function usePref<T>(read: () => T, fallback: T): Ref<T> {
       value.value = read();
     });
     observer.observe(document.documentElement, {
-      attributeFilter: ["data-theme", "data-context"],
+      attributeFilter: ["data-theme", "data-context", "data-motion"],
     });
   });
   onBeforeUnmount(() => observer?.disconnect());
@@ -82,6 +84,46 @@ export const ContextSelect = prefSelect(
   getContext,
   setContext,
   "app",
+);
+
+/** Stops and restarts everything on the page that moves by itself. The label
+ * stays the same, since aria-pressed says which state it is in. */
+export const MotionToggle = stateful<{ label?: string }>(
+  "MotionToggle",
+  (props) => {
+    const paused = usePref(motionPaused, false);
+    return () =>
+      h(
+        "button",
+        {
+          "data-slot": "button",
+          "data-variant": "ghost",
+          "data-size": "sm",
+          "data-motion-toggle": "",
+          type: "button",
+          "aria-label": props().label ?? "Pause motion",
+          "aria-pressed": paused.value ? "true" : "false",
+          onClick: () => pauseMotion(!paused.value),
+        },
+        [
+          h(
+            "svg",
+            {
+              viewBox: "0 0 16 16",
+              fill: "currentColor",
+              "aria-hidden": "true",
+            },
+            [
+              h("path", {
+                d: paused.value
+                  ? "M5 3v10l8-5z"
+                  : "M4 3h2.75v10H4zM9.25 3H12v10H9.25z",
+              }),
+            ],
+          ),
+        ],
+      );
+  },
 );
 
 export const SchemeToggle = () =>

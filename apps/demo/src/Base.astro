@@ -3,6 +3,7 @@ import "./brand.css";
 import "./site.css";
 import { Font } from "astro:assets";
 import { LinkButton } from "@risinghq/ui/solid/button";
+import { MotionToggle } from "@risinghq/ui/solid/prefs";
 import { SkipLink } from "@risinghq/ui/solid/shell";
 import {
   colophonHref,
@@ -96,6 +97,7 @@ const columns = [
         <div class="footer-bottom">
           <span>Tamber is not a real company. Its site is a demo of @risinghq/ui.</span>
           <a href={colophonHref}>About this demo</a>
+          <MotionToggle client:load />
         </div>
       </footer>
     </div>
