@@ -385,7 +385,7 @@
   margin: var(--space-2) var(--space-2) 0 0;
   border: 1px solid var(--border);
   border-block-end: 0;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--surface-raised);
 }
 
