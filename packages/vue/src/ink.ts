@@ -1,14 +1,16 @@
 // Written by scripts/vue-from-solid.ts from packages/solid/src/ink.tsx.
 // Change that file and run `bun run vue`.
 
-// A sheet to write on by hand, with a pen, a mouse or a finger. Painted by the
-// theme's ink.css and run by @risinghq/ui/ink.
+// An endless sheet to write on by hand, with a pen, a mouse or a finger. Painted
+// by the theme's ink.css and run by @risinghq/ui/ink.
 
 import {
   ink,
   INK_ACTIONS,
   INK_LABELS,
   INK_TOOLS,
+  INK_ZOOM_IN,
+  INK_ZOOM_OUT,
   type InkLabels,
   type InkStroke,
 } from "@risinghq/ui/ink";
@@ -105,14 +107,46 @@ export const Ink = part<InkProps>(
               ),
             ),
           ]),
-          h("div", { "data-slot": "ink-scroller" }, [
-            h("div", { "data-slot": "ink-sheet" }, [
-              h("canvas", {
-                "data-slot": "ink-canvas",
-                tabindex: "0",
-                role: "img",
-                "aria-label": props.label,
-              }),
+          h("div", { "data-slot": "ink-view" }, [
+            h("canvas", {
+              "data-slot": "ink-canvas",
+              tabindex: "0",
+              role: "img",
+              "aria-label": props.label,
+            }),
+            h("div", { "data-slot": "ink-zoom" }, [
+              h(
+                "button",
+                {
+                  type: "button",
+                  "data-slot": "ink-action",
+                  "data-action": "zoomOut",
+                  "aria-label": name("zoomOut"),
+                  title: name("zoomOut"),
+                },
+                [h(Icon, { path: INK_ZOOM_OUT })],
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  "data-slot": "ink-action",
+                  "data-action": "showAll",
+                  title: name("showAll"),
+                },
+                "100%",
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  "data-slot": "ink-action",
+                  "data-action": "zoomIn",
+                  "aria-label": name("zoomIn"),
+                  title: name("zoomIn"),
+                },
+                [h(Icon, { path: INK_ZOOM_IN })],
+              ),
             ]),
           ]),
         ],

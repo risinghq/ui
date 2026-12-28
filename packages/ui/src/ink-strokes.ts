@@ -1,8 +1,8 @@
-// The strokes of an Ink sheet: their data, their geometry and their undo stack.
-// A sheet is SHEET_WIDTH units wide at any size, so a drawing keeps its layout
-// when its pane is resized.
+// The strokes of an Ink sheet: their data, what an eraser touches and their undo
+// stack.
 
-/** A sample of a stroke: its place on the sheet, and the pressure from 0 to 1. */
+/** A sample of a stroke: its place on the sheet, and the pressure from 0 to 1.
+ * A mouse or a finger presses harder the slower it moves. */
 export type InkPoint = [x: number, y: number, pressure: number];
 
 export type InkColor = "ink" | "blue" | "red";
@@ -10,27 +10,28 @@ export type InkColor = "ink" | "blue" | "red";
 export type InkStroke = {
   color: InkColor;
   points: InkPoint[];
+  /** The zoom it was written at, 1 when missing. A line written closer is
+   * thinner on the sheet. */
+  zoom?: number;
 };
 
-export const SHEET_WIDTH = 800;
-const PEN_WIDTH = 2.4;
-/** A mouse has no pressure: browsers report 0.5, which draws PEN_WIDTH. */
-const LIGHTEST = 0.4;
+export type Bounds = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+};
 
-export const widthAt = (pressure: number) =>
-  PEN_WIDTH * (LIGHTEST + 2 * (1 - LIGHTEST) * pressure);
-
-export type Bounds = { top: number; bottom: number };
-
-export function boundsOf(stroke: InkStroke): Bounds {
-  let top = Infinity;
-  let bottom = -Infinity;
-  for (const [, y] of stroke.points) {
-    top = Math.min(top, y);
-    bottom = Math.max(bottom, y);
-  }
-  return { top: top - PEN_WIDTH, bottom: bottom + PEN_WIDTH };
-}
+/** The smallest box around every box, or null around none. */
+export const boundsAround = (all: Bounds[]): Bounds | null =>
+  all.length
+    ? all.reduce((a, b) => ({
+        left: Math.min(a.left, b.left),
+        top: Math.min(a.top, b.top),
+        right: Math.max(a.right, b.right),
+        bottom: Math.max(a.bottom, b.bottom),
+      }))
+    : null;
 
 function distanceToSegment(
   [px, py]: readonly number[],
