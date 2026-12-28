@@ -20,6 +20,7 @@
     "packages/solid/src",
     "packages/theme/src",
     "packages/ui/src",
+    "packages/vapor/src",
     "packages/vue/src",
     "skills"
   ],
@@ -124,6 +125,7 @@
       "solid": "./packages/solid/src/*.tsx",
       "default": "./packages/solid/src/*.tsx"
     },
+    "./vapor/*": "./packages/vapor/src/*.ts",
     "./vue": "./packages/vue/src/index.ts",
     "./vue/*": "./packages/vue/src/*.ts"
   },
@@ -167,6 +169,7 @@
     "@ui-sdk/react": "0.1.0-beta.26",
     "@ui-sdk/solid": "0.1.0-beta.26",
     "@ui-sdk/vue": "0.1.0-beta.26",
+    "@vitejs/plugin-vue": "^6.1.2",
     "astro": "^7.5.1",
     "lightningcss": "^1.33.0",
     "lucide": "^1.95.0",
@@ -182,6 +185,7 @@
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
     "vue": "^3.5.47",
+    "vue-vapor": "npm:vue@3.6.0-rc.21",
     "wrangler": "^4.173.1"
   },
   "peerDependencies": {

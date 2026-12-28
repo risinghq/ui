@@ -4,7 +4,7 @@
 import { fileURLToPath } from "node:url";
 
 import { chromium, type Browser, type Page } from "playwright";
-import { build } from "vite";
+import { build, type InlineConfig } from "vite";
 import { afterAll, beforeAll } from "vitest";
 
 import { vueFromSolid } from "../../../scripts/vue-from-solid/vite.ts";
@@ -21,10 +21,10 @@ declare global {
 const ADDRESS = "http://kit.test/";
 const PAGE = '<!doctype html><div id="app"></div>';
 
-async function bundle(entry: string): Promise<string> {
+async function bundle(entry: string, config: InlineConfig): Promise<string> {
   const out = await build({
     configFile: false,
-    plugins: [vueFromSolid()],
+    ...config,
     logLevel: "silent",
     define: {
       "process.env.NODE_ENV": JSON.stringify("development"),
@@ -49,13 +49,20 @@ async function bundle(entry: string): Promise<string> {
 }
 
 /** Opens a page for the tests of one file. `open()` gives each a fresh one with
- * `scene` run in it. `entry` is the file `kit` holds, beside this one. */
-export function useBrowser(entry = "fixture.ts") {
+ * `scene` run in it. `entry` is the file `kit` holds, beside this one, and
+ * `config` compiles it. */
+export function useBrowser(
+  entry = "fixture.ts",
+  config: InlineConfig = { plugins: [vueFromSolid()] },
+) {
   let browser: Browser;
   let script: string;
 
   beforeAll(async () => {
-    [browser, script] = await Promise.all([chromium.launch(), bundle(entry)]);
+    [browser, script] = await Promise.all([
+      chromium.launch(),
+      bundle(entry, config),
+    ]);
   });
   afterAll(() => browser?.close());
 

@@ -94,12 +94,15 @@ describe("uiVisitor", () => {
       .used:is(.unused, .other) { color: blue }
       .used:not(.unused) { color: green }
       [aria-pressed="true"] { color: red }
+      .used[data-v-0e2add11] { color: green }
+      .unused[data-v-0e2add11] { color: red }
       @media (width > 1px) { .unused { color: red } }
     `;
     const markup = `<button class="used other" data-slot="button" aria-pressed="true">`;
     expect(compile(css, {}, markup)).toBe(
       ".used{color:red}[data-slot=button]{color:#00f}.used.other{color:#00f}" +
-        ".used:not(.unused){color:green}[aria-pressed=true]{color:red}",
+        ".used:not(.unused){color:green}[aria-pressed=true]{color:red}" +
+        ".used[data-v-0e2add11]{color:green}",
     );
   });
 
