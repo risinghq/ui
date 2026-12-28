@@ -410,7 +410,13 @@
       box-shadow: var(--focus-ring);
     }
 
-    &:is([aria-invalid="true"], [data-invalid]) {
+    /* The browser's own checks count once the reader has left the field. A form
+       with novalidate reports its errors itself. */
+    &:is(
+      [aria-invalid="true"],
+      [data-invalid],
+      :user-invalid:not([novalidate] *)
+    ) {
       border-color: var(--danger);
     }
 
@@ -635,7 +641,7 @@
       box-shadow: var(--focus-ring);
     }
 
-    &:has(> [aria-invalid="true"]) {
+    &:has(> :is([aria-invalid="true"], :user-invalid:not([novalidate] *))) {
       border-color: var(--danger);
     }
 

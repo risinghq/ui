@@ -33,6 +33,8 @@
     font-feature-settings: var(--font-features);
     font-synthesis: none;
     line-height: var(--leading-body);
+    /* A long address or name breaks instead of widening the page. */
+    overflow-wrap: break-word;
   }
 
   /* body resolved its size from the tokens it inherits; a context below it
