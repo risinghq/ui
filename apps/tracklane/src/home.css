@@ -385,7 +385,7 @@
   margin: var(--space-2) var(--space-2) 0 0;
   border: 1px solid var(--border);
   border-block-end: 0;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--surface-raised);
 }
 
@@ -610,14 +610,15 @@
 }
 
 .bench-menu {
+  --nest-inset: var(--space-1);
+  --nest-edge: 1px;
+
   position: absolute;
   inset-block-start: -0.5rem;
   inset-inline-start: 8rem;
   display: grid;
   inline-size: 11rem;
-  padding: var(--space-1);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-card);
   background: #1c1d1f;
   box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.5);
   font-size: 0.8125rem;
@@ -628,7 +629,6 @@
     justify-content: space-between;
     min-block-size: 1.875rem;
     padding-inline: var(--space-3);
-    border-radius: var(--radius-control);
   }
 
   & > [data-selected] {

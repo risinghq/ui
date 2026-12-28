@@ -4,6 +4,11 @@
 
 @layer rising-components {
   [data-slot="waterfall"] {
+    --radius-inner: max(
+      min(var(--radius-card), var(--radius-sm)),
+      var(--radius-card) - var(--space-1) - 1px
+    );
+
     position: relative;
     display: flex;
     flex-direction: column;
@@ -21,7 +26,7 @@
     align-items: center;
     block-size: 2rem;
     padding-inline: var(--space-2);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-inner);
   }
 
   [data-slot="waterfall-header-row"] {

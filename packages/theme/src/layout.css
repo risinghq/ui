@@ -477,6 +477,21 @@
     align-items: center;
   }
 
+  /* A rounded box around other boxes, whose corners follow its own. It pads by
+     --nest-inset, rounds by --nest-radius, and takes the width of a border it
+     draws as --nest-edge. base.css rounds the children. */
+  [data-nest] {
+    --_radius: var(--nest-radius, var(--radius-card));
+    --_inset: var(--nest-inset, var(--space-2));
+    --radius-inner: max(
+      min(var(--_radius), var(--radius-sm)),
+      var(--_radius) - var(--_inset) - var(--nest-edge, 0px)
+    );
+
+    padding: var(--_inset);
+    border-radius: var(--_radius);
+  }
+
   /* As many columns as fit at --grid-min wide each. */
   .auto-grid {
     display: grid;

@@ -1,5 +1,7 @@
 import { Radii, SpaceSteps } from "@risinghq/ui/solid/docs";
 
+import Example from "../../src/shell/Example.astro";
+
 ## Spacing
 
 Space sits on a 4px grid: `--space-1` is `0.25rem` and `--space-24` is `6rem`.
@@ -57,6 +59,26 @@ All three multiply by `--radius-scale`. A theme scales every radius with
 | `--radius-chip`                                                  | `--radius-sm`                                    | A nav icon chip.                  |
 | `--radius-tab`                                                   | `0px`                                            | A tab.                            |
 | `--radius-shell`                                                 | `0px`                                            | An inset app shell's main column. |
+
+## Nested corners
+
+Two rounded boxes look concentric when the inner radius is the outer radius less
+the space between them. `data-nest` does that sum: it pads and rounds a box, and
+rounds its direct children to match. A button or another component inside keeps
+its own corners.
+
+<Example name="nested-corners" />
+
+| Property        | Default         | Sets                                                    |
+| --------------- | --------------- | ------------------------------------------------------- |
+| `--nest-radius` | `--radius-card` | The outer corners.                                      |
+| `--nest-inset`  | `--space-2`     | The padding.                                            |
+| `--nest-edge`   | `0px`           | The width of the border the box draws, if it draws one. |
+
+Menus, boards and the other surfaces that hold boxes near their edge do the same
+sum. Each one publishes the result as `--radius-inner`, so your own box inside a
+menu matches its items with `border-radius: var(--radius-inner)`. The value
+never drops below `--radius-sm`, unless the surface itself is squarer than that.
 
 ## Stacking
 
