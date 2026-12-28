@@ -738,10 +738,10 @@
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       column-gap: var(--space-4);
+    }
 
-      & > :not([data-slot="note-action"]) {
-        grid-column: 1;
-      }
+    & > :not([data-slot="note-action"]) {
+      grid-column: 1;
     }
 
     & > [data-slot="note-action"] {
