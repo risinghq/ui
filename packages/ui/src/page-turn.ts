@@ -161,9 +161,15 @@ function layerOf(pose: Pose, sheet: Sheet): 0 | 1 | 3 {
   return looseCorner < BOUND * sheet.height ? 3 : 1;
 }
 
-function box(slot: string, width: number, height: number): HTMLElement {
+/** The slot is written whole at each call, so the build sees which are used. */
+function box(
+  slot: { "data-slot": string },
+  width: number,
+  height: number,
+): HTMLElement {
   const el = document.createElement("div");
-  el.dataset.slot = slot;
+  for (const [name, value] of Object.entries(slot))
+    el.setAttribute(name, value);
   el.style.width = `${width}px`;
   el.style.height = `${height}px`;
   return el;
@@ -292,13 +298,13 @@ function rollUp(page: HTMLElement, options: KeyframeAnimationOptions) {
   const animate = (el: Element, frames: Keyframe[]) =>
     animations.push(el.animate(frames, options));
 
-  const shadow = box("page-turn-shadow", width, height);
+  const shadow = box({ "data-slot": "page-turn-shadow" }, width, height);
   shadow.style.borderRadius = getComputedStyle(page).borderRadius;
-  const cast = box("page-turn-cast", width, height * 0.23);
+  const cast = box({ "data-slot": "page-turn-cast" }, width, height * 0.23);
   shadow.append(cast);
   animate(cast, castFrames(poses, sheet));
 
-  const stage = box("page-turn", width, height);
+  const stage = box({ "data-slot": "page-turn" }, width, height);
   stage.style.perspective = `${height * 10}px`;
   animate(
     stage,
@@ -313,17 +319,21 @@ function rollUp(page: HTMLElement, options: KeyframeAnimationOptions) {
     const start = i * STRIP;
     // A strip overlaps the next, so no seam shows between them.
     const strip = box(
-      "page-turn-strip",
+      { "data-slot": "page-turn-strip" },
       width,
       Math.min(STRIP + 4, height - start),
     );
     strip.style.top = `${start}px`;
 
-    const paper = box("page-turn-paper", width, height);
+    const paper = box({ "data-slot": "page-turn-paper" }, width, height);
     paper.style.top = `${-start}px`;
     paper.style.borderRadius = getComputedStyle(page).borderRadius;
-    const back = box("page-turn-back", width, height);
-    const dusk = box("page-turn-shade", width, SHADE_RADIUS * Math.PI * 4);
+    const back = box({ "data-slot": "page-turn-back" }, width, height);
+    const dusk = box(
+      { "data-slot": "page-turn-shade" },
+      width,
+      SHADE_RADIUS * Math.PI * 4,
+    );
     const copy = print.cloneNode(true) as HTMLElement;
     paper.append(keepBand(copy, spans, start, start + STRIP), back, dusk);
     strip.append(paper);
