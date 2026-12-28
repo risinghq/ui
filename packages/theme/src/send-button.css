@@ -230,10 +230,11 @@
     filter: blur(calc(var(--_blur) * 1.6 * (1 - var(--rising-send-mix))));
 
     & [data-slot="letters"] {
-      --letters-rise: 0em;
-      --letters-scale: 0.7;
-      --letters-blur: var(--_blur);
-      --letters-time: calc(var(--_fade) * 1.6);
+      --letters-rise: 0.6em;
+      --letters-scale: 1;
+      --letters-blur: calc(var(--_blur) * 0.5);
+      --letters-time: calc(var(--_fade) * 1.2);
+      --letters-curve: ease;
     }
   }
 

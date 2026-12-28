@@ -80,6 +80,8 @@
     position: relative;
     display: inline-flex;
     align-items: center;
+    /* Without the 0 a grid or flex parent cannot make it narrower. */
+    min-inline-size: 0;
     max-inline-size: 100%;
     font-size: var(--step-nav-size, var(--text-sm));
     font-weight: var(--label-weight);
@@ -127,7 +129,15 @@
     outline: none;
     -webkit-tap-highlight-color: transparent;
 
+    transition: scale 160ms var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        --_shade: 4%;
+      }
+    }
     &:active {
+      --_shade: 9%;
       scale: var(--step-nav-press, 1.03);
     }
     &:focus-visible {
@@ -157,21 +167,14 @@
         var(--_height) * 1.9 * (1 - var(--rising-steps-open)) * var(--_way)
       )
       0;
-    transition:
-      scale 160ms var(--ease-out),
-      background-color var(--duration-fast) linear;
+    background: color-mix(
+      in oklab,
+      var(--_side-fg) var(--_shade, 0%),
+      var(--_side-bg)
+    );
     & svg {
       inline-size: 34%;
       block-size: 34%;
-    }
-  }
-
-  @media (hover: hover) {
-    [data-slot="step-nav-back"]:hover {
-      background: color-mix(in oklab, var(--_side-fg) 8%, var(--_side-bg));
-    }
-    [data-slot="step-nav-main"]:hover {
-      background: color-mix(in oklab, var(--_fg) 8%, var(--_bg));
     }
   }
 
@@ -237,12 +240,9 @@
     display: flex;
     align-items: center;
     overflow: clip;
-    background: var(--_bg);
+    background: color-mix(in oklab, var(--_fg) var(--_shade, 0%), var(--_bg));
     box-shadow: var(--_shadow);
     color: var(--_fg);
-    transition:
-      scale 160ms var(--ease-out),
-      background-color var(--duration-fast) linear;
   }
 
   [data-slot="step-nav"][data-ready] > [data-slot="step-nav-main"] {

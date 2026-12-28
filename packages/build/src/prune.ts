@@ -9,7 +9,7 @@ import { transform } from "lightningcss";
 
 import { checkContrast } from "./contrast.ts";
 import { foldConstants, varDefinitions, varReads } from "./fold.ts";
-import { addWords, uiVisitor } from "./index.ts";
+import { addWords, builtProperties, uiVisitor } from "./index.ts";
 
 const LICENSE = /\/\*![\s\S]*?\*\//g;
 const COMMENT = /<!--[\s\S]*?-->/g;
@@ -101,11 +101,13 @@ export function pruneSheets(
 ): string[] {
   const reads = sheets.map((sheet) => varReads(sheet.css));
   const sets = sheets.map((sheet) => varDefinitions(sheet.css));
+  const isBuilt = builtProperties(words);
   return sheets.map(({ name, css: source }, i) => {
     // A custom property another sheet reads stays. One another sheet sets
     // also stays a var(), so that setting still reaches this sheet.
     const used = new Set(words);
     const keep = new Set(words);
+    for (const set of sets[i]!) if (isBuilt(set)) keep.add(set);
     for (let j = 0; j < sheets.length; j++) {
       if (j === i) continue;
       for (const read of reads[j]!) {

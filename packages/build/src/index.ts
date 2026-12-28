@@ -85,6 +85,8 @@ type Pinned = ReadonlyMap<string, string | undefined>;
 const WORD = /[\w-]+/g;
 const STRING = /(["'`])([\w-]+)\1/g;
 const PREFIX = /(?<![\w-])([A-Za-z][\w-]*-)\$\{/g;
+const PROPERTY_START = /^--\w[\w-]*-$/;
+const PROPERTY_END = /(?<![\w-])--\$\{[^{}]*\}(-[\w-]+)/g;
 const DATASET = /\bdataset(?:\.|\[["'`])([A-Za-z]\w*)/g;
 const KEY = /([A-Za-z][\w-]*)["'`]?\s*:/g;
 // Where a text names the slot attribute. `[data-slot` opens a CSS selector.
@@ -95,12 +97,15 @@ const SLOT_VALUE =
 const SLOT_READ = /^\\?["'`]\s*\)/;
 /** Stands for a slot set to something other than a literal. */
 const ANY_SLOT = "data-slot=";
+/** Stands for the start of a custom property that a script fills in. */
+const ANY_START = "--*";
 
 /**
  * Adds every word of a text, and each whole string literal and each template
  * prefix again as `"name`: a script can join either into a longer name at
  * runtime. An object key is added again as `name:`, since @ui-sdk names its
- * parts by key. The value of a slot is added again as `data-slot=name`.
+ * parts by key. The value of a slot is added again as `data-slot=name`, and the
+ * end of a custom property such as `--${part}-hold` as `--*-hold`.
  */
 export function addWords(words: Set<string>, text: string): void {
   for (const { index, 0: name } of text.matchAll(SLOT)) {
@@ -114,8 +119,26 @@ export function addWords(words: Set<string>, text: string): void {
   for (const [, , name] of text.matchAll(STRING)) words.add(`"${name}`);
   for (const [, key] of text.matchAll(KEY)) words.add(`${key}:`);
   for (const [, prefix] of text.matchAll(PREFIX)) words.add(`"${prefix}`);
+  for (const [, end] of text.matchAll(PROPERTY_END)) words.add(ANY_START + end);
   for (const [, key = ""] of text.matchAll(DATASET))
     words.add(`data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
+}
+
+/**
+ * Returns a test for the custom properties whose names a script builds, as in
+ * `--size-${name}` or `--${part}-hold`.
+ */
+export function builtProperties(
+  words: ReadonlySet<string>,
+): (name: string) => boolean {
+  const all = [...words];
+  const starts = all.filter((word) => PROPERTY_START.test(word));
+  const ends = all
+    .filter((word) => word.startsWith(ANY_START))
+    .map((word) => word.slice(ANY_START.length));
+  return (name) =>
+    starts.some((start) => name.startsWith(start)) ||
+    ends.some((end) => name.slice(2).endsWith(end));
 }
 
 /** Every word in the content files: class names, attribute names and values, tags. */
@@ -880,12 +903,21 @@ function collectVars(value: unknown, into: Set<string>) {
 
 /**
  * Drops custom properties nothing reads, repeating until none is left to
- * drop, and returns the names something reads.
+ * drop, and returns the names something reads. A script reads the names it builds.
  */
 function dropUnusedProperties(rules: Rule[], words: Words): Set<string> {
   const sites = styleSites(rules);
+  const named = [...words].filter((word) => word.startsWith("--"));
+  const built = sites
+    .flatMap(({ block }) => [
+      ...block.declarations,
+      ...block.importantDeclarations,
+    ])
+    .map(customName)
+    .filter((name) => name !== undefined)
+    .filter(builtProperties(words));
   for (;;) {
-    const read = new Set([...words].filter((word) => word.startsWith("--")));
+    const read = new Set([...named, ...built]);
     for (const site of sites) collectVars(site.block, read);
     walk(rules, (rule) => {
       if (!children(rule)) collectVars(rule, read);

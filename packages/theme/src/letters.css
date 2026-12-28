@@ -4,9 +4,11 @@
    data-old. --index is a cell's turn. All of it is transitions, so a change
    can start while the last one still runs.
 
-   A part passes its own tokens on as --letters-time, --letters-stagger,
-   --letters-slide, --letters-ease, --letters-rise, --letters-scale and
-   --letters-blur. A negative --letters-rise turns the direction round. */
+   A part passes its own tokens on as --letters-time, --letters-curve,
+   --letters-stagger, --letters-slide, --letters-ease, --letters-rise,
+   --letters-scale and --letters-blur. The curve is of a cell that comes or
+   goes, and the ease of one that slides. A negative --letters-rise turns the
+   direction round. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @layer rising-components {
@@ -44,7 +46,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-motion="off"]) [data-slot="letters-cell"] {
-      --_time: var(--letters-time, 330ms) var(--ease-out)
+      --_time: var(--letters-time, 330ms) var(--letters-curve, var(--ease-out))
         calc(var(--index, 0) * var(--letters-stagger, 35ms));
       transition:
         opacity var(--_time),

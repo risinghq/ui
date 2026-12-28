@@ -214,6 +214,21 @@ describe("uiVisitor", () => {
     );
   });
 
+  it("keeps the custom properties whose names a script builds", () => {
+    const css = `
+      @property --split-near { syntax: "<number>"; inherits: false; initial-value: 0; }
+      .x { --split-near: 1; --splitter: 2; --card-hold: 1s; --hold: 2s; }
+    `;
+    const markup = `<i class="x"><script>
+      style.getPropertyValue(\`--split-\${name}\`);
+      style.getPropertyValue(\`--\${look.name}-hold\`);
+    </script>`;
+    expect(compile(css, {}, markup)).toBe(
+      '@property --split-near{syntax:"<number>";inherits:false;initial-value:0}' +
+        ".x{--split-near:1;--card-hold:1s}",
+    );
+  });
+
   it("keeps a keyframes rule only a nested at-rule names", () => {
     const css = `
       @keyframes glow { to { opacity: 1 } }
