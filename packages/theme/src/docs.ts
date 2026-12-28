@@ -25,8 +25,10 @@ function fit(view: HTMLElement, frame: HTMLIFrameElement) {
   frame.style.height = `${viewport}px`;
   // A shell sized to the viewport keeps this height; a document grows past
   // it. Measuring at the viewport height first keeps a 100dvh section from
-  // growing with the frame.
-  const content = frame.contentDocument?.documentElement.scrollHeight ?? 0;
+  // growing with the frame. A document that is still loading may have no root
+  // element yet; the frame's load event measures it again.
+  const root = frame.contentDocument?.documentElement as HTMLElement | null;
+  const content = root?.scrollHeight ?? 0;
   const height = phone ? viewport : Math.max(viewport, content);
   const scale = width / layout;
   frame.style.height = `${height}px`;

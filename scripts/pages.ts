@@ -47,7 +47,8 @@ function serve(): Promise<{ origin: string; close: () => void }> {
       return;
     }
     const type = TYPES[extname(file)] ?? "application/octet-stream";
-    response.writeHead(200, { "content-type": type }).end(readFileSync(file));
+    const headers = { "content-type": type, "cache-control": "max-age=3600" };
+    response.writeHead(200, headers).end(readFileSync(file));
   });
   return new Promise((resolve) => {
     server.listen(0, "127.0.0.1", () => {
@@ -93,6 +94,29 @@ function lowContrast(): string[] {
     return luminance;
   };
 
+  type Backdrop = { layers: [color: string, alpha: number][]; opacity: number };
+  const backdrops = new Map<Element, Backdrop>();
+  // A canvas resolves the system colour without the page's scheme.
+  const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const canvasColor = isDark ? "#121212" : "#fff";
+  /** The backgrounds under an element's text, and the opacity it draws with. */
+  const backdropOf = (element: Element | null): Backdrop => {
+    if (!element) return { layers: [[canvasColor, 1]], opacity: 1 };
+    const known = backdrops.get(element);
+    if (known) return known;
+    const parent = backdropOf(element.parentElement);
+    const { backgroundColor, opacity } = getComputedStyle(element);
+    const isClear = backgroundColor === "rgba(0, 0, 0, 0)";
+    const backdrop: Backdrop = {
+      layers: isClear
+        ? parent.layers
+        : [...parent.layers, [backgroundColor, 1]],
+      opacity: parent.opacity * Number(opacity),
+    };
+    backdrops.set(element, backdrop);
+    return backdrop;
+  };
+
   const failures: string[] = [];
   const seen = new Set<Element>();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -117,18 +141,7 @@ function lowContrast(): string[] {
     if (box.width < 2 || box.height < 2) continue;
     if (!isSvg && style.webkitTextFillColor === "rgba(0, 0, 0, 0)") continue;
 
-    // A canvas resolves the system colour without the page's scheme.
-    const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
-    const layers: [string, number][] = [[isDark ? "#121212" : "#fff", 1]];
-    let opacity = 1;
-    const ancestors: Element[] = [];
-    for (let at: Element | null = element; at; at = at.parentElement)
-      ancestors.unshift(at);
-    for (const ancestor of ancestors) {
-      const own = getComputedStyle(ancestor);
-      opacity *= Number(own.opacity);
-      layers.push([own.backgroundColor, 1]);
-    }
+    const { layers, opacity } = backdropOf(element);
     const ground = paint(layers);
     const ink = paint([...layers, [isSvg ? style.fill : style.color, opacity]]);
     const ratio =
@@ -249,16 +262,35 @@ function badFocus(): string | undefined {
     : `focus shows no ring on ${name}`;
 }
 
-/** Tabs through the first stops of the page and reports each bad focus. */
+/**
+ * Tabs through the first stops of the page and reports each bad focus. The
+ * browser handles keys in the order they arrive, so they are sent together, and
+ * the page judges each stop when its key comes up.
+ */
 async function checkFocus(page: Page): Promise<string[]> {
-  const failures = new Set<string>();
-  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
-  for (let stop = 0; stop < FOCUS_STOPS; stop++) {
-    await page.keyboard.press("Tab");
-    const failure = await page.evaluate(badFocus);
-    if (failure) failures.add(`keyboard: ${failure}`);
-  }
-  return [...failures];
+  await page.evaluate(`{
+    ${badFocus}
+    document.activeElement?.blur();
+    window.focusFailures = [];
+    window.judgeFocus = () => window.focusFailures.push(badFocus());
+    addEventListener("keyup", window.judgeFocus, true);
+  }`);
+
+  const tab = { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 };
+  const session = await page.context().newCDPSession(page);
+  const presses = Array.from({ length: FOCUS_STOPS }, () => [
+    session.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...tab }),
+    session.send("Input.dispatchKeyEvent", { type: "keyUp", ...tab }),
+  ]);
+  await Promise.all(presses.flat());
+  await session.detach();
+
+  const found = await page.evaluate<(string | undefined)[]>(`{
+    removeEventListener("keyup", window.judgeFocus, true);
+    window.focusFailures;
+  }`);
+  const failures = found.filter((failure) => failure !== undefined);
+  return [...new Set(failures)].map((failure) => `keyboard: ${failure}`);
 }
 
 /** What the keyboard meets on a page with a menu button, as real key presses. */
@@ -346,8 +378,23 @@ async function checkKeyboard(page: Page): Promise<string[]> {
 /** Where a page that only redirects sends the reader. */
 const REDIRECT = /http-equiv="?refresh"?[^>]*url=([^"\s>]+)/i;
 
+/**
+ * A page that loads one built page after another, so Chrome keeps its process
+ * and the assets the pages share. Each load finds empty storage, as on a
+ * reader's first visit.
+ */
+async function openPage(browser: Browser): Promise<Page> {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    if (window !== top) return;
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+  return page;
+}
+
 async function checkPage(
-  browser: Browser,
+  page: Page,
   origin: string,
   path: string,
 ): Promise<Set<string>> {
@@ -357,7 +404,10 @@ async function checkPage(
     const dead = deadLink(new URL(origin + path), target);
     return dead ? failures.add(dead) : failures;
   }
-  const page = await browser.newPage({ reducedMotion: "reduce" });
+  // Leaving the last page first keeps it from laying out again at this size.
+  await page.goto("about:blank");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ colorScheme: "light" });
   page.on("pageerror", (error) => failures.add(`error: ${error.message}`));
   await page.goto(origin + path, { waitUntil: "load" });
   for (const failure of await checkKeyboard(page)) failures.add(failure);
@@ -394,7 +444,7 @@ async function checkPage(
     const dead = isHere ? undefined : deadLink(new URL(origin + path), href);
     if (dead) failures.add(dead);
   }
-  await page.close();
+  page.removeAllListeners("pageerror");
   return failures;
 }
 
@@ -412,8 +462,9 @@ const failed = new Map<string, Set<string>>();
 const queue = [...paths];
 await Promise.all(
   Array.from({ length: Math.min(4, availableParallelism()) }, async () => {
+    const page = await openPage(browser);
     for (let path = queue.shift(); path; path = queue.shift()) {
-      const failures = await checkPage(browser, server.origin, path);
+      const failures = await checkPage(page, server.origin, path);
       if (failures.size) failed.set(path, failures);
     }
   }),
