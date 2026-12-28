@@ -69,20 +69,27 @@ let region: HTMLElement | undefined;
 let isPaused = false;
 let count = 0;
 
-function part<K extends keyof HTMLElementTagNameMap>(tag: K, slot: string) {
+/** The slot is written whole at each call, so the build sees which are used. */
+type SlotAttribute = { "data-slot": string };
+
+function part<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attributes: SlotAttribute,
+) {
   const element = document.createElement(tag);
-  element.dataset.slot = slot;
+  for (const [name, value] of Object.entries(attributes))
+    element.setAttribute(name, value);
   return element;
 }
 
-function button(slot: string, press: () => void) {
+function button(slot: SlotAttribute, press: () => void) {
   const element = part("button", slot);
   element.type = "button";
   element.addEventListener("click", press);
   return element;
 }
 
-function link(slot: string, href: string, press: () => void) {
+function link(slot: SlotAttribute, href: string, press: () => void) {
   const element = part("a", slot);
   element.href = href;
   element.addEventListener("click", press);
@@ -202,23 +209,28 @@ async function act(control: HTMLElement, id: string, action: ToastAction) {
 
 function fill({ id, element, options }: Toast) {
   const { title, description, type, action, dismissible } = options;
-  const labels = part("div", "toast-labels");
-  if (title) labels.appendChild(part("div", "toast-title")).append(title);
+  const labels = part("div", { "data-slot": "toast-labels" });
+  if (title)
+    labels
+      .appendChild(part("div", { "data-slot": "toast-title" }))
+      .append(title);
   if (description)
-    labels.appendChild(part("div", "toast-description")).append(description);
+    labels
+      .appendChild(part("div", { "data-slot": "toast-description" }))
+      .append(description);
   element.dataset.type = type ?? "default";
   element.replaceChildren(labels);
 
   if (action) {
     const press = () => act(control, id, action);
     const control: HTMLElement = action.href
-      ? link("toast-action", action.href, press)
-      : button("toast-action", press);
+      ? link({ "data-slot": "toast-action" }, action.href, press)
+      : button({ "data-slot": "toast-action" }, press);
     control.append(action.label);
     element.append(control);
   }
   if (dismissible !== false) {
-    const close = button("toast-close", () => dismiss(id));
+    const close = button({ "data-slot": "toast-close" }, () => dismiss(id));
     close.ariaLabel = "Dismiss";
     element.append(close);
   }
@@ -257,7 +269,7 @@ function throwAway(toast: Toast) {
 }
 
 function create(id: string, options: ToastOptions): Toast {
-  const element = part("li", "toast");
+  const element = part("li", { "data-slot": "toast" });
   element.tabIndex = 0;
   const toast: Toast = { id, options, element, height: 0, remaining: 0 };
   element.addEventListener("keydown", (event) => {
@@ -339,8 +351,8 @@ export function toastRegion({
   side = "bottom",
   align = "end",
 }: RegionOptions = {}): () => void {
-  const host = part("section", "toast-region");
-  host.append(part("ol", "toast-list"));
+  const host = part("section", { "data-slot": "toast-region" });
+  host.append(part("ol", { "data-slot": "toast-list" }));
   host.popover = "manual";
   host.ariaLabel = "Notifications";
   Object.assign(host.dataset, { side, align });

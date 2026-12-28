@@ -10,6 +10,9 @@ import { describe, expect, it } from "vitest";
 import { ui, type UiPluginOptions } from "../src/vite.ts";
 
 const theme = fileURLToPath(new URL("../../theme/src/", import.meta.url));
+const toaster = fileURLToPath(
+  new URL("../../ui/src/toast.ts", import.meta.url),
+);
 
 const SHEET = `
   [data-theme="console"] { --hue: 270; }
@@ -122,6 +125,23 @@ describe("ui vite plugin", () => {
     );
     expect(await builtCss(root, { theme: "console" })).toBe(
       ".card{color:oklch(50% .1 270)}.late{color:#00f}",
+    );
+  });
+
+  it("keeps the rules of the toaster alone where only the toaster is used", async () => {
+    const slots = `
+      [data-slot="toast"] { color: red }
+      [data-slot="toast-close"] { color: red }
+      [data-slot="button"] { color: red }
+      [data-slot="progress"] { color: red }
+    `;
+    const root = app(
+      slots,
+      `import { toast } from "${toaster}";\ntoast("button", { description: "progress" });`,
+    );
+
+    expect(await builtCss(root, {})).toBe(
+      "[data-slot=toast],[data-slot=toast-close]{color:red}",
     );
   });
 
