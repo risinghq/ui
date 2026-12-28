@@ -8,9 +8,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
 
-async function themeCss(): Promise<string> {
+const SHEETS = ["index", "components", "board", "navigation-menu"];
+
+async function sheetCss(name: string): Promise<string> {
   const { code } = await bundleAsync({
-    filename: fileURLToPath(new URL("../src/index.css", import.meta.url)),
+    filename: fileURLToPath(new URL(`../src/${name}.css`, import.meta.url)),
     resolver: {
       resolve: (specifier: string, from: string) =>
         specifier.startsWith(".")
@@ -25,7 +27,12 @@ let browser: Awaited<ReturnType<typeof chromium.launch>>;
 let css: string;
 
 beforeAll(async () => {
-  [browser, css] = await Promise.all([chromium.launch(), themeCss()]);
+  const [chrome, ...sheets] = await Promise.all([
+    chromium.launch(),
+    ...SHEETS.map(sheetCss),
+  ]);
+  browser = chrome;
+  css = sheets.join("\n");
 });
 afterAll(() => browser?.close());
 
