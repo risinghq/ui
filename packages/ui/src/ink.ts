@@ -51,6 +51,12 @@ const SMALLEST_STEP = 0.6;
 const isEraserEnd = (event: PointerEvent) =>
   event.pointerType === "pen" && (event.buttons & ERASER_BUTTONS) !== 0;
 
+const middle = (a: InkPoint, b: InkPoint): InkPoint => [
+  (a[0] + b[0]) / 2,
+  (a[1] + b[1]) / 2,
+  (a[2] + b[2]) / 2,
+];
+
 export function ink(root: HTMLElement, options: InkOptions = {}) {
   const find = <T extends HTMLElement>(name: string) =>
     root.querySelector<T>(`[data-slot="ink-${name}"]`)!;
@@ -78,15 +84,33 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
   /** What an eraser drag has left so far. */
   let remaining: InkStroke[] | null = null;
 
-  function drawSegment(stroke: InkStroke, i: number) {
-    const [x, y, pressure] = stroke.points[i]!;
-    const [fromX, fromY] = stroke.points[Math.max(0, i - 1)]!;
-    context.strokeStyle = colors.css(COLORS[stroke.color]);
-    context.lineWidth = widthAt(pressure);
+  function drawCurve(
+    color: InkColor,
+    from: InkPoint,
+    corner: InkPoint,
+    to: InkPoint,
+  ) {
+    context.strokeStyle = colors.css(COLORS[color]);
+    context.lineWidth = widthAt(to[2]);
     context.beginPath();
-    context.moveTo(fromX, fromY);
-    context.lineTo(x, y);
+    context.moveTo(from[0], from[1]);
+    context.quadraticCurveTo(corner[0], corner[1], to[0], to[1]);
     context.stroke();
+  }
+
+  /** Bends the line around the sample before `i`, and stops halfway to `i`. */
+  function drawSegment({ color, points }: InkStroke, i: number) {
+    const corner = points[Math.max(0, i - 1)]!;
+    const before = points[Math.max(0, i - 2)]!;
+    const from = middle(before, corner);
+    drawCurve(color, from, corner, middle(corner, points[i]!));
+  }
+
+  /** Draws the half step that `drawSegment` leaves before the last sample. */
+  function drawEnd({ color, points }: InkStroke) {
+    const last = points.at(-1)!;
+    const from = middle(points.at(-2) ?? last, last);
+    drawCurve(color, from, last, last);
   }
 
   function toSheet() {
@@ -115,6 +139,7 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
       const bounds = boundsOf(stroke);
       if (bounds.bottom < top || bounds.top > bottom) continue;
       stroke.points.forEach((_, i) => drawSegment(stroke, i));
+      drawEnd(stroke);
     }
   }
 
