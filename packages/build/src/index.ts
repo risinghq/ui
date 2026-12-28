@@ -25,6 +25,7 @@
  * `dataset.fooBar` names `data-foo-bar`. A name with no such start is not seen;
  * write it whole in the source. A class with other characters in it, as the
  * `sm:hover:mt-2` of Tailwind or UnoCSS, is used when each of its words is.
+ * The `data-v-` mark of a scoped Vue style is always used, and its class decides.
  * List every file that renders markup, including
  * kit components the app renders.
  */
@@ -375,6 +376,9 @@ const isTag = (selector: Selector, tag: string) =>
   selector[0]?.type === "type" &&
   selector[0].name === tag;
 
+/** The mark of a `<style scoped>` in Vue. Its compiler writes it, so no source file names it. */
+const VUE_SCOPE = /^data-v-[\da-f]{8}$/;
+
 /** Whether the content holds the start of a name that a script finishes at runtime. */
 function isStarted(name: string, words: Words): boolean {
   for (let cut = name.indexOf("-"); cut > 0; cut = name.indexOf("-", cut + 1)) {
@@ -479,7 +483,11 @@ function compileSelector(
         excludesHtml = true;
       }
       if (part.type === "class" && !classNamed(part.name, words)) return null;
-      if (part.type === "attribute" && part.name.startsWith("data-")) {
+      if (
+        part.type === "attribute" &&
+        part.name.startsWith("data-") &&
+        !VUE_SCOPE.test(part.name)
+      ) {
         if (!isNamed(part.name, words)) return null;
         const op = part.operation;
         const named = part.name === "data-slot" ? slotNamed : isNamed;
