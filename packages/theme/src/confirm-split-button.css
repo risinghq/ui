@@ -255,7 +255,6 @@
   [data-slot="confirm-split-button-tint"] {
     block-size: calc(var(--_height) * 1.5);
     opacity: 0;
-    transition: opacity var(--duration-fast) linear;
 
     &[data-of="trigger"],
     &[data-of="go"] {
@@ -269,11 +268,32 @@
 
     &[data-of="cancel"] {
       inset-inline: calc(var(--main) + var(--_gap) / 2) 0;
-      background: color-mix(in oklab, var(--_fg) 8%, transparent);
+      background: color-mix(in oklab, var(--_fg) 9%, transparent);
     }
   }
 
+  [data-slot="confirm-split-button"]:has(
+      [data-slot="confirm-split-button-trigger"]:enabled:active
+    )
+    [data-of="trigger"],
+  [data-slot="confirm-split-button"][data-state="open"]:has(
+      [data-slot="confirm-split-button-go"]:active
+    )
+    [data-of="go"],
+  [data-slot="confirm-split-button"][data-state="open"]:has(
+      [data-slot="confirm-split-button-cancel"]:active
+    )
+    [data-of="cancel"] {
+    opacity: 1;
+  }
+
   @media (hover: hover) {
+    [data-slot="confirm-split-button"][data-state="open"]:has(
+        [data-slot="confirm-split-button-cancel"]:hover:not(:active)
+      )
+      [data-of="cancel"] {
+      opacity: 0.55;
+    }
     [data-slot="confirm-split-button"]:has(
         [data-slot="confirm-split-button-trigger"]:enabled:hover
       )
@@ -281,11 +301,7 @@
     [data-slot="confirm-split-button"][data-state="open"]:has(
         [data-slot="confirm-split-button-go"]:hover
       )
-      [data-of="go"],
-    [data-slot="confirm-split-button"][data-state="open"]:has(
-        [data-slot="confirm-split-button-cancel"]:hover
-      )
-      [data-of="cancel"] {
+      [data-of="go"] {
       opacity: 1;
     }
   }
