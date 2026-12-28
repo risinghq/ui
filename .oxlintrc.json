@@ -16,7 +16,11 @@
       "rules": { "react/react-in-jsx-scope": "off" }
     },
     {
-      "files": ["scripts/pages.ts", "packages/vue/tests/demos.test.ts"],
+      "files": [
+        "scripts/pages.ts",
+        "packages/build/src/{focus,hover,reveal}.ts",
+        "packages/vue/tests/demos.test.ts"
+      ],
       "rules": { "no-await-in-loop": "off" }
     },
     {

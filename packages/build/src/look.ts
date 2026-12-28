@@ -13,10 +13,20 @@ import { findCollisions } from "./collisions.ts";
 import { findUnmatchedCorners } from "./corners.ts";
 import { findUnfinishedParts } from "./drawing-parts.ts";
 import { findBareDrawing, findScaledLabels } from "./drawings.ts";
+import { findLostFocus } from "./focus.ts";
 import { findFallbackText } from "./fonts.ts";
 import { findUnreadableText } from "./grounds.ts";
+import { findHoverShifts } from "./hover.ts";
+import { findLost } from "./kept.ts";
 import { findEmptySides, findUnevenEdges } from "./layout.ts";
+import {
+  findBrokenImages,
+  findFaintPlaceholders,
+  findLongLines,
+} from "./reading.ts";
+import { findNeverShown, findScriptOnlyText } from "./reveal.ts";
 import { findRepeatedSections } from "./sections.ts";
+import { findSidewaysScroll, WIDTHS } from "./widths.ts";
 
 const VIEWPORTS = [
   { name: "phone", width: 390, height: 844, isTouch: true },
@@ -32,6 +42,8 @@ export interface LookOptions {
   targets: string[];
   /** A page people visit: it needs a main picture and sections that differ. */
   site: boolean;
+  /** An earlier build of the page, whose links and fields it must still have. */
+  before?: string;
   /** Where the pictures go. */
   out: string;
   /** An open browser to use, which the caller closes; omit to launch one. */
@@ -40,6 +52,7 @@ export interface LookOptions {
 
 export interface Look {
   target: string;
+  /** "phone", "desk", or a width between them, such as "600 px wide". */
   viewport: string;
   defects: string[];
 }
@@ -51,8 +64,8 @@ export async function lookAt(options: LookOptions): Promise<Look[]> {
   const browser = options.browser ?? (await launch("ui look"));
   try {
     return await Promise.all(
-      options.targets.flatMap((target, index) =>
-        VIEWPORTS.map(async (viewport) => ({
+      options.targets.flatMap((target, index) => [
+        ...VIEWPORTS.map(async (viewport) => ({
           target,
           viewport: viewport.name,
           defects: await lookOnce(browser, options, {
@@ -61,7 +74,12 @@ export async function lookAt(options: LookOptions): Promise<Look[]> {
             stem: join(options.out, `${slug(target)}-${viewport.name}`),
           }),
         })),
-      ),
+        ...WIDTHS.map(async (width) => ({
+          target,
+          viewport: `${width} px wide`,
+          defects: await findSidewaysScroll(browser, urls[index]!, width),
+        })),
+      ]),
     );
   } finally {
     if (!options.browser) await browser.close();
@@ -108,6 +126,9 @@ async function lookOnce(
     defects.push(...(await page.evaluate(findScaledLabels)));
     defects.push(...(await page.evaluate(findUnfinishedParts)));
 
+    defects.push(...(await page.evaluate(findLongLines)));
+    defects.push(...(await page.evaluate(findFaintPlaceholders)));
+
     if (options.site) defects.push(...(await page.evaluate(findEmDashes)));
 
     if (options.site && name === "phone") {
@@ -125,6 +146,22 @@ async function lookOnce(
       defects.push(...(await page.evaluate(findRepeatedSections)));
       defects.push(...(await page.evaluate(findUnevenEdges)));
       defects.push(...(await page.evaluate(findEmptySides)));
+    }
+
+    // These scroll, point and tab, so they come after the checks that read the
+    // page as it opened.
+    defects.push(...(await page.evaluate(findNeverShown)));
+    defects.push(...(await page.evaluate(findBrokenImages)));
+    if (name === "desk") {
+      defects.push(...(await findHoverShifts(page)));
+      defects.push(...(await findLostFocus(page)));
+      defects.push(
+        ...(await findScriptOnlyText(browser, shot.url, { width, height })),
+      );
+      if (options.before)
+        defects.push(
+          ...(await findLost(browser, address(options.before), shot.url)),
+        );
     }
     return defects;
   } finally {
