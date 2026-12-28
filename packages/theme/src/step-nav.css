@@ -1,0 +1,308 @@
+/* The look of StepNav. The component sets data-started on the root, and
+   @risinghq/ui/step-nav the two widths of the main button, --start and --next.
+
+   One number, --rising-steps-open, goes from 0 to 1 at the start, on a spring.
+   The main button's width and place follow it, and the way back slides out from
+   behind. --rising-steps-mix crosses the labels, and
+   --rising-steps-side brings the way back and the dots in.
+
+   A site sets the --step-nav-* tokens on the part or on anything around it. The
+   rules read them through the --_ names, which hold the defaults. */
+@import "./visually-hidden.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-steps-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-steps-mix {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-steps-side {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="step-nav"] {
+    /* A spring of 406 ms with a bounce of 0.17. */
+    --_time: var(--step-nav-duration, 531ms);
+    --_ease: var(
+      --step-nav-ease,
+      linear(
+        0,
+        0.062,
+        0.198,
+        0.358,
+        0.513,
+        0.649,
+        0.758,
+        0.842,
+        0.904,
+        0.947,
+        0.975,
+        0.992,
+        1.002,
+        1.007,
+        1.009,
+        1.009,
+        1.008,
+        1.007,
+        1.005,
+        1.004,
+        1.003,
+        1
+      )
+    );
+    --_height: var(--step-nav-height, var(--control-lg));
+    --_blur: var(--step-nav-blur, calc(var(--_height) * 0.08));
+    --_bg: var(--step-nav-bg, var(--primary));
+    --_fg: var(--step-nav-fg, var(--on-primary));
+    --_side-bg: var(--step-nav-side-bg, var(--surface-raised));
+    --_side-fg: var(--step-nav-side-fg, var(--fg));
+    --_edge: var(--step-nav-edge, var(--border-strong));
+    --_shadow: var(--step-nav-shadow, 0 2px 5px rgb(0 0 0 / 0.07));
+    /* What crosses is most blurred half-way. */
+    --_haze: blur(
+      calc(
+        var(--_blur) * 4 * var(--rising-steps-mix) *
+          (1 - var(--rising-steps-mix))
+      )
+    );
+    --_way: 1;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    font-size: var(--step-nav-size, var(--text-sm));
+    font-weight: var(--label-weight);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      --rising-steps-open var(--_time) var(--_ease),
+      --rising-steps-mix calc(var(--_time) * 0.3) linear
+        calc(var(--_time) * 0.07),
+      --rising-steps-side calc(var(--_time) * 0.42) linear
+        calc(var(--_time) * 0.07);
+
+    /* The room between the three gives way where there is little. */
+    &::before,
+    &::after {
+      content: "";
+      flex: 0 1 auto;
+      inline-size: var(--step-nav-gap, var(--_height));
+      min-inline-size: calc(var(--_height) * 0.2);
+    }
+    &::after {
+      order: 1;
+    }
+    &:dir(rtl) {
+      --_way: -1;
+    }
+    &:dir(rtl) svg {
+      scale: -1 1;
+    }
+    &[data-started] {
+      --rising-steps-open: 1;
+      --rising-steps-mix: 1;
+      --rising-steps-side: 1;
+    }
+  }
+
+  [data-slot="step-nav"] > button {
+    block-size: var(--_height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--_height) / 2);
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      scale: var(--step-nav-press, 1.03);
+    }
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  /* The way back and the dots, behind the main button. */
+  [data-slot="step-nav-back"],
+  [data-slot="step-nav-dots"] {
+    flex: none;
+    background: var(--_side-bg);
+    box-shadow:
+      inset 0 0 0 1px var(--_edge),
+      var(--_shadow);
+    color: var(--_side-fg);
+    opacity: var(--rising-steps-side);
+    filter: blur(calc(var(--_blur) * (1 - var(--rising-steps-side))));
+  }
+
+  [data-slot="step-nav-back"] {
+    order: -1;
+    display: grid;
+    place-items: center;
+    inline-size: var(--_height);
+    translate: calc(
+        var(--_height) * 1.9 * (1 - var(--rising-steps-open)) * var(--_way)
+      )
+      0;
+    transition:
+      scale 160ms var(--ease-out),
+      background-color var(--duration-fast) linear;
+    & svg {
+      inline-size: 34%;
+      block-size: 34%;
+    }
+  }
+
+  @media (hover: hover) {
+    [data-slot="step-nav-back"]:hover {
+      background: color-mix(in oklab, var(--_side-fg) 8%, var(--_side-bg));
+    }
+    [data-slot="step-nav-main"]:hover {
+      background: color-mix(in oklab, var(--_fg) 8%, var(--_bg));
+    }
+  }
+
+  [data-slot="step-nav-dots"] {
+    --_dot: calc(var(--_height) * 0.155);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--_dot) * 0.8);
+    block-size: calc(var(--_height) * 0.54);
+    padding-inline: calc(var(--_height) * 0.27);
+    border-radius: var(--_height);
+
+    & > i {
+      inline-size: var(--_dot);
+      block-size: var(--_dot);
+      border-radius: 50%;
+      background: var(--_side-fg);
+      opacity: 0.16;
+      transition: opacity calc(var(--_time) * 0.4) linear;
+      &[data-current] {
+        opacity: 0.9;
+      }
+    }
+  }
+
+  /* Unseen: it keeps the room of the main button once started. */
+  [data-slot="step-nav-next"],
+  [data-slot="step-nav-on"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--_height) * 0.2);
+    padding-inline: calc(var(--_height) * 0.44) calc(var(--_height) * 0.37);
+    & svg {
+      inline-size: calc(var(--_height) * 0.32);
+      block-size: calc(var(--_height) * 0.32);
+    }
+  }
+
+  [data-slot="step-nav-next"] {
+    order: 2;
+    flex: none;
+    visibility: hidden;
+  }
+
+  [data-slot="step-nav-words"] {
+    display: inline-grid;
+    justify-items: center;
+    & > * {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transition: opacity calc(var(--_time) * 0.4) linear;
+    }
+    & > [data-current] {
+      opacity: 1;
+    }
+  }
+
+  [data-slot="step-nav-main"] {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: max-content;
+    display: flex;
+    align-items: center;
+    overflow: clip;
+    background: var(--_bg);
+    box-shadow: var(--_shadow);
+    color: var(--_fg);
+    transition:
+      scale 160ms var(--ease-out),
+      background-color var(--duration-fast) linear;
+  }
+
+  [data-slot="step-nav"][data-ready] > [data-slot="step-nav-main"] {
+    inset-inline: calc(
+        (100% - var(--start)) / 2 + ((100% + var(--start)) / 2 - var(--next)) *
+          var(--rising-steps-open)
+      )
+      auto;
+    margin-inline: 0;
+    inline-size: calc(
+      var(--start) + (var(--next) - var(--start)) * var(--rising-steps-open)
+    );
+  }
+
+  [data-slot="step-nav-start"] {
+    flex: none;
+    padding-inline: var(--step-nav-padding, calc(var(--_height) * 0.62));
+    opacity: calc(1 - var(--rising-steps-mix));
+    filter: var(--_haze);
+  }
+
+  [data-slot="step-nav-on"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    opacity: var(--rising-steps-mix);
+    filter: var(--_haze);
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="step-nav"],
+    :root:root:root [data-slot="step-nav"] [data-slot] {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="step-nav"],
+  :root:root:root[data-motion="off"] [data-slot="step-nav"] [data-slot] {
+    transition: none;
+    animation: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="step-nav"] {
+      --_bg: ButtonFace;
+      --_fg: ButtonText;
+      --_side-bg: ButtonFace;
+      --_side-fg: ButtonText;
+    }
+    [data-slot="step-nav"] > button {
+      border: 1px solid ButtonText;
+    }
+    [data-slot="step-nav"] > button:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    [data-slot="step-nav-dots"] > i {
+      forced-color-adjust: none;
+    }
+  }
+}

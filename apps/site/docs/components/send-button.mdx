@@ -1,0 +1,55 @@
+---
+parts: [SendButton]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/send-button/basic.tsx";
+
+## Send, with time to change your mind
+
+Press the button and it counts down before it sends. Press it again while it
+counts, and nothing is sent.
+
+<Live name="send-button/basic">
+  <Basic client:load />
+</Live>
+
+`delay` is the wait in seconds, 5 unless you set it. `onSend` runs once, when
+the wait is over, and never before. If it returns a promise the button waits for
+it, then shows a tick. When it fails, the button goes back to rest and `onError`
+receives the error, so keep the message until `onSend` succeeds.
+
+Leaving the page while it counts sends nothing. If the message must go anyway,
+send it to your server at once and let the server wait.
+
+## Keyboard and screen readers
+
+It is one button, so Enter or Space sends and takes back. The second press of a
+double click is ignored. While it counts, its name is `undoLabel`. A screen
+reader hears `busyLabel`, then `undoneLabel` or `doneLabel`. Under reduced
+motion nothing slides and the button does not fill: the seconds tell the time.
+
+## Look and motion
+
+Set these on the button or on anything around it.
+
+| Token                      | Default               | Sets                                              |
+| -------------------------- | --------------------- | ------------------------------------------------- |
+| `--send-button-height`     | `--control-lg`        | The button's height. Every size below follows it. |
+| `--send-button-padding`    | 0.37 of height        | The room before the label                         |
+| `--send-button-size`       | `--text-md`           | The label's text size                             |
+| `--send-button-bg`         | `--surface-raised`    | The button                                        |
+| `--send-button-fg`         | `--primary`           | The labels, the seconds' badge and the disc       |
+| `--send-button-on-fg`      | `--on-primary`        | The seconds and the icon                          |
+| `--send-button-fill`       | 28% of `fg`           | What fills the button as it waits                 |
+| `--send-button-edge`       | `--border-strong`     | The edge                                          |
+| `--send-button-edge-width` | `1px`                 | Its width. `0px` for none.                        |
+| `--send-button-shadow`     | A soft shadow         | The shadow                                        |
+| `--send-button-duration`   | `812ms`               | How long the button takes to widen                |
+| `--send-button-ease`       | A spring, bounce 0.47 | How it widens                                     |
+| `--send-button-fade`       | `165ms`               | How long the labels and icons take to cross       |
+| `--send-button-blur`       | 0.05 of height        | The blur they cross through. `0px` for none.      |
+| `--send-button-press`      | `1.02`                | The size while pressed                            |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).

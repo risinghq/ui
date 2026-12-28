@@ -5,6 +5,7 @@
 //   [data-slot="x-control"]  the button
 //   [data-slot="x-status"]   a live region, written here
 //   the meter                what is read as a progress bar while it is busy
+//   [data-slot="x-cancel"]   a button that stops the work, if the look has one
 // The root carries data-state: "busy", "done", or none at rest, --value from 0
 // to 100, and data-indeterminate. --x-hold is how long "done" stays.
 
@@ -13,15 +14,22 @@ import { milliseconds } from "./css-time.ts";
 export type ProgressWork = {
   /**
    * Starts the work. Call `report` with a percentage as it advances. The
-   * button is busy until the promise settles.
+   * button is busy until the promise settles. `signal` aborts when the work is
+   * stopped, by a look with a button for it or because the button is gone.
    */
-  action: (report: (percent: number) => void) => Promise<unknown>;
+  action: (
+    report: (percent: number) => void,
+    signal: AbortSignal,
+  ) => Promise<unknown>;
+  /** Runs when the work is stopped, after the button is back. */
+  onCancel?: () => void;
   /** Runs when the action fails, after the button is back. */
   onError?: (error: unknown) => void;
   /** What a screen reader hears at each turn. */
   busyLabel: string;
   doneLabel: string;
   failedLabel: string;
+  cancelledLabel?: string;
   /** The work cannot say how far it is. */
   indeterminate?: boolean;
 };
@@ -68,10 +76,12 @@ export function progressWork(
     root.querySelector<HTMLElement>(`[data-slot="${look.name}-${name}"]`)!;
   const control = slot("control");
   const status = slot("status");
+  const cancel: HTMLElement | null = slot("cancel");
   const { meter } = look;
   const listening = new AbortController();
   const { signal } = listening;
   let isRunning = false;
+  let stopping = new AbortController();
 
   function setValue(percent: number) {
     root.style.setProperty("--value", String(percent));
@@ -103,11 +113,25 @@ export function progressWork(
     isRunning = false;
   }
 
-  async function celebrate({ doneLabel }: ProgressWork) {
+  /** The button is back at once; how the work itself ends no longer shows. */
+  function stop() {
+    if (root.dataset.state !== "busy") return;
+    const { onCancel, cancelledLabel } = read();
+    stopping.abort();
+    endProgress();
+    status.textContent = cancelledLabel ?? "";
+    const hadFocus = cancel === document.activeElement;
+    rest();
+    look.onBack?.(false);
+    if (hadFocus) control.focus({ preventScroll: true });
+    onCancel?.();
+  }
+
+  async function celebrate({ doneLabel }: ProgressWork, stopped: AbortSignal) {
     // The bar is full before it closes.
     root.style.setProperty("--value", "100");
     await still(root);
-    if (signal.aborted) return;
+    if (signal.aborted || stopped.aborted) return;
 
     endProgress();
     status.textContent = doneLabel;
@@ -132,22 +156,25 @@ export function progressWork(
     look.onRest?.();
     const work = read();
     let isOver = false;
+    stopping = new AbortController();
+    const stopped = stopping.signal;
     open(work);
 
     try {
       await work.action((percent) => {
-        if (isOver || signal.aborted || work.indeterminate) return;
+        if (isOver || stopped.aborted || work.indeterminate) return;
         const value = Math.min(Math.max(percent, 0), 100);
         setValue(value);
         look.onProgress?.(value);
-      });
+      }, stopped);
+      if (stopped.aborted) return;
       isOver = true;
       // Work that ends at once still opens the bar, or it would only flicker.
       await still(meter);
-      if (!signal.aborted) await celebrate(work);
+      if (!stopped.aborted) await celebrate(work, stopped);
     } catch (error) {
       isOver = true;
-      if (signal.aborted) return;
+      if (stopped.aborted) return;
       endProgress();
       status.textContent = work.failedLabel;
       rest();
@@ -158,9 +185,11 @@ export function progressWork(
   }
 
   control.addEventListener("click", () => void run(), { signal });
+  cancel?.addEventListener("click", stop, { signal });
 
   return () => {
     listening.abort();
+    stopping.abort();
     look.onRest?.();
     endProgress();
     rest();

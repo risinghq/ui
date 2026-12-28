@@ -1,0 +1,190 @@
+/* The look of ListenButton, whose aria-pressed is the only state. While it
+   listens, dashes swell in turn around it.
+
+   One number, --rising-listen-on, goes from 0 to 1 and crosses the two icons
+   and brings the ring out from behind.
+
+   A site sets the --listen-button-* tokens on the button or on anything around
+   it. The rules read them through the --_ names, which hold the defaults. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-listen-on {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="listen-button"] {
+    --_time: var(--listen-button-duration, 340ms);
+    --_loop: var(--listen-button-loop, 940ms);
+    --_size: var(--listen-button-size, calc(var(--control-lg) * 1.4));
+    --_blur: var(--listen-button-blur, calc(var(--_size) * 0.05));
+    --_bg: var(--listen-button-bg, var(--surface-raised));
+    --_fg: var(--listen-button-fg, var(--fg));
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    /* The ring's room, so that it covers nothing. */
+    margin: calc(var(--_size) * 0.21);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--_fg);
+    vertical-align: middle;
+    cursor: pointer;
+    outline: none;
+    transition: --rising-listen-on var(--_time) ease-in-out;
+    -webkit-tap-highlight-color: transparent;
+
+    &[aria-pressed="true"] {
+      --rising-listen-on: 1;
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="listen-button-ring"] {
+    position: absolute;
+    inset: calc(var(--_size) * -0.21) auto auto calc(var(--_size) * -0.21);
+    inline-size: calc(var(--_size) * 1.42);
+    block-size: calc(var(--_size) * 1.42);
+    max-inline-size: none;
+    overflow: visible;
+    fill: none;
+    stroke: var(--listen-button-ring, var(--_fg));
+    stroke-width: var(--listen-button-dash, 8);
+    stroke-linecap: round;
+    opacity: var(--rising-listen-on);
+    filter: blur(calc(var(--_blur) * 1.6 * (1 - var(--rising-listen-on))));
+    scale: calc(0.86 + 0.14 * var(--rising-listen-on));
+
+    /* Each dash is 45 long, centred on its share of the ring. */
+    & > path {
+      stroke-dasharray: 15 75;
+      stroke-dashoffset: -15;
+    }
+  }
+
+  /* A ring no one sees does not run. */
+  [data-slot="listen-button"][aria-pressed="false"]
+    [data-slot="listen-button-ring"] {
+    visibility: hidden;
+    transition: visibility 0s var(--_time);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"])
+      [data-slot="listen-button"][aria-pressed="true"]
+      [data-slot="listen-button-ring"]
+      > path {
+      animation: rising-listen var(--_loop) ease-in-out infinite;
+      /* The swell goes round against the clock, twice in the ring at a time. */
+      animation-delay: calc(var(--_loop) / -8 * var(--index));
+    }
+  }
+
+  [data-slot="listen-button-disc"] {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--_bg);
+    box-shadow:
+      inset 0 0 0 var(--listen-button-edge-width, 1px)
+        var(--listen-button-edge, var(--border-strong)),
+      var(--listen-button-shadow, 0 2px 5px rgb(0 0 0 / 0.07));
+    transition: background-color var(--duration-fast) linear;
+  }
+
+  @media (hover: hover) {
+    [data-slot="listen-button"]:enabled:hover [data-slot="listen-button-disc"] {
+      background: color-mix(in oklab, var(--_fg) 4%, var(--_bg));
+    }
+  }
+
+  [data-slot="listen-button"]:enabled:active [data-slot="listen-button-disc"] {
+    background: color-mix(in oklab, var(--_fg) 10%, var(--_bg));
+  }
+  [data-slot="listen-button"]:focus-visible [data-slot="listen-button-disc"] {
+    box-shadow: var(--focus-ring);
+  }
+
+  [data-slot="listen-button-icon"] {
+    grid-area: 1 / 1;
+    position: relative;
+    display: grid;
+    inline-size: calc(var(--_size) * 0.42);
+    block-size: calc(var(--_size) * 0.42);
+    & > svg {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    &[data-of="rest"] {
+      color: var(--listen-button-accent, var(--danger));
+      opacity: calc(1 - var(--rising-listen-on));
+      filter: blur(calc(var(--_blur) * var(--rising-listen-on)));
+    }
+    &[data-of="stop"] {
+      opacity: var(--rising-listen-on);
+      filter: blur(calc(var(--_blur) * (1 - var(--rising-listen-on))));
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="listen-button"],
+    :root:root:root [data-slot="listen-button"] [data-slot] {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="listen-button"],
+  :root:root:root[data-motion="off"] [data-slot="listen-button"] [data-slot] {
+    transition: none;
+    animation: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="listen-button"] {
+      --_bg: ButtonFace;
+      --_fg: ButtonText;
+      --listen-button-accent: ButtonText;
+    }
+    [data-slot="listen-button-disc"] {
+      border: 1px solid ButtonText;
+    }
+    [data-slot="listen-button"]:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  /* The visible length between two rests: long, short, middling, short. */
+  @keyframes rising-listen {
+    0%,
+    100% {
+      stroke-dasharray: 30 60;
+      stroke-dashoffset: -7.5;
+    }
+    25% {
+      stroke-dasharray: 13 77;
+      stroke-dashoffset: -16;
+    }
+    50% {
+      stroke-dasharray: 22 68;
+      stroke-dashoffset: -11.5;
+    }
+    75% {
+      stroke-dasharray: 8 82;
+      stroke-dashoffset: -18.5;
+    }
+  }
+}
