@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { chromium, type Page } from "playwright";
 import { build } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, it } from "vitest";
 
 const ENTRY = fileURLToPath(new URL("../src/rotator.ts", import.meta.url));
 
@@ -85,8 +85,11 @@ const seek = (page: Page, time: number) =>
     document.querySelector("audio")!.currentTime = to;
   }, time);
 
-describe("cycle", () => {
-  it("advances on its interval, and not while off screen", async () => {
+// These tests mostly wait for words to turn, so they run at the same time.
+describe.concurrent("cycle", () => {
+  it("advances on its interval, and not while off screen", async ({
+    expect,
+  }) => {
     const page = await open("100");
     await expect
       .poll(() => page.evaluate("seen.slice(0, 3).join()"))
@@ -100,7 +103,9 @@ describe("cycle", () => {
     await page.close();
   });
 
-  it("shows the word of a paused clip's time, either way it seeks", async () => {
+  it("shows the word of a paused clip's time, either way it seeks", async ({
+    expect,
+  }) => {
     const page = await open("{ media, cues: [0.5, 1, 1.5] }");
     await expect
       .poll(() => page.evaluate("media.readyState"))
@@ -114,7 +119,9 @@ describe("cycle", () => {
     await page.close();
   });
 
-  it("keeps to a playing clip through its loop, until stopped", async () => {
+  it("keeps to a playing clip through its loop, until stopped", async ({
+    expect,
+  }) => {
     const page = await open("{ media, cues: [0.5, 1, 1.5] }");
     await page.evaluate("media.play()");
     await expect

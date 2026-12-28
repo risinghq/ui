@@ -37,7 +37,8 @@ async function serve(pages: Record<string, string>): Promise<Server> {
 const url = (server: Server) =>
   `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
-describe("ui diff", () => {
+// These tests mostly wait for pages to settle, so they run at the same time.
+describe.concurrent("ui diff", () => {
   let before: Server;
   let after: Server;
   beforeAll(async () => {
@@ -91,7 +92,7 @@ describe("ui diff", () => {
   }, 60_000);
 });
 
-describe("ui look", () => {
+describe.concurrent("ui look", () => {
   const FONT = `<style>@font-face{font-family:Own;src:local("DejaVu Sans"),local("Arial"),local("Liberation Sans")}body{font:16px Own;color:#111}</style>`;
 
   function built(body: string) {

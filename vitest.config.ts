@@ -1,3 +1,5 @@
+import { availableParallelism } from "node:os";
+
 import solid from "@solidjs/vite-plugin";
 import { defineConfig } from "vitest/config";
 
@@ -21,8 +23,15 @@ export default defineConfig({
   test: {
     environment: "node",
     server: { deps: { inline: [/@ui-sdk\/solid/] } },
-    // The browser tests launch Chromium, and some bundle a script first, which
-    // takes seconds on a loaded host.
+    // A worker keeps its modules and its Chromium from file to file. Loading
+    // them again for each file took most of the processor time.
+    isolate: false,
+    setupFiles: ["./scripts/keep-browser.ts"],
+    // A Chromium keeps several cores busy, so more workers only make each
+    // other's tests time out.
+    maxWorkers: Math.min(availableParallelism(), 6),
+    // Some browser tests bundle a script first, which takes seconds on a loaded
+    // host.
     testTimeout: 15_000,
     hookTimeout: 30_000,
     expect: { poll: { timeout: 5_000 } },
