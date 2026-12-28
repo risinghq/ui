@@ -4,6 +4,8 @@ import solid from "@astrojs/solid-js";
 import vue from "@astrojs/vue";
 import { defineConfig } from "astro/config";
 
+import { pageStyles } from "./src/build/page-styles.ts";
+
 // Two JSX frameworks share the site, so each compiles only its own files.
 // Compilers match absolute module ids; the island renderer matches the
 // root-relative path, so React islands are listed both ways.
@@ -104,6 +106,7 @@ export default defineConfig({
     react({ include: REACT }),
     solid({ include: SOLID }),
     vue(),
+    pageStyles(),
   ],
   // Code blocks take the theme's colours, not a highlighter's.
   markdown: { syntaxHighlight: false },

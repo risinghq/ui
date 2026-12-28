@@ -68,6 +68,17 @@ describe("uiVisitor", () => {
     );
   });
 
+  it("keeps the themes a reader can choose when theme is false", () => {
+    const css = `[data-theme="growth"] .card { color: red } .gone { color: blue }`;
+    expect(
+      compile(
+        css,
+        { theme: false },
+        `<html data-theme="growth"><b class="card">`,
+      ),
+    ).toBe("[data-theme=growth] .card{color:red}");
+  });
+
   it("drops every theme when none is pinned", () => {
     expect(
       compile(`[data-theme] { color: red } a { color: blue }`, {}, "<a>"),
