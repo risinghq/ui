@@ -1,22 +1,24 @@
-// A sheet of paper to write on by hand, with a pen, a mouse or a finger. The
-// theme's ink.css paints it.
+// An endless sheet of paper to write on by hand, with a pen, a mouse or a
+// finger. The theme's ink.css paints it.
 //
 // The markup, inside the root:
-//   [data-slot="ink-tool"][data-tool]      "ink", "blue", "red" or "eraser"
-//   [data-slot="ink-action"][data-action]  "undo", "redo" or "clear"
-//   [data-slot="ink-scroller"]             scrolls the sheet; it holds
-//     [data-slot="ink-sheet"]                as tall as the sheet, and holds
-//       [data-slot="ink-canvas"]               stays in view and draws it
+//   [data-slot="ink-tool"][data-tool]      "ink", "blue", "red", "eraser" or
+//                                          "hand", which moves the paper
+//   [data-slot="ink-action"][data-action]  "undo", "redo", "clear", "zoomOut",
+//                                          "zoomIn" or "showAll", whose text is
+//                                          the zoom
+//   [data-slot="ink-view"]                 the part of the paper in view; holds
+//     [data-slot="ink-canvas"]               what is written there
 //
 // Once a pen touches the sheet, fingers move the paper instead of drawing, and
 // a touch while the pen is near is a resting palm and does nothing.
 
+import { inkCamera } from "./ink-camera.ts";
+import { centreLine, inkShapes, pathOf } from "./ink-shape.ts";
 import {
-  boundsOf,
+  boundsAround,
   inkHistory,
-  SHEET_WIDTH,
   touches,
-  widthAt,
   type InkColor,
   type InkPoint,
   type InkStroke,
@@ -26,7 +28,7 @@ import { palette } from "./paint.ts";
 export type { InkColor, InkPoint, InkStroke } from "./ink-strokes.ts";
 export * from "./ink-parts.ts";
 
-export type InkTool = InkColor | "eraser";
+export type InkTool = InkColor | "eraser" | "hand";
 
 export type InkOptions = {
   /** What the sheet shows first. */
@@ -34,6 +36,15 @@ export type InkOptions = {
   /** Runs after each stroke, erasure, undo, redo and clear. */
   onChange?: (strokes: InkStroke[]) => void;
 };
+
+/** What a press does until it lifts. */
+type Action = {
+  move: (event: PointerEvent) => void;
+  /** `keep` is false when the press turns out to be something else. */
+  stop: (keep: boolean) => void;
+};
+
+type Place = [x: number, y: number];
 
 const COLORS: Record<InkColor, string> = {
   ink: "var(--ink-color, var(--fg))",
@@ -44,137 +55,199 @@ const COLORS: Record<InkColor, string> = {
 const ERASER_RADIUS = 10;
 /** How long after the pen leaves a touch still counts as the palm. */
 const PALM_MS = 600;
+/** How long after the first finger a second one still makes a pinch. Later, it
+ * is the hand coming to rest beside a line. */
+const PINCH_MS = 300;
 /** PointerEvent.buttons for a pen turned over, or its side button. */
 const ERASER_BUTTONS = 32 | 2;
+const MIDDLE_BUTTON = 1;
 const SMALLEST_STEP = 0.6;
+
+const DOT_GAP = 25;
+/** Below this zoom a reopened drawing runs past the view instead. */
+const READABLE_ZOOM = 0.45;
+const ZOOM_STEP = 1.25;
+/** One notch of a mouse wheel sends 100, and a pinched trackpad about 5. */
+const LARGEST_NOTCH = 25;
+const WHEEL_LINE = 16;
 
 const isEraserEnd = (event: PointerEvent) =>
   event.pointerType === "pen" && (event.buttons & ERASER_BUTTONS) !== 0;
 
-const middle = (a: InkPoint, b: InkPoint): InkPoint => [
-  (a[0] + b[0]) / 2,
-  (a[1] + b[1]) / 2,
-  (a[2] + b[2]) / 2,
-];
+const round = (value: number) => Math.round(value * 100) / 100;
+
+/** Stands in for pressure where the device has none: a slow line is darker. */
+function pressureFromSpeed() {
+  const FASTEST = 0.28;
+  const SLOWEST = 0.62;
+  let pressure = 0.5;
+
+  /** `length` is in CSS pixels, and `passed` in milliseconds. */
+  return (length: number, passed: number) => {
+    const speed = length / Math.max(1, passed);
+    const aim = FASTEST + (SLOWEST - FASTEST) * Math.exp(-speed / 0.8);
+    pressure += (aim - pressure) * (1 - Math.exp(-passed / 40));
+    return pressure;
+  };
+}
 
 export function ink(root: HTMLElement, options: InkOptions = {}) {
-  const find = <T extends HTMLElement>(name: string) =>
-    root.querySelector<T>(`[data-slot="ink-${name}"]`)!;
-  const scroller = find("scroller");
-  const sheet = find("sheet");
-  const canvas = find<HTMLCanvasElement>("canvas");
+  const view = root.querySelector<HTMLElement>('[data-slot="ink-view"]')!;
+  const canvas = view.querySelector<HTMLCanvasElement>(
+    '[data-slot="ink-canvas"]',
+  )!;
   const context = canvas.getContext("2d")!;
+  /** The finished strokes in view, so that writing only paints one line. */
+  const finished = document.createElement("canvas");
+  const finishedContext = finished.getContext("2d")!;
 
+  const camera = inkCamera();
   const history = inkHistory(options.strokes ?? []);
-  const colors = palette(root, () => requestPaint());
+  const shapeOf = inkShapes();
+  const colors = palette(root, () => repaint());
   const listeners = new AbortController();
   const { signal } = listeners;
 
   let tool: InkTool = "ink";
-  let scale = 1;
+  let isSpaceHeld = false;
+  let size = { width: 0, height: 0 };
   let frame = 0;
+  let isFinishedStale = true;
+
   let hasPen = false;
   let penSeenAt = -Infinity;
+  const fingers = new Map<number, Place>();
   let gesture: {
-    id: number;
+    action: Action;
+    pointers: number[];
     type: string;
-    stop: (keep: boolean) => void;
+    startedAt: number;
   } | null = null;
   let draft: InkStroke | null = null;
   /** What an eraser drag has left so far. */
   let remaining: InkStroke[] | null = null;
 
-  function drawCurve(
-    color: InkColor,
-    from: InkPoint,
-    corner: InkPoint,
-    to: InkPoint,
-  ) {
-    context.strokeStyle = colors.css(COLORS[color]);
-    context.lineWidth = widthAt(to[2]);
-    context.beginPath();
-    context.moveTo(from[0], from[1]);
-    context.quadraticCurveTo(corner[0], corner[1], to[0], to[1]);
-    context.stroke();
+  function useSheetUnits(target: CanvasRenderingContext2D) {
+    const { left, top, zoom } = camera.get();
+    const scale = (canvas.width / size.width) * zoom;
+    target.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
   }
 
-  /** Bends the line around the sample before `i`, and stops halfway to `i`. */
-  function drawSegment({ color, points }: InkStroke, i: number) {
-    const corner = points[Math.max(0, i - 1)]!;
-    const before = points[Math.max(0, i - 2)]!;
-    const from = middle(before, corner);
-    drawCurve(color, from, corner, middle(corner, points[i]!));
-  }
+  function paintFinished() {
+    isFinishedStale = false;
+    finishedContext.resetTransform();
+    finishedContext.clearRect(0, 0, finished.width, finished.height);
+    useSheetUnits(finishedContext);
 
-  /** Draws the half step that `drawSegment` leaves before the last sample. */
-  function drawEnd({ color, points }: InkStroke) {
-    const last = points.at(-1)!;
-    const from = middle(points.at(-2) ?? last, last);
-    drawCurve(color, from, last, last);
-  }
-
-  function toSheet() {
-    const ratio = (canvas.width / canvas.clientWidth || 1) * scale;
-    context.setTransform(
-      ratio,
-      0,
-      0,
-      ratio,
-      0,
-      (-scroller.scrollTop / scale) * ratio,
-    );
-    context.lineCap = "round";
+    const [left, top] = camera.toSheet(0, 0);
+    const [right, bottom] = camera.toSheet(size.width, size.height);
+    for (const stroke of remaining ?? history.strokes()) {
+      const { path, bounds } = shapeOf(stroke);
+      const isInView =
+        bounds.right > left &&
+        bounds.left < right &&
+        bounds.bottom > top &&
+        bounds.top < bottom;
+      if (!isInView) continue;
+      finishedContext.fillStyle = colors.css(COLORS[stroke.color]);
+      finishedContext.fill(path);
+    }
   }
 
   function paint() {
     frame = 0;
+    if (!size.width) return;
+    if (isFinishedStale) paintFinished();
+
     context.resetTransform();
     context.clearRect(0, 0, canvas.width, canvas.height);
-    toSheet();
-
-    const top = scroller.scrollTop / scale;
-    const bottom = top + scroller.clientHeight / scale;
-    const shown = remaining ?? history.strokes();
-    for (const stroke of draft ? [...shown, draft] : shown) {
-      const bounds = boundsOf(stroke);
-      if (bounds.bottom < top || bounds.top > bottom) continue;
-      stroke.points.forEach((_, i) => drawSegment(stroke, i));
-      drawEnd(stroke);
-    }
+    context.drawImage(finished, 0, 0);
+    if (!draft) return;
+    useSheetUnits(context);
+    context.fillStyle = colors.css(COLORS[draft.color]);
+    context.fill(pathOf(centreLine(draft)));
   }
 
   function requestPaint() {
     frame ||= requestAnimationFrame(paint);
   }
 
-  /** Leaves one empty view below the lowest stroke, so the paper never ends. */
-  function fitSheet() {
-    const lowest = history
-      .strokes()
-      .reduce((low, stroke) => Math.max(low, boundsOf(stroke).bottom), 0);
-    sheet.style.height = `${lowest * scale + scroller.clientHeight}px`;
+  function repaint() {
+    isFinishedStale = true;
+    requestPaint();
+  }
+
+  const drawingBounds = () =>
+    boundsAround(history.strokes().map((stroke) => shapeOf(stroke).bounds));
+
+  /** Tells the reader and the theme where the view stands. */
+  function showPlace() {
+    const { left, top, zoom } = camera.get();
+    // Far out, the dots would run together into a grey.
+    const thinning = 2 ** Math.max(0, Math.ceil(-Math.log2(zoom * 1.6)));
+    view.style.setProperty("--ink-gap", `${DOT_GAP * thinning * zoom}px`);
+    view.style.setProperty("--ink-x", `${-left * zoom}px`);
+    view.style.setProperty("--ink-y", `${-top * zoom}px`);
+
+    const bounds = drawingBounds();
+    const isAllShown = !bounds || camera.isShowing(bounds, size);
+    root.toggleAttribute("data-away", zoom !== 1 || !isAllShown);
+    const shown = root.querySelector('[data-action="showAll"]');
+    if (shown) shown.textContent = `${Math.round(zoom * 100)}%`;
+  }
+
+  function moved() {
+    showPlace();
+    repaint();
   }
 
   function measure() {
-    const { clientWidth, clientHeight } = scroller;
-    if (!clientWidth) return;
-    const topUnit = scroller.scrollTop / scale;
+    const { clientWidth: width, clientHeight: height } = view;
+    if (!width || !height) return;
+    const isFirst = !size.width;
     const ratio = window.devicePixelRatio || 1;
 
-    scale = clientWidth / SHEET_WIDTH;
-    root.style.setProperty("--ink-scale", String(scale));
-    canvas.style.height = `${clientHeight}px`;
-    canvas.width = Math.round(clientWidth * ratio);
-    canvas.height = Math.round(clientHeight * ratio);
+    size = { width, height };
+    canvas.width = finished.width = Math.round(width * ratio);
+    canvas.height = finished.height = Math.round(height * ratio);
 
-    fitSheet();
-    scroller.scrollTop = topUnit * scale;
+    if (isFirst) camera.show(drawingBounds(), size, READABLE_ZOOM);
+    showPlace();
+    isFinishedStale = true;
+    // A resized canvas is blank until it is painted, so do not wait a frame.
     paint();
+  }
+
+  /** A place in the view, in CSS pixels from its corner. */
+  function placeOf(event: MouseEvent): Place {
+    const box = view.getBoundingClientRect();
+    return [event.clientX - box.left, event.clientY - box.top];
+  }
+
+  function wheel(event: WheelEvent) {
+    const isZoom = event.ctrlKey || event.metaKey;
+    const page = document.documentElement;
+    const canPageScroll = page.scrollHeight > page.clientHeight;
+    const isInUse = root.contains(document.activeElement);
+    // Endless paper would otherwise hold a page that is only scrolling past.
+    if (!isZoom && canPageScroll && !isInUse) return;
+    event.preventDefault();
+
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? WHEEL_LINE : 1;
+    const dx = event.deltaX * unit;
+    const dy = event.deltaY * unit;
+    if (isZoom) {
+      const notch = Math.max(-LARGEST_NOTCH, Math.min(LARGEST_NOTCH, dy));
+      camera.zoomBy(Math.exp(-notch / 100), ...placeOf(event));
+    } else if (event.shiftKey && !dx) camera.pan(-dy, 0);
+    else camera.pan(-dx, -dy);
+    moved();
   }
 
   function showState() {
     for (const button of root.querySelectorAll<HTMLElement>("[data-tool]"))
       button.setAttribute("aria-pressed", String(button.dataset.tool === tool));
+    root.toggleAttribute("data-hand", tool === "hand" || isSpaceHeld);
 
     const isPossible: Record<string, boolean> = {
       undo: history.canUndo(),
@@ -182,171 +255,36 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
       clear: history.strokes().length > 0,
     };
     // aria-disabled keeps the focus on a button whose last step was just taken.
-    for (const button of root.querySelectorAll<HTMLElement>("[data-action]"))
-      button.setAttribute(
-        "aria-disabled",
-        String(!isPossible[button.dataset.action!]),
-      );
+    for (const [action, possible] of Object.entries(isPossible))
+      root
+        .querySelector(`[data-action="${action}"]`)
+        ?.setAttribute("aria-disabled", String(!possible));
   }
 
   function changed() {
-    fitSheet();
     showState();
-    requestPaint();
+    moved();
     options.onChange?.(history.strokes());
+  }
+
+  function zoomFromMiddle(factor: number) {
+    camera.zoomBy(factor, size.width / 2, size.height / 2);
+    moved();
   }
 
   function run(action: string) {
     if (action === "undo" && history.undo()) changed();
     else if (action === "redo" && history.redo()) changed();
-    else if (action === "clear" && history.strokes().length > 0) {
+    else if (action === "zoomOut") zoomFromMiddle(1 / ZOOM_STEP);
+    else if (action === "zoomIn") zoomFromMiddle(ZOOM_STEP);
+    else if (action === "showAll") {
+      camera.show(drawingBounds(), size);
+      moved();
+    } else if (action === "clear" && history.strokes().length > 0) {
       history.commit([]);
-      scroller.scrollTop = 0;
+      camera.show(null, size);
       changed();
     }
-  }
-
-  function pointOf(event: PointerEvent): InkPoint {
-    const box = canvas.getBoundingClientRect();
-    const round = (value: number) => Math.round(value * 10) / 10;
-    return [
-      round((event.clientX - box.left) / scale),
-      round((event.clientY - box.top + scroller.scrollTop) / scale),
-      Math.round((event.pressure || 0.5) * 100) / 100,
-    ];
-  }
-
-  function write(event: PointerEvent, color: InkColor) {
-    const stroke: InkStroke = { color, points: [pointOf(event)] };
-    draft = stroke;
-    toSheet();
-    drawSegment(stroke, 0);
-
-    return {
-      move(moved: PointerEvent) {
-        // The browser merges the samples of a frame into one event.
-        const samples = moved.getCoalescedEvents?.() ?? [];
-        toSheet();
-        for (const sample of samples.length ? samples : [moved]) {
-          const point = pointOf(sample);
-          const last = stroke.points.at(-1)!;
-          if (
-            Math.hypot(point[0] - last[0], point[1] - last[1]) < SMALLEST_STEP
-          )
-            continue;
-          stroke.points.push(point);
-          drawSegment(stroke, stroke.points.length - 1);
-        }
-      },
-      stop(keep: boolean) {
-        draft = null;
-        if (!keep) return requestPaint();
-        history.commit([...history.strokes(), stroke]);
-        changed();
-      },
-    };
-  }
-
-  function erase(event: PointerEvent) {
-    let kept = history.strokes();
-    const rub = (at: PointerEvent) => {
-      const [x, y] = pointOf(at);
-      kept = kept.filter((stroke) => !touches(stroke, [x, y], ERASER_RADIUS));
-      remaining = kept;
-      requestPaint();
-    };
-    rub(event);
-
-    return {
-      move: rub,
-      stop(keep: boolean) {
-        remaining = null;
-        if (!keep || kept.length === history.strokes().length)
-          return requestPaint();
-        history.commit(kept);
-        changed();
-      },
-    };
-  }
-
-  function pan(event: PointerEvent) {
-    let lastY = event.clientY;
-    return {
-      move(moved: PointerEvent) {
-        scroller.scrollTop -= moved.clientY - lastY;
-        lastY = moved.clientY;
-      },
-      stop() {},
-    };
-  }
-
-  function actionFor(event: PointerEvent) {
-    if (event.pointerType === "touch" && hasPen) return pan(event);
-    if (tool === "eraser" || isEraserEnd(event)) return erase(event);
-    return write(event, tool);
-  }
-
-  function follow(event: PointerEvent, action: ReturnType<typeof actionFor>) {
-    const ended = new AbortController();
-    const stop = (keep: boolean) => {
-      ended.abort();
-      gesture = null;
-      action.stop(keep);
-    };
-    const own =
-      (handle: (sent: PointerEvent) => void) => (sent: PointerEvent) => {
-        if (sent.pointerId === event.pointerId) handle(sent);
-      };
-    const until = { signal: AbortSignal.any([ended.signal, signal]) };
-
-    gesture = { id: event.pointerId, type: event.pointerType, stop };
-    canvas.setPointerCapture(event.pointerId);
-    canvas.addEventListener("pointermove", own(action.move), until);
-    canvas.addEventListener(
-      "pointerup",
-      own(() => stop(true)),
-      until,
-    );
-    canvas.addEventListener(
-      "pointercancel",
-      own(() => stop(false)),
-      until,
-    );
-  }
-
-  function press(event: PointerEvent) {
-    const isPen = event.pointerType === "pen";
-    if (event.button !== 0 && !isPen) return;
-    event.preventDefault();
-    // The undo keys need the focus. A frame would only mark a sheet that is
-    // already under the hand.
-    canvas.focus({ preventScroll: true, focusVisible: false });
-
-    const isPalm =
-      event.pointerType === "touch" && event.timeStamp - penSeenAt < PALM_MS;
-    if (isPalm) return;
-
-    if (gesture) {
-      if (gesture.type !== "touch") return;
-      // The first touch was the palm of a hand with a pen, or half of a
-      // two-finger scroll.
-      gesture.stop(false);
-      if (!isPen) return follow(event, pan(event));
-    }
-    if (isPen) hasPen = true;
-    follow(event, actionFor(event));
-  }
-
-  function notePen(event: PointerEvent) {
-    if (event.pointerType === "pen") penSeenAt = event.timeStamp;
-  }
-
-  function keydown(event: KeyboardEvent) {
-    if (!(event.ctrlKey || event.metaKey)) return;
-    const key = event.key.toLowerCase();
-    if (key !== "z" && key !== "y") return;
-    event.preventDefault();
-    run(key === "y" || event.shiftKey ? "redo" : "undo");
   }
 
   function click(event: MouseEvent) {
@@ -357,22 +295,240 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     } else if (button?.dataset.action) run(button.dataset.action);
   }
 
+  function write(event: PointerEvent, color: InkColor): Action {
+    const { zoom } = camera.get();
+    const isPen = event.pointerType === "pen";
+    const guessPressure = pressureFromSpeed();
+    let lastTime = event.timeStamp;
+
+    const placeOnSheet = (sample: PointerEvent): Place => {
+      const [x, y] = camera.toSheet(...placeOf(sample));
+      return [round(x), round(y)];
+    };
+    const first: InkPoint = [
+      ...placeOnSheet(event),
+      round((isPen && event.pressure) || 0.5),
+    ];
+    const stroke: InkStroke = { color, points: [first] };
+    if (zoom !== 1) stroke.zoom = round(zoom);
+    draft = stroke;
+    requestPaint();
+
+    return {
+      move(next) {
+        // The browser merges the samples of a frame into one event.
+        const samples = next.getCoalescedEvents?.() ?? [];
+        for (const sample of samples.length ? samples : [next]) {
+          const last = stroke.points.at(-1)!;
+          const [x, y] = placeOnSheet(sample);
+          const length = Math.hypot(x - last[0], y - last[1]) * zoom;
+          if (length < SMALLEST_STEP) continue;
+
+          const pressure = isPen
+            ? sample.pressure || 0.5
+            : guessPressure(length, sample.timeStamp - lastTime);
+          lastTime = sample.timeStamp;
+          stroke.points.push([x, y, round(pressure)]);
+        }
+        requestPaint();
+      },
+      stop(keep) {
+        draft = null;
+        if (!keep) return requestPaint();
+        history.commit([...history.strokes(), stroke]);
+        changed();
+      },
+    };
+  }
+
+  function erase(event: PointerEvent): Action {
+    let kept = history.strokes();
+    const rub = (at: PointerEvent) => {
+      const place = camera.toSheet(...placeOf(at));
+      const radius = ERASER_RADIUS / camera.get().zoom;
+      kept = kept.filter((stroke) => !touches(stroke, place, radius));
+      remaining = kept;
+      repaint();
+    };
+    rub(event);
+
+    return {
+      move: rub,
+      stop(keep) {
+        remaining = null;
+        if (!keep || kept.length === history.strokes().length) return repaint();
+        history.commit(kept);
+        changed();
+      },
+    };
+  }
+
+  function pan(event: PointerEvent): Action {
+    let last = placeOf(event);
+    root.toggleAttribute("data-moving", true);
+
+    return {
+      move(next) {
+        const place = placeOf(next);
+        camera.pan(place[0] - last[0], place[1] - last[1]);
+        last = place;
+        moved();
+      },
+      stop() {
+        root.toggleAttribute("data-moving", false);
+      },
+    };
+  }
+
+  /** Two fingers carry the paper, and spread or close to zoom it. */
+  function pinch(first: number, second: number): Action {
+    const measureHold = () => {
+      const a = fingers.get(first)!;
+      const b = fingers.get(second)!;
+      return {
+        x: (a[0] + b[0]) / 2,
+        y: (a[1] + b[1]) / 2,
+        spread: Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])),
+      };
+    };
+    let last = measureHold();
+
+    return {
+      move() {
+        const hold = measureHold();
+        camera.pan(hold.x - last.x, hold.y - last.y);
+        camera.zoomBy(hold.spread / last.spread, hold.x, hold.y);
+        last = hold;
+        moved();
+      },
+      stop() {},
+    };
+  }
+
+  function actionFor(event: PointerEvent): Action {
+    if (event.button === MIDDLE_BUTTON) return pan(event);
+    if (isEraserEnd(event)) return erase(event);
+    if (isSpaceHeld || tool === "hand") return pan(event);
+    if (event.pointerType === "touch" && hasPen) return pan(event);
+    return tool === "eraser" ? erase(event) : write(event, tool);
+  }
+
+  function begin(
+    event: PointerEvent,
+    action: Action,
+    pointers = [event.pointerId],
+  ) {
+    canvas.setPointerCapture(event.pointerId);
+    gesture = {
+      action,
+      pointers,
+      type: event.pointerType,
+      startedAt: event.timeStamp,
+    };
+  }
+
+  function end(keep: boolean) {
+    const ended = gesture;
+    gesture = null;
+    ended?.action.stop(keep);
+  }
+
+  function pressFinger(event: PointerEvent) {
+    const isPalm = event.timeStamp - penSeenAt < PALM_MS;
+    if (isPalm) return;
+    fingers.set(event.pointerId, placeOf(event));
+
+    if (gesture) {
+      const isLate = event.timeStamp - gesture.startedAt > PINCH_MS;
+      const isTaken = gesture.type !== "touch" || gesture.pointers.length > 1;
+      if (isTaken || (draft && isLate)) return;
+      end(false);
+    }
+    const [first, second] = [...fingers.keys()].slice(-2);
+    if (second === undefined) begin(event, actionFor(event));
+    else begin(event, pinch(first!, second), [first!, second]);
+  }
+
+  function press(event: PointerEvent) {
+    const isPen = event.pointerType === "pen";
+    const isUsed = event.button === 0 || event.button === MIDDLE_BUTTON;
+    if (!isUsed && !isPen) return;
+    event.preventDefault();
+    // The keys need the focus. A frame would only mark a sheet that is already
+    // under the hand.
+    canvas.focus({ preventScroll: true, focusVisible: false });
+
+    if (event.pointerType === "touch") return pressFinger(event);
+    if (gesture) {
+      if (gesture.type !== "touch") return;
+      // The touch was the palm of the hand that holds the pen.
+      end(false);
+    }
+    if (isPen) hasPen = true;
+    // What rests on the glass now is a hand, not half of a later pinch.
+    fingers.clear();
+    begin(event, actionFor(event));
+  }
+
+  function follow(event: PointerEvent) {
+    if (fingers.has(event.pointerId))
+      fingers.set(event.pointerId, placeOf(event));
+    if (gesture?.pointers.includes(event.pointerId)) gesture.action.move(event);
+  }
+
+  function lift(event: PointerEvent) {
+    if (gesture?.pointers.includes(event.pointerId))
+      end(event.type === "pointerup");
+    fingers.delete(event.pointerId);
+  }
+
+  function notePen(event: PointerEvent) {
+    if (event.pointerType === "pen") penSeenAt = event.timeStamp;
+  }
+
+  function holdSpace(isHeld: boolean) {
+    if (isSpaceHeld === isHeld) return;
+    isSpaceHeld = isHeld;
+    showState();
+  }
+
+  function keydown(event: KeyboardEvent) {
+    if (event.key === " " && event.target === canvas) {
+      event.preventDefault();
+      return holdSpace(true);
+    }
+    if (!(event.ctrlKey || event.metaKey)) return;
+    const key = event.key.toLowerCase();
+    if (key !== "z" && key !== "y") return;
+    event.preventDefault();
+    run(key === "y" || event.shiftKey ? "redo" : "undo");
+  }
+
+  function keyup(event: KeyboardEvent) {
+    if (event.key === " ") holdSpace(false);
+  }
+
   const resize = new ResizeObserver(measure);
-  resize.observe(scroller);
+  resize.observe(view);
   for (const type of ["pointerdown", "pointermove", "pointerup"] as const)
     canvas.addEventListener(type, notePen, { signal });
   canvas.addEventListener("pointerdown", press, { signal });
+  canvas.addEventListener("pointermove", follow, { signal });
+  canvas.addEventListener("pointerup", lift, { signal });
+  canvas.addEventListener("pointercancel", lift, { signal });
   canvas.addEventListener("contextmenu", (event) => event.preventDefault(), {
     signal,
   });
-  scroller.addEventListener("scroll", requestPaint, { signal });
+  canvas.addEventListener("blur", () => holdSpace(false), { signal });
+  view.addEventListener("wheel", wheel, { passive: false, signal });
   root.addEventListener("keydown", keydown, { signal });
+  root.addEventListener("keyup", keyup, { signal });
   root.addEventListener("click", click, { signal });
   measure();
   showState();
 
   return () => {
-    gesture?.stop(true);
+    end(true);
     listeners.abort();
     resize.disconnect();
     colors.destroy();

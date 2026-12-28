@@ -1,5 +1,8 @@
 /* The look of Ink. @risinghq/ui/ink sets aria-pressed on the tools,
-   aria-disabled on the actions, --ink-scale on the root and the sheet's height.
+   aria-disabled on the actions, and --ink-gap, --ink-x and --ink-y on the view
+   for its dots. On the root it sets data-hand while a drag would move the
+   paper, data-moving while one does, and data-away while the drawing is zoomed
+   or partly out of view.
 
    A site sets --ink-height, --ink-color, --ink-blue, --ink-red, --ink-paper and
    --ink-dots on the sheet or on anything around it. */
@@ -17,12 +20,15 @@
     background: var(--ink-paper, var(--surface));
   }
 
-  [data-slot="ink-bar"] {
+  [data-slot="ink-bar"],
+  [data-slot="ink-zoom"] {
     --radius-inner: max(
       min(var(--radius-lg), var(--radius-sm)),
       var(--radius-lg) - var(--space-1) - 1px
     );
+  }
 
+  [data-slot="ink-bar"] {
     display: flex;
     flex: none;
     gap: var(--space-1);
@@ -81,35 +87,68 @@
     cursor: default;
   }
 
-  [data-slot="ink-scroller"] {
+  [data-slot="ink-view"] {
+    --_gap: var(--ink-gap, 25px);
+    position: relative;
     flex: 1;
     min-height: 0;
-    overflow: hidden auto;
-    overscroll-behavior: contain;
-  }
-
-  [data-slot="ink-sheet"] {
-    --_gap: calc(25px * var(--ink-scale, 1));
-    min-height: 100%;
+    overflow: hidden;
     background: radial-gradient(
         circle,
         var(--ink-dots, var(--border-strong)) 1px,
         transparent 1.2px
       )
-      0 0 / var(--_gap) var(--_gap);
+      var(--ink-x, 0) var(--ink-y, 0) / var(--_gap) var(--_gap);
   }
 
-  /* The runtime scrolls for a finger, since a browser cannot let a finger pan
-     and a pen draw on the same element. */
+  /* The runtime moves the paper for a finger, since a browser cannot let a
+     finger pan and a pen draw on the same element. */
   [data-slot="ink-canvas"] {
-    position: sticky;
-    top: 0;
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
+    height: 100%;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     cursor: crosshair;
+  }
+
+  [data-slot="ink"][data-hand] [data-slot="ink-canvas"] {
+    cursor: grab;
+  }
+
+  [data-slot="ink"][data-moving] [data-slot="ink-canvas"] {
+    cursor: grabbing;
+  }
+
+  [data-slot="ink-zoom"] {
+    position: absolute;
+    inset-block-end: var(--space-2);
+    inset-inline-end: var(--space-2);
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--ink-paper, var(--surface));
+  }
+
+  [data-slot="ink-action"][data-action="showAll"] {
+    width: 3.5rem;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Fingers pinch to zoom and pan in pairs, so a touch screen keeps the room
+     for writing and only offers the way back. */
+  @media (pointer: coarse) {
+    [data-tool="hand"],
+    [data-action="zoomOut"],
+    [data-action="zoomIn"],
+    [data-slot="ink"]:not([data-away]) [data-slot="ink-zoom"] {
+      display: none;
+    }
   }
 }

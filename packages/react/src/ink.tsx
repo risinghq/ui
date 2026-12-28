@@ -1,11 +1,13 @@
-// A sheet to write on by hand, with a pen, a mouse or a finger. Painted by the
-// theme's ink.css and run by @risinghq/ui/ink.
+// An endless sheet to write on by hand, with a pen, a mouse or a finger. Painted
+// by the theme's ink.css and run by @risinghq/ui/ink.
 
 import {
   ink,
   INK_ACTIONS,
   INK_LABELS,
   INK_TOOLS,
+  INK_ZOOM_IN,
+  INK_ZOOM_OUT,
   type InkLabels,
   type InkStroke,
 } from "@risinghq/ui/ink";
@@ -105,14 +107,40 @@ export function Ink({
           </button>
         ))}
       </div>
-      <div data-slot="ink-scroller">
-        <div data-slot="ink-sheet">
-          <canvas
-            data-slot="ink-canvas"
-            tabIndex={0}
-            role="img"
-            aria-label={label}
-          />
+      <div data-slot="ink-view">
+        <canvas
+          data-slot="ink-canvas"
+          tabIndex={0}
+          role="img"
+          aria-label={label}
+        />
+        <div data-slot="ink-zoom">
+          <button
+            type="button"
+            data-slot="ink-action"
+            data-action="zoomOut"
+            aria-label={name("zoomOut")}
+            title={name("zoomOut")}
+          >
+            <Icon path={INK_ZOOM_OUT} />
+          </button>
+          <button
+            type="button"
+            data-slot="ink-action"
+            data-action="showAll"
+            title={name("showAll")}
+          >
+            100%
+          </button>
+          <button
+            type="button"
+            data-slot="ink-action"
+            data-action="zoomIn"
+            aria-label={name("zoomIn")}
+            title={name("zoomIn")}
+          >
+            <Icon path={INK_ZOOM_IN} />
+          </button>
         </div>
       </div>
     </div>
