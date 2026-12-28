@@ -605,8 +605,19 @@
   }
 }
 
-/* In a layer after rising-brand, so a brand's durations stop too. */
+/* In a layer after rising-brand, so a reader's setting holds in a brand too. */
 @layer rising-base {
+  @media (prefers-contrast: more) {
+    :root,
+    [data-theme],
+    [data-ground] {
+      --fg-muted: color-mix(in oklch, var(--fg) 88%, var(--surface));
+      --fg-subtle: var(--fg-muted);
+      --border: color-mix(in oklch, var(--fg) 55%, var(--surface));
+      --border-strong: color-mix(in oklch, var(--fg) 75%, var(--surface));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     :root,
     [data-theme],
