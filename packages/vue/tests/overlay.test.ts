@@ -207,6 +207,21 @@ test("a toast can be pressed while a dialog is open, and its action holds it", a
   expect(await page.getByRole("dialog").isVisible()).toBe(true);
 });
 
+test("a toast action with an address is a link, and following it ends the toast", async () => {
+  const page = await open(() => {
+    const { h, show, Toaster, toast } = window.kit;
+    show(() => h(Toaster));
+    toast.error("Sign in to save", {
+      action: { label: "Sign in", href: "#sign-in" },
+    });
+  });
+
+  await page.getByRole("link", { name: "Sign in" }).click();
+
+  expect(new URL(page.url()).hash).toBe("#sign-in");
+  await page.locator('[data-slot="toast"]').waitFor({ state: "detached" });
+});
+
 test("a toast with the id of one on screen takes its place", async () => {
   const page = await open(() => {
     const { h, show, Toaster, toast } = window.kit;

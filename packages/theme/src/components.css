@@ -16,7 +16,7 @@
    element resets in rising-base would then beat every component margin. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
-@import "@ui-sdk/core/layer.css";
+@import "./sdk-layer.css";
 @import "./sdk.css" layer(rising-sdk);
 @import "./accordion.css";
 @import "./accordion-cards.css";

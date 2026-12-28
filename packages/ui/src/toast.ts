@@ -15,9 +15,11 @@ export type ToastType =
 
 export type ToastAction = {
   label: string;
+  /** Makes the action a link. */
+  href?: string;
   /** The button is pending, and the toast stays, until a promise this returns
    * settles. */
-  onAction: () => unknown;
+  onAction?: () => unknown;
   /** False keeps the toast after the press. */
   dismiss?: boolean;
 };
@@ -76,6 +78,13 @@ function part<K extends keyof HTMLElementTagNameMap>(tag: K, slot: string) {
 function button(slot: string, press: () => void) {
   const element = part("button", slot);
   element.type = "button";
+  element.addEventListener("click", press);
+  return element;
+}
+
+function link(slot: string, href: string, press: () => void) {
+  const element = part("a", slot);
+  element.href = href;
   element.addEventListener("click", press);
   return element;
 }
@@ -178,16 +187,12 @@ async function leave({ element }: Toast, host: HTMLElement) {
 
 // One toast
 
-async function act(
-  control: HTMLButtonElement,
-  id: string,
-  action: ToastAction,
-) {
+async function act(control: HTMLElement, id: string, action: ToastAction) {
   if (control.ariaBusy) return;
   control.ariaBusy = "true";
   control.dataset.pending = "";
   try {
-    await action.onAction();
+    await action.onAction?.();
     if (action.dismiss !== false) dismiss(id);
   } finally {
     control.ariaBusy = null;
@@ -205,7 +210,10 @@ function fill({ id, element, options }: Toast) {
   element.replaceChildren(labels);
 
   if (action) {
-    const control = button("toast-action", () => act(control, id, action));
+    const press = () => act(control, id, action);
+    const control: HTMLElement = action.href
+      ? link("toast-action", action.href, press)
+      : button("toast-action", press);
     control.append(action.label);
     element.append(control);
   }

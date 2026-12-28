@@ -14,16 +14,19 @@
 // the --lightningcss-* switches beside it: a site whose targets lower
 // light-dark() reads them, and these would hold every colour at light.
 //
-// `--check` fails when the copy no longer matches the installed web.css.
+// sdk-layer.css is @ui-sdk/core's layer.css as it is, so a site whose parts all
+// run on native elements need not install @ui-sdk at all.
+//
+// `--check` fails when a copy no longer matches the installed file.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
 import { transform, type Selector, type SelectorComponent } from "lightningcss";
 
 const ROOT = join(import.meta.dirname, "..");
-const OUT = join(ROOT, "packages/theme/src/sdk.css");
+const THEME = join(ROOT, "packages/theme/src");
 
 /** Components the kit draws in full, each in packages/theme/src/<name>.css. */
 const DRAWN = ["accordion", "carousel", "navigation-menu"];
@@ -193,19 +196,24 @@ export function sdkCss(source: string): string {
   return new TextDecoder().decode(code);
 }
 
-function webCss(): string {
+function installed(name: string): string {
   const require = createRequire(import.meta.url);
-  return readFileSync(require.resolve("@ui-sdk/core/web.css"), "utf8");
+  return readFileSync(require.resolve(`@ui-sdk/core/${name}`), "utf8");
 }
 
 if (import.meta.main) {
-  const css = sdkCss(webCss());
-  if (process.argv.includes("--check")) {
-    if (readFileSync(OUT, "utf8") !== css) {
-      console.error("sdk.css is stale: run bun scripts/sdk-css.ts");
-      process.exit(1);
+  const copies = {
+    "sdk.css": sdkCss(installed("web.css")),
+    "sdk-layer.css": installed("layer.css"),
+  };
+
+  for (const [name, css] of Object.entries(copies)) {
+    const path = join(THEME, name);
+    if (!process.argv.includes("--check")) {
+      writeFileSync(path, css);
+    } else if (!existsSync(path) || readFileSync(path, "utf8") !== css) {
+      console.error(`${name} is stale: run bun scripts/sdk-css.ts`);
+      process.exitCode = 1;
     }
-  } else {
-    writeFileSync(OUT, css);
   }
 }
