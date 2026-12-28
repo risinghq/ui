@@ -3,22 +3,22 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
-  symlinkSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join, resolve } from "node:path";
 
 import { build, type AstroInlineConfig } from "astro";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 
 import { ui } from "../src/astro.ts";
 import { ui as vitePlugin } from "../src/vite.ts";
 
-const modules = fileURLToPath(
-  new URL("../../../node_modules", import.meta.url),
-);
+// Astro renames files from a folder in the working directory to the site when
+// the site is outside it. That fails when /tmp is another filesystem.
+mkdirSync(".astro", { recursive: true });
+const sites = mkdtempSync(resolve(".astro/tests-"));
+afterAll(() => rmSync(sites, { recursive: true }));
 
 const SHEET = `
   [data-theme="console"] { --hue: 270; }
@@ -32,7 +32,7 @@ const PRUNED = ".card{color:oklch(50% .1 270)}.late{color:#00f}";
 
 /** An Astro site: one page whose script, and nothing else, names `late`. */
 function site(): string {
-  const root = mkdtempSync(join(tmpdir(), "ui-astro-"));
+  const root = mkdtempSync(join(sites, "site-"));
   const files = {
     "src/app.css": SHEET,
     "src/pages/index.astro": `---
@@ -47,7 +47,6 @@ import "../app.css";
     mkdirSync(dirname(join(root, name)), { recursive: true });
     writeFileSync(join(root, name), text);
   }
-  symlinkSync(modules, join(root, "node_modules"));
   return root;
 }
 

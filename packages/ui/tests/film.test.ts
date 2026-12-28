@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { chromium, type Page } from "playwright";
 import { build } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, it } from "vitest";
 
 const ENTRY = fileURLToPath(new URL("../src/film.ts", import.meta.url));
 
@@ -55,15 +55,16 @@ async function open(options = "{}", motion: "reduce" | null = null) {
 const log = (page: Page) => page.evaluate("log.join()");
 const state = (page: Page) => page.evaluate("scene.dataset.film");
 
-describe("film", () => {
-  it("runs its cues in time order and ends", async () => {
+// These tests mostly wait for cues, so they run at the same time.
+describe.concurrent("film", () => {
+  it("runs its cues in time order and ends", async ({ expect }) => {
     const page = await open();
     await expect.poll(() => state(page)).toBe("ended");
     expect(await log(page)).toBe("reset,ask,answer");
     await page.close();
   });
 
-  it("holds off screen and resumes where it stopped", async () => {
+  it("holds off screen and resumes where it stopped", async ({ expect }) => {
     const page = await open();
     await expect.poll(() => log(page)).toBe("reset");
     await page.evaluate(() => window.scrollTo(0, 2000));
@@ -77,7 +78,9 @@ describe("film", () => {
     await page.close();
   });
 
-  it("waits for play, pauses on demand and restarts clean", async () => {
+  it("waits for play, pauses on demand and restarts clean", async ({
+    expect,
+  }) => {
     const page = await open("{ autoplay: false }");
     await page.waitForTimeout(400);
     expect(await state(page)).toBe("paused");
@@ -97,7 +100,7 @@ describe("film", () => {
     await page.close();
   });
 
-  it("plays again from the first cue when it loops", async () => {
+  it("plays again from the first cue when it loops", async ({ expect }) => {
     const page = await open("{ loop: true }");
     await expect
       .poll(() => log(page))
@@ -106,7 +109,7 @@ describe("film", () => {
     await page.close();
   });
 
-  it("restarts clean from inside a cue", async () => {
+  it("restarts clean from inside a cue", async ({ expect }) => {
     const page = await open();
     await page.evaluate(`
       movie.destroy();
@@ -134,7 +137,7 @@ describe("film", () => {
     await page.close();
   });
 
-  it("shows the final frame at once with motion off", async () => {
+  it("shows the final frame at once with motion off", async ({ expect }) => {
     const page = await open("{}", "reduce");
     expect(await state(page)).toBe("still");
     expect(await log(page)).toBe("reset,ask,answer");

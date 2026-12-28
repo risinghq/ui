@@ -383,6 +383,13 @@ differently:
 [`vitest.config.ts`](../vitest.config.ts) compiles Solid for the tests. It sets
 the node environment so Solid resolves its server build.
 
+The test files do not run in isolation: a worker keeps its modules, and
+[`keep-browser.ts`](../scripts/keep-browser.ts) keeps its Chromium. A test calls
+`chromium.launch()` and `close()` as usual and gets a share of that browser with
+pages of its own. A file whose tests mostly wait uses `describe.concurrent`, and
+those tests take `expect` from their argument, since the imported one loses
+track of which test polls.
+
 ### Shell, layout and element components
 
 `@risinghq/ui/solid`, `/react` and `/vue` render the shells and primitives of

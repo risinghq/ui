@@ -1,5 +1,5 @@
 import { chromium, type Page } from "playwright";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, it } from "vitest";
 
 import { bundle, type Files } from "./framework.ts";
 
@@ -40,9 +40,9 @@ function trace(page: Page, duration: number): Promise<number[]> {
 
 // A 1000 px window with a 600 px column and a 20 px margin puts the column's
 // edge at 220 px.
-it.each(FRAMEWORKS)(
+it.concurrent.for(FRAMEWORKS)(
   "rests the next slide at the page column and stays there in %s",
-  async (framework) => {
+  async (framework, { expect }) => {
     const files = framework === "vue" ? vue : solid;
     const page = await browser.newPage({
       viewport: { width: 1000, height: 400 },
@@ -55,9 +55,11 @@ it.each(FRAMEWORKS)(
     expect((await first.boundingBox())?.x).toBe(220);
 
     await page.getByRole("button", { name: "Next slide" }).click();
-    const lefts = await trace(page, 2000);
-    const settled = lefts.slice(-60);
-    expect(new Set(settled)).toEqual(new Set([220]));
+    const second = page.locator('[data-slot="carousel-item"]').nth(1);
+    await expect
+      .poll(async () => Math.round((await second.boundingBox())!.x))
+      .toBe(220);
+    expect(new Set(await trace(page, 1000))).toEqual(new Set([220]));
     await page.close();
   },
 );

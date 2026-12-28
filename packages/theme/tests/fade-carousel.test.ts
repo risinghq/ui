@@ -1,5 +1,5 @@
 import { chromium, type BrowserContextOptions, type Page } from "playwright";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, it } from "vitest";
 
 import { bundle, FRAMEWORKS, type Files } from "./framework.ts";
 
@@ -42,7 +42,8 @@ async function load(
   return page;
 }
 
-describe.each(FRAMEWORKS)("the %s fade carousel", (framework) => {
+// These tests mostly wait for slides to turn, so they run at the same time.
+describe.concurrent.each(FRAMEWORKS)("the %s fade carousel", (framework) => {
   let files: Files;
   beforeAll(async () => {
     files = await bundle(framework, "fade-carousel");
@@ -50,7 +51,9 @@ describe.each(FRAMEWORKS)("the %s fade carousel", (framework) => {
 
   const open = (options?: BrowserContextOptions) => load(files, options);
 
-  it("stacks the slides, shows one, and turns past the last", async () => {
+  it("stacks the slides, shows one, and turns past the last", async ({
+    expect,
+  }) => {
     const page = await open();
     const boxes = await page
       .locator('[data-slot="carousel-item"]')
@@ -73,7 +76,9 @@ describe.each(FRAMEWORKS)("the %s fade carousel", (framework) => {
     await page.close();
   });
 
-  it("holds under the mouse and goes on after it leaves", async () => {
+  it("holds under the mouse and goes on after it leaves", async ({
+    expect,
+  }) => {
     const page = await open();
     await page.hover('[data-slot="carousel-viewport"]');
     expect(await holds(page)).toBe(true);
@@ -82,7 +87,9 @@ describe.each(FRAMEWORKS)("the %s fade carousel", (framework) => {
     await page.close();
   });
 
-  it("stops for good once a reader tabs in or picks a slide", async () => {
+  it("stops for good once a reader tabs in or picks a slide", async ({
+    expect,
+  }) => {
     const page = await open();
     await page.keyboard.press("Tab");
     expect(await holds(page)).toBe(true);
@@ -98,14 +105,14 @@ describe.each(FRAMEWORKS)("the %s fade carousel", (framework) => {
     await page.close();
   });
 
-  it("does not start by itself under reduced motion", async () => {
+  it("does not start by itself under reduced motion", async ({ expect }) => {
     const page = await open({ reducedMotion: "reduce" });
     expect(await holds(page)).toBe(true);
     await page.close();
   });
 });
 
-describe.each(FRAMEWORKS)(
+describe.concurrent.each(FRAMEWORKS)(
   "the %s fade carousel with a controlled playing",
   (framework) => {
     let files: Files;
@@ -115,13 +122,17 @@ describe.each(FRAMEWORKS)(
 
     const reported = (page: Page) => page.locator("output").textContent();
 
-    it("rotates as the caller says, even under reduced motion", async () => {
+    it("rotates as the caller says, even under reduced motion", async ({
+      expect,
+    }) => {
       const page = await load(files, { reducedMotion: "reduce" });
       expect(await holds(page)).toBe(false);
       await page.close();
     });
 
-    it("stops and starts with the caller without reporting it", async () => {
+    it("stops and starts with the caller without reporting it", async ({
+      expect,
+    }) => {
       const page = await load(files);
       const toggle = page.getByRole("button", { name: "Toggle" });
       await toggle.click();
@@ -132,7 +143,7 @@ describe.each(FRAMEWORKS)(
       await page.close();
     });
 
-    it("reports once when the reader changes the slide", async () => {
+    it("reports once when the reader changes the slide", async ({ expect }) => {
       const page = await load(files);
       await page.getByRole("button", { name: "Next slide" }).click();
       await page.mouse.move(700, 590);
