@@ -124,6 +124,56 @@ test("a finger throws a drawer over its edge, and a short drag does not", async 
   await drawer.waitFor({ state: "detached" });
 });
 
+test("a second finger neither moves nor drops the drawer the first one holds", async () => {
+  const page = await open(
+    () => {
+      const { h, show, Drawer } = window.kit;
+      show(() =>
+        h(
+          Drawer,
+          { trigger: "Filter", title: "Filter", style: "height: 300px" },
+          () => "Body",
+        ),
+      );
+    },
+    { hasTouch: true },
+  );
+  const client = await page.context().newCDPSession(page);
+  /** Each finger by its height. `touchEnd` lifts the ones it names. */
+  const touch = (type: string, fingers: { first?: number; second?: number }) =>
+    client.send("Input.dispatchTouchEvent", {
+      type: type as "touchStart",
+      touchPoints: Object.entries(fingers).map(([finger, y]) =>
+        finger === "first" ? { id: 1, x: 600, y } : { id: 2, x: 680, y },
+      ),
+    });
+  const swiped = () =>
+    drawer.evaluate((el) => el.style.getPropertyValue("--swiped"));
+
+  await page.getByRole("button", { name: "Filter" }).click();
+  const drawer = page.getByRole("dialog", { name: "Filter" });
+  await drawer.waitFor();
+  await drawer.evaluate((el) =>
+    Promise.all(el.getAnimations().map(({ finished }) => finished)),
+  );
+  const { y } = (await drawer.boundingBox())!;
+
+  await touch("touchStart", { first: y + 50 });
+  await touch("touchMove", { first: y + 80 });
+  await expect.poll(swiped).not.toBe("");
+  const byFirst = await swiped();
+
+  await touch("touchStart", { first: y + 80, second: y + 150 });
+  await touch("touchMove", { first: y + 80, second: y + 290 });
+  await touch("touchEnd", { second: y + 290 });
+  expect(await swiped()).toBe(byFirst);
+
+  await touch("touchMove", { first: y + 100 });
+  await expect
+    .poll(async () => Number(await swiped()))
+    .toBeGreaterThan(Number(byFirst));
+});
+
 test("a popover closes when the focus leaves it", async () => {
   const page = await open(() => {
     const { h, show, Popover } = window.kit;
