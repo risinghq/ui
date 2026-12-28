@@ -72,7 +72,9 @@
     font-weight: var(--label-weight);
     line-height: 1.2;
     white-space: nowrap;
-    transition: scale calc(var(--_time) * 0.75) var(--_ease);
+    --_swell-time: calc(var(--_time) * 0.75);
+    --_swell-ease: var(--_ease);
+    transition: scale var(--_swell-time) var(--_swell-ease);
   }
 
   [data-slot="progress-steps-button-control"] {
@@ -149,7 +151,9 @@
   [data-slot="progress-steps-button"]:not([data-state]):has(
       [data-slot="progress-steps-button-control"]:enabled:active
     ) {
-    scale: var(--progress-steps-button-press, 1.06);
+    --_swell-time: 200ms;
+    --_swell-ease: cubic-bezier(0.2, 0.35, 0.3, 1);
+    scale: var(--progress-steps-button-press, 1.145);
   }
 
   /* What the button shows */
