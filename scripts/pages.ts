@@ -13,6 +13,8 @@ import { extname, join } from "node:path";
 
 import { type Browser, chromium, type Page } from "playwright";
 
+import { badFocus } from "../packages/build/src/focus.ts";
+
 const DIST = join(import.meta.dirname, "../apps/site/dist");
 const WIDTHS = [390, 1440];
 /** Just above the 48rem fold, where a site header is at its tightest. */
@@ -213,53 +215,6 @@ function deadLink(from: URL, href: string): string | undefined {
   if (id && file.endsWith(".html") && !hasAnchor(file, id))
     return `dead anchor: ${href}`;
   return undefined;
-}
-
-/**
- * What is wrong with the focused element, if anything: focus a reader cannot
- * see, or no ring to show where it is. Runs in the page.
- */
-function badFocus(): string | undefined {
-  const at = document.activeElement;
-  if (!at || at === document.body) return undefined;
-  const name = `<${at.localName}> "${at.getAttribute("aria-label") ?? at.getAttribute("class") ?? at.textContent?.trim().slice(0, 30) ?? ""}"`;
-  // Focus inside a frame belongs to the framed page, which is checked itself.
-  if (at.localName === "iframe") return undefined;
-  const box = at.getBoundingClientRect();
-  const isHidden =
-    !at.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
-    box.width * box.height < 4;
-  const ringOf = (el: Element, pseudo?: string) => {
-    const style = getComputedStyle(el, pseudo);
-    const outline =
-      style.outlineStyle !== "none" &&
-      Number.parseFloat(style.outlineWidth) > 0;
-    return outline || style.boxShadow !== "none"
-      ? `${style.outlineStyle} ${style.outlineWidth} ${style.boxShadow}`
-      : undefined;
-  };
-  if (!isHidden && ringOf(at)) return undefined;
-  // A field set in a box, like a chat composer, or a hidden native input in a
-  // slider thumb, lets the box draw the ring. A table row link draws it on its
-  // ::after, which covers the row. Either counts only when drawn because of the
-  // focus, so a shadow the box always has does not pass.
-  const boxes: [Element, string?][] = [
-    [at, "::before"],
-    [at, "::after"],
-  ];
-  for (let el = at.parentElement; boxes.length < 5 && el; el = el.parentElement)
-    boxes.push([el]);
-  const focused = boxes.map(([el, pseudo]) => ringOf(el, pseudo));
-  (at as HTMLElement).blur();
-  const blurred = boxes.map(([el, pseudo]) => ringOf(el, pseudo));
-  (at as HTMLElement).focus({ preventScroll: true });
-  const isDrawn = boxes.some(
-    (_, i) => focused[i] !== undefined && focused[i] !== blurred[i],
-  );
-  if (isDrawn) return undefined;
-  return isHidden
-    ? `focus lands on hidden ${name}`
-    : `focus shows no ring on ${name}`;
 }
 
 /**

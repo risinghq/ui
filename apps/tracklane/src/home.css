@@ -62,6 +62,11 @@
   @media (width < 48rem) {
     display: none;
   }
+
+  /* No room beside the window for the overhang. */
+  @media (48rem <= width < 75rem) {
+    inset-inline-end: 0;
+  }
 }
 
 .composer-bar {

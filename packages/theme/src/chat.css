@@ -207,7 +207,7 @@
     outline: none;
 
     &::placeholder {
-      color: color-mix(in oklab, var(--fg) 62%, transparent);
+      color: color-mix(in oklab, var(--fg) 66%, transparent);
 
       @media (prefers-contrast: more) {
         color: var(--fg-muted);

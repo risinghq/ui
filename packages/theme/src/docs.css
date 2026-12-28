@@ -21,6 +21,13 @@
     }
   }
 
+  /* The narrowest phones have no room for the theme either; ?theme= sets it. */
+  @media (width < 24rem) {
+    .app-actions > .prefs-select {
+      display: none;
+    }
+  }
+
   /* A docs page: the article, and its contents in a sticky column beside it
      once the main column has room for both. A container query cannot style
      the container itself, so the query reads the main column. */

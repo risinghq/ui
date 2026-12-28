@@ -376,7 +376,7 @@
 
     /* Mixed from the field's own ink, so a hint reads on any ground. */
     &::placeholder {
-      color: color-mix(in oklab, currentColor 62%, transparent);
+      color: color-mix(in oklab, currentColor 66%, transparent);
 
       @media (prefers-contrast: more) {
         color: var(--fg-muted);
@@ -950,10 +950,13 @@
 
   /* A vertical list stays a column at every width, so Up and Down match what
      the reader sees. It stands beside the panel once the tabs have room;
-     narrower, every part spans both tracks and the list sits above. */
+     narrower, every part spans both tracks and the list sits above. The list's
+     track shrinks, so a set size wider than a phone does not widen the page. */
   [data-slot="tabs"][data-orientation="vertical"] {
     display: grid;
-    grid-template-columns: var(--tabs-list-size, auto) minmax(0, 1fr);
+    grid-template-columns:
+      minmax(0, var(--tabs-list-size, auto))
+      minmax(0, 1fr);
     align-items: start;
     column-gap: var(--tabs-column-gap, var(--space-8));
     container-type: inline-size;

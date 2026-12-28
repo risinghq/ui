@@ -17,7 +17,7 @@ import {
 } from "./migrate.ts";
 
 const USAGE = `usage:
-  ui look <file.html|url>... [--site] [--out dir]
+  ui look <file.html|url>... [--site] [--before file.html|url] [--out dir]
   ui diff <before-url> <after-url> [path...] [--pages file.json]
           [--cookie name=value]... [--out dir]
   ui migrate --map map.json [dir...] [--root dir] [--write]`;
@@ -49,13 +49,17 @@ async function look(
     allowPositionals: true,
     options: {
       site: { type: "boolean", default: false },
+      before: { type: "string" },
       out: { type: "string" },
     },
   });
   if (!targets.length) throw new Error("needs a built page or a URL");
+  if (values.before && targets.length > 1)
+    throw new Error("--before compares one page");
   const out = resolve(values.out ?? join(tmpdir(), "ui-look"));
 
-  const looks = await lookAt({ targets, site: values.site, out });
+  const { site, before } = values;
+  const looks = await lookAt({ targets, site, before, out });
   const defects = looks.flatMap((seen) =>
     seen.defects.map((text) => `${seen.target} ${seen.viewport}: ${text}`),
   );

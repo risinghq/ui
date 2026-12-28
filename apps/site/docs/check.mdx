@@ -24,10 +24,11 @@ FAIL 2 defects; pictures in /tmp/ui-look
 It exits 0 only when it finds nothing. Then look at the pictures: a script
 cannot tell whether a page is good, only that it is not broken.
 
-| Option      | Effect                                                                          |
-| ----------- | ------------------------------------------------------------------------------- |
-| `--site`    | For a page people visit: also asks for a main picture and sections that differ. |
-| `--out dir` | Where the pictures go. Defaults to `ui-look` in the temporary folder.           |
+| Option          | Effect                                                                                       |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `--site`        | For a page people visit: also asks for a main picture and sections that differ.              |
+| `--before page` | An earlier build of the same page. Names the links, fields and buttons the new one has lost. |
+| `--out dir`     | Where the pictures go. Defaults to `ui-look` in the temporary folder.                        |
 
 ## Make it part of the project's check
 
@@ -41,7 +42,8 @@ cannot tell whether a page is good, only that it is not broken.
 
 ## What it finds
 
-The page is loaded at 390 by 844 and 1440 by 900, in the light scheme.
+The page is loaded at 390 by 844 and 1440 by 900, in the light scheme. The
+pointer, keyboard and no-script checks run at the larger size.
 
 - Text under 12 px.
 - Text under WCAG AA contrast with the pixels behind it, also over a photo or in
@@ -50,7 +52,15 @@ The page is loaded at 390 by 844 and 1440 by 900, in the light scheme.
 - Labels of an SVG that touch or almost touch, or that a drawn mark runs into.
 - Two or more small labels in capitals, or a small label above a heading. A
   label with a number, such as a date, is left alone.
-- A page that scrolls sideways.
+- A page that scrolls sideways, also at 320, 600, 768 and 1024 px wide.
+- Long text in lines too long to read.
+- A placeholder under 4.5 contrast.
+- A picture that does not load.
+- Text or a picture that is still transparent after scrolling to it, and text
+  that stays hidden when no script runs.
+- A link or button that moves what is around it when the pointer is on it.
+- Keyboard focus that shows no ring, lands on something hidden, or lands behind
+  a fixed bar.
 - A field under 16 px on a phone, where an iPhone zooms in on focus.
 - Characters a phone draws as emoji.
 - Text over text, a line or a picture over text, text that is cut off or wider
