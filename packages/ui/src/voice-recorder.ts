@@ -270,8 +270,9 @@ export function voiceRecorder(
     if (state() !== "playing") return;
     clearInterval(ticking);
     player.pause();
-    length.set(noteLength(wholeSeconds()));
+    // The theme turns the roll round without data-playing, so that goes first.
     root.removeAttribute("data-playing");
+    length.set(noteLength(wholeSeconds()));
     show("recorded");
   }
 
