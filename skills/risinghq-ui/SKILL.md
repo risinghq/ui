@@ -75,8 +75,9 @@ the theme into `:root` and drops the CSS the app never uses.
 
 The build reads names from your scripts and pages. For a class or `data-*` name
 it cannot see, such as one that comes from an API, pass the files that name it:
-`ui({ content: ["src/names.txt"] })`. An app with a `SchemeToggle` adds
-`prefs: true` to that call, so the saved scheme shows from the first paint.
+`ui({ content: ["src/names.txt"] })`. An app with a `SchemeToggle` or a
+`MotionToggle` adds `prefs: true` to that call, so the saved choice applies from
+the first paint.
 
 A project with its own brand writes its tokens after the theme import, in
 `@layer rising-brand { :root, [data-context] { ... } }`, the shape of the files
@@ -297,6 +298,11 @@ takes `rise`, `scale` or `blur`, or none for a fade. Tune them with
 `--enter-duration`, `--enter-distance`, `--enter-scale`, `--enter-blur`,
 `--stagger` and `--reveal-range`. Same-document view transitions take the theme
 timing. All of it stops under reduced motion or `data-motion="off"`.
+
+A page where something moves by itself for more than five seconds, such as a
+marquee or a canvas effect, has a `MotionToggle` from `/prefs` in its header or
+footer. Write your own repeating animation under
+`:root:not([data-motion="off"])`, so the toggle stops it.
 
 A component's own motion is tuned with its tokens, set on the component or on
 anything around it: `--card-fan-duration`, `--page-turn-ease`,

@@ -1,5 +1,5 @@
 ---
-parts: [ThemeSelect, SchemeToggle, ContextSelect]
+parts: [ThemeSelect, SchemeToggle, ContextSelect, MotionToggle]
 ---
 
 ## Reader preferences
@@ -23,3 +23,21 @@ import {
 
 Render them in a hydrated island. Each starts at the server's default and reads
 the saved value once the page settles.
+
+## Pause motion
+
+`MotionToggle` stops everything on the page that moves by itself: marquees,
+rotating words and tabs, and canvas effects. It sets `data-motion="off"` on
+`<html>`, saves the choice, and does not show under reduced motion, where these
+already hold still. Put one in the header or footer of a site where something
+moves for more than five seconds.
+
+```tsx
+import { MotionToggle } from "@risinghq/ui/solid/prefs";
+
+<MotionToggle />
+<MotionToggle label="Pausar el movimiento" />
+```
+
+A site with a `SchemeToggle` or a `MotionToggle` passes `prefs: true` to the
+build plugin, so the saved choice applies before the first paint.
