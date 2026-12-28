@@ -1,8 +1,9 @@
 /* The look of ListenButton, whose aria-pressed is the only state. While it
-   listens, dashes swell in turn around it.
+   listens, a ring of dashes ripples around it.
 
-   One number, --rising-listen-on, goes from 0 to 1 and crosses the two icons
-   and brings the ring out from behind.
+   One number, --rising-listen-on, goes from 0 to 1. It crosses the two icons
+   and grows the ring from half its size, over the button on the way out and
+   under it on the way back. One angle, --rising-listen-turn, drives every dash.
 
    A site sets the --listen-button-* tokens on the button or on anything around
    it. The rules read them through the --_ names, which hold the defaults. */
@@ -13,23 +14,30 @@
   inherits: true;
   initial-value: 0;
 }
+@property --rising-listen-turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
 
 @layer rising-components {
   [data-slot="listen-button"] {
-    --_time: var(--listen-button-duration, 340ms);
-    --_loop: var(--listen-button-loop, 940ms);
+    --_time: var(--listen-button-duration, 500ms);
+    --_loop: var(--listen-button-loop, 6283ms);
     --_size: var(--listen-button-size, calc(var(--control-lg) * 1.4));
-    --_blur: var(--listen-button-blur, calc(var(--_size) * 0.05));
+    --_blur: var(--listen-button-blur, calc(var(--_size) * 0.07));
     --_bg: var(--listen-button-bg, var(--surface-raised));
     --_fg: var(--listen-button-fg, var(--fg));
+    --_dash: var(--listen-button-dash, 8.9);
     position: relative;
+    isolation: isolate;
     display: inline-grid;
     place-items: center;
     flex: none;
     inline-size: var(--_size);
     block-size: var(--_size);
     /* The ring's room, so that it covers nothing. */
-    margin: calc(var(--_size) * 0.21);
+    margin: calc(var(--_size) * 0.19);
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -38,7 +46,31 @@
     vertical-align: middle;
     cursor: pointer;
     outline: none;
-    transition: --rising-listen-on var(--_time) ease-in-out;
+    /* A spring that never overshoots: fast at first, with a long settle. */
+    transition: --rising-listen-on var(--_time)
+      linear(
+        0,
+        0.055,
+        0.174,
+        0.312,
+        0.444,
+        0.562,
+        0.661,
+        0.741,
+        0.805,
+        0.854,
+        0.892,
+        0.921,
+        0.943,
+        0.96,
+        0.972,
+        0.981,
+        0.987,
+        0.992,
+        0.996,
+        0.998,
+        1
+      );
     -webkit-tap-highlight-color: transparent;
 
     &[aria-pressed="true"] {
@@ -52,41 +84,52 @@
 
   [data-slot="listen-button-ring"] {
     position: absolute;
-    inset: calc(var(--_size) * -0.21) auto auto calc(var(--_size) * -0.21);
-    inline-size: calc(var(--_size) * 1.42);
-    block-size: calc(var(--_size) * 1.42);
+    inset: calc(var(--_size) * -0.19) auto auto calc(var(--_size) * -0.19);
+    inline-size: calc(var(--_size) * 1.38);
+    block-size: calc(var(--_size) * 1.38);
     max-inline-size: none;
     overflow: visible;
     fill: none;
     stroke: var(--listen-button-ring, var(--_fg));
-    stroke-width: var(--listen-button-dash, 8);
+    stroke-width: var(--_dash);
     stroke-linecap: round;
     opacity: var(--rising-listen-on);
-    filter: blur(calc(var(--_blur) * 1.6 * (1 - var(--rising-listen-on))));
-    scale: calc(0.86 + 0.14 * var(--rising-listen-on));
+    filter: blur(calc(var(--_blur) * 2 * (1 - var(--rising-listen-on))));
+    scale: calc(0.5 + 0.5 * var(--rising-listen-on));
 
-    /* Each dash is 45 long, centred on its share of the ring. */
+    /* A path is 45 degrees of the ring, and its dash sits at the middle. Three
+       waves of different speeds add up to the dash's length, so the ripple
+       wanders and repeats only after a whole turn. The speeds are whole numbers
+       so that the turn ends where it began. The round ends add 0.89 of the
+       thickness, in degrees. */
     & > path {
-      stroke-dasharray: 15 75;
-      stroke-dashoffset: -15;
+      --_length: max(
+        0,
+        26.8 + 6.7 *
+          sin(13 * var(--rising-listen-turn) + 1.7rad * var(--index)) + 4 *
+          sin(20 * var(--rising-listen-turn) + 3.23rad * var(--index)) + 2.7 *
+          sin(27 * var(--rising-listen-turn) + 1.185rad * var(--index)) - 0.89 *
+          var(--_dash)
+      );
+      stroke-dasharray: calc(var(--_length) * 1px) 90px;
+      stroke-dashoffset: calc((var(--_length) / 2 - 22.5) * 1px);
     }
   }
+  [data-slot="listen-button"][aria-pressed="true"]
+    [data-slot="listen-button-ring"] {
+    z-index: 1;
+  }
 
-  /* A ring no one sees does not run. */
+  /* A ring no one sees does not run, and it runs on until it is gone. */
   [data-slot="listen-button"][aria-pressed="false"]
     [data-slot="listen-button-ring"] {
-    visibility: hidden;
-    transition: visibility 0s var(--_time);
+    display: none;
+    transition: display var(--_time) allow-discrete;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion="off"])
-      [data-slot="listen-button"][aria-pressed="true"]
-      [data-slot="listen-button-ring"]
-      > path {
-      animation: rising-listen var(--_loop) ease-in-out infinite;
-      /* The swell goes round against the clock, twice in the ring at a time. */
-      animation-delay: calc(var(--_loop) / -8 * var(--index));
+    :root:not([data-motion="off"]) [data-slot="listen-button-ring"] {
+      animation: rising-listen var(--_loop) linear infinite;
     }
   }
 
@@ -99,7 +142,7 @@
       inset 0 0 0 var(--listen-button-edge-width, 1px)
         var(--listen-button-edge, var(--border-strong)),
       var(--listen-button-shadow, 0 2px 5px rgb(0 0 0 / 0.07));
-    transition: background-color var(--duration-fast) linear;
+    transition: scale 110ms ease-out;
   }
 
   @media (hover: hover) {
@@ -109,7 +152,8 @@
   }
 
   [data-slot="listen-button"]:enabled:active [data-slot="listen-button-disc"] {
-    background: color-mix(in oklab, var(--_fg) 10%, var(--_bg));
+    background: color-mix(in oklab, var(--_fg) 7%, var(--_bg));
+    scale: var(--listen-button-press, 1.028);
   }
   [data-slot="listen-button"]:focus-visible [data-slot="listen-button-disc"] {
     box-shadow: var(--focus-ring);
@@ -130,10 +174,12 @@
       color: var(--listen-button-accent, var(--danger));
       opacity: calc(1 - var(--rising-listen-on));
       filter: blur(calc(var(--_blur) * var(--rising-listen-on)));
+      scale: calc(1 - 0.08 * var(--rising-listen-on));
     }
     &[data-of="stop"] {
       opacity: var(--rising-listen-on);
       filter: blur(calc(var(--_blur) * (1 - var(--rising-listen-on))));
+      scale: calc(0.9 + 0.1 * var(--rising-listen-on));
     }
   }
 
@@ -167,24 +213,9 @@
     }
   }
 
-  /* The visible length between two rests: long, short, middling, short. */
   @keyframes rising-listen {
-    0%,
-    100% {
-      stroke-dasharray: 30 60;
-      stroke-dashoffset: -7.5;
-    }
-    25% {
-      stroke-dasharray: 13 77;
-      stroke-dashoffset: -16;
-    }
-    50% {
-      stroke-dasharray: 22 68;
-      stroke-dashoffset: -11.5;
-    }
-    75% {
-      stroke-dasharray: 8 82;
-      stroke-dashoffset: -18.5;
+    to {
+      --rising-listen-turn: 1turn;
     }
   }
 }

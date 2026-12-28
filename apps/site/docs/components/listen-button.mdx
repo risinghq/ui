@@ -7,7 +7,7 @@ import Basic from "../../src/solid/demos/listen-button/basic.tsx";
 
 ## A microphone that shows it is on
 
-Press the microphone and dashes swell in turn around it for as long as it
+Press the microphone and a ring of dashes ripples around it for as long as it
 listens. Press the cross to stop.
 
 <Live name="listen-button/basic">
@@ -30,17 +30,18 @@ keep the same label in both states. Under reduced motion the ring stands still.
 
 Set these on the button or on anything around it.
 
-| Token                        | Default               | Sets                                                    |
-| ---------------------------- | --------------------- | ------------------------------------------------------- |
-| `--listen-button-size`       | 1.4 of `--control-lg` | The button. The ring adds a fifth on each side.         |
-| `--listen-button-bg`         | `--surface-raised`    | The button                                              |
-| `--listen-button-fg`         | `--fg`                | The cross                                               |
-| `--listen-button-accent`     | `--danger`            | The microphone                                          |
-| `--listen-button-ring`       | The `fg` color        | The dashes                                              |
-| `--listen-button-dash`       | `8`                   | Their thickness, as a percentage of the size            |
-| `--listen-button-edge`       | `--border-strong`     | The edge                                                |
-| `--listen-button-edge-width` | `1px`                 | Its width. `0px` for none.                              |
-| `--listen-button-shadow`     | A soft shadow         | The shadow                                              |
-| `--listen-button-duration`   | `340ms`               | How long the icons take to cross and the ring to appear |
-| `--listen-button-loop`       | `940ms`               | Two swells of a dash                                    |
-| `--listen-button-blur`       | 0.05 of size          | The blur the icons cross through. `0px` for none.       |
+| Token                        | Default               | Sets                                                                   |
+| ---------------------------- | --------------------- | ---------------------------------------------------------------------- |
+| `--listen-button-size`       | 1.4 of `--control-lg` | The button. The ring adds a fifth on each side.                        |
+| `--listen-button-bg`         | `--surface-raised`    | The button                                                             |
+| `--listen-button-fg`         | `--fg`                | The cross                                                              |
+| `--listen-button-accent`     | `--danger`            | The microphone                                                         |
+| `--listen-button-ring`       | The `fg` color        | The dashes                                                             |
+| `--listen-button-dash`       | `8.9`                 | Their thickness, as a percentage of the size                           |
+| `--listen-button-edge`       | `--border-strong`     | The edge                                                               |
+| `--listen-button-edge-width` | `1px`                 | Its width. `0px` for none.                                             |
+| `--listen-button-shadow`     | A soft shadow         | The shadow                                                             |
+| `--listen-button-duration`   | `500ms`               | How long the icons take to cross and the ring to appear                |
+| `--listen-button-loop`       | `6283ms`              | How long until the ripple repeats. Shorter is faster.                  |
+| `--listen-button-blur`       | 0.07 of size          | The blur the icons cross through, and half the ring's. `0px` for none. |
+| `--listen-button-press`      | `1.028`               | How far the button grows under a finger. `1` for not at all.           |

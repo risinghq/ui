@@ -1,7 +1,7 @@
 // Written by scripts/vue-from-solid.ts from packages/solid/src/listen-button.tsx.
 // Change that file and run `bun run vue`.
 
-// A microphone button with a ring of dashes that swell in turn while it
+// A microphone button with a ring of dashes that ripples while it
 // listens. It records nothing itself. Painted by the theme's listen-button.css.
 
 import { component, type Child } from "./component.ts";
@@ -46,15 +46,15 @@ export const ListenButton = component<ListenButtonProps>(
           "svg",
           {
             "data-slot": "listen-button-ring",
-            viewBox: "0 0 142 142",
+            viewBox: "-69 -69 138 138",
             "aria-hidden": "true",
           },
           [
             DASHES.map((index) =>
               h("path", {
                 pathLength: "45",
-                d: "M45.9 10.4A65.6 65.6 0 0 1 96.1 10.4",
-                transform: `rotate(${index * 45} 71 71)`,
+                d: "M0-64.4A64.4 64.4 0 0 1 45.54-45.54",
+                transform: `rotate(${index * 45 + 90})`,
                 style: { "--index": index },
               }),
             ),
@@ -101,9 +101,11 @@ const Microphone = () =>
       h("path", {
         fill: "currentColor",
         "stroke-width": "0",
-        d: "M12 1.5a4.3 4.3 0 0 0-4.3 4.3v5.8a4.3 4.3 0 0 0 8.6 0V5.8A4.3 4.3 0 0 0 12 1.5Z",
+        d: "M12 1a3.9 3.9 0 0 0-3.9 3.9v5.7a3.9 3.9 0 0 0 7.8 0V4.9A3.9 3.9 0 0 0 12 1Z",
       }),
-      h("path", { d: "M4.6 11.8a7.4 7.4 0 0 0 14.8 0M12 19.2v3" }),
+      h("path", {
+        d: "M5 9.9v1.6a7 7 0 0 0 14 0V9.9M12 18.5v3.7M7.4 22.2h9.2",
+      }),
     ],
   );
 
@@ -114,7 +116,7 @@ const Cross = () =>
       viewBox: "0 0 24 24",
       fill: "none",
       stroke: "currentColor",
-      "stroke-width": "3.4",
+      "stroke-width": "3.8",
       "stroke-linecap": "round",
       "stroke-linejoin": "round",
       "aria-hidden": "true",
