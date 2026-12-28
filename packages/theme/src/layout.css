@@ -929,6 +929,15 @@
     color: var(--fg-muted);
     font-weight: var(--weight-strong);
   }
+
+  /* A table wider than a phone scrolls in its own box rather than widen the
+     page. As a block it keeps its rows in an anonymous table box. */
+  @media (max-width: 47.99rem) {
+    .prose table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
 }
 
 /* The folded header hides a control whatever component it is, so this rule
