@@ -18,8 +18,11 @@ like drops, and the one that was not pressed turns into the way back.
 `options`. `onSelect` gets the `value` of the choice pressed, and the buttons
 come back.
 
-The part keeps the width of its widest state, so nothing around it moves. For
-more actions, or more than two choices, use a [menu](/components/menu/).
+The part keeps the width of its widest state, so nothing around it moves. It
+does not wrap. On a narrow screen a smaller `--split-actions-height` makes the
+whole narrower; the demo sets `min(var(--control-lg), 12.5vw)`.
+
+For more actions, or more than two choices, use a [menu](/components/menu/).
 
 ## Keyboard and screen readers
 

@@ -61,7 +61,14 @@ export default function Basic() {
   const [picked, setPicked] = createSignal("");
 
   return (
-    <div style={{ display: "grid", "justify-items": "center", gap: "1rem" }}>
+    <div
+      style={{
+        display: "grid",
+        "justify-items": "center",
+        gap: "1rem",
+        "--split-actions-height": "min(var(--control-lg), 12.5vw)",
+      }}
+    >
       <SplitActions
         label="Move money"
         actions={[

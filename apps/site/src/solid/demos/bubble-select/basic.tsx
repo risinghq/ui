@@ -33,7 +33,13 @@ const AUDIENCES = [
 
 export default function Basic() {
   return (
-    <div style={{ "padding-block-start": "4rem" }}>
+    <div
+      style={{
+        display: "grid",
+        "justify-items": "center",
+        "padding-block-start": "4rem",
+      }}
+    >
       <BubbleSelect label="Who can see this" options={AUDIENCES} />
     </div>
   );

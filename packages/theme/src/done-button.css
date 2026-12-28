@@ -276,6 +276,8 @@
   [data-slot="done-button"] > [data-slot="done-button-mark"] {
     position: absolute;
     left: 50%;
+    /* Its own width. Firefox and WebKit leave the icon out of a shrunk one. */
+    inline-size: max-content;
     translate: -50% 0;
   }
 
@@ -298,6 +300,11 @@
       --_fg: ButtonText;
       --_on-fg: ButtonText;
       --_edge: ButtonText;
+
+      /* They would cover the edge, and show no colour. */
+      & :is([data-slot="done-button-tint"], [data-slot="done-button-wash"]) {
+        display: none;
+      }
 
       & > button:focus-visible {
         outline: 2px solid Highlight;

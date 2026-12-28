@@ -16,12 +16,17 @@
     --_rise: var(--letters-rise, 0.55em);
     position: relative;
     display: inline-block;
+    /* Only texts that read from the left are cut into letters, and these keep
+       their order on a page that reads from the right. Any other text is one
+       cell, which has its own direction. */
+    direction: ltr;
     white-space: pre;
     font-variant-numeric: tabular-nums;
   }
 
   [data-slot="letters-cell"] {
     display: inline-block;
+    unicode-bidi: plaintext;
 
     &[data-new],
     &[data-old] {

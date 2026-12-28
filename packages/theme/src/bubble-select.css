@@ -213,6 +213,8 @@
     inset-block-end: calc(100% + var(--_height) * 0.21);
     /* From the middle, in either direction of the text. */
     left: calc(50% + var(--shift, 0px));
+    /* Its own width. Firefox and WebKit leave the icons out of a shrunk one. */
+    inline-size: max-content;
     display: flex;
     gap: calc(var(--_height) * 0.21) var(--_rim);
     padding: var(--_rim);
@@ -335,7 +337,7 @@
         outline-offset: 2px;
       }
 
-      & [aria-checked="true"] {
+      & [data-slot="bubble-select-choice"][aria-checked="true"] {
         forced-color-adjust: none;
         background: Highlight;
         color: HighlightText;
