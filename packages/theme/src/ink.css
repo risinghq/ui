@@ -18,6 +18,11 @@
   }
 
   [data-slot="ink-bar"] {
+    --radius-inner: max(
+      min(var(--radius-lg), var(--radius-sm)),
+      var(--radius-lg) - var(--space-1) - 1px
+    );
+
     display: flex;
     flex: none;
     gap: var(--space-1);
@@ -37,7 +42,7 @@
     height: 2.75rem;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-inner);
     background: none;
     color: var(--fg-muted);
     cursor: pointer;

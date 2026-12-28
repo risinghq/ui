@@ -16,6 +16,33 @@
    resolved there. */
 @layer rising-tokens, rising-brand, rising-base;
 
+/* The corner of a box that sits just inside a rounded surface: the surface's
+   radius less its padding and border, so both curves share a centre. The
+   surface declares it and the boxes read it. Registered, so padding in em
+   resolves on the surface and not on the box. */
+@property --radius-inner {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* What data-nest reads. They do not inherit, so a nest inside another starts
+   from the defaults. */
+@property --nest-radius {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --nest-inset {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --nest-edge {
+  syntax: "*";
+  inherits: false;
+}
+
 @layer rising-tokens {
   :root {
     color-scheme: light dark;
@@ -216,6 +243,8 @@
     --radius-card: var(--radius-lg);
     --radius-popover: var(--radius-md);
     --radius-modal: var(--radius-lg);
+    /* What a box reads outside any surface that declares its own. */
+    --radius-inner: var(--radius-sm);
     --control-sm: calc(var(--control-sm-base) * var(--density));
     --control: calc(var(--control-base) * var(--density));
     --control-lg: calc(var(--control-lg-base) * var(--density));

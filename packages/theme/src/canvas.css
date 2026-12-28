@@ -205,6 +205,11 @@
 
   [data-slot="canvas-tools"],
   [data-slot="canvas-actions"] {
+    --radius-inner: max(
+      min(var(--radius-control), var(--radius-sm)),
+      var(--radius-control) - 0.1875rem - 1px
+    );
+
     position: absolute;
     display: flex;
     flex-wrap: wrap;
@@ -250,7 +255,7 @@
     color: var(--fg);
     background: none;
     border: 0;
-    border-radius: var(--radius-control-sm);
+    border-radius: var(--radius-inner);
     cursor: pointer;
 
     &:hover {

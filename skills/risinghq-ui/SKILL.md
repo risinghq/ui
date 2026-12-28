@@ -99,6 +99,11 @@ from the scale, or the layout classes:
 - `.stack` (`--stack-gap`), `.cluster` (`--cluster-gap`), `.auto-grid`
   (`--grid-min`, `--grid-gap`).
 - `.lead` for a summary paragraph and `.prose` around rendered markdown.
+- `data-nest` on a rounded box with boxes near its edge: it pads by
+  `--nest-inset`, rounds by `--nest-radius` and gives its children the corners
+  that match. Set `--nest-edge` to the width of a border it draws. Inside a
+  menu, a board or another component, read `var(--radius-inner)` instead of
+  working out a radius.
 
 Complete when the page renders in its fonts and a token such as `var(--fg)`
 resolves in devtools.

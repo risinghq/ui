@@ -117,6 +117,12 @@
     padding: 0;
   }
 
+  /* Here and not beside [data-nest] in layout.css, so a button or another kit
+     part placed in a nest keeps its own corners. */
+  :where([data-nest] > *) {
+    border-radius: var(--radius-inner);
+  }
+
   ::selection {
     background: var(--accent-5);
     color: var(--fg);

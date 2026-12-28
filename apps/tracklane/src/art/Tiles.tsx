@@ -139,7 +139,7 @@ export function Workbench() {
           <span>Add tax</span>
           <span>Round once</span>
         </div>
-        <div class="bench-menu">
+        <div class="bench-menu" data-nest>
           <For each={AGENTS}>
             {(name, index) => (
               <span data-selected={index() === 2 ? "" : undefined}>

@@ -217,6 +217,11 @@
   }
 
   [data-slot="flow-tools"] {
+    --radius-inner: max(
+      min(var(--radius-control), var(--radius-sm)),
+      var(--radius-control) - 0.1875rem - 1px
+    );
+
     position: absolute;
     inset-block-end: 0.75rem;
     inset-inline-start: 0.75rem;
@@ -253,7 +258,7 @@
     color: var(--fg);
     background: none;
     border: 0;
-    border-radius: var(--radius-control-sm);
+    border-radius: var(--radius-inner);
     cursor: pointer;
 
     &:hover {

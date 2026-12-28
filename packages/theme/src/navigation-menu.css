@@ -129,6 +129,11 @@
   /* A panel slides toward the side its trigger sits on as another takes over. */
   [data-slot="navigation-menu-content"]:where(:not([data-bare])) {
     --nav-shift: var(--space-8);
+    --_panel-radius: var(--nav-panel-radius, var(--radius-popover));
+    --radius-inner: max(
+      min(var(--_panel-radius), var(--radius-sm)),
+      var(--_panel-radius) - var(--nav-panel-padding, var(--ui-spacing)) - 1px
+    );
 
     width: max-content;
     max-width: calc(100vw - 3rem);
@@ -197,10 +202,7 @@
     flex-direction: column;
     gap: 2px;
     padding: var(--nav-link-padding, calc(var(--ui-spacing) * 2));
-    border-radius: var(
-      --nav-link-radius,
-      max(0px, calc(var(--radius-control) * 1.5 - var(--ui-spacing)))
-    );
+    border-radius: var(--nav-link-radius, var(--radius-inner));
     color: inherit;
     font-size: var(--nav-link-size, var(--text-sm));
     font-weight: var(--nav-link-weight, 500);
