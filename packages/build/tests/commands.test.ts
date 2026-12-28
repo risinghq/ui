@@ -130,6 +130,8 @@ describe.concurrent("ui look", () => {
       'desk: text under 12 px: "Tiny words"',
       'desk: a small label above a heading: "Our story"; delete it, the heading says it',
       'desk: contrast too low: "Pale words", "Pale card", "Pale on a sibling", "Over a picture"',
+      "320 px wide: the page scrolls sideways by 288 px",
+      "600 px wide: the page scrolls sideways by 8 px",
     ]);
   }, 60_000);
 
@@ -450,7 +452,7 @@ describe.concurrent("ui look", () => {
           svg { display: block; width: 100%; }
           section { padding: 0 40px; border-bottom: 1px solid; }
           ul { list-style: none; margin: 0; padding: 0; }
-          li { font-size: 100px; line-height: 160px; }
+          li { font-size: min(100px, 16vw); line-height: 160px; }
           @media (min-width: 1000px) {
             ul { display: grid; grid-template-columns: ${columns}; }
           }
@@ -474,6 +476,80 @@ describe.concurrent("ui look", () => {
       'desk: everything sits in the left half of the page for N px from "Flour"; use the full width: larger entries, columns, or a picture beside them',
     ]);
     expect(await seen(site("repeat(3, 1fr)", "40px"))).toEqual([]);
+  }, 60_000);
+
+  it("names words, hints and pictures a reader cannot use", async () => {
+    const line = "Every loaf rests overnight before the oven is lit again. ";
+    const { file, out } = built(`
+      <h1>Bread by eight</h1>
+      <p style="font-size:12px">${line.repeat(12)}</p>
+      <p style="max-width:60ch">${line.repeat(12)}</p>
+      <style>.pale::placeholder { color: #aaa } .dark::placeholder { color: #555 }</style>
+      <input class="pale" placeholder="Your name" style="font-size:16px">
+      <input class="dark" placeholder="Your street" style="font-size:16px">
+      <img src="gone.png" width="40" height="40" alt="">`);
+    const { lines } = await run("look", file, "--out", out);
+
+    const said = lines.map((text) => text.replace(`${file} `, ""));
+    expect(said).toContain(
+      'desk: a placeholder under 4.5 contrast: "Your name" (2.3)',
+    );
+    expect(said).toContain("desk: a picture that does not load: gone.png");
+    expect(said.filter((text) => text.includes("lines too long"))).toEqual([
+      expect.stringMatching(
+        /^desk: .*: "Every loaf rests overnight befor" \(\d+ characters\); /,
+      ),
+    ]);
+  }, 60_000);
+
+  it("names what goes wrong when a reader scrolls, points, tabs or resizes", async () => {
+    const { file, out } = built(`
+      <style>
+        .bar { position: fixed; inset: 0 0 auto; height: 60px; background: #fff; }
+        button { font: inherit; }
+        .waits, .scripted { opacity: 0; }
+        .js .scripted { opacity: 1; }
+        .grows:hover { padding: 20px; }
+        .bare:focus { outline: none; }
+        @media (600px <= width < 700px) { .wide { width: 900px; } }
+      </style>
+      <script>document.documentElement.classList.add("js")</script>
+      <h1 style="margin-top:80px">Bread by eight</h1>
+      <p><button class="grows">Order</button> <button class="calm">Call</button></p>
+      <p><a class="bare" href="#prices">Prices</a></p>
+      <p class="scripted">Baked on site</p>
+      <div class="wide">Rye</div>
+      <p class="waits" style="margin-top:1200px">Closed on Monday</p>
+      <a href="#top" style="position:absolute;top:20px">Behind</a>
+      <div class="bar"></div>`);
+    const { lines } = await run("look", file, "--out", out);
+
+    const said = lines
+      .map((text) => text.replace(`${file} `, ""))
+      .filter((text) => /^(desk|\d+ px wide): /.test(text));
+    expect(said).toEqual([
+      'desk: still transparent after scrolling to it: "Closed on Monday"',
+      'desk: pointing at a control moves what is around it: "Order"; change its colour or transform, not its size',
+      'desk: keyboard: focus shows no ring on <a> "bare"',
+      'desk: keyboard: focus lands behind a bar on <a> "Behind"; set scroll-padding',
+      'desk: text that stays hidden when no script runs: "Baked on site", "Closed on Monday"; hide it only under a class the script sets',
+      "600 px wide: the page scrolls sideways by 308 px",
+    ]);
+  }, 60_000);
+
+  it("names what an earlier build had and this one lost", async () => {
+    const before = built(`
+      <h1>Bread by eight</h1><a href="/prices">Prices</a><a href="/find">Find us</a>
+      <label>Name <input name="name" style="font-size:16px"></label>`);
+    const after = built('<h1>Bread by eight</h1><a href="/prices">Costs</a>');
+    const args = ["--before", before.file, "--out", after.out];
+    const { code, lines } = await run("look", after.file, ...args);
+
+    expect(code).toBe(1);
+    expect(lines.slice(0, -1)).toEqual([
+      `${after.file} desk: links the earlier page had: /find`,
+      `${after.file} desk: fields the earlier page had: name`,
+    ]);
   }, 60_000);
 });
 
