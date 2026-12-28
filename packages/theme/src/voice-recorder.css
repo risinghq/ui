@@ -86,7 +86,7 @@
       )
     );
     --_fade: var(--voice-recorder-fade, 190ms);
-    --_swap: var(--voice-recorder-swap, 180ms);
+    --_swap: var(--voice-recorder-swap, 220ms);
     --_size: var(--voice-recorder-size, 3.5rem);
     --_width: var(--voice-recorder-width, calc(var(--_size) * 1.9));
     --_gap: var(--voice-recorder-gap, calc(var(--_size) * 0.1));
@@ -308,7 +308,9 @@
     font-size: var(--voice-recorder-text, calc(var(--_size) * 0.38));
     font-weight: var(--voice-recorder-weight, 600);
     line-height: 1;
-    --letters-time: 220ms;
+    --letters-time: var(--voice-recorder-roll, 225ms);
+    --letters-curve: ease;
+    --letters-rise: 0.42em;
 
     & svg {
       grid-area: 1 / 1;
@@ -324,6 +326,11 @@
 
   [data-slot="voice-recorder"][data-playing] [data-shows="note"] {
     color: var(--_live);
+  }
+
+  /* The count rolls up on its way down to 0, and back down to the length. */
+  [data-slot="voice-recorder"]:not([data-playing]) [data-shows="note"] {
+    --letters-rise: -0.42em;
   }
 
   /* A thick outline would close the fold. */
@@ -343,7 +350,7 @@
   [data-slot="voice-recorder"]:not([data-playing]) [data-icon="stop"],
   [data-slot="voice-recorder"][data-playing] [data-icon="play"] {
     opacity: 0;
-    scale: 0.38;
+    scale: 0.5;
   }
 
   /* How much of the limit is spent, along the edge from the middle of its
