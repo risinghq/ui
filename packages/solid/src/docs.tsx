@@ -16,7 +16,12 @@ import { createSignal, For, onSettled, Show, type ParentProps } from "solid-js";
 import { Button } from "./button.tsx";
 import { SegmentedControl, type Choice } from "./choice.tsx";
 import { Contents } from "./contents.tsx";
-import { ContextSelect, SchemeToggle, ThemeSelect } from "./prefs.tsx";
+import {
+  ContextSelect,
+  MotionToggle,
+  SchemeToggle,
+  ThemeSelect,
+} from "./prefs.tsx";
 import { Search } from "./search.tsx";
 import {
   AppHeader,
@@ -67,6 +72,7 @@ export function DocsHeader(props: DocsHeaderProps) {
         </Show>
         <ThemeSelect />
         <SchemeToggle />
+        <MotionToggle />
         <Show when={props.repository}>
           {(href) => (
             <a

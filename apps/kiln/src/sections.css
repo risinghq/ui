@@ -895,36 +895,38 @@ a.chip {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sheet {
-    animation: sheet 9s var(--ease-in-out, ease-in-out) infinite both;
-    animation-delay: calc(var(--at) * 3s - 9s);
-  }
+  :root:not([data-motion="off"]) {
+    & .sheet {
+      animation: sheet 9s var(--ease-in-out, ease-in-out) infinite both;
+      animation-delay: calc(var(--at) * 3s - 9s);
+    }
 
-  .wait-blank {
-    animation: wait-blank 6s ease-out infinite;
-  }
+    & .wait-blank {
+      animation: wait-blank 6s ease-out infinite;
+    }
 
-  .wait-status > .pill:first-child {
-    animation: wait-blank 6s ease-out infinite;
-  }
+    & .wait-status > .pill:first-child {
+      animation: wait-blank 6s ease-out infinite;
+    }
 
-  .wait-status > .pill:last-child {
-    animation: wait-ready 6s ease-out infinite;
-  }
+    & .wait-status > .pill:last-child {
+      animation: wait-ready 6s ease-out infinite;
+    }
 
-  .flow-link > span::after {
-    animation: flow 2.4s linear infinite;
-  }
+    & .flow-link > span::after {
+      animation: flow 2.4s linear infinite;
+    }
 
-  .flow-link > span:last-child::after {
-    animation-direction: reverse;
-    animation-delay: -1.2s;
-    background-position: 0 50%;
-  }
+    & .flow-link > span:last-child::after {
+      animation-direction: reverse;
+      animation-delay: -1.2s;
+      background-position: 0 50%;
+    }
 
-  .batch i {
-    animation: batch 5s ease-out infinite both;
-    animation-delay: calc(var(--at) * 0.35s);
+    & .batch i {
+      animation: batch 5s ease-out infinite both;
+      animation-delay: calc(var(--at) * 0.35s);
+    }
   }
 }
 

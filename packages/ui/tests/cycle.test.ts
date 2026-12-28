@@ -103,6 +103,22 @@ describe.concurrent("cycle", () => {
     await page.close();
   });
 
+  it("holds an interval's word while motion is off", async ({ expect }) => {
+    const page = await open("100");
+    await expect.poll(() => page.evaluate("seen.length")).toBeGreaterThan(1);
+
+    await page.evaluate(
+      () => (document.documentElement.dataset.motion = "off"),
+    );
+    const held = await word(page);
+    await page.waitForTimeout(300);
+    expect(await word(page)).toBe(held);
+
+    await page.evaluate(() => delete document.documentElement.dataset.motion);
+    await expect.poll(() => word(page)).not.toBe(held);
+    await page.close();
+  });
+
   it("shows the word of a paused clip's time, either way it seeks", async ({
     expect,
   }) => {

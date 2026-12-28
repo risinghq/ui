@@ -1,5 +1,5 @@
-// Controls for the reader's look: the theme, the colour scheme and the size
-// context, saved by prefs.ts. Render them in a hydrated island. Each starts
+// Controls for the reader's look: the theme, the colour scheme, the size
+// context and paused motion, saved by prefs.ts. Render them in a hydrated island. Each starts
 // at the default the server rendered and reads <html> once the page settles,
 // where the pre-paint script has already put the saved value.
 
@@ -9,6 +9,8 @@ import {
   getContext,
   getScheme,
   getTheme,
+  motionPaused,
+  pauseMotion,
   setContext,
   setScheme,
   setTheme,
@@ -61,6 +63,37 @@ export function ContextSelect() {
         setContext(next);
       }}
     />
+  );
+}
+
+/** Stops and restarts everything on the page that moves by itself. The label
+ * stays the same, since aria-pressed says which state it is in. */
+export function MotionToggle(props: { label?: string }) {
+  const [paused, set] = createSignal(false);
+  onSettled(() => {
+    set(motionPaused());
+  });
+  return (
+    <button
+      data-slot="button"
+      data-variant="ghost"
+      data-size="sm"
+      data-motion-toggle=""
+      type="button"
+      aria-label={props.label ?? "Pause motion"}
+      aria-pressed={paused() ? "true" : "false"}
+      onClick={() => {
+        const next = !motionPaused();
+        set(next);
+        pauseMotion(next);
+      }}
+    >
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path
+          d={paused() ? "M5 3v10l8-5z" : "M4 3h2.75v10H4zM9.25 3H12v10H9.25z"}
+        />
+      </svg>
+    </button>
   );
 }
 

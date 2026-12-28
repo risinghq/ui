@@ -77,6 +77,8 @@ export function swipe(el: HTMLElement, options: Swipe): () => void {
   const events = new AbortController();
   const { signal } = events;
   let start: Point | undefined;
+  /** The pointer that pressed. A second finger moves and lifts beside it. */
+  let held: number | undefined;
   let recent: Point[] = [];
   let axis: Axis | undefined;
   /** Where a drag that catches the element in motion takes it up. */
@@ -115,11 +117,12 @@ export function swipe(el: HTMLElement, options: Swipe): () => void {
     if (options.accepts && !options.accepts(event)) return;
 
     start = pointOf(event);
+    held = event.pointerId;
     recent = [start];
   }
 
   function follow(event: PointerEvent) {
-    if (!start) return;
+    if (!start || event.pointerId !== held) return;
     const point = pointOf(event);
     recent = recent.filter(({ time }) => point.time - time < SPEED_WINDOW);
     recent.push(point);
@@ -143,6 +146,7 @@ export function swipe(el: HTMLElement, options: Swipe): () => void {
   }
 
   function release(event: PointerEvent) {
+    if (event.pointerId !== held) return;
     const isDrag = start && axis;
     const way =
       isDrag && event.type === "pointerup" ? thrown(pointOf(event)) : null;

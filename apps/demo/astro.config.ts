@@ -9,7 +9,7 @@ export default defineConfig({
   base: "/demo",
   trailingSlash: "always",
   outDir: "../site/dist/demo",
-  integrations: [solid(), ui()],
+  integrations: [solid(), ui({ prefs: true })],
   fonts: [
     {
       provider: fontProviders.npm({ remote: false }),

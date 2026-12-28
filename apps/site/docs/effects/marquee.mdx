@@ -9,7 +9,8 @@ import { Marquees } from "../../src/solid/demos/marquee.tsx";
 
 A marquee slides a row of items in a loop: customer names, logos, short quotes.
 It pauses under the pointer and while anything inside has keyboard focus. Under
-reduced motion the row holds still and scrolls by hand.
+reduced motion the row holds still and scrolls by hand. Touch has no hover, so
+put a [`MotionToggle`](/components/theme-select/#pause-motion) on the page.
 
 <div class="demo-slot">
   <Marquees client:load />

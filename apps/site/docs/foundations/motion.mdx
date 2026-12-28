@@ -252,3 +252,14 @@ at once.
 ```html
 <html data-motion="off"></html>
 ```
+
+[`MotionToggle`](/components/theme-select/#pause-motion) gives the reader that
+switch. An animation you write yourself that repeats should stop with it too.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .badge {
+    animation: glow 4s infinite;
+  }
+}
+```

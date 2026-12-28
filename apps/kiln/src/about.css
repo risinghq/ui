@@ -24,7 +24,9 @@
     opacity: 0;
 
     @media (prefers-reduced-motion: no-preference) {
-      animation: ember 12s calc(var(--turn) * 1s) infinite;
+      :root:not([data-motion="off"]) & {
+        animation: ember 12s calc(var(--turn) * 1s) infinite;
+      }
     }
   }
 }

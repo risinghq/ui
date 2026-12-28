@@ -11,6 +11,14 @@
     .docs-repository {
       display: none;
     }
+
+    .app-actions:has(> .prefs-select) {
+      gap: var(--space-1);
+
+      & > .prefs-select {
+        flex: none;
+      }
+    }
   }
 
   /* A docs page: the article, and its contents in a sticky column beside it
@@ -50,6 +58,12 @@
 
   .doc {
     max-width: 52rem;
+
+    /* Prose stops near 78 characters: a ch is the width of a zero, wider than
+       most letters. Code, tables and demos keep the full column. */
+    & > :is(p, ul:not([class]), ol:not([class]), blockquote) {
+      max-width: 56ch;
+    }
 
     & > h1 {
       font-size: var(--text-3xl);

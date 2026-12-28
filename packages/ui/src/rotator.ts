@@ -1,6 +1,7 @@
 // A word rotator's behaviour, for any framework's markup: on each turn of the
 // clock (cycle.ts) the next word rises in as the current one leaves. With
-// motion off the words still change, without movement (motifs.css).
+// motion off an interval holds its word, and words that follow a media element
+// change without movement (motifs.css).
 //
 // The markup, inside the root:
 //   [data-slot="rotator-word"]  one per word, in order
@@ -8,6 +9,7 @@
 // data-leaving.
 
 import { cycle, type CycleClock } from "./cycle.ts";
+import { motionAllowed } from "./motion.ts";
 
 export type { CycleClock, MediaClock } from "./cycle.ts";
 
@@ -34,6 +36,8 @@ export function rotator(root: HTMLElement, clock?: CycleClock): () => void {
     count: words.length,
     start: index,
     clock,
+    // A media element has its own pause control; an interval has none.
+    allowed: () => typeof clock === "object" || motionAllowed(),
     onChange: show,
   });
 }

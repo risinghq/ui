@@ -369,7 +369,7 @@
        not only the 3:1 a neutral-9 border step gives. */
     --fg-subtle: light-dark(
       oklch(0.54 calc(0.018 * var(--tint)) var(--hue)),
-      var(--neutral-9)
+      oklch(0.63 calc(0.026 * var(--tint)) var(--hue))
     );
     --border: color-mix(in oklch, var(--fg) 9%, var(--surface));
     --border-strong: color-mix(in oklch, var(--fg) 18%, var(--surface));
