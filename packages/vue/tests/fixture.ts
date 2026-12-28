@@ -12,7 +12,7 @@ export * from "../src/disclosure.ts";
 export * from "../src/field.ts";
 export * from "../src/overlay.ts";
 export * from "../src/password-field.ts";
-export { MotionToggle } from "../src/prefs.ts";
+export { MotionToggle, SchemeToggle } from "../src/prefs.ts";
 export { prefsPrePaint } from "../../theme/src/prefs.ts";
 export * from "../src/search.ts";
 
