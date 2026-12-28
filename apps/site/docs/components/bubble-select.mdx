@@ -1,0 +1,54 @@
+---
+parts: [BubbleSelect]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/bubble-select/basic.tsx";
+
+## Two or three choices in a bubble
+
+A button that shows the current choice opens a bubble with all of them side by
+side. The new name comes in letter by letter, and the button takes its width.
+
+<Live name="bubble-select/basic">
+  <Basic client:load />
+</Live>
+
+Pass `options` with a `value`, a `label` and an `icon` each. Leave `value` out
+and the part keeps the choice, from `defaultValue` or the first option. Set
+`value` from `onValueChange` to keep it yourself.
+
+The bubble opens above the button, and below it where there is no room above. It
+stays inside the screen. For more than four choices or long names, use a
+[select](/components/select/).
+
+## Keyboard and screen readers
+
+Opening the bubble moves the focus to the current choice. The arrow keys, Home
+and End move between the choices. Escape and a press outside close it, and the
+focus goes back to the button. The button is read out as "Who can see this:
+Private", from `label`. Under reduced motion the bubble appears in place.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                      | Default              | Sets                                                    |
+| -------------------------- | -------------------- | ------------------------------------------------------- |
+| `--bubble-select-height`   | `--control-lg`       | The button's height. Every size below follows it.       |
+| `--bubble-select-size`     | 0.38 of height       | The text size                                           |
+| `--bubble-select-fg`       | `--fg`               | The current choice                                      |
+| `--bubble-select-muted`    | `--fg-muted`         | The icons and the other choices                         |
+| `--bubble-select-bg`       | `--surface-hover`    | The button                                              |
+| `--bubble-select-bg-press` | `--surface-active`   | The button while pressed                                |
+| `--bubble-select-bg-open`  | `--fg` at 11%        | The button while the bubble is open                     |
+| `--bubble-select-cell`     | `--surface-raised`   | Each choice in the bubble                               |
+| `--bubble-select-edge`     | `--fg` at 8%         | The bubble around them                                  |
+| `--bubble-select-duration` | `834ms`              | How long the bubble takes to open. The fades follow it. |
+| `--bubble-select-ease`     | A spring, bounce 0.3 | How it opens                                            |
+| `--bubble-select-fall`     | 0.95 of height       | How far it comes from                                   |
+| `--bubble-select-blur`     | 0.36 of height       | Its blur at the start. `0px` for none.                  |
+| `--bubble-select-press`    | `0.79`               | The size of the button while pressed                    |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).

@@ -4,7 +4,8 @@ import { chromium, type Browser, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { shiftInto, tipStart } from "../src/status-picker.ts";
+import { shiftInto } from "../src/pop-menu.ts";
+import { tipStart } from "../src/status-picker.ts";
 
 const choice = (value: string, label: string, isCurrent: boolean) => `
   <button data-slot="status-picker-choice" role="menuitemradio" tabindex="-1"

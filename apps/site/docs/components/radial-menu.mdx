@@ -1,0 +1,53 @@
+---
+parts: [RadialMenu]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/radial-menu/basic.tsx";
+
+## A ring of choices
+
+One round button opens a ring of coloured icons around it. They come in one
+after another, from the top and clockwise, and leave the other way round.
+
+<Live name="radial-menu/basic">
+  <Basic client:load />
+</Live>
+
+Each item has a `value`, a `label`, a `color` and an `icon` that draws an
+`<svg>`. `onSelect` gets the `value` of the one pressed, and the ring closes.
+
+Four to eight items fit. The ring lies over what is around the button and takes
+no room, so leave about one and a half times the button's size free on every
+side. For choices that need words, use a [menu](/components/menu/).
+
+## Keyboard and screen readers
+
+Opening the ring moves the focus to the first item. The arrow keys, Home and End
+go round it. Escape and a press outside close it, and the focus goes back to the
+button. Each item is read out by its label. Under reduced motion the ring
+appears in place.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                    | Default               | Sets                                                           |
+| ------------------------ | --------------------- | -------------------------------------------------------------- |
+| `--radial-menu-size`     | `3.5rem`              | The size of the button and of each item                        |
+| `--radial-menu-radius`   | Room for the items    | From the middle to each item. About 1.26 of the size with six. |
+| `--radial-menu-from`     | `0deg`                | Where the first item sits, clockwise from the top              |
+| `--radial-menu-step`     | A full turn, shared   | The angle between two items                                    |
+| `--radial-menu-bg`       | `--primary`           | The button                                                     |
+| `--radial-menu-fg`       | `--on-primary`        | Its icon                                                       |
+| `--radial-menu-on-fill`  | White                 | The icons on the items                                         |
+| `--radial-menu-duration` | `731ms`               | How long an item takes to come in                              |
+| `--radial-menu-ease`     | A spring, bounce 0.45 | How it comes in                                                |
+| `--radial-menu-stagger`  | `50ms`                | Between one item and the next. They leave at twice the pace.   |
+| `--radial-menu-fall`     | 1.14 of the size      | How far out an item starts                                     |
+| `--radial-menu-blur`     | 0.085 of the size     | The blur of an item that comes or goes. `0px` for none.        |
+| `--radial-menu-turn`     | `45deg`               | How far the button's icon turns while open                     |
+| `--radial-menu-press`    | `1.034`               | The size of the button while pressed                           |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).

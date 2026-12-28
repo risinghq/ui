@@ -1,0 +1,51 @@
+---
+parts: [DoneButton]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/done-button/basic.tsx";
+
+## Done, with a way back
+
+Pressing the button marks it as done, and a way to undo it grows out of its end.
+
+<Live name="done-button/basic">
+  <Basic client:load />
+</Live>
+
+Leave `done` out and the button keeps it, from `defaultDone`. Set `done` from
+`onDoneChange` to keep it yourself, for example to wait for a server.
+
+Use it where an undo costs nothing. For an action that cannot be taken back, ask
+first with a [confirm button](/components/confirm-button/).
+
+The part keeps the width of the wider state, so nothing around it moves.
+
+## Keyboard and screen readers
+
+Marking moves the focus to Undo, and an undo moves it back. The second press of
+a double click undoes nothing. A screen reader hears `doneLabel` or
+`undoneLabel` after each. Under reduced motion the second button appears in
+place.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                    | Default               | Sets                                               |
+| ------------------------ | --------------------- | -------------------------------------------------- |
+| `--done-button-height`   | `--control-lg`        | The button's height. Every size below follows it.  |
+| `--done-button-size`     | 0.33 of height        | The text size                                      |
+| `--done-button-bg`       | `--surface-raised`    | The button at rest, and Undo                       |
+| `--done-button-fg`       | `--fg`                | The text on them                                   |
+| `--done-button-on`       | A yellow              | The button once done                               |
+| `--done-button-on-fg`    | Black                 | The text on it                                     |
+| `--done-button-edge`     | `--border-strong`     | The edge                                           |
+| `--done-button-shadow`   | A soft shadow         | The shadow of both                                 |
+| `--done-button-duration` | `888ms`               | How long Undo takes to come out                    |
+| `--done-button-ease`     | A spring, bounce 0.44 | How it comes out                                   |
+| `--done-button-blur`     | 0.05 of height        | The blur of the words that change. `0px` for none. |
+| `--done-button-press`    | `0.985`               | The size of the part while pressed                 |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).
