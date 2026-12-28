@@ -293,7 +293,9 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     const isPen = event.pointerType === "pen";
     if (event.button !== 0 && !isPen) return;
     event.preventDefault();
-    canvas.focus({ preventScroll: true });
+    // The undo keys need the focus. A frame would only mark a sheet that is
+    // already under the hand.
+    canvas.focus({ preventScroll: true, focusVisible: false });
 
     const isPalm =
       event.pointerType === "touch" && event.timeStamp - penSeenAt < PALM_MS;
