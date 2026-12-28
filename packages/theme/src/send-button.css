@@ -1,0 +1,336 @@
+/* The look of SendButton. @risinghq/ui/send-button sets data-state on the root
+   ("waiting", "sending", "sent", or none at rest), the time it waits in --wait
+   and the width of its first label in --rest.
+
+   One number, --rising-send-open, goes from 0 at rest to 1 while it waits, on a
+   spring. The shell's width follows it: the labels hold to its start and the
+   disc to its end, so both ride along.
+
+   A site sets the --send-button-* tokens on the button or on anything around
+   it. The rules read them through the --_ names, which hold the defaults. */
+@import "./letters.css";
+@import "./visually-hidden.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-send-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-send-mix {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="send-button"] {
+    --_time: var(--send-button-duration, 812ms);
+    /* A spring of 425 ms with a bounce of 0.47. */
+    --_ease: var(
+      --send-button-ease,
+      linear(
+        0,
+        0.065,
+        0.221,
+        0.42,
+        0.622,
+        0.802,
+        0.945,
+        1.047,
+        1.109,
+        1.137,
+        1.139,
+        1.123,
+        1.098,
+        1.069,
+        1.042,
+        1.018,
+        1.001,
+        0.989,
+        0.983,
+        0.98,
+        0.981,
+        0.984,
+        0.988,
+        0.992,
+        0.996,
+        0.999,
+        1.001,
+        1.002,
+        1.003,
+        1.003,
+        1.002,
+        1
+      )
+    );
+    --_fade: var(--send-button-fade, 165ms);
+    --_height: var(--send-button-height, var(--control-lg));
+    --_blur: var(--send-button-blur, calc(var(--_height) * 0.05));
+    --_disc: calc(var(--_height) * 0.44);
+    --_inset: calc(var(--_height) * 0.27);
+    --_start: var(--send-button-padding, calc(var(--_height) * 0.37));
+    --_badge: calc(var(--_height) * 0.63);
+    /* Where the second label starts, and what is after either label. */
+    --_second: calc(var(--_inset) + var(--_badge) + var(--_height) * 0.17);
+    --_after: calc(var(--_height) * 0.15 + var(--_disc) + var(--_inset));
+    --_after-second: calc(var(--_height) * 0.26 + var(--_disc) + var(--_inset));
+    --_bg: var(--send-button-bg, var(--surface-raised));
+    --_fg: var(--send-button-fg, var(--primary));
+    --_on-fg: var(--send-button-on-fg, var(--on-primary));
+    --_edge: var(--send-button-edge, var(--border-strong));
+    --_way: 1;
+    position: relative;
+    display: inline-grid;
+    justify-items: center;
+    color: var(--_fg);
+    font-size: var(--send-button-size, var(--text-md, 1rem));
+    font-weight: var(--label-weight);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      --rising-send-open var(--_time) var(--_ease),
+      --rising-send-mix var(--_fade) linear;
+
+    &:dir(rtl) {
+      --_way: -1;
+    }
+    &[data-state]:not([data-state="sent"]) {
+      --rising-send-open: 1;
+      --rising-send-mix: 1;
+    }
+    &:has(:disabled) {
+      opacity: 0.5;
+    }
+  }
+
+  /* Unseen: it keeps the room of the open button. */
+  [data-slot="send-button-room"] {
+    grid-area: 1 / 1;
+    display: grid;
+    block-size: 0;
+    visibility: hidden;
+    & > * {
+      grid-area: 1 / 1;
+      padding-inline: var(--_start) var(--_after);
+    }
+    & > :last-child {
+      padding-inline: var(--_second) var(--_after-second);
+    }
+  }
+
+  [data-slot="send-button-control"] {
+    grid-area: 1 / 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    block-size: var(--_height);
+    margin: 0;
+    padding: 0;
+    padding-inline: var(--_start) var(--_after);
+    overflow: clip;
+    border: 0;
+    border-radius: calc(var(--_height) / 2);
+    background: var(--_bg);
+    box-shadow:
+      inset 0 0 0 var(--send-button-edge-width, 1px) var(--_edge),
+      var(--send-button-shadow, 0 2px 5px rgb(0 0 0 / 0.07));
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: scale 160ms var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+
+    &:enabled:active {
+      scale: var(--send-button-press, 1.02);
+    }
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="send-button"][data-ready] [data-slot="send-button-control"] {
+    --_rest: calc(var(--_start) + var(--rest) + var(--_after));
+    inline-size: calc(
+      var(--_rest) + (100% - var(--_rest)) * var(--rising-send-open)
+    );
+    padding-inline-end: 0;
+  }
+
+  /* The wait, seen: it fills the button from its start. The front is soft, and
+     a lighter one goes before it. */
+  [data-slot="send-button-fill"] {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      var(--_wash) 0 calc(100% - var(--_height) * 0.4),
+      color-mix(in oklab, var(--_wash) 35%, transparent)
+        calc(100% - var(--_height) * 0.25),
+      transparent
+    );
+    --_wash: var(
+      --send-button-fill,
+      color-mix(in oklab, var(--_fg) 28%, transparent)
+    );
+    opacity: 0;
+    translate: calc(-100% * var(--_way)) 0;
+    transition:
+      opacity var(--_fade) linear,
+      translate 0s var(--_fade);
+  }
+
+  [data-slot="send-button"]:dir(rtl) [data-slot="send-button-fill"] {
+    rotate: y 180deg;
+  }
+
+  [data-slot="send-button"]:is([data-state="waiting"], [data-state="sending"])
+    [data-slot="send-button-fill"] {
+    opacity: 1;
+    translate: calc(var(--_height) * 0.3 * var(--_way)) 0;
+    transition:
+      opacity 0s,
+      translate var(--wait) linear;
+  }
+
+  /* The two labels cross. The first is in the flow and gives the width. */
+  [data-slot="send-button-label"] {
+    position: relative;
+    flex: none;
+    opacity: calc(1 - var(--rising-send-mix));
+  }
+
+  [data-slot="send-button-busy"] {
+    position: absolute;
+    inset-inline-start: var(--_second);
+    opacity: var(--rising-send-mix);
+  }
+
+  [data-slot="send-button-badge"] {
+    position: absolute;
+    inset-inline-start: var(--_inset);
+    display: grid;
+    place-items: center;
+    inline-size: var(--_badge);
+    block-size: calc(var(--_height) * 0.47);
+    border-radius: var(--_height);
+    background: var(--_fg);
+    color: var(--_on-fg);
+    font-size: 0.75em;
+    opacity: var(--rising-send-mix);
+    filter: blur(calc(var(--_blur) * 1.6 * (1 - var(--rising-send-mix))));
+
+    & [data-slot="letters"] {
+      --letters-rise: 0em;
+      --letters-scale: 0.7;
+      --letters-blur: var(--_blur);
+      --letters-time: calc(var(--_fade) * 1.6);
+    }
+  }
+
+  /* The disc keeps its place at the end while its icons cross. */
+  [data-slot="send-button-disc"] {
+    position: absolute;
+    inset-inline-end: var(--_inset);
+    display: grid;
+    place-items: center;
+    inline-size: var(--_disc);
+    block-size: var(--_disc);
+    border-radius: 50%;
+    background: var(--_fg);
+    color: var(--_on-fg);
+
+    & > * {
+      grid-area: 1 / 1;
+      display: grid;
+      place-items: center;
+      inline-size: 100%;
+      block-size: 100%;
+      opacity: 0;
+      filter: blur(var(--_blur));
+      transition:
+        opacity var(--_fade) linear,
+        filter var(--_fade) linear;
+    }
+    & svg {
+      inline-size: 58%;
+      block-size: 58%;
+    }
+  }
+
+  [data-slot="send-button"]:not([data-state]) [data-of="send"],
+  [data-slot="send-button"][data-state="waiting"] [data-of="undo"],
+  [data-slot="send-button"][data-state="sending"] [data-of="send"],
+  [data-slot="send-button"][data-state="sent"] [data-of="sent"] {
+    opacity: 1;
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"])
+      [data-slot="send-button"][data-state="sending"]
+      [data-slot="send-button-busy"] {
+      animation: rising-send-wait 700ms ease-in-out infinite alternate;
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="send-button"],
+    :root:root:root [data-slot="send-button"] [data-slot] {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="send-button"],
+  :root:root:root[data-motion="off"] [data-slot="send-button"] [data-slot] {
+    transition: none;
+    animation: none;
+  }
+
+  /* Without motion the front would jump to the end. The count tells the time. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="send-button-fill"] {
+      display: none;
+    }
+  }
+
+  :root[data-motion="off"] [data-slot="send-button-fill"] {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="send-button"] {
+      --_fg: ButtonText;
+      --_on-fg: ButtonFace;
+      --_bg: ButtonFace;
+    }
+    [data-slot="send-button-control"] {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    [data-slot="send-button-control"]:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    :is([data-slot="send-button-badge"], [data-slot="send-button-disc"]) {
+      forced-color-adjust: none;
+    }
+  }
+
+  @keyframes rising-send-wait {
+    to {
+      opacity: 0.45;
+    }
+  }
+}

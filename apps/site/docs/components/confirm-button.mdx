@@ -1,9 +1,10 @@
 ---
-parts: [ConfirmButton]
+parts: [ConfirmButton, ConfirmSplitButton]
 ---
 
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/confirm-button/basic.tsx";
+import Split from "../../src/solid/demos/confirm-button/split.tsx";
 import States from "../../src/solid/demos/confirm-button/states.tsx";
 import Tuned from "../../src/solid/demos/confirm-button/tuned.tsx";
 
@@ -89,3 +90,41 @@ Set these on the button, or on anything around it to tune every one inside.
 
 A spring's duration and curve belong together: take both from
 [`spring()`](/foundations/motion/), as the sliders above do.
+
+## A round button that parts in two
+
+`ConfirmSplitButton` is for one act that is hard to undo, where there is only
+room for an icon. A press parts it into a button that acts and one that goes
+back.
+
+<Live name="confirm-button/split">
+  <Split client:load />
+</Live>
+
+`label` names the round button for a screen reader, so say what it acts on:
+"Delete the draft". `action` may return a promise. The buttons wait for it, come
+back together when it is done, and stay when it fails, with the error in
+`onError`. `onCancel` runs when the question is dropped.
+
+The button keeps the room of its two halves, so nothing around it moves. A key
+press puts the focus on Cancel, the safe answer. Escape, a press outside or
+leaving with Tab goes back too, and the second press of a double click does
+nothing.
+
+| Token                               | Default               | Sets                                                      |
+| ----------------------------------- | --------------------- | --------------------------------------------------------- |
+| `--confirm-split-button-height`     | `--control-lg`        | The height, and the width of the round button.            |
+| `--confirm-split-button-padding`    | 0.6 of height         | The room beside each label.                               |
+| `--confirm-split-button-gap`        | 0.16 of height        | Between the two buttons.                                  |
+| `--confirm-split-button-size`       | `--text-sm`           | The labels' text size.                                    |
+| `--confirm-split-button-icon`       | 0.4 of height         | The icon's size.                                          |
+| `--confirm-split-button-bg`         | `--surface-raised`    | The buttons.                                              |
+| `--confirm-split-button-fg`         | `--fg`                | The label that goes back.                                 |
+| `--confirm-split-button-go`         | `--danger`            | The icon, the label that acts, and their tint on hover.   |
+| `--confirm-split-button-edge`       | `--border-strong`     | The line around them.                                     |
+| `--confirm-split-button-edge-width` | `1px`                 | The width of that line. `0px` for none.                   |
+| `--confirm-split-button-shadow`     | A small `drop-shadow` | The shadow, a `filter`. `none` for none.                  |
+| `--confirm-split-button-duration`   | `480ms`               | The parting. Every other time follows from it.            |
+| `--confirm-split-button-ease`       | A spring, bounce 0.42 | The curve of what passes its place and comes back.        |
+| `--confirm-split-button-blur`       | 0.09 of height        | The blur as the icon and the label cross. `0px` for none. |
+| `--confirm-split-button-press`      | `1.04`                | The size of the round button while pressed.               |

@@ -1,0 +1,46 @@
+---
+parts: [ListenButton]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/listen-button/basic.tsx";
+
+## A microphone that shows it is on
+
+Press the microphone and dashes swell in turn around it for as long as it
+listens. Press the cross to stop.
+
+<Live name="listen-button/basic">
+  <Basic client:load />
+</Live>
+
+The button records nothing. Start and stop your own speech recognition or voice
+call in `onListeningChange`, and set `listening` to whether it is on. When the
+browser refuses the microphone, set it back to `false`.
+
+To record a note and send it, use a
+[voice recorder](/components/voice-recorder/).
+
+## Keyboard and screen readers
+
+It is a toggle: a screen reader hears its `label` and whether it is pressed, so
+keep the same label in both states. Under reduced motion the ring stands still.
+
+## Look and motion
+
+Set these on the button or on anything around it.
+
+| Token                        | Default               | Sets                                                    |
+| ---------------------------- | --------------------- | ------------------------------------------------------- |
+| `--listen-button-size`       | 1.4 of `--control-lg` | The button. The ring adds a fifth on each side.         |
+| `--listen-button-bg`         | `--surface-raised`    | The button                                              |
+| `--listen-button-fg`         | `--fg`                | The cross                                               |
+| `--listen-button-accent`     | `--danger`            | The microphone                                          |
+| `--listen-button-ring`       | The `fg` color        | The dashes                                              |
+| `--listen-button-dash`       | `8`                   | Their thickness, as a percentage of the size            |
+| `--listen-button-edge`       | `--border-strong`     | The edge                                                |
+| `--listen-button-edge-width` | `1px`                 | Its width. `0px` for none.                              |
+| `--listen-button-shadow`     | A soft shadow         | The shadow                                              |
+| `--listen-button-duration`   | `340ms`               | How long the icons take to cross and the ring to appear |
+| `--listen-button-loop`       | `940ms`               | Two swells of a dash                                    |
+| `--listen-button-blur`       | 0.05 of size          | The blur the icons cross through. `0px` for none.       |

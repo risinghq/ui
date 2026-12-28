@@ -1,10 +1,17 @@
 ---
 parts:
-  [ProgressButton, ProgressIconButton, ProgressSlideButton, ProgressStepsButton]
+  [
+    ProgressButton,
+    ProgressIconButton,
+    ProgressSlideButton,
+    ProgressStepsButton,
+    ProgressCancelButton,
+  ]
 ---
 
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/progress-button/basic.tsx";
+import Cancel from "../../src/solid/demos/progress-button/cancel.tsx";
 import Icon from "../../src/solid/demos/progress-button/icon.tsx";
 import Slide from "../../src/solid/demos/progress-button/slide.tsx";
 import States from "../../src/solid/demos/progress-button/states.tsx";
@@ -69,6 +76,19 @@ that turns. When a step fails the button stays at it, so a press tries again.
 
 The other three take the same `action`, `busyLabel`, `doneLabel`, `failedLabel`,
 `onError` and `indeterminate`.
+
+## Work that can be stopped
+
+`ProgressCancelButton` fills as its work advances, and a round button comes out
+of its end to stop it.
+
+<Live name="progress-button/cancel">
+  <Cancel client:load />
+</Live>
+
+`action` receives a `signal` after `report`. It aborts when the round button is
+pressed: pass it to `fetch`, or stop the work yourself. The button is back at
+once and `onCancel` runs; whatever the action does afterwards is ignored.
 
 ## Unknown length and errors
 
@@ -209,6 +229,29 @@ Set these on the button, or on anything around it to tune every one inside.
 | `--progress-steps-button-step`     | `250ms`        | The ring's move to a new value.             |
 | `--progress-steps-button-loop`     | `1.1s`         | One turn, for unknown length.               |
 | `--progress-steps-button-hold`     | `500ms`        | How long the full state stays.              |
+
+`ProgressCancelButton` reads these:
+
+| Token                                 | Default            | Sets                                              |
+| ------------------------------------- | ------------------ | ------------------------------------------------- |
+| `--progress-cancel-button-height`     | `--control-lg`     | The button's height. Every size below follows it. |
+| `--progress-cancel-button-size`       | `--text-md`        | The label's text size.                            |
+| `--progress-cancel-button-bg`         | `--surface-raised` | Both buttons.                                     |
+| `--progress-cancel-button-fg`         | `--primary`        | The label and the disc.                           |
+| `--progress-cancel-button-on-fg`      | `--on-primary`     | The icon.                                         |
+| `--progress-cancel-button-cancel`     | `--fg`             | The cross.                                        |
+| `--progress-cancel-button-fill`       | 32% of `fg`        | What fills the button.                            |
+| `--progress-cancel-button-edge`       | `--border-strong`  | The edge.                                         |
+| `--progress-cancel-button-edge-width` | `1px`              | Its width.                                        |
+| `--progress-cancel-button-shadow`     | A soft shadow      | The shadow, as a `filter`.                        |
+| `--progress-cancel-button-duration`   | `941ms`            | How long the buttons take to part.                |
+| `--progress-cancel-button-ease`       | A spring, 0.5      | How they part.                                    |
+| `--progress-cancel-button-stagger`    | `70ms`             | Between two letters.                              |
+| `--progress-cancel-button-fade`       | `180ms`            | Each fade.                                        |
+| `--progress-cancel-button-step`       | `400ms`            | The fill's move to a new value.                   |
+| `--progress-cancel-button-loop`       | `2.4s`             | One turn of the wave at its front.                |
+| `--progress-cancel-button-press`      | `1.02`             | The size while pressed.                           |
+| `--progress-cancel-button-hold`       | `1100ms`           | How long the result stays.                        |
 
 A spring's duration and curve belong together: take both from
 [`spring()`](/foundations/motion/), as the sliders above do.

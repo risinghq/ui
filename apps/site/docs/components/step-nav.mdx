@@ -1,0 +1,55 @@
+---
+parts: [StepNav]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/step-nav/basic.tsx";
+
+## Start, then step by step
+
+One button starts. It then parts into a way back, a dot for each step, and a way
+on.
+
+<Live name="step-nav/basic">
+  <Basic client:load />
+</Live>
+
+`step` is the step shown, counted from 0, or `null` before the start. Keep it in
+your state and set it from `onStepChange`. Going back from the first step gives
+`null`. At the last step the button reads `finishLabel` and runs `onFinish`.
+
+It moves between steps and shows nothing of them. For a form with named steps to
+jump between, use a [stepper](/components/stepper/).
+
+The part keeps the width it needs once started, so nothing around it moves.
+
+## Keyboard and screen readers
+
+Tab reaches the way back and the main button. When going back closes the part,
+the focus stays on the main button. A screen reader hears "Step 1 of 3" at each
+step; put your own words in `stepLabel`. Under reduced motion the parts appear
+in place.
+
+## Look and motion
+
+Set these on the button or on anything around it.
+
+| Token                 | Default               | Sets                                              |
+| --------------------- | --------------------- | ------------------------------------------------- |
+| `--step-nav-height`   | `--control-lg`        | The buttons' height. Every size below follows it. |
+| `--step-nav-gap`      | The height            | Between the way back, the dots and the button     |
+| `--step-nav-padding`  | 0.62 of height        | The room beside the first label                   |
+| `--step-nav-size`     | `--text-sm`           | The label's text size                             |
+| `--step-nav-bg`       | `--primary`           | The main button                                   |
+| `--step-nav-fg`       | `--on-primary`        | Its label                                         |
+| `--step-nav-side-bg`  | `--surface-raised`    | The way back, and behind the dots                 |
+| `--step-nav-side-fg`  | `--fg`                | The arrow back and the dots                       |
+| `--step-nav-edge`     | `--border-strong`     | Their edge                                        |
+| `--step-nav-shadow`   | A soft shadow         | The shadow of each piece                          |
+| `--step-nav-duration` | `531ms`               | How long it takes to part. The fades follow it.   |
+| `--step-nav-ease`     | A spring, bounce 0.17 | How it parts                                      |
+| `--step-nav-blur`     | 0.08 of height        | The blur of what appears. `0px` for none.         |
+| `--step-nav-press`    | `1.03`                | The size of a button while pressed                |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).

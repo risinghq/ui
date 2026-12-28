@@ -1,0 +1,437 @@
+/* The look of ConfirmSplitButton. @risinghq/ui/confirm-split-button sets
+   data-state on the root ("open", "busy", or none at rest) and the widths of
+   the two buttons it parts into, --main and --twin.
+
+   Five numbers go from 0 at rest to 1 open, each on its own spring. The script
+   draws the outline from them on every frame, and clips the face with it:
+     far     the first pill's outer end
+     near    its inner end, which passes its place and comes back
+     swell   how it grows taller, and settle, which takes that back. The two
+             trade speeds on the way back, so that it swells both ways
+     twin    the second pill, in size and in place
+   Another, mix, crosses the icon with the first label.
+
+   A site sets the --confirm-split-button-* tokens on the button or on anything
+   around it. The rules read them through the --_ names, which hold the
+   defaults. */
+@import "./visually-hidden.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-split-far {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-split-near {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --rising-split-swell {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --rising-split-settle {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --rising-split-twin {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-split-mix {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="confirm-split-button"] {
+    --_time: var(--confirm-split-button-duration, 480ms);
+    /* Three springs, with no bounce, one of 0.22 and one of 0.42. Each is told
+       to last as long as it takes to be still. */
+    --_calm: linear(
+      0,
+      0.058,
+      0.183,
+      0.325,
+      0.46,
+      0.578,
+      0.676,
+      0.755,
+      0.816,
+      0.864,
+      0.9,
+      0.926,
+      0.946,
+      0.961,
+      0.972,
+      0.98,
+      0.986,
+      0.99,
+      0.993,
+      0.995,
+      0.996,
+      0.997,
+      1
+    );
+    --_soft: linear(
+      0,
+      0.059,
+      0.191,
+      0.351,
+      0.509,
+      0.649,
+      0.764,
+      0.853,
+      0.918,
+      0.963,
+      0.992,
+      1.008,
+      1.017,
+      1.02,
+      1.019,
+      1.017,
+      1.014,
+      1.011,
+      1.008,
+      1.005,
+      1.003,
+      1
+    );
+    --_lively: var(
+      --confirm-split-button-ease,
+      linear(
+        0,
+        0.061,
+        0.209,
+        0.394,
+        0.583,
+        0.753,
+        0.89,
+        0.992,
+        1.058,
+        1.094,
+        1.107,
+        1.102,
+        1.088,
+        1.069,
+        1.048,
+        1.03,
+        1.014,
+        1.003,
+        0.995,
+        0.99,
+        0.989,
+        0.989,
+        0.99,
+        0.992,
+        0.994,
+        0.996,
+        1
+      )
+    );
+    --_height: var(--confirm-split-button-height, var(--control-lg));
+    --_padding: var(--confirm-split-button-padding, calc(var(--_height) * 0.6));
+    --_gap: var(--confirm-split-button-gap, calc(var(--_height) * 0.16));
+    --_icon: var(--confirm-split-button-icon, calc(var(--_height) * 0.4));
+    --_blur: var(--confirm-split-button-blur, calc(var(--_height) * 0.09));
+    --_bg: var(--confirm-split-button-bg, var(--surface-raised));
+    --_edge: var(--confirm-split-button-edge, var(--border-strong));
+    --_edge-width: var(--confirm-split-button-edge-width, 1px);
+    --_go: var(--confirm-split-button-go, var(--danger));
+    --_fg: var(--confirm-split-button-fg, var(--fg));
+    --_way: 1;
+    /* The first pill's outer end, from the root's start. */
+    --_start: calc(
+      (var(--main) + var(--_gap) + var(--twin) - var(--_height)) / 2 *
+        (1 - var(--rising-split-far))
+    );
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    gap: var(--_gap);
+    vertical-align: middle;
+    color: var(--_fg);
+    font-size: var(--confirm-split-button-size, var(--text-sm));
+    font-weight: var(--label-weight);
+    line-height: 1.2;
+    white-space: nowrap;
+    /* On the way back. */
+    transition:
+      --rising-split-far calc(var(--_time) * 2) var(--_soft),
+      --rising-split-near calc(var(--_time) * 1.44) var(--_calm),
+      --rising-split-swell calc(var(--_time) * 1.44) var(--_soft) 45ms,
+      --rising-split-settle calc(var(--_time) * 1.04) var(--_calm) 45ms,
+      --rising-split-twin calc(var(--_time) * 1.1) var(--_calm),
+      --rising-split-mix calc(var(--_time) * 0.83) linear;
+
+    &:dir(rtl) {
+      --_way: -1;
+    }
+
+    &[data-state] {
+      --rising-split-far: 1;
+      --rising-split-near: 1;
+      --rising-split-swell: 1;
+      --rising-split-settle: 1;
+      --rising-split-twin: 1;
+      --rising-split-mix: 1;
+      transition:
+        --rising-split-far calc(var(--_time) * 1.36) var(--_calm),
+        --rising-split-near calc(var(--_time) * 2.4) var(--_lively),
+        --rising-split-swell calc(var(--_time) * 1.23) var(--_calm),
+        --rising-split-settle calc(var(--_time) * 1.67) var(--_soft),
+        --rising-split-twin calc(var(--_time) * 1.22) var(--_lively) 15ms,
+        --rising-split-mix calc(var(--_time) * 0.83) linear;
+    }
+
+    &:has([data-slot="confirm-split-button-trigger"]:disabled) {
+      opacity: 0.5;
+    }
+  }
+
+  /* The outline and what is in it. Both are pictures, under the buttons. */
+
+  [data-slot="confirm-split-button-picture"],
+  [data-slot="confirm-split-button-face"] {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: scale 160ms var(--ease-out);
+  }
+
+  /* The path is drawn around the middle line. */
+  [data-slot="confirm-split-button-picture"] {
+    inset-block-start: 50%;
+    inline-size: 100%;
+    block-size: 1px;
+    overflow: visible;
+    filter: var(
+      --confirm-split-button-shadow,
+      drop-shadow(0 2px 5px rgb(0 0 0 / 0.07))
+    );
+  }
+
+  [data-slot="confirm-split-button-shell"] {
+    fill: var(--_bg);
+    stroke: var(--_edge);
+    stroke-width: var(--_edge-width);
+  }
+
+  [data-slot="confirm-split-button-face"] {
+    inset-block-start: 50%;
+    block-size: 0;
+    /* Until the outline is drawn. */
+    clip-path: inset(0);
+
+    & > * {
+      position: absolute;
+      inset-block-start: 0;
+      translate: 0 -50%;
+    }
+  }
+
+  [data-slot="confirm-split-button"]:has(
+      [data-slot="confirm-split-button-trigger"]:active
+    )
+    :is(
+      [data-slot="confirm-split-button-picture"],
+      [data-slot="confirm-split-button-face"]
+    ) {
+    scale: var(--confirm-split-button-press, 1.04);
+  }
+
+  /* A tint for each of the three buttons, under the pointer. */
+  [data-slot="confirm-split-button-tint"] {
+    block-size: calc(var(--_height) * 1.5);
+    opacity: 0;
+    transition: opacity var(--duration-fast) linear;
+
+    &[data-of="trigger"],
+    &[data-of="go"] {
+      inset-inline: 0;
+      background: color-mix(in oklab, var(--_go) 18%, transparent);
+    }
+
+    &[data-of="go"] {
+      inset-inline-end: calc(var(--twin) + var(--_gap) / 2);
+    }
+
+    &[data-of="cancel"] {
+      inset-inline: calc(var(--main) + var(--_gap) / 2) 0;
+      background: color-mix(in oklab, var(--_fg) 8%, transparent);
+    }
+  }
+
+  @media (hover: hover) {
+    [data-slot="confirm-split-button"]:has(
+        [data-slot="confirm-split-button-trigger"]:enabled:hover
+      )
+      [data-of="trigger"],
+    [data-slot="confirm-split-button"][data-state="open"]:has(
+        [data-slot="confirm-split-button-go"]:hover
+      )
+      [data-of="go"],
+    [data-slot="confirm-split-button"][data-state="open"]:has(
+        [data-slot="confirm-split-button-cancel"]:hover
+      )
+      [data-of="cancel"] {
+      opacity: 1;
+    }
+  }
+
+  /* The icon and the first label keep their distance to the outer end, and
+     blur into each other as they cross. */
+
+  [data-slot="confirm-split-button-icon"],
+  [data-slot="confirm-split-button-go-label"] {
+    color: var(--_go);
+    filter: blur(
+      calc(
+        var(--_blur) * 4 * var(--rising-split-mix) *
+          (1 - var(--rising-split-mix))
+      )
+    );
+  }
+
+  [data-slot="confirm-split-button-icon"] {
+    display: grid;
+    inset-inline-start: calc(
+      var(--_start) + (var(--_height) - var(--_icon)) / 2
+    );
+    opacity: calc(1 - var(--rising-split-mix));
+
+    & > svg {
+      inline-size: var(--_icon);
+      block-size: var(--_icon);
+    }
+  }
+
+  [data-slot="confirm-split-button-go-label"] {
+    inset-inline-start: calc(var(--_start) + var(--_padding));
+    opacity: var(--rising-split-mix);
+  }
+
+  /* The second label is as large as its pill. */
+  [data-slot="confirm-split-button-cancel-label"] {
+    --_away: calc(1 - var(--rising-split-twin));
+    inset-inline-end: calc(
+      var(--_padding) + (var(--main) + var(--_gap)) / 2 * var(--_away)
+    );
+    opacity: 0;
+    filter: blur(var(--_blur));
+    scale: var(--rising-split-twin);
+    transition:
+      opacity calc(var(--_time) * 0.4) linear,
+      filter calc(var(--_time) * 0.4) linear;
+  }
+
+  [data-slot="confirm-split-button"][data-state]
+    [data-slot="confirm-split-button-cancel-label"] {
+    opacity: 1;
+    filter: none;
+    transition-delay: calc(var(--_time) * 0.12);
+  }
+
+  /* The buttons that are pressed. Their words give the room, unseen. */
+
+  [data-slot="confirm-split-button"] > button {
+    block-size: var(--_height);
+    margin: 0;
+    padding: 0 var(--_padding);
+    border: 0;
+    border-radius: calc(var(--_height) / 2);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+
+    & > span {
+      opacity: 0;
+    }
+
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+  }
+
+  [data-slot="confirm-split-button"]
+    > [data-slot="confirm-split-button-trigger"] {
+    position: absolute;
+    inset-inline-start: calc(50% - var(--_height) / 2);
+    inline-size: var(--_height);
+    padding: 0;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"])
+      [data-slot="confirm-split-button"][data-state="busy"]
+      [data-slot="confirm-split-button-go-label"] {
+      animation: rising-split-wait 700ms ease-in-out infinite alternate;
+    }
+  }
+
+  [data-slot="confirm-split-button"][data-state="busy"]
+    :is(
+      [data-slot="confirm-split-button-go-label"],
+      [data-slot="confirm-split-button-cancel-label"]
+    ) {
+    opacity: 0.45;
+    transition-delay: 0s;
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="confirm-split-button"],
+    :root:root:root [data-slot="confirm-split-button"] [data-slot] {
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="confirm-split-button"],
+  :root:root:root[data-motion="off"]
+    [data-slot="confirm-split-button"]
+    [data-slot] {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="confirm-split-button"] {
+      --_bg: ButtonFace;
+      --_fg: ButtonText;
+      --_go: ButtonText;
+      --_edge: ButtonText;
+
+      & > button:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  @keyframes rising-split-wait {
+    from {
+      opacity: 0.8;
+    }
+  }
+}
