@@ -207,7 +207,11 @@
     outline: none;
 
     &::placeholder {
-      color: var(--fg-subtle);
+      color: color-mix(in oklab, var(--fg) 62%, transparent);
+
+      @media (prefers-contrast: more) {
+        color: var(--fg-muted);
+      }
     }
   }
 
