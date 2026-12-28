@@ -18,6 +18,7 @@
     "dist/**",
     "bun.lock",
     "packages/build/tests/fixtures/**",
-    "packages/theme/src/sdk.css"
+    "packages/theme/src/sdk.css",
+    "packages/theme/src/sdk-layer.css"
   ]
 }

@@ -112,15 +112,18 @@ zero margins never beat a component rule.
 `hr`, `code`, `kbd`, focus rings), so every rule `components.css` brings in
 selects a data attribute and a site's own markup keeps its look. `bun run lint`
 fails when `sdk.css` no longer matches the installed web.css; `bun run sdk-css`
-rewrites it. `base.css` gives those elements the kit's look on a site that
-imports the theme. web.css nests its rules in a `ui-sdk` layer inside
-`rising-sdk`, so a rule written directly in `rising-sdk` wins over them:
-`components.css` maps the `--ui-*` variables web.css reads onto the theme roles
-there. The `rising-components` rules then paint each part. `index.css` and
-`tailwind.css` declare the full order, so a site that imports `components.css`
-after the theme gets it. A component whose sheet is not `components.css` imports
-its own: the video imports `media.css`, the motifs import `motifs.css`, which
-brings in `marquee.css`, and the measured marquee imports `marquee.css` alone.
+rewrites it. The same script copies `layer.css`, the rules a part needs to work
+at all, to [`sdk-layer.css`](../packages/theme/src/sdk-layer.css), so a site
+whose parts run on native elements needs no @ui-sdk package. `base.css` gives
+those elements the kit's look on a site that imports the theme. web.css nests
+its rules in a `ui-sdk` layer inside `rising-sdk`, so a rule written directly in
+`rising-sdk` wins over them: `components.css` maps the `--ui-*` variables
+web.css reads onto the theme roles there. The `rising-components` rules then
+paint each part. `index.css` and `tailwind.css` declare the full order, so a
+site that imports `components.css` after the theme gets it. A component whose
+sheet is not `components.css` imports its own: the video imports `media.css`,
+the motifs import `motifs.css`, which brings in `marquee.css`, and the measured
+marquee imports `marquee.css` alone.
 
 `DRAWN` in [`sdk-css.ts`](../scripts/sdk-css.ts) lists the components the kit
 draws in full. Their rules are left out of `sdk.css`, and one sheet named after
