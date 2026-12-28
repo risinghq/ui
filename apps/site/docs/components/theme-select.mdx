@@ -24,6 +24,14 @@ import {
 Render them in a hydrated island. Each starts at the server's default and reads
 the saved value once the page settles.
 
+`SchemeToggle` shows a moon on a light page and a sun on a dark one: the scheme
+it switches to. Switching back to the device's own scheme forgets the choice, so
+the page follows the device again. `label` names it in the site's language.
+
+```tsx
+<SchemeToggle label="Cambiar entre claro y oscuro" />
+```
+
 ## Pause motion
 
 `MotionToggle` stops everything on the page that moves by itself: marquees,

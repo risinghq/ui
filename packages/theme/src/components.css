@@ -1470,6 +1470,18 @@
     }
   }
 
+  /* SchemeToggle draws the scheme it switches to: a moon on a light page, a sun
+     on a dark one. The colours choose, so the first paint is already right. */
+  [data-scheme-toggle] {
+    & [data-moon] {
+      stroke: light-dark(currentColor, transparent);
+    }
+
+    & [data-sun] {
+      stroke: light-dark(transparent, currentColor);
+    }
+  }
+
   /* The device's own setting has already stopped what MotionToggle stops. */
   @media (prefers-reduced-motion: reduce) {
     [data-slot="button"][data-motion-toggle] {

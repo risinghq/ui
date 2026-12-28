@@ -7,14 +7,13 @@ import {
   centreOf,
   CONTEXTS,
   getContext,
-  getScheme,
   getTheme,
   motionPaused,
   pauseMotion,
   setContext,
-  setScheme,
   setTheme,
   THEMES,
+  toggleScheme,
 } from "@risinghq/ui/theme/prefs";
 import { h, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 
@@ -126,32 +125,44 @@ export const MotionToggle = stateful<{ label?: string }>(
   },
 );
 
-export const SchemeToggle = () =>
-  h(
-    "button",
-    {
-      "data-slot": "button",
-      "data-variant": "ghost",
-      "data-size": "sm",
-      type: "button",
-      "aria-label": "Toggle colour scheme",
-      onClick: (event: MouseEvent) =>
-        setScheme(
-          getScheme() === "dark" ? "light" : "dark",
-          centreOf(event.currentTarget as Element),
+/** Switches between light and dark. The icon is the scheme it switches to. */
+export const SchemeToggle = stateful<{ label?: string }>(
+  "SchemeToggle",
+  (props) => () =>
+    h(
+      "button",
+      {
+        "data-slot": "button",
+        "data-variant": "ghost",
+        "data-size": "sm",
+        "data-scheme-toggle": "",
+        type: "button",
+        "aria-label": props().label ?? "Toggle colour scheme",
+        onClick: (event: MouseEvent) =>
+          toggleScheme(centreOf(event.currentTarget as Element)),
+      },
+      [
+        h(
+          "svg",
+          {
+            viewBox: "0 0 16 16",
+            fill: "none",
+            "stroke-width": "1.5",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "aria-hidden": "true",
+          },
+          [
+            h("path", {
+              "data-moon": "",
+              d: "M13.5 9.6A5.75 5.75 0 1 1 6.4 2.5a4.6 4.6 0 0 0 7.1 7.1z",
+            }),
+            h("path", {
+              "data-sun": "",
+              d: "M8 5.25a2.75 2.75 0 1 0 0 5.5a2.75 2.75 0 1 0 0-5.5M8 1.25v1.5M8 13.25v1.5M1.25 8h1.5M13.25 8h1.5M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1",
+            }),
+          ],
         ),
-    },
-    [
-      h("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" }, [
-        h("circle", {
-          cx: "8",
-          cy: "8",
-          r: "6",
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "1.5",
-        }),
-        h("path", { d: "M8 2a6 6 0 0 1 0 12z", fill: "currentColor" }),
-      ]),
-    ],
-  );
+      ],
+    ),
+);

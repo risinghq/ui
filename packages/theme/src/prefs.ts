@@ -25,6 +25,12 @@ function save(key: string, value: string) {
   } catch {}
 }
 
+function forget(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+}
+
 export function getTheme(): Theme {
   const set = root().dataset.theme;
   return THEMES.find((t) => t === set) ?? "rising";
@@ -38,17 +44,35 @@ export function setTheme(theme: Theme) {
 
 export function getScheme(): Scheme {
   const set = root().dataset.scheme;
-  if (set === "light" || set === "dark") return set;
-  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return set === "light" || set === "dark" ? set : deviceScheme();
 }
+
+type Point = { x: number; y: number };
+
+const deviceScheme = (): Scheme =>
+  matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
 /** Sets the scheme. Given the point the reader clicked, the new scheme
  * spreads from it in a view transition; motion.css draws the circle. */
-export function setScheme(scheme: Scheme, from?: { x: number; y: number }) {
-  const apply = () => {
+export function setScheme(scheme: Scheme, from?: Point) {
+  spread(() => {
     root().dataset.scheme = scheme;
     save("scheme", scheme);
-  };
+  }, from);
+}
+
+/** Switches to the other scheme. When that is the device's own, the saved
+ * choice goes, so the page follows the device again. */
+export function toggleScheme(from?: Point) {
+  const next = getScheme() === "dark" ? "light" : "dark";
+  if (next !== deviceScheme()) return setScheme(next, from);
+  spread(() => {
+    delete root().dataset.scheme;
+    forget("scheme");
+  }, from);
+}
+
+function spread(apply: () => void, from?: Point) {
   const still =
     root().dataset.motion === "off" ||
     matchMedia("(prefers-reduced-motion: reduce)").matches;
