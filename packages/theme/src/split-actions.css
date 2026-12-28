@@ -1,0 +1,250 @@
+/* The look of SplitActions. @risinghq/ui/split-actions sets data-state on the
+   root ("first", "second", or none at rest) and data-ready. On every frame it
+   draws the outline of the pills and moves each button onto its own.
+
+   Two numbers go from 0 to 1 on one spring, --rising-actions-first and
+   --rising-actions-second, one for each button's choices.
+
+   Sizes are parts of the buttons' height, so one token scales the whole. A
+   site sets the --split-actions-* tokens on the part or on anything around it.
+   The rules read them through the --_ names, which hold the defaults. */
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-actions-first {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-actions-second {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="split-actions"] {
+    /* A spring of 470 ms with a bounce of 0.33. */
+    --_time: var(--split-actions-duration, 733ms);
+    --_ease: var(
+      --split-actions-ease,
+      linear(
+        0,
+        0.064,
+        0.212,
+        0.393,
+        0.571,
+        0.727,
+        0.852,
+        0.943,
+        1.004,
+        1.039,
+        1.055,
+        1.059,
+        1.053,
+        1.044,
+        1.034,
+        1.023,
+        1.014,
+        1.007,
+        1.003,
+        0.999,
+        0.997,
+        0.997,
+        0.997,
+        0.997,
+        0.998,
+        1
+      )
+    );
+    --_height: var(--split-actions-height, var(--control-lg));
+    --_gap: var(--split-actions-gap, calc(var(--_height) * 0.155));
+    --_blur: var(--split-actions-blur, calc(var(--_height) * 0.12));
+    --_bg: var(--split-actions-bg, var(--surface-raised));
+    --_fg: var(--split-actions-fg, var(--fg));
+    --_edge: var(--split-actions-edge, var(--border-strong));
+    position: relative;
+    isolation: isolate;
+    display: inline-grid;
+    vertical-align: middle;
+    color: var(--_fg);
+    font-size: var(--split-actions-size, calc(var(--_height) * 0.3));
+    font-weight: var(--split-actions-weight, 600);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      --rising-actions-first var(--_time) var(--_ease),
+      --rising-actions-second var(--_time) var(--_ease);
+
+    &[data-state="first"] {
+      --rising-actions-first: 1;
+    }
+
+    &[data-state="second"] {
+      --rising-actions-second: 1;
+    }
+  }
+
+  /* The path is drawn around the middle line, and lies under every button. */
+  [data-slot="split-actions-picture"] {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 50%;
+    inline-size: 100%;
+    block-size: 1px;
+    overflow: visible;
+    pointer-events: none;
+    filter: var(
+      --split-actions-shadow,
+      drop-shadow(0 2px 5px rgb(0 0 0 / 0.07))
+    );
+  }
+
+  [data-slot="split-actions-shell"] {
+    fill: var(--_bg);
+    stroke: var(--_edge);
+    stroke-width: var(--split-actions-edge-width, 1px);
+  }
+
+  /* The rows lie over each other, each around the same middle. */
+  [data-slot="split-actions-row"] {
+    --_open: 0;
+    grid-area: 1 / 1;
+    display: flex;
+    justify-content: center;
+    gap: var(--_gap);
+
+    &[data-of="rest"] {
+      --_open: calc(
+        1 - var(--rising-actions-first) - var(--rising-actions-second)
+      );
+    }
+
+    &[data-of="first"] {
+      --_open: var(--rising-actions-first);
+    }
+
+    &[data-of="second"] {
+      --_open: var(--rising-actions-second);
+    }
+  }
+
+  [data-slot="split-actions-row"] > button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    block-size: var(--_height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--_height) / 2);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    opacity: clamp(0, var(--_open) * 1.15, 1);
+    filter: blur(
+      calc(
+        var(--_blur) * clamp(0, 1.15 - var(--_sharp, var(--_open)) * 1.18, 1)
+      )
+    );
+
+    & > * {
+      transition: scale 160ms var(--ease-out);
+    }
+
+    &:active > * {
+      scale: var(--split-actions-press, 1.02);
+    }
+
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  [data-slot="split-actions-row"] > [data-slot="split-actions-trigger"] {
+    gap: calc(var(--_height) * 0.13);
+    padding-inline: calc(var(--_height) * 0.104) calc(var(--_height) * 0.42);
+  }
+
+  /* Only the button that was pressed blurs. The way back covers the other. */
+  [data-slot="split-actions-trigger"] {
+    &:first-child {
+      --_sharp: calc(1 - var(--rising-actions-first));
+    }
+
+    &:last-child {
+      --_sharp: calc(1 - var(--rising-actions-second));
+    }
+  }
+
+  /* As far from the start as from the top, so it is in the middle of its pill
+     once that is round. */
+  [data-slot="split-actions-icon"] {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--_height) * 0.792);
+    block-size: calc(var(--_height) * 0.792);
+    border-radius: 50%;
+    background: var(--split-actions-color, var(--accent-fill));
+    color: var(--split-actions-on-color, var(--on-accent));
+
+    & > svg {
+      inline-size: calc(var(--_height) * 0.36);
+      block-size: calc(var(--_height) * 0.36);
+    }
+  }
+
+  [data-slot="split-actions-row"] > [data-slot="split-actions-option"] {
+    gap: calc(var(--_height) * 0.14);
+    padding-inline: calc(var(--_height) * 0.29) calc(var(--_height) * 0.3);
+
+    & > svg {
+      flex: none;
+      inline-size: calc(var(--_height) * 0.42);
+      block-size: calc(var(--_height) * 0.42);
+    }
+  }
+
+  /* The cross stays sharp over the icon it takes the place of. */
+  [data-slot="split-actions-row"] > [data-slot="split-actions-back"] {
+    justify-content: center;
+    inline-size: var(--_height);
+    opacity: clamp(0, var(--_open) * 1.7, 1);
+    filter: none;
+
+    & > svg {
+      inline-size: calc(var(--_height) * 0.27);
+      block-size: calc(var(--_height) * 0.27);
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="split-actions"],
+    :root:root:root [data-slot="split-actions"] button > * {
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="split-actions"],
+  :root:root:root[data-motion="off"] [data-slot="split-actions"] button > * {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="split-actions"] {
+      --_bg: ButtonFace;
+      --_fg: ButtonText;
+      --_edge: ButtonText;
+
+      & button:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  }
+}

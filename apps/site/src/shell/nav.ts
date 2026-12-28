@@ -162,6 +162,11 @@ export const NAV: Group[] = [
         ["bar-list", "Bar list", "Rows ranked by value behind bars."],
         ["board", "Board", "Cards in columns, moved by drag or keyboard."],
         ["breadcrumbs", "Breadcrumbs", "The trail to the current page."],
+        [
+          "bubble-select",
+          "Bubble select",
+          "A button that shows a choice and opens a bubble with the others.",
+        ],
         ["button", "Button", "Actions in four variants and three sizes."],
         ["calendar", "Calendar", "A month in view, to pick a day or a range."],
         [
@@ -233,6 +238,11 @@ export const NAV: Group[] = [
         ],
         ["dialog", "Dialog", "A window over the page that holds focus."],
         ["divider", "Divider", "A rule, with or without a word."],
+        [
+          "done-button",
+          "Done button",
+          "A button that marks something as done and lets go of a way to undo it.",
+        ],
         ["drawer", "Drawer", "A sheet that slides in from the edge."],
         [
           "empty",
@@ -303,6 +313,11 @@ export const NAV: Group[] = [
           "Progress button",
           "A button that becomes the progress bar of what it started, then a tick.",
         ],
+        [
+          "radial-menu",
+          "Radial menu",
+          "A round button that opens a ring of coloured icons.",
+        ],
         ["radio-group", "Radio group", "One of a few options, all in view."],
         [
           "reactions",
@@ -331,6 +346,11 @@ export const NAV: Group[] = [
         ],
         ["search", "Search", "A site search that opens on / or Ctrl K."],
         [
+          "secret-field",
+          "Secret field",
+          "A number that shows itself for a few seconds, to read or copy.",
+        ],
+        [
           "segmented-control",
           "Segmented control",
           "One of a few options with a sliding indicator.",
@@ -346,6 +366,11 @@ export const NAV: Group[] = [
         ["snippet", "Snippet", "A command to copy."],
         ["sparkline", "Sparkline", "A word-sized chart with no axes."],
         ["spinner", "Spinner", "Work in progress, announced."],
+        [
+          "split-actions",
+          "Split actions",
+          "Two buttons that each part into two choices and a way back.",
+        ],
         ["stat", "Stat", "A label, a value and how it moved."],
         ["status", "Status", "A coloured dot before a label."],
         [

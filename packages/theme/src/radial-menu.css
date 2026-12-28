@@ -1,0 +1,251 @@
+/* The look of RadialMenu. @risinghq/ui/radial-menu sets data-open on the root;
+   the component sets --count there, and --index and --color on each item.
+
+   Every item has its own number, --rising-radial-open, which goes from 0 to 1
+   on a spring, a little after the item before it. Its place on the ring, size,
+   fade and blur follow from it: it falls in from outside. They leave in the
+   opposite order, without the bounce.
+
+   Sizes are parts of the button's, so one token scales the whole. A site sets
+   the --radial-menu-* tokens on the menu or on anything around it. The rules
+   read them through the --_ names, which hold the defaults. */
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-radial-open {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="radial-menu"] {
+    /* A spring of 400 ms with a bounce of 0.45. */
+    --_time: var(--radial-menu-duration, 731ms);
+    --_ease: var(
+      --radial-menu-ease,
+      linear(
+        0,
+        0.063,
+        0.215,
+        0.408,
+        0.604,
+        0.78,
+        0.921,
+        1.023,
+        1.087,
+        1.119,
+        1.126,
+        1.116,
+        1.095,
+        1.07,
+        1.046,
+        1.024,
+        1.007,
+        0.995,
+        0.988,
+        0.985,
+        0.984,
+        0.986,
+        0.988,
+        0.992,
+        0.995,
+        0.997,
+        0.999,
+        1.001,
+        1.002,
+        1.002,
+        1
+      )
+    );
+    /* A spring of 350 ms without bounce, on the way back. */
+    --_calm: linear(
+      0,
+      0.058,
+      0.183,
+      0.325,
+      0.46,
+      0.578,
+      0.676,
+      0.755,
+      0.816,
+      0.864,
+      0.9,
+      0.926,
+      0.946,
+      0.961,
+      0.972,
+      0.98,
+      0.986,
+      0.99,
+      0.993,
+      0.995,
+      0.996,
+      0.997,
+      1
+    );
+    --_back: calc(var(--_time) * 0.65);
+    --_stagger: var(--radial-menu-stagger, 50ms);
+    --_size: var(--radial-menu-size, 3.5rem);
+    --_step: var(--radial-menu-step, calc(360deg / var(--count, 1)));
+    /* What keeps two neighbours apart by a quarter of an item, and no less than
+       that from the button. */
+    --_radius: var(
+      --radial-menu-radius,
+      calc(var(--_size) * 0.629 / sin(min(var(--_step), 60deg) / 2))
+    );
+    --_blur: var(--radial-menu-blur, calc(var(--_size) * 0.085));
+    --_bg: var(--radial-menu-bg, var(--primary));
+    --_fg: var(--radial-menu-fg, var(--on-primary));
+    --_on-fill: var(--radial-menu-on-fill, #fff);
+    --_way: 1;
+    position: relative;
+    display: inline-block;
+    flex: none;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    vertical-align: middle;
+
+    &:dir(rtl) {
+      --_way: -1;
+    }
+
+    &[data-open] {
+      z-index: 1;
+    }
+
+    & button {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      inline-size: var(--_size);
+      block-size: var(--_size);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+
+      &:active {
+        filter: brightness(var(--radial-menu-press-light, 0.91));
+        scale: var(--radial-menu-press, 1.034);
+      }
+
+      &:focus-visible {
+        box-shadow: var(--focus-ring);
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+        filter: none;
+        opacity: 0.5;
+        scale: none;
+      }
+    }
+  }
+
+  [data-slot="radial-menu"] > [data-slot="radial-menu-trigger"] {
+    position: relative;
+    background: var(--_bg);
+    color: var(--_fg);
+    transition:
+      scale 100ms linear,
+      filter 100ms linear;
+
+    & > svg {
+      inline-size: 35%;
+      block-size: 35%;
+      transition: rotate calc(var(--_time) * 0.69) var(--_calm);
+    }
+
+    &[aria-expanded="true"] > svg {
+      rotate: var(--radial-menu-turn, 45deg);
+      transition: rotate var(--_time) var(--_ease);
+    }
+  }
+
+  /* Gone at rest: what waits outside the ring would make a page scroll. */
+  [data-slot="radial-menu-ring"] {
+    position: absolute;
+    inset: 0;
+    display: none;
+    transition: display
+      calc(var(--_back) + var(--count, 1) * var(--_stagger) / 2) allow-discrete;
+
+    [data-slot="radial-menu"][data-open] > & {
+      display: block;
+    }
+  }
+
+  [data-slot="radial-menu-ring"] > [data-slot="radial-menu-item"] {
+    --_p: var(--rising-radial-open);
+    --_angle: calc(
+      var(--radial-menu-from, 0deg) + var(--index, 0) * var(--_step)
+    );
+    --_away: calc(
+      var(--_radius) + var(--radial-menu-fall, calc(var(--_size) * 1.14)) *
+        (1 - var(--_p))
+    );
+    position: absolute;
+    inset: 0;
+    background: var(--color, var(--accent-fill));
+    color: var(--_on-fill);
+    opacity: clamp(0, var(--_p), 1);
+    translate: calc(sin(var(--_angle)) * var(--_away) * var(--_way))
+      calc(cos(var(--_angle)) * var(--_away) * -1);
+    transform: scale(calc(1.09 - 0.09 * var(--_p)));
+    transition:
+      --rising-radial-open var(--_back) var(--_calm)
+        calc((var(--count, 1) - 1 - var(--index, 0)) * var(--_stagger) / 2),
+      scale 100ms linear;
+
+    &:not(:active) {
+      filter: blur(calc(var(--_blur) * max(0, 1 - var(--_p))));
+    }
+
+    & > svg {
+      inline-size: 47%;
+      block-size: 47%;
+    }
+
+    [data-slot="radial-menu"][data-open] & {
+      --rising-radial-open: 1;
+      transition:
+        --rising-radial-open var(--_time) var(--_ease)
+          calc(var(--index, 0) * var(--_stagger)),
+        scale 100ms linear;
+
+      @starting-style {
+        --rising-radial-open: 0;
+      }
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="radial-menu"] :is([data-slot], svg) {
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"]
+    [data-slot="radial-menu"]
+    :is([data-slot], svg) {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="radial-menu"] button {
+      /* An icon may draw with its button's colour, which is set inline. */
+      --color: ButtonFace !important;
+      border: 1px solid ButtonText;
+
+      &:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  }
+}

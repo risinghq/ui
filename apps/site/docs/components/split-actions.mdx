@@ -1,0 +1,54 @@
+---
+parts: [SplitActions]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/split-actions/basic.tsx";
+
+## Two actions, two ways each
+
+Each of the two buttons opens into two choices and a way back. The pills part
+like drops, and the one that was not pressed turns into the way back.
+
+<Live name="split-actions/basic">
+  <Basic client:load />
+</Live>
+
+`actions` holds exactly two, each with a `label`, an `icon`, a `color` and two
+`options`. `onSelect` gets the `value` of the choice pressed, and the buttons
+come back.
+
+The part keeps the width of its widest state, so nothing around it moves. It
+does not wrap. On a narrow screen a smaller `--split-actions-height` makes the
+whole narrower; the demo sets `min(var(--control-lg), 12.5vw)`.
+
+For more actions, or more than two choices, use a [menu](/components/menu/).
+
+## Keyboard and screen readers
+
+Opening an action moves the focus to its first choice. Escape, a press outside
+and the way back close it, and the focus returns to the action. A screen reader
+hears the action's label as the name of the group of choices. Under reduced
+motion the pills change in place.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                      | Default               | Sets                                             |
+| -------------------------- | --------------------- | ------------------------------------------------ |
+| `--split-actions-height`   | `--control-lg`        | The pills' height. Every size below follows it.  |
+| `--split-actions-gap`      | 0.155 of height       | Between two pills                                |
+| `--split-actions-size`     | 0.3 of height         | The text size                                    |
+| `--split-actions-bg`       | `--surface-raised`    | The pills                                        |
+| `--split-actions-fg`       | `--fg`                | The text and the icons                           |
+| `--split-actions-edge`     | `--border-strong`     | Their edge                                       |
+| `--split-actions-shadow`   | A soft shadow         | The shadow of all pills                          |
+| `--split-actions-on-color` | `--on-accent`         | An action's icon on its own colour               |
+| `--split-actions-duration` | `733ms`               | How long the pills take to part                  |
+| `--split-actions-ease`     | A spring, bounce 0.33 | How they part                                    |
+| `--split-actions-blur`     | 0.12 of height        | The blur of what comes and goes. `0px` for none. |
+| `--split-actions-press`    | `1.02`                | The size of a pill's content while pressed       |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).

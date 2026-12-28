@@ -1,0 +1,315 @@
+/* The look of DoneButton. @risinghq/ui/done-button sets data-state="done" and
+   data-undone on the root, and the widths --rest, --kept and --undo. It draws
+   the outline of both pills on every frame, and clips the face with it.
+
+   One number, --rising-done-open, goes from 0 at rest to 1 once marked, on a
+   spring. A joined pair keeps its neck for good.
+
+   Sizes are parts of the button's height, so one token scales the whole. A
+   site sets the --done-button-* tokens on the button or on anything around it.
+   The rules read them through the --_ names, which hold the defaults. */
+@import "./visually-hidden.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-done-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="done-button"] {
+    /* A spring of 570 ms with a bounce of 0.44. */
+    --_time: var(--done-button-duration, 888ms);
+    --_ease: var(
+      --done-button-ease,
+      linear(
+        0,
+        0.066,
+        0.223,
+        0.419,
+        0.617,
+        0.792,
+        0.93,
+        1.028,
+        1.087,
+        1.115,
+        1.119,
+        1.107,
+        1.086,
+        1.062,
+        1.039,
+        1.019,
+        1.004,
+        0.994,
+        0.988,
+        0.986,
+        0.986,
+        0.988,
+        0.991,
+        0.994,
+        0.996,
+        1
+      )
+    );
+    --_height: var(--done-button-height, var(--control-lg));
+    --_blur: var(--done-button-blur, calc(var(--_height) * 0.05));
+    --_bg: var(--done-button-bg, var(--surface-raised));
+    --_fg: var(--done-button-fg, var(--fg));
+    --_edge: var(--done-button-edge, var(--border-strong));
+    --_on: var(
+      --done-button-on,
+      light-dark(oklch(0.9 0.16 95), oklch(0.86 0.16 92))
+    );
+    --_on-fg: var(--done-button-on-fg, oklch(0.18 0 0));
+    --_shown: clamp(0, var(--rising-done-open), 1);
+    /* The outer ends, from the root's sides. */
+    --_start: calc(
+      (var(--kept) + var(--undo) - var(--_height) * 0.225 - var(--rest)) / 2 *
+        (1 - var(--rising-done-open))
+    );
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    vertical-align: middle;
+    color: var(--_fg);
+    font-size: var(--done-button-size, calc(var(--_height) * 0.33));
+    font-weight: var(--done-button-weight, 600);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: --rising-done-open var(--_time) var(--_ease);
+
+    &[data-state="done"] {
+      --rising-done-open: 1;
+    }
+
+    /* Until it is measured, a mark that is there from the start does not move. */
+    &:not([data-ready]) {
+      transition: none;
+    }
+
+    &:has([data-slot="done-button-mark"]:disabled):not([data-state]) {
+      opacity: 0.5;
+    }
+
+    & svg:not([data-slot]) {
+      flex: none;
+      inline-size: calc(var(--_height) * 0.26);
+      block-size: calc(var(--_height) * 0.26);
+    }
+  }
+
+  /* The outline and what is in it. Both are pictures, under the buttons. */
+
+  [data-slot="done-button-picture"],
+  [data-slot="done-button-face"] {
+    position: absolute;
+    inset: 0;
+    inset-block-start: 50%;
+    pointer-events: none;
+    transition: scale 200ms var(--ease-out);
+
+    [data-slot="done-button"]:has(> button:active) > & {
+      scale: var(--done-button-press, 0.985);
+    }
+  }
+
+  /* The path is drawn around the middle line. */
+  [data-slot="done-button-picture"] {
+    inline-size: 100%;
+    block-size: 1px;
+    overflow: visible;
+    filter: var(--done-button-shadow, drop-shadow(0 2px 5px rgb(0 0 0 / 0.07)));
+  }
+
+  [data-slot="done-button-shell"] {
+    fill: var(--_bg);
+    stroke: var(--_edge);
+    stroke-width: var(--done-button-edge-width, 1px);
+  }
+
+  [data-slot="done-button-face"] {
+    block-size: 0;
+    /* Until the outline is drawn. */
+    clip-path: inset(0);
+
+    & > * {
+      position: absolute;
+      inset-block-start: 0;
+      translate: 0 -50%;
+    }
+  }
+
+  /* The first pill's colour, with its own round end inside the neck. */
+  [data-slot="done-button-tint"] {
+    inset-inline-start: calc(var(--_start) - 1px);
+    inline-size: calc(
+      var(--rest) + (var(--kept) - var(--rest)) * var(--rising-done-open) + 1px
+    );
+    block-size: calc(var(--_height) + 2px);
+    border-start-end-radius: calc(var(--_height) / 2);
+    border-end-end-radius: calc(var(--_height) / 2);
+    background: var(--_on);
+    filter: blur(calc(var(--_height) * 0.008));
+    opacity: 0;
+
+    [data-state="done"] > [data-slot="done-button-face"] > & {
+      opacity: var(--_shown);
+    }
+  }
+
+  /* An undo colours both, and then lets go of the colour. */
+  [data-slot="done-button-wash"] {
+    inset-inline: 0;
+    block-size: calc(var(--_height) * 1.2);
+    background: var(--_on);
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"])
+      [data-undone]
+      > [data-slot="done-button-face"]
+      > [data-slot="done-button-wash"] {
+      animation: rising-done-wash calc(var(--_time) * 0.3) linear;
+    }
+  }
+
+  @keyframes rising-done-wash {
+    from {
+      opacity: 1;
+    }
+  }
+
+  /* The labels. The first keeps its distance to the outer end. */
+
+  [data-slot="done-button-first"],
+  [data-slot="done-button-second"],
+  [data-slot="done-button-kept"],
+  [data-slot="done-button"] > button {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--_height) * 0.125);
+  }
+
+  [data-slot="done-button-first"] {
+    inset-inline-start: calc(
+      var(--_start) + var(--_height) * (0.41 + 0.08 * var(--rising-done-open))
+    );
+    color: color-mix(
+      in oklab,
+      var(--_on-fg) calc(var(--_shown) * 100%),
+      var(--_fg)
+    );
+  }
+
+  [data-slot="done-button-words"] {
+    display: grid;
+
+    & > * {
+      grid-area: 1 / 1;
+      opacity: calc(1 - var(--_shown));
+      filter: blur(calc(var(--_blur) * var(--_shown)));
+    }
+
+    & > :last-child {
+      opacity: var(--_shown);
+      filter: blur(calc(var(--_blur) * (1 - var(--_shown))));
+    }
+  }
+
+  /* As large as its pill, and in the middle of it. */
+  [data-slot="done-button-second"] {
+    --_away: calc(1 - var(--rising-done-open));
+    box-sizing: border-box;
+    inline-size: var(--undo);
+    inset-inline-end: calc(var(--_height) * 0.375 * var(--_away));
+    padding-inline-start: calc(var(--_height) * 0.41);
+    scale: calc(1 - 0.7 * var(--_away));
+    opacity: var(--_shown);
+    filter: blur(calc(var(--_blur) * (1 - var(--_shown))));
+  }
+
+  /* The buttons that are pressed. Their words give the room, unseen. */
+
+  [data-slot="done-button"] > button,
+  [data-slot="done-button-kept"] {
+    box-sizing: border-box;
+    block-size: var(--_height);
+    padding-inline: calc(var(--_height) * 0.41) calc(var(--_height) * 0.38);
+
+    & > * {
+      opacity: 0;
+    }
+  }
+
+  [data-slot="done-button"] > button {
+    margin: 0;
+    padding-block: 0;
+    border: 0;
+    border-radius: calc(var(--_height) / 2);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="done-button"] > [data-slot="done-button-kept"] {
+    padding-inline: calc(var(--_height) * 0.49) calc(var(--_height) * 0.53);
+  }
+
+  [data-slot="done-button"] > [data-slot="done-button-undo"] {
+    margin-inline-start: calc(var(--_height) * -0.225);
+  }
+
+  [data-slot="done-button"] > [data-slot="done-button-mark"] {
+    position: absolute;
+    left: 50%;
+    /* Its own width. Firefox and WebKit leave the icon out of a shrunk one. */
+    inline-size: max-content;
+    translate: -50% 0;
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="done-button"],
+    :root:root:root [data-slot="done-button"] > * {
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="done-button"],
+  :root:root:root[data-motion="off"] [data-slot="done-button"] > * {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="done-button"] {
+      --_bg: ButtonFace;
+      --_fg: ButtonText;
+      --_on-fg: ButtonText;
+      --_edge: ButtonText;
+
+      /* They would cover the edge, and show no colour. */
+      & :is([data-slot="done-button-tint"], [data-slot="done-button-wash"]) {
+        display: none;
+      }
+
+      & > button:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  }
+}

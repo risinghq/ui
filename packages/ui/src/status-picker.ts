@@ -12,20 +12,14 @@
 // and --tip-at and --tip-width, the name's place over the row.
 
 import { letters } from "./letters.ts";
+import { popMenu, shiftInto } from "./pop-menu.ts";
 
 export type StatusPickerWork = {
   /** Runs when a choice is picked that is not the current one. */
   onPick: (value: string) => void;
 };
 
-/** The room the open row keeps to the screen's edges. */
-const SCREEN_MARGIN = 8;
-
-/** How far to move a box so that it lies between the screen's edges. */
-export function shiftInto(left: number, right: number, screen: number): number {
-  const inwards = Math.min(screen - SCREEN_MARGIN - right, 0);
-  return Math.max(inwards, SCREEN_MARGIN - left);
-}
+const CHOICE = '[data-slot="status-picker-choice"]';
 
 /** Where a name starts: over `middle`, and between the row's ends. */
 export function tipStart(
@@ -54,15 +48,10 @@ export function statusPicker(
   const name = tip.querySelector<HTMLElement>('[data-slot="letters"]')!;
   const text = letters(name);
   const listening = new AbortController();
-  const { signal } = listening;
   let named: HTMLElement | undefined;
 
   const isOpen = () => root.hasAttribute("data-open");
-  const choices = () => [
-    ...row.querySelectorAll<HTMLElement>('[data-slot="status-picker-choice"]'),
-  ];
-  const isCurrent = (el: HTMLElement) =>
-    el.getAttribute("aria-checked") === "true";
+  const choices = () => [...row.querySelectorAll<HTMLElement>(CHOICE)];
   const choiceOf = (target: EventTarget | null) =>
     choices().find((el) => target instanceof Node && el.contains(target));
 
@@ -111,61 +100,10 @@ export function statusPicker(
     root.setAttribute("data-tip", "");
   }
 
-  function open() {
-    keepOnScreen();
-    root.removeAttribute("data-picked");
-    root.setAttribute("data-open", "");
-    dot.setAttribute("aria-expanded", "true");
-    row.inert = false;
-    const all = choices();
-    (all.find(isCurrent) ?? all[0])?.focus({ preventScroll: true });
-    dot.inert = true;
-  }
-
-  function close() {
-    dot.inert = false;
-    // Before the row is inert, which would drop the focus.
-    if (row.contains(document.activeElement))
-      dot.focus({ preventScroll: true });
-    row.inert = true;
-    dot.setAttribute("aria-expanded", "false");
-    root.removeAttribute("data-open");
-    root.removeAttribute("data-tip");
-  }
-
   function pick(choice: HTMLElement) {
-    if (!isCurrent(choice)) {
-      root.setAttribute("data-picked", "");
-      read().onPick(choice.dataset.value!);
-    }
-    close();
-  }
-
-  function moveFocus(event: KeyboardEvent) {
-    const all = choices();
-    const at = all.findIndex((el) => el === document.activeElement);
-    const isRtl = getComputedStyle(root).direction === "rtl";
-    const to = {
-      ArrowRight: at + (isRtl ? -1 : 1),
-      ArrowLeft: at + (isRtl ? 1 : -1),
-      ArrowDown: at + 1,
-      ArrowUp: at - 1,
-      Home: 0,
-      End: all.length - 1,
-    }[event.key];
-    if (to === undefined) return;
-    event.preventDefault();
-    all[(to + all.length) % all.length]!.focus({ preventScroll: true });
-  }
-
-  function press(event: KeyboardEvent) {
-    if (!isOpen()) return;
-    if (event.key === "Tab") close();
-    if (event.key !== "Escape") return moveFocus(event);
-    // A dialog around the picker stays open.
-    event.preventDefault();
-    event.stopPropagation();
-    close();
+    if (choice.getAttribute("aria-checked") === "true") return;
+    root.setAttribute("data-picked", "");
+    read().onPick(choice.dataset.value!);
   }
 
   /** Shows the name of what has the focus or the pointer. */
@@ -182,34 +120,28 @@ export function statusPicker(
     else root.removeAttribute("data-tip");
   }
 
-  function leave(target: EventTarget | null) {
-    if (isOpen() && target instanceof Node && !root.contains(target)) close();
-  }
-
-  const options = { signal };
-  dot.addEventListener("click", open, options);
-  row.addEventListener(
-    "click",
-    (event) => {
-      const choice = choiceOf(event.target);
-      // The second press of a double click on the dot lands on a choice.
-      if (choice && event.detail < 2) pick(choice);
+  const stopMenu = popMenu(root, {
+    trigger: dot,
+    menu: row,
+    item: CHOICE,
+    isOver: true,
+    onOpen: () => {
+      keepOnScreen();
+      root.removeAttribute("data-picked");
     },
-    options,
-  );
+    onClose: () => root.removeAttribute("data-tip"),
+    onPick: pick,
+  });
+  const options = { signal: listening.signal };
   // Not "pointerover": the row opens under the pointer, which points at a
   // choice only once it moves.
   row.addEventListener("pointermove", point, options);
   row.addEventListener("focusin", point, options);
   row.addEventListener("pointerleave", leaveRow, options);
 
-  root.addEventListener("keydown", press, options);
-  root.addEventListener("focusout", (e) => leave(e.relatedTarget), options);
-  document.addEventListener("pointerdown", (e) => leave(e.target), options);
-
   return () => {
     listening.abort();
-    close();
+    stopMenu();
     root.removeAttribute("data-picked");
   };
 }
