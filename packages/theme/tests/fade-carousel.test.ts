@@ -136,9 +136,9 @@ describe.concurrent.each(FRAMEWORKS)(
       const page = await load(files);
       const toggle = page.getByRole("button", { name: "Toggle" });
       await toggle.click();
-      expect(await holds(page)).toBe(true);
+      await expect.poll(() => holds(page)).toBe(true);
       await toggle.click();
-      expect(await holds(page)).toBe(false);
+      await expect.poll(() => holds(page)).toBe(false);
       expect(await reported(page)).toBe("");
       await page.close();
     });
@@ -147,7 +147,7 @@ describe.concurrent.each(FRAMEWORKS)(
       const page = await load(files);
       await page.getByRole("button", { name: "Next slide" }).click();
       await page.mouse.move(700, 590);
-      expect(await holds(page)).toBe(true);
+      await expect.poll(() => holds(page)).toBe(true);
       await page.getByRole("tab", { name: "One" }).click();
       expect(await reported(page)).toBe("false");
       await page.close();
