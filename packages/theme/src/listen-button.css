@@ -120,16 +120,22 @@
     z-index: 1;
   }
 
-  /* A ring no one sees does not run, and it runs on until it is gone. */
+  /* `visibility` waits for the fade in every browser. Firefox drops a ring that
+     goes to `display: none` at once. */
   [data-slot="listen-button"][aria-pressed="false"]
     [data-slot="listen-button-ring"] {
-    display: none;
-    transition: display var(--_time) allow-discrete;
+    visibility: hidden;
+    transition: visibility var(--_time);
   }
 
+  /* A hidden ring would still cost a style pass on every frame, so it stops. */
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-motion="off"]) [data-slot="listen-button-ring"] {
       animation: rising-listen var(--_loop) linear infinite;
+
+      @container style(--rising-listen-on: 0) {
+        animation: none;
+      }
     }
   }
 
