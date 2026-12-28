@@ -309,6 +309,7 @@ describe("ui look", () => {
         section { position: relative; width: 300px; height: 100px; margin: 10px; border-radius: 20px; background: #ddd; }
         div { position: absolute; inset: 8px; background: #fff; }
       </style>
+      <p>Boxes in boxes</p>
       <section><div class="round" style="border-radius:20px"></div></section>
       <section><div class="square"></div></section>
       <section><div class="matched" style="border-radius:12px"></div></section>
