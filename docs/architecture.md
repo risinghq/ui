@@ -8,6 +8,7 @@ maps each import path to source:
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [`packages/ui`](../packages/ui)                       | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/engraving`, `/shot`, `/walkthrough`, `/chart`, `/cycle` | The scene runtime, the shared WebGL2 context, the scenes, the walkthrough behaviour and the chart geometry. |
 | [`packages/solid`](../packages/solid), `react`, `vue` | `@risinghq/ui/solid`, `/solid/<file>` and the same for React and Vue                                            | One adapter per framework, with a component per scene.                                                      |
+| [`packages/vapor`](../packages/vapor)                 | `@risinghq/ui/vapor/button`, `/field`, `/overlay`                                                               | The button, the field parts and the dialog for apps on Vue Vapor, which needs Vue 3.6.                      |
 | [`packages/theme`](../packages/theme)                 | `@risinghq/ui/theme.css`, `/theme/<file>`                                                                       | The design tokens, base element styles, component styles, Tailwind map.                                     |
 
 The package exports TypeScript and CSS source; the consumer's build compiles it.
@@ -324,6 +325,13 @@ and toggles with the arrow keys. The range slider, the number, code and file
 fields, the select, the combobox, the menu and the command palette still run on
 @ui-sdk, inside its own field from
 [`sdk-frame.ts`](../packages/vue/src/sdk-frame.ts).
+
+[`packages/vapor`](../packages/vapor) holds Vue parts written as templates, so
+that the compiler can turn them into direct DOM updates. They write the markup
+of the parts in `packages/vue` and use the same behaviour modules.
+[`parity.test.ts`](../packages/vapor/tests/parity.test.ts) runs one scene on
+both and compares them. The app compiles the `.vue` files with its own Vue
+plugin.
 
 `mount` sizes the backing store to the canvas's box at up to 2 device pixels,
 capped at `maxWidth`. It draws only while the canvas is on screen, the document
