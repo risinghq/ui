@@ -394,6 +394,8 @@
     --danger-soft: color-mix(in oklch, var(--danger) 12%, transparent);
     --warning-soft: color-mix(in oklch, var(--warning) 12%, transparent);
     --success-soft: color-mix(in oklch, var(--success) 12%, transparent);
+    /* The marker behind a <mark> and the passage a link points at. */
+    --highlight: light-dark(oklch(0.92 0.13 98), oklch(0.46 0.09 92));
     /* A destructive button's fill and its text. */
     --danger-fill: var(--danger);
     --on-danger: light-dark(#fff, oklch(0.17 0.02 25));

@@ -130,6 +130,25 @@
     color: var(--fg);
   }
 
+  mark {
+    background: var(--highlight);
+    color: var(--fg);
+  }
+
+  /* The passage a search result or a shared link points at. In a list with
+     mark, a browser without it would drop both. */
+  ::target-text {
+    background: var(--highlight);
+    color: var(--fg);
+  }
+
+  /* With a line box of their own, they would push the lines around them apart. */
+  sub,
+  sup {
+    font-size: 0.75em;
+    line-height: 0;
+  }
+
   :focus-visible {
     outline: var(--focus-width) solid var(--focus);
     outline-offset: var(--focus-offset);

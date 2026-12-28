@@ -424,6 +424,21 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+
+    /* The browser paints a field it filled in its own blue, marked important.
+       Clipped to the letters that paint is hidden, and an inset shadow brings
+       back the field's ground with a touch of the accent. */
+    &:autofill {
+      --_filled: inset 0 0 0 100vmax
+        color-mix(in oklch, var(--accent) 10%, var(--field-bg));
+      background-clip: text;
+      box-shadow: var(--_filled);
+      -webkit-text-fill-color: var(--fg);
+    }
+
+    &:autofill:focus-visible {
+      box-shadow: var(--focus-ring), var(--_filled);
+    }
   }
 
   /* Under 16px, a phone's browser zooms the page into the field it focuses. */
@@ -655,6 +670,18 @@
       color: var(--fg);
       outline: none;
       box-shadow: none;
+    }
+
+    /* The group draws the ground of a filled field, so the tint reaches its
+       edges and not only the input's. */
+    &:has(> :autofill) {
+      background: color-mix(in oklch, var(--accent) 10%, var(--field-bg));
+    }
+
+    & > :autofill {
+      background-clip: text;
+      box-shadow: none;
+      -webkit-text-fill-color: var(--fg);
     }
   }
 
