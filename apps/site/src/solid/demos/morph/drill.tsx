@@ -57,6 +57,7 @@ export default function Drill() {
           >
             <Icon
               icon={CornerUpLeft}
+              data-fresh={deeper() && parent === name ? "" : undefined}
               style={{ position: "absolute", "inset-inline-end": "100%" }}
             />
             {parent}

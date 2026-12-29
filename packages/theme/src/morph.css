@@ -91,6 +91,11 @@
     }
   }
 
+  /* What a shared element has only in this view. */
+  [data-slot="morph-view"]:not([data-active]) [data-share] [data-fresh] {
+    opacity: 0;
+  }
+
   :where([data-slot="morph"] button:not([data-slot])) {
     padding: 0;
     border: 0;
@@ -156,6 +161,10 @@
         &[data-flying] {
           transition: none;
         }
+      }
+
+      [data-slot="morph-view"] [data-share] [data-fresh] {
+        transition: opacity var(--_in);
       }
     }
   }
