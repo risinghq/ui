@@ -106,10 +106,7 @@
   [data-slot="accordion-panel"]:where(:not([data-bare])) {
     /* @ui-sdk writes --accordion-panel-height while the panel moves, so its
        height runs from 0 to the answer's height and back; the var is gone
-       once it rests, and the height is auto again. overflow-clip-margin lets
-       a focus ring inside reach past the clip. */
-    overflow: clip;
-    overflow-clip-margin: 0.25rem;
+       once it rests, and the height is auto again. */
     height: var(--accordion-panel-height);
     color: var(--accordion-content-color, var(--fg-muted));
     font-size: var(--accordion-content-size, var(--text-sm));
@@ -117,18 +114,32 @@
     transition:
       height var(--accordion-duration, var(--duration-slow))
         var(--accordion-ease, var(--ease-out)),
-      opacity var(--accordion-fade, var(--duration)) linear;
+      opacity var(--accordion-fade, var(--duration)) linear,
+      overflow 0s var(--accordion-duration, var(--duration-slow)) allow-discrete;
 
+    /* A formatting context keeps a child's margin inside the moving
+       height. A plainly hidden panel (ui-sdk's keepMounted) keeps
+       display:none, which the :not([hidden]) guard leaves alone. */
+    &:not([hidden]),
+    &[hidden="until-found"] {
+      display: flow-root;
+    }
+
+    /* The move clips what the shrinking height runs past; the delayed
+       overflow entry releases the clip when the move ends, so an open
+       panel's focus ring or a child that overflows keeps showing. */
     &:is([data-starting-style], [data-ending-style]) {
       height: 0;
       opacity: 0;
+      overflow: clip;
+      transition-delay: 0s;
     }
 
     /* Leaving takes a little less than coming. */
     &[data-ending-style] {
       transition-duration:
         var(--accordion-exit, var(--duration)),
-        var(--accordion-fade, var(--duration));
+        var(--accordion-fade, var(--duration)), 0s;
     }
 
     /* The space under the answer sits inside the moving height, which a

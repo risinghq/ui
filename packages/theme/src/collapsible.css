@@ -8,23 +8,36 @@
 
 @layer rising-components {
   [data-slot="collapsible-panel"]:where(:not([data-bare])) {
-    overflow: clip;
-    overflow-clip-margin: 0.25rem;
     height: var(--collapsible-panel-height);
     transition:
       height var(--collapsible-duration, var(--duration-slow))
         var(--collapsible-ease, var(--ease-out)),
-      opacity var(--collapsible-fade, var(--duration)) linear;
+      opacity var(--collapsible-fade, var(--duration)) linear,
+      overflow 0s var(--collapsible-duration, var(--duration-slow))
+        allow-discrete;
 
+    /* A formatting context keeps a child's margin inside the moving
+       height. A plainly hidden panel (ui-sdk's keepMounted) keeps
+       display:none, which the :not([hidden]) guard leaves alone. */
+    &:not([hidden]),
+    &[hidden="until-found"] {
+      display: flow-root;
+    }
+
+    /* The move clips what the shrinking height runs past; the delayed
+       overflow entry releases the clip when the move ends, so an open
+       panel's focus ring or a child that overflows keeps showing. */
     &:is([data-starting-style], [data-ending-style]) {
       height: 0;
       opacity: 0;
+      overflow: clip;
+      transition-delay: 0s;
     }
 
     &[data-ending-style] {
       transition-duration:
         var(--collapsible-exit, var(--duration)),
-        var(--collapsible-fade, var(--duration));
+        var(--collapsible-fade, var(--duration)), 0s;
     }
   }
 
