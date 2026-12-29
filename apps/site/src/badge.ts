@@ -1,22 +1,20 @@
-import { drag, model, space, RibbonGeometry } from "@risinghq/ui/space";
 import {
-  ACESFilmicToneMapping,
-  AmbientLight,
+  drag,
+  model,
+  space,
+  studio,
+  surface,
+  RibbonGeometry,
+} from "@risinghq/ui/space";
+import {
   CanvasTexture,
-  DoubleSide,
   Mesh,
-  MeshBasicMaterial,
-  MeshPhysicalMaterial,
   MeshStandardMaterial,
-  PlaneGeometry,
-  PMREMGenerator,
   RepeatWrapping,
-  Scene,
   SRGBColorSpace,
   TextureLoader,
   type BufferGeometry,
   type Texture,
-  type WebGLRenderer,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
@@ -29,39 +27,6 @@ const fabric =
   "https://assets.vercel.com/image/upload/contentful/image/e5382hct74si/SOT1hmCesOHxEYxL7vkoZ/c57b29c85912047c414311723320c16b/band.jpg";
 const canvas = document.querySelector("canvas")!;
 const status = document.querySelector("p")!;
-
-function studio(renderer: WebGLRenderer) {
-  const room = new Scene();
-  const panel = new PlaneGeometry();
-  function strip(
-    x: number,
-    y: number,
-    z: number,
-    power: number,
-    width: number,
-    angle = 0,
-  ) {
-    const material = new MeshBasicMaterial({ side: DoubleSide });
-    material.color.multiplyScalar(power);
-    const light = new Mesh(panel, material);
-    light.position.set(x, y, z);
-    light.rotation.set(0, angle, Math.PI / 3);
-    light.scale.set(100, width, 1);
-    room.add(light);
-  }
-
-  strip(0, -1, 5, 2, 0.1);
-  strip(-1, -1, 1, 3, 0.1);
-  strip(1, 1, 1, 3, 0.1);
-  strip(-10, 0, 14, 10, 10, Math.PI / 2);
-  const generator = new PMREMGenerator(renderer);
-  const lighting = generator.fromScene(room, 0, 0.1, 100, { size: 256 });
-  generator.dispose();
-  panel.dispose();
-  for (const light of room.children)
-    (light as Mesh<PlaneGeometry, MeshBasicMaterial>).material.dispose();
-  return lighting.texture;
-}
 
 // The downloadable texture uses the speaker layout. The filmed pass has venue and attendee lines.
 function attendee(source: Texture) {
@@ -91,6 +56,9 @@ function attendee(source: Texture) {
   ink.fillText("TAPESTRY HALL", 32, 710);
   ink.fillText("74 GRAND AVE S", 32, 730);
 
+  ink.globalCompositeOperation = "screen";
+  ink.fillStyle = "#101010";
+  ink.fillRect(0, 0, 1024, 1024);
   const texture = new CanvasTexture(sheet);
   texture.colorSpace = SRGBColorSpace;
   texture.flipY = false;
@@ -103,7 +71,7 @@ function weave(source: Texture) {
   strip.width = 1024;
   strip.height = 248;
   const ink = strip.getContext("2d")!;
-  ink.fillStyle = "#242424";
+  ink.fillStyle = "#101010";
   ink.fillRect(0, 0, 1024, 248);
   ink.globalCompositeOperation = "screen";
   ink.drawImage(source.image as CanvasImageSource, 12, -22, 800, 292);
@@ -113,6 +81,19 @@ function weave(source: Texture) {
     ink.fillStyle = "rgba(0,0,0,.23)";
     ink.fillRect(x, 0, 2, 248);
   }
+
+  const edge = ink.createLinearGradient(0, 0, 0, 248);
+  edge.addColorStop(0, "#000");
+  edge.addColorStop(0.06, "transparent");
+  edge.addColorStop(0.94, "transparent");
+  edge.addColorStop(1, "#000");
+  ink.fillStyle = edge;
+  ink.fillRect(0, 0, 1024, 248);
+  ink.strokeStyle = "#484848";
+  ink.lineWidth = 3;
+  ink.setLineDash([10, 6]);
+  ink.strokeRect(-8, 12, 1040, 224);
+  ink.setLineDash([]);
 
   ink.fillStyle = "#080808";
   ink.strokeStyle = "#565656";
@@ -130,7 +111,7 @@ function weave(source: Texture) {
 }
 
 async function start() {
-  const view = space(canvas, { fov: 25, lighting: "custom" });
+  const view = space(canvas, { fov: 25, lighting: studio });
   if (!view) {
     status.textContent = "Enable WebGL 2 to view the interactive pass.";
     return;
@@ -145,20 +126,26 @@ async function start() {
   >;
   const metal = asset.scene.getObjectByName("clip") as Mesh;
   const original = card.material as MeshStandardMaterial;
-  card.material = new MeshPhysicalMaterial({
-    emissiveMap: attendee(original.map!),
-    emissive: 0xffffff,
-    emissiveIntensity: 1.6,
-    color: 0x242424,
-    roughness: 0.3,
-    metalness: 0.5,
-    clearcoat: 0.55,
-    clearcoatRoughness: 0.15,
-    envMapIntensity: 0.26,
+  const envMap = view.scene.environment;
+  card.material = surface("laminate", {
+    map: attendee(original.map!),
+    detail: { pattern: "grain", repeat: [5, 5], strength: 0.00075 },
+    envMap,
+    envMapIntensity: 0.12,
+    specularIntensity: 0.22,
+    clearcoat: 0.38,
   });
-  const hardware = metal.material as MeshStandardMaterial;
-  hardware.roughness = 0.2;
-  hardware.envMapIntensity = 4;
+  const metalSource = metal.material;
+  const hardware = surface("steel", {
+    detail: { pattern: "brush", repeat: [2, 6], strength: 0.0004 },
+    envMap,
+    color: 0x393939,
+    envMapIntensity: 2.6,
+  });
+  asset.scene.traverse((part) => {
+    if (part instanceof Mesh && part.material === metalSource)
+      part.material = hardware;
+  });
   asset.scene.scale.set(2.12, 2.25, 2.25);
   asset.scene.position.set(0, -1.2, -0.05);
   const pass = model({ asset: asset.scene });
@@ -166,19 +153,17 @@ async function start() {
   const map = weave(texture);
   map.repeat.x = 1.6;
   map.offset.x = 0.35;
-  const ribbon = new MeshBasicMaterial({
+  const ribbon = surface("canvas", {
     map,
-    side: DoubleSide,
-    depthTest: false,
+    detail: { pattern: "weave", repeat: [12, 2], strength: 0.0016 },
+    envMap,
+    envMapIntensity: 0.1,
+    specularIntensity: 0.14,
+    sheen: 0.11,
   });
   const strap = new Mesh(new RibbonGeometry(0.35), ribbon);
   strap.renderOrder = 1;
   view.controls.enabled = false;
-  view.renderer.toneMapping = ACESFilmicToneMapping;
-  const environment = studio(view.renderer);
-  hardware.envMap = environment;
-  card.material.envMap = environment;
-  view.scene.add(new AmbientLight(0xffffff, 0.72));
   view.show(model({ pass, strap }));
 
   function fit() {

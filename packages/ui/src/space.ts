@@ -12,6 +12,7 @@ import {
   LineBasicMaterial,
   LineSegments,
   MeshLambertMaterial,
+  type Material,
   Object3D,
   OrthographicCamera,
   PerspectiveCamera,
@@ -27,6 +28,11 @@ import {
   type Mesh,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+import type { Lighting } from "./lighting.ts";
+
+export { studio, daylight, type Lighting } from "./lighting.ts";
+export { surface } from "./surface.ts";
 
 export { box, drag, label, model, place } from "./model.ts";
 export { RibbonGeometry, sweep, type Section } from "./sweep.ts";
@@ -128,20 +134,22 @@ export function cloud(items: Mark[], size: number, opacity = 1) {
 }
 
 function release(root: Group) {
+  const materials = new Set<Material>();
   root.traverse((object) => {
     if (object instanceof InstancedMesh) object.dispose();
     if (!("geometry" in object)) return;
     const { geometry, material } = object as Mesh;
     geometry.dispose();
-    for (const entry of [material].flat()) entry.dispose();
+    for (const entry of [material].flat()) materials.add(entry);
   });
+  for (const material of materials) material.dispose();
   root.clear();
 }
 
 /** The view owns the supplied groups and releases their geometry and materials on replacement. */
 export function space(
   canvas: HTMLCanvasElement,
-  options: { fov?: number; lighting?: "default" | "custom" } = {},
+  options: { fov?: number; lighting?: "default" | "custom" | Lighting } = {},
 ) {
   const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
   if (!context) return null;
@@ -153,7 +161,10 @@ export function space(
   const controls = new OrbitControls(camera, canvas);
   const light = new DirectionalLight(0xfff4db, 2);
   light.position.set(-3, 6, 2);
-  if (options.lighting !== "custom")
+  const setup = options.lighting ?? "default";
+  const disposeLighting =
+    typeof setup === "function" ? setup(scene, renderer) : undefined;
+  if (setup === "default")
     scene.add(new HemisphereLight(0xffffff, 0xb6bdd6, 1.7), light);
   controls.maxPolarAngle = Math.PI / 2;
   controls.minZoom = 0.5;
@@ -215,6 +226,11 @@ export function space(
     resize();
   }
 
+  function refreshShadows() {
+    renderer.shadowMap.needsUpdate = true;
+    render();
+  }
+
   function show(group: Group) {
     if (group !== content) {
       scene.remove(content);
@@ -222,7 +238,7 @@ export function space(
       content = group;
       scene.add(content);
     }
-    render();
+    refreshShadows();
   }
 
   function pick(clientX: number, clientY: number) {
@@ -242,6 +258,7 @@ export function space(
     controls.removeEventListener("change", render);
     controls.dispose();
     release(content);
+    disposeLighting?.();
     renderer.dispose();
   }
 
@@ -252,6 +269,7 @@ export function space(
 
   return {
     show,
+    refreshShadows,
     frame,
     pick,
     render,
