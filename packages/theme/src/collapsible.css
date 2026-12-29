@@ -1,0 +1,58 @@
+/* The collapsible's move, for the parts @ui-sdk and the Vue Collapsible
+   render. The rest of its look is sdk.css's. The panel runs on the same
+   contract as the accordion's: the library measures the content and writes
+   --collapsible-panel-height while it moves, and data-starting-style and
+   data-ending-style mark its first frame and its way out. Bare parts carry
+   data-bare, and no rule here selects them. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="collapsible-panel"]:where(:not([data-bare])) {
+    overflow: clip;
+    overflow-clip-margin: 0.25rem;
+    height: var(--collapsible-panel-height);
+    transition:
+      height var(--collapsible-duration, var(--duration-slow))
+        var(--collapsible-ease, var(--ease-out)),
+      opacity var(--collapsible-fade, var(--duration)) linear;
+
+    &:is([data-starting-style], [data-ending-style]) {
+      height: 0;
+      opacity: 0;
+    }
+
+    &[data-ending-style] {
+      transition-duration:
+        var(--collapsible-exit, var(--duration)),
+        var(--collapsible-fade, var(--duration));
+    }
+  }
+
+  /* The chevron turns on the panel's clock. */
+  [data-slot="collapsible-trigger"]:where(:not([data-bare])) {
+    &::after {
+      transition: rotate var(--collapsible-duration, var(--duration-slow))
+        var(--collapsible-ease, var(--ease-out));
+    }
+
+    &[data-closed]::after {
+      transition-duration: var(--collapsible-exit, var(--duration));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="collapsible"] {
+      & [data-slot="collapsible-panel"]:where(:not([data-bare])),
+      & [data-slot="collapsible-trigger"]:where(:not([data-bare]))::after {
+        transition: none;
+      }
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="collapsible"] {
+    & [data-slot="collapsible-panel"]:where(:not([data-bare])),
+    & [data-slot="collapsible-trigger"]:where(:not([data-bare]))::after {
+      transition: none;
+    }
+  }
+}

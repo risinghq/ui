@@ -18,7 +18,15 @@
   }
 
   [data-slot="accordion-trigger"]:where(:not([data-bare])) {
-    --accordion-turn: rotate var(--duration) var(--ease-out);
+    /* The icon turns on the panel's clock: a press half-way turns the move
+       around, and [data-closed] holds while the panel ends, so both run the
+       same time back as out. */
+    --accordion-turn: rotate
+      var(
+        --accordion-turn-duration,
+        var(--accordion-duration, var(--duration-slow))
+      )
+      var(--accordion-turn-ease, var(--accordion-ease, var(--ease-out)));
 
     display: flex;
     align-items: center;
@@ -78,6 +86,12 @@
       rotate: var(--accordion-icon-turn, 180deg);
     }
 
+    &[data-closed] {
+      --accordion-turn: rotate
+        var(--accordion-turn-duration, var(--accordion-exit, var(--duration)))
+        var(--accordion-turn-ease, var(--accordion-ease, var(--ease-out)));
+    }
+
     &:hover:not([data-disabled]) {
       text-decoration: var(--accordion-hover-decoration, underline);
       text-underline-offset: 0.2em;
@@ -90,13 +104,62 @@
   }
 
   [data-slot="accordion-panel"]:where(:not([data-bare])) {
+    /* @ui-sdk writes --accordion-panel-height while the panel moves, so its
+       height runs from 0 to the answer's height and back; the var is gone
+       once it rests, and the height is auto again. overflow-clip-margin lets
+       a focus ring inside reach past the clip. */
+    overflow: clip;
+    overflow-clip-margin: 0.25rem;
+    height: var(--accordion-panel-height);
     color: var(--accordion-content-color, var(--fg-muted));
     font-size: var(--accordion-content-size, var(--text-sm));
     line-height: var(--leading-body);
+    transition:
+      height var(--accordion-duration, var(--duration-slow))
+        var(--accordion-ease, var(--ease-out)),
+      opacity var(--accordion-fade, var(--duration)) linear;
 
-    /* hidden="until-found" keeps the panel's box, which must stay empty. */
-    &:not([hidden]) {
-      padding-bottom: var(--accordion-padding, var(--space-4));
+    &:is([data-starting-style], [data-ending-style]) {
+      height: 0;
+      opacity: 0;
+    }
+
+    /* Leaving takes a little less than coming. */
+    &[data-ending-style] {
+      transition-duration:
+        var(--accordion-exit, var(--duration)),
+        var(--accordion-fade, var(--duration));
+    }
+
+    /* The space under the answer sits inside the moving height, which a
+       padding would hold open at the end of a close. hidden="until-found"
+       keeps the panel's box empty, so the spacer takes no room then. */
+    &::after {
+      content: "";
+      display: block;
+      height: var(--accordion-padding, var(--space-4));
+    }
+  }
+
+  /* Nothing moves under reduced motion or while a site pauses it; the
+     height changes at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="accordion"] {
+      & [data-slot="accordion-panel"]:where(:not([data-bare])),
+      & [data-slot="accordion-icon"]:where(:not([data-bare])),
+      & [data-slot="accordion-trigger"]:where(:not([data-bare])) > svg,
+      & [data-slot="accordion-trigger"]:where(:not([data-bare]))::after {
+        transition: none;
+      }
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="accordion"] {
+    & [data-slot="accordion-panel"]:where(:not([data-bare])),
+    & [data-slot="accordion-icon"]:where(:not([data-bare])),
+    & [data-slot="accordion-trigger"]:where(:not([data-bare])) > svg,
+    & [data-slot="accordion-trigger"]:where(:not([data-bare]))::after {
+      transition: none;
     }
   }
 }
