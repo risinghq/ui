@@ -4,98 +4,87 @@ import { CircleCheck, CircleX, Undo2 } from "lucide";
 import { For, createSignal } from "solid-js";
 
 const choices = [
-  {
-    name: "reject",
-    label: "Reject",
-    done: "Rejected",
-    icon: CircleX,
-    color: "danger",
-  },
-  {
-    name: "approve",
-    label: "Approve",
-    done: "Approved",
-    icon: CircleCheck,
-    color: "success",
-  },
+  { label: "Reject", ending: "ed", icon: CircleX, color: "var(--danger)" },
+  { label: "Approve", ending: "d", icon: CircleCheck, color: "var(--success)" },
 ] as const;
 
 const button = (width: string) => ({
   display: "flex",
   "align-items": "center",
   "justify-content": "center",
-  gap: "0.375rem",
   width,
   height: "2.75rem",
   "font-weight": "550",
-  "white-space": "nowrap",
 });
 
 export default function Decide() {
   const [picked, setPicked] = createSignal<string>();
-  const viewOf = (name: string) => {
+  const viewOf = (label: string) => {
     if (!picked()) return "ask";
-    return picked() === name ? "done" : "undo";
+    return picked() === label ? "done" : "undo";
   };
 
-  // The three widths add up to the same row: 7.5 + 7.5 and 2.75 + 12.25.
+  // The widths add up to the same row: 7.5 + 7.5 and 2.75 + 12.25.
   return (
     <div
       role="group"
       aria-label="The request"
-      style={{ display: "flex", gap: "0.5rem" }}
+      style={{ display: "flex", "justify-content": "center", gap: "0.5rem" }}
     >
       <For each={choices}>
-        {(choice) => (
-          <Morph
-            view={viewOf(choice.name)}
-            style={{
-              "border-radius": "99px",
-              background:
-                viewOf(choice.name) === "done"
-                  ? `var(--${choice.color})`
-                  : "var(--surface-active)",
-              "--morph-press": "1.06",
-            }}
-            views={{
-              ask: () => (
-                <button
-                  type="button"
-                  style={button("7.5rem")}
-                  onClick={() => setPicked(choice.name)}
-                >
-                  <Icon
-                    icon={choice.icon}
-                    style={{ color: `var(--${choice.color})` }}
-                  />
-                  {choice.label}
-                </button>
-              ),
-              done: () => (
-                <span
-                  role="status"
-                  style={{
-                    ...button("12.25rem"),
-                    color: "var(--surface)",
-                  }}
-                >
-                  <Icon icon={choice.icon} />
-                  {choice.done}
-                </span>
-              ),
-              undo: () => (
-                <button
-                  type="button"
-                  aria-label="Undo"
-                  style={button("2.75rem")}
-                  onClick={() => setPicked(undefined)}
-                >
-                  <Icon icon={Undo2} />
-                </button>
-              ),
-            }}
-          />
-        )}
+        {({ label, ending, icon, color }) => {
+          const mark = { "margin-inline-end": "0.375rem" };
+
+          return (
+            <Morph
+              view={viewOf(label)}
+              style={{
+                "border-radius": "99px",
+                background:
+                  viewOf(label) === "done" ? color : "var(--surface-active)",
+                "--morph-press": "1.12",
+              }}
+              views={{
+                ask: () => (
+                  <button
+                    type="button"
+                    data-group
+                    style={button("7.5rem")}
+                    onClick={() => setPicked(label)}
+                  >
+                    <Icon
+                      icon={icon}
+                      data-share="mark"
+                      style={{ ...mark, color }}
+                    />
+                    <span data-share="label">{label}</span>
+                  </button>
+                ),
+                done: () => (
+                  <div
+                    role="status"
+                    data-group
+                    style={{ ...button("12.25rem"), color: "var(--surface)" }}
+                  >
+                    <Icon icon={icon} data-share="mark" style={mark} />
+                    <span data-share="label">{label}</span>
+                    <span>{ending}</span>
+                  </div>
+                ),
+                undo: () => (
+                  <button
+                    type="button"
+                    aria-label="Undo"
+                    style={button("2.75rem")}
+                    onClick={() => setPicked(undefined)}
+                  >
+                    <Icon icon={Undo2} />
+                  </button>
+                ),
+              }}
+            />
+          );
+        }}
       </For>
     </div>
   );

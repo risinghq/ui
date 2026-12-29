@@ -30,6 +30,8 @@ export default function Card() {
         style={{
           background: "var(--surface-active)",
           "border-radius": open() ? "1.75rem" : "1.375rem",
+          "--morph-blur": "10px",
+          "--morph-press": open() ? "1" : "1.04",
         }}
         views={{
           button: () => (

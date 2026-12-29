@@ -81,6 +81,7 @@ export default function Steps() {
           "--morph-rise": "0.875rem",
           "--morph-in": "420ms",
           "--morph-out": "300ms",
+          "--morph-overflow": "visible",
         }}
         views={Object.fromEntries(
           names.map((name) => [name, draw(steps[name]!)]),
@@ -95,6 +96,9 @@ export default function Steps() {
               aria-current={name === shown() ? "step" : undefined}
               style={{
                 padding: "0.5rem 0.25rem",
+                border: "0",
+                background: "none",
+                cursor: "pointer",
                 color:
                   name === shown() ? "var(--fg-muted)" : "var(--border-strong)",
                 transition: "color var(--motion-enter)",

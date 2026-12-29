@@ -15,6 +15,8 @@ export type MorphProps = {
    * ones are inert. Give each at least one element: bare text does not fade.
    */
   views: Record<string, () => JSX.Element>;
+  /** Both views travel along with the element they share, as in a menu. */
+  carry?: boolean;
   class?: string;
   /** The look of the box: its radius and ground may change with the view. */
   style?: JSX.CSSProperties;
@@ -28,6 +30,7 @@ export function Morph(props: MorphProps): JSX.Element {
     <div
       data-slot="morph"
       data-view={props.view}
+      data-carry={props.carry ? "" : undefined}
       class={props.class}
       style={props.style}
       ref={setRoot}

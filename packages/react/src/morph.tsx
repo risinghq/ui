@@ -14,12 +14,14 @@ export type MorphProps = {
    * ones are inert. Give each at least one element: bare text does not fade.
    */
   views: Record<string, () => ReactNode>;
+  /** Both views travel along with the element they share, as in a menu. */
+  carry?: boolean;
   className?: string;
   /** The look of the box: its radius and ground may change with the view. */
   style?: CSSProperties;
 };
 
-export function Morph({ view, views, className, style }: MorphProps) {
+export function Morph({ view, views, carry, className, style }: MorphProps) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => morph(root.current!), []);
 
@@ -27,6 +29,7 @@ export function Morph({ view, views, className, style }: MorphProps) {
     <div
       data-slot="morph"
       data-view={view}
+      data-carry={carry ? "" : undefined}
       className={className}
       style={style}
       ref={root}

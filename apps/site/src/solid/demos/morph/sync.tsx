@@ -8,12 +8,13 @@ import { createSignal, onCleanup } from "solid-js";
 const pill = {
   display: "flex",
   "align-items": "center",
-  gap: "0.5rem",
   height: "2.75rem",
   "padding-inline": "1rem",
   "font-weight": "550",
-  "white-space": "nowrap",
+  "white-space": "pre",
 } as const;
+
+const mark = { "margin-inline-end": "0.5rem" } as const;
 
 export default function Sync() {
   const [busy, setBusy] = createSignal(false);
@@ -32,24 +33,30 @@ export default function Sync() {
         style={{
           "z-index": "1",
           "border-radius": "99px",
-          background: busy() ? "var(--surface-sunken)" : "var(--danger)",
+          background: "var(--surface-active)",
         }}
         views={{
           failed: () => (
-            <span style={{ ...pill, color: "var(--on-danger)" }}>
-              <Icon icon={CircleAlert} /> Sync failed
-            </span>
+            <div data-group style={{ ...pill, color: "var(--danger)" }}>
+              <Icon icon={CircleAlert} style={mark} />
+              <span data-share="sync">Sync</span>
+              <span> failed</span>
+            </div>
           ),
           busy: () => (
-            <span style={pill}>
-              <Spinner label="" /> <Shimmer>Syncing</Shimmer>
-            </span>
+            <div data-group style={pill}>
+              <span style={{ ...mark, display: "flex" }}>
+                <Spinner label="" />
+              </span>
+              <span data-share="sync">Sync</span>
+              <Shimmer>ing</Shimmer>
+            </div>
           ),
         }}
       />
       <Morph
         view={busy() ? "none" : "retry"}
-        style={{ "--morph-x": "1", "--morph-blur": "0px" }}
+        style={{ "--morph-x": "1", "--morph-press": "0.94" }}
         views={{
           none: () => <span />,
           retry: () => (

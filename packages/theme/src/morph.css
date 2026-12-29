@@ -5,7 +5,9 @@
 
    The children of a view fade, not the view, so that they can take turns
    (--morph-stagger) and a shared one can cross whole. A child with data-group
-   passes the turn on to its own children. */
+   passes the turn on to its own children.
+
+   A button with no data-slot is plain here: the box is its ground. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @layer rising-components {
@@ -66,11 +68,25 @@
       translate: 0 var(--morph-rise, 0);
     }
 
-    [data-slot="morph-view"]:not([data-active]) &[data-share] {
+    [data-slot="morph-view"]:not([data-active]) &[data-flying] {
       filter: none;
       scale: none;
       translate: none;
     }
+
+    &[data-flying] {
+      transform-origin: 0 0;
+    }
+  }
+
+  :where([data-slot="morph"] button:not([data-slot])) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -125,7 +141,7 @@
           --_in: var(--morph-out, 160ms) var(--ease-out);
         }
 
-        &[data-share] {
+        &[data-flying] {
           transition: none;
         }
       }

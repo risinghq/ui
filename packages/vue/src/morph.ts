@@ -20,6 +20,8 @@ export type MorphProps = {
    * ones are inert. Give each at least one element: bare text does not fade.
    */
   views: Record<string, () => Child>;
+  /** Both views travel along with the element they share, as in a menu. */
+  carry?: boolean;
   class?: string;
   /** The look of the box: its radius and ground may change with the view. */
   style?: CSSProperties;
@@ -27,7 +29,7 @@ export type MorphProps = {
 
 export const Morph = part<MorphProps>(
   "Morph",
-  { props: ["view", "views"], booleans: [] },
+  { props: ["view", "views"], booleans: ["carry"] },
   (props) => {
     const [root, setRoot] = createSignal<HTMLElement>();
     createEffect(root, (el) => (el ? morph(el) : undefined));
@@ -38,6 +40,7 @@ export const Morph = part<MorphProps>(
         {
           "data-slot": "morph",
           "data-view": props.view,
+          "data-carry": props.carry ? "" : undefined,
           class: props.class,
           style: props.style,
           ref: elementRef(setRoot),

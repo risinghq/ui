@@ -1,3 +1,4 @@
+import { Button } from "@risinghq/ui/solid/button";
 import { Icon } from "@risinghq/ui/solid/icon";
 import { Morph } from "@risinghq/ui/solid/morph";
 import { CornerUpLeft } from "lucide";
@@ -5,19 +6,19 @@ import { For, Show, createSignal } from "solid-js";
 
 /** What each name opens. A name with no entry is a link. */
 const inside: Record<string, string[]> = {
-  Menu: ["Products", "Docs", "Company"],
-  Products: ["Kitchen", "Garden", "Workshop"],
-  Garden: ["Seeds", "Tools", "Pots"],
+  Menu: ["Products", "Journal", "Garden", "Company"],
+  Products: ["Kitchen", "Lighting", "Workshop"],
+  Garden: ["Seeds", "Tools", "Pots", "Compost"],
+  Tools: ["Spades", "Shears", "Gloves"],
   Company: ["About", "Jobs"],
 };
 
 const row = {
   display: "flex",
-  "align-items": "center",
-  gap: "0.5rem",
-  "padding-block": "0.25rem",
-  "font-size": "1.5rem",
-  "font-weight": "600",
+  height: "2.25rem",
+  "padding-inline": "0.5rem",
+  "font-size": "1.25rem",
+  "font-weight": "550",
 } as const;
 
 export default function Drill() {
@@ -25,22 +26,26 @@ export default function Drill() {
   const at = () => path().at(-1)!;
 
   const draw = (name: string) => () => (
-    <div data-group style={{ width: "13rem" }}>
+    <div data-group>
       <Show when={name !== "Menu"}>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           data-share={name}
           aria-label={`Back from ${name}`}
-          style={{ ...row, color: "var(--fg-muted)" }}
+          style={{ ...row, position: "relative", color: "var(--fg-muted)" }}
           onClick={() => setPath((names) => names.slice(0, -1))}
         >
-          {name} <Icon icon={CornerUpLeft} style={{ "font-size": "0.75em" }} />
-        </button>
+          <Icon
+            icon={CornerUpLeft}
+            style={{ position: "absolute", "inset-inline-end": "100%" }}
+          />
+          {name}
+        </Button>
       </Show>
       <For each={inside[name]}>
         {(item) => (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             data-share={item}
             style={{
               ...row,
@@ -49,20 +54,30 @@ export default function Drill() {
             onClick={() => inside[item] && setPath((names) => [...names, item])}
           >
             {item}
-          </button>
+          </Button>
         )}
       </For>
     </div>
   );
 
   return (
-    <nav aria-label="Shop" style={{ height: "11rem" }}>
+    <nav
+      aria-label="Shop"
+      style={{
+        display: "grid",
+        "align-items": "center",
+        width: "11rem",
+        height: "17rem",
+        margin: "auto",
+      }}
+    >
       <Morph
+        carry
         view={at()}
         style={{
           "--morph-x": "0",
-          "--morph-y": "0",
-          "--morph-stagger": "35ms",
+          "--morph-out": "300ms",
+          "--morph-overflow": "visible",
         }}
         views={Object.fromEntries(
           Object.keys(inside).map((name) => [name, draw(name)]),

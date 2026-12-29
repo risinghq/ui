@@ -111,6 +111,34 @@ it("goes on from the frame on screen when changed back half-way", async () => {
   });
 });
 
+it("carries both views along with the shared element", async () => {
+  await start("on");
+  await page.evaluate(() => {
+    const box = document.getElementById("box")!;
+    box.dataset.carry = "";
+    for (const view of box.children)
+      view.insertAdjacentHTML("beforeend", "<i style='display:block'>x</i>");
+  });
+  await show("large", 200);
+
+  // The square itself is still in its view, and the old view goes with it.
+  const [square, large, small] = await page.evaluate(() =>
+    [
+      "[data-active] [data-share]",
+      "[data-name=large]",
+      "[data-name=small]",
+    ].map((part) => {
+      const { x, y } = document.querySelector(part)!.getBoundingClientRect();
+      return [Math.round(x), Math.round(y)];
+    }),
+  );
+  expect({ square, large, small }).toEqual({
+    square: [50, 50],
+    large: [-50, -50],
+    small: [50, 50],
+  });
+});
+
 it("leaves the box no size of its own once it is still", async () => {
   await start("on");
   await show("large", 0);
