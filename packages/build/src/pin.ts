@@ -93,8 +93,12 @@ export function pinning(options: UiPluginOptions) {
     name: "risinghq-ui-pin",
     // The kit ships TypeScript source and ui-sdk's Solid parts ship JSX, so a
     // server build compiles both. Node cannot load either.
+    // The dev server cannot bundle that JSX ahead, so it serves the parts file by
+    // file. A bundled core beside them would be a second copy, and a store made
+    // in one copy is unknown to the other.
     config: () => ({
       ssr: { noExternal: ["@risinghq/ui", "@ui-sdk/solid"] },
+      optimizeDeps: { exclude: ["@ui-sdk/core"] },
     }),
     // A pre load runs before Vite's CSS plugin turns the query into a module.
     // Only a build prunes. Dev keeps every rule, and Solid's dev styles import
