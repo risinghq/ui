@@ -9,7 +9,8 @@
    sight. So nothing ever crosses the middle to get to the other end.
 
    --wheel-near goes from 0 to 1 as an item comes to the middle. The contents
-   may use it, such as in a color-mix(). */
+   may use it, such as in a color-mix(). It is flat within a tenth of a step of
+   either end, so a spring that swings past its place does not show in it. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @property --rising-wheel-at {
@@ -56,7 +57,7 @@
     --_off: calc(var(--wheel-index) - var(--rising-wheel-at));
     --_far: max(var(--_off), -1 * var(--_off));
     --_seen: clamp(0, (var(--_show) + 0.5 - var(--_far)) * 2, 1);
-    --wheel-near: calc(1 - min(1, var(--_far)));
+    --wheel-near: clamp(0, 0.5 + (0.5 - var(--_far)) * 1.25, 1);
     grid-area: 1 / 1;
     padding: 0;
     border: 0;
