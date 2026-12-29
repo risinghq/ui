@@ -369,3 +369,46 @@ it("rounds a circle of few, shaky samples, and keeps its ends", () => {
   expect(middle[0]!.slice(0, 2)).toEqual(points[0]!.slice(0, 2));
   expect(middle.at(-1)!.slice(0, 2)).toEqual(points.at(-1)!.slice(0, 2));
 });
+
+/** Samples every 4 units along a line, each off by 0.8 to one side in turn. */
+const shakyLine = (from: Place, to: Place): InkPoint[] => {
+  const width = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const dx = (to[0] - from[0]) / width;
+  const dy = (to[1] - from[1]) / width;
+  const count = Math.round(width / 4);
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const isEnd = i === 0 || i === count;
+    const off = isEnd ? 0 : i % 2 ? 0.8 : -0.8;
+    const along = (i / count) * width;
+    return [
+      from[0] + along * dx - off * dy,
+      from[1] + along * dy + off * dx,
+      0.5,
+    ];
+  });
+};
+
+it("lays a shaky bar straight", () => {
+  const points = shakyLine([0, 0], [80, 0]);
+  const middle = centreLine({ color: "ink", points });
+  expect(Math.max(...middle.map(([, y]) => Math.abs(y)))).toBeLessThan(0.05);
+});
+
+it("keeps the corner of a 1 sharp", () => {
+  const top: Place = [20, 0];
+  const points = [...shakyLine([0, 22], top), ...shakyLine(top, [17, 50])];
+  const middle = centreLine({ color: "ink", points });
+  const nearest = Math.min(
+    ...middle.map(([x, y]) => Math.hypot(x - top[0], y - top[1])),
+  );
+  expect(nearest).toBeLessThan(1.5);
+});
+
+it("gives a line written closer the same weight", () => {
+  const widest = (zoom: number) => {
+    const points = shakyLine([0, 0], [80, 0]);
+    const middle = centreLine({ color: "ink", points, zoom });
+    return Math.max(...middle.map(([, , radius]) => radius));
+  };
+  expect(widest(2)).toBeCloseTo(widest(1), 2);
+});

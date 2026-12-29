@@ -40,7 +40,8 @@ lie elsewhere on another device.
 
 - A pen draws thicker as it presses harder. Its eraser end erases.
 - A mouse or a finger draws thicker as it slows down.
-- Every line is smoothed, so a shaky hand leaves a clean curve.
+- Every line is smoothed, so a shaky hand leaves a clean curve. Corners stay
+  sharp, and a line that is almost straight becomes straight.
 - A finger draws until a pen touches the sheet. From then on a finger moves the
   paper, and a resting palm does nothing.
 - The eraser removes each whole stroke it touches.
@@ -58,8 +59,9 @@ On a page that scrolls, the wheel moves the paper only once the sheet has the
 focus. The percentage shows the whole drawing. A saved drawing opens in view,
 wherever it was written.
 
-One sheet unit is one CSS pixel at 100%. A stroke written at another zoom also
-holds its `zoom`, so its line keeps the width it was written with.
+One sheet unit is one CSS pixel at 100%. Every line has the same weight on the
+sheet, whatever the zoom it was written at. A stroke written at another zoom
+also holds its `zoom`, so the smoothing fits the hand.
 
 ## Keyboard and screen readers
 

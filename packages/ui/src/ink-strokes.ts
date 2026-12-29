@@ -10,8 +10,8 @@ export type InkColor = "ink" | "blue" | "red";
 export type InkStroke = {
   color: InkColor;
   points: InkPoint[];
-  /** The zoom it was written at, 1 when missing. A line written closer is
-   * thinner on the sheet. */
+  /** The zoom it was written at, 1 when missing. A hand shakes less on the sheet
+   * the closer it is, so less is smoothed. */
   zoom?: number;
 };
 
