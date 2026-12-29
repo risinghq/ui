@@ -1,145 +1,208 @@
-import { box, drag, label, model, place, space } from "@risinghq/ui/space";
-import { Vector3 } from "three";
+import { drag, model, space, RibbonGeometry } from "@risinghq/ui/space";
+import {
+  ACESFilmicToneMapping,
+  AmbientLight,
+  CanvasTexture,
+  DoubleSide,
+  Mesh,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  PlaneGeometry,
+  PMREMGenerator,
+  RepeatWrapping,
+  Scene,
+  SRGBColorSpace,
+  TextureLoader,
+  type BufferGeometry,
+  type Texture,
+  type WebGLRenderer,
+} from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-function print() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 720;
-  canvas.height = 960;
-  const ink = canvas.getContext("2d")!;
-  ink.fillStyle = "#141922";
-  ink.font = "bold 44px Arial";
-  ink.fillText("FORM", 36, 76);
-  ink.font = "32px monospace";
-  ink.fillText("Nº 0037", 538, 74);
-  ink.fillRect(36, 100, 648, 4);
+import { lanyard } from "./lanyard.ts";
 
-  ink.save();
-  ink.translate(360, 410);
-  ink.lineWidth = 7;
-  ink.strokeStyle = "#141922";
-  for (let i = 0; i < 40; i++) {
-    ink.rotate(Math.PI / 20);
-    ink.beginPath();
-    ink.ellipse(76, 0, 190, 78, 0, 0, 2 * Math.PI);
-    ink.stroke();
-  }
-  ink.restore();
-
-  ink.fillRect(36, 720, 648, 4);
-  ink.font = "bold 132px Arial";
-  ink.fillText("STUDIO", 28, 856);
-  ink.font = "32px monospace";
-  ink.fillText("ALL ACCESS      •      2026", 36, 920);
-  return canvas;
-}
-
-const colours = [0xffca32, 0xff6948, 0xa9cee8];
+// Vercel publishes both assets alongside the interactive Ship example.
+const tag =
+  "https://assets.vercel.com/image/upload/contentful/image/e5382hct74si/5huRVDzcoDwnbgrKUo1Lzs/53b6dd7d6b4ffcdbd338fa60265949e1/tag.glb";
+const fabric =
+  "https://assets.vercel.com/image/upload/contentful/image/e5382hct74si/SOT1hmCesOHxEYxL7vkoZ/c57b29c85912047c414311723320c16b/band.jpg";
 const canvas = document.querySelector("canvas")!;
-const viewer = space(canvas);
-if (viewer) start(viewer);
-else {
-  const artwork = print();
-  canvas.width = 1200;
-  canvas.height = 1200;
-  const context = canvas.getContext("2d")!;
-  context.fillStyle = "#ffca32";
-  context.fillRect(240, 120, 720, 960);
-  context.drawImage(artwork, 240, 120);
-  canvas.style.objectFit = "contain";
-  document.querySelector("article p")!.textContent =
-    "Enable WebGL 2 to move the pass.";
-  document.querySelector("nav")!.hidden = true;
-  document.querySelector("footer span")!.remove();
+const status = document.querySelector("p")!;
+
+function studio(renderer: WebGLRenderer) {
+  const room = new Scene();
+  const panel = new PlaneGeometry();
+  function strip(
+    x: number,
+    y: number,
+    z: number,
+    power: number,
+    width: number,
+    angle = 0,
+  ) {
+    const material = new MeshBasicMaterial({ side: DoubleSide });
+    material.color.multiplyScalar(power);
+    const light = new Mesh(panel, material);
+    light.position.set(x, y, z);
+    light.rotation.set(0, angle, Math.PI / 3);
+    light.scale.set(100, width, 1);
+    room.add(light);
+  }
+
+  strip(0, -1, 5, 2, 0.1);
+  strip(-1, -1, 1, 3, 0.1);
+  strip(1, 1, 1, 3, 0.1);
+  strip(-10, 0, 14, 10, 10, Math.PI / 2);
+  const generator = new PMREMGenerator(renderer);
+  const lighting = generator.fromScene(room, 0, 0.1, 100, { size: 256 });
+  generator.dispose();
+  panel.dispose();
+  for (const light of room.children)
+    (light as Mesh<PlaneGeometry, MeshBasicMaterial>).material.dispose();
+  return lighting.texture;
 }
 
-function start(view: NonNullable<typeof viewer>) {
-  const pass = model({
-    body: box([3, 4, 0.14], colours[0], 0.07),
-    artwork: place(label([3, 4], print()), [0, 0, 0.072]),
-    clip: place(box([0.58, 0.46, 0.29], 0x373b42, 0.06), [0, 2.04, 0]),
-    stud: place(box([0.27, 0.09, 0.02], 0xb7b9be), [0, 2.04, 0.15]),
+// The downloadable texture uses the speaker layout. The filmed pass has venue and attendee lines.
+function attendee(source: Texture) {
+  const sheet = document.createElement("canvas");
+  sheet.width = sheet.height = 1024;
+  const ink = sheet.getContext("2d")!;
+  ink.drawImage(source.image as CanvasImageSource, 0, 0);
+  ink.fillStyle = "black";
+  ink.fillRect(0, 0, 506, 68);
+  ink.fillRect(0, 488, 270, 264);
+
+  ink.fillStyle = "white";
+  ink.beginPath();
+  ink.moveTo(32, 307);
+  ink.lineTo(42, 288);
+  ink.lineTo(52, 307);
+  ink.fill();
+  ink.font = "43px Arial";
+  ink.fillText("Guillermo", 32, 528, 181);
+  ink.fillText("Rauch", 32, 575, 122);
+
+  ink.fillStyle = "#999";
+  ink.font = "16px monospace";
+  ink.fillText("24/MAY/23 > SAN", 32, 56);
+  ink.fillText("NEW YORK CITY", 345, 56);
+  ink.fillText("IN PERSON ATTENDEE", 32, 610);
+  ink.fillText("TAPESTRY HALL", 32, 710);
+  ink.fillText("74 GRAND AVE S", 32, 730);
+
+  const texture = new CanvasTexture(sheet);
+  texture.colorSpace = SRGBColorSpace;
+  texture.flipY = false;
+  texture.anisotropy = 16;
+  return texture;
+}
+
+function weave(source: Texture) {
+  const strip = document.createElement("canvas");
+  strip.width = 1024;
+  strip.height = 248;
+  const ink = strip.getContext("2d")!;
+  ink.fillStyle = "#242424";
+  ink.fillRect(0, 0, 1024, 248);
+  ink.globalCompositeOperation = "screen";
+  ink.drawImage(source.image as CanvasImageSource, 12, -22, 800, 292);
+  ink.globalCompositeOperation = "source-over";
+
+  for (let x = 0; x < 1024; x += 4) {
+    ink.fillStyle = "rgba(0,0,0,.23)";
+    ink.fillRect(x, 0, 2, 248);
+  }
+
+  ink.fillStyle = "#080808";
+  ink.strokeStyle = "#565656";
+  ink.lineWidth = 4;
+  ink.beginPath();
+  ink.arc(776, 124, 35, 0, Math.PI * 2);
+  ink.fill();
+  ink.stroke();
+
+  const map = new CanvasTexture(strip);
+  map.wrapS = map.wrapT = RepeatWrapping;
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 8;
+  return map;
+}
+
+async function start() {
+  const view = space(canvas, { fov: 25, lighting: "custom" });
+  if (!view) {
+    status.textContent = "Enable WebGL 2 to view the interactive pass.";
+    return;
+  }
+  const [asset, texture] = await Promise.all([
+    new GLTFLoader().loadAsync(tag),
+    new TextureLoader().loadAsync(fabric),
+  ]);
+  const card = asset.scene.getObjectByName("card") as Mesh<
+    BufferGeometry,
+    MeshStandardMaterial
+  >;
+  const metal = asset.scene.getObjectByName("clip") as Mesh;
+  const original = card.material as MeshStandardMaterial;
+  card.material = new MeshPhysicalMaterial({
+    emissiveMap: attendee(original.map!),
+    emissive: 0xffffff,
+    emissiveIntensity: 1.6,
+    color: 0x242424,
+    roughness: 0.3,
+    metalness: 0.5,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.15,
+    envMapIntensity: 0.26,
   });
-  const strap = box([0.38, 1, 0.055], 0x324dd9);
+  const hardware = metal.material as MeshStandardMaterial;
+  hardware.roughness = 0.2;
+  hardware.envMapIntensity = 4;
+  asset.scene.scale.set(2.12, 2.25, 2.25);
+  asset.scene.position.set(0, -1.2, -0.05);
+  const pass = model({ asset: asset.scene });
+
+  const map = weave(texture);
+  map.repeat.x = 1.6;
+  map.offset.x = 0.35;
+  const ribbon = new MeshBasicMaterial({
+    map,
+    side: DoubleSide,
+    depthTest: false,
+  });
+  const strap = new Mesh(new RibbonGeometry(0.35), ribbon);
+  strap.renderOrder = 1;
+  view.controls.enabled = false;
+  view.renderer.toneMapping = ACESFilmicToneMapping;
+  const environment = studio(view.renderer);
+  hardware.envMap = environment;
+  card.material.envMap = environment;
+  view.scene.add(new AmbientLight(0xffffff, 0.72));
   view.show(model({ pass, strap }));
-  view.controls.enablePan = false;
-  view.controls.enableZoom = false;
 
-  const anchor = new Vector3(0, 6, 0);
-  const joint = new Vector3();
-  const up = new Vector3(0, 1, 0);
-  const direction = new Vector3();
-  const velocity = new Vector3();
-  let animation = 0;
-
-  function pose() {
-    pass.rotation.z = Math.atan2(pass.position.x, anchor.y - pass.position.y);
-    joint.set(0, 2.16, 0).applyQuaternion(pass.quaternion).add(pass.position);
-    strap.position.lerpVectors(joint, anchor, 0.5);
-    direction.subVectors(anchor, joint).normalize();
-    strap.quaternion.setFromUnitVectors(up, direction);
-    strap.scale.y = joint.distanceTo(anchor);
-    view.render();
+  function fit() {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    view!.frame(
+      4.44 * Math.max(0.57, Math.min(1, width / height)),
+      [0, 0, 0],
+      [0, 0, 1],
+    );
   }
-
-  function stop() {
-    cancelAnimationFrame(animation);
-    velocity.setScalar(0);
-  }
-
-  function reset() {
-    stop();
-    view.frame(7, [0, 0.6, 0], [0, 0, 1]);
-    pass.position.setScalar(0);
-    pose();
-  }
-
-  function swing() {
-    stop();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      reset();
-      return;
+  new ResizeObserver(fit).observe(canvas);
+  fit();
+  const motion = lanyard(pass, strap.geometry, view.render);
+  drag(canvas, view.camera, pass, motion.move, motion.release);
+  canvas.addEventListener("keydown", (event) => {
+    if (event.code === "Space") {
+      event.preventDefault();
+      motion.drop();
     }
-
-    let last = performance.now();
-    function step(now: number) {
-      const dt = Math.min((now - last) / 1000, 0.033);
-      last = now;
-      velocity
-        .addScaledVector(pass.position, -42 * dt)
-        .multiplyScalar(Math.exp(-4.6 * dt));
-      pass.position.addScaledVector(velocity, dt);
-      if (pass.position.lengthSq() + velocity.lengthSq() < 0.0001) {
-        pass.position.setScalar(0);
-      } else {
-        animation = requestAnimationFrame(step);
-      }
-      pose();
-    }
-    animation = requestAnimationFrame(step);
-  }
-
-  drag(
-    canvas,
-    view.camera,
-    pass,
-    (position) => {
-      stop();
-      pass.position.copy(position).clampLength(0, 2.6);
-      pose();
-    },
-    swing,
-  );
-
-  let colour = 0;
-  document.querySelector("#colour")!.addEventListener("click", () => {
-    colour = (colour + 1) % colours.length;
-    pass.parts.body.material.color.set(colours[colour]);
-    view.render();
   });
-  document.querySelector("#swing")!.addEventListener("click", () => {
-    pass.position.set(1.65, 0.35, 0);
-    swing();
-  });
-  document.querySelector("#reset")!.addEventListener("click", reset);
-  reset();
+  status.hidden = true;
+  motion.drop();
 }
+
+void start().catch(() => {
+  status.textContent = "The badge could not load. Refresh to try again.";
+});

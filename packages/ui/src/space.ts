@@ -14,6 +14,7 @@ import {
   MeshLambertMaterial,
   Object3D,
   OrthographicCamera,
+  PerspectiveCamera,
   Points,
   PointsMaterial,
   Raycaster,
@@ -28,6 +29,7 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 export { box, drag, label, model, place } from "./model.ts";
+export { RibbonGeometry, sweep, type Section } from "./sweep.ts";
 
 export type Position = [number, number, number];
 export type Mark = { at: Position; color: ColorRepresentation };
@@ -137,16 +139,22 @@ function release(root: Group) {
 }
 
 /** The view owns the supplied groups and releases their geometry and materials on replacement. */
-export function space(canvas: HTMLCanvasElement) {
+export function space(
+  canvas: HTMLCanvasElement,
+  options: { fov?: number; lighting?: "default" | "custom" } = {},
+) {
   const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
   if (!context) return null;
   const renderer = new WebGLRenderer({ canvas, context, alpha: true });
   const scene = new Scene();
-  const camera = new OrthographicCamera();
+  const camera = options.fov
+    ? new PerspectiveCamera(options.fov)
+    : new OrthographicCamera();
   const controls = new OrbitControls(camera, canvas);
   const light = new DirectionalLight(0xfff4db, 2);
   light.position.set(-3, 6, 2);
-  scene.add(new HemisphereLight(0xffffff, 0xb6bdd6, 1.7), light);
+  if (options.lighting !== "custom")
+    scene.add(new HemisphereLight(0xffffff, 0xb6bdd6, 1.7), light);
   controls.maxPolarAngle = Math.PI / 2;
   controls.minZoom = 0.5;
   controls.maxZoom = 16;
@@ -168,10 +176,15 @@ export function space(canvas: HTMLCanvasElement) {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
     const unit = span / Math.min(width, height) / 2;
-    camera.left = -width * unit;
-    camera.right = width * unit;
-    camera.top = height * unit;
-    camera.bottom = -height * unit;
+    if (camera instanceof PerspectiveCamera) {
+      camera.aspect = width / height;
+      camera.zoom = Math.min(1, camera.aspect);
+    } else {
+      camera.left = -width * unit;
+      camera.right = width * unit;
+      camera.top = height * unit;
+      camera.bottom = -height * unit;
+    }
     camera.updateProjectionMatrix();
 
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -187,12 +200,16 @@ export function space(canvas: HTMLCanvasElement) {
 
     span = extent;
     controls.target.set(...target);
+    const distance =
+      camera instanceof PerspectiveCamera
+        ? span / (2 * Math.tan((camera.fov * Math.PI) / 360))
+        : span * 2;
     camera.position
       .set(...direction)
-      .setLength(span * 2)
+      .setLength(distance)
       .add(controls.target);
-    camera.far = span * 6;
-    camera.near = 0;
+    camera.far = distance + span * 4;
+    camera.near = camera instanceof PerspectiveCamera ? distance / 1000 : 0;
     camera.zoom = 1;
     controls.update();
     resize();
@@ -233,5 +250,15 @@ export function space(canvas: HTMLCanvasElement) {
   observer.observe(canvas);
   controls.addEventListener("change", render);
 
-  return { show, frame, pick, render, destroy, camera, controls };
+  return {
+    show,
+    frame,
+    pick,
+    render,
+    destroy,
+    camera,
+    controls,
+    scene,
+    renderer,
+  };
 }
