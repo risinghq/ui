@@ -407,14 +407,14 @@
   font-size: 0.875rem;
   white-space: nowrap;
 
-  & > [data-slot="card-stack-back"] {
+  & > [data-slot="card-pile-back"] {
     rotate: none;
     translate: 0 calc(var(--depth) * 0.5rem);
     scale: calc(1 - var(--depth) * 0.06) 1;
     opacity: calc(1 - var(--depth) * 0.3);
   }
 
-  & > [data-slot="card-stack-front"] {
+  & > [data-slot="card-pile-front"] {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: var(--space-3);

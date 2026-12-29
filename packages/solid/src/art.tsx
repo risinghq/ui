@@ -260,10 +260,10 @@ export function Orbit(props: OrbitProps) {
 }
 
 /** A card with the edges of more cards behind it. */
-export function CardStack(props: Attrs<HTMLDivElement> & { behind?: number }) {
+export function CardPile(props: Attrs<HTMLDivElement> & { behind?: number }) {
   const rest = omit(props, "behind", "children");
   return (
-    <div {...rest} data-slot="card-stack">
+    <div {...rest} data-slot="card-pile">
       <For
         each={Array.from(
           { length: props.behind ?? 2 },
@@ -271,10 +271,10 @@ export function CardStack(props: Attrs<HTMLDivElement> & { behind?: number }) {
         )}
       >
         {(depth) => (
-          <span data-slot="card-stack-back" style={{ "--depth": depth }} />
+          <span data-slot="card-pile-back" style={{ "--depth": depth }} />
         )}
       </For>
-      <div data-slot="card-stack-front">{props.children}</div>
+      <div data-slot="card-pile-front">{props.children}</div>
     </div>
   );
 }

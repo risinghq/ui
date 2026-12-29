@@ -127,6 +127,8 @@ export function MatchList({
             id={`${id}-${option.value}`}
             data-slot="match-list-row"
             aria-selected={index === active}
+            // Not on hover: rows slide past a pointer that lies still.
+            onPointerMove={() => setActive(index)}
             onClick={() => onPick?.(option.value)}
           >
             <span data-slot="match-list-label">

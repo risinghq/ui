@@ -1,4 +1,4 @@
-import { AppWindow, CardStack } from "@risinghq/ui/solid/art";
+import { AppWindow, CardPile } from "@risinghq/ui/solid/art";
 import { Code } from "@risinghq/ui/solid/code";
 import { Badge } from "@risinghq/ui/solid/elements";
 import { Icon } from "@risinghq/ui/solid/icon";
@@ -33,7 +33,7 @@ import { type NavGroup, Shell } from "./Workspace.tsx";
 export function Specs() {
   return (
     <div class="specs">
-      <CardStack behind={3}>
+      <CardPile behind={3}>
         <Icon icon={FileText} data-tone="teal" class="specs-icon" />
         <strong>Feature specs</strong>
         <span>Last updated 1h ago</span>
@@ -43,7 +43,7 @@ export function Specs() {
           <li>Keep one number per receipt</li>
           <li>Send the queue in order when the network is back</li>
         </ol>
-      </CardStack>
+      </CardPile>
     </div>
   );
 }

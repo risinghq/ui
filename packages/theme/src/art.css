@@ -27,7 +27,7 @@
    <div data-slot="orbit"> <span data-slot="orbit-center">..</span>
      <span data-slot="orbit-ring" style="--ring: 0"> <span data-slot="orbit-item" style="--turn: 0.25"> <span>..</span> </span> </span>
    </div>
-   <div data-slot="card-stack"> <span data-slot="card-stack-back"></span>.. <div data-slot="card-stack-front">..</div> </div>
+   <div data-slot="card-pile"> <span data-slot="card-pile-back"></span>.. <div data-slot="card-pile-front">..</div> </div>
    <div data-slot="icon-wall"> <div data-slot="icon-wall-row"> <span data-slot="icon-wall-tile">..</span> </div>
      <span data-slot="icon-wall-center">..</span> </div>
    <div data-slot="flock" data-stagger="left blur" data-onview aria-hidden="true">
@@ -533,7 +533,7 @@
     animation: none;
   }
 
-  [data-slot="card-stack"] {
+  [data-slot="card-pile"] {
     display: grid;
 
     & > * {
@@ -544,12 +544,12 @@
     }
   }
 
-  [data-slot="card-stack-back"] {
+  [data-slot="card-pile-back"] {
     rotate: calc(var(--depth) * var(--stack-turn, 3deg));
     transform-origin: 0 100%;
   }
 
-  [data-slot="card-stack-front"] {
+  [data-slot="card-pile-front"] {
     position: relative;
     padding: var(--space-5);
   }

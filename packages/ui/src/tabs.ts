@@ -1,10 +1,11 @@
 // Tabs that advance on their own, for any framework's markup. A progress mark
 // fills under the selected tab for --tabs-interval, and the tab after it is
 // selected when the mark ends, so the timer and the mark cannot drift apart.
-// The mark holds while the pointer or keyboard focus is in the tabs, or while
-// they are off screen. Picking a tab by hand or key stops the rotation for
-// good, unless `resume` is set. With motion off no mark runs, so the tabs stay
-// where the reader left them.
+// The mark holds while the pointer is on the shown panel, while keyboard focus
+// is in the tabs, and while they are off screen. Over the list it goes on: the
+// marks there show how long is left. Picking a tab by hand or key stops the
+// rotation for good, unless `resume` is set. With motion off no mark runs, so
+// the tabs stay where the reader left them.
 //
 // The markup is the theme's tabs: the root [data-slot="tabs"] holds a
 // [data-slot="tabs-list"] of [data-slot="tabs-tab"], the shown one carrying
@@ -12,12 +13,17 @@
 
 import { watchPresence } from "./presence.ts";
 
-const TABS =
-  ':scope > [data-slot="tabs-list"] > [data-slot="tabs-tab"]:not([data-disabled])';
+const TABS = ':scope > [data-slot="tabs-list"] > [data-slot="tabs-tab"]';
 
 export type CycleTabsOptions = {
   /** Goes on rotating from the tab the reader picks. */
   resume?: boolean;
+  /**
+   * Shows the tab at `index`. Clicks it when absent. Set it when a click also
+   * moves the focus to the tab, which takes it from wherever the reader is and
+   * holds the rotation.
+   */
+  select?: (index: number) => void;
 };
 
 /** Starts rotating the tabs in `root`. Returns the teardown. */
@@ -39,7 +45,13 @@ export function cycleTabs(
     if (event.animationName !== "rising-tabs-progress") return;
     const tabs = [...root.querySelectorAll<HTMLElement>(TABS)];
     const at = tabs.findIndex((tab) => tab.hasAttribute("data-selected"));
-    tabs[(at + 1) % tabs.length]?.click();
+    const next = [...tabs.slice(at + 1), ...tabs.slice(0, at + 1)].find(
+      (tab) => !tab.hasAttribute("data-disabled"),
+    );
+    if (!next) return;
+
+    if (options.select) options.select(tabs.indexOf(next));
+    else next.click();
   }
 
   function fromList(event: Event) {
@@ -62,7 +74,8 @@ export function cycleTabs(
   }
 
   function onHover(event: PointerEvent) {
-    hovered = event.type === "pointerenter";
+    const panel = (event.target as Element).closest('[data-slot="tabs-panel"]');
+    hovered = event.type === "pointerover" && panel?.parentElement === root;
     update();
   }
 
@@ -80,7 +93,7 @@ export function cycleTabs(
     ["animationend", advance],
     ["click", onClick],
     ["keydown", onKey],
-    ["pointerenter", onHover],
+    ["pointerover", onHover],
     ["pointerleave", onHover],
     ["focusin", onFocus],
     ["focusout", onFocus],

@@ -52,42 +52,70 @@ export function matchList(root: HTMLElement): () => void {
   const band = slot(root, "band");
   /** How wide what stands before the match was, by row. */
   const leads = new WeakMap<Element, number>();
+  let bandText = band.textContent;
   let bandWidth = band.offsetWidth;
+  let widening: Animation | undefined;
+  let isFirst = true;
 
-  const slide = (el: HTMLElement, frames: Keyframe[]) => {
-    const style = getComputedStyle(root);
-    el.animate(frames, {
-      duration: milliseconds(style.getPropertyValue("--match-list-duration")),
-      easing: style.getPropertyValue("--ease-out").trim() || "ease-out",
+  const read = (el: HTMLElement, name: string) =>
+    getComputedStyle(el).getPropertyValue(name).trim();
+  const easing = () => read(rows, "--list-slide-ease") || "ease-out";
+
+  /** Slides a name on the clock its row slides on, so it moves in one line.
+   * Slides add up, so one that turns mid-way keeps its speed. */
+  const slideLabel = (label: HTMLElement, from: string) =>
+    label.animate([{ translate: from }, { translate: "0px" }], {
+      duration: milliseconds(read(rows, "--list-slide-duration")),
+      easing: easing(),
+      composite: "add",
     });
-  };
 
-  const line = (row: HTMLElement, isMirrored: boolean) => {
+  const line = (row: HTMLElement, away: 1 | -1) => {
     const label = slot(row, "label");
     const lead = slot(row, "before").offsetWidth;
     const was = leads.get(row);
     leads.set(row, lead);
-    if (was === undefined || was === lead || !motionAllowed()) return;
+    if (isFirst || was === lead || !motionAllowed()) return;
 
-    const moved = (lead - was) * (isMirrored ? -1 : 1);
-    const { translate } = getComputedStyle(label);
-    const shown = Number.parseFloat(translate) || 0;
-    slide(label, [{ translate: `${moved + shown}px` }, { translate: "0px" }]);
+    const enter = read(root, "--match-list-enter") || "1.25rem";
+    slideLabel(
+      label,
+      was === undefined
+        ? `calc(${enter} * ${away})`
+        : `${(lead - was) * away}px`,
+    );
+  };
+
+  const fitBand = () => {
+    if (band.textContent === bandText) return;
+    bandText = band.textContent;
+
+    // The width it is going to can only be read with no animation on it.
+    const shown =
+      widening?.playState === "running" ? band.offsetWidth : bandWidth;
+    widening?.cancel();
+    bandWidth = band.offsetWidth;
+    if (shown === bandWidth || !motionAllowed()) return;
+
+    widening = band.animate(
+      [{ width: `${shown}px` }, { width: `${bandWidth}px` }],
+      {
+        duration: milliseconds(read(root, "--_band-duration")),
+        easing: easing(),
+      },
+    );
   };
 
   const update = () => {
-    const isMirrored = getComputedStyle(root).direction === "rtl";
+    const away = getComputedStyle(root).direction === "rtl" ? -1 : 1;
     for (const row of rows.querySelectorAll<HTMLElement>("[role=option]"))
-      if (!row.inert) line(row, isMirrored);
-
-    const width = band.offsetWidth;
-    if (width !== bandWidth && motionAllowed())
-      slide(band, [{ width: `${bandWidth}px` }, { width: `${width}px` }]);
-    bandWidth = width;
+      if (!row.inert) line(row, away);
+    fitBand();
   };
 
   update();
-  const stopRows = listMotion(rows, { movement: [] });
+  isFirst = false;
+  const stopRows = listMotion(rows, { movement: [], waitForRoom: true });
   const observer = new MutationObserver(update);
   observer.observe(root, {
     childList: true,

@@ -142,6 +142,7 @@ export const MatchList = part<MatchListProps>(
                     id: `${id}-${match.option.value}`,
                     "data-slot": "match-list-row",
                     "aria-selected": index === active() ? "true" : "false",
+                    onPointermove: () => setActive(index),
                     onClick: () => props.onPick?.(match.option.value),
                   },
                   [

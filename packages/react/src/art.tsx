@@ -245,21 +245,21 @@ export function Orbit({ label, center, rings, ...rest }: OrbitProps) {
 }
 
 /** A card with the edges of more cards behind it. */
-export function CardStack({
+export function CardPile({
   behind = 2,
   children,
   ...rest
 }: ComponentProps<"div"> & { behind?: number }) {
   return (
-    <div {...rest} data-slot="card-stack">
+    <div {...rest} data-slot="card-pile">
       {Array.from({ length: behind }, (_, i) => (
         <span
           key={i}
-          data-slot="card-stack-back"
+          data-slot="card-pile-back"
           style={vars({ "--depth": behind - i })}
         />
       ))}
-      <div data-slot="card-stack-front">{children}</div>
+      <div data-slot="card-pile-front">{children}</div>
     </div>
   );
 }

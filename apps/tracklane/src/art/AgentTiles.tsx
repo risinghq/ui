@@ -1,4 +1,4 @@
-import { AppWindow, CardStack } from "@risinghq/ui/solid/art";
+import { AppWindow, CardPile } from "@risinghq/ui/solid/art";
 import { Avatar } from "@risinghq/ui/solid/avatar";
 import { Icon } from "@risinghq/ui/solid/icon";
 import {
@@ -205,7 +205,7 @@ export function Reply() {
 /** The newest of a pile of notifications from an agent. */
 export function Notice() {
   return (
-    <CardStack class="notice" behind={2}>
+    <CardPile class="notice" behind={2}>
       <span class="notice-face">
         <Mark size={36} />
         <Icon icon={Check} />
@@ -214,6 +214,6 @@ export function Notice() {
       <span>
         Review agent approved the change <time>now</time>
       </span>
-    </CardStack>
+    </CardPile>
   );
 }

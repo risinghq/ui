@@ -24,24 +24,33 @@ in a form, use a [combobox](/components/combobox/).
 ## Keyboard and screen readers
 
 The focus stays in the field. The up and down arrow keys move through the rows,
-Enter takes one and Escape clears what was typed. The number of matches is read
-out as it changes; `countLabel` writes it in your words. Under reduced motion
-the rows change in place.
+and so does moving the pointer over them. Enter takes the marked row and Escape
+clears what was typed. The number of matches is read out as it changes;
+`countLabel` writes it in your words. Under reduced motion the rows change in
+place.
 
 ## Look and motion
 
 Set these on the part or on anything around it.
 
-| Token                   | Default           | Sets                                        |
-| ----------------------- | ----------------- | ------------------------------------------- |
-| `--match-list-axis`     | `38%`             | Where the matches line up, from the start   |
-| `--match-list-size`     | `1.5rem`          | The size of the text                        |
-| `--match-list-row`      | `2.25rem`         | The height of a row                         |
-| `--match-list-field`    | `3.5rem`          | The height of the field                     |
-| `--match-list-band`     | `#fff`            | What the band subtracts from the colours    |
-| `--match-list-line`     | `--border`        | The line under the field                    |
-| `--match-list-focus`    | `--accent`        | The same line while the field has the focus |
-| `--match-list-duration` | `--duration-slow` | How long the rows take to line up           |
+| Token                         | Default             | Sets                                        |
+| ----------------------------- | ------------------- | ------------------------------------------- |
+| `--match-list-axis`           | `38%`               | Where the matches line up, from the start   |
+| `--match-list-size`           | `1.5rem`            | The size of the text                        |
+| `--match-list-row`            | `2.25rem`           | The height of a row                         |
+| `--match-list-field`          | `3.5rem`            | The height of the field                     |
+| `--match-list-band`           | `#fff`              | What the band subtracts from the colours    |
+| `--match-list-line`           | `--border`          | The line under the field                    |
+| `--match-list-focus`          | `--accent`          | The same line while the field has the focus |
+| `--match-list-duration`       | `--duration-spring` | How long the names take to line up          |
+| `--match-list-ease`           | `--ease-smooth`     | The curve of the names and the band         |
+| `--match-list-band-duration`  | `260ms`             | How long the band takes to fit              |
+| `--match-list-leave-duration` | `50ms`              | How long a name that is out takes to fade   |
+| `--match-list-enter-duration` | `150ms`             | How long a new name takes to show           |
+| `--match-list-enter`          | `1.25rem`           | How far to the side a new name starts       |
+
+A new name shows only once the names that slide or leave have cleared its place.
+A letter typed while the names still move turns them without a stop.
 
 White turns the colours round. The band blends with the page behind the list, so
 give any wrapper with its own opacity, transform or `isolation` a background.
