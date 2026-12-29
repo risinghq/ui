@@ -1,0 +1,107 @@
+import { space } from "@risinghq/ui/space";
+
+import { atlas, type District } from "./atlas.ts";
+import { neighbourhood, specimen } from "./model.ts";
+
+const root = document.querySelector<HTMLElement>(".space-view")!;
+const canvas = root.querySelector("canvas")!;
+const select = root.querySelector("select")!;
+const details = root.querySelector("p")!;
+const toggle = root.querySelector("#switch")!;
+
+function failure() {
+  details.textContent =
+    "Couldn’t open the atlas. Check your connection and WebGL support, then refresh.";
+}
+
+async function start() {
+  const viewer = space(canvas);
+  if (!viewer) {
+    details.textContent = "Open this atlas in a browser with WebGL 2 enabled.";
+    select.hidden = true;
+    root.querySelector("nav")!.hidden = true;
+    return;
+  }
+  const view = viewer;
+  const city = await atlas();
+  select.replaceChildren(...city.zones.map(([name]) => new Option(name)));
+  let data: District;
+  let tree = 0;
+  let map: ReturnType<typeof neighbourhood> | undefined;
+
+  function reset() {
+    if (map) view.frame(data.span * 12, [0, 0, 0], [0.32, 1, 0.62]);
+    else view.frame(13, [0, 5.5, 0], [0, 0.12, 1]);
+  }
+
+  function draw() {
+    const record = data.trees[tree];
+    const [name, family] = city.types[record[2]];
+    view.show(map?.group ?? specimen(record, family));
+    reset();
+
+    root.querySelector("h1")!.textContent = map ? select.value : name;
+    root.querySelector("small")!.textContent = map
+      ? "Neighbourhood sample"
+      : `Tree ${tree + 1} / ${data.trees.length}`;
+    details.textContent = map
+      ? `${data.trees.length} street trees · Select a crown to inspect`
+      : `${record[4]} · ${record[3]} cm trunk diameter`;
+    toggle.textContent = map ? "Tree" : "Neighbourhood";
+    canvas.setAttribute(
+      "aria-label",
+      map ? "3D neighbourhood. Select a tree." : "3D illustration of " + name,
+    );
+  }
+
+  function inspect(index: number) {
+    map = undefined;
+    tree = (index + data.trees.length) % data.trees.length;
+    draw();
+  }
+
+  async function load() {
+    select.disabled = true;
+    try {
+      data = await city.district(select.selectedIndex);
+      tree = 0;
+      if (map) map = neighbourhood(data);
+      draw();
+      for (const button of root.querySelectorAll("button"))
+        button.disabled = false;
+    } finally {
+      select.disabled = false;
+    }
+  }
+
+  select.onchange = () => void load().catch(failure);
+  toggle.addEventListener("click", () => {
+    map = map ? undefined : neighbourhood(data);
+    draw();
+  });
+  root
+    .querySelector("#previous")!
+    .addEventListener("click", () => inspect(tree - 1));
+  root
+    .querySelector("#next")!
+    .addEventListener("click", () => inspect(tree + 1));
+  root.querySelector("#reset")!.addEventListener("click", reset);
+
+  let down = [0, 0];
+  canvas.addEventListener("pointerdown", (event) => {
+    down = [event.clientX, event.clientY];
+  });
+  canvas.addEventListener("click", (event) => {
+    if (
+      !map ||
+      Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 5
+    )
+      return;
+    const hit = view.pick(event.clientX, event.clientY);
+    if (hit?.object === map.trees && hit.instanceId !== undefined)
+      inspect(hit.instanceId);
+  });
+  await load();
+}
+
+void start().catch(failure);

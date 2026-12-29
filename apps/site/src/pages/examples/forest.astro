@@ -1,0 +1,37 @@
+---
+import Base from "../../layouts/Base.astro"
+import "@risinghq/ui/theme/space.css"
+---
+<Base title="Urban forest · Toronto" context="app" example>
+  <main class="space-view">
+    <header>
+      <strong>Toronto <span>/ Urban forest</span></strong>
+      <select aria-label="Neighbourhood" disabled><option>Loading atlas…</option></select>
+    </header>
+
+    <section>
+      <canvas aria-label="3D tree"></canvas>
+      <article aria-live="polite">
+        <small>Street tree inventory</small>
+        <h1>Urban forest</h1>
+        <p>Loading Toronto’s tree samples…</p>
+      </article>
+    </section>
+
+    <nav aria-label="Scene controls">
+      <button id="switch" disabled>Neighbourhood</button>
+      <button id="previous" aria-label="Previous tree" disabled>←</button>
+      <button id="next" aria-label="Next tree" disabled>→</button>
+      <button id="reset" disabled>Reset view</button>
+    </nav>
+
+    <footer>
+      <span>Drag to orbit · Scroll to zoom</span>
+      <span>Data via <a href="https://zahrarajabi.com/public-assets">Zahra Rajabi</a> ·
+      <a href="https://open.toronto.ca/open-data-licence/">City of Toronto Open Data</a></span>
+    </footer>
+  </main>
+  <script>
+    import "../../forest/app.ts"
+  </script>
+</Base>
