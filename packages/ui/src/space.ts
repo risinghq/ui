@@ -1,0 +1,237 @@
+import {
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  CylinderGeometry,
+  DirectionalLight,
+  Float32BufferAttribute,
+  Group,
+  HemisphereLight,
+  InstancedMesh,
+  LineBasicMaterial,
+  LineSegments,
+  MeshLambertMaterial,
+  Object3D,
+  OrthographicCamera,
+  Points,
+  PointsMaterial,
+  Raycaster,
+  Scene,
+  SphereGeometry,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  type ColorRepresentation,
+  type Mesh,
+} from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+export { box, drag, label, model, place } from "./model.ts";
+
+export type Position = [number, number, number];
+export type Mark = { at: Position; color: ColorRepresentation };
+export type Solid = Mark & { size: Position };
+export type Segment = {
+  from: Position;
+  to: Position;
+  radius: number;
+  color: ColorRepresentation;
+};
+
+function instances<T extends { color: ColorRepresentation }>(
+  geometry: BufferGeometry,
+  items: T[],
+  place: (object: Object3D, item: T) => void,
+) {
+  const mesh = new InstancedMesh(
+    geometry,
+    new MeshLambertMaterial(),
+    items.length,
+  );
+  const object = new Object3D();
+  const color = new Color();
+
+  items.forEach((item, index) => {
+    place(object, item);
+    object.updateMatrix();
+    mesh.setMatrixAt(index, object.matrix);
+    mesh.setColorAt(index, color.set(item.color));
+  });
+  return mesh;
+}
+
+/** Sizes are full extents along x, y (up), z. Instance IDs follow input order. */
+export function solids(shape: "box" | "sphere", items: Solid[]) {
+  const geometry =
+    shape === "box" ? new BoxGeometry() : new SphereGeometry(0.5, 12, 8);
+  return instances(geometry, items, (object, item) => {
+    object.position.set(...item.at);
+    object.scale.set(...item.size);
+  });
+}
+
+/** The tip radius is a fraction of the base radius. */
+export function rods(items: Segment[], tip = 1) {
+  const axis = new Vector3(0, 1, 0);
+  const direction = new Vector3();
+  const start = new Vector3();
+
+  return instances(
+    new CylinderGeometry(tip, 1, 1, 8),
+    items,
+    (object, item) => {
+      start.set(...item.from);
+      direction.set(...item.to).sub(start);
+      object.position.copy(start).addScaledVector(direction, 0.5);
+      object.scale.set(item.radius, direction.length(), item.radius);
+      object.quaternion.setFromUnitVectors(axis, direction.normalize());
+    },
+  );
+}
+
+export function paths(lines: Position[][], color: ColorRepresentation) {
+  const vertices: number[] = [];
+  for (const line of lines) {
+    for (let i = 1; i < line.length; i++)
+      vertices.push(...line[i - 1], ...line[i]);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  return new LineSegments(geometry, new LineBasicMaterial({ color }));
+}
+
+/** Point size stays in screen pixels while zooming. */
+export function cloud(items: Mark[], size: number, opacity = 1) {
+  const positions = new Float32Array(items.length * 3);
+  const colors = new Float32Array(items.length * 3);
+  const color = new Color();
+  items.forEach((item, index) => {
+    positions.set(item.at, index * 3);
+    color.set(item.color).toArray(colors, index * 3);
+  });
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new BufferAttribute(colors, 3));
+  return new Points(
+    geometry,
+    new PointsMaterial({
+      size,
+      vertexColors: true,
+      opacity,
+      transparent: opacity < 1,
+      depthWrite: opacity >= 1,
+    }),
+  );
+}
+
+function release(root: Group) {
+  root.traverse((object) => {
+    if (object instanceof InstancedMesh) object.dispose();
+    if (!("geometry" in object)) return;
+    const { geometry, material } = object as Mesh;
+    geometry.dispose();
+    for (const entry of [material].flat()) entry.dispose();
+  });
+  root.clear();
+}
+
+/** The view owns the supplied groups and releases their geometry and materials on replacement. */
+export function space(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
+  if (!context) return null;
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true });
+  const scene = new Scene();
+  const camera = new OrthographicCamera();
+  const controls = new OrbitControls(camera, canvas);
+  const light = new DirectionalLight(0xfff4db, 2);
+  light.position.set(-3, 6, 2);
+  scene.add(new HemisphereLight(0xffffff, 0xb6bdd6, 1.7), light);
+  controls.maxPolarAngle = Math.PI / 2;
+  controls.minZoom = 0.5;
+  controls.maxZoom = 16;
+
+  let content = new Group();
+  let span = 1;
+
+  let pending = 0;
+  function paint() {
+    pending = 0;
+    renderer.render(scene, camera);
+  }
+
+  function render() {
+    if (!pending) pending = requestAnimationFrame(paint);
+  }
+
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    if (!width || !height) return;
+    const unit = span / Math.min(width, height) / 2;
+    camera.left = -width * unit;
+    camera.right = width * unit;
+    camera.top = height * unit;
+    camera.bottom = -height * unit;
+    camera.updateProjectionMatrix();
+
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(width, height, false);
+    render();
+  }
+  /** Fit extent world units along the shorter canvas side. Direction points from target to eye. */
+  function frame(extent: number, target: Position, direction: Position) {
+    if (!(extent > 0 && Number.isFinite(extent)) || !Math.hypot(...direction))
+      throw new RangeError(
+        "Supply a positive extent and a nonzero camera direction",
+      );
+
+    span = extent;
+    controls.target.set(...target);
+    camera.position
+      .set(...direction)
+      .setLength(span * 2)
+      .add(controls.target);
+    camera.far = span * 6;
+    camera.near = 0;
+    camera.zoom = 1;
+    controls.update();
+    resize();
+  }
+
+  function show(group: Group) {
+    if (group !== content) {
+      scene.remove(content);
+      release(content);
+      content = group;
+      scene.add(content);
+    }
+    render();
+  }
+
+  function pick(clientX: number, clientY: number) {
+    const rect = canvas.getBoundingClientRect();
+    const pointer = new Vector2(
+      (2 * (clientX - rect.left)) / rect.width - 1,
+      1 - (2 * (clientY - rect.top)) / rect.height,
+    );
+    const ray = new Raycaster();
+    ray.setFromCamera(pointer, camera);
+    return ray.intersectObject(content)[0];
+  }
+
+  function destroy() {
+    cancelAnimationFrame(pending);
+    observer.disconnect();
+    controls.removeEventListener("change", render);
+    controls.dispose();
+    release(content);
+    renderer.dispose();
+  }
+
+  frame(2, [0, 0, 0], [0, 0, 1]);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  controls.addEventListener("change", render);
+
+  return { show, frame, pick, render, destroy, camera, controls };
+}
