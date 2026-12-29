@@ -41,7 +41,10 @@ export default function Sync() {
             <div
               data-group
               dir="auto"
-              style={{ ...pill, color: "var(--danger)" }}
+              style={{
+                ...pill,
+                color: "color-mix(in oklab, var(--danger) 80%, var(--fg))",
+              }}
             >
               <Icon icon={CircleAlert} style={mark} />
               <span data-share="sync">Sync</span>
