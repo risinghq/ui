@@ -15,7 +15,7 @@ import {
   type InkStroke,
 } from "@risinghq/ui/ink";
 
-import { component } from "./component.ts";
+import { component, drawn, type Child } from "./component.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/ink.css";
@@ -31,6 +31,10 @@ export type InkProps = {
   onValueChange?: (strokes: InkStroke[]) => void;
   /** The names of the buttons, for another language. */
   labels?: Partial<InkLabels>;
+  /** Lets the sheet's keys work from anywhere on the page, for its main sheet. */
+  pageKeys?: boolean;
+  /** Printed on the paper: ink goes over it, and nothing moves or erases it. */
+  children?: Child;
   class?: string;
 };
 
@@ -54,9 +58,13 @@ const Icon = component<{ path: string }>((props) => {
 
 export const Ink = part<InkProps>(
   "Ink",
-  { props: ["label", "defaultValue", "onValueChange", "labels"], booleans: [] },
-  (props) => {
+  {
+    props: ["label", "defaultValue", "onValueChange", "labels"],
+    booleans: ["pageKeys"],
+  },
+  (props, { slots }) => {
     const [root, setRoot] = createSignal<HTMLElement>();
+    const print = () => drawn(slots, "default");
     const name = (tool: keyof InkLabels) =>
       props.labels?.[tool] ?? INK_LABELS[tool];
     createEffect(root, (el) =>
@@ -64,6 +72,7 @@ export const Ink = part<InkProps>(
         ? ink(el, {
             strokes: (() => props.defaultValue)(),
             onChange: (strokes) => props.onValueChange?.(strokes),
+            pageKeys: (() => props.pageKeys)(),
           })
         : undefined,
     );
@@ -80,7 +89,7 @@ export const Ink = part<InkProps>(
         },
         [
           h("div", { "data-slot": "ink-bar" }, [
-            INK_TOOLS.map(([tool, path]) =>
+            INK_TOOLS.map(([tool, key, path]) =>
               h(
                 "button",
                 {
@@ -88,7 +97,8 @@ export const Ink = part<InkProps>(
                   "data-slot": "ink-tool",
                   "data-tool": tool,
                   "aria-label": name(tool),
-                  title: name(tool),
+                  "aria-keyshortcuts": key,
+                  title: `${name(tool)} (${key})`,
                 },
                 [h(Icon, { path })],
               ),
@@ -108,6 +118,7 @@ export const Ink = part<InkProps>(
             ),
           ]),
           h("div", { "data-slot": "ink-view" }, [
+            print() ? h("div", { "data-slot": "ink-print" }, [print()]) : null,
             h("canvas", {
               "data-slot": "ink-canvas",
               tabindex: "0",

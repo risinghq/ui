@@ -3,12 +3,17 @@
 //
 // The markup, inside the root:
 //   [data-slot="ink-tool"][data-tool]      "ink", "blue", "red", "eraser" or
-//                                          "hand", which moves the paper
+//                                          "hand", which moves the paper. The
+//                                          key in aria-keyshortcuts picks it
 //   [data-slot="ink-action"][data-action]  "undo", "redo", "clear", "zoomOut",
 //                                          "zoomIn" or "showAll", whose text is
 //                                          the zoom
 //   [data-slot="ink-view"]                 the part of the paper in view; holds
+//     [data-slot="ink-print"]                what is printed on it, if anything
 //     [data-slot="ink-canvas"]               what is written there
+//
+// The foot of the print stands on the sheet's origin, so a sheet that gains one
+// later keeps it clear of what was written below.
 //
 // Once a pen touches the sheet, fingers move the paper instead of drawing, and
 // a touch while the pen is near is a resting palm and does nothing.
@@ -35,7 +40,13 @@ export type InkOptions = {
   strokes?: InkStroke[];
   /** Runs after each stroke, erasure, undo, redo and clear. */
   onChange?: (strokes: InkStroke[]) => void;
+  /** Hears the keys while the focus is elsewhere on the page too. */
+  pageKeys?: boolean;
 };
+
+/** Where a key already means something else: text being typed, a panel or a menu. */
+const BUSY =
+  'input:not([type="radio"], [type="checkbox"]), textarea, select, [contenteditable], [role="dialog"], [role="menu"], [role="listbox"]';
 
 /** What a press does until it lifts. */
 type Action = {
@@ -96,6 +107,7 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
   const canvas = view.querySelector<HTMLCanvasElement>(
     '[data-slot="ink-canvas"]',
   )!;
+  const print = view.querySelector<HTMLElement>('[data-slot="ink-print"]');
   const context = canvas.getContext("2d")!;
   /** The finished strokes in view, so that writing only paints one line. */
   const finished = document.createElement("canvas");
@@ -177,8 +189,14 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     requestPaint();
   }
 
-  const drawingBounds = () =>
-    boundsAround(history.strokes().map((stroke) => shapeOf(stroke).bounds));
+  function contentBounds() {
+    const all = history.strokes().map((stroke) => shapeOf(stroke).bounds);
+    if (print) {
+      const { offsetWidth: right, offsetHeight: height } = print;
+      all.push({ left: 0, top: -height, right, bottom: 0 });
+    }
+    return boundsAround(all);
+  }
 
   /** Tells the reader and the theme where the view stands. */
   function showPlace() {
@@ -188,8 +206,9 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     view.style.setProperty("--ink-gap", `${DOT_GAP * thinning * zoom}px`);
     view.style.setProperty("--ink-x", `${-left * zoom}px`);
     view.style.setProperty("--ink-y", `${-top * zoom}px`);
+    view.style.setProperty("--ink-zoom", `${zoom}`);
 
-    const bounds = drawingBounds();
+    const bounds = contentBounds();
     const isAllShown = !bounds || camera.isShowing(bounds, size);
     root.toggleAttribute("data-away", zoom !== 1 || !isAllShown);
     const shown = root.querySelector('[data-action="showAll"]');
@@ -211,7 +230,7 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     canvas.width = finished.width = Math.round(width * ratio);
     canvas.height = finished.height = Math.round(height * ratio);
 
-    if (isFirst) camera.show(drawingBounds(), size, READABLE_ZOOM);
+    if (isFirst) camera.show(contentBounds(), size, READABLE_ZOOM);
     showPlace();
     isFinishedStale = true;
     // A resized canvas is blank until it is painted, so do not wait a frame.
@@ -278,21 +297,24 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     else if (action === "zoomOut") zoomFromMiddle(1 / ZOOM_STEP);
     else if (action === "zoomIn") zoomFromMiddle(ZOOM_STEP);
     else if (action === "showAll") {
-      camera.show(drawingBounds(), size);
+      camera.show(contentBounds(), size);
       moved();
     } else if (action === "clear" && history.strokes().length > 0) {
       history.commit([]);
-      camera.show(null, size);
+      camera.show(contentBounds(), size);
       changed();
     }
   }
 
+  function pick(button: HTMLElement) {
+    tool = button.dataset.tool as InkTool;
+    showState();
+  }
+
   function click(event: MouseEvent) {
     const button = (event.target as Element).closest<HTMLElement>("button");
-    if (button?.dataset.tool) {
-      tool = button.dataset.tool as InkTool;
-      showState();
-    } else if (button?.dataset.action) run(button.dataset.action);
+    if (button?.dataset.tool) pick(button);
+    else if (button?.dataset.action) run(button.dataset.action);
   }
 
   function write(event: PointerEvent, color: InkColor): Action {
@@ -492,13 +514,32 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     showState();
   }
 
+  /** Whether a key is for the sheet, and not for what has the focus beside it. */
+  function isForSheet(event: KeyboardEvent) {
+    const target = event.target as Element;
+    if (root.contains(target)) return true;
+    const isInView = view.clientWidth > 0;
+    return isInView && !event.defaultPrevented && !target.closest(BUSY);
+  }
+
+  function pickByKey(key: string) {
+    const button = [...root.querySelectorAll<HTMLElement>("[data-tool]")].find(
+      (each) => each.getAttribute("aria-keyshortcuts") === key,
+    );
+    if (button) pick(button);
+  }
+
   function keydown(event: KeyboardEvent) {
+    if (!isForSheet(event)) return;
     if (event.key === " " && event.target === canvas) {
       event.preventDefault();
       return holdSpace(true);
     }
-    if (!(event.ctrlKey || event.metaKey)) return;
     const key = event.key.toLowerCase();
+    if (!(event.ctrlKey || event.metaKey)) {
+      if (!event.altKey) pickByKey(key);
+      return;
+    }
     if (key !== "z" && key !== "y") return;
     event.preventDefault();
     run(key === "y" || event.shiftKey ? "redo" : "undo");
@@ -521,7 +562,8 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
   });
   canvas.addEventListener("blur", () => holdSpace(false), { signal });
   view.addEventListener("wheel", wheel, { passive: false, signal });
-  root.addEventListener("keydown", keydown, { signal });
+  const hearsKeys: HTMLElement | Document = options.pageKeys ? document : root;
+  hearsKeys.addEventListener("keydown", keydown as EventListener, { signal });
   root.addEventListener("keyup", keyup, { signal });
   root.addEventListener("click", click, { signal });
   measure();

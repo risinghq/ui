@@ -15,8 +15,8 @@ const PAGE = `
   <style>${CSS} body { margin: 0 } #root { width: 400px; height: 300px }</style>
   <div id="root" data-slot="ink" style="--fg: rgb(0, 0, 0)">
     <div data-slot="ink-bar">
-      <button data-tool="ink">Pen</button>
-      <button data-tool="eraser">Eraser</button>
+      <button data-tool="ink" aria-keyshortcuts="1">Pen</button>
+      <button data-tool="eraser" aria-keyshortcuts="4">Eraser</button>
       <button data-tool="hand">Move</button>
       <button data-action="undo">Undo</button>
       <button data-action="redo">Redo</button>
@@ -24,8 +24,16 @@ const PAGE = `
       <button data-action="showAll">100%</button>
     </div>
     <div data-slot="ink-view">
+      <!-- print -->
       <canvas data-slot="ink-canvas" tabindex="0"></canvas>
     </div>
+  </div>
+  <button id="answer">Answer</button>
+  <input id="search" />`;
+
+const PRINT = `
+  <div data-slot="ink-print">
+    <div style="width: 200px; height: 100px; background: red"></div>
   </div>`;
 
 type Place = [x: number, y: number];
@@ -50,18 +58,25 @@ beforeAll(async () => {
 
 afterAll(() => browser?.close());
 
-async function start(strokes: InkStroke[] = []): Promise<Page> {
+async function start(
+  strokes: InkStroke[] = [],
+  { print = "", pageKeys = false } = {},
+): Promise<Page> {
   const page = await browser.newPage();
-  await page.setContent(PAGE);
+  await page.setContent(PAGE.replace("<!-- print -->", print));
   await page.addScriptTag({ content: script });
-  await page.evaluate((first) => {
-    const saved = { strokes: first };
-    Object.assign(window, { saved });
-    (window as any).kit.ink(document.getElementById("root"), {
-      strokes: first,
-      onChange: (next: InkStroke[]) => (saved.strokes = next),
-    });
-  }, strokes);
+  await page.evaluate(
+    ([first, hearsPage]) => {
+      const saved = { strokes: first };
+      Object.assign(window, { saved });
+      (window as any).kit.ink(document.getElementById("root"), {
+        strokes: first,
+        onChange: (next: InkStroke[]) => (saved.strokes = next),
+        pageKeys: hearsPage,
+      });
+    },
+    [strokes, pageKeys] as const,
+  );
   return page;
 }
 
@@ -243,6 +258,51 @@ it("erases the strokes it crosses, as one step", async () => {
   expect(await saved(page)).toEqual([line(150)]);
   await page.click("[data-action=undo]");
   expect(await saved(page)).toHaveLength(3);
+});
+
+it("picks a tool by its key, from the whole page only when asked", async () => {
+  const pressed = (page: Page) =>
+    page.getAttribute('[aria-pressed="true"]', "data-tool");
+
+  const alone = await start();
+  await alone.focus("#answer");
+  await alone.keyboard.press("4");
+  expect(await pressed(alone), "focus elsewhere").toBe("ink");
+  await alone.focus("canvas");
+  await alone.keyboard.press("4");
+  expect(await pressed(alone), "focus on the sheet").toBe("eraser");
+
+  const main = await start([], { pageKeys: true });
+  await main.focus("#answer");
+  await main.keyboard.press("4");
+  expect(await pressed(main), "page keys").toBe("eraser");
+  await main.keyboard.press("Control+1");
+  expect(await pressed(main), "a browser shortcut").toBe("eraser");
+  await main.focus("#search");
+  await main.keyboard.press("1");
+  expect(await pressed(main), "typing").toBe("eraser");
+});
+
+it("keeps the print under the ink, wherever the paper goes", async () => {
+  const page = await start([line(50)], { print: PRINT });
+  const place = async () => {
+    const view = (await page.locator("canvas").boundingBox())!;
+    const box = (await page.locator('[data-slot="ink-print"]').boundingBox())!;
+    return [box.x - view.x, box.y - view.y, box.width].map(Math.round);
+  };
+  const lies = (message: string) => expect.poll(place, { message });
+  await lies("opens in view").toEqual([24, 24, 200]);
+  await showsInk(page, [200, 174]);
+
+  await page.locator("canvas").hover();
+  await page.mouse.wheel(0, 30);
+  await lies("moves with the paper").toEqual([24, -6, 200]);
+
+  await page.click("[data-tool=eraser]");
+  await mouseDrag(page, [30, 40], [150, 40]);
+  await page.click("[data-action=clear]");
+  expect(await saved(page)).toEqual([]);
+  await lies("stays when all is cleared").toEqual([24, 24, 200]);
 });
 
 it("draws with a finger until a pen is used, then moves the paper", async () => {
