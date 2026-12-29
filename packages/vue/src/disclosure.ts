@@ -23,12 +23,15 @@ import {
 import { useSwap } from "./swap.ts";
 
 /** "line" underlines the shown tab. "steps" is a column beside the panel,
- * where a line fills beside the shown step and the panels swap in a blur. */
-export type TabsVariant = "line" | "steps";
+ * where a line fills beside the shown step and the panels swap in a blur.
+ * "icons" shows each tab's icon, and the name of the shown one. */
+export type TabsVariant = "line" | "steps" | "icons";
 
 export type TabItem = {
   value: string;
   label: Child;
+  /** Draws an <svg> before the label. "icons" needs one on every tab. */
+  icon?: () => Child;
   /** A sentence under the label. */
   description?: Child;
   content: Child;
@@ -127,7 +130,12 @@ export const Tabs = stateful<TabsProps>(
             onClick: () => select(item),
           },
           [
-            item.label,
+            item.icon
+              ? [
+                  h("span", { "data-slot": "tabs-tab-icon" }, [item.icon()]),
+                  h("span", { "data-slot": "tabs-tab-label" }, [item.label]),
+                ]
+              : item.label,
             item.description
               ? h("span", { "data-slot": "tabs-tab-description" }, [
                   item.description,
@@ -161,7 +169,7 @@ export const Tabs = stateful<TabsProps>(
         "div",
         mergeProps(root as never, {
           "data-slot": "tabs",
-          "data-variant": variant === "steps" ? variant : undefined,
+          "data-variant": variant === "line" ? undefined : variant,
           ...direction,
           style: interval ? { "--tabs-interval": `${interval}ms` } : undefined,
           ref: interval ? (cycle as never) : undefined,

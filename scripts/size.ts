@@ -36,6 +36,7 @@ const ENTRIES = {
   spring: "packages/ui/src/spring.ts",
   "run-card": "packages/ui/src/run-card.ts",
   "layout-motion": "packages/ui/src/layout-motion.ts",
+  morph: "packages/ui/src/morph.ts",
   "page-turn": "packages/ui/src/page-turn.ts",
   "wall-calendar": "packages/ui/src/wall-calendar.ts",
   "card-fan": "packages/ui/src/card-fan.ts",

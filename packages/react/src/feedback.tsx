@@ -124,14 +124,20 @@ export function SuccessCheck({ label, className }: SuccessCheckProps) {
 }
 
 export type ShimmerProps = {
+  /** One pass of light as the text comes in, and then plain text. */
+  once?: boolean;
   className?: string;
   children: ReactNode;
 };
 
 /** Text with a light sweeping across it, for work still running. */
-export function Shimmer({ className, children }: ShimmerProps) {
+export function Shimmer({ once, className, children }: ShimmerProps) {
   return (
-    <span data-slot="shimmer" className={className}>
+    <span
+      data-slot="shimmer"
+      data-once={once ? "" : undefined}
+      className={className}
+    >
       {children}
     </span>
   );

@@ -1,0 +1,134 @@
+/* A box that shows one of several views and moves between their sizes.
+   @risinghq/ui/morph moves the size and the shared elements; the contents swap
+   here. While it moves, data-morphing is on the root and both views are held
+   at their own size, placed by --morph-x and --morph-y (0 start, 1 end).
+
+   The children of a view fade, not the view, so that they can take turns
+   (--morph-stagger) and a shared one can cross whole. A child with data-group
+   passes the turn on to its own children. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="morph"] {
+    --_duration: var(--morph-duration, var(--duration-bouncy));
+    --_ease: var(--morph-ease, var(--ease-bouncy));
+    --_x: var(--morph-x, 0.5);
+    --_y: var(--morph-y, 0.5);
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    max-width: 100%;
+    vertical-align: middle;
+
+    &:active {
+      scale: var(--morph-press, 1);
+    }
+
+    &[data-morphing] {
+      max-width: none;
+      flex-shrink: 0;
+      overflow: var(--morph-overflow, clip);
+    }
+  }
+
+  [data-slot="morph-view"] {
+    /* Holds its margins in, at rest as while it moves. */
+    display: flow-root;
+    box-sizing: border-box;
+
+    &:not([data-active]),
+    [data-morphing] > & {
+      position: absolute;
+      inset-block-start: calc(var(--_y) * 100%);
+      inset-inline-start: calc(var(--_x) * 100%);
+      margin-block-start: 0;
+      translate: calc(var(--_x) * -100%) calc(var(--_y) * -100%);
+    }
+
+    &:dir(rtl):not([data-active]),
+    [data-morphing] > &:dir(rtl) {
+      translate: calc(var(--_x) * 100%) calc(var(--_y) * -100%);
+    }
+
+    &:not([data-active]) {
+      width: max-content;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+
+  :is([data-slot="morph-view"], [data-slot="morph-view"] > [data-group])
+    > :not([data-group]) {
+    [data-slot="morph-view"]:not([data-active]) & {
+      opacity: 0;
+      filter: blur(var(--morph-blur, 6px));
+      scale: var(--morph-scale, 1);
+      translate: 0 var(--morph-rise, 0);
+    }
+
+    [data-slot="morph-view"]:not([data-active]) &[data-share] {
+      filter: none;
+      scale: none;
+      translate: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) {
+      [data-slot="morph"] {
+        transition:
+          scale 160ms var(--ease-out),
+          border-radius var(--_duration) var(--_ease),
+          background-color var(--morph-in, 260ms) var(--ease-out),
+          color var(--morph-in, 260ms) var(--ease-out),
+          box-shadow var(--morph-in, 260ms) var(--ease-out);
+      }
+
+      [data-slot="morph-view"]:not([data-active]) {
+        transition: visibility 0s var(--morph-out, 160ms);
+      }
+
+      :is([data-slot="morph-view"], [data-slot="morph-view"] > [data-group])
+        > :not([data-group]) {
+        --_in: var(--morph-in, 260ms) var(--ease-out)
+          calc(
+            var(--morph-delay, 60ms) + var(--_turn, 0) *
+              var(--morph-stagger, 0ms)
+          );
+        transition:
+          opacity var(--_in),
+          filter var(--_in),
+          scale var(--_in),
+          translate var(--_in);
+
+        &:nth-child(2) {
+          --_turn: 1;
+        }
+
+        &:nth-child(3) {
+          --_turn: 2;
+        }
+
+        &:nth-child(4) {
+          --_turn: 3;
+        }
+
+        &:nth-child(5) {
+          --_turn: 4;
+        }
+
+        &:nth-child(n + 6) {
+          --_turn: 5;
+        }
+
+        [data-slot="morph-view"]:not([data-active]) & {
+          --_in: var(--morph-out, 160ms) var(--ease-out);
+        }
+
+        &[data-share] {
+          transition: none;
+        }
+      }
+    }
+  }
+}

@@ -59,6 +59,7 @@
     "./canvas": "./packages/ui/src/canvas/index.ts",
     "./narrow": "./packages/ui/src/narrow.ts",
     "./modal": "./packages/ui/src/modal.ts",
+    "./morph": "./packages/ui/src/morph.ts",
     "./panel": "./packages/ui/src/panel.ts",
     "./popup": "./packages/ui/src/popup.ts",
     "./roving": "./packages/ui/src/roving.ts",

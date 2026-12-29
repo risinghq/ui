@@ -24,6 +24,7 @@
 @import "./controls.css";
 @import "./navigation-menu.css";
 @import "./tabs-steps.css";
+@import "./tabs-icons.css";
 @import "./visually-hidden.css";
 
 @property --scroll-edge-start {

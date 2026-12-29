@@ -17,12 +17,15 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 
 /** "line" underlines the shown tab. "steps" is a column beside the panel,
- * where a line fills beside the shown step and the panels swap in a blur. */
-export type TabsVariant = "line" | "steps";
+ * where a line fills beside the shown step and the panels swap in a blur.
+ * "icons" shows each tab's icon, and the name of the shown one. */
+export type TabsVariant = "line" | "steps" | "icons";
 
 export type TabItem = {
   value: string;
   label: ReactNode;
+  /** Draws an <svg> before the label. "icons" needs one on every tab. */
+  icon?: () => ReactNode;
   /** A sentence under the label. */
   description?: ReactNode;
   content: ReactNode;
@@ -74,7 +77,7 @@ export function Tabs({
       defaultValue={defaultValue ?? items[0]?.value}
       onValueChange={(v) => onValueChange?.(v)}
       orientation={steps ? "vertical" : orientation}
-      data-variant={steps ? "steps" : undefined}
+      data-variant={variant === "line" ? undefined : variant}
       style={
         interval
           ? ({ "--tabs-interval": `${interval}ms` } as CSSProperties)
@@ -85,7 +88,14 @@ export function Tabs({
       <TabsList aria-label={label}>
         {items.map((item) => (
           <TabsTab key={item.value} value={item.value}>
-            {item.label}
+            {item.icon ? (
+              <>
+                <span data-slot="tabs-tab-icon">{item.icon()}</span>
+                <span data-slot="tabs-tab-label">{item.label}</span>
+              </>
+            ) : (
+              item.label
+            )}
             {item.description && (
               <span data-slot="tabs-tab-description">{item.description}</span>
             )}

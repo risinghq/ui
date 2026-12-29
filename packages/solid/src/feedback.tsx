@@ -125,6 +125,8 @@ export function SuccessCheck(props: SuccessCheckProps): JSX.Element {
 }
 
 export type ShimmerProps = {
+  /** One pass of light as the text comes in, and then plain text. */
+  once?: boolean;
   class?: string;
   children: JSX.Element;
 };
@@ -132,7 +134,11 @@ export type ShimmerProps = {
 /** Text with a light sweeping across it, for work still running. */
 export function Shimmer(props: ShimmerProps): JSX.Element {
   return (
-    <span data-slot="shimmer" class={props.class}>
+    <span
+      data-slot="shimmer"
+      data-once={props.once ? "" : undefined}
+      class={props.class}
+    >
       {props.children}
     </span>
   );

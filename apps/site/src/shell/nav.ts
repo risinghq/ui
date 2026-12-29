@@ -275,6 +275,11 @@ export const NAV: Group[] = [
         ["menu", "Menu", "A list of commands anchored to a button."],
         ["meter", "Meter", "A value within a known range."],
         [
+          "morph",
+          "Morph",
+          "A box that turns into its next view, whatever its size.",
+        ],
+        [
           "native",
           "Native controls",
           "Select, choices, menu and dialog on plain HTML, for pages with no script.",

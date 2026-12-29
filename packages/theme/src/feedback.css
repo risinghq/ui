@@ -162,6 +162,18 @@
         background-clip: text;
         color: transparent;
         animation: rising-shimmer var(--shimmer-duration) linear infinite;
+
+        &[data-once] {
+          --shimmer-duration: 1s;
+          animation-iteration-count: 1;
+          animation-delay: 400ms;
+          animation-fill-mode: backwards;
+        }
+
+        /* In a morph, the pass waits for its view to be shown. */
+        [data-slot="morph-view"]:not([data-active]) & {
+          animation: none;
+        }
       }
 
       &

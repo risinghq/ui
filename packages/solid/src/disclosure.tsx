@@ -18,12 +18,15 @@ import {
 import { For, Show, createEffect, createSignal } from "solid-js";
 
 /** "line" underlines the shown tab. "steps" is a column beside the panel,
- * where a line fills beside the shown step and the panels swap in a blur. */
-export type TabsVariant = "line" | "steps";
+ * where a line fills beside the shown step and the panels swap in a blur.
+ * "icons" shows each tab's icon, and the name of the shown one. */
+export type TabsVariant = "line" | "steps" | "icons";
 
 export type TabItem = {
   value: string;
   label: JSX.Element;
+  /** Draws an <svg> before the label. "icons" needs one on every tab. */
+  icon?: () => JSX.Element;
   /** A sentence under the label. */
   description?: JSX.Element;
   content: JSX.Element;
@@ -64,7 +67,7 @@ export function Tabs(props: TabsProps) {
       defaultValue={props.defaultValue ?? props.items[0]?.value}
       onValueChange={(value) => props.onValueChange?.(value)}
       orientation={props.variant === "steps" ? "vertical" : props.orientation}
-      data-variant={props.variant === "steps" ? "steps" : undefined}
+      data-variant={props.variant === "line" ? undefined : props.variant}
       style={
         props.interval
           ? { "--tabs-interval": `${props.interval}ms` }
@@ -76,7 +79,10 @@ export function Tabs(props: TabsProps) {
         <For each={props.items}>
           {(item) => (
             <TabsTab value={item.value}>
-              {item.label}
+              <Show when={item.icon} fallback={item.label}>
+                <span data-slot="tabs-tab-icon">{item.icon!()}</span>
+                <span data-slot="tabs-tab-label">{item.label}</span>
+              </Show>
               <Show when={item.description}>
                 <span data-slot="tabs-tab-description">{item.description}</span>
               </Show>
