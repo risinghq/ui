@@ -34,17 +34,22 @@ export default function Sync() {
           "z-index": "1",
           "border-radius": "99px",
           background: "var(--surface-active)",
+          outline: "1px solid transparent",
         }}
         views={{
           failed: () => (
-            <div data-group style={{ ...pill, color: "var(--danger)" }}>
+            <div
+              data-group
+              dir="auto"
+              style={{ ...pill, color: "var(--danger)" }}
+            >
               <Icon icon={CircleAlert} style={mark} />
               <span data-share="sync">Sync</span>
               <span> failed</span>
             </div>
           ),
           busy: () => (
-            <div data-group style={pill}>
+            <div data-group dir="auto" style={pill}>
               <span style={{ ...mark, display: "flex" }}>
                 <Spinner label="" />
               </span>
@@ -69,6 +74,7 @@ export default function Sync() {
                 width: "2.75rem",
                 height: "2.75rem",
                 "margin-inline-start": "0.5rem",
+                border: "1px solid transparent",
                 "border-radius": "99px",
                 background: "var(--fg)",
                 color: "var(--surface)",

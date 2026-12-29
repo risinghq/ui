@@ -40,6 +40,7 @@ export default function Decide() {
               view={viewOf(label)}
               style={{
                 "border-radius": "99px",
+                outline: "1px solid transparent",
                 background:
                   viewOf(label) === "done" ? color : "var(--surface-active)",
                 "--morph-press": "1.12",
@@ -49,6 +50,7 @@ export default function Decide() {
                   <button
                     type="button"
                     data-group
+                    dir="auto"
                     style={button("7.5rem")}
                     onClick={() => setPicked(label)}
                   >
@@ -64,6 +66,7 @@ export default function Decide() {
                   <div
                     role="status"
                     data-group
+                    dir="auto"
                     style={{ ...button("12.25rem"), color: "var(--surface)" }}
                   >
                     <Icon icon={icon} data-share="mark" style={mark} />

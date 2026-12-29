@@ -38,7 +38,7 @@ export default function Steps() {
         display: "grid",
         "justify-items": "center",
         gap: "0.75rem",
-        width: "14rem",
+        width: "13rem",
         "text-align": "center",
       }}
     >
@@ -66,9 +66,9 @@ export default function Steps() {
         display: "grid",
         "justify-items": "center",
         gap: "1.25rem",
-        width: "17rem",
+        width: "15rem",
         margin: "auto",
-        padding: "1.5rem",
+        padding: "1.5rem 1rem",
         "border-radius": "1.25rem",
         background: "var(--surface-raised)",
         "box-shadow": "var(--shadow-2)",

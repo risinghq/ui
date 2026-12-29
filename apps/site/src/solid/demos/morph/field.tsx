@@ -32,6 +32,7 @@ export default function Field() {
         style={{
           background: "var(--surface-active)",
           "border-radius": "99px",
+          outline: "1px solid transparent",
           "--morph-press": open() ? "1" : "1.06",
         }}
         views={{
