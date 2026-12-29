@@ -4,6 +4,7 @@ parts: [Ink]
 
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/ink/basic.tsx";
+import Print from "../../src/solid/demos/ink/print.tsx";
 
 ## Work it out by hand
 
@@ -20,6 +21,20 @@ drawing, mount another sheet.
 
 Use a [Canvas](/components/canvas/) for shapes, arrows and notes that a person
 moves around.
+
+## Print a figure on it
+
+What you put inside `Ink` is printed on the paper, such as the figure of an
+exercise. Ink goes over it, it moves and zooms with the paper, and no tool
+erases it.
+
+<Live name="ink/print">
+  <Print client:load />
+</Live>
+
+The print is not part of the strokes, so pass it again with the saved drawing.
+Give it a size that does not depend on the screen, or notes written on it will
+lie elsewhere on another device.
 
 ## Pen, mouse and finger
 
@@ -48,9 +63,13 @@ holds its `zoom`, so its line keeps the width it was written with.
 
 ## Keyboard and screen readers
 
-Ctrl+Z undoes and Ctrl+Shift+Z redoes while the focus is on the sheet. A screen
-reader hears `label` but not the drawing, so never make a drawing the only way
-to answer. `labels` names the buttons in another language.
+While the focus is on the sheet, 1 to 5 pick a tool, Ctrl+Z undoes and
+Ctrl+Shift+Z redoes. With `pageKeys` these keys work from anywhere on the page,
+except while a person types or has a dialog or a menu open. Set it on one sheet
+per page, and only where 1 to 5 mean nothing else.
+
+A screen reader hears `label` but not the drawing, so never make a drawing the
+only way to answer. `labels` names the buttons in another language.
 
 ## Look
 

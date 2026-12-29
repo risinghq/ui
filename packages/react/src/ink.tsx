@@ -13,7 +13,7 @@ import {
 } from "@risinghq/ui/ink";
 
 import "@risinghq/ui/theme/ink.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export type { InkLabels, InkStroke } from "@risinghq/ui/ink";
 
@@ -26,6 +26,10 @@ export type InkProps = {
   onValueChange?: (strokes: InkStroke[]) => void;
   /** The names of the buttons, for another language. */
   labels?: Partial<InkLabels>;
+  /** Lets the sheet's keys work from anywhere on the page, for its main sheet. */
+  pageKeys?: boolean;
+  /** Printed on the paper: ink goes over it, and nothing moves or erases it. */
+  children?: ReactNode;
   className?: string;
 };
 
@@ -52,6 +56,8 @@ export function Ink({
   defaultValue,
   onValueChange,
   labels,
+  pageKeys,
+  children,
   className,
 }: InkProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -68,8 +74,9 @@ export function Ink({
           strokes.current = next;
           change.current?.(next);
         },
+        pageKeys,
       }),
-    [],
+    [pageKeys],
   );
 
   const name = (part: keyof InkLabels) => labels?.[part] ?? INK_LABELS[part];
@@ -82,14 +89,15 @@ export function Ink({
       ref={root}
     >
       <div data-slot="ink-bar">
-        {INK_TOOLS.map(([tool, path]) => (
+        {INK_TOOLS.map(([tool, key, path]) => (
           <button
             key={tool}
             type="button"
             data-slot="ink-tool"
             data-tool={tool}
             aria-label={name(tool)}
-            title={name(tool)}
+            aria-keyshortcuts={key}
+            title={`${name(tool)} (${key})`}
           >
             <Icon path={path} />
           </button>
@@ -108,6 +116,7 @@ export function Ink({
         ))}
       </div>
       <div data-slot="ink-view">
+        {children && <div data-slot="ink-print">{children}</div>}
         <canvas
           data-slot="ink-canvas"
           tabIndex={0}

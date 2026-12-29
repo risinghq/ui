@@ -1,8 +1,8 @@
 /* The look of Ink. @risinghq/ui/ink sets aria-pressed on the tools,
-   aria-disabled on the actions, and --ink-gap, --ink-x and --ink-y on the view
-   for its dots. On the root it sets data-hand while a drag would move the
-   paper, data-moving while one does, and data-away while the drawing is zoomed
-   or partly out of view.
+   aria-disabled on the actions, and --ink-gap, --ink-x, --ink-y and --ink-zoom
+   on the view for its dots and its print. On the root it sets data-hand while a
+   drag would move the paper, data-moving while one does, and data-away while
+   the drawing is zoomed or partly out of view.
 
    A site sets --ink-height, --ink-color, --ink-blue, --ink-red, --ink-paper and
    --ink-dots on the sheet or on anything around it. */
@@ -82,6 +82,23 @@
     color: var(--ink-red, light-dark(#c8261b, #ff8a7d));
   }
 
+  /* Whoever has a mouse is likely to have the keys too. */
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="ink-tool"][aria-keyshortcuts] {
+      position: relative;
+    }
+
+    [data-slot="ink-tool"][aria-keyshortcuts]::after {
+      content: attr(aria-keyshortcuts);
+      position: absolute;
+      inset-block-end: 0.25rem;
+      inset-inline-end: 0.375rem;
+      color: var(--fg-muted);
+      font-size: 0.625rem;
+      line-height: 1;
+    }
+  }
+
   [data-slot="ink-action"][aria-disabled="true"] {
     opacity: 0.4;
     cursor: default;
@@ -99,6 +116,17 @@
         transparent 1.2px
       )
       var(--ink-x, 0) var(--ink-y, 0) / var(--_gap) var(--_gap);
+  }
+
+  /* The runtime expects its foot on the sheet's origin. */
+  [data-slot="ink-print"] {
+    position: absolute;
+    inset-block-end: 100%;
+    left: 0;
+    width: max-content;
+    transform: translate(var(--ink-x, 0), var(--ink-y, 0))
+      scale(var(--ink-zoom, 1));
+    transform-origin: 0 100%;
   }
 
   /* The runtime moves the paper for a finger, since a browser cannot let a

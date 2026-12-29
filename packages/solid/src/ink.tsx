@@ -14,7 +14,14 @@ import {
 
 import "@risinghq/ui/theme/ink.css";
 import type { JSX } from "@solidjs/web";
-import { For, createEffect, createSignal, untrack } from "solid-js";
+import {
+  For,
+  Show,
+  children,
+  createEffect,
+  createSignal,
+  untrack,
+} from "solid-js";
 
 export type { InkLabels, InkStroke } from "@risinghq/ui/ink";
 
@@ -27,6 +34,10 @@ export type InkProps = {
   onValueChange?: (strokes: InkStroke[]) => void;
   /** The names of the buttons, for another language. */
   labels?: Partial<InkLabels>;
+  /** Lets the sheet's keys work from anywhere on the page, for its main sheet. */
+  pageKeys?: boolean;
+  /** Printed on the paper: ink goes over it, and nothing moves or erases it. */
+  children?: JSX.Element;
   class?: string;
 };
 
@@ -50,6 +61,7 @@ function Icon(props: { path: string }): JSX.Element {
 
 export function Ink(props: InkProps): JSX.Element {
   const [root, setRoot] = createSignal<HTMLElement>();
+  const print = children(() => props.children);
   const name = (tool: keyof InkLabels) =>
     props.labels?.[tool] ?? INK_LABELS[tool];
   createEffect(root, (el) =>
@@ -57,6 +69,7 @@ export function Ink(props: InkProps): JSX.Element {
       ? ink(el, {
           strokes: untrack(() => props.defaultValue),
           onChange: (strokes) => props.onValueChange?.(strokes),
+          pageKeys: untrack(() => props.pageKeys),
         })
       : undefined,
   );
@@ -71,13 +84,14 @@ export function Ink(props: InkProps): JSX.Element {
     >
       <div data-slot="ink-bar">
         <For each={INK_TOOLS}>
-          {([tool, path]) => (
+          {([tool, key, path]) => (
             <button
               type="button"
               data-slot="ink-tool"
               data-tool={tool}
               aria-label={name(tool)}
-              title={name(tool)}
+              aria-keyshortcuts={key}
+              title={`${name(tool)} (${key})`}
             >
               <Icon path={path} />
             </button>
@@ -98,6 +112,9 @@ export function Ink(props: InkProps): JSX.Element {
         </For>
       </div>
       <div data-slot="ink-view">
+        <Show when={print()}>
+          <div data-slot="ink-print">{print()}</div>
+        </Show>
         <canvas
           data-slot="ink-canvas"
           tabindex="0"

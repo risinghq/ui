@@ -30,14 +30,15 @@ export const INK_LABELS: InkLabels = {
 
 const PEN = "m3 13 .8-3.2 7-7a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2l-7 7z";
 
-/** Each tool with the path of its 16 by 16 icon. */
+/** Each tool with the key that picks it and the path of its 16 by 16 icon. */
 export const INK_TOOLS = [
-  ["ink", PEN],
-  ["blue", PEN],
-  ["red", PEN],
-  ["eraser", "M6 13.5h7.5M3 10l6-6.5 4 4-6 6H5.5L3 11.2z"],
+  ["ink", "1", PEN],
+  ["blue", "2", PEN],
+  ["red", "3", PEN],
+  ["eraser", "4", "M6 13.5h7.5M3 10l6-6.5 4 4-6 6H5.5L3 11.2z"],
   [
     "hand",
+    "5",
     "M8 2v12M2 8h12M6.2 3.8 8 2l1.8 1.8M6.2 12.2 8 14l1.8-1.8M3.8 6.2 2 8l1.8 1.8M12.2 6.2 14 8l-1.8 1.8",
   ],
 ] as const;
