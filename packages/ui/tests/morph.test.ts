@@ -139,6 +139,28 @@ it("carries both views along with the shared element", async () => {
   });
 });
 
+it("flies what else is shared to its own place while the views are carried", async () => {
+  await start("on");
+  await page.evaluate(() => {
+    const box = document.getElementById("box")!;
+    box.dataset.carry = "";
+    const [small, large] = box.children;
+    const other = (left: number) =>
+      `<b data-share="b" style="position: absolute; margin: 0; top: 0; left: ${left}px"></b>`;
+    small!.insertAdjacentHTML("afterbegin", other(0));
+    large!.insertAdjacentHTML("afterbegin", other(40));
+  });
+
+  // The views follow the square, the last one they share, down to 50 by 50.
+  expect((await show("large", 200)).held.slice(2)).toEqual([20, 0]);
+  const square = await page.evaluate(() => {
+    const el = document.querySelector("[data-active] [data-share=a]")!;
+    const { x, y } = el.getBoundingClientRect();
+    return [x, y].map(Math.round);
+  });
+  expect(square).toEqual([50, 50]);
+});
+
 it("leaves the box no size of its own once it is still", async () => {
   await start("on");
   await show("large", 0);

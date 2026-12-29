@@ -68,6 +68,10 @@
       translate: 0 var(--morph-rise, 0);
     }
 
+    [data-morphing] > [data-slot="morph-view"]:not([data-active]) & {
+      filter: blur(var(--morph-out-blur, var(--morph-blur, 6px)));
+    }
+
     [data-slot="morph-view"]:not([data-active]) &[data-flying] {
       filter: none;
       scale: none;

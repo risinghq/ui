@@ -81,6 +81,7 @@ export default function Steps() {
           "--morph-rise": "0.875rem",
           "--morph-in": "420ms",
           "--morph-out": "300ms",
+          "--morph-out-blur": "0px",
           "--morph-overflow": "visible",
         }}
         views={Object.fromEntries(

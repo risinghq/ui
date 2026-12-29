@@ -2,7 +2,7 @@ import { Button } from "@risinghq/ui/solid/button";
 import { Icon } from "@risinghq/ui/solid/icon";
 import { Morph } from "@risinghq/ui/solid/morph";
 import { CornerUpLeft } from "lucide";
-import { For, Show, createSignal } from "solid-js";
+import { For, createSignal } from "solid-js";
 
 /** What each name opens. A name with no entry is a link. */
 const inside: Record<string, string[]> = {
@@ -13,6 +13,15 @@ const inside: Record<string, string[]> = {
   Company: ["About", "Jobs"],
 };
 
+const parentOf = (name: string) =>
+  Object.keys(inside).find((parent) => inside[parent]!.includes(name));
+
+/** The names opened on the way to `name`, itself last. The menu is not one. */
+function wayTo(name: string): string[] {
+  const parent = parentOf(name);
+  return parent ? [...wayTo(parent), name] : [];
+}
+
 const row = {
   display: "flex",
   height: "2.25rem",
@@ -22,26 +31,32 @@ const row = {
 } as const;
 
 export default function Drill() {
-  const [path, setPath] = createSignal(["Menu"]);
-  const at = () => path().at(-1)!;
+  const [at, setAt] = createSignal("Menu");
 
   const draw = (name: string) => () => (
     <div data-group>
-      <Show when={name !== "Menu"}>
-        <Button
-          variant="ghost"
-          data-share={name}
-          aria-label={`Back from ${name}`}
-          style={{ ...row, position: "relative", color: "var(--fg-muted)" }}
-          onClick={() => setPath((names) => names.slice(0, -1))}
-        >
-          <Icon
-            icon={CornerUpLeft}
-            style={{ position: "absolute", "inset-inline-end": "100%" }}
-          />
-          {name}
-        </Button>
-      </Show>
+      <For each={wayTo(name)}>
+        {(parent, depth) => (
+          <Button
+            variant="ghost"
+            data-share={parent}
+            aria-label={`Back from ${parent}`}
+            style={{
+              ...row,
+              position: "relative",
+              "margin-inline-start": `${depth()}rem`,
+              color: "var(--fg-muted)",
+            }}
+            onClick={() => setAt(parentOf(parent)!)}
+          >
+            <Icon
+              icon={CornerUpLeft}
+              style={{ position: "absolute", "inset-inline-end": "100%" }}
+            />
+            {parent}
+          </Button>
+        )}
+      </For>
       <For each={inside[name]}>
         {(item) => (
           <Button
@@ -49,9 +64,9 @@ export default function Drill() {
             data-share={item}
             style={{
               ...row,
-              "margin-inline-start": name === "Menu" ? "0" : "1rem",
+              "margin-inline-start": `${wayTo(name).length}rem`,
             }}
-            onClick={() => inside[item] && setPath((names) => [...names, item])}
+            onClick={() => inside[item] && setAt(item)}
           >
             {item}
           </Button>
@@ -77,6 +92,7 @@ export default function Drill() {
         style={{
           "--morph-x": "0",
           "--morph-out": "300ms",
+          "--morph-out-blur": "0px",
           "--morph-overflow": "visible",
         }}
         views={Object.fromEntries(
