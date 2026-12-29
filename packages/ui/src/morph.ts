@@ -7,7 +7,7 @@
 // [data-slot="morph-view"], named by data-name. The shown one carries
 // data-active and the others are inert. A shared element carries the same
 // data-share in both views, and data-flying while it crosses. With data-carry
-// on the root, both views travel along with it.
+// on the root, both views travel along with the last one they share.
 //
 // At rest the box has no size of its own, so it follows its contents and the
 // page. A change half-way goes on from the frame on screen. Timing comes from
@@ -164,9 +164,8 @@ export function morph(root: HTMLElement): () => void {
       moveOf(moving, FLIGHT)?.cancel();
     for (const el of flights.flatMap(pairOf)) el.dataset.flying = "";
 
-    const [first] = flights;
-    if (first && "carry" in root.dataset)
-      return carry(previous, next, first, timing);
+    if (flights.length && "carry" in root.dataset)
+      return carry(previous, next, flights, timing);
 
     for (const { el, from, look } of flights) {
       const to = el.getBoundingClientRect();
@@ -175,18 +174,32 @@ export function morph(root: HTMLElement): () => void {
     }
   }
 
-  /** Moves both views whole, so that what they share stays one element. */
+  /**
+   * Moves both views whole, along with the last element they share. The others
+   * fly within the moving view: what it adds to their way is taken off first.
+   */
   function carry(
     previous: HTMLElement,
     next: HTMLElement,
-    { el, twin, from, look }: Flight,
+    flights: Flight[],
     timing: KeyframeAnimationOptions,
   ) {
-    const end = el.getBoundingClientRect();
+    const { el: lead, twin, from: start } = flights.at(-1)!;
+    const end = lead.getBoundingClientRect();
     const old = twin.getBoundingClientRect();
-    glide(next, offset(end, from), {}, timing);
-    glide(previous, offset(old, from), offset(old, end), timing);
-    glide(el, look, {}, timing);
+
+    for (const { el, from, look } of flights) {
+      const within = new DOMRect(
+        from.x - (start.x - end.x),
+        from.y - (start.y - end.y),
+        from.width,
+        from.height,
+      );
+      const frame = flightStart(el, within, el.getBoundingClientRect());
+      glide(el, { ...frame, ...look }, {}, timing);
+    }
+    glide(next, offset(end, start), {}, timing);
+    glide(previous, offset(old, start), offset(old, end), timing);
   }
 
   function changed() {

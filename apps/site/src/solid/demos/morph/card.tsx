@@ -1,10 +1,12 @@
 import { Button } from "@risinghq/ui/solid/button";
 import { Icon } from "@risinghq/ui/solid/icon";
 import { Morph } from "@risinghq/ui/solid/morph";
+import { spring } from "@risinghq/ui/spring";
 import { Image, Link2, X } from "lucide";
 import { createSignal } from "solid-js";
 
 const PHOTO = "/photos/meadow.webp";
+const { duration, easing } = spring({ duration: 570, bounce: 0.48 });
 
 export default function Card() {
   const [open, setOpen] = createSignal(false);
@@ -31,6 +33,9 @@ export default function Card() {
           background: "var(--surface-active)",
           "border-radius": open() ? "1.75rem" : "1.375rem",
           outline: "1px solid transparent",
+          "--morph-duration": `${duration}ms`,
+          "--morph-ease": easing,
+          "--morph-in": "360ms",
           "--morph-blur": "10px",
           "--morph-press": open() ? "1" : "1.04",
         }}

@@ -1,7 +1,10 @@
 import { Icon } from "@risinghq/ui/solid/icon";
 import { Morph } from "@risinghq/ui/solid/morph";
+import { spring } from "@risinghq/ui/spring";
 import { Bell } from "lucide";
 import { createSignal } from "solid-js";
+
+const { duration, easing } = spring({ duration: 515, bounce: 0.5 });
 
 const pill = {
   display: "inline-flex",
@@ -33,6 +36,8 @@ export default function Field() {
           background: "var(--surface-active)",
           "border-radius": "99px",
           outline: "1px solid transparent",
+          "--morph-duration": `${duration}ms`,
+          "--morph-ease": easing,
           "--morph-press": open() ? "1" : "1.06",
         }}
         views={{

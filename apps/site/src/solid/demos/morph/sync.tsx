@@ -27,7 +27,16 @@ export default function Sync() {
   };
 
   return (
-    <div role="status" style={{ display: "flex", "justify-content": "center" }}>
+    <div
+      role="status"
+      style={{
+        display: "flex",
+        "justify-content": "center",
+        "--morph-duration": "var(--duration-spring)",
+        "--morph-ease": "var(--ease-smooth)",
+        "--morph-out": "240ms",
+      }}
+    >
       <Morph
         view={busy() ? "busy" : "failed"}
         style={{

@@ -43,6 +43,7 @@ export default function Decide() {
                 outline: "1px solid transparent",
                 background:
                   viewOf(label) === "done" ? color : "var(--surface-active)",
+                "--morph-in": "340ms",
                 "--morph-press": "1.12",
               }}
               views={{

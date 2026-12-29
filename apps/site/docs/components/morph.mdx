@@ -47,7 +47,9 @@ place to its new one, while the rest fades around it. Here it is the label.
 
 Its text and ground colours change on the way. With `carry`, both views travel
 along with the shared element instead of standing still behind it. In this menu
-the picked name becomes the way back, and the list moves with it.
+the picked name becomes the way back, and the list moves with it. When the views
+share several elements they follow the last one, and the others cross to their
+own places: go two levels down to see it.
 
 <Live name="morph/drill">
   <Drill client:load />
@@ -101,13 +103,23 @@ shapes the move into that view.
 | `--morph-out`      | `160ms`             | How long the old contents take to go                   |
 | `--morph-stagger`  | `0ms`               | What each child waits after the one before it          |
 | `--morph-blur`     | `6px`               | The blur of what comes and goes                        |
+| `--morph-out-blur` | `--morph-blur`      | The blur of what goes: `0px` lets it leave sharp       |
 | `--morph-rise`     | `0`                 | How far below its place a child starts                 |
 | `--morph-scale`    | `1`                 | The size it starts at                                  |
 | `--morph-press`    | `1`                 | The size of the box while pressed                      |
 | `--morph-overflow` | `clip`              | `visible` lets the contents show outside a moving box  |
 
 A spring's duration and curve belong together: take both from
-[`spring()`](/foundations/motion/).
+[`spring()`](/foundations/motion/). The card and the field above are livelier
+than the default this way.
+
+```tsx
+const { duration, easing } = spring({ duration: 570, bounce: 0.48 });
+
+<Morph
+  style={{ "--morph-duration": `${duration}ms`, "--morph-ease": easing }}
+/>;
+```
 
 ## Without a framework
 
