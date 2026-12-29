@@ -1,13 +1,12 @@
-import { model, sweep, type Section } from "@risinghq/ui/space";
+import { model, surface, sweep, type Section } from "@risinghq/ui/space";
 import {
   CanvasTexture,
   Color,
-  DoubleSide,
   InstancedMesh,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
+  ShadowMaterial,
   Object3D,
   PlaneGeometry,
   RepeatWrapping,
@@ -40,7 +39,8 @@ function growth(record: TreeRecord, family: string) {
   function foliage(base: Vector3, angle: number) {
     const size = (0.62 + random() * 0.54) * (pine ? 1.25 : 1);
     const exposure = Math.hypot(base.x, base.z) * 0.14 + base.y * 0.06;
-    const brightness = 0.16 + 0.35 * random() + exposure - 0.055 * base.x;
+    const brightness = 0.38 + 0.45 * random() + exposure;
+    const aged = Math.sin(base.x * 16 + base.y * 37 + base.z * 5) > 0.974;
     leaf.position.copy(base);
     leaf.rotation.set(
       random() * 0.95 - 0.35,
@@ -53,9 +53,9 @@ function growth(record: TreeRecord, family: string) {
     sprays.push(leaf.matrix.clone());
     tints.push(
       new Color(
-        0.78 + random() * 0.34,
-        0.85 + random() * 0.15,
-        0.56 + random() * 0.32,
+        (aged ? 1.48 : 0.76) + random() * 0.34,
+        (aged ? 0.62 : 0.95) + random() * 0.15,
+        (aged ? 0.24 : 0.62) + random() * 0.32,
       ).multiplyScalar(brightness),
     );
   }
@@ -168,10 +168,22 @@ function growth(record: TreeRecord, family: string) {
   return { branches, sprays, tints, pine };
 }
 
+function leafSpray() {
+  const geometry = new PlaneGeometry(1, 1, 2, 2).translate(0, 0.48, 0);
+  const points = geometry.attributes.position;
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i);
+    const y = points.getY(i);
+    points.setZ(i, 0.29 * y * y - 0.48 * x * x);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function shadow() {
-  const surface = document.createElement("canvas");
-  surface.width = surface.height = 256;
-  const ink = surface.getContext("2d")!;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ink = canvas.getContext("2d")!;
   const shade = ink.createRadialGradient(128, 128, 0, 128, 128, 128);
   shade.addColorStop(0, "rgba(36,29,13,.62)");
   shade.addColorStop(0.12, "rgba(36,29,13,.32)");
@@ -179,7 +191,7 @@ function shadow() {
   shade.addColorStop(1, "rgba(54,65,24,0)");
   ink.fillStyle = shade;
   ink.fillRect(0, 0, 256, 256);
-  return new CanvasTexture(surface);
+  return new CanvasTexture(canvas);
 }
 
 // Textures from Daniel Greenheck's EZ Tree 1.1.0, licensed in public/forest/LICENSE.
@@ -200,10 +212,10 @@ export function nursery(render: () => void) {
 
   return function specimen(record: TreeRecord, family: string) {
     const { branches, sprays, tints, pine } = growth(record, family);
-    const bark = new MeshStandardMaterial({
+    const bark = surface("bark", {
       map: texture("oak_color_1k.jpg"),
       normalMap: texture("oak_normal_1k.jpg"),
-      roughness: 0.96,
+      detail: { pattern: "grain", repeat: [2, 2] },
     });
     const wood = new Mesh(sweep(branches), bark);
     const species = pine
@@ -213,18 +225,26 @@ export function nursery(render: () => void) {
         : /aspen|birch/.test(family)
           ? "aspen"
           : "oak";
-    const material = new MeshStandardMaterial({
+    const material = surface("foliage", {
       map: texture(species + "_color.png"),
-      side: DoubleSide,
-      alphaTest: 0.4,
-      roughness: 0.9,
+      emissiveMap: texture(species + "_color.png"),
+      emissive: 0x323922,
     });
-    const geometry = new PlaneGeometry(1, 1).translate(0, 0.48, 0);
+    const geometry = leafSpray();
     const leaves = new InstancedMesh(geometry, material, sprays.length);
     sprays.forEach((matrix, index) => {
       leaves.setMatrixAt(index, matrix);
       leaves.setColorAt(index, tints[index]);
     });
+
+    wood.castShadow = wood.receiveShadow = true;
+    leaves.castShadow = leaves.receiveShadow = true;
+    const floor = new Mesh(
+      new PlaneGeometry(30, 30),
+      new ShadowMaterial({ color: 0x413926, opacity: 0.15, depthWrite: false }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
 
     const ground = new Mesh(
       new PlaneGeometry(6, 4),
@@ -243,7 +263,7 @@ export function nursery(render: () => void) {
       bounds.max.x - bounds.min.x,
       bounds.max.z - bounds.min.z,
     );
-    const tree = model({ wood, leaves, ground });
+    const tree = model({ wood, leaves, ground, floor });
     tree.scale.setScalar(11.35 / span);
     tree.position.y = 5.5 - (height * tree.scale.y) / 2;
     return tree;

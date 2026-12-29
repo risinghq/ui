@@ -1,4 +1,11 @@
-import { LineCurve3, Matrix4, Raycaster, Vector3 } from "three";
+import {
+  LineCurve3,
+  Matrix4,
+  Raycaster,
+  Vector3,
+  Texture,
+  DataTexture,
+} from "three";
 import { expect, test } from "vitest";
 
 import {
@@ -9,8 +16,45 @@ import {
   RibbonGeometry,
   rods,
   solids,
+  surface,
   sweep,
 } from "../src/space.ts";
+
+test("a finished box releases its generated maps and leaves shared artwork alive", () => {
+  const artwork = new Texture();
+  const finish = surface("laminate", {
+    map: artwork,
+    detail: { pattern: "grain", repeat: [3, 2] },
+  });
+  const part = box([1, 1, 1], finish);
+  expect(part.material).toBe(finish);
+  expect(finish.bumpMap).toBeInstanceOf(DataTexture);
+  expect(finish.bumpMap?.repeat.toArray()).toEqual([3, 2]);
+  expect(finish.roughnessMap).toBe(finish.bumpMap);
+
+  const released: Texture[] = [];
+  for (const map of [artwork, finish.bumpMap!]) {
+    map.addEventListener("dispose", () => released.push(map));
+  }
+  part.material.dispose();
+  expect(released).toEqual([finish.bumpMap]);
+});
+
+test("a brushed surface reproduces a seed without replacing custom normals", () => {
+  const normalMap = new Texture();
+  function samples(seed: number) {
+    const finish = surface("steel", {
+      normalMap,
+      detail: { pattern: "brush", seed },
+    });
+    expect(finish.normalMap).toBe(normalMap);
+    expect(finish.bumpMap).toBeNull();
+    const texture = finish.roughnessMap as DataTexture;
+    return Array.from(texture.image.data!.slice(0, 32));
+  }
+  expect(samples(7)).toEqual(samples(7));
+  expect(samples(7)).not.toEqual(samples(8));
+});
 
 test("a moving ribbon keeps its width and vertex buffer", () => {
   const ribbon = new RibbonGeometry(0.25, 8);

@@ -50,6 +50,7 @@ export class RibbonGeometry extends PlaneGeometry {
       );
     });
     positions.needsUpdate = true;
+    this.computeVertexNormals();
     this.computeBoundingSphere();
     if (this.boundingBox) this.computeBoundingBox();
   }

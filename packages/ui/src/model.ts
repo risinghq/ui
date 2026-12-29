@@ -4,6 +4,7 @@ import {
   Group,
   Mesh,
   MeshLambertMaterial,
+  Material,
   Plane,
   PlaneGeometry,
   Raycaster,
@@ -35,11 +36,28 @@ export function place<T extends Object3D>(
   return part;
 }
 
-export function box(size: Position, color: ColorRepresentation, radius = 0) {
+export function box<T extends Material>(
+  size: Position,
+  material: T,
+  radius?: number,
+): Mesh<BoxGeometry, T>;
+export function box(
+  size: Position,
+  color: ColorRepresentation,
+  radius?: number,
+): Mesh<BoxGeometry, MeshLambertMaterial>;
+export function box(
+  size: Position,
+  color: ColorRepresentation | Material,
+  radius = 0,
+) {
   const geometry = radius
     ? new RoundedBoxGeometry(...size, 3, radius)
     : new BoxGeometry(...size);
-  return new Mesh(geometry, new MeshLambertMaterial({ color }));
+  return new Mesh(
+    geometry,
+    color instanceof Material ? color : new MeshLambertMaterial({ color }),
+  );
 }
 
 /** A canvas label occupies the positive z face. Redraw it by setting texture.needsUpdate. */

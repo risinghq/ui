@@ -1,4 +1,4 @@
-import { space } from "@risinghq/ui/space";
+import { daylight, space } from "@risinghq/ui/space";
 
 import { atlas, type District } from "./atlas.ts";
 import { neighbourhood } from "./model.ts";
@@ -16,7 +16,7 @@ function failure() {
 }
 
 async function start() {
-  const viewer = space(canvas);
+  const viewer = space(canvas, { lighting: daylight(12) });
   if (!viewer) {
     details.textContent = "Open this atlas in a browser with WebGL 2 enabled.";
     select.hidden = true;
@@ -24,7 +24,7 @@ async function start() {
     return;
   }
   const view = viewer;
-  const specimen = nursery(view.render);
+  const specimen = nursery(view.refreshShadows);
   const city = await atlas();
   select.replaceChildren(...city.zones.map(([name]) => new Option(name)));
   let data: District;
