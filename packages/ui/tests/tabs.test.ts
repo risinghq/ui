@@ -23,7 +23,9 @@ const PAGE = `
       <button data-slot="tabs-tab" data-selected>One</button>
       <button data-slot="tabs-tab">Two</button>
     </div>
+    <div data-slot="tabs-panel">Text</div>
   </div>
+  <input />
   <div style="height: 3000px"></div>`;
 
 let script: string;
@@ -83,13 +85,35 @@ describe("cycleTabs", () => {
     await page.close();
   });
 
-  it("goes on from the picked tab with resume, once the pointer leaves", async () => {
+  it("goes on from the picked tab with resume, under a resting pointer", async () => {
     const page = await open("{ resume: true }");
     await page.click("button >> nth=1");
+    await expect.poll(() => seen(page)).toEqual(["Two", "One", "Two"]);
+    await page.close();
+  });
+
+  it("holds while the pointer is on the panel", async () => {
+    const page = await open("{}");
+    await page.hover("[data-slot=tabs-panel]");
     expect(await cycle(page)).toBe("paused");
 
-    await page.mouse.move(400, 400);
-    await expect.poll(() => seen(page)).toContain("One");
+    await page.hover("button >> nth=1");
+    expect(await cycle(page)).toBe("running");
+    await page.close();
+  });
+
+  it("goes round without taking the focus when it selects by index", async () => {
+    const page = await open(`{
+      select: (index) => {
+        tabs.forEach((tab, i) => tab.toggleAttribute("data-selected", i === index));
+        seen.push(index);
+      },
+    }`);
+    await page.focus("input");
+    await expect.poll(() => seen(page)).toEqual([1, 0, 1]);
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe(
+      "INPUT",
+    );
     await page.close();
   });
 

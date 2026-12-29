@@ -120,6 +120,8 @@ export function MatchList(props: MatchListProps): JSX.Element {
               id={`${id}-${match().option.value}`}
               data-slot="match-list-row"
               aria-selected={index() === active() ? "true" : "false"}
+              // Not on hover: rows slide past a pointer that lies still.
+              onPointerMove={() => setActive(index())}
               onClick={() => props.onPick?.(match().option.value)}
             >
               <span data-slot="match-list-label">

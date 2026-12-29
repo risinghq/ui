@@ -1,6 +1,6 @@
 import {
   AppWindow,
-  CardStack,
+  CardPile,
   FeatureGrid,
   FeatureTile,
   IconWall,
@@ -84,10 +84,10 @@ export default function Tiles() {
           width={320}
           height={150}
         >
-          <CardStack behind={3} style={{ width: "220px", margin: "24px auto" }}>
+          <CardPile behind={3} style={{ width: "220px", margin: "24px auto" }}>
             <strong>Offline receipts</strong>
             <p>Close a sale while the till has no connection.</p>
-          </CardStack>
+          </CardPile>
         </Vignette>
       </FeatureTile>
     </FeatureGrid>

@@ -10,7 +10,9 @@
 
 @layer rising-components {
   [data-slot="match-list"] {
-    --match-list-duration: var(--duration-slow);
+    /* The band gets there before the names do, on the same curve. */
+    --_band-duration: var(--match-list-band-duration, 260ms);
+    --_ease: var(--match-list-ease, var(--ease-smooth));
     --_axis: var(--match-list-axis, 38%);
     --_row: var(--match-list-row, 2.25rem);
     --_field: var(--match-list-field, 3.5rem);
@@ -103,7 +105,14 @@
     }
   }
 
+  /* A name that no longer matches fades fast, and a new one waits for its place
+     to be free, so two names never show over each other. */
   [data-slot="match-list-rows"] {
+    --list-slide-duration: var(--match-list-duration, var(--duration-spring));
+    --list-slide-ease: var(--_ease);
+    --list-enter-duration: var(--match-list-enter-duration, 150ms);
+    --list-leave-duration: var(--match-list-leave-duration, 50ms);
+    --stagger: 0ms;
     position: relative;
     /* As tall as the full list, so that what follows stays where it is. */
     min-height: calc(var(--match-list-limit) * var(--_row));
@@ -126,17 +135,6 @@
     &[aria-selected="true"] {
       color: var(--fg);
     }
-
-    @media (hover: hover) {
-      &:hover {
-        color: var(--fg);
-      }
-    }
-  }
-
-  /* A name that no longer matches goes at once, or it lies over the next one. */
-  [data-slot="match-list-row"][inert] {
-    visibility: hidden;
   }
 
   [data-slot="match-list-label"] {
@@ -161,7 +159,7 @@
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-motion="off"]) {
       [data-slot="match-list-band"] {
-        transition: height var(--match-list-duration) var(--ease-out);
+        transition: height var(--_band-duration) var(--_ease);
       }
 
       [data-slot="match-list-row"] {

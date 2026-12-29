@@ -272,20 +272,20 @@ export const Orbit = component<OrbitProps>((props) => {
 });
 
 /** A card with the edges of more cards behind it. */
-export const CardStack = component<Attrs & { behind?: number }>(
+export const CardPile = component<Attrs & { behind?: number }>(
   (props, { slots }) => {
     const rest = () => omit(props, "behind", "children");
-    return h("div", { ...rest(), "data-slot": "card-stack" }, [
+    return h("div", { ...rest(), "data-slot": "card-pile" }, [
       Array.from(
         { length: props.behind ?? 2 },
         (_, i) => (props.behind ?? 2) - i,
       ).map((depth) =>
         h("span", {
-          "data-slot": "card-stack-back",
+          "data-slot": "card-pile-back",
           style: { "--depth": depth },
         }),
       ),
-      h("div", { "data-slot": "card-stack-front" }, [slots.default?.()]),
+      h("div", { "data-slot": "card-pile-front" }, [slots.default?.()]),
     ]);
   },
 );

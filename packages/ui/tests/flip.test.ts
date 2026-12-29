@@ -100,6 +100,42 @@ it("staggers children that enter together", async () => {
   expect(children.slice(3).map((c) => c.animations[0].delay)).toEqual([0, 50]);
 });
 
+it("adds a second move to a slide, so the child does not jump", async () => {
+  const shown = await page.evaluate(async () => {
+    const list = document.getElementById("list")!;
+    const c = document.getElementById("c")!;
+    const topOf = () => c.getBoundingClientRect().top;
+    (window as any).flip.listMotion(list);
+
+    list.prepend(c);
+    await Promise.resolve();
+    for (const slide of c.getAnimations()) slide.currentTime = 100;
+    const before = topOf();
+    list.append(c);
+    await Promise.resolve();
+    return { before, after: topOf(), slides: c.getAnimations().length };
+  });
+  expect(shown.slides).toBe(2);
+  expect(shown.after).toBeCloseTo(shown.before, 0);
+});
+
+it("holds a new child back until a sliding one has left its place", async () => {
+  const delay = await page.evaluate(async () => {
+    const list = document.getElementById("list")!;
+    list.style.setProperty("--stagger", "0ms");
+    (window as any).flip.listMotion(list, { waitForRoom: true });
+
+    const first = document.createElement("li");
+    first.textContent = "new";
+    list.prepend(first);
+    await Promise.resolve();
+    return first.getAnimations()[0].effect!.getTiming().delay!;
+  });
+  // The first row moves one row down in 400 ms, and may still cover 30%.
+  expect(delay).toBeGreaterThanOrEqual(270);
+  expect(delay).toBeLessThanOrEqual(300);
+});
+
 it("changes the list at once with motion off", async () => {
   const children = await afterChange(
     "off",

@@ -28,8 +28,18 @@ import { MotionList } from "@risinghq/ui/solid/feedback";
 | `movement` | `["scale"]` | How a child moves as it fades in and out: `rise`, `scale`, `blur`. |
 
 A leaving child stays in place, inert and hidden from assistive tech, until it
-has faded. The list reads `--duration-slow`, `--ease-out`, `--stagger` and the
-`--enter-*` distances. With motion off it changes at once.
+has faded. A child that moves again while it slides turns without a stop. The
+list reads `--duration-slow`, `--ease-out`, `--stagger` and the `--enter-*`
+distances. With motion off it changes at once.
+
+These set one part of the motion alone:
+
+| Token                   | Default           | Sets                                 |
+| ----------------------- | ----------------- | ------------------------------------ |
+| `--list-enter-duration` | `--duration-slow` | How long a new child takes to show   |
+| `--list-leave-duration` | `--duration-slow` | How long a removed child takes to go |
+| `--list-slide-duration` | `--duration-slow` | How long the rest take to slide      |
+| `--list-slide-ease`     | `--ease-out`      | The curve of the slide               |
 
 ## Markup
 
@@ -41,3 +51,7 @@ import { listMotion } from "@risinghq/ui/flip";
 
 const stop = listMotion(list, { movement: ["rise"] });
 ```
+
+With `waitForRoom: true`, a new child shows only once the ones that slide or
+leave have cleared its place. Use it for a dense list of words, where two lines
+over each other cannot be read.

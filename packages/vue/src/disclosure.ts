@@ -46,10 +46,11 @@ export type TabsProps = {
   orientation?: "horizontal" | "vertical";
   /**
    * Milliseconds each tab shows before the next is selected. Rotation holds
-   * on hover and keyboard focus and stops once the reader picks a tab.
+   * while the pointer is on the panel and on keyboard focus, and stops once the
+   * reader picks a tab.
    */
   interval?: number;
-  /** Goes on rotating from the tab the reader picks, once the pointer leaves. */
+  /** Goes on rotating from the tab the reader picks. */
   resume?: boolean;
 } & ValueProps<string>;
 

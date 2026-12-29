@@ -28,10 +28,10 @@ room. A label can hold a title and a sentence. These set its space:
 ## Rotating tabs
 
 `interval` selects the next tab after that many milliseconds, and a mark fills
-under the selected tab until it does. The rotation holds while the pointer or
-keyboard focus is in the tabs and while they are off screen. It stops for good
-once the reader picks a tab, unless `resume` is set. With motion off, no mark
-runs and the tabs stay put.
+under the selected tab until it does. The rotation holds while the pointer is on
+the panel, while keyboard focus is in the tabs and while they are off screen. It
+never moves the focus. It stops for good once the reader picks a tab, unless
+`resume` is set. With motion off, no mark runs and the tabs stay put.
 
 <Live name="tabs/rotating">
   <Rotating client:load />
@@ -47,7 +47,9 @@ element.style.setProperty("--tabs-interval", "4000ms");
 const stop = cycleTabs(element);
 ```
 
-`cycleTabs(element, { resume: true })` goes on from the tab the reader picks.
+`cycleTabs(element, { resume: true })` goes on from the tab the reader picks. It
+clicks the next tab. When a click on your tabs also moves the focus, pass
+`select: (index) => ...` and show that tab yourself.
 
 ## Steps
 

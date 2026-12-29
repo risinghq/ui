@@ -40,7 +40,7 @@
   "wheel": 2335,
   "orbit-picker": 851,
   "card-stack": 1989,
-  "match-list": 1989,
+  "match-list": 2541,
   "flight": 1192,
   "split-actions": 3094,
   "done-button": 2016,
@@ -54,5 +54,5 @@
   "popup": 1071,
   "toast": 3968,
   "vue-dialog": 21535,
-  "vue-form": 25376
+  "vue-form": 25418
 }

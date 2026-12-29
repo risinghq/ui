@@ -7,11 +7,17 @@
 // not be positioned. A child that a framework moves is removed and added in one
 // batch; it is still in the list when the batch arrives, so it slides.
 //
+// Slides add up: a child that moves again mid-slide gets a second slide on top
+// of the first, so it keeps its speed and never starts again from rest.
+//
 // Timing comes from the theme's tokens on the list: --duration-slow and
 // --ease-out, --stagger between children that enter together, and
-// --enter-distance, --enter-scale and --enter-blur for the movement. Nothing
-// animates under reduced motion or data-motion="off".
+// --enter-distance, --enter-scale and --enter-blur for the movement.
+// --list-enter-duration, --list-leave-duration, --list-slide-duration and
+// --list-slide-ease set one part of it alone. Nothing animates under reduced
+// motion or data-motion="off".
 
+import { milliseconds } from "./css-time.ts";
 import { motionAllowed } from "./motion.ts";
 
 export type ListMovement = "rise" | "scale" | "blur";
@@ -19,19 +25,31 @@ export type ListMovement = "rise" | "scale" | "blur";
 export type ListMotionOptions = {
   /** How a child enters and leaves, besides fading. Defaults to ["scale"]. */
   movement?: ListMovement[];
+  /** Keeps a child that enters unseen until the ones that slide or leave have
+   * cleared its place, so two never show over each other. */
+  waitForRoom?: boolean;
 };
 
 type Box = { left: number; top: number; width: number; height: number };
 
+type Clock = { duration: number; easing: string };
+
 type Timing = {
-  duration: number;
-  easing: string;
+  enter: Clock;
+  leave: Clock;
+  slide: Clock;
   stagger: number;
   /** The state a child enters from and leaves to. */
   away: Keyframe;
 };
 
 const SLIDE = "rising-flip";
+
+/** How much two boxes may still overlap, as a share of their size. A line of
+ * text does not fill its box, so its ink is clear before the box is. */
+const OVERLAP = 0.3;
+
+const FRAME = 16;
 
 /** Layout box, unaffected by a running transform. */
 function boxOf(child: HTMLElement): Box {
@@ -43,33 +61,87 @@ function boxOf(child: HTMLElement): Box {
   };
 }
 
-function milliseconds(value: string): number {
-  const n = Number.parseFloat(value);
-  if (Number.isNaN(n)) return 0;
-  return value.endsWith("ms") ? n : n * 1000;
-}
-
 function timingOf(list: HTMLElement, movement: ListMovement[]): Timing {
   const style = getComputedStyle(list);
   const read = (name: string) => style.getPropertyValue(name).trim();
+
   const away: Keyframe = { opacity: 0 };
   if (movement.includes("rise"))
     away.translate = `0 ${read("--enter-distance") || "0.75rem"}`;
   if (movement.includes("scale")) away.scale = read("--enter-scale") || "0.95";
   if (movement.includes("blur"))
     away.filter = `blur(${read("--enter-blur") || "6px"})`;
+
+  const easing = read("--ease-out") || "ease-out";
+  const lasting = (name: string) =>
+    milliseconds(read(name) || read("--duration-slow"));
+
   return {
-    duration: milliseconds(read("--duration-slow")),
-    easing: read("--ease-out") || "ease-out",
+    enter: { duration: lasting("--list-enter-duration"), easing },
+    leave: { duration: lasting("--list-leave-duration"), easing },
+    slide: {
+      duration: lasting("--list-slide-duration"),
+      easing: read("--list-slide-ease") || easing,
+    },
     stagger: milliseconds(read("--stagger")),
     away,
   };
 }
 
-/** Where a running slide shows the child now, as an offset from its box. */
+/** Where the running slides show the child now, as an offset from its box. */
 function shownOffset(child: HTMLElement): [number, number] {
   const [x = "0", y = "0"] = getComputedStyle(child).translate.split(" ");
   return [Number.parseFloat(x) || 0, Number.parseFloat(y) || 0];
+}
+
+/** How far a clock has got at each frame, from 0 to 1. */
+function progressByFrame(clock: Clock): number[] {
+  const effect = new KeyframeEffect(null, null, { ...clock, fill: "both" });
+  const probe = new Animation(effect);
+  const frames = Math.ceil(clock.duration / FRAME);
+
+  return Array.from({ length: frames + 1 }, (_, frame) => {
+    probe.currentTime = Math.min(frame * FRAME, clock.duration);
+    return effect.getComputedTiming().progress ?? 1;
+  });
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  const shared = (start: "left" | "top", size: "width" | "height") =>
+    Math.min(a[start] + a[size], b[start] + b[size]) -
+    Math.max(a[start], b[start]);
+
+  return (
+    shared("left", "width") > OVERLAP * Math.min(a.width, b.width) &&
+    shared("top", "height") > OVERLAP * Math.min(a.height, b.height)
+  );
+}
+
+/** Milliseconds until every slide has left the place of `child`. */
+function roomAfter(
+  child: HTMLElement,
+  sliding: HTMLElement[],
+  clock: Clock,
+): number {
+  const place = boxOf(child);
+  const moves = sliding.map((el) => ({
+    box: boxOf(el),
+    from: shownOffset(el),
+  }));
+  const progress = progressByFrame(clock);
+
+  const last = progress.findLastIndex((done) =>
+    moves.some(({ box, from: [x, y] }) =>
+      overlaps(place, {
+        ...box,
+        left: box.left + x * (1 - done),
+        top: box.top + y * (1 - done),
+      }),
+    ),
+  );
+  // The last frame is where everything comes to rest, so nothing is left to
+  // wait for there.
+  return last === progress.length - 1 ? 0 : (last + 1) * FRAME;
 }
 
 /** Starts animating `list`'s children. Returns the stop. */
@@ -105,11 +177,7 @@ export function listMotion(
       pointerEvents: "none",
     });
     list.append(child);
-    const exit = child.animate([{}, t.away], {
-      duration: t.duration,
-      easing: t.easing,
-      fill: "forwards",
-    });
+    const exit = child.animate([{}, t.away], { ...t.leave, fill: "forwards" });
     // Without its box, the observer takes this removal for one already done.
     const done = () => {
       boxes.delete(child);
@@ -121,15 +189,12 @@ export function listMotion(
 
   const slide = (child: HTMLElement, was: Box, t: Timing) => {
     const now = boxOf(child);
-    const [shownX, shownY] = shownOffset(child);
-    const x = was.left - now.left + shownX;
-    const y = was.top - now.top + shownY;
+    const x = was.left - now.left;
+    const y = was.top - now.top;
     if (x === 0 && y === 0) return;
-    for (const running of child.getAnimations())
-      if (running.id === SLIDE) running.cancel();
     const animation = child.animate(
       [{ translate: `${x}px ${y}px` }, { translate: "0 0" }],
-      { duration: t.duration, easing: t.easing },
+      { ...t.slide, composite: "add" },
     );
     animation.id = SLIDE;
   };
@@ -158,15 +223,24 @@ export function listMotion(
       const box = boxes.get(node);
       if (box && node.parentNode !== list) leave(node, box, t);
     }
-    for (const child of children()) {
+
+    const staying = children().filter((child) => !entering.has(child));
+    for (const child of staying) {
       const was = boxes.get(child);
-      if (was && !entering.has(child)) slide(child, was, t);
+      if (was) slide(child, was, t);
     }
+
+    const waitFor = (child: HTMLElement) =>
+      options.waitForRoom
+        ? Math.max(
+            ghosts.size > 0 ? t.leave.duration : 0,
+            roomAfter(child, staying, t.slide),
+          )
+        : 0;
     [...entering].forEach((child, i) => {
       child.animate([t.away, {}], {
-        duration: t.duration,
-        easing: t.easing,
-        delay: i * t.stagger,
+        ...t.enter,
+        delay: waitFor(child) + i * t.stagger,
         fill: "backwards",
       });
     });

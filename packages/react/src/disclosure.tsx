@@ -14,7 +14,14 @@ import {
   TabsPanel,
   TabsTab,
 } from "@ui-sdk/react/tabs";
-import type { CSSProperties, ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 /** "line" underlines the shown tab. "steps" is a column beside the panel,
  * where a line fills beside the shown step and the panels swap in a blur.
@@ -43,19 +50,13 @@ export type TabsProps = {
   orientation?: "horizontal" | "vertical";
   /**
    * Milliseconds each tab shows before the next is selected. Rotation holds
-   * on hover and keyboard focus and stops once the reader picks a tab.
+   * while the pointer is on the panel and on keyboard focus, and stops once the
+   * reader picks a tab.
    */
   interval?: number;
-  /** Goes on rotating from the tab the reader picks, once the pointer leaves. */
+  /** Goes on rotating from the tab the reader picks. */
   resume?: boolean;
 };
-
-// Two stable callbacks, since a new one restarts the rotation.
-const attachCycle = (el: HTMLDivElement | null) =>
-  el ? cycleTabs(el) : undefined;
-
-const attachResuming = (el: HTMLDivElement | null) =>
-  el ? cycleTabs(el, { resume: true }) : undefined;
 
 export function Tabs({
   items,
@@ -69,13 +70,35 @@ export function Tabs({
   resume,
 }: TabsProps) {
   const steps = variant === "steps";
-  const attach = resume ? attachResuming : attachCycle;
+  const [own, setOwn] = useState(defaultValue);
+  // The tab the reader or the rotation chose, or the first when it is gone.
+  const held = items.find((item) => item.value === own) ?? items[0];
+  const change = (picked: string | null) => {
+    if (picked !== null) setOwn(picked);
+    onValueChange?.(picked);
+  };
+  const select = (index: number) => change(items[index]!.value);
+
+  const work = useRef({ select });
+  useEffect(() => {
+    work.current = { select };
+  });
+  // Kept between renders, since a new one restarts the rotation.
+  const attach = useCallback(
+    (el: HTMLDivElement | null) =>
+      el
+        ? cycleTabs(el, {
+            resume,
+            select: (index) => work.current.select(index),
+          })
+        : undefined,
+    [resume],
+  );
 
   return (
     <BaseTabs
-      value={value}
-      defaultValue={defaultValue ?? items[0]?.value}
-      onValueChange={(v) => onValueChange?.(v)}
+      value={value ?? held?.value}
+      onValueChange={change}
       orientation={steps ? "vertical" : orientation}
       data-variant={variant === "line" ? undefined : variant}
       style={
