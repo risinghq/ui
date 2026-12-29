@@ -22,6 +22,7 @@
   "spring": 434,
   "run-card": 1754,
   "layout-motion": 1098,
+  "morph": 1681,
   "page-turn": 2762,
   "wall-calendar": 561,
   "card-fan": 747,
@@ -43,10 +44,10 @@
   "pill-slider": 1884,
   "status-picker": 2468,
   "voice-recorder": 2948,
-  "ink": 6493,
+  "ink": 6475,
   "modal": 2396,
   "popup": 1071,
   "toast": 3952,
   "vue-dialog": 21519,
-  "vue-form": 25341
+  "vue-form": 25376
 }

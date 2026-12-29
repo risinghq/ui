@@ -1,0 +1,117 @@
+/* The "icons" look of tabs: round tabs that each show an icon, of which the
+   shown one widens to tell its name. What it gains its neighbour gives, on the
+   same spring, so the row keeps its width.
+
+   --tabs-icons-height, --tabs-icons-wide, --tabs-icons-bg, --tabs-icons-color
+   (also per tab), --tabs-icons-duration and --tabs-icons-ease are public. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="tabs"][data-variant="icons"] > [data-slot="tabs-list"] {
+    --_height: var(--tabs-icons-height, 2.75rem);
+    --_wide: var(--tabs-icons-wide, 2.6);
+    justify-content: center;
+    gap: calc(var(--_height) * 0.2);
+    /* Room for the shadow and the hover, which a scroller would cut. */
+    padding: 0.75rem;
+    border: 0;
+    background: none;
+
+    & > [data-slot="tabs-tab"] {
+      display: flex;
+      align-items: center;
+      /* Icon and name stand in the middle once they fit; until then the icon
+         keeps its place and the name is cut. */
+      justify-content: safe center;
+      width: var(--_height);
+      height: var(--_height);
+      padding: 0;
+      overflow: clip;
+      border-radius: 99px;
+      background: var(--tabs-icons-bg, var(--surface-raised));
+      box-shadow: var(--shadow-1);
+      color: var(--fg);
+      white-space: nowrap;
+
+      &[data-selected] {
+        width: calc(var(--_height) * var(--_wide));
+        color: var(--tabs-icons-color, var(--accent));
+      }
+    }
+
+    [data-slot="tabs-tab-icon"] {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: var(--_height);
+      font-size: calc(var(--_height) * 0.42);
+    }
+
+    /* Takes back part of the room around the icon, and leaves as much after. */
+    [data-slot="tabs-tab-label"] {
+      flex: none;
+      max-width: calc(var(--_height) * (var(--_wide) - 0.9));
+      margin-inline: calc(var(--_height) * -0.12) calc(var(--_height) * 0.29);
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    [data-slot="tabs-tab"]:not([data-selected]) > [data-slot="tabs-tab-label"] {
+      opacity: 0;
+      filter: blur(5px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"])
+      [data-slot="tabs"][data-variant="icons"]
+      > [data-slot="tabs-list"] {
+      & > [data-slot="tabs-tab"] {
+        transition:
+          width var(--tabs-icons-duration, var(--duration-bouncy))
+            var(--tabs-icons-ease, var(--ease-bouncy)),
+          color var(--motion-enter),
+          scale var(--motion-land);
+
+        &:hover:not([data-selected]) {
+          scale: 1.08;
+        }
+
+        &:active {
+          scale: 1.12;
+        }
+      }
+
+      [data-slot="tabs-tab-label"] {
+        transition:
+          opacity var(--motion-enter),
+          filter var(--motion-enter);
+      }
+
+      /* One pass of light over the name once it has arrived. */
+      [data-selected] > [data-slot="tabs-tab-label"] {
+        mask: linear-gradient(90deg, #000 40%, rgb(0 0 0 / 0.35) 50%, #000 60%)
+          0 0 / 250% 100%;
+        animation: rising-tabs-light 900ms 300ms linear backwards;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="tabs"][data-variant="icons"]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"] {
+      border: 1px solid ButtonBorder;
+
+      &[data-selected] {
+        border-color: Highlight;
+      }
+    }
+  }
+
+  @keyframes rising-tabs-light {
+    from {
+      mask-position-x: 100%;
+    }
+  }
+}

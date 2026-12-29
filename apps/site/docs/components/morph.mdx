@@ -1,0 +1,127 @@
+---
+parts: [Morph]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Card from "../../src/solid/demos/morph/card.tsx";
+import Decide from "../../src/solid/demos/morph/decide.tsx";
+import Drill from "../../src/solid/demos/morph/drill.tsx";
+import Field from "../../src/solid/demos/morph/field.tsx";
+import Steps from "../../src/solid/demos/morph/steps.tsx";
+import Sync from "../../src/solid/demos/morph/sync.tsx";
+
+## A button that becomes a card
+
+Morph is one box with several views. Name the view to show, and the box springs
+to its size while the contents change through a blur. You write the views as
+plain markup. There is nothing to measure and no motion to write.
+
+```tsx
+<Morph
+  view={open() ? "card" : "button"}
+  views={{
+    button: () => <button onClick={() => setOpen(true)}>Open</button>,
+    card: () => <Details onClose={() => setOpen(false)} />,
+  }}
+/>
+```
+
+<Live name="morph/card">
+  <Card client:load />
+</Live>
+
+A change half-way goes on from the frame on screen. At rest the box has no size
+of its own, so it follows its contents and the page. Set its ground and its
+radius with `style` or `class`. They may differ from view to view. A transparent
+outline on the box gives it an edge in forced colours, where its ground goes. A
+plain `<button>` inside loses the browser's look, since the box is its ground.
+
+## What both views share
+
+Give an element the same `data-share` in two views and it flies from its old
+place to its new one, while the rest fades around it. Here it is the label.
+
+<Live name="morph/field">
+  <Field client:load />
+</Live>
+
+Its text and ground colours change on the way. With `carry`, both views travel
+along with the shared element instead of standing still behind it. In this menu
+the picked name becomes the way back, and the list moves with it.
+
+<Live name="morph/drill">
+  <Drill client:load />
+</Live>
+
+A shared element must be a child of its view, or of a `data-group`. Text keeps
+its proportions as it changes size, and a picture stretches to fit.
+
+## In turn
+
+The children of a view fade, not the view. With `--morph-stagger` they take
+turns. When one element wraps them, put `data-group` on it.
+
+<Live name="morph/steps">
+  <Steps client:load />
+</Live>
+
+## Side by side
+
+The box's real width moves, so what stands beside it moves along. Two in a row
+trade their space with no more work.
+
+<Live name="morph/decide">
+  <Decide client:load />
+</Live>
+
+<Live name="morph/sync">
+  <Sync client:load />
+</Live>
+
+## Keyboard and screen readers
+
+Every view stays on the page. The hidden ones are `inert`, so the keyboard and a
+screen reader pass them by. When the focus was in the view that goes, it moves
+to the first control of the view that comes. Closing on Escape is yours to add,
+as the first example does. Under reduced motion the views change at once.
+
+## Look and motion
+
+Set these on the part or on anything around it. A value that depends on the view
+shapes the move into that view.
+
+| Token              | Default             | Sets                                                   |
+| ------------------ | ------------------- | ------------------------------------------------------ |
+| `--morph-duration` | `--duration-bouncy` | Until the box is still                                 |
+| `--morph-ease`     | `--ease-bouncy`     | How it moves                                           |
+| `--morph-x`        | `0.5`               | Where the views meet: `0` at the start, `1` at the end |
+| `--morph-y`        | `0.5`               | The same from top to bottom                            |
+| `--morph-in`       | `260ms`             | How long the new contents take to come                 |
+| `--morph-delay`    | `60ms`              | What they wait first                                   |
+| `--morph-out`      | `160ms`             | How long the old contents take to go                   |
+| `--morph-stagger`  | `0ms`               | What each child waits after the one before it          |
+| `--morph-blur`     | `6px`               | The blur of what comes and goes                        |
+| `--morph-rise`     | `0`                 | How far below its place a child starts                 |
+| `--morph-scale`    | `1`                 | The size it starts at                                  |
+| `--morph-press`    | `1`                 | The size of the box while pressed                      |
+| `--morph-overflow` | `clip`              | `visible` lets the contents show outside a moving box  |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).
+
+## Without a framework
+
+```html
+<div data-slot="morph" data-view="button">
+  <div data-slot="morph-view" data-name="button" data-active>…</div>
+  <div data-slot="morph-view" data-name="card" inert>…</div>
+</div>
+```
+
+```ts
+import { morph } from "@risinghq/ui/morph";
+
+const stop = morph(element);
+```
+
+To change the view, move `data-active` and `inert`, then set `data-view`.

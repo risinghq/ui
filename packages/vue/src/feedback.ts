@@ -151,16 +151,27 @@ export const SuccessCheck = component<SuccessCheckProps>((props) => {
 });
 
 export type ShimmerProps = {
+  /** One pass of light as the text comes in, and then plain text. */
+  once?: boolean;
   class?: string;
   children: Child;
 };
 
 /** Text with a light sweeping across it, for work still running. */
-export const Shimmer = component<ShimmerProps>((props, { slots }) => {
-  return h("span", { "data-slot": "shimmer", class: props.class }, [
-    slots.default?.(),
-  ]);
-});
+export const Shimmer = component<ShimmerProps>(
+  (props, { slots }) => {
+    return h(
+      "span",
+      {
+        "data-slot": "shimmer",
+        "data-once": props.once ? "" : undefined,
+        class: props.class,
+      },
+      [slots.default?.()],
+    );
+  },
+  ["once"],
+);
 
 export type StreamTextProps = {
   /** The text so far. Each growth fades in as its own chunk. */

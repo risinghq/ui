@@ -1,5 +1,6 @@
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/tabs/basic.tsx";
+import Icons from "../../src/solid/demos/tabs/icons.tsx";
 import Rotating from "../../src/solid/demos/tabs/rotating.tsx";
 import Steps from "../../src/solid/demos/tabs/steps.tsx";
 import Tuned from "../../src/solid/demos/tabs/tuned.tsx";
@@ -86,3 +87,22 @@ the panels change at once.
 
 `--tab-size`, `--tabs-gap`, `--tabs-list-size` and `--tabs-column-gap` work here
 too. The panel and the list are equally wide until `--tabs-list-size` is set.
+
+## Icons
+
+With `variant="icons"`, each tab is a round icon and the shown one widens to
+tell its name. Its neighbour gives the space, so the row keeps its width. Give
+every item an `icon` and a short label.
+
+<Live name="tabs/icons">
+  <Icons client:load />
+</Live>
+
+| Token                   | Default             | Sets                                     |
+| ----------------------- | ------------------- | ---------------------------------------- |
+| `--tabs-icons-height`   | `2.75rem`           | The tabs' height. Every size follows it. |
+| `--tabs-icons-wide`     | `2.6`               | The width of the shown tab, in heights.  |
+| `--tabs-icons-bg`       | `--surface-raised`  | The tabs' ground.                        |
+| `--tabs-icons-color`    | `--accent`          | The shown tab's icon and name.           |
+| `--tabs-icons-duration` | `--duration-bouncy` | Until the widths are still.              |
+| `--tabs-icons-ease`     | `--ease-bouncy`     | How they change.                         |
