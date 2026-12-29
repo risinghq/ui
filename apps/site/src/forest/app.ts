@@ -1,7 +1,8 @@
 import { space } from "@risinghq/ui/space";
 
 import { atlas, type District } from "./atlas.ts";
-import { neighbourhood, specimen } from "./model.ts";
+import { neighbourhood } from "./model.ts";
+import { nursery } from "./specimen.ts";
 
 const root = document.querySelector<HTMLElement>(".space-view")!;
 const canvas = root.querySelector("canvas")!;
@@ -23,6 +24,7 @@ async function start() {
     return;
   }
   const view = viewer;
+  const specimen = nursery(view.render);
   const city = await atlas();
   select.replaceChildren(...city.zones.map(([name]) => new Option(name)));
   let data: District;

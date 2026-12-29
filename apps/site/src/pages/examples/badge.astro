@@ -2,32 +2,11 @@
 import Base from "../../layouts/Base.astro";
 import "@risinghq/ui/theme/space.css";
 ---
-<Base title="Studio pass · Model study" context="app" example>
-  <main class="space-view">
-    <header>
-      <strong>Studio <span>/ Model studies</span></strong>
-      <a href="/examples/forest/">Urban forest ↗</a>
-    </header>
-
-    <section>
-      <canvas aria-label="A studio pass on a strap. Drag the pass and release it."></canvas>
-      <article>
-        <small>01 / Object study</small>
-        <h1>Studio pass</h1>
-        <p>Drag the pass and let go.</p>
-      </article>
-    </section>
-
-    <nav aria-label="Pass controls">
-      <button id="swing">Swing</button>
-      <button id="colour">Change colour</button>
-      <button id="reset">Reset view</button>
-    </nav>
-
-    <footer>
-      <span>Drag the background to orbit</span>
-      <a href="https://vercel.com/blog/building-an-interactive-3d-event-badge-with-react-three-fiber">Inspired by Vercel’s event badge</a>
-    </footer>
+<Base title="Ship 24 · Interactive badge" context="app" example>
+  <main class="space-stage">
+    <canvas aria-label="Vercel Ship 24 badge. Drag and release to swing, or press Space to replay the drop." tabindex="0"></canvas>
+    <p role="status">Loading badge…</p>
+    <a href="https://vercel.com/blog/building-an-interactive-3d-event-badge-with-react-three-fiber">Model and strap by Vercel</a>
   </main>
   <script>
     import "../../badge.ts"
