@@ -1,8 +1,9 @@
 // The shape of a written line: an even, smoothed centre line with a width at
 // each place, filled as one outline.
 //
-// Lengths here are screen pixels at the zoom the stroke was written at, since
-// the hand shakes by pixels and not by sheet units.
+// The hand shakes by screen pixels, so smoothing counts in pixels at the zoom the
+// stroke was written at. Widths count in sheet units, so every line on a sheet
+// has the same weight.
 
 import {
   boundsAround,
@@ -15,22 +16,22 @@ import {
 export type InkSpot = [x: number, y: number, radius: number];
 
 const PEN_WIDTH = 2.4;
-const LIGHTEST = 0.4;
+const LIGHTEST = 0.6;
 /** A dot is wider than a line, or it reads as a speck. */
 const DOT_GROWTH = 1.35;
+const TAPER = 5;
+const TIP = 0.7;
 
 const STEP = 2;
 /** How far along the line a shake is averaged out. */
-const SMOOTHING = 4.5;
-const TAPER = 7;
-const TIP = 0.5;
+const SMOOTHING = 9;
+/** How many steps to each side show a corner, and how far it must turn. */
+const CORNER_REACH = 4;
+const CORNER_TURN = (115 * Math.PI) / 180;
+/** The most a straight line bends in a shaky hand, as a share of its length. */
+const STRAIGHT_BEND = 0.03;
 /** A sharper turn between two spots splits the outline, so it never folds. */
 const SPLIT_COSINE = Math.cos(Math.PI / 5);
-
-const WEIGHTS = Array.from(
-  { length: Math.ceil((2.5 * SMOOTHING) / STEP) + 1 },
-  (_, i) => Math.exp(-((i * STEP) ** 2) / (2 * SMOOTHING ** 2)),
-);
 
 const radiusAt = (pressure: number) =>
   (PEN_WIDTH / 2) * (LIGHTEST + 2 * (1 - LIGHTEST) * pressure);
@@ -112,21 +113,114 @@ function spaceEvenly(line: InkPoint[], step: number): InkPoint[] {
   return even;
 }
 
-/** Averages each point with as many neighbours on one side as on the other, so
- * the ends stay under the hand. */
-function smooth(line: InkPoint[]): InkPoint[] {
-  return line.map((point, i) => {
-    const reach = Math.min(i, line.length - 1 - i, WEIGHTS.length - 1);
-    const sum: InkPoint = [...point];
-    let weight = 1;
-    for (let k = 1; k <= reach; k++) {
-      const share = WEIGHTS[k]!;
-      weight += 2 * share;
-      for (const axis of [0, 1, 2] as const)
-        sum[axis] += share * (line[i - k]![axis] + line[i + k]![axis]);
-    }
-    return [sum[0] / weight, sum[1] / weight, sum[2] / weight];
+/** How far the line turns at a place, looking a little way to each side. */
+function turnAt(line: InkPoint[], i: number): number {
+  const before = line[i - CORNER_REACH];
+  const after = line[i + CORNER_REACH];
+  if (!before || !after) return 0;
+
+  const [x, y] = line[i]!;
+  const inX = x - before[0];
+  const inY = y - before[1];
+  const outX = after[0] - x;
+  const outY = after[1] - y;
+  return Math.abs(Math.atan2(inX * outY - inY * outX, inX * outX + inY * outY));
+}
+
+/** Where the hand turned back on purpose, as at the top of a 1. */
+function cornersOf(line: InkPoint[]): number[] {
+  const turns = line.map((_, i) => turnAt(line, i));
+
+  return turns.flatMap((turn, i) => {
+    const near = turns.slice(
+      Math.max(0, i - CORNER_REACH),
+      i + CORNER_REACH + 1,
+    );
+    const isSharpest =
+      turn === Math.max(...near) && turns.indexOf(turn, i - CORNER_REACH) === i;
+    return turn > CORNER_TURN && isSharpest ? [i] : [];
   });
+}
+
+/** Averages each point with its neighbours. Past an end the line goes on
+ * turned half round, which keeps the end where it is. */
+function average(line: InkPoint[], weights: number[]): InkPoint[] {
+  const last = line.length - 1;
+  const mirror = (end: number, i: number, axis: 0 | 1 | 2) =>
+    2 * line[end]![axis] -
+    line[Math.min(last, Math.max(0, 2 * end - i))]![axis];
+  const at = (i: number, axis: 0 | 1 | 2) =>
+    i < 0
+      ? mirror(0, i, axis)
+      : i > last
+        ? mirror(last, i, axis)
+        : line[i]![axis];
+  const total = weights.reduce(
+    (sum, weight, k) => sum + (k ? 2 : 1) * weight,
+    0,
+  );
+
+  return line.map((point, i) => {
+    const sum: InkPoint = [...point];
+    for (let k = 1; k < weights.length; k++)
+      for (const axis of [0, 1, 2] as const)
+        sum[axis] += weights[k]! * (at(i - k, axis) + at(i + k, axis));
+    return [sum[0] / total, sum[1] / total, sum[2] / total];
+  });
+}
+
+/** Takes out the shake. An average alone would also shrink every small loop, so
+ * what it takes away is averaged too and given back. */
+function steady(line: InkPoint[]): InkPoint[] {
+  const smoothing = Math.min(SMOOTHING, ((line.length - 1) * STEP) / 8);
+  if (smoothing < STEP / 2) return line;
+
+  const weights = Array.from(
+    { length: Math.ceil((2.5 * smoothing) / STEP) + 1 },
+    (_, k) => Math.exp(-((k * STEP) ** 2) / (2 * smoothing ** 2)),
+  );
+  const once = average(line, weights);
+  const twice = average(once, weights);
+  return line.map((point, i) => {
+    if (i === 0 || i === line.length - 1) return point;
+    const giveBack = (axis: 0 | 1 | 2) => 2 * once[i]![axis] - twice[i]![axis];
+    return [giveBack(0), giveBack(1), giveBack(2)];
+  });
+}
+
+/** Lays a piece that was meant to be straight on its ruler, such as the bar of a
+ * fraction. The pull fades as the bend grows, so a line never jumps. */
+function straighten(line: InkPoint[]): InkPoint[] {
+  const from = line[0]!;
+  const to = line.at(-1)!;
+  const width = distance(from, to);
+  if (!width) return line;
+
+  const dx = (to[0] - from[0]) / width;
+  const dy = (to[1] - from[1]) / width;
+  const offsets = line.map(([x, y]) => (x - from[0]) * dy - (y - from[1]) * dx);
+  const bend = Math.max(...offsets.map(Math.abs));
+  const allowed = width * STRAIGHT_BEND;
+  const pull = Math.min(1, Math.max(0, 2 - bend / allowed));
+
+  return line.map(([x, y, pressure], i) => [
+    x - offsets[i]! * dy * pull,
+    y + offsets[i]! * dx * pull,
+    pressure,
+  ]);
+}
+
+/** Steadies each piece between two corners by itself, so corners stay sharp. */
+function smooth(line: InkPoint[]): InkPoint[] {
+  const ends = [...cornersOf(line), line.length - 1];
+  let start = 0;
+
+  const pieces = ends.map((end) => {
+    const piece = straighten(steady(line.slice(start, end + 1)));
+    start = end;
+    return piece;
+  });
+  return pieces.flatMap((piece, i) => (i ? piece.slice(1) : piece));
 }
 
 /** The middle of the written line, or one spot for a dot. */
@@ -134,17 +228,18 @@ export function centreLine({ points, zoom = 1 }: InkStroke): InkSpot[] {
   const step = STEP / zoom;
   const even = spaceEvenly(curveThrough(points, step), step);
   const last = even.length - 1;
-  const gap = distance(even[0]!, even[1]!) * zoom;
+  const gap = distance(even[0]!, even[1]!);
 
-  if (last === 1 && gap < STEP) {
+  if (last === 1 && gap < step) {
     const [x, y, pressure] = points[0]!;
-    return [[x, y, (radiusAt(pressure) * DOT_GROWTH) / zoom]];
+    return [[x, y, radiusAt(pressure) * DOT_GROWTH]];
   }
 
+  const taper = Math.min(TAPER, (last * gap) / 6);
   return smooth(even).map(([x, y, pressure], i) => {
-    const toTip = Math.min(1, (Math.min(i, last - i) * gap) / TAPER);
-    const taper = TIP + (1 - TIP) * toTip * (2 - toTip);
-    return [x, y, (radiusAt(pressure) * taper) / zoom];
+    const toTip = Math.min(1, (Math.min(i, last - i) * gap) / taper);
+    const share = TIP + (1 - TIP) * toTip * (2 - toTip);
+    return [x, y, radiusAt(pressure) * share];
   });
 }
 
