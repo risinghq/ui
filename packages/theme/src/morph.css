@@ -72,6 +72,14 @@
       filter: blur(var(--morph-out-blur, var(--morph-blur, 6px)));
     }
 
+    /* What comes after the last shared element steps aside for the new view. */
+    [data-morphing]
+      > [data-slot="morph-view"]:not([data-active])
+      [data-flying]
+      ~ &:not([data-flying], :has(~ [data-flying])) {
+      translate: 0 var(--morph-part, var(--morph-rise, 0));
+    }
+
     [data-slot="morph-view"]:not([data-active]) &[data-flying] {
       filter: none;
       scale: none;

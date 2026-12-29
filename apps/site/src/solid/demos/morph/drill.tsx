@@ -32,6 +32,12 @@ const row = {
 
 export default function Drill() {
   const [at, setAt] = createSignal("Menu");
+  const [deeper, setDeeper] = createSignal(true);
+
+  function go(name: string) {
+    setDeeper(parentOf(name) === at());
+    setAt(name);
+  }
 
   const draw = (name: string) => () => (
     <div data-group>
@@ -47,7 +53,7 @@ export default function Drill() {
               "margin-inline-start": `${depth()}rem`,
               color: "var(--fg-muted)",
             }}
-            onClick={() => setAt(parentOf(parent)!)}
+            onClick={() => go(parentOf(parent)!)}
           >
             <Icon
               icon={CornerUpLeft}
@@ -66,7 +72,7 @@ export default function Drill() {
               ...row,
               "margin-inline-start": `${wayTo(name).length}rem`,
             }}
-            onClick={() => inside[item] && setAt(item)}
+            onClick={() => inside[item] && go(item)}
           >
             {item}
           </Button>
@@ -93,6 +99,7 @@ export default function Drill() {
           "--morph-x": "0",
           "--morph-out": "300ms",
           "--morph-out-blur": "0px",
+          "--morph-part": deeper() ? "9rem" : "0rem",
           "--morph-overflow": "visible",
         }}
         views={Object.fromEntries(

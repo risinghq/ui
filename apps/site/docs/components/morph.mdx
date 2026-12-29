@@ -49,7 +49,8 @@ Its text and ground colours change on the way. With `carry`, both views travel
 along with the shared element instead of standing still behind it. In this menu
 the picked name becomes the way back, and the list moves with it. When the views
 share several elements they follow the last one, and the others cross to their
-own places: go two levels down to see it.
+own places: go two levels down to see it. `--morph-part` moves the rows below
+the picked one out of the way of the new ones.
 
 <Live name="morph/drill">
   <Drill client:load />
@@ -105,6 +106,7 @@ shapes the move into that view.
 | `--morph-blur`     | `6px`               | The blur of what comes and goes                        |
 | `--morph-out-blur` | `--morph-blur`      | The blur of what goes: `0px` lets it leave sharp       |
 | `--morph-rise`     | `0`                 | How far below its place a child starts                 |
+| `--morph-part`     | `--morph-rise`      | How far what follows the shared element steps aside    |
 | `--morph-scale`    | `1`                 | The size it starts at                                  |
 | `--morph-press`    | `1`                 | The size of the box while pressed                      |
 | `--morph-overflow` | `clip`              | `visible` lets the contents show outside a moving box  |
