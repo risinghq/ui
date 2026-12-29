@@ -262,6 +262,11 @@ export const NAV: Group[] = [
         ["file-drop", "File drop", "Files dropped on a zone or picked."],
         ["flow", "Flow", "An editable canvas of nodes and connections."],
         ["hover-card", "Hover card", "A preview that opens on hover or focus."],
+        [
+          "hover-preview",
+          "Hover preview",
+          "Items with one picture card that glides to the one under the pointer.",
+        ],
         ["icon", "Icon", "A stroke icon at the size and colour of its text."],
         ["ink", "Ink", "A sheet to write on by hand, with a pen or a finger."],
         ["kbd", "Kbd", "The keys to press, in keycaps."],
@@ -300,6 +305,7 @@ export const NAV: Group[] = [
           "A site's main links, grouped into panels that open from triggers.",
         ],
         ["note", "Note", "A callout with an optional title, in any tone."],
+        ["notebook", "Notebook", "An open book whose pages turn."],
         [
           "number-field",
           "Number field",
@@ -407,8 +413,18 @@ export const NAV: Group[] = [
           "Theme select",
           "The reader's theme, colour scheme and size context.",
         ],
+        [
+          "tick-slider",
+          "Tick slider",
+          "A ruler to drag or throw under a needle that shows the value.",
+        ],
         ["time-field", "Time field", "A time typed by hour and minute."],
         ["timeline", "Timeline", "Events in order."],
+        [
+          "title-bar",
+          "Title bar",
+          "A bar with a title whose last button parts into actions.",
+        ],
         ["toast", "Toast", "A short message in the corner of the window."],
         ["toggle", "Toggle", "Buttons that stay pressed."],
         ["tooltip", "Tooltip", "A hint on hover or focus."],

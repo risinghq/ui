@@ -1,0 +1,51 @@
+---
+parts: [Notebook]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/notebook/basic.tsx";
+
+## Pages that turn
+
+Press a page or swipe across the book. The leaf turns around the spine, and the
+pages under it show through.
+
+<Live name="notebook/basic">
+  <Basic client:load />
+</Live>
+
+`pages` draws each page, two for each opening. An odd number gets an empty last
+page. The next leaf can turn while the last one still falls.
+
+`onSpreadChange` gets the pair of pages that is open, counted from 0. Pass it
+back as `spread` to hold the place yourself.
+
+A link, a button or a field on a page keeps its own presses.
+
+## Keyboard and screen readers
+
+Two buttons turn the pages. They show at the sides once the Tab key reaches
+them, and the arrow keys work from there. A screen reader hears which pages are
+open, and reaches only those. Set `status`, `previousLabel` and `nextLabel` for
+another language. Under reduced motion the pages change in place.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                 | Default                          | Sets                                           |
+| --------------------- | -------------------------------- | ---------------------------------------------- |
+| `--notebook-width`    | `20rem`                          | The book's width. Every size below follows it. |
+| `--notebook-size`     | 4.4% of width                    | The text size on the pages                     |
+| `--notebook-radius`   | 9% of width                      | The corners                                    |
+| `--notebook-tilt`     | `-9.5deg`                        | How far the pages lean                         |
+| `--notebook-paper`    | `--surface-raised`               | The pages                                      |
+| `--notebook-fg`       | `--fg`                           | Their text                                     |
+| `--notebook-shade`    | Black, 12%, or 35% in dark       | The shade at the spine                         |
+| `--notebook-cover`    | 9% of `--fg`, or 22% in dark     | The cover under the pages                      |
+| `--notebook-ribbon`   | 35% of `--fg`                    | The ribbon                                     |
+| `--notebook-shadow`   | A soft shadow                    | The cover's shadow                             |
+| `--notebook-duration` | `450ms`                          | How long a leaf takes to turn                  |
+| `--notebook-ease`     | `cubic-bezier(0.4, 0.7, 0.2, 1)` | How it turns                                   |
+| `--notebook-depth`    | 1.35 of width                    | How near the eye is. Less makes a leaf loom.   |
+| `--notebook-sheer`    | `0.28`                           | How much shows through a leaf that is up       |

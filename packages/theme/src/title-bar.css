@@ -1,0 +1,297 @@
+/* The look of TitleBar. @risinghq/ui/title-bar sets data-state="open" on the
+   root, and draws the round grounds and the necks between them on every frame.
+   --rising-title-bar-open goes from 0 to 1 on a spring, and everything moves
+   and fades from it.
+
+   Sizes are parts of the bar's height, so one token scales the whole. A site
+   sets the --title-bar-* tokens on the part or on anything around it. The
+   rules read them through the --_ names, which hold the defaults. */
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-title-bar-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="title-bar"] {
+    /* A spring of 476 ms with a bounce of 0.39. */
+    --_time: var(--title-bar-duration, 752ms);
+    --_ease: var(
+      --title-bar-ease,
+      linear(
+        0,
+        0.062,
+        0.209,
+        0.392,
+        0.577,
+        0.742,
+        0.875,
+        0.973,
+        1.037,
+        1.074,
+        1.088,
+        1.087,
+        1.076,
+        1.061,
+        1.044,
+        1.028,
+        1.015,
+        1.005,
+        0.999,
+        0.994,
+        0.992,
+        0.992,
+        0.993,
+        0.994,
+        0.996,
+        0.997,
+        1
+      )
+    );
+    --_open: var(--rising-title-bar-open);
+    --_shut: clamp(0, 1 - var(--_open) * 1.25, 1);
+    --_height: var(--title-bar-height, 3.75rem);
+    --_round: calc(var(--_height) * 0.78);
+    --_inset: calc(var(--_height) * 0.11);
+    --_blur: var(--title-bar-blur, calc(var(--_height) * 0.09));
+    --_bg: var(--title-bar-bg, var(--surface));
+    --_edge: var(--title-bar-edge, var(--border));
+    --_button: var(
+      --title-bar-button,
+      color-mix(in oklch, var(--fg) 2.5%, var(--surface))
+    );
+    /* Where the picture is while closed and open, from the start. */
+    --_from: calc(var(--_height) * 0.3);
+    --_to: calc(var(--_height) * 0.3);
+    --_way: 1;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    column-gap: calc(var(--_height) * 0.17);
+    box-sizing: border-box;
+    inline-size: var(--title-bar-width, 21.6rem);
+    max-inline-size: 100%;
+    block-size: var(--_height);
+    border-radius: calc(var(--_height) / 2);
+    background: var(--_bg);
+    box-shadow: inset 0 0 0 1px var(--_edge);
+    color: var(--title-bar-fg, var(--fg));
+    transition: --rising-title-bar-open var(--_time) var(--_ease);
+
+    &[data-state="open"] {
+      --rising-title-bar-open: 1;
+    }
+
+    &:has(> [data-slot="title-bar-back"]) {
+      --_from: calc(var(--_height) * 1.18);
+    }
+
+    &:dir(rtl) {
+      --_way: -1;
+    }
+
+    & > button {
+      position: absolute;
+      inset-block-start: var(--_inset);
+      display: grid;
+      place-items: center;
+      inline-size: var(--_round);
+      block-size: var(--_round);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+
+      & svg {
+        inline-size: calc(var(--_height) * 0.36);
+        block-size: calc(var(--_height) * 0.36);
+      }
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: var(--fg);
+        opacity: 0;
+        transition: opacity 160ms;
+      }
+
+      &:focus-visible {
+        box-shadow: var(--focus-ring);
+      }
+    }
+
+    @media (hover: hover) {
+      & > button:hover::before {
+        opacity: 0.08;
+      }
+    }
+
+    & > button:active::before {
+      opacity: 0.12;
+    }
+  }
+
+  /* The path is drawn around the middle line, and lies under every button. */
+  [data-slot="title-bar-picture"] {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: 1px;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Each pair is drawn with its neck. The edges lie under all the grounds, so
+     no edge runs through a ground beside it. */
+  [data-slot="title-bar-edge"] {
+    fill: none;
+    stroke: var(--_edge);
+    stroke-width: 2px;
+  }
+
+  [data-slot="title-bar-ground"] {
+    fill: var(--_button);
+  }
+
+  [data-slot="title-bar"] > [data-slot="title-bar-back"] {
+    inset-inline-start: var(--_inset);
+    background: var(--_button);
+    box-shadow: 0 0 0 1px var(--_edge);
+    opacity: var(--_shut);
+    filter: blur(calc(var(--_blur) * (1 - var(--_shut))));
+
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+
+    & > svg {
+      scale: var(--_way) 1;
+    }
+  }
+
+  [data-slot="title-bar-subject"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--_from) calc(var(--_height) * 1.05);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--_height) * 0.18);
+    translate: calc((var(--_to) - var(--_from)) * var(--_open) * var(--_way));
+    pointer-events: none;
+  }
+
+  [data-slot="title-bar-cover"] {
+    flex: none;
+    inline-size: calc(var(--_height) * 0.64);
+    block-size: calc(var(--_height) * 0.64);
+    overflow: hidden;
+    border-radius: var(--title-bar-cover-radius, calc(var(--_height) * 0.12));
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+    rotate: calc(var(--title-bar-tilt, -5deg) * var(--_way));
+
+    & > * {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+  }
+
+  [data-slot="title-bar-text"] {
+    display: grid;
+    min-inline-size: 0;
+    line-height: 1.25;
+    opacity: var(--_shut);
+    filter: blur(calc(var(--_blur) * (1 - var(--_shut))));
+
+    & > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  [data-slot="title-bar-title"] {
+    font-size: var(--title-bar-size, calc(var(--_height) * 0.28));
+    font-weight: var(--title-bar-weight, 600);
+  }
+
+  [data-slot="title-bar-detail"] {
+    color: var(--fg-muted);
+    font-size: calc(var(--title-bar-size, calc(var(--_height) * 0.28)) * 0.88);
+  }
+
+  /* --place counts from the button they come out of, which is 0. */
+  [data-slot="title-bar"] > [data-slot="title-bar-action"] {
+    --_seen: clamp(0, var(--_open) * 1.5 - 0.35, 1);
+    inset-inline-end: calc(
+      var(--_inset) + var(--place) * var(--_height) * 0.95
+    );
+    translate: calc(
+      (1 - var(--_open)) * var(--place) * var(--_height) * 0.95 * var(--_way)
+    );
+    scale: calc(0.35 + 0.65 * clamp(0, var(--_open), 1));
+
+    & > svg {
+      opacity: var(--_seen);
+      filter: blur(calc(var(--_blur) * (1 - var(--_seen))));
+    }
+
+    [data-slot="title-bar"]:not([data-state="open"]) > & {
+      pointer-events: none;
+    }
+  }
+
+  [data-slot="title-bar"] > [data-slot="title-bar-more"] {
+    --_cross: clamp(0, var(--_open) * 2 - 0.8, 1);
+    --_dots: clamp(0, 1 - var(--_open) * 2, 1);
+    inset-inline-end: var(--_inset);
+
+    & > svg {
+      grid-area: 1 / 1;
+      opacity: var(--_dots);
+      filter: blur(calc(var(--_blur) * (1 - var(--_dots))));
+    }
+
+    & > svg + svg {
+      opacity: var(--_cross);
+      filter: blur(calc(var(--_blur) * (1 - var(--_cross))));
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="title-bar"] {
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="title-bar"] {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="title-bar"] {
+      --_edge: ButtonText;
+      --_button: ButtonFace;
+      border: 1px solid ButtonText;
+
+      & > button:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  }
+}

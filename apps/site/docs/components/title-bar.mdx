@@ -1,0 +1,50 @@
+---
+parts: [TitleBar]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/title-bar/basic.tsx";
+
+## A title that gives way to its actions
+
+The last button parts into the actions. The title fades, and the picture slides
+to the start, so it still says what the actions are for.
+
+<Live name="title-bar/basic">
+  <Basic client:load />
+</Live>
+
+`onSelect` gets the `value` of the action pressed. The bar stays open, for one
+more. `onBack` shows the way back, and `picture` the picture; both can be left
+out.
+
+Give it up to three actions. For more, or for actions that need their name seen,
+use a [menu](/components/menu/).
+
+## Keyboard and screen readers
+
+The last button says whether the actions are shown. They come before it in the
+order of the Tab key, and Escape hides them and returns the focus to it. What is
+out of view is out of reach. Under reduced motion the bar changes in place.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                      | Default               | Sets                                             |
+| -------------------------- | --------------------- | ------------------------------------------------ |
+| `--title-bar-height`       | `3.75rem`             | The bar's height. Every size below follows it.   |
+| `--title-bar-width`        | `21.6rem`             | The width, at most that of its place             |
+| `--title-bar-size`         | 0.28 of height        | The title's text size                            |
+| `--title-bar-bg`           | `--surface`           | The bar                                          |
+| `--title-bar-fg`           | `--fg`                | The title and the icons                          |
+| `--title-bar-edge`         | `--border`            | The edge of the bar and of the buttons           |
+| `--title-bar-button`       | 2.5% of `--fg`        | The ground of the buttons                        |
+| `--title-bar-tilt`         | `-5deg`               | How far the picture leans                        |
+| `--title-bar-cover-radius` | 0.12 of height        | The picture's corners                            |
+| `--title-bar-duration`     | `752ms`               | How long the bar takes to change                 |
+| `--title-bar-ease`         | A spring, bounce 0.39 | How it changes                                   |
+| `--title-bar-blur`         | 0.09 of height        | The blur of what comes and goes. `0px` for none. |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).
