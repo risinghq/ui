@@ -1,0 +1,190 @@
+/* The look of MatchList. The field and the rows share one line, the axis. What
+   stands before a match hangs to the left of it, out of flow, so the match is
+   on the axis with no measuring. The band holds the query itself, unseen, which
+   makes it as wide as the match. It lies over the names and turns their colours
+   round, so a letter changes exactly where the band crosses it. It blends with
+   what is behind the list, so the list must not be isolated from that.
+
+   @risinghq/ui/match-list moves the names and the band when the match changes. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="match-list"] {
+    --match-list-duration: var(--duration-slow);
+    --_axis: var(--match-list-axis, 38%);
+    --_row: var(--match-list-row, 2.25rem);
+    --_field: var(--match-list-field, 3.5rem);
+    --_edge: 0.1875rem;
+    position: relative;
+    display: block;
+    font-size: var(--match-list-size, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: var(--_row);
+    overflow-x: clip;
+  }
+
+  [data-slot="match-list-field"] {
+    display: block;
+    height: var(--_field);
+    border-block-end: 1px solid var(--match-list-line, var(--border));
+  }
+
+  [data-slot="match-list-prompt"],
+  [data-slot="match-list-count"],
+  [data-slot="match-list-detail"] {
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+
+  [data-slot="match-list-prompt"],
+  [data-slot="match-list-count"] {
+    position: absolute;
+    inset-block-start: 0;
+    line-height: var(--_field);
+    color: var(--fg-muted);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  [data-slot="match-list-prompt"] {
+    inset-inline-end: calc(100% - var(--_axis) + 0.625rem);
+  }
+
+  [data-slot="match-list-count"] {
+    inset-inline-end: 0;
+  }
+
+  [data-slot="match-list-input"] {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--_axis) 6rem;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--fg);
+    caret-color: var(--accent);
+    font: inherit;
+    letter-spacing: inherit;
+
+    &::placeholder {
+      color: var(--fg-subtle);
+      opacity: 1;
+    }
+  }
+
+  /* The field is one line across the part, so its focus shows on that line. */
+  [data-slot="match-list-field"]:focus-within {
+    border-block-end: 2px solid var(--match-list-focus, var(--accent));
+  }
+
+  [data-slot="match-list-band"] {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--_axis) - var(--_edge));
+    height: calc(var(--_field) + var(--match-list-shown) * var(--_row));
+    padding-inline: var(--_edge);
+    overflow: clip;
+    background: var(--match-list-band, #fff);
+    mix-blend-mode: difference;
+    color: transparent;
+    white-space: pre;
+    pointer-events: none;
+
+    /* A thin line before anything is typed. */
+    &:empty {
+      width: 2px;
+      padding: 0;
+    }
+  }
+
+  [data-slot="match-list-rows"] {
+    position: relative;
+    /* As tall as the full list, so that what follows stays where it is. */
+    min-height: calc(var(--match-list-limit) * var(--_row));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot="match-list-row"] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--_row);
+    padding-inline-start: var(--_axis);
+    color: var(--fg-muted);
+    cursor: pointer;
+
+    &[aria-selected="true"] {
+      color: var(--fg);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--fg);
+      }
+    }
+  }
+
+  /* A name that no longer matches goes at once, or it lies over the next one. */
+  [data-slot="match-list-row"][inert] {
+    visibility: hidden;
+  }
+
+  [data-slot="match-list-label"] {
+    position: relative;
+    white-space: pre;
+  }
+
+  [data-slot="match-list-before"] {
+    position: absolute;
+    inset-inline-end: 100%;
+  }
+
+  [data-slot="match-list-hit"] {
+    background: none;
+    color: var(--fg);
+  }
+
+  [data-slot="match-list-detail"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) {
+      [data-slot="match-list-band"] {
+        transition: height var(--match-list-duration) var(--ease-out);
+      }
+
+      [data-slot="match-list-row"] {
+        transition: color var(--motion-feedback);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* The browser paints a plate behind forced text, over a band behind it, so
+       each match carries its own colour here. */
+    [data-slot="match-list-band"] {
+      display: none;
+    }
+
+    [data-slot="match-list-hit"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    [data-slot="match-list-row"][aria-selected="true"] {
+      outline: 1px solid Highlight;
+    }
+  }
+}

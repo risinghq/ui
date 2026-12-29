@@ -1,0 +1,43 @@
+---
+parts: []
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/flight/basic.tsx";
+
+## Example
+
+What was picked flies to the place it goes to, so the eye follows it into the
+list, the basket or the picture. Add the foods to the bag.
+
+<Live name="flight/basic">
+  <Basic client:load />
+</Live>
+
+## Import
+
+```tsx
+import { flight } from "@risinghq/ui/flight";
+
+function add(event: MouseEvent) {
+  addToBag(item);
+  void flight(event.currentTarget, () => slotOf(item));
+}
+```
+
+Change the state first, then call `flight` in the same event. The target can be
+a function: it is read after the page has drawn the change. A copy of the first
+element flies over everything, dialogs included, while the target stays hidden.
+It gives a small bounce when it is hit. The call resolves then.
+
+| Option     | Default | Sets                                                          |
+| ---------- | ------- | ------------------------------------------------------------- |
+| `duration` | `520`   | The flight, in ms                                             |
+| `delay`    | `0`     | How long it waits, in ms. Give several in a row 60 ms each.   |
+| `arc`      | `0.25`  | How high it goes, as a part of the distance. Negative is low. |
+| `hide`     | `true`  | Hides the target until the copy lands                         |
+| `land`     | `1.12`  | The size the target bounces from. `1` for no bounce.          |
+
+With motion off nothing flies and the target is there at once. The page is right
+either way, since the function moves only a copy. The copy is hidden from screen
+readers, so say what was added in text.

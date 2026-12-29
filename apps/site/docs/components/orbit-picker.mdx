@@ -1,0 +1,46 @@
+---
+parts: [OrbitPicker]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/orbit-picker/basic.tsx";
+
+## Example
+
+The choices circle the chosen one. Press another, and the two trade places while
+the rest keep turning.
+
+<Live name="orbit-picker/basic">
+  <Basic client:load />
+</Live>
+
+Each option has a `value`, a `label` and a `content` that fills the item. An
+`<img>` is cropped to it. Give an odd number of options, from seven to thirteen:
+one is in the middle and the others alternate between large and small.
+
+The ring stops while the pointer or the focus is on it, so nothing moves away
+from a press. Show the name of the chosen one beside it when the pictures do not
+say it.
+
+## Keyboard and screen readers
+
+It is a radio group named by `label`, and one tab stop. The arrow keys go round
+in the order of the options, Home and End to the first and the last. Under
+reduced motion the ring stands still and the two trade places at once.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                       | Default             | Sets                                         |
+| --------------------------- | ------------------- | -------------------------------------------- |
+| `--orbit-picker-width`      | `18rem`             | The width of the whole, when there is room   |
+| `--orbit-picker-item`       | `5rem`              | The item in the middle                       |
+| `--orbit-picker-large`      | `0.6`               | The large items around it, as a part of that |
+| `--orbit-picker-small`      | `0.42`              | The small ones                               |
+| `--orbit-picker-radius`     | `28%`               | The corners of an item                       |
+| `--orbit-picker-line`       | `--border`          | The inner circle. `transparent` for none.    |
+| `--orbit-picker-line-inset` | `20%`               | How far in it is                             |
+| `--orbit-picker-turn`       | `60s`               | One full turn of the ring                    |
+| `--orbit-picker-duration`   | `--duration-bouncy` | How long two items take to trade places      |
+| `--orbit-picker-ease`       | `--ease-bouncy`     | How they move                                |

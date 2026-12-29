@@ -72,7 +72,7 @@ export const CardFan = part<CardFanProps>(
                             "data-slot": "card-fan-link",
                             "aria-label": card.label,
                             href: card.href,
-                            draggable: false,
+                            draggable: "false",
                             onClick: () => props.onSelect?.(card),
                           },
                           [face(card)],

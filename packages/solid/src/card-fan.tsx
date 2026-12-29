@@ -65,7 +65,7 @@ export function CardFan(props: CardFanProps): JSX.Element {
                   data-slot="card-fan-link"
                   aria-label={card.label}
                   href={card.href}
-                  draggable={false}
+                  draggable="false"
                   onClick={() => props.onSelect?.(card)}
                 >
                   {face(card)}
