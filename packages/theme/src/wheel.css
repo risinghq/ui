@@ -1,0 +1,103 @@
+/* The look of Wheel. @risinghq/ui/wheel sets --rising-wheel-at on the root.
+
+   One number places every item: --rising-wheel-at is the place in the middle,
+   and an item's --_off is how many places it stands from there. Its position,
+   drop, tilt, size, fade and order follow from it, at rest, while it turns and
+   under a finger.
+
+   When the wheel loops, --_off wraps half-way round, where an item is out of
+   sight. So nothing ever crosses the middle to get to the other end.
+
+   --wheel-near goes from 0 to 1 as an item comes to the middle. The contents
+   may use it, such as in a color-mix(). */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-wheel-at {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="wheel"] {
+    --_gap: var(--wheel-gap, 110%);
+    --_drop: var(--wheel-drop, 0px);
+    --_tilt: var(--wheel-tilt, 0deg);
+    --_shrink: var(--wheel-shrink, 0.72);
+    --_show: var(--wheel-show, 2);
+    --_way: 1;
+    --rising-wheel-at: var(--wheel-start);
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    place-items: center;
+    /* Room for the outer items, which stand lower. */
+    padding-block-end: max(0px, var(--_drop) * var(--_show) * var(--_show));
+    /* Sideways only: a shadow or a focus ring may show above and below. */
+    overflow-x: clip;
+    touch-action: pan-y;
+    user-select: none;
+
+    &:dir(rtl) {
+      --_way: -1;
+    }
+
+    &[data-loop] {
+      --_show: min(var(--wheel-show, 2), (var(--wheel-count) - 1) / 2);
+    }
+
+    &[data-dragging],
+    &[data-dragging] * {
+      cursor: grabbing;
+    }
+  }
+
+  [data-slot="wheel-item"] {
+    --_off: calc(var(--wheel-index) - var(--rising-wheel-at));
+    --_far: max(var(--_off), -1 * var(--_off));
+    --_seen: clamp(0, (var(--_show) + 0.5 - var(--_far)) * 2, 1);
+    --wheel-near: calc(1 - min(1, var(--_far)));
+    grid-area: 1 / 1;
+    padding: 0;
+    border: 0;
+    border-radius: var(--wheel-radius, 99px);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    z-index: calc(100 - 10 * var(--_far));
+    opacity: var(--_seen);
+    translate: calc(var(--_off) * var(--_gap) * var(--_way))
+      calc(var(--_far) * var(--_far) * var(--_drop));
+    rotate: calc(var(--_off) * var(--_tilt) * var(--_way));
+    /* An item out of sight has no size, so it takes no click. */
+    scale: calc(pow(var(--_shrink), var(--_far)) * min(1, var(--_seen) * 999));
+
+    [data-loop] > & {
+      --_half: calc(var(--wheel-count) / 2);
+      --_off: calc(
+        mod(
+            var(--wheel-index) - var(--rising-wheel-at) + var(--_half),
+            var(--wheel-count)
+          ) -
+          var(--_half)
+      );
+    }
+
+    &:focus-visible {
+      outline-offset: 3px;
+    }
+
+    & img {
+      -webkit-user-drag: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="wheel"]:not([data-dragging]) {
+      transition: --rising-wheel-at
+        var(--wheel-duration, var(--duration-bouncy))
+        var(--wheel-ease, var(--ease-bouncy));
+    }
+  }
+}

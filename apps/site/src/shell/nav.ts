@@ -181,6 +181,11 @@ export const NAV: Group[] = [
           "A deck of photos or cards that opens into a row and lifts the one you point at.",
         ],
         [
+          "card-stack",
+          "Card stack",
+          "A pile of cards to throw off one by one.",
+        ],
+        [
           "carousel",
           "Carousel",
           "Slides that page with arrows, dots, swipes and keys.",
@@ -272,6 +277,11 @@ export const NAV: Group[] = [
           "A microphone with a ring that moves while it listens.",
         ],
         ["map", "Map", "Pins, lines and areas on a street map."],
+        [
+          "match-list",
+          "Match list",
+          "A list that lines up on the letters you type.",
+        ],
         ["menu", "Menu", "A list of commands anchored to a button."],
         ["meter", "Meter", "A value within a known range."],
         [
@@ -294,6 +304,11 @@ export const NAV: Group[] = [
           "number-field",
           "Number field",
           "A number with steppers, limits and a format.",
+        ],
+        [
+          "orbit-picker",
+          "Orbit picker",
+          "Choices that circle the chosen one and trade places with it.",
         ],
         ["otp-field", "OTP field", "A one-time code, one slot per character."],
         [
@@ -420,6 +435,11 @@ export const NAV: Group[] = [
           "A month with marked days, whose page turns over its rings.",
         ],
         ["waterfall", "Waterfall", "Spans on a shared time axis."],
+        [
+          "wheel",
+          "Wheel",
+          "Icons or photos that turn until the chosen one is in the middle.",
+        ],
         ["world-clock", "World clock", "The time in one or more places."],
       ]),
     ],
@@ -591,6 +611,11 @@ export const NAV: Group[] = [
           "burst",
           "Burst and shake",
           "Particles for a success and a shake for a no, started from a script.",
+        ],
+        [
+          "flight",
+          "Flight",
+          "A copy of what was picked, flown to the place it goes to.",
         ],
         [
           "success-check",

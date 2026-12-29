@@ -1,0 +1,60 @@
+---
+parts: [Wheel]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Photos from "../../src/solid/demos/wheel/photos.tsx";
+import Reactions from "../../src/solid/demos/wheel/reactions.tsx";
+
+## Example
+
+A few choices on a wheel. It turns until the chosen one is in the middle: by a
+tap, a drag, a flick or the arrow keys.
+
+<Live name="wheel/reactions">
+  <Reactions client:load />
+</Live>
+
+Each option has a `value`, a `label` and a `content` that draws it. Draw every
+option at the size it has in the middle; the wheel makes the others smaller.
+With `loop` the last one is followed by the first. Five or more read best then.
+
+Inside an option, `--wheel-near` goes from 0 to 1 as it comes to the middle. The
+discs above mix their colour with it, so it changes with the finger.
+
+### Photos
+
+The same part with `--wheel-tilt` and larger contents is a tilted row of photos.
+The small photos are plain buttons that set `value`.
+
+<Live name="wheel/photos">
+  <Photos client:load />
+</Live>
+
+For slides with text or links of their own, use a
+[carousel](/components/carousel/).
+
+## Keyboard and screen readers
+
+The wheel is a radio group named by `label`, and each option is read out by its
+own. It is one tab stop. The arrow keys choose the next or the previous, Home
+and End the first and the last. Under reduced motion the choice is in the middle
+at once, and a drag still follows the finger.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token              | Default             | Sets                                                         |
+| ------------------ | ------------------- | ------------------------------------------------------------ |
+| `--wheel-gap`      | `110%`              | Between two middles. A percentage is of an option's width.   |
+| `--wheel-show`     | `2`                 | How many show on each side                                   |
+| `--wheel-shrink`   | `0.72`              | The size of a neighbour. The next one out is that, twice.    |
+| `--wheel-drop`     | `0px`               | How much lower a neighbour stands. The next one, four times. |
+| `--wheel-tilt`     | `0deg`              | How far a neighbour leans                                    |
+| `--wheel-radius`   | `99px`              | The corners of the focus ring                                |
+| `--wheel-duration` | `--duration-bouncy` | How long a turn takes                                        |
+| `--wheel-ease`     | `--ease-bouncy`     | How it turns                                                 |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).

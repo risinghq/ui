@@ -1,0 +1,68 @@
+/* The look of CardStack. @risinghq/ui/card-stack drags and throws the top card
+   with `transform`; its place in the pile is in translate, scale and rotate, so
+   the two never fight. --stack-depth is 0 on top.
+
+   A thrown card is out of sight, data-thrown, until it is at the back. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="card-stack"] {
+    --_step: var(--card-stack-step, 0.875rem);
+    --_show: var(--card-stack-show, 3);
+    display: grid;
+    padding-block-end: calc(var(--_step) * (var(--_show) - 1));
+    border-radius: var(--radius-lg, 1rem);
+    touch-action: pan-y;
+    user-select: none;
+
+    &:focus-visible {
+      outline-offset: 6px;
+    }
+  }
+
+  [data-slot="card-stack-card"] {
+    grid-area: 1 / 1;
+    z-index: calc(100 - var(--stack-depth));
+    opacity: clamp(0, var(--_show) - var(--stack-depth), 1);
+    translate: 0 calc(var(--stack-depth) * var(--_step));
+    scale: pow(var(--card-stack-shrink, 0.94), var(--stack-depth));
+    /* One way, then the other. */
+    rotate: calc(
+      cos(var(--stack-depth) * 180deg) * -1 * var(--card-stack-tilt, 0deg)
+    );
+
+    &[data-top] {
+      cursor: grab;
+    }
+
+    &[data-thrown] {
+      opacity: 0;
+    }
+
+    [data-dragging] > & {
+      cursor: grabbing;
+    }
+
+    & img {
+      -webkit-user-drag: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="card-stack-card"] {
+      --_move: var(--card-stack-duration, var(--duration-bouncy))
+        var(--card-stack-ease, var(--ease-bouncy));
+      transition:
+        transform var(--_move),
+        translate var(--_move),
+        scale var(--_move),
+        rotate var(--_move),
+        opacity var(--motion-enter);
+
+      &[data-thrown],
+      [data-dragging] > &[data-top] {
+        transition: none;
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+---
+parts: [MatchList]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/match-list/basic.tsx";
+
+## Example
+
+A list that lines up on what you type. The letters that match stand one under
+the other in a band, and the rest of each name runs to either side.
+
+<Live name="match-list/basic">
+  <Basic client:load />
+</Live>
+
+Each option has a `value`, a `label` and an optional `detail` for the end of the
+row. Case and accents are ignored: `la` finds Málaga. `limit` sets how many rows
+show, and `onPick` gets the `value` taken with Enter or a click.
+
+It suits short names in large type, as the main thing on a screen. For a field
+in a form, use a [combobox](/components/combobox/).
+
+## Keyboard and screen readers
+
+The focus stays in the field. The up and down arrow keys move through the rows,
+Enter takes one and Escape clears what was typed. The number of matches is read
+out as it changes; `countLabel` writes it in your words. Under reduced motion
+the rows change in place.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                   | Default           | Sets                                        |
+| ----------------------- | ----------------- | ------------------------------------------- |
+| `--match-list-axis`     | `38%`             | Where the matches line up, from the start   |
+| `--match-list-size`     | `1.5rem`          | The size of the text                        |
+| `--match-list-row`      | `2.25rem`         | The height of a row                         |
+| `--match-list-field`    | `3.5rem`          | The height of the field                     |
+| `--match-list-band`     | `#fff`            | What the band subtracts from the colours    |
+| `--match-list-line`     | `--border`        | The line under the field                    |
+| `--match-list-focus`    | `--accent`        | The same line while the field has the focus |
+| `--match-list-duration` | `--duration-slow` | How long the rows take to line up           |
+
+White turns the colours round. The band blends with the page behind the list, so
+give any wrapper with its own opacity, transform or `isolation` a background.

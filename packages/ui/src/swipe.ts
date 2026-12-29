@@ -167,6 +167,10 @@ export function swipe(el: HTMLElement, options: Swipe): () => void {
     signal,
     passive: false,
   });
+  // Or a mouse lifts the picture or the link under it and cancels the pointer.
+  el.addEventListener("dragstart", (event) => start && event.preventDefault(), {
+    signal,
+  });
 
   return () => events.abort();
 }

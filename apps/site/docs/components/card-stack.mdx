@@ -1,0 +1,42 @@
+---
+parts: [CardStack]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/card-stack/basic.tsx";
+
+## Example
+
+A pile of cards. Drag or flick the top one off to either side: it goes to the
+back, and the next comes up.
+
+<Live name="card-stack/basic">
+  <Basic client:load />
+</Live>
+
+Each card has a `value` and a `content`. `onThrow` gets the card that left and
+which way it went, so a pile can also sort: keep to the right, drop to the left.
+Take the card out of `cards` to end the round.
+
+Nothing in the pile is lost by a throw. For notices that must be read, use
+[toasts](/components/toast/) or a [list](/components/list/).
+
+## Keyboard and screen readers
+
+The pile is a group named by `label`, and takes the focus. The left and right
+arrow keys throw the top card. Only that card can be reached; the ones behind it
+are hidden from the keyboard and from screen readers. Under reduced motion the
+next card is there at once.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                   | Default             | Sets                                                      |
+| ----------------------- | ------------------- | --------------------------------------------------------- |
+| `--card-stack-step`     | `0.875rem`          | How much lower each card behind stands                    |
+| `--card-stack-show`     | `3`                 | How many cards show                                       |
+| `--card-stack-shrink`   | `0.94`              | The size of each card behind, as a part of the one before |
+| `--card-stack-tilt`     | `0deg`              | How far the cards behind lean, to each side in turn       |
+| `--card-stack-duration` | `--duration-bouncy` | How long a card takes to come up                          |
+| `--card-stack-ease`     | `--ease-bouncy`     | How it comes up                                           |

@@ -1,0 +1,113 @@
+/* The look of OrbitPicker. @risinghq/ui/orbit-picker gives --orbit-picker-seat to the item that
+   leaves the middle.
+
+   The ring turns and every item turns back as fast, so they circle upright.
+   Both are plain rotations, which run off the main thread.
+
+   An item is drawn at the size it has in the middle and made smaller on the
+   ring, so that it is sharp at both. Every other seat holds a smaller one. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="orbit-picker"] {
+    --_item: var(--orbit-picker-item, 5rem);
+    --_large: var(--orbit-picker-large, 0.6);
+    --_small: var(--orbit-picker-small, 0.42);
+    --_radius: calc(50cqi - var(--_item) * var(--_large) / 2);
+    position: relative;
+    width: min(100%, var(--orbit-picker-width, 18rem));
+    aspect-ratio: 1;
+    margin-inline: auto;
+    container-type: inline-size;
+    user-select: none;
+
+    /* The path, a thin line between the middle and the ring. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: var(--orbit-picker-line-inset, 20%);
+      border: 1px solid var(--orbit-picker-line, var(--border));
+      border-radius: 50%;
+    }
+  }
+
+  [data-slot="orbit-picker-ring"] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  [data-slot="orbit-picker-item"] {
+    --_angle: calc(
+      var(--orbit-picker-seat) * 1turn / (var(--orbit-picker-count) - 1)
+    );
+    --_is-small: mod(var(--orbit-picker-seat), 2);
+    --_size: calc(
+      var(--_large) + (var(--_small) - var(--_large)) * var(--_is-small)
+    );
+    grid-area: 1 / 1;
+    width: var(--_item);
+    height: var(--_item);
+    padding: 0;
+    border: 0;
+    border-radius: var(--orbit-picker-radius, 28%);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    translate: calc(cos(var(--_angle)) * var(--_radius))
+      calc(sin(var(--_angle)) * var(--_radius));
+    scale: var(--_size);
+
+    &[aria-checked="true"] {
+      z-index: 1;
+      translate: 0 0;
+      scale: 1;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline-offset: 3px;
+    }
+
+    & img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+  }
+
+  @keyframes rising-orbit-picker {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) {
+      [data-slot="orbit-picker-ring"],
+      [data-slot="orbit-picker-item"] {
+        animation: rising-orbit-picker var(--orbit-picker-turn, 60s) linear
+          infinite;
+      }
+
+      [data-slot="orbit-picker-item"] {
+        animation-direction: reverse;
+        transition:
+          translate var(--orbit-picker-duration, var(--duration-bouncy))
+            var(--orbit-picker-ease, var(--ease-bouncy)),
+          scale var(--orbit-picker-duration, var(--duration-bouncy))
+            var(--orbit-picker-ease, var(--ease-bouncy));
+      }
+
+      /* Still while someone aims at an item or reads one. */
+      [data-slot="orbit-picker"]:is(:hover, :focus-within)
+        :is([data-slot="orbit-picker-ring"], [data-slot="orbit-picker-item"]) {
+        animation-play-state: paused;
+      }
+    }
+  }
+}

@@ -94,7 +94,7 @@ export function Polaroid(props: PolaroidProps): JSX.Element {
         ...props.style,
       }}
     >
-      <img src={props.src} alt={props.alt} draggable={false} decoding="async" />
+      <img src={props.src} alt={props.alt} draggable="false" decoding="async" />
       <Show when={props.caption}>
         <figcaption>{props.caption}</figcaption>
       </Show>
