@@ -1,0 +1,238 @@
+/* The look of Notebook. @risinghq/ui/notebook sets data-turned on each leaf
+   that lies on the read side. --rising-notebook-turn goes from 0 to 1 on every
+   leaf by itself. A leaf is one flat box: both of its pages lie on it, the back
+   mirrored, and the paper lets the pages under it through while it is up.
+
+   Sizes are parts of the book's width. A site sets the --notebook-* tokens on
+   the part or on anything around it. The rules read them through the --_
+   names, which hold the defaults. */
+
+@import "./visually-hidden.css";
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-notebook-turn {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="notebook"] {
+    --_width: var(--notebook-width, 20rem);
+    --_time: var(--notebook-duration, 450ms);
+    --_ease: var(--notebook-ease, cubic-bezier(0.4, 0.7, 0.2, 1));
+    --_paper: var(--notebook-paper, var(--surface-raised));
+    --_shade: var(
+      --notebook-shade,
+      light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.35))
+    );
+    --_radius: var(--notebook-radius, 9cqi);
+    --_way: 1;
+    position: relative;
+    display: grid;
+    container-type: inline-size;
+    inline-size: min(var(--_width), 100%);
+    margin-block: calc(var(--_width) * 0.1);
+    touch-action: pan-y;
+
+    &:dir(rtl) {
+      --_way: -1;
+    }
+
+    &:has(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  /* The cover lies straight under the tilted pages. */
+  [data-slot="notebook-cover"] {
+    position: absolute;
+    inset: 4cqi 4cqi 3cqi;
+    border-radius: var(--_radius);
+    background: var(
+      --notebook-cover,
+      light-dark(
+        color-mix(in oklch, var(--fg) 9%, var(--surface)),
+        color-mix(in oklch, var(--fg) 22%, var(--surface))
+      )
+    );
+    box-shadow: var(--notebook-shadow, 0 1px 6px rgb(0 0 0 / 0.1));
+  }
+
+  [data-slot="notebook-ribbon"] {
+    position: absolute;
+    inset-block-end: -8cqi;
+    inset-inline-start: 50%;
+    inline-size: 6cqi;
+    block-size: 12cqi;
+    background: var(
+      --notebook-ribbon,
+      color-mix(in oklch, var(--fg) 35%, var(--surface))
+    );
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  }
+
+  [data-slot="notebook-book"] {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 5 / 4;
+    rotate: calc(var(--notebook-tilt, -9.5deg) * var(--_way));
+    cursor: pointer;
+  }
+
+  [data-slot="notebook-page"] {
+    position: absolute;
+    inset-block: 0;
+    inline-size: 50%;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 6cqi 6cqi 5cqi;
+    background: var(--_paper);
+    color: var(--notebook-fg, var(--fg));
+    font-size: var(--notebook-size, max(4.4cqi, 0.7rem));
+    line-height: 1.35;
+  }
+
+  /* The two pages that lie still under the leaves. */
+  [data-slot="notebook-book"] > [data-slot="notebook-page"] {
+    inset-inline-start: 50%;
+    border-start-end-radius: var(--_radius);
+    border-end-end-radius: var(--_radius);
+
+    &:first-child {
+      inset-inline-start: 0;
+      border-radius: 0;
+      border-start-start-radius: var(--_radius);
+      border-end-start-radius: var(--_radius);
+    }
+  }
+
+  /* The shade at the spine, on a page read before it. */
+  [data-slot="notebook-book"] > :first-child::after,
+  [data-slot="notebook-leaf"] > :nth-child(2)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 13cqi;
+    background: linear-gradient(
+      calc(90deg * var(--_way)),
+      transparent,
+      var(--_shade)
+    );
+    pointer-events: none;
+  }
+
+  /* Turns around the spine, over the pages it leaves and the ones it meets. */
+  [data-slot="notebook-leaf"] {
+    --_t: var(--rising-notebook-turn);
+    --_up: clamp(0, 6 * var(--_t) * (1 - var(--_t)), 1);
+    position: absolute;
+    z-index: calc(
+      10 *
+        (
+          var(--_t) * var(--index) + (1 - var(--_t)) *
+            (var(--count) - var(--index)) + 4 * var(--_t) * (1 - var(--_t)) *
+            var(--count)
+        ) +
+        1
+    );
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: 50%;
+    transform-origin: calc(50% - 50% * var(--_way)) 50%;
+    transform: perspective(var(--notebook-depth, 135cqi))
+      rotateY(calc(var(--_t) * -180deg * var(--_way)));
+    opacity: calc(1 - var(--_up) * var(--notebook-sheer, 0.28));
+    transition: --rising-notebook-turn var(--_time) var(--_ease);
+
+    &[data-turned] {
+      --rising-notebook-turn: 1;
+    }
+
+    & > [data-slot="notebook-page"] {
+      inset-inline: 0;
+      inline-size: 100%;
+      border-radius: 0;
+      border-start-end-radius: var(--_radius);
+      border-end-end-radius: var(--_radius);
+    }
+
+    & > :nth-child(1) {
+      opacity: clamp(0, (0.5 - var(--_t)) * 8 + 0.5, 1);
+    }
+
+    & > :nth-child(2) {
+      border-radius: 0;
+      border-start-start-radius: var(--_radius);
+      border-end-start-radius: var(--_radius);
+      opacity: clamp(0, (var(--_t) - 0.5) * 8 + 0.5, 1);
+      transform: scaleX(-1);
+    }
+  }
+
+  /* Seen only by who comes to it with the keyboard: a press on a page turns. */
+  [data-slot="notebook-turn"] {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-raised);
+    color: var(--fg);
+    outline: none;
+    opacity: 0;
+    pointer-events: none;
+    translate: 0 -50%;
+
+    &[data-by="-1"] {
+      inset-inline-start: 0;
+    }
+
+    &[data-by="1"] {
+      inset-inline-end: 0;
+    }
+
+    &:focus-visible {
+      opacity: 1;
+      box-shadow: var(--focus-ring);
+    }
+
+    & > svg {
+      inline-size: 1.1rem;
+      block-size: 1.1rem;
+      scale: var(--_way) 1;
+    }
+
+    &[aria-disabled="true"] > svg {
+      opacity: 0.35;
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="notebook-leaf"] {
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="notebook-leaf"] {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="notebook-page"] {
+      border: 1px solid CanvasText;
+    }
+
+    [data-slot="notebook-turn"]:focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}

@@ -1,0 +1,57 @@
+---
+parts: [HoverPreview]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/hover-preview/basic.tsx";
+
+## A picture of what is under the pointer
+
+One card serves all items. It springs from item to item, and dips as the picture
+changes.
+
+<Live name="hover-preview/basic">
+  <Basic client:load />
+</Live>
+
+Each item has a `label` and a `preview`, which draws an `<img>` or anything
+else. With `href` the item is a link. `onSelect` gets the `value` of the item
+pressed.
+
+The card is an extra. Do not put anything in it that the label does not say.
+
+It lies above the item, or below where the window has no room above.
+
+## Keyboard, touch and screen readers
+
+The card also shows for the item that has the keyboard's focus, and a tap shows
+it on a touch screen. Escape hides it. A screen reader hears the labels only.
+Under reduced motion the card changes place at once.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                         | Default              | Sets                                           |
+| ----------------------------- | -------------------- | ---------------------------------------------- |
+| `--hover-preview-height`      | `--control-lg`       | The items' height. Every size below follows it |
+| `--hover-preview-gap`         | 0.235 of height      | Between two items                              |
+| `--hover-preview-size`        | 0.36 of height       | The text size                                  |
+| `--hover-preview-radius`      | Half the height      | The items' corners                             |
+| `--hover-preview-bg`          | 6% of `--fg`         | The items                                      |
+| `--hover-preview-fg`          | `--fg`               | Their text                                     |
+| `--hover-preview-grow`        | `1.06`               | The size of the item that is shown             |
+| `--hover-preview-card`        | 1.92 of height       | The card's size                                |
+| `--hover-preview-card-radius` | 0.2 of the card      | The card's corners                             |
+| `--hover-preview-card-bg`     | `--surface-raised`   | The card                                       |
+| `--hover-preview-overlap`     | 0.2 of height        | How far the card lies over its item            |
+| `--hover-preview-tilt`        | `-8deg`              | How far the card leans                         |
+| `--hover-preview-shadow`      | A soft shadow        | The card's shadow                              |
+| `--hover-preview-duration`    | `862ms`              | How long the card takes to the next item       |
+| `--hover-preview-ease`        | A spring, bounce 0.5 | How it goes there                              |
+| `--hover-preview-dip`         | `210ms`              | How long the dip takes                         |
+| `--hover-preview-faint`       | `0.25`               | The card's opacity in the middle of the dip    |
+| `--hover-preview-small`       | `0.8`                | Its size there                                 |
+
+A spring's duration and curve belong together: take both from
+[`spring()`](/foundations/motion/).

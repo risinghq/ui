@@ -1,0 +1,51 @@
+---
+parts: [TickSlider]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/tick-slider/basic.tsx";
+
+## A ruler under a needle
+
+The needle stays, and the ruler slides under it. Drag it for a near value, throw
+it for a far one, or press a tick.
+
+<Live name="tick-slider/basic">
+  <Basic client:load />
+</Live>
+
+A thrown ruler coasts to a tick. The value changes at the release, to where the
+ruler will come to rest, so nothing waits for the motion.
+
+`onValueChange` runs at each value on the way of a drag, and `onValueCommit`
+once it is let go. `format` writes the value. Keep it to a few characters.
+
+Use a [slider](/components/slider/) where the whole range should be in view.
+This one shows about 25 steps at a time.
+
+## Keyboard and screen readers
+
+It is a native range input. The arrow keys move one step, and Home and End go to
+the ends. A screen reader hears the value as `format` writes it. With `name` it
+is sent with its form. Under reduced motion the ruler changes in place.
+
+## Look and motion
+
+Set these on the part or on anything around it.
+
+| Token                     | Default           | Sets                                                      |
+| ------------------------- | ----------------- | --------------------------------------------------------- |
+| `--tick-slider-space`     | `1rem`            | Between two ticks. The flag and the needle follow it.     |
+| `--tick-slider-width`     | `28rem`           | The width, at most that of its place                      |
+| `--tick-slider-tall`      | `3.4`             | The tick at the needle, in spaces                         |
+| `--tick-slider-fall`      | `0.2`             | How much lower each next tick is                          |
+| `--tick-slider-low`       | `0.8`             | The lowest a tick gets                                    |
+| `--tick-slider-tick`      | 18% of `--fg`     | The ticks' colour                                         |
+| `--tick-slider-needle`    | `--fg`            | The needle and its flag                                   |
+| `--tick-slider-on-needle` | `--surface`       | The value                                                 |
+| `--tick-slider-size`      | 1.45 of the space | The value's text size                                     |
+| `--tick-slider-shadow`    | A soft shadow     | The needle's shadow                                       |
+| `--tick-slider-follow`    | `45ms`            | How far the ruler trails a drag                           |
+| `--tick-slider-coast`     | `105ms`           | How long a throw runs. More also throws it further.       |
+| `--tick-slider-trail`     | `50ms`            | How far the tallest tick trails the needle. `0ms` for not |
+| `--tick-slider-roll`      | `220ms`           | How long a digit takes to change                          |

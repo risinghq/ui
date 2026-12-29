@@ -1,0 +1,205 @@
+/* The look of HoverPreview. @risinghq/ui/hover-preview puts the middle of the
+   shown item's edge in --x and --y, sets data-open on the root and data-active
+   on the item and its picture, and dips the face as the pictures change.
+
+   Sizes are parts of the items' height. A site sets the --hover-preview-*
+   tokens on the part or on anything around it. The rules read them through the
+   --_ names, which hold the defaults. */
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="hover-preview"] {
+    /* A spring of 440 ms with a bounce of 0.5. */
+    --_time: var(--hover-preview-duration, 862ms);
+    --_ease: var(
+      --hover-preview-ease,
+      linear(
+        0,
+        0.065,
+        0.222,
+        0.424,
+        0.631,
+        0.817,
+        0.966,
+        1.071,
+        1.134,
+        1.161,
+        1.159,
+        1.139,
+        1.108,
+        1.074,
+        1.042,
+        1.015,
+        0.995,
+        0.982,
+        0.975,
+        0.973,
+        0.976,
+        0.98,
+        0.986,
+        0.991,
+        0.996,
+        1,
+        1.002,
+        1.004,
+        1.004,
+        1.004,
+        1.004,
+        1.003,
+        1
+      )
+    );
+    --_height: var(--hover-preview-height, var(--control-lg));
+    --_card: var(--hover-preview-card, calc(var(--_height) * 1.92));
+    --_overlap: var(--hover-preview-overlap, calc(var(--_height) * 0.2));
+    --_dip: var(--hover-preview-dip, 210ms);
+    --_faint: var(--hover-preview-faint, 0.25);
+    --_small: var(--hover-preview-small, 0.8);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hover-preview-gap, calc(var(--_height) * 0.235));
+  }
+
+  [data-slot="hover-preview-item"] {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: var(--_height);
+    margin: 0;
+    padding: 0 calc(var(--_height) * 0.5);
+    border: 0;
+    border-radius: var(--hover-preview-radius, calc(var(--_height) / 2));
+    background: var(
+      --hover-preview-bg,
+      color-mix(in oklch, var(--fg) 6%, var(--surface))
+    );
+    color: var(--hover-preview-fg, var(--fg));
+    font: inherit;
+    font-size: var(--hover-preview-size, calc(var(--_height) * 0.36));
+    font-weight: var(--hover-preview-weight, 500);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale var(--hover-preview-grow-time, 180ms) var(--ease-out);
+
+    &[data-active] {
+      scale: var(--hover-preview-grow, 1.06);
+    }
+
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  /* It is moved from the left whichever way the page reads: --x is measured. */
+  [data-slot="hover-preview-card"] {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    inline-size: var(--_card);
+    block-size: var(--_card);
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.7;
+    translate: calc(var(--x, 0px) - 50%)
+      calc(var(--y, 0px) - 100% + var(--_overlap));
+    transform-origin: 50% 100%;
+    transition:
+      translate var(--_time) var(--_ease),
+      scale var(--_dip) var(--ease-out),
+      opacity var(--_dip) var(--ease-out),
+      visibility 0s var(--_dip);
+
+    &[data-below] {
+      translate: calc(var(--x, 0px) - 50%) calc(var(--y, 0px) - var(--_overlap));
+      transform-origin: 50% 0;
+    }
+
+    /* Put down where it opens, so it does not fly in from where it closed. */
+    &[data-held] {
+      transition: none;
+    }
+
+    [data-open] > & {
+      visibility: visible;
+      opacity: 1;
+      scale: 1;
+      transition:
+        translate var(--_time) var(--_ease),
+        scale var(--_dip) var(--ease-out),
+        opacity var(--_dip) var(--ease-out),
+        visibility 0s;
+    }
+
+    [data-open] > &[data-held] {
+      transition: none;
+    }
+  }
+
+  [data-slot="hover-preview-face"] {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--hover-preview-card-radius, calc(var(--_card) * 0.2));
+    background: var(--hover-preview-card-bg, var(--surface-raised));
+    box-shadow: var(
+      --hover-preview-shadow,
+      0 0 0 1px rgb(0 0 0 / 0.04),
+      0 10px 28px rgb(0 0 0 / 0.14)
+    );
+    rotate: var(--hover-preview-tilt, -8deg);
+  }
+
+  [data-slot="hover-preview-picture"] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity calc(var(--_dip) * 0.6) linear calc(var(--_dip) * 0.15);
+
+    &[data-active] {
+      opacity: 1;
+    }
+
+    & > :is(img, video) {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+  }
+
+  /* A time the site sets would outlast the theme's zeroed durations. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:root:root [data-slot="hover-preview"] * {
+      transition: none;
+    }
+  }
+
+  :root:root:root[data-motion="off"] [data-slot="hover-preview"] * {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="hover-preview-item"] {
+      border: 1px solid ButtonText;
+
+      &:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot="hover-preview-face"] {
+      border: 1px solid CanvasText;
+    }
+  }
+}

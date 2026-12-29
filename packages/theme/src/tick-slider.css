@@ -1,0 +1,194 @@
+/* The look of TickSlider. @risinghq/ui/tick-slider draws the ticks under the
+   needle, where one unit is the space between two of them, and reads the
+   heights and the times below as it draws.
+
+   The part is as wide as its place. A site sets the --tick-slider-* tokens on
+   the part or on anything around it. The rules read them through the --_
+   names, which hold the defaults. */
+
+@import "./letters.css";
+
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="tick-slider"] {
+    --_space: var(--tick-slider-space, 1rem);
+    /* In spaces between two ticks. */
+    --_tall: var(--tick-slider-tall, 3.4);
+    --_fall: var(--tick-slider-fall, 0.2);
+    --_low: var(--tick-slider-low, 0.8);
+    --_follow: var(--tick-slider-follow, 45ms);
+    --_coast: var(--tick-slider-coast, 105ms);
+    --_trail: var(--tick-slider-trail, 50ms);
+    --_ink: var(--tick-slider-needle, var(--fg));
+    --_flag: calc(var(--_space) * 3.5);
+    --_line: calc(var(--_space) * 0.5);
+    --letters-time: var(--tick-slider-roll, 220ms);
+    --letters-slide: var(--tick-slider-roll, 220ms);
+    --letters-stagger: 0ms;
+    position: relative;
+    isolation: isolate;
+    display: block;
+    box-sizing: border-box;
+    inline-size: var(--tick-slider-width, 28rem);
+    max-inline-size: 100%;
+    block-size: calc(var(--_space) * 13);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &[data-dragging] {
+      cursor: grabbing;
+    }
+
+    &[data-falling] {
+      --letters-rise: -0.55em;
+    }
+
+    &:has(:disabled) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    & > input {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      opacity: 0;
+      appearance: none;
+      pointer-events: none;
+    }
+  }
+
+  [data-slot="tick-slider-scale"] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 25%,
+      #000 75%,
+      transparent
+    );
+  }
+
+  [data-slot="tick-slider-ruler"] {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--_space) * 9.2);
+    inline-size: var(--_space);
+    block-size: var(--_space);
+    overflow: visible;
+  }
+
+  [data-slot="tick-slider-ticks"] {
+    fill: none;
+    stroke: var(
+      --tick-slider-tick,
+      color-mix(in oklch, var(--fg) 18%, var(--surface))
+    );
+    stroke-width: 0.3;
+    stroke-linecap: round;
+  }
+
+  [data-slot="tick-slider-needle"] {
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    inline-size: calc(var(--_space) * 5.6);
+    translate: -50%;
+    pointer-events: none;
+    filter: var(
+      --tick-slider-shadow,
+      drop-shadow(
+        calc(var(--_space) * 0.7) calc(var(--_space) * 0.7)
+          calc(var(--_space) * 0.35) rgb(0 0 0 / 0.14)
+      )
+    );
+
+    /* The line, with a round corner where it meets the flag. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: calc(var(--_flag) - 1px) 0;
+      left: calc(50% - var(--_line) / 2);
+      inline-size: var(--_line);
+      border-end-start-radius: 1em;
+      border-end-end-radius: 1em;
+      background: var(--_ink);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: calc(var(--_flag) - 1px);
+      left: calc(50% - var(--_line) * 1.5);
+      inline-size: calc(var(--_line) * 3);
+      block-size: var(--_line);
+      background:
+        radial-gradient(
+            circle at 0 100%,
+            transparent var(--_line),
+            var(--_ink) calc(var(--_line) + 0.5px)
+          )
+          left / var(--_line) 100% no-repeat,
+        radial-gradient(
+            circle at 100% 100%,
+            transparent var(--_line),
+            var(--_ink) calc(var(--_line) + 0.5px)
+          )
+          right / var(--_line) 100% no-repeat;
+    }
+  }
+
+  [data-slot="tick-slider-flag"] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    display: grid;
+    place-items: center;
+    block-size: var(--_flag);
+    border-radius: calc(var(--_flag) * 0.46);
+    background: var(--_ink);
+    color: var(--tick-slider-on-needle, var(--surface));
+    font-size: var(--tick-slider-size, calc(var(--_space) * 1.45));
+    font-weight: var(--tick-slider-weight, 700);
+    line-height: 1.2;
+    white-space: nowrap;
+
+    [data-slot="tick-slider"]:has(:focus-visible) & {
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="tick-slider"] {
+      --_ink: CanvasText;
+    }
+
+    [data-slot="tick-slider-flag"] {
+      forced-color-adjust: none;
+      color: Canvas;
+
+      [data-slot="tick-slider"]:has(:focus-visible) & {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot="tick-slider-needle"]::before,
+    [data-slot="tick-slider-needle"]::after {
+      forced-color-adjust: none;
+    }
+
+    [data-slot="tick-slider-ticks"] {
+      stroke: CanvasText;
+    }
+  }
+}
