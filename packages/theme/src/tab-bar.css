@@ -42,7 +42,7 @@
 
     &[aria-current="page"] {
       flex-grow: var(--tab-bar-wide, 2);
-      background: var(--tab-bar-on, var(--accent));
+      background: var(--tab-bar-on, var(--accent-fill));
       color: var(--tab-bar-on-fg, var(--on-accent));
     }
 
