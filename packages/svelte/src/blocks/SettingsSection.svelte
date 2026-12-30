@@ -1,0 +1,41 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/blocks.tsx. Change that file and run `bun run svelte`. -->
+<!-- @component
+One setting as a form card: title, fields, then a hint and its save.
+-->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import {
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardContent,
+    CardFooter,
+  } from "../elements.ts";
+  import { omit } from "../part.svelte.ts";
+  import type { SettingsSectionProps } from "./shared.ts";
+
+  const props: SettingsSectionProps = $props();
+
+  const rest = omit(
+    props,
+    "class",
+    "title",
+    "description",
+    "hint",
+    "action",
+    "children",
+  );
+</script>
+
+<form {...rest} data-slot="card" data-settings-section="" class={props.class}>
+  <CardHeader
+    ><CardTitle level={2}>{@render draw(props.title)}</CardTitle
+    >{#if props.description}<CardDescription
+        >{@render draw(props.description)}</CardDescription
+      >{/if}</CardHeader
+  ><CardContent>{@render draw(props.children)}</CardContent
+  >{#if props.hint || props.action}<CardFooter
+      ><p data-slot="settings-hint">{@render draw(props.hint)}</p>
+      {@render draw(props.action)}</CardFooter
+    >{/if}
+</form>

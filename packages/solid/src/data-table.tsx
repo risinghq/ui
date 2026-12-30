@@ -265,10 +265,13 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     </Show>
                     <For each={props.columns}>
                       {(column, i) => {
-                        const content = () =>
-                          column.cell
-                            ? column.cell(row)
-                            : String(row[column.key]);
+                        const content = () => (
+                          <>
+                            {column.cell
+                              ? column.cell(row)
+                              : String(row[column.key])}
+                          </>
+                        );
                         return (
                           <td
                             data-align={column.align}

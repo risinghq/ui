@@ -1,9 +1,9 @@
 # ui
 
-A theme, styled components, layouts, motion and canvas effects for Solid, React
-and Vue, so a new risinghq project starts with a finished interface. The effects
-share one runtime that pauses them off screen, holds a still frame under reduced
-motion and shares one WebGL2 context per page. The site at
+A theme, styled components, layouts, motion and canvas effects for Solid, React,
+Vue and Svelte, so a new risinghq project starts with a finished interface. The
+effects share one runtime that pauses them off screen, holds a still frame under
+reduced motion and shares one WebGL2 context per page. The site at
 [ui.rising.sh](https://ui.rising.sh) runs each piece live.
 
 ```sh

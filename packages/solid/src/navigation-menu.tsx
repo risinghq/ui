@@ -34,8 +34,8 @@ export {
   NavigationMenuViewport,
 };
 
-function Icon(props: { children: JSX.Element }) {
-  const icon = children(() => props.children);
+function Icon(props: { icon: JSX.Element }) {
+  const icon = children(() => props.icon);
   return (
     <Show when={icon()}>
       <span data-slot="navigation-menu-icon" aria-hidden="true">
@@ -59,7 +59,7 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps) {
   return (
     <BaseTrigger {...rest}>
       {props.children}
-      <Icon>{props.icon === undefined ? <Chevron /> : props.icon}</Icon>
+      <Icon icon={props.icon === undefined ? <Chevron /> : props.icon} />
     </BaseTrigger>
   );
 }
@@ -80,7 +80,7 @@ export function NavigationMenuLink(props: NavigationMenuLinkProps) {
   const description = children(() => props.description);
   return (
     <BaseLink {...rest}>
-      <Icon>{props.icon}</Icon>
+      <Icon icon={props.icon} />
       {props.children}
       <Show when={description()}>
         <span data-slot="navigation-menu-description">{description()}</span>

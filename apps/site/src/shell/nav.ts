@@ -57,7 +57,7 @@ export const NAV: Group[] = [
         title: "Frameworks",
         href: "/frameworks/",
         source: "frameworks",
-        description: "Solid, React and Vue, and what each one has.",
+        description: "Solid, React, Vue and Svelte, and how each one is used.",
       },
       {
         title: "Adopt",

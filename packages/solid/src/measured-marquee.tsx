@@ -27,6 +27,6 @@ export function MeasuredMarquee(props: MeasuredMarqueeProps): JSX.Element {
       el && marquee(el, { speed, onCopies: (n) => setCopies(n) }),
   );
   return (
-    <MarqueeRow {...omit(props, "speed")} copies={copies()} ref={setRoot} />
+    <MarqueeRow {...omit(props, "speed")} copies={copies()} setRow={setRoot} />
   );
 }

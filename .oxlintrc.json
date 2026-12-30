@@ -19,9 +19,13 @@
       "files": [
         "scripts/pages.ts",
         "packages/build/src/{focus,hover,reveal}.ts",
-        "packages/vue/tests/demos.test.ts"
+        "packages/{svelte,vue}/tests/demos.test.ts"
       ],
       "rules": { "no-await-in-loop": "off" }
+    },
+    {
+      "files": ["**/*.svelte"],
+      "rules": { "import/no-self-import": "off" }
     },
     {
       "files": ["**/*.astro"],

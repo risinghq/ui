@@ -1,0 +1,22 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/navigation-menu.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import { NavigationMenuTrigger as BaseTrigger } from "@ui-sdk/svelte/navigation-menu";
+
+  import { draw } from "../Draw.svelte";
+  import { Chevron } from "../icons.ts";
+  import { omit } from "../part.svelte.ts";
+  import Icon from "./Icon.svelte";
+  import type { NavigationMenuTriggerProps } from "./shared.ts";
+
+  import "@risinghq/ui/theme/components.css";
+
+  const props: NavigationMenuTriggerProps = $props();
+
+  const rest = omit(props, "icon", "children");
+</script>
+
+{#snippet view()}<Chevron></Chevron>{/snippet}<BaseTrigger {...rest}
+  >{@render draw(props.children)}<Icon
+    icon={props.icon === undefined ? view : props.icon}
+  ></Icon></BaseTrigger
+>

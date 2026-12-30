@@ -14,7 +14,7 @@ import {
   type CanvasTool,
 } from "@risinghq/ui/canvas";
 import { createParts } from "@ui-sdk/vue/primitive";
-import { type ButtonHTMLAttributes } from "vue";
+import { type ButtonHTMLAttributes, type Component } from "vue";
 
 import { component, drawn, type Attrs, type Child } from "./component.ts";
 
@@ -139,17 +139,17 @@ export const CanvasBoard = component<Omit<Div, "children">>((props) => {
   ]);
 });
 
-const TOOLS: [CanvasTool, () => Child][] = [
-  ["select", Pointer],
-  ["hand", Hand],
-  ["rect", Square],
-  ["ellipse", Circle],
-  ["diamond", Diamond],
-  ["arrow", Arrow],
-  ["line", Line],
-  ["draw", Pen],
-  ["text", Type],
-];
+const TOOL_ICONS: Record<CanvasTool, Component> = {
+  select: Pointer,
+  hand: Hand,
+  rect: Square,
+  ellipse: Circle,
+  diamond: Diamond,
+  arrow: Arrow,
+  line: Line,
+  draw: Pen,
+  text: Type,
+};
 
 type BarState = { readonly: boolean; tools?: readonly CanvasTool[] };
 
@@ -180,17 +180,17 @@ export function CanvasToolList() {
   ];
 }
 
-export type CanvasToolButtonProps = Button & { value: CanvasTool };
+export type CanvasToolButtonProps = Omit<Button, "value"> & {
+  value: CanvasTool;
+};
 
 export const CanvasToolButton = component<CanvasToolButtonProps>(
   (props, { slots }) => {
+    const Icon = (() => TOOL_ICONS[props.value])();
     return h(
       parts.Tool,
       { ...(omit(props, "children") as { value: CanvasTool }) },
-      () => [
-        drawn(slots, "default") ??
-          TOOLS.find(([tool]) => tool === props.value)?.[1](),
-      ],
+      () => [drawn(slots, "default") ?? h(Icon)],
     );
   },
 );
@@ -241,24 +241,75 @@ export function CanvasActionList() {
   ];
 }
 
-const action = (value: CanvasAction, Icon: () => Child) =>
-  component<Button>((props, { slots }) =>
-    h(parts.Action, { value, ...(omit(props, "children") as object) }, () => [
-      drawn(slots, "default") ?? h(Icon),
-    ]),
-  );
+/** A button for one action. It shows `icon` unless it has children. */
+const CanvasButton = component<Button & { action: CanvasAction; icon: Child }>(
+  (props, { slots }) => {
+    return h(
+      parts.Action,
+      {
+        value: props.action,
+        ...(omit(props, "action", "icon", "children") as object),
+      },
+      () => [drawn(slots, "default") ?? props.icon],
+    );
+  },
+);
 
-export const CanvasUndo = /* @__PURE__ */ action("undo", Undo);
-export const CanvasRedo = /* @__PURE__ */ action("redo", Redo);
-export const CanvasZoomOut = /* @__PURE__ */ action("zoomOut", Minus);
-export const CanvasZoomIn = /* @__PURE__ */ action("zoomIn", Plus);
-export const CanvasFit = /* @__PURE__ */ action("fit", Fit);
-export const CanvasFill = /* @__PURE__ */ action("fill", Fill);
-export const CanvasFront = /* @__PURE__ */ action("front", Front);
-export const CanvasBack = /* @__PURE__ */ action("back", Back);
-export const CanvasDuplicate = /* @__PURE__ */ action("duplicate", Copy);
-export const CanvasRemove = /* @__PURE__ */ action("remove", Trash);
-export const CanvasExport = /* @__PURE__ */ action("export", Download);
+export const CanvasUndo = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "undo", icon: h(Undo) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasRedo = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "redo", icon: h(Redo) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasZoomOut = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "zoomOut", icon: h(Minus) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasZoomIn = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "zoomIn", icon: h(Plus) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasFit = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "fit", icon: h(Fit) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasFill = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "fill", icon: h(Fill) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasFront = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "front", icon: h(Front) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasBack = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "back", icon: h(Back) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasDuplicate = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "duplicate", icon: h(Copy) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasRemove = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "remove", icon: h(Trash) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const CanvasExport = component<Button>((props, { slots }) =>
+  h(CanvasButton, { ...props, action: "export", icon: h(Download) }, () => [
+    slots.default?.(),
+  ]),
+);
 
 /** The zoom, as a percentage. */
 export const CanvasZoom = component<Attrs>((props) => {

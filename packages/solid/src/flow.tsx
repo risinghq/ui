@@ -167,18 +167,36 @@ export function FlowTools(props: FlowToolsProps) {
   );
 }
 
-const tool = (value: FlowTool, Icon: () => JSX.Element) => (props: Button) => (
-  <parts.Tool value={value} {...(omit(props, "children") as object)}>
-    {props.children ?? <Icon />}
-  </parts.Tool>
-);
+/** A button for one tool. It shows `icon` unless it has children. */
+function FlowButton(props: Button & { tool: FlowTool; icon: JSX.Element }) {
+  return (
+    <parts.Tool
+      value={props.tool}
+      {...(omit(props, "tool", "icon", "children") as object)}
+    >
+      {props.children ?? props.icon}
+    </parts.Tool>
+  );
+}
 
-export const FlowUndo = /* @__PURE__ */ tool("undo", Undo);
-export const FlowRedo = /* @__PURE__ */ tool("redo", Redo);
-export const FlowTidy = /* @__PURE__ */ tool("tidy", Tidy);
-export const FlowZoomOut = /* @__PURE__ */ tool("zoomOut", Minus);
-export const FlowZoomIn = /* @__PURE__ */ tool("zoomIn", Plus);
-export const FlowFit = /* @__PURE__ */ tool("fit", Fit);
+export const FlowUndo = (props: Button) => (
+  <FlowButton {...props} tool="undo" icon={<Undo />} />
+);
+export const FlowRedo = (props: Button) => (
+  <FlowButton {...props} tool="redo" icon={<Redo />} />
+);
+export const FlowTidy = (props: Button) => (
+  <FlowButton {...props} tool="tidy" icon={<Tidy />} />
+);
+export const FlowZoomOut = (props: Button) => (
+  <FlowButton {...props} tool="zoomOut" icon={<Minus />} />
+);
+export const FlowZoomIn = (props: Button) => (
+  <FlowButton {...props} tool="zoomIn" icon={<Plus />} />
+);
+export const FlowFit = (props: Button) => (
+  <FlowButton {...props} tool="fit" icon={<Fit />} />
+);
 
 /** The zoom, as a percentage. */
 export function FlowZoom(props: ComponentProps<"span">) {

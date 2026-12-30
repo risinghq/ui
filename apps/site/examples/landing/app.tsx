@@ -121,13 +121,16 @@ function App() {
             </>
           }
         />
-        <LogoRow label="Used by finance teams at">
-          <span>Northwind</span>
-          <span>Globex</span>
-          <span>Initech</span>
-          <span>Umbrella</span>
-          <span>Hooli</span>
-        </LogoRow>
+        <LogoRow
+          label="Used by finance teams at"
+          logos={[
+            { name: "Northwind" },
+            { name: "Globex" },
+            { name: "Initech" },
+            { name: "Umbrella" },
+            { name: "Hooli" },
+          ]}
+        />
         <Features
           title="Everything the month needs"
           description="From the first draft to the last payment."

@@ -6,7 +6,7 @@
 import { type CSSProperties } from "vue";
 
 import { component, type Child } from "../component.ts";
-import { h } from "../part.ts";
+import { elementRef, h } from "../part.ts";
 
 export type MarqueeProps = {
   children: Child;
@@ -24,7 +24,7 @@ export const MarqueeRow = component<
   MarqueeProps & {
     /** How many times the children render. Without it, twice. */
     copies?: number;
-    ref?: (el: HTMLDivElement) => void;
+    setRow?: (el: HTMLDivElement) => void;
   }
 >(
   (props, { slots }) => {
@@ -38,6 +38,7 @@ export const MarqueeRow = component<
         "data-hover": (props.pauseOnHover ?? true) ? undefined : "run",
         class: props.class,
         style: props.style,
+        ref: elementRef(props.setRow),
       },
       [
         h(

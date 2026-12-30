@@ -33,14 +33,14 @@ const pagesOpen = (left: number, count: number) =>
 export function Notebook(props: NotebookProps): JSX.Element {
   const [root, setRoot] = createSignal<HTMLElement>();
   let handle: Handle | undefined;
-  const pages = createMemo<Page[]>(() =>
-    props.pages.length % 2 ? [...props.pages, () => null] : props.pages,
+  const pages = createMemo<(Page | undefined)[]>(() =>
+    props.pages.length % 2 ? [...props.pages, undefined] : props.pages,
   );
   const leaves = createMemo(() =>
     Array.from({ length: pages().length / 2 - 1 }, (_, index) => ({
       index,
-      front: pages()[index * 2 + 1]!,
-      back: pages()[index * 2 + 2]!,
+      front: pages()[index * 2 + 1],
+      back: pages()[index * 2 + 2],
     })),
   );
   const first = untrack(() => props.spread ?? props.defaultSpread ?? 0);
@@ -82,8 +82,8 @@ export function Notebook(props: NotebookProps): JSX.Element {
               data-turned={leaf.index < first ? "" : undefined}
               style={{ "--index": leaf.index, "--count": leaves().length }}
             >
-              <div data-slot="notebook-page">{leaf.front()}</div>
-              <div data-slot="notebook-page">{leaf.back()}</div>
+              <div data-slot="notebook-page">{leaf.front?.()}</div>
+              <div data-slot="notebook-page">{leaf.back?.()}</div>
             </div>
           )}
         </For>

@@ -10,14 +10,7 @@ import { MarqueeRow, type MarqueeProps } from "./marquee/row.ts";
 
 import "@risinghq/ui/theme/marquee.css";
 
-import {
-  createEffect,
-  createSignal,
-  elementRef,
-  h,
-  omit,
-  part,
-} from "./part.ts";
+import { createEffect, createSignal, h, omit, part } from "./part.ts";
 
 export type MeasuredMarqueeProps = MarqueeProps & {
   /** Pixels per second, whatever the items add up to. */
@@ -42,7 +35,7 @@ export const MeasuredMarquee = part<MeasuredMarqueeProps>(
     return () =>
       h(
         MarqueeRow,
-        { ...omit(props, "speed"), copies: copies(), ref: elementRef(setRoot) },
+        { ...omit(props, "speed"), copies: copies(), setRow: setRoot },
         () => [slots.default?.()],
       );
   },

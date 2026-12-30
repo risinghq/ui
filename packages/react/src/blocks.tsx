@@ -2,7 +2,7 @@
 // Main; site blocks are each one section of a marketing page. Every block
 // takes data and slots, so a page is a list of blocks with its copy.
 
-import { Children, useState, type ComponentProps, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 
 import { Button } from "./button.tsx";
 import { Accordion } from "./disclosure.tsx";
@@ -503,7 +503,7 @@ export type LogoRowProps = ComponentProps<"section"> & {
   logos?: readonly Logo[];
 };
 
-/** Customer or partner logos, muted, in one wrapping row. Each child is a logo. */
+/** Customer or partner logos, muted, in one wrapping row. Its children are `<li>`s of your own. */
 export function LogoRow({
   className,
   label,
@@ -522,9 +522,7 @@ export function LogoRow({
               {logo.name}
             </li>
           ))}
-          {Children.map(children, (logo) => (
-            <li>{logo}</li>
-          ))}
+          {children}
         </ul>
       </div>
     </section>

@@ -19,7 +19,7 @@ export function MarqueeRow(
   props: MarqueeProps & {
     /** How many times the children render. Without it, twice. */
     copies?: number;
-    ref?: (el: HTMLDivElement) => void;
+    setRow?: (el: HTMLDivElement) => void;
   },
 ): JSX.Element {
   return (
@@ -31,7 +31,7 @@ export function MarqueeRow(
       data-hover={(props.pauseOnHover ?? true) ? undefined : "run"}
       class={props.class}
       style={props.style}
-      ref={props.ref}
+      ref={props.setRow}
     >
       <div
         data-slot="marquee-track"

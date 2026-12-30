@@ -1,0 +1,69 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/carousel.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import {
+    Carousel as CarouselRoot,
+    CarouselPrevious,
+    CarouselViewport,
+    CarouselContent,
+    CarouselItem,
+    CarouselNext,
+    CarouselIndicatorGroup,
+    CarouselIndicator,
+  } from "@ui-sdk/svelte/carousel";
+
+  import { draw } from "../Draw.svelte";
+  import { withBound } from "../part.svelte.ts";
+  import type { CarouselProps } from "./shared.ts";
+
+  import "@risinghq/ui/theme/components.css";
+
+  let {
+    page: boundPage = $bindable(),
+    onPageChange: tellPage,
+    playing: boundPlaying = $bindable(),
+    onPlayingChange: tellPlaying,
+    ...given
+  }: CarouselProps = $props();
+  const partProps = withBound<CarouselProps>(given, {
+    page: {
+      get: () => boundPage,
+      set: (next) => (boundPage = next),
+      tell: () => tellPage,
+    },
+    playing: {
+      get: () => boundPlaying,
+      set: (next) => (boundPlaying = next),
+      tell: () => tellPlaying,
+    },
+  });
+</script>
+
+<CarouselRoot
+  aria-label={partProps.label}
+  page={partProps.page}
+  defaultPage={partProps.defaultPage}
+  onPageChange={(page) => partProps.onPageChange?.(page)}
+  loop={partProps.loop}
+  playing={partProps.playing}
+  defaultPlaying={partProps.defaultPlaying}
+  onPlayingChange={(playing) => partProps.onPlayingChange?.(playing)}
+  interval={partProps.interval}
+  class={partProps.class}
+  ><CarouselPrevious aria-label="Previous slide"
+    >{@render draw(partProps.previous)}</CarouselPrevious
+  ><CarouselViewport
+    ><CarouselContent
+      >{#each partProps.slides as slide (slide)}<CarouselItem
+          >{@render draw(slide.content)}</CarouselItem
+        >{/each}</CarouselContent
+    ></CarouselViewport
+  ><CarouselNext aria-label="Next slide"
+    >{@render draw(partProps.next)}</CarouselNext
+  >{#if partProps.indicators ?? true}<CarouselIndicatorGroup
+      aria-label={`Choose a slide in ${partProps.label}`}
+      >{#each partProps.slides as slide, i (slide)}<CarouselIndicator
+          page={i + 1}
+          aria-label={slide.label}
+        ></CarouselIndicator>{/each}</CarouselIndicatorGroup
+    >{/if}</CarouselRoot
+>

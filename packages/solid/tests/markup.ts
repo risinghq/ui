@@ -1,6 +1,8 @@
-// The markup a view renders on the server, in a form Solid and Vue share.
+// The markup a view renders on the server, in a form the frameworks share.
 
 import { renderToString } from "@solidjs/web";
+import type { Component } from "svelte";
+import { render as renderSvelte } from "svelte/server";
 import { createSSRApp, type VNodeChild } from "vue";
 import { renderToString as renderVue } from "vue/server-renderer";
 
@@ -23,7 +25,10 @@ function attribute(name: string, value = ""): string {
     return `style="${value
       .replaceAll(/\s*([:;])\s*/g, "$1")
       .replace(UNREAD_PROPERTY, "")
-      .replace(/;$/, "")}"`;
+      .split(";")
+      .filter(Boolean)
+      .toSorted()
+      .join(";")}"`;
   return `${name}="${value}"`;
 }
 
@@ -36,22 +41,40 @@ const isNamed = (html: string, id: string) =>
     ids!.split(" ").includes(id),
   );
 
+/** A space beside one of these is not seen. */
+const BLOCK =
+  "address|article|aside|audio|blockquote|canvas|dd|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|legend|li|main|menu|nav|ol|option|p|path|pre|rect|circle|g|line|section|table|tbody|td|template|tfoot|th|thead|tr|ul|video";
+const SPACE_BY_BLOCK = new RegExp(
+  `\\s+(?=</?(?:${BLOCK})\\b)|(</?(?:${BLOCK})\\b(?:"[^"]*"|[^">])*>)\\s+`,
+  "g",
+);
+
+/** An input nobody sees, which `@ui-sdk` puts in the control or beside it. */
+const HIDDEN_INPUT = /<input[^>]* type="hidden"[^>]*>/g;
+
 /** One tag or text run per line, without what differs by framework alone:
- * hydration marks, attribute order, ids and spacing. */
+ * hydration marks, the order of attributes and styles, ids, spacing and where
+ * hidden inputs are. */
 function markup(rendered: string): string {
   const html = rendered
+    .replaceAll(' xmlns="http://www.w3.org/2000/svg"', "")
     .replaceAll("&#39;", "'")
     .replaceAll(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replaceAll(/(\d\.\d{3})\d+%/g, "$1%")
     .replaceAll(/<!--[\s\S]*?-->/g, "")
-    .replaceAll(CLOSED_PANEL, "");
+    .replaceAll(CLOSED_PANEL, "")
+    .replaceAll(/\s+/g, " ")
+    .replaceAll(SPACE_BY_BLOCK, "$1");
   const isPart = (name: string, value: string) => {
     if (name === "id") return isNamed(html, value);
     if (name === "aria-controls") return html.includes(` id="${value}"`);
     return name !== "_hk" && !UNREAD.test(name);
   };
 
-  return html
+  const hidden = html.match(HIDDEN_INPUT) ?? [];
+
+  return [html.replaceAll(HIDDEN_INPUT, ""), ...hidden]
+    .join("")
     .replaceAll(TAG, (_, tag: string, attrs: string) => {
       const list = [...attrs.matchAll(ATTRIBUTE)]
         .filter(([, name, value]) => isPart(name!, value!))
@@ -69,3 +92,5 @@ export const solid = (view: () => unknown) =>
   markup(renderToString(view as never));
 export const vue = async (view: () => VNodeChild) =>
   markup(await renderVue(createSSRApp({ render: view })));
+export const svelte = async (view: Component) =>
+  markup((await renderSvelte(view)).body);

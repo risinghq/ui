@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
+import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { build } from "vite";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -71,6 +72,8 @@ const ENTRIES = {
   modal: "packages/ui/src/modal.ts",
   popup: "packages/ui/src/popup.ts",
   toast: "packages/ui/src/toast.ts",
+  "svelte-dialog": "scripts/size-entries/svelte-dialog.ts",
+  "svelte-form": "scripts/size-entries/svelte-form.ts",
   "vue-dialog": "scripts/size-entries/vue-dialog.ts",
   "vue-form": "scripts/size-entries/vue-form.ts",
 };
@@ -79,6 +82,7 @@ async function measure(entry: string): Promise<number> {
   const out = await build({
     configFile: false,
     logLevel: "silent",
+    plugins: [svelte()],
     build: {
       write: false,
       minify: true,

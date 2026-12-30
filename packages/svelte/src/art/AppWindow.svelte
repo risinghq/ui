@@ -1,0 +1,22 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/art.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import { omit } from "../part.svelte.ts";
+  import type { AppWindowProps } from "./shared.ts";
+
+  const props: AppWindowProps = $props();
+
+  const rest = omit(props, "title", "actions", "dots", "children");
+</script>
+
+<div {...rest} data-slot="app-window">
+  {#if props.title || props.actions || props.dots}<div
+      data-slot="app-window-bar"
+    >
+      {#if props.dots}<span data-slot="app-window-dots"></span>{/if}<span
+        data-slot="app-window-title">{@render draw(props.title)}</span
+      >{#if props.actions}<span data-slot="app-window-actions"
+          >{@render draw(props.actions)}</span
+        >{/if}
+    </div>{/if}{@render draw(props.children)}
+</div>

@@ -1,6 +1,7 @@
 import { availableParallelism } from "node:os";
 
 import solid from "@solidjs/vite-plugin";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vitest/config";
 
 import { vueFromSolid } from "./scripts/vue-from-solid/vite.ts";
@@ -8,6 +9,7 @@ import { vueFromSolid } from "./scripts/vue-from-solid/vite.ts";
 export default defineConfig({
   plugins: [
     vueFromSolid(),
+    svelte(),
     solid({
       include: [
         "packages/solid/**/*.tsx",
@@ -19,10 +21,11 @@ export default defineConfig({
   // An explicit node environment makes the Solid plugin resolve its server
   // builds; left unset, it adds the browser condition. @ui-sdk/solid ships
   // JSX under its "solid" condition, so it is inlined to pass through the
-  // Solid compiler instead of loading as an external module.
+  // Solid compiler instead of loading as an external module. @ui-sdk/svelte
+  // ships .svelte files, which Node cannot load either.
   test: {
     environment: "node",
-    server: { deps: { inline: [/@ui-sdk\/solid/] } },
+    server: { deps: { inline: [/@ui-sdk\/(solid|svelte)/] } },
     // A worker keeps its modules and its Chromium from file to file. Loading
     // them again for each file took most of the processor time.
     isolate: false,

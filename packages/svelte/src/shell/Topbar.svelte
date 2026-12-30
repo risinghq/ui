@@ -1,0 +1,19 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/shell.tsx. Change that file and run `bun run svelte`. -->
+<!-- @component
+The bar pinned to the top of Main. It leads with the menu button, which
+shows only while the sidebar is a sheet.
+-->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import { omit } from "../part.svelte.ts";
+  import MenuButton from "./MenuButton.svelte";
+  import type { Attrs } from "./shared.ts";
+
+  const props: Attrs<HTMLDivElement> = $props();
+
+  const rest = omit(props, "class", "children");
+</script>
+
+<div {...rest} class={["app-topbar", props.class]}>
+  <MenuButton class="app-menu"></MenuButton>{@render draw(props.children)}
+</div>
