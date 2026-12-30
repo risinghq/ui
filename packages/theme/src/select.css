@@ -12,7 +12,7 @@
 
     & > select {
       appearance: none;
-      padding-inline-end: calc(var(--space-3) * 2 + 0.5rem);
+      padding-inline-end: calc(var(--space-3) * 2 + var(--ui-icon-size, 1rem));
       text-overflow: ellipsis;
       cursor: pointer;
 
@@ -26,12 +26,11 @@
       position: absolute;
       inset-block-start: 50%;
       inset-inline-end: var(--space-3);
-      inline-size: 0.4rem;
-      block-size: 0.4rem;
-      border-block-end: 1.5px solid var(--fg-muted);
-      border-inline-end: 1.5px solid var(--fg-muted);
-      translate: 0 -70%;
-      rotate: 45deg;
+      inline-size: var(--ui-icon-size, 1rem);
+      block-size: var(--ui-icon-size, 1rem);
+      mask: var(--ui-icon-chevron) center / contain no-repeat;
+      background: currentColor;
+      translate: 0 -50%;
       pointer-events: none;
     }
 

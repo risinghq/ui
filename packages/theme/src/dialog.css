@@ -76,11 +76,9 @@
     }
   }
 
-  /* The same parts on the native popover attribute, for a page with no
-     script: <div data-slot="menu-content" popover> with button or link
-     items, or <div data-slot="dialog-content" popover role="alertdialog">.
-     The browser opens them from popovertarget and draws the top layer; the
-     page places a menu, which has no anchor. */
+  /* A dialog for a page with no script:
+     <div data-slot="dialog-content" popover role="alertdialog">, which the
+     browser opens from popovertarget. */
   :is([data-slot="dialog-content"])[popover] {
     color: var(--fg);
     transition:

@@ -300,14 +300,15 @@ Each has a file of its own, so an app carries only those it uses.
 traps the focus and closes on Escape, and the module adds the press outside, the
 held page and a way for the owner to refuse.
 [`popup.ts`](../packages/ui/src/popup.ts) runs a panel anchored to its trigger,
-opened by a press or by rest. [`toast.ts`](../packages/ui/src/toast.ts) holds
-the toasts and draws their region, which moves into an open modal because a
-modal makes the rest of the page inert.
-[`swipe.ts`](../packages/ui/src/swipe.ts) throws a drawer or a toast over an
-edge, and [`announce.ts`](../packages/ui/src/announce.ts) says a line to a
-screen reader. [`overlay.css`](../packages/theme/src/overlay.css) opens, closes
-and places them, and the sheet of each part paints it. A panel placed by CSS
-anchors carries `data-anchored`, since @ui-sdk sets `popover` on panels it
+opened by a press or by rest, and [`menu.ts`](../packages/ui/src/menu.ts) adds
+the arrow keys, typing to find an item and the pick.
+[`toast.ts`](../packages/ui/src/toast.ts) holds the toasts and draws their
+region, which moves into an open modal because a modal makes the rest of the
+page inert. [`swipe.ts`](../packages/ui/src/swipe.ts) throws a drawer or a toast
+over an edge, and [`announce.ts`](../packages/ui/src/announce.ts) says a line to
+a screen reader. [`overlay.css`](../packages/theme/src/overlay.css) opens,
+closes and places them, and the sheet of each part paints it. A panel placed by
+CSS anchors carries `data-anchored`, since @ui-sdk sets `popover` on panels it
 places by hand.
 
 The form controls are native inputs that the part sheets draw, and the browser
@@ -318,10 +319,11 @@ the value its owner holds, since the browser changes it first.
 new one comes in. [`panel.ts`](../packages/ui/src/panel.ts) opens and closes an
 accordion's or a collapsible's panel, which stays in the page for the browser's
 search. [`roving.ts`](../packages/ui/src/roving.ts) moves the focus among tabs
-and toggles with the arrow keys. The range slider, the number, code and file
-fields, the select, the combobox, the menu and the command palette still run on
-@ui-sdk. Each sits in the field that @ui-sdk reads, `SdkField` from the
-adapter's `sdk-frame`.
+and toggles with the arrow keys. The select is the browser's own, and
+[`options.ts`](../packages/ui/src/options.ts) reads its entries. The range
+slider, the number, code and file fields, the combobox and the command palette
+still run on @ui-sdk. Each sits in the field that @ui-sdk reads, `SdkField` from
+the adapter's `sdk-frame`.
 
 [`packages/vapor`](../packages/vapor) holds Vue parts written as templates, so
 that the compiler can turn them into direct DOM updates. They write the markup
@@ -457,7 +459,7 @@ compares the markup with Solid's, and
 | [`./blocks`](../packages/solid/src/blocks.tsx)                             | `Dashboard`, `StatRow`, `SettingsPage`, `SettingsSection` (a form card), `SettingsRow`, `ListDetail` (`items`, `itemKey`, `label`, `detail`), `Hero` (`layout`), `LogoRow`, `Features` (`layout`), `Steps`, `Testimonials`, `Pricing` (`layout`), `FAQ`, `CallToAction`; a page footer is `SiteFooter` |
 | [`./comparison`](../packages/solid/src/comparison.tsx)                     | `Comparison` (`plans`, `groups`, `pick`): plans in columns and features in rows, one plan at a time on a narrow screen                                                                                                                                                                                 |
 | [`./dialog`](../packages/solid/src/dialog.tsx)                             | `Dialog` (`trigger`, `title`, `description`, `actions`), `DialogClose`; `./drawer`, `./popover`, `./tooltip`, `./hover-card` and `./toast` hold the rest                                                                                                                                               |
-| [`./menu`](../packages/solid/src/menu.tsx)                                 | `Menu` (`label`, `items` as ui-sdk `MenuData`, `onAction`)                                                                                                                                                                                                                                             |
+| [`./menu`](../packages/solid/src/menu.tsx)                                 | `Menu` (`label`, `items`: items, groups and separators, `onAction`)                                                                                                                                                                                                                                    |
 | [`./accordion`](../packages/solid/src/accordion.tsx)                       | `Accordion` (`items`, `icon`) and its parts `AccordionRoot`, `AccordionItem`, `AccordionHeader`, `AccordionTrigger` (`icon`), `AccordionPanel`                                                                                                                                                         |
 | [`./bare/accordion`](../packages/solid/src/bare/accordion.tsx)             | The same five parts with no look                                                                                                                                                                                                                                                                       |
 | [`./navigation-menu`](../packages/solid/src/navigation-menu.tsx)           | `NavigationMenu` (`label`, `items`, `icon`, `sideOffset`) and its parts `NavigationMenuRoot`, `NavigationMenuList`, `NavigationMenuItem`, `NavigationMenuTrigger` (`icon`), `NavigationMenuContent`, `NavigationMenuLink` (`icon`, `description`), `NavigationMenuViewport`, `NavigationMenuIndicator` |
@@ -470,7 +472,7 @@ compares the markup with Solid's, and
 | [`./button`](../packages/solid/src/button.tsx)                             | `Button` (`variant`, `size`)                                                                                                                                                                                                                                                                           |
 | [`./field`](../packages/solid/src/field.tsx)                               | `FormField`, the frame every control below sits in (`label`, `description`, `error`, `name`, `disabled`), `TextField` and `TextareaField`                                                                                                                                                              |
 | [`./checkbox`](../packages/solid/src/checkbox.tsx)                         | `Checkbox` and `Switch`, each inside its label                                                                                                                                                                                                                                                         |
-| [`./select`](../packages/solid/src/select.tsx)                             | `Select` (`options` as ui-sdk `ListData`)                                                                                                                                                                                                                                                              |
+| [`./select`](../packages/solid/src/select.tsx)                             | `Select` (`options`: strings, items, groups, separators)                                                                                                                                                                                                                                               |
 | [`./combobox`](../packages/solid/src/combobox.tsx)                         | `Combobox` (`options` as ui-sdk `ListData`, `empty`): a filtered list that keeps one value                                                                                                                                                                                                             |
 | [`./command`](../packages/solid/src/command.tsx)                           | `Command` (`items` as ui-sdk `CommandData`, `onAction`) and `CommandRows`, the rows `Search` also renders                                                                                                                                                                                              |
 | [`./choice`](../packages/solid/src/choice.tsx)                             | `SegmentedControl` and `RadioGroup` over `options`, `Toggle`, and `ToggleGroup` over `items`                                                                                                                                                                                                           |

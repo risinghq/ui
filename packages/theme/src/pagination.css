@@ -20,9 +20,9 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    min-width: 2rem;
-    height: 2rem;
-    padding: 0 var(--space-2);
+    min-width: calc(var(--ui-spacing) * 8);
+    height: calc(var(--ui-spacing) * 8);
+    padding: 0 calc(var(--ui-spacing) * 2);
     border: 1px solid transparent;
     border-radius: var(--ui-radius);
     color: var(--fg);
@@ -84,8 +84,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
+    width: calc(var(--ui-spacing) * 8);
+    height: calc(var(--ui-spacing) * 8);
     color: var(--fg-muted);
   }
 }
