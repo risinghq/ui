@@ -157,8 +157,9 @@ export function withBound<P extends object>(
       const isRefused = details[0]?.canceled === true;
       if (isRefused || untrack(bound.get) !== before) return;
 
-      written = isHeld ? undefined : next;
       bound.set(next);
+      // Svelte wraps an array in a proxy, so what it holds is not `next`.
+      written = isHeld ? undefined : untrack(bound.get);
     };
     own[name] = held;
     own[`on${name[0]!.toUpperCase()}${name.slice(1)}Change`] = () => change;

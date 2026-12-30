@@ -4,8 +4,9 @@ import Basic from "../../src/solid/demos/file-drop/basic.tsx";
 ## Files
 
 A file drop takes files dropped on it or picked from its button. `accept`,
-`maxSize` and `maxFiles` reject a file before it is added, and `hint` tells the
-reader the limits.
+`maxSize` and `maxFiles` refuse a file before it is added, `onReject` tells you
+which and why, and `hint` tells the reader the limits. The form sends the files
+under `name`, as from any file input.
 
 <Live name="file-drop/basic">
   <Basic client:load />

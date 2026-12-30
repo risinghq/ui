@@ -18,6 +18,8 @@ type Part = {
   usesSlots: boolean;
   /** Its `props` is then an object that is read through, not a plain one. */
   holdsState: boolean;
+  /** Some of its props are named in a type of another file. */
+  hasForeignProps: boolean;
   /** The children are a function that draws one item. */
   callsChildren: boolean;
 };
@@ -645,6 +647,9 @@ export function translate(
     );
   }
 
+  /** The attributes of an element, which a part only passes on. */
+  const isElementType = (name: string) => /^(Attrs$|JSX\.)/.test(name);
+
   /** Adds the members a props type spells out in this file. */
   function readType(
     node: Node | undefined,
@@ -662,6 +667,8 @@ export function translate(
         return readType(node.typeArguments.params[0], found, seen);
       if (seen.has(name)) return;
       seen.add(name);
+      if (!types.has(name) && !isElementType(name))
+        found.hasForeignProps = true;
       return readType(types.get(name), found, seen);
     }
     if (node.type === "TSTypeLiteral")
@@ -687,7 +694,7 @@ export function translate(
         item.type === "SpreadElement" ? listOf(item.argument) : [item.value],
       );
 
-  const isOmit = (node: Node | null | undefined): node is Node =>
+  const isOmit = (node: Node | null | undefined): boolean =>
     node?.type === "CallExpression" &&
     node.callee.name === "omit" &&
     node.arguments[0].name === "props";
@@ -701,6 +708,7 @@ export function translate(
       provided: [],
       usesSlots: false,
       holdsState: false,
+      hasForeignProps: false,
       callsChildren: [...walk(fn.body)].some(
         (node) => node.type === "CallExpression" && isChildren(node.callee),
       ),
@@ -730,6 +738,22 @@ export function translate(
     return read.includes("value") && read.includes("onValueChange");
   };
 
+  /** Vue has to be told the name of every prop a part reads. When some of them
+   * come from a type of another file, a whole `props` given to a function would
+   * hide which. */
+  function checkHandovers(body: Node) {
+    for (const node of walk(body)) {
+      const handed: Node[] =
+        node.type === "CallExpression" && !isOmit(node)
+          ? node.arguments
+          : node.type === "ArrowFunctionExpression"
+            ? [node.body]
+            : [];
+      if (handed.some((it) => it.type === "Identifier" && it.name === "props"))
+        fail(node, "the whole of `props` given to a function: name each prop");
+    }
+  }
+
   const partCall = (fn: Node, name: string) =>
     withLimits(fn, () => partOf(fn, name));
 
@@ -748,6 +772,9 @@ export function translate(
       STATE.test(statements.map(text).join("\n")) ||
       /\bcreate[A-Z]\w+\(/.test(text(fn.body));
     found.holdsState = holdsState;
+    const namesItsProps = [...walk(fn.body)].some(isOmit);
+    if (holdsState && found.hasForeignProps && !namesItsProps)
+      checkHandovers(fn.body);
     const body = withAliases({}, () => partBody(fn, statements, holdsState));
 
     const [param] = fn.params as Node[];

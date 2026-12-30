@@ -321,7 +321,11 @@ accordion's or a collapsible's panel, which stays in the page for the browser's
 search. [`roving.ts`](../packages/ui/src/roving.ts) moves the focus among tabs
 and toggles with the arrow keys. The select is the browser's own, and
 [`options.ts`](../packages/ui/src/options.ts) reads its entries. The range
-slider, the number, code and file fields, the combobox and the command palette
+slider, the number, code and file fields are native inputs too, over
+[`range.ts`](../packages/ui/src/range.ts),
+[`number.ts`](../packages/ui/src/number.ts),
+[`code.ts`](../packages/ui/src/code.ts) and
+[`files.ts`](../packages/ui/src/files.ts). The combobox and the command palette
 still run on @ui-sdk. Each sits in the field that @ui-sdk reads, `SdkField` from
 the adapter's `sdk-frame`.
 

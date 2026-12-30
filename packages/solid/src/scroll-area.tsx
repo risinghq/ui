@@ -1,16 +1,9 @@
-// A named scrolling region with a thin themed scrollbar and edge fades, on
-// @ui-sdk ScrollArea. A table inside keeps its header row in view.
+// A named scrolling region with a thin themed scrollbar and edge fades, both
+// drawn by the browser. A table inside keeps its header row in view.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/scroll-area.css";
 import type { JSX } from "@solidjs/web";
-import {
-  ScrollArea as Base,
-  ScrollAreaContent,
-  ScrollAreaScrollbar,
-  ScrollAreaThumb,
-  ScrollAreaViewport,
-} from "@ui-sdk/solid/scroll-area";
 
 export type ScrollAreaProps = {
   /** Names the region for screen readers. */
@@ -23,18 +16,22 @@ export type ScrollAreaProps = {
 
 export function ScrollArea(props: ScrollAreaProps) {
   return (
-    <Base
+    <div
+      data-slot="scroll-area"
       class={props.class}
       style={
         props.height ? { "--scroll-area-height": props.height } : undefined
       }
     >
-      <ScrollAreaViewport role="region" aria-label={props.label}>
-        <ScrollAreaContent>{props.children}</ScrollAreaContent>
-      </ScrollAreaViewport>
-      <ScrollAreaScrollbar orientation="vertical">
-        <ScrollAreaThumb />
-      </ScrollAreaScrollbar>
-    </Base>
+      {/* The tab stop lets the arrow keys scroll it. */}
+      <div
+        data-slot="scroll-area-viewport"
+        role="region"
+        aria-label={props.label}
+        tabindex={0}
+      >
+        <div data-slot="scroll-area-content">{props.children}</div>
+      </div>
+    </div>
   );
 }

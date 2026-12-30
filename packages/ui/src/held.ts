@@ -92,6 +92,20 @@ export const holdPick = (
     () => showPick(group, held()),
   );
 
+/** Runs on events of the form a control belongs to. A reset comes before the
+ * form puts its first values back. */
+export function onForm(
+  control: HTMLInputElement | HTMLButtonElement,
+  types: ("submit" | "reset")[],
+  run: () => void,
+): () => void {
+  const { form } = control;
+  for (const type of types) form?.addEventListener(type, run);
+  return () => {
+    for (const type of types) form?.removeEventListener(type, run);
+  };
+}
+
 /** Fits a textarea to its text, for a browser with no `field-sizing`. */
 export function fitText(el: HTMLElement) {
   if (CSS.supports("field-sizing", "content")) return;

@@ -2,3 +2,4 @@
 
 export { default as FileDrop } from "./file-drop/FileDrop.svelte";
 export { type FileDropProps } from "./file-drop/shared.ts";
+export type { RefusedFile } from "@risinghq/ui/files";

@@ -1,71 +1,99 @@
-// A labelled @ui-sdk one-time code input, painted by the theme's
-// sheets.
+// A labelled one-time code: one native input over the slots that draw what was
+// typed, so pasting and a phone's suggested code work as in any input.
+
+import {
+  cleanCode,
+  keepCaretAtEnd,
+  nextSlot,
+  slotRuns,
+  type CodePattern,
+} from "@risinghq/ui/code";
+import { onForm } from "@risinghq/ui/held";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/otp-field.css";
-import {
-  OTPInput,
-  OTPInputGroup,
-  OTPInputSeparator,
-  OTPInputSlot,
-} from "@ui-sdk/solid/otp-input";
-import { For, Show, omit, type ComponentProps } from "solid-js";
+import { For, createEffect, createSignal, untrack } from "solid-js";
 
-import { FRAME_KEYS, type FrameProps } from "./field.tsx";
-import { SdkField } from "./sdk-frame.tsx";
+import { FormField, Input, type FrameProps } from "./field.tsx";
 
-export type OtpFieldProps = FrameProps &
-  Omit<
-    ComponentProps<typeof OTPInput>,
-    "maxLength" | "name" | "disabled" | "class" | "children"
-  > & {
-    /** How many characters the code has. Defaults to 6. */
-    length?: number;
-    /** Slots per group; a separator sits between groups. Defaults to 3. */
-    group?: number;
-  };
+export type { CodePattern } from "@risinghq/ui/code";
 
-/** Splits slot indexes 0..length-1 into runs of `size`. */
-function groups(length: number, size: number): number[][] {
-  const runs: number[][] = [];
-  for (let start = 0; start < length; start += size) {
-    runs.push(
-      Array.from(
-        { length: Math.min(size, length - start) },
-        (_, i) => start + i,
-      ),
-    );
-  }
-  return runs;
-}
+export type OtpFieldProps = FrameProps & {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** Runs with the whole code once every slot is full. */
+  onValueCommit?: (value: string) => void;
+  /** How many characters the code has. Defaults to 6. */
+  length?: number;
+  /** Slots per group; a dash sits between groups. Defaults to 3. */
+  group?: number;
+  /** What a slot takes: digits by default, or a regular expression that each
+   * character must match. */
+  pattern?: CodePattern;
+  required?: boolean;
+  id?: string;
+  /** Names the code when the field has no visible label. */
+  "aria-label"?: string;
+};
 
 export function OtpField(props: OtpFieldProps) {
-  const rest = omit(props, ...FRAME_KEYS, "length", "group");
-  const runs = () => groups(props.length ?? 6, props.group ?? 3);
+  const length = () => props.length ?? 6;
+  const pattern = () => props.pattern ?? "digits";
+  const first = untrack(() => props.defaultValue ?? "");
+  const [own, setOwn] = createSignal(first);
+  const [input, setInput] = createSignal<HTMLInputElement>();
+  const code = () => props.value ?? own();
+
+  function change(text: string) {
+    const next = cleanCode(text, pattern(), length());
+    if (next === code()) return;
+    setOwn(next);
+    props.onValueChange?.(next);
+    if (next.length === length()) props.onValueCommit?.(next);
+  }
+
+  createEffect(input, (el) => (el ? keepCaretAtEnd(el) : undefined));
+  createEffect(input, (el) =>
+    el ? onForm(el, ["reset"], () => setOwn(first)) : undefined,
+  );
+
   return (
-    <SdkField {...props}>
-      <OTPInput
-        {...rest}
-        maxLength={props.length ?? 6}
-        name={props.name}
-        disabled={props.disabled}
-      >
-        <For each={runs()}>
-          {(run, i) => (
-            <>
-              <Show when={i() > 0}>
-                <OTPInputSeparator />
-              </Show>
-              <OTPInputGroup>
-                <For each={run}>
-                  {(index) => <OTPInputSlot index={index} />}
-                </For>
-              </OTPInputGroup>
-            </>
+    <FormField {...props}>
+      <div data-slot="otp-input">
+        <For each={slotRuns(length(), props.group ?? 3)}>
+          {(run) => (
+            <div data-slot="otp-input-group" aria-hidden="true">
+              <For each={run}>
+                {(index) => (
+                  <div
+                    data-slot="otp-input-slot"
+                    data-active={
+                      index === nextSlot(code(), length()) ? "" : undefined
+                    }
+                  >
+                    {code()[index]}
+                  </div>
+                )}
+              </For>
+            </div>
           )}
         </For>
-      </OTPInput>
-    </SdkField>
+        <Input
+          data-slot="otp-input-control"
+          inputmode={pattern() === "digits" ? "numeric" : "text"}
+          autocomplete="one-time-code"
+          autocapitalize="off"
+          spellcheck="false"
+          pattern={`.{${length()}}`}
+          value={code()}
+          onValueChange={change}
+          required={props.required}
+          aria-label={props["aria-label"]}
+          ref={setInput}
+        />
+      </div>
+    </FormField>
   );
 }

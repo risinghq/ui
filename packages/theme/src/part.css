@@ -101,8 +101,6 @@
           [data-slot="carousel-next"],
           [data-slot="calendar-previous"],
           [data-slot="calendar-next"],
-          [data-slot="password-input-toggle"],
-          [data-slot="file-input-item-remove"],
           [data-slot="toast-close"],
           [data-slot="color-picker-area-thumb"],
           [data-slot="color-picker-slider-thumb"]

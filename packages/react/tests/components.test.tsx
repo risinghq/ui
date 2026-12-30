@@ -168,7 +168,7 @@ test("the data table shows its empty line when no row is left", () => {
 test("the code field splits its slots into groups of three", () => {
   const out = renderToString(<OtpField label="Code" length={6} />);
   expect(out.match(/data-slot="otp-input-slot"/g)).toHaveLength(6);
-  expect(out.match(/data-slot="otp-input-separator"/g)).toHaveLength(1);
+  expect(out.match(/data-slot="otp-input-group"/g)).toHaveLength(2);
 });
 
 test("pagination collapses a long range around the current page", () => {
