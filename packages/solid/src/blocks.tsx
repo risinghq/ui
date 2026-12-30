@@ -3,7 +3,7 @@
 // takes data and slots, so a page is a list of blocks with its copy.
 
 import { Dynamic, type JSX } from "@solidjs/web";
-import { For, Show, children, createMemo, createSignal, omit } from "solid-js";
+import { For, Show, createMemo, createSignal, omit } from "solid-js";
 
 import { Button } from "./button.tsx";
 import { Accordion } from "./disclosure.tsx";
@@ -504,11 +504,9 @@ export type LogoRowProps = Attrs<HTMLElement> & {
   logos?: readonly Logo[];
 };
 
-/** Customer or partner logos, muted, in one wrapping row. Each child is a logo. */
+/** Customer or partner logos, muted, in one wrapping row. Its children are `<li>`s of your own. */
 export function LogoRow(props: LogoRowProps) {
   const rest = omit(props, "class", "label", "logos", "children");
-  const resolved = children(() => props.children);
-  const drawn = createMemo(() => resolved.toArray());
   return (
     <section {...rest} data-slot="logo-row" class={props.class}>
       <div class="page">
@@ -524,7 +522,7 @@ export function LogoRow(props: LogoRowProps) {
               </li>
             )}
           </For>
-          <For each={drawn()}>{(logo) => <li>{logo}</li>}</For>
+          {props.children}
         </ul>
       </div>
     </section>

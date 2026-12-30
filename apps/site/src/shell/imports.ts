@@ -12,8 +12,10 @@ function modules(sources: Sources) {
     for (const [, name, list] of source.matchAll(
       /^export (?:(?:function|const) (\w+)|\{([^}]*)\}(?: from "[^"]+")?;)/gm,
     ))
-      for (const n of name ? [name] : list!.split(",").map((s) => s.trim()))
-        if (n) found.set(n, module);
+      for (const n of name ? [name] : list!.split(",")) {
+        const exported = n.split(" as ").at(-1)!.trim();
+        if (exported) found.set(exported, module);
+      }
   }
   return found;
 }
@@ -33,9 +35,15 @@ const REACT = modules(
   }),
 );
 
-// Vue has some of the parts: frameworks.mdx lists the files it lacks.
 const VUE = modules(
   import.meta.glob<string>("../../../../packages/vue/src/*.ts", {
+    eager: true,
+    query: "?raw",
+    import: "default",
+  }),
+);
+const SVELTE = modules(
+  import.meta.glob<string>("../../../../packages/svelte/src/*.ts", {
     eager: true,
     query: "?raw",
     import: "default",
@@ -71,8 +79,11 @@ export function importsOf(e: Entry): string | undefined {
     byModule.set(module, [...(byModule.get(module) ?? []), part]);
   }
 
-  const inVue = parts.every((part) => VUE.get(part) === SOLID.get(part));
-  const frameworks = ["solid", "react", ...(inVue ? ["vue"] : [])];
+  const hasParts = (own: Map<string, string>) =>
+    parts.every((part) => own.get(part) === SOLID.get(part));
+  const frameworks = ["solid", "react"];
+  if (hasParts(VUE)) frameworks.push("vue");
+  if (hasParts(SVELTE)) frameworks.push("svelte");
   const blocks = frameworks.map((framework) =>
     [...byModule]
       .map(([module, names]) =>

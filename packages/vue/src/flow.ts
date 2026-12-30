@@ -147,19 +147,50 @@ export const FlowTools = component<FlowToolsProps>((props, { slots }) => {
   );
 });
 
-const tool = (value: FlowTool, Icon: () => Child) =>
-  component<Button>((props, { slots }) =>
-    h(parts.Tool, { value, ...(omit(props, "children") as object) }, () => [
-      drawn(slots, "default") ?? h(Icon),
-    ]),
-  );
+/** A button for one tool. It shows `icon` unless it has children. */
+const FlowButton = component<Button & { tool: FlowTool; icon: Child }>(
+  (props, { slots }) => {
+    return h(
+      parts.Tool,
+      {
+        value: props.tool,
+        ...(omit(props, "tool", "icon", "children") as object),
+      },
+      () => [drawn(slots, "default") ?? props.icon],
+    );
+  },
+);
 
-export const FlowUndo = /* @__PURE__ */ tool("undo", Undo);
-export const FlowRedo = /* @__PURE__ */ tool("redo", Redo);
-export const FlowTidy = /* @__PURE__ */ tool("tidy", Tidy);
-export const FlowZoomOut = /* @__PURE__ */ tool("zoomOut", Minus);
-export const FlowZoomIn = /* @__PURE__ */ tool("zoomIn", Plus);
-export const FlowFit = /* @__PURE__ */ tool("fit", Fit);
+export const FlowUndo = component<Button>((props, { slots }) =>
+  h(FlowButton, { ...props, tool: "undo", icon: h(Undo) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const FlowRedo = component<Button>((props, { slots }) =>
+  h(FlowButton, { ...props, tool: "redo", icon: h(Redo) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const FlowTidy = component<Button>((props, { slots }) =>
+  h(FlowButton, { ...props, tool: "tidy", icon: h(Tidy) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const FlowZoomOut = component<Button>((props, { slots }) =>
+  h(FlowButton, { ...props, tool: "zoomOut", icon: h(Minus) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const FlowZoomIn = component<Button>((props, { slots }) =>
+  h(FlowButton, { ...props, tool: "zoomIn", icon: h(Plus) }, () => [
+    slots.default?.(),
+  ]),
+);
+export const FlowFit = component<Button>((props, { slots }) =>
+  h(FlowButton, { ...props, tool: "fit", icon: h(Fit) }, () => [
+    slots.default?.(),
+  ]),
+);
 
 /** The zoom, as a percentage. */
 export const FlowZoom = component<Attrs>((props) => {

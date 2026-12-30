@@ -376,8 +376,9 @@ const isTag = (selector: Selector, tag: string) =>
   selector[0]?.type === "type" &&
   selector[0].name === tag;
 
-/** The mark of a `<style scoped>` in Vue. Its compiler writes it, so no source file names it. */
+/** The marks of a component's own styles. The compiler writes them, so no source file names them. */
 const VUE_SCOPE = /^data-v-[\da-f]{8}$/;
+const SVELTE_SCOPE = /^svelte-[\da-z]+$/;
 
 /** Whether the content holds the start of a name that a script finishes at runtime. */
 function isStarted(name: string, words: Words): boolean {
@@ -482,7 +483,12 @@ function compileSelector(
         if (!words.has(part.name)) return null;
         excludesHtml = true;
       }
-      if (part.type === "class" && !classNamed(part.name, words)) return null;
+      if (
+        part.type === "class" &&
+        !SVELTE_SCOPE.test(part.name) &&
+        !classNamed(part.name, words)
+      )
+        return null;
       if (
         part.type === "attribute" &&
         part.name.startsWith("data-") &&

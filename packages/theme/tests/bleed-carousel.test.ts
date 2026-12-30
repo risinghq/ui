@@ -1,19 +1,17 @@
 import { chromium, type Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
 
-import { bundle, type Files } from "./framework.ts";
+import { bundles, type Files } from "./framework.ts";
 
-const FRAMEWORKS = ["solid", "vue"] as const;
+const FRAMEWORKS = ["solid", "svelte", "vue"] as const;
 
 let browser: Awaited<ReturnType<typeof chromium.launch>>;
-let solid: Files;
-let vue: Files;
+let filesOf: Record<(typeof FRAMEWORKS)[number], Files>;
 
 beforeAll(async () => {
-  [browser, solid, vue] = await Promise.all([
+  [browser, filesOf] = await Promise.all([
     chromium.launch(),
-    bundle("solid", "bleed-carousel"),
-    bundle("vue", "bleed-carousel"),
+    bundles(FRAMEWORKS, "bleed-carousel"),
   ]);
 }, 60_000);
 afterAll(() => browser?.close());
@@ -43,7 +41,7 @@ function trace(page: Page, duration: number): Promise<number[]> {
 it.concurrent.for(FRAMEWORKS)(
   "rests the next slide at the page column and stays there in %s",
   async (framework, { expect }) => {
-    const files = framework === "vue" ? vue : solid;
+    const files = filesOf[framework];
     const page = await browser.newPage({
       viewport: { width: 1000, height: 400 },
     });

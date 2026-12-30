@@ -17,7 +17,7 @@ import {
 } from "@ui-sdk/vue/navigation-menu";
 import { useId } from "vue";
 
-import { component, drawn, type Child, type PropsOf } from "./component.ts";
+import { component, type Child, type PropsOf } from "./component.ts";
 
 import "@risinghq/ui/theme/components.css";
 
@@ -33,8 +33,8 @@ export {
   NavigationMenuViewport,
 };
 
-const Icon = component<{ children: Child }>((props, { slots }) => {
-  const icon = () => drawn(slots, "default");
+const Icon = component<{ icon: Child }>((props) => {
+  const icon = () => props.icon;
   return icon()
     ? h(
         "span",
@@ -58,7 +58,7 @@ export const NavigationMenuTrigger = component<NavigationMenuTriggerProps>(
     const rest = () => omit(props, "icon", "children");
     return h(BaseTrigger, { ...rest() }, () => [
       slots.default?.(),
-      h(Icon, null, () => [props.icon === undefined ? h(Chevron) : props.icon]),
+      h(Icon, { icon: props.icon === undefined ? h(Chevron) : props.icon }),
     ]);
   },
 );
@@ -79,7 +79,7 @@ export const NavigationMenuLink = component<NavigationMenuLinkProps>(
     const rest = () => omit(props, "icon", "description", "children");
     const description = () => props.description;
     return h(BaseLink, { ...rest() }, () => [
-      h(Icon, null, () => [props.icon]),
+      h(Icon, { icon: props.icon }),
       slots.default?.(),
       description()
         ? h("span", { "data-slot": "navigation-menu-description" }, [

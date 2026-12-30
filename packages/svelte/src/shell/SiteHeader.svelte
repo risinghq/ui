@@ -1,0 +1,43 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/shell.tsx. Change that file and run `bun run svelte`. -->
+<!-- @component
+The marketing header, first inside Site.
+-->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import { omit } from "../part.svelte.ts";
+  import MenuButton from "./MenuButton.svelte";
+  import { useShell, type SiteHeaderProps } from "./shared.ts";
+
+  const props: SiteHeaderProps = $props();
+
+  useShell();
+  const rest = omit(
+    props,
+    "class",
+    "logo",
+    "links",
+    "menu",
+    "actions",
+    "scroll",
+    "drawer",
+    "position",
+    "align",
+  );
+</script>
+
+<header
+  {...omit(rest, "children")}
+  class={["site-header", props.class]}
+  data-scroll={props.scroll}
+  data-drawer={props.drawer}
+  data-position={props.position}
+  data-align={props.align}
+>
+  {@render draw(props.logo)}{#if props.menu}<div class="site-nav">
+      {@render draw(props.menu)}
+    </div>{/if}{#if props.links}<ul class="site-links">
+      {@render draw(props.links)}
+    </ul>{/if}{#if props.actions}<div class="site-actions">
+      {@render draw(props.actions)}
+    </div>{/if}{#if props.links}<MenuButton class="site-menu"></MenuButton>{/if}
+</header>

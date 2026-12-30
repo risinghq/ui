@@ -49,11 +49,11 @@ export type SliderProps = FrameProps & {
 export function Slider(props: SliderProps) {
   return (
     <FormField {...props}>
-      <BaseSlider<number>
+      <BaseSlider
         value={props.value}
         defaultValue={props.defaultValue}
-        onValueChange={(value) => props.onValueChange?.(value)}
-        onValueCommit={(value) => props.onValueCommit?.(value)}
+        onValueChange={(value) => props.onValueChange?.(value as number)}
+        onValueCommit={(value) => props.onValueCommit?.(value as number)}
         min={props.min}
         max={props.max}
         step={props.step}

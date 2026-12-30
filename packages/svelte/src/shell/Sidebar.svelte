@@ -1,0 +1,25 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/shell.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import { omit } from "../part.svelte.ts";
+  import type { SidebarProps } from "./shared.ts";
+
+  const props: SidebarProps = $props();
+
+  const rest = omit(props, "class", "resizable");
+</script>
+
+<nav
+  aria-label="Main"
+  {...omit(rest, "children")}
+  class={["app-sidebar", props.class]}
+>
+  {@render draw(rest.children)}
+</nav>
+{#if props.resizable}<div
+    class="app-sidebar-handle"
+    role="separator"
+    tabindex="0"
+    aria-orientation="vertical"
+    aria-label="Resize sidebar"
+  ></div>{/if}

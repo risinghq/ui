@@ -1,19 +1,17 @@
 import { chromium } from "playwright";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { bundle, type Files } from "./framework.ts";
+import { bundles, type Files } from "./framework.ts";
 
-const FRAMEWORKS = ["solid", "vue"] as const;
+const FRAMEWORKS = ["solid", "svelte", "vue"] as const;
 
 let browser: Awaited<ReturnType<typeof chromium.launch>>;
-let solid: Files;
-let vue: Files;
+let filesOf: Record<(typeof FRAMEWORKS)[number], Files>;
 
 beforeAll(async () => {
-  [browser, solid, vue] = await Promise.all([
+  [browser, filesOf] = await Promise.all([
     chromium.launch(),
-    bundle("solid", "shell"),
-    bundle("vue", "shell"),
+    bundles(FRAMEWORKS, "shell"),
   ]);
 }, 60_000);
 afterAll(() => browser?.close());
@@ -22,7 +20,7 @@ afterAll(() => browser?.close());
 it.each(FRAMEWORKS)(
   "gives the sidebar handle its width and range, and arrows change both in %s",
   async (framework) => {
-    const files = framework === "vue" ? vue : solid;
+    const files = filesOf[framework];
     const page = await browser.newPage({
       viewport: { width: 1200, height: 600 },
     });
@@ -54,7 +52,7 @@ it.each(FRAMEWORKS)(
 it.each(FRAMEWORKS)(
   "folds the panel away on a phone, and hands focus in and back in %s",
   async (framework) => {
-    const files = framework === "vue" ? vue : solid;
+    const files = filesOf[framework];
     const page = await browser.newPage({
       viewport: { width: 390, height: 800 },
     });

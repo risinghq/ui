@@ -1,0 +1,27 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/blocks.tsx. Change that file and run `bun run svelte`. -->
+<!-- @component
+A page header over a column of SettingsSection cards.
+-->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import { PageHeader } from "../layout.ts";
+  import { omit } from "../part.svelte.ts";
+  import type { SettingsPageProps } from "./shared.ts";
+
+  const props: SettingsPageProps = $props();
+
+  const rest = omit(props, "class", "title", "description", "nav", "children");
+</script>
+
+<div {...rest} data-slot="settings" class={props.class}>
+  <PageHeader title={props.title} description={props.description}
+  ></PageHeader>{#if props.nav?.length}<nav
+      data-slot="settings-nav"
+      aria-label="Settings"
+    >
+      {#each props.nav as link (link)}<a href={link.href}
+          >{@render draw(link.label)}</a
+        >{/each}
+    </nav>{/if}
+  <div data-slot="settings-sections">{@render draw(props.children)}</div>
+</div>

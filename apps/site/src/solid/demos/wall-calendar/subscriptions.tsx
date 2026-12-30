@@ -19,12 +19,12 @@ const TODAY = "2026-12-17";
 const THIS_MONTH = TODAY.slice(0, 7);
 
 const services = [
-  { name: "Notion", day: "02", price: 12, icon: NotionMark },
-  { name: "Google One", day: "06", price: 2.99, icon: StorageMark },
-  { name: "Spotify", day: "18", price: 12.99, icon: SpotifyMark },
-  { name: "Figma", day: "21", price: 16, icon: FigmaMark },
-  { name: "Dropbox", day: "24", price: 11.99, icon: DropboxMark },
-  { name: "Netflix", day: "28", price: 17.99, icon: NetflixMark },
+  { name: "Notion", day: "02", price: 12, icon: () => <NotionMark /> },
+  { name: "Google One", day: "06", price: 2.99, icon: () => <StorageMark /> },
+  { name: "Spotify", day: "18", price: 12.99, icon: () => <SpotifyMark /> },
+  { name: "Figma", day: "21", price: 16, icon: () => <FigmaMark /> },
+  { name: "Dropbox", day: "24", price: 11.99, icon: () => <DropboxMark /> },
+  { name: "Netflix", day: "28", price: 17.99, icon: () => <NetflixMark /> },
 ];
 
 const dollars: Intl.NumberFormatOptions = {

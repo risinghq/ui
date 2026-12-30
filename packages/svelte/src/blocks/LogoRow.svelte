@@ -1,0 +1,28 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/blocks.tsx. Change that file and run `bun run svelte`. -->
+<!-- @component
+Customer or partner logos, muted, in one wrapping row. Its children are `<li>`s of your own.
+-->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import { Icon } from "../icon.ts";
+  import { omit } from "../part.svelte.ts";
+  import type { LogoRowProps } from "./shared.ts";
+
+  const props: LogoRowProps = $props();
+
+  const rest = omit(props, "class", "label", "logos", "children");
+</script>
+
+<section {...rest} data-slot="logo-row" class={props.class}>
+  <div class="page">
+    {#if props.label}<p data-slot="logo-row-label">
+        {@render draw(props.label)}
+      </p>{/if}
+    <ul data-slot="logo-row-items">
+      {#each props.logos as logo (logo)}<li data-slot="logo">
+          {#if logo.icon}{@const icon = logo.icon!}<Icon {icon}
+            ></Icon>{/if}{logo.name}
+        </li>{/each}{@render draw(props.children)}
+    </ul>
+  </div>
+</section>

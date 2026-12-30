@@ -6,6 +6,7 @@ export const FRAMEWORKS = [
   ["solid", "Solid"],
   ["react", "React"],
   ["vue", "Vue"],
+  ["svelte", "Svelte"],
   ["vanilla", "TypeScript"],
 ] as const;
 
@@ -86,7 +87,15 @@ ${statement}
 </template>`;
   }
 
+  const markup = tag(component, options, children, jsxAttribute);
+  if (framework === "svelte")
+    return `<script>
+  ${statement}
+</script>
+
+${markup}`;
+
   return `${statement}
 
-${tag(component, options, children, jsxAttribute)}`;
+${markup}`;
 }

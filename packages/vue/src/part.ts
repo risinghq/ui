@@ -207,7 +207,8 @@ const elementRefs = new WeakMap<SetElement, VNodeRef>();
 /** A ref that hands `set` the element, of a component too. It is the same
  * function on each render, or Vue would take the element away and give it
  * back every time. */
-export function elementRef(set: SetElement): VNodeRef {
+export function elementRef(set: SetElement | undefined): VNodeRef | undefined {
+  if (!set) return undefined;
   const known = elementRefs.get(set);
   if (known) return known;
 

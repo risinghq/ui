@@ -220,21 +220,17 @@ export function NumberTicker(props: NumberTickerProps): JSX.Element {
   );
 
   // ticker() rewrites the text, so a new value renders a new element.
-  return <>{renderTicker(text(), props.class, setRoot)}</>;
-}
-
-function renderTicker(
-  text: string,
-  className: string | undefined,
-  ref: (el: HTMLElement) => void,
-): JSX.Element {
   return (
-    <span data-slot="ticker" class={className} ref={ref}>
-      <span data-slot="visually-hidden">{text}</span>
-      <span data-slot="ticker-value" aria-hidden="true">
-        {text}
-      </span>
-    </span>
+    <Show when={text()} keyed>
+      {(value) => (
+        <span data-slot="ticker" class={props.class} ref={setRoot}>
+          <span data-slot="visually-hidden">{value}</span>
+          <span data-slot="ticker-value" aria-hidden="true">
+            {value}
+          </span>
+        </span>
+      )}
+    </Show>
   );
 }
 
@@ -315,18 +311,13 @@ export function ScrambleText(props: ScrambleTextProps): JSX.Element {
     <span data-slot="scramble" class={props.class}>
       <span data-slot="visually-hidden">{props.text}</span>
       {/* scramble() rewrites the text, so a new text renders a new element. */}
-      {renderScramble(props.text, setValue)}
-    </span>
-  );
-}
-
-function renderScramble(
-  text: string,
-  ref: (el: HTMLElement) => void,
-): JSX.Element {
-  return (
-    <span data-slot="scramble-value" aria-hidden="true" ref={ref}>
-      {text}
+      <Show when={props.text} keyed>
+        {(text) => (
+          <span data-slot="scramble-value" aria-hidden="true" ref={setValue}>
+            {text}
+          </span>
+        )}
+      </Show>
     </span>
   );
 }

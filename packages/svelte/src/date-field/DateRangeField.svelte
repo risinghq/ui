@@ -1,0 +1,93 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/date-field.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import { isNarrow, onNarrowChange } from "@risinghq/ui/narrow";
+  import {
+    DatePicker,
+    DatePickerInput,
+    DatePickerTrigger,
+    DatePickerContent,
+  } from "@ui-sdk/svelte/date-picker";
+
+  import { FRAME_KEYS, FormField } from "../field.ts";
+  import {
+    omit,
+    createSignal,
+    onSettled,
+    ref,
+    withBound,
+  } from "../part.svelte.ts";
+  import Months from "./Months.svelte";
+  import {
+    PART_KEYS,
+    type Picker,
+    named,
+    type DateRangeFieldProps,
+  } from "./shared.ts";
+
+  import "@risinghq/ui/theme/components.css";
+
+  let {
+    month: boundMonth = $bindable(),
+    onMonthChange: tellMonth,
+    open: boundOpen = $bindable(),
+    onOpenChange: tellOpen,
+    value: boundValue = $bindable(),
+    onValueChange: tellValue,
+    ...given
+  }: DateRangeFieldProps = $props();
+  const partProps = withBound<DateRangeFieldProps>(given, {
+    month: {
+      get: () => boundMonth,
+      set: (next) => (boundMonth = next),
+      tell: () => tellMonth,
+    },
+    open: {
+      get: () => boundOpen,
+      set: (next) => (boundOpen = next),
+      tell: () => tellOpen,
+    },
+    value: {
+      get: () => boundValue,
+      set: (next) => (boundValue = next),
+      tell: () => tellValue,
+    },
+  });
+
+  const rest = omit(partProps, ...FRAME_KEYS, ...PART_KEYS, "months");
+  const [narrow, setNarrow] = createSignal(false);
+  onSettled(() => {
+    const read = () => setNarrow(isNarrow());
+    read();
+    return onNarrowChange(read);
+  });
+  const months = () => (narrow() ? 1 : (partProps.months ?? 2));
+  const [row, setRow] = createSignal<HTMLElement | null>(null);
+</script>
+
+<FormField {...partProps}
+  ><DatePicker
+    {...rest as Picker}
+    mode="range"
+    months={months()}
+    name={partProps.name}
+    disabled={partProps.disabled}
+    ><div data-slot="date-range" {@attach ref(setRow)}>
+      <DatePickerInput
+        placeholder={partProps.placeholder?.start}
+        {...named(partProps.labels?.start)}
+      ></DatePickerInput><span aria-hidden="true">–</span><DatePickerInput
+        end
+        placeholder={partProps.placeholder?.end}
+        aria-label={partProps.labels?.end ?? "End date"}
+      ></DatePickerInput><DatePickerTrigger {...named(partProps.labels?.open)}
+      ></DatePickerTrigger>
+    </div>
+    <DatePickerContent anchor={row()}
+      ><Months
+        count={months()}
+        labels={partProps.labels}
+        presets={partProps.presets}
+      ></Months></DatePickerContent
+    ></DatePicker
+  ></FormField
+>

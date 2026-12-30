@@ -49,6 +49,7 @@ type SharedProps = FrameProps &
     | "value"
     | "defaultValue"
     | "onValueChange"
+    | "placeholder"
   > & { labels?: DateLabels };
 
 type ChangeDetails = Parameters<NonNullable<Picker["onValueChange"]>>[1];

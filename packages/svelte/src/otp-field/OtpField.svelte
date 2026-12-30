@@ -1,0 +1,45 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/otp-field.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import {
+    OTPInput,
+    OTPInputSeparator,
+    OTPInputGroup,
+    OTPInputSlot,
+  } from "@ui-sdk/svelte/otp-input";
+
+  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { omit, withBound } from "../part.svelte.ts";
+  import { groups, type OtpFieldProps } from "./shared.ts";
+
+  import "@risinghq/ui/theme/components.css";
+
+  let {
+    value: boundValue = $bindable(),
+    onValueChange: tellValue,
+    ...given
+  }: OtpFieldProps = $props();
+  const partProps = withBound<OtpFieldProps>(given, {
+    value: {
+      get: () => boundValue,
+      set: (next) => (boundValue = next),
+      tell: () => tellValue,
+    },
+  });
+
+  const rest = omit(partProps, ...FRAME_KEYS, "length", "group");
+  const runs = () => groups(partProps.length ?? 6, partProps.group ?? 3);
+</script>
+
+<FormField {...partProps}
+  ><OTPInput
+    {...rest}
+    maxLength={partProps.length ?? 6}
+    name={partProps.name}
+    disabled={partProps.disabled}
+    >{#each runs() as run, i (run)}{#if i > 0}<OTPInputSeparator
+        ></OTPInputSeparator>{/if}<OTPInputGroup
+        >{#each run as index}<OTPInputSlot {index}
+          ></OTPInputSlot>{/each}</OTPInputGroup
+      >{/each}</OTPInput
+  ></FormField
+>

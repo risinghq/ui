@@ -1,0 +1,67 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/date-field.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import {
+    DatePicker,
+    DatePickerInput,
+    DatePickerTrigger,
+    DatePickerContent,
+  } from "@ui-sdk/svelte/date-picker";
+
+  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { omit, withBound } from "../part.svelte.ts";
+  import Months from "./Months.svelte";
+  import {
+    PART_KEYS,
+    type Picker,
+    named,
+    type DateFieldProps,
+  } from "./shared.ts";
+
+  import "@risinghq/ui/theme/components.css";
+
+  let {
+    month: boundMonth = $bindable(),
+    onMonthChange: tellMonth,
+    open: boundOpen = $bindable(),
+    onOpenChange: tellOpen,
+    value: boundValue = $bindable(),
+    onValueChange: tellValue,
+    ...given
+  }: DateFieldProps = $props();
+  const partProps = withBound<DateFieldProps>(given, {
+    month: {
+      get: () => boundMonth,
+      set: (next) => (boundMonth = next),
+      tell: () => tellMonth,
+    },
+    open: {
+      get: () => boundOpen,
+      set: (next) => (boundOpen = next),
+      tell: () => tellOpen,
+    },
+    value: {
+      get: () => boundValue,
+      set: (next) => (boundValue = next),
+      tell: () => tellValue,
+    },
+  });
+
+  const rest = omit(partProps, ...FRAME_KEYS, ...PART_KEYS);
+</script>
+
+<FormField {...partProps}
+  ><DatePicker
+    {...rest as Picker}
+    name={partProps.name}
+    disabled={partProps.disabled}
+    ><DatePickerInput placeholder={partProps.placeholder}
+    ></DatePickerInput><DatePickerTrigger {...named(partProps.labels?.open)}
+    ></DatePickerTrigger><DatePickerContent
+      ><Months
+        count={partProps.months ?? 1}
+        labels={partProps.labels}
+        presets={partProps.presets}
+      ></Months></DatePickerContent
+    ></DatePicker
+  ></FormField
+>

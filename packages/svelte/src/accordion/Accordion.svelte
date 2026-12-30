@@ -1,0 +1,45 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/accordion.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import {
+    AccordionItem,
+    AccordionHeader,
+    AccordionPanel,
+  } from "@ui-sdk/svelte/accordion";
+
+  import { draw } from "../Draw.svelte";
+  import { withBound } from "../part.svelte.ts";
+  import AccordionRoot from "./AccordionRoot.svelte";
+  import AccordionTrigger from "./AccordionTrigger.svelte";
+  import type { AccordionProps } from "./shared.ts";
+
+  import "@risinghq/ui/theme/components.css";
+
+  let {
+    value: boundValue = $bindable(),
+    onValueChange: tellValue,
+    ...given
+  }: AccordionProps = $props();
+  const partProps = withBound<AccordionProps>(given, {
+    value: {
+      get: () => boundValue,
+      set: (next) => (boundValue = next),
+      tell: () => tellValue,
+    },
+  });
+</script>
+
+<AccordionRoot
+  variant={partProps.variant}
+  value={partProps.value}
+  defaultValue={partProps.defaultValue}
+  onValueChange={(value) => partProps.onValueChange?.(value)}
+  multiple={partProps.multiple}
+  >{#each partProps.items as item (item)}<AccordionItem value={item.value}
+      ><AccordionHeader
+        ><AccordionTrigger leading={item.leading} icon={partProps.icon}
+          >{@render draw(item.title)}</AccordionTrigger
+        ></AccordionHeader
+      ><AccordionPanel>{@render draw(item.content)}</AccordionPanel
+      ></AccordionItem
+    >{/each}</AccordionRoot
+>
