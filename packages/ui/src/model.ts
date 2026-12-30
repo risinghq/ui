@@ -19,9 +19,10 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 
 import type { Position } from "./space.ts";
 
-/** Children use local coordinates. The keys stay available for posing the model. */
+/** Children use local coordinates. The keys stay available for posing, and name the parts in a GLB file. */
 export function model<T extends Record<string, Object3D>>(parts: T) {
   const group = Object.assign(new Group(), { parts });
+  for (const [name, part] of Object.entries(parts)) part.name ||= name;
   group.add(...Object.values(parts));
   return group;
 }
