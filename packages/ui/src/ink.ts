@@ -15,10 +15,13 @@
 // The foot of the print stands on the sheet's origin, so a sheet that gains one
 // later keeps it clear of what was written below.
 //
+// `scroll-padding` on the root, in lengths, says how much of each side of the
+// view something floats over. A drawing opens clear of it.
+//
 // Once a pen touches the sheet, fingers move the paper instead of drawing, and
 // a touch while the pen is near is a resting palm and does nothing.
 
-import { inkCamera } from "./ink-camera.ts";
+import { inkCamera, type ClearArea } from "./ink-camera.ts";
 import { centreLine, inkShapes, pathOf } from "./ink-shape.ts";
 import {
   boundsAround,
@@ -123,6 +126,7 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
   let tool: InkTool = "ink";
   let isSpaceHeld = false;
   let size = { width: 0, height: 0 };
+  let clear: ClearArea = { left: 0, top: 0, ...size };
   let frame = 0;
   let isFinishedStale = true;
 
@@ -209,7 +213,7 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     view.style.setProperty("--ink-zoom", `${zoom}`);
 
     const bounds = contentBounds();
-    const isAllShown = !bounds || camera.isShowing(bounds, size);
+    const isAllShown = !bounds || camera.isShowing(bounds, clear);
     root.toggleAttribute("data-away", zoom !== 1 || !isAllShown);
     const shown = root.querySelector('[data-action="showAll"]');
     if (shown) shown.textContent = `${Math.round(zoom * 100)}%`;
@@ -220,6 +224,21 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     repaint();
   }
 
+  function clearArea(): ClearArea {
+    const style = getComputedStyle(root);
+    // `auto`, the default, covers nothing.
+    const covered = (side: "Top" | "Right" | "Bottom" | "Left") =>
+      parseFloat(style[`scrollPadding${side}`]) || 0;
+    const left = covered("Left");
+    const top = covered("Top");
+    return {
+      left,
+      top,
+      width: Math.max(1, size.width - left - covered("Right")),
+      height: Math.max(1, size.height - top - covered("Bottom")),
+    };
+  }
+
   function measure() {
     const { clientWidth: width, clientHeight: height } = view;
     if (!width || !height) return;
@@ -227,10 +246,11 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     const ratio = window.devicePixelRatio || 1;
 
     size = { width, height };
+    clear = clearArea();
     canvas.width = finished.width = Math.round(width * ratio);
     canvas.height = finished.height = Math.round(height * ratio);
 
-    if (isFirst) camera.show(contentBounds(), size, READABLE_ZOOM);
+    if (isFirst) camera.show(contentBounds(), clear, READABLE_ZOOM);
     showPlace();
     isFinishedStale = true;
     // A resized canvas is blank until it is painted, so do not wait a frame.
@@ -287,7 +307,9 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
   }
 
   function zoomFromMiddle(factor: number) {
-    camera.zoomBy(factor, size.width / 2, size.height / 2);
+    const x = clear.left + clear.width / 2;
+    const y = clear.top + clear.height / 2;
+    camera.zoomBy(factor, x, y);
     moved();
   }
 
@@ -297,11 +319,11 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     else if (action === "zoomOut") zoomFromMiddle(1 / ZOOM_STEP);
     else if (action === "zoomIn") zoomFromMiddle(ZOOM_STEP);
     else if (action === "showAll") {
-      camera.show(contentBounds(), size);
+      camera.show(contentBounds(), clear);
       moved();
     } else if (action === "clear" && history.strokes().length > 0) {
       history.commit([]);
-      camera.show(contentBounds(), size);
+      camera.show(contentBounds(), clear);
       changed();
     }
   }

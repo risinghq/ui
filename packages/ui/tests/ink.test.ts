@@ -60,10 +60,11 @@ afterAll(() => browser?.close());
 
 async function start(
   strokes: InkStroke[] = [],
-  { print = "", pageKeys = false } = {},
+  { print = "", pageKeys = false, covered = "auto" } = {},
 ): Promise<Page> {
   const page = await browser.newPage();
   await page.setContent(PAGE.replace("<!-- print -->", print));
+  await page.addStyleTag({ content: `#root { scroll-padding: ${covered} }` });
   await page.addScriptTag({ content: script });
   await page.evaluate(
     ([first, hearsPage]) => {
@@ -235,6 +236,17 @@ it("zooms with the wheel, and shows everything again", async () => {
 it("opens a drawing in view, wherever it was written", async () => {
   const page = await start([line(-3000, -5000)]);
   await expect.poll(() => isInked(page, [124, 25])).toBe(true);
+});
+
+it("opens a drawing clear of what floats over the sheet", async () => {
+  const page = await start([line(-3000, -5000)], { covered: "40px 0 0 100px" });
+  await expect.poll(() => isInked(page, [224, 65])).toBe(true);
+
+  await page.click("[data-tool=hand]");
+  await mouseDrag(page, [350, 100], [260, 100]);
+  expect(await page.locator("#root[data-away]").count()).toBe(1);
+  await page.click("[data-action=showAll]");
+  await expect.poll(() => isInked(page, [224, 65])).toBe(true);
 });
 
 it("keeps the drawing in place when the sheet is resized", async () => {

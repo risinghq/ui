@@ -3,7 +3,13 @@
 
 import type { Bounds } from "./ink-strokes.ts";
 
-type Size = { width: number; height: number };
+/** The part of the view that nothing floats over, in pixels from its corner. */
+export type ClearArea = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
 
 const LEAST_ZOOM = 0.1;
 const MOST_ZOOM = 5;
@@ -40,29 +46,33 @@ export function inkCamera() {
       zoom = next;
     },
 
-    isShowing: (bounds: Bounds, view: Size) =>
-      bounds.left >= left &&
-      bounds.top >= top &&
-      bounds.right <= left + view.width / zoom &&
-      bounds.bottom <= top + view.height / zoom,
+    isShowing(bounds: Bounds, clear: ClearArea) {
+      const [clearLeft, clearTop] = this.toSheet(clear.left, clear.top);
+      return (
+        bounds.left >= clearLeft &&
+        bounds.top >= clearTop &&
+        bounds.right <= clearLeft + clear.width / zoom &&
+        bounds.bottom <= clearTop + clear.height / zoom
+      );
+    },
 
     /**
-     * Shows the drawing from its top left corner, never enlarged. A drawing too
-     * large for `leastZoom` runs past the view. One written on a fresh sheet
-     * opens where it was written.
+     * Shows the drawing from the top left corner of the clear area, never
+     * enlarged. A drawing too large for `leastZoom` runs past it. One written on
+     * a fresh sheet opens where it was written.
      */
-    show(bounds: Bounds | null, view: Size, leastZoom = LEAST_ZOOM) {
-      left = 0;
-      top = 0;
+    show(bounds: Bounds | null, clear: ClearArea, leastZoom = LEAST_ZOOM) {
       zoom = 1;
-      if (!bounds || this.isShowing(bounds, view)) return;
+      left = -clear.left;
+      top = -clear.top;
+      if (!bounds || this.isShowing(bounds, clear)) return;
 
       const width = bounds.right - bounds.left + 2 * MARGIN;
       const height = bounds.bottom - bounds.top + 2 * MARGIN;
-      const whole = Math.min(view.width / width, view.height / height);
+      const whole = Math.min(clear.width / width, clear.height / height);
       zoom = between(leastZoom, whole, 1);
-      left = bounds.left - MARGIN;
-      top = bounds.top - MARGIN;
+      left = bounds.left - MARGIN - clear.left / zoom;
+      top = bounds.top - MARGIN - clear.top / zoom;
     },
   };
 }
