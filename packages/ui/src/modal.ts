@@ -114,7 +114,7 @@ export function modal(
   function placeFocus() {
     const isTouch = matchMedia("(pointer: coarse)").matches;
     if (isModal() && !isTouch) return;
-    if (dialog.querySelector("[autofocus]")) return;
+    if (dialog.querySelector("[autofocus], [data-autofocus]")) return;
     dialog.tabIndex = -1;
     dialog.focus({ preventScroll: true });
   }

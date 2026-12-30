@@ -19,22 +19,19 @@ import {
 import {
   computed,
   h,
-  inject,
   mergeProps,
   nextTick,
   onMounted,
   onUnmounted,
   onUpdated,
-  provide,
   shallowRef,
   useId,
-  type ComputedRef,
-  type InjectionKey,
   type InputHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "vue";
 
 import { component, stateful, type Attrs, type Child } from "./component.ts";
+import { createContext, provideContext, useContext } from "./part.ts";
 import { splitValue, VALUE_PROPS, type ValueProps } from "./state.ts";
 
 export type FrameProps = {
@@ -77,14 +74,14 @@ export function splitFrame<P extends FrameProps>(props: P) {
   return { frame: own, control };
 }
 
-const FIELD: InjectionKey<ComputedRef<FieldState>> = Symbol("field");
+/** What a control reads from the field around it, if there is one. */
+export const FieldContext = createContext<() => FieldState>(() => NO_FIELD);
 
 /** Gives a control its name, state and descriptions from the field around it,
  * if there is one. */
 export function useControl() {
-  const field = inject(FIELD, undefined);
-  return (own: ControlProps) =>
-    controlAttributes(own, field?.value ?? NO_FIELD);
+  const field = useContext(FieldContext);
+  return (own: ControlProps) => controlAttributes(own, field());
 }
 
 export type { ValidityKey };
@@ -124,7 +121,7 @@ const framed = (componentName: string, labelTag: "label" | "span") =>
           isInvalid: Boolean(error || refused.value),
         };
       });
-      provide(FIELD, field);
+      provideContext(FieldContext, () => field.value);
 
       return () => {
         const {

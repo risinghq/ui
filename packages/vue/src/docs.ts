@@ -19,10 +19,10 @@ import "@risinghq/ui/theme/tabs.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/docs.css";
 import { startShell } from "@risinghq/ui/theme/shell";
-import type { CommandData } from "@ui-sdk/vue/command";
 
 import { Button } from "./button.ts";
 import { SegmentedControl, type Choice } from "./choice.ts";
+import type { CommandData } from "./command.ts";
 import { component, type Child } from "./component.ts";
 import { Contents } from "./contents.ts";
 import { createSignal, given, h, onSettled, part } from "./part.ts";
@@ -433,13 +433,13 @@ export function BrandSheet() {
           h("input", {
             type: "checkbox",
             "data-slot": "checkbox",
-            defaultChecked: true,
+            "^checked": "",
           }),
           h("input", {
             type: "checkbox",
             role: "switch",
             "data-slot": "switch",
-            defaultChecked: true,
+            "^checked": "",
           }),
         ]),
         h("div", { "data-slot": "tabs-list" }, [

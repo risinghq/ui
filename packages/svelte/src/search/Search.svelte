@@ -1,14 +1,8 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/search.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
-  import { CONTROL_K, searchKey, onSearchKey } from "@risinghq/ui/shortcut";
-  import {
-    Command,
-    CommandInput,
-    CommandEmpty,
-    CommandList,
-  } from "@ui-sdk/svelte/command";
+  import { showKeys, isApple, onSearchKey } from "@risinghq/ui/shortcut";
 
-  import { CommandRows } from "../command.ts";
+  import { Command } from "../command.ts";
   import { Magnifier } from "../icons.ts";
   import { createSignal, onSettled } from "../part.ts";
   import { Window } from "../window.ts";
@@ -17,7 +11,6 @@
 
   import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/button.css";
-  import "@risinghq/ui/theme/command.css";
   import "@risinghq/ui/theme/dialog.css";
   import "@risinghq/ui/theme/search.css";
 
@@ -25,12 +18,13 @@
 
   const words = useWords();
   const [open, setOpen] = createSignal(false);
-  const [shortcut, setShortcut] = createSignal(CONTROL_K);
+  const [onApple, setOnApple] = createSignal(false);
+  const shortcut = () => showKeys("mod+k", onApple());
   const label = () => props.label ?? words.search;
   const isIcon = () => props.trigger === "icon";
 
   onSettled(() => {
-    setShortcut(searchKey());
+    setOnApple(isApple());
     return onSearchKey(() => setOpen(true));
   });
 </script>
@@ -60,17 +54,13 @@
   ><Command
     items={props.items}
     emptyItems={props.emptyItems}
+    label={label()}
+    placeholder={props.placeholder}
+    empty={words.noResults}
+    autofocus
     onAction={(value) => {
       setOpen(false);
       location.assign(value);
     }}
-    ><CommandInput
-      autofocus
-      aria-label={label()}
-      placeholder={props.placeholder ?? label()}
-    ></CommandInput><CommandEmpty>{words.noResults}</CommandEmpty><CommandList
-      >{#snippet children(state)}<CommandRows items={state.items}
-        ></CommandRows>{/snippet}</CommandList
-    ></Command
-  ></Window
+  ></Command></Window
 >

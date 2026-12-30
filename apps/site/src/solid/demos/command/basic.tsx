@@ -11,7 +11,7 @@ export default function Basic() {
           type: "group",
           label: "Invoices",
           items: [
-            { value: "new-invoice", label: "New invoice", shortcut: "mod+n" },
+            { value: "new-invoice", label: "New invoice", shortcut: "mod+i" },
             { value: "export", label: "Export to CSV" },
           ],
         },

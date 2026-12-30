@@ -1,9 +1,71 @@
-// The keys that open a search: Cmd-K on Apple's systems, Ctrl-K on others, and
-// "/" outside a text field.
+// Keyboard shortcuts, written as "mod+shift+k", where "mod" is Cmd on Apple's
+// systems and Ctrl on others: how each system shows one, when a key press is
+// one, and the keys that open a search.
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   !!target.closest("input, textarea, select, [contenteditable]");
+
+/** Read in the browser: a server cannot know the reader's system. */
+export const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
+const APPLE = {
+  mod: { shown: "⌘", said: "Meta" },
+  ctrl: { shown: "⌃", said: "Control" },
+  alt: { shown: "⌥", said: "Alt" },
+  shift: { shown: "⇧", said: "Shift" },
+};
+const OTHER = {
+  mod: { shown: "Ctrl", said: "Control" },
+  ctrl: { shown: "Ctrl", said: "Control" },
+  alt: { shown: "Alt", said: "Alt" },
+  shift: { shown: "Shift", said: "Shift" },
+};
+
+const nameKey = (key: string) => {
+  const name = key.charAt(0).toUpperCase() + key.slice(1);
+  return { shown: name, said: name };
+};
+
+export type ShownKeys = {
+  /** For people to see. */
+  label: string;
+  /** For `aria-keyshortcuts`. */
+  aria: string;
+};
+
+export function showKeys(keys: string, onApple: boolean): ShownKeys {
+  const names: Record<string, { shown: string; said: string }> = onApple
+    ? APPLE
+    : OTHER;
+  const parts = keys
+    .toLowerCase()
+    .split("+")
+    .map((key) => names[key] ?? nameKey(key));
+  return {
+    label: parts.map(({ shown }) => shown).join(onApple ? "" : "+"),
+    aria: parts.map(({ said }) => said).join("+"),
+  };
+}
+
+export function isPressed(event: KeyboardEvent, keys: string): boolean {
+  const parts = keys.toLowerCase().split("+");
+  const key = parts.pop();
+  const has = (name: string) => parts.includes(name);
+  const wantsMeta = has("mod") && isApple();
+  const wantsCtrl = has("ctrl") || (has("mod") && !isApple());
+
+  // A key alone is a letter while the reader writes.
+  if (!wantsMeta && !wantsCtrl && !has("alt") && isTyping(event.target))
+    return false;
+  return (
+    event.key.toLowerCase() === key &&
+    event.metaKey === wantsMeta &&
+    event.ctrlKey === wantsCtrl &&
+    event.altKey === has("alt") &&
+    event.shiftKey === has("shift")
+  );
+}
 
 function isSearchKey(event: KeyboardEvent) {
   const { key, ctrlKey, metaKey, shiftKey, altKey, target } = event;
@@ -27,13 +89,3 @@ export function onSearchKey(open: () => void): () => void {
 
   return () => events.abort();
 }
-
-export type SearchKey = { label: string; aria: string };
-
-/** What a server says, which cannot know the reader's system. */
-export const CONTROL_K: SearchKey = { label: "Ctrl+K", aria: "Control+K" };
-const COMMAND_K: SearchKey = { label: "⌘K", aria: "Meta+K" };
-
-/** The shortcut this system uses, read in the browser. */
-export const searchKey = (): SearchKey =>
-  /Mac|iPhone|iPad/.test(navigator.platform) ? COMMAND_K : CONTROL_K;

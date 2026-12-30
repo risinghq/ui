@@ -4,26 +4,19 @@
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
-import "@risinghq/ui/theme/command.css";
 import "@risinghq/ui/theme/dialog.css";
 import "@risinghq/ui/theme/search.css";
-import { CONTROL_K, onSearchKey, searchKey } from "@risinghq/ui/shortcut";
-import {
-  Command,
-  CommandEmpty,
-  CommandInput,
-  CommandList,
-  type CommandData,
-} from "@ui-sdk/react/command";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { onSearchKey, showKeys } from "@risinghq/ui/shortcut";
+import { useEffect, useState } from "react";
 
-import { CommandRows } from "./command.tsx";
+import { Command, type CommandData } from "./command.tsx";
 import { Magnifier } from "./icons.tsx";
+import { useOnApple } from "./on-apple.ts";
 import { Window } from "./window.tsx";
 import { useWords } from "./words.tsx";
 
 export type SearchProps = {
-  /** Commands and groups; a command's value is the URL it opens. */
+  /** The pages to find, as in Command. The value of each is the URL it opens. */
   items: CommandData;
   /** Shown while the search is empty. Defaults to `items`. */
   emptyItems?: CommandData;
@@ -33,8 +26,6 @@ export type SearchProps = {
   /** "field" shows the label and shortcut; "icon" a magnifier named by the label. */
   trigger?: "field" | "icon";
 };
-
-const neverChanges = () => () => {};
 
 export function Search(props: SearchProps) {
   const words = useWords();
@@ -46,11 +37,7 @@ export function Search(props: SearchProps) {
     trigger = "field",
   } = props;
   const [open, setOpen] = useState(false);
-  const shortcut = useSyncExternalStore(
-    neverChanges,
-    searchKey,
-    () => CONTROL_K,
-  );
+  const shortcut = showKeys("mod+k", useOnApple());
   const isIcon = trigger === "icon";
 
   useEffect(() => onSearchKey(() => setOpen(true)), []);
@@ -86,21 +73,15 @@ export function Search(props: SearchProps) {
         <Command
           items={items}
           emptyItems={emptyItems}
+          label={label}
+          placeholder={placeholder}
+          empty={words.noResults}
+          autoFocus
           onAction={(value) => {
             setOpen(false);
             location.assign(value);
           }}
-        >
-          <CommandInput
-            autoFocus
-            aria-label={label}
-            placeholder={placeholder ?? label}
-          />
-          <CommandEmpty>{words.noResults}</CommandEmpty>
-          <CommandList>
-            {(state) => <CommandRows items={state.items} />}
-          </CommandList>
-        </Command>
+        />
       </Window>
     </>
   );

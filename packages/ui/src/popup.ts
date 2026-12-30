@@ -14,7 +14,7 @@ const clamp = (value: number, size: number, room: number) =>
   Math.max(GAP, Math.min(value, room - size - GAP));
 
 /** Does by hand what `position-area` does, once, for a browser without it. */
-function place(trigger: HTMLElement, popup: HTMLElement) {
+export function place(trigger: HTMLElement, popup: HTMLElement) {
   if (CSS.supports("position-area", "bottom")) return;
 
   const anchor = trigger.getBoundingClientRect();

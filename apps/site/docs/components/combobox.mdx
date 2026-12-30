@@ -7,6 +7,10 @@ A combobox filters a list as the reader types and keeps one value. `options`
 takes strings, items, groups and separators. `empty` is shown when nothing
 matches.
 
+An item can hold `keywords`, other words that find it. Accents and case do not
+matter. Leaving the field with text that names no option brings the last pick
+back.
+
 <Live name="combobox/basic">
   <Basic client:load />
 </Live>

@@ -1,91 +1,105 @@
-// A command list from data: a search field over always-open commands, on
-// @ui-sdk Command and painted by the theme's sheets.
+// Written by scripts/vue-from-solid.ts from packages/solid/src/command.tsx.
+// Change that file and run `bun run vue`.
+
+// A list of commands that is always open, under a field that searches it.
+
+import { runCommands } from "@risinghq/ui/command";
+import { rank, type ListEntry } from "@risinghq/ui/match";
+import { isApple } from "@risinghq/ui/shortcut";
 
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/separator.css";
 import "@risinghq/ui/theme/command.css";
-import {
-  Command as Base,
-  CommandEmpty,
-  CommandGroup,
-  CommandGroupLabel,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-  CommandShortcut,
-  type CommandData,
-  type CommandDataItem,
-} from "@ui-sdk/vue/command";
-import { h, type VNode } from "vue";
+import { useId } from "vue";
 
-import { component, type Child } from "./component.ts";
-import { entryKeys } from "./list-keys.ts";
+import { type Child } from "./component.ts";
+import {
+  createEffect,
+  createSignal,
+  elementRef,
+  h,
+  onSettled,
+  part,
+} from "./part.ts";
+import { Rows } from "./rows.ts";
 import { useWords } from "./words.ts";
 
-/** Rows for commands, groups and separators, each command with its shortcut. */
-export function commandRows(items: CommandData): VNode[] {
-  const keys = entryKeys(items);
-  return items.map((entry, index) => {
-    if (typeof entry !== "string" && "type" in entry) {
-      if (entry.type === "separator")
-        return h(CommandSeparator, { key: keys[index] });
-      return h(CommandGroup, { key: keys[index] }, () => [
-        entry.label ? h(CommandGroupLabel, () => entry.label) : null,
-        ...commandRows(entry.items),
-      ]);
-    }
-    const command: CommandDataItem =
-      typeof entry === "string" ? { value: entry, label: entry } : entry;
-    return h(
-      CommandItem,
-      {
-        key: command.value,
-        value: command.value,
-        label: command.label,
-        keywords: command.keywords,
-        disabled: command.disabled,
-        shortcut: command.shortcut,
-      },
-      () => [
-        h("span", command.label),
-        command.shortcut ? h(CommandShortcut) : null,
-      ],
-    );
-  });
-}
-
-/** The same rows as a component, for a list a caller composes. */
-export const CommandRows = component<{ items: CommandData }>(({ items }) =>
-  commandRows(items),
-);
-
-/** The list's default slot, which renders the matching rows. */
-export const listRows = {
-  default: ({ state }: { state: { items: CommandData } }) =>
-    commandRows(state.items),
-};
+/** What a command list, a search and a docs page take. */
+export type CommandData = readonly ListEntry[];
 
 export type CommandProps = {
-  /** Commands, plain strings, groups and separators. */
+  /** Strings, commands, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). A command's `keywords` find it too, and its `shortcut`, such as "mod+k", runs it from anywhere on the page. */
   items: CommandData;
+  /** Shown while the field is empty. Defaults to `items`. */
+  emptyItems?: CommandData;
   /** Names the search field. */
   label: string;
   placeholder?: string;
   /** Shown when no command matches. */
   empty?: Child;
+  /** Receives the value of the command that runs. */
   onAction?: (value: string) => void;
-  class?: unknown;
+  /** Takes the focus as the page or the dialog around it opens. */
+  autofocus?: boolean;
+  class?: string;
 };
 
-export const Command = component<CommandProps>(
-  ({ label, placeholder, empty, ...options }) =>
-    h(Base, options, () => [
-      h(CommandInput, {
-        "aria-label": label,
-        placeholder: placeholder ?? label,
-      }),
-      h(CommandEmpty, () => [empty ?? useWords().noCommand]),
-      h(CommandList, null, listRows),
-    ]),
+export const Command = part<CommandProps>(
+  "Command",
+  {
+    props: ["items", "emptyItems", "label", "placeholder", "empty", "onAction"],
+    booleans: ["autofocus"],
+  },
+  (props) => {
+    const words = useWords();
+    const id = useId();
+    const [query, setQuery] = createSignal("");
+    const [onApple, setOnApple] = createSignal(false);
+    const [input, setInput] = createSignal<HTMLInputElement>();
+    const [list, setList] = createSignal<HTMLElement>();
+    const entries = () =>
+      query().trim()
+        ? rank(props.items, query())
+        : (props.emptyItems ?? props.items);
+
+    onSettled(() => {
+      setOnApple(isApple());
+    });
+    createEffect(
+      () => ({ field: input(), rows: list() }),
+      ({ field, rows }) =>
+        field && rows
+          ? runCommands(field, rows, {
+              entries: () => props.items,
+              search: (text) => setQuery(text),
+              run: (value) => props.onAction?.(value),
+            })
+          : undefined,
+    );
+
+    return () =>
+      h("div", { "data-slot": "command", class: props.class }, [
+        h("input", {
+          type: "text",
+          role: "combobox",
+          "data-slot": "command-input",
+          "aria-label": props.label,
+          "aria-expanded": "true",
+          "aria-controls": `${id}-list`,
+          "aria-autocomplete": "list",
+          placeholder: props.placeholder ?? props.label,
+          autocomplete: "off",
+          spellcheck: "false",
+          autofocus: props.autofocus,
+          ref: elementRef(setInput),
+        }),
+        h(Rows, {
+          id: `${id}-list`,
+          entries: entries(),
+          label: props.label,
+          isApple: onApple(),
+          empty: props.empty ?? words.noCommand,
+          listRef: setList,
+        }),
+      ]);
+  },
 );

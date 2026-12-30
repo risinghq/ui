@@ -1,92 +1,92 @@
-// A command list from data: a search field over always-open commands, on
-// @ui-sdk Command and painted by the theme's sheets.
+// A list of commands that is always open, under a field that searches it.
 
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/separator.css";
 import "@risinghq/ui/theme/command.css";
+import { runCommands } from "@risinghq/ui/command";
+import { rank, type ListEntry } from "@risinghq/ui/match";
+import { isApple } from "@risinghq/ui/shortcut";
 import type { JSX } from "@solidjs/web";
 import {
-  Command as Base,
-  CommandEmpty,
-  CommandGroup,
-  CommandGroupLabel,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-  CommandShortcut,
-  type CommandData,
-  type CommandDataItem,
-} from "@ui-sdk/solid/command";
-import { For, Show } from "solid-js";
+  createEffect,
+  createSignal,
+  createUniqueId,
+  onSettled,
+} from "solid-js";
 
+import { Rows } from "./rows.tsx";
 import { useWords } from "./words.tsx";
 
-/** Rows for commands, groups and separators, each command with its shortcut. */
-export function CommandRows(props: { items: CommandData }) {
-  return (
-    <For each={props.items}>
-      {(entry) => {
-        if (typeof entry !== "string" && "type" in entry) {
-          if (entry.type === "separator") return <CommandSeparator />;
-          return (
-            <CommandGroup>
-              <Show when={entry.label}>
-                <CommandGroupLabel>{entry.label}</CommandGroupLabel>
-              </Show>
-              <CommandRows items={entry.items} />
-            </CommandGroup>
-          );
-        }
-        const command: CommandDataItem =
-          typeof entry === "string" ? { value: entry, label: entry } : entry;
-        return (
-          <CommandItem
-            value={command.value}
-            label={command.label}
-            keywords={command.keywords}
-            disabled={command.disabled}
-            shortcut={command.shortcut}
-          >
-            <span>{command.label}</span>
-            <Show when={command.shortcut}>
-              <CommandShortcut />
-            </Show>
-          </CommandItem>
-        );
-      }}
-    </For>
-  );
-}
+/** What a command list, a search and a docs page take. */
+export type CommandData = readonly ListEntry[];
 
 export type CommandProps = {
-  /** Commands, plain strings, groups and separators. */
+  /** Strings, commands, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). A command's `keywords` find it too, and its `shortcut`, such as "mod+k", runs it from anywhere on the page. */
   items: CommandData;
+  /** Shown while the field is empty. Defaults to `items`. */
+  emptyItems?: CommandData;
   /** Names the search field. */
   label: string;
   placeholder?: string;
   /** Shown when no command matches. */
   empty?: JSX.Element;
+  /** Receives the value of the command that runs. */
   onAction?: (value: string) => void;
+  /** Takes the focus as the page or the dialog around it opens. */
+  autofocus?: boolean;
   class?: string;
 };
 
 export function Command(props: CommandProps) {
   const words = useWords();
+  const id = createUniqueId();
+  const [query, setQuery] = createSignal("");
+  const [onApple, setOnApple] = createSignal(false);
+  const [input, setInput] = createSignal<HTMLInputElement>();
+  const [list, setList] = createSignal<HTMLElement>();
+  const entries = () =>
+    query().trim()
+      ? rank(props.items, query())
+      : (props.emptyItems ?? props.items);
+
+  onSettled(() => {
+    setOnApple(isApple());
+  });
+  createEffect(
+    () => ({ field: input(), rows: list() }),
+    ({ field, rows }) =>
+      field && rows
+        ? runCommands(field, rows, {
+            entries: () => props.items,
+            search: (text) => setQuery(text),
+            run: (value) => props.onAction?.(value),
+          })
+        : undefined,
+  );
+
   return (
-    <Base
-      items={props.items}
-      onAction={(value) => props.onAction?.(value)}
-      class={props.class}
-    >
-      <CommandInput
+    <div data-slot="command" class={props.class}>
+      <input
+        type="text"
+        role="combobox"
+        data-slot="command-input"
         aria-label={props.label}
+        aria-expanded="true"
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
         placeholder={props.placeholder ?? props.label}
+        autocomplete="off"
+        spellcheck="false"
+        autofocus={props.autofocus}
+        ref={setInput}
       />
-      <CommandEmpty>{props.empty ?? words.noCommand}</CommandEmpty>
-      <CommandList>
-        {(state) => <CommandRows items={state.items} />}
-      </CommandList>
-    </Base>
+      <Rows
+        id={`${id}-list`}
+        entries={entries()}
+        label={props.label}
+        isApple={onApple()}
+        empty={props.empty ?? words.noCommand}
+        listRef={setList}
+      />
+    </div>
   );
 }

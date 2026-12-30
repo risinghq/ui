@@ -15,7 +15,6 @@ import "@risinghq/ui/theme/docs.css";
 import { contents } from "@risinghq/ui/contents";
 import { fitExamples } from "@risinghq/ui/theme/docs";
 import { startShell } from "@risinghq/ui/theme/shell";
-import type { CommandData } from "@ui-sdk/react/command";
 import {
   Fragment,
   useEffect,
@@ -26,6 +25,7 @@ import {
 
 import { Button } from "./button.tsx";
 import { SegmentedControl, type Choice } from "./choice.tsx";
+import type { CommandData } from "./command.tsx";
 import { Contents } from "./contents.tsx";
 import {
   ContextSelect,
