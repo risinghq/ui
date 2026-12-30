@@ -3,7 +3,7 @@
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
-import { announce } from "@risinghq/ui/announce";
+import { pressable, restingAttributes, type Resting } from "@risinghq/ui/press";
 import {
   h,
   onScopeDispose,
@@ -23,66 +23,24 @@ type Look = {
 
 type Press = (event: MouseEvent) => unknown;
 
-type BaseProps = Omit<ButtonHTMLAttributes, "onClick" | "disabled"> & {
-  /** The button is pending until a promise this returns settles. */
-  onClick?: Press | Press[];
-  disabled?: boolean;
-  /** Keeps a disabled button in the tab order, for one whose reason a tooltip
-   * gives. */
-  focusableWhenDisabled?: boolean;
-  /** What a screen reader hears when the work takes longer than a second. */
-  pendingLabel?: string;
-};
+type BaseProps = Omit<ButtonHTMLAttributes, "onClick" | "disabled"> &
+  Resting & {
+    /** The button is pending until a promise this returns settles. */
+    onClick?: Press | Press[];
+    /** What a screen reader hears when the work takes longer than a second. */
+    pendingLabel?: string;
+  };
 
 export type ButtonProps = BaseProps & Look;
 export type TextButtonProps = BaseProps;
-
-/** Work that ends sooner is not worth a word. */
-const ANNOUNCE_AFTER = 1000;
 
 const look = ({ variant, size }: Look) => ({
   "data-variant": variant === "secondary" ? undefined : variant,
   "data-size": size === "md" ? undefined : size,
 });
 
-const isPromise = (value: unknown): value is Promise<unknown> =>
-  typeof (value as Promise<unknown> | undefined)?.then === "function";
-
-function usePending(label: () => string) {
-  const pending = shallowRef(false);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  onScopeDispose(() => clearTimeout(timer));
-
-  async function track(work: Promise<unknown>[]) {
-    pending.value = true;
-    timer = setTimeout(() => announce(label()), ANNOUNCE_AFTER);
-    await Promise.allSettled(work);
-    clearTimeout(timer);
-    pending.value = false;
-  }
-
-  return { pending, track };
-}
-
-/** The native `disabled` drops the focus, so a button that works or that asks
- * to stay focusable only says it rests. */
-function restingAttributes(
-  disabled: boolean | undefined,
-  focusable: boolean | undefined,
-  pending: boolean,
-) {
-  const isNative = disabled && !focusable;
-  return {
-    disabled: isNative ? true : undefined,
-    "aria-disabled": !isNative && (disabled || pending) ? "true" : undefined,
-    "aria-busy": pending ? "true" : undefined,
-    "data-disabled": disabled ? "" : undefined,
-    "data-pending": pending ? "" : undefined,
-  };
-}
-
 /* @__NO_SIDE_EFFECTS__ */
-const pressable = <P extends BaseProps>(
+const button = <P extends BaseProps>(
   name: string,
   fixed?: Record<string, string>,
 ) =>
@@ -90,28 +48,18 @@ const pressable = <P extends BaseProps>(
     name,
     (props, { slots }) => {
       const words = useWords();
-      const { pending, track } = usePending(
-        () => props().pendingLabel ?? words.loading,
-      );
+      const pending = shallowRef(false);
+      const { press, stop } = pressable((is) => (pending.value = is));
+      onScopeDispose(stop);
 
-      function press(event: MouseEvent) {
-        const { onClick, disabled } = props();
-        if (disabled || pending.value) {
-          // Or a submit button would send its form.
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          return;
-        }
-
-        const work = [onClick ?? []]
-          .flat()
-          .map((run) => run(event))
-          .filter(isPromise);
-        if (!work.length) return;
-
-        void track(work);
-        // Vue hands a failure to the app's error handler.
-        return Promise.all(work);
+      // Vue hands a failure of what this returns to the handler of the app.
+      function onPress(event: MouseEvent) {
+        const { onClick, disabled, pendingLabel } = props();
+        return press(event, {
+          disabled,
+          pendingLabel: pendingLabel ?? words.loading,
+          run: () => [onClick ?? []].flat().map((run) => run(event)),
+        });
       }
 
       return () => {
@@ -130,14 +78,13 @@ const pressable = <P extends BaseProps>(
             type: "button",
             ...rest,
             ...restingAttributes(
-              disabled,
-              focusableWhenDisabled,
+              { disabled, focusableWhenDisabled },
               pending.value,
             ),
             "data-slot": "button",
             ...look({ variant, size }),
             ...fixed,
-            onClick: press,
+            onClick: onPress,
           },
           slots.default?.({ pending: pending.value }),
         );
@@ -150,13 +97,13 @@ const pressable = <P extends BaseProps>(
  * Return a Promise from `onClick` and the button stays pending until it
  * settles, so a form cannot submit twice. The default slot is given `pending`.
  */
-export const Button = pressable<ButtonProps>("Button");
+export const Button = button<ButtonProps>("Button");
 
 /**
  * A button that looks like a link in the text around it, for an action such
  * as "Resend the code". A place to go is an `<a>`.
  */
-export const TextButton = pressable<TextButtonProps>("TextButton", {
+export const TextButton = button<TextButtonProps>("TextButton", {
   "data-bare": "",
   "data-variant": "text",
 });

@@ -2,8 +2,8 @@
 //
 //   node scripts/svelte-from-solid.ts [NAME ...]   writes them
 //   node scripts/svelte-from-solid.ts --check      fails when one is out of date
-//   node scripts/svelte-from-solid.ts --demos      writes the site's demos for
-//                                                  the tests, not for the kit
+//   node scripts/svelte-from-solid.ts --tests      writes the scenes and the
+//                                                  site's demos for the tests
 //
 // TypeScript says what each value is, so the script knows text from markup and
 // our props from an element's. What it cannot translate is an error: say it
@@ -32,13 +32,16 @@ const SVELTE = join(ROOT, "packages/svelte");
 const WRITTEN = "Written by scripts/svelte-from-solid.ts from";
 
 const isCheck = process.argv.includes("--check");
-const isDemos = process.argv.includes("--demos");
+const isTests = process.argv.includes("--tests");
 const asked = process.argv.slice(2).filter((word) => !word.startsWith("--"));
 
-/** The Solid folder, and the folder of packages/svelte that mirrors it. */
-const [FROM, TO] = isDemos
-  ? ["apps/site/src/solid/demos", "tests/demos"]
-  : ["packages/solid/src", "src"];
+/** Each Solid folder, and the folder of packages/svelte that mirrors it. */
+const FOLDERS = isTests
+  ? [
+      ["apps/site/src/solid/demos", "tests/demos"],
+      ["packages/solid/tests/scenes", "tests/scenes"],
+    ]
+  : [["packages/solid/src", "src"]];
 
 const headingOf = (path: string) =>
   `${WRITTEN} ${path}. Change that file and run \`bun run svelte\`.`;
@@ -59,8 +62,8 @@ const readOrEmpty = (path: string) =>
 const isWritten = (path: string) =>
   readOrEmpty(path).slice(0, 200).includes(WRITTEN);
 
-function isByHand(name: string): boolean {
-  const path = join(SVELTE, TO, `${name}.ts`);
+function isByHand(target: string): boolean {
+  const path = join(SVELTE, `${target}.ts`);
   return existsSync(path) && !isWritten(path);
 }
 
@@ -91,21 +94,25 @@ function format(files: Map<string, string>): Map<string, string> {
 
 const nameOf = (file: string) => file.replace(/\.tsx?$/, "");
 
-const modules = filesIn(join(ROOT, FROM)).filter((file) => {
-  const name = nameOf(file);
-  return asked.length ? asked.includes(name) : !isByHand(name);
-});
+/** The Solid modules, and where each one goes in packages/svelte. */
+const modules = FOLDERS.flatMap(([from, to]) =>
+  filesIn(join(ROOT, from!))
+    .map((file) => ({ path: `${from}/${file}`, name: nameOf(file) }))
+    .map(({ path, name }) => ({ path, name, target: `${to}/${name}` }))
+    .filter(({ name, target }) =>
+      asked.length ? asked.includes(name) : !isByHand(target),
+    ),
+);
 
 const project = openSolid(ROOT);
 const drafts = new Map<string, string>();
 const refused: string[] = [];
 
-for (const file of modules)
+for (const { path, target } of modules)
   try {
-    const path = `${FROM}/${file}`;
-    const source = project.source(path, `${TO}/${nameOf(file)}`);
-    for (const [target, code] of translate(source, headingOf(path)))
-      drafts.set(target, code);
+    const source = project.source(path, target);
+    for (const [file, code] of translate(source, headingOf(path)))
+      drafts.set(file, code);
   } catch (error) {
     refused.push((error as Error).message);
   }
@@ -117,9 +124,11 @@ const stale = [...written].filter(
 );
 const left = asked.length
   ? []
-  : filesIn(join(SVELTE, TO))
-      .map((file) => `${TO}/${file}`)
-      .filter((path) => isWritten(join(SVELTE, path)) && !written.has(path));
+  : FOLDERS.flatMap(([, to]) =>
+      filesIn(join(SVELTE, to!))
+        .map((file) => `${to}/${file}`)
+        .filter((path) => isWritten(join(SVELTE, path)) && !written.has(path)),
+    );
 
 if (isCheck && stale.length + left.length > 0) {
   const paths = [...stale.map(([path]) => path), ...left];

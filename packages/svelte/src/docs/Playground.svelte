@@ -42,7 +42,7 @@ A live effect beside its controls, over the code that draws it.
   >
     {@render draw(partProps.controls)}<Button
       size="sm"
-      onClick={() => partProps.onReset()}>Reset</Button
+      onclick={() => partProps.onReset()}>Reset</Button
     >
   </form>
   <div class="ui-playground-code">

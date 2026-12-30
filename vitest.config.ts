@@ -29,6 +29,7 @@ export default defineConfig({
     // A worker keeps its modules and its Chromium from file to file. Loading
     // them again for each file took most of the processor time.
     isolate: false,
+    globalSetup: ["./scripts/scenes.ts"],
     setupFiles: ["./scripts/keep-browser.ts"],
     // A Chromium keeps several cores busy, so more workers only make each
     // other's tests time out.

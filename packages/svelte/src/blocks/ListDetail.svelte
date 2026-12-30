@@ -69,7 +69,7 @@ A list beside the item it selects; one pane at a time when narrow.
         data-list-detail-back=""
         variant="ghost"
         size="sm"
-        onClick={() => select(undefined)}
+        onclick={() => select(undefined)}
         >{props.backLabel ?? words.back}</Button
       >{@render props.detail(entry)}{:else}<div data-slot="list-detail-empty">
         {#if props.empty != null}{@render draw(

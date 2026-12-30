@@ -190,11 +190,19 @@ export function declaredIn(node: Node, { checker }: Source): string[] {
   return (symbol?.declarations ?? []).map(({ path }) => String(path));
 }
 
+const isDomPath = (path: string) => /@solidjs\/web|\/typescript\//.test(path);
+
 /** A name that Solid's own DOM types declare, so not one of our props. */
 export const isDomName = (node: Node, source: Source) => {
   const paths = declaredIn(node, source);
-  return (
-    paths.length > 0 &&
-    paths.every((path) => /@solidjs\/web|\/typescript\//.test(path))
-  );
+  return paths.length > 0 && paths.every(isDomPath);
 };
+
+/** Whether `props` has `name` from an element's attributes, not of its own. */
+export function isDomProp(props: Type | undefined, name: string): boolean {
+  const declarations = props?.getProperty(name)?.declarations ?? [];
+  return (
+    declarations.length > 0 &&
+    declarations.every(({ path }) => isDomPath(String(path)))
+  );
+}

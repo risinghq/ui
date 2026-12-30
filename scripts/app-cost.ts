@@ -10,8 +10,9 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
+import solid from "@solidjs/vite-plugin";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { build, type Plugin, type Rolldown } from "vite";
+import { build, type PluginOption, type Rolldown } from "vite";
 
 import { ui } from "../packages/build/src/vite.ts";
 
@@ -25,6 +26,14 @@ const RUNTIMES = {
   svelte: `export { mount } from "svelte";`,
 };
 type Framework = keyof typeof RUNTIMES;
+
+/** What turns each framework's source into JavaScript. */
+const COMPILERS: Record<Framework, () => PluginOption[]> = {
+  solid: () => [solid()],
+  react: () => [],
+  vue: () => [],
+  svelte: () => [svelte()],
+};
 
 const APPS: Record<string, Record<string, string[]>> = {
   button: { button: ["Button"] },
@@ -57,7 +66,7 @@ function entryOf(framework: Framework, parts: Record<string, string[]>) {
   return [`import "./app.css";`, RUNTIMES[framework], ...lines].join("\n");
 }
 
-async function sizeOf(name: string, entry: string, plugins: Plugin[]) {
+async function sizeOf(name: string, entry: string, plugins: PluginOption[]) {
   const file = join(ROOM, `${name}.ts`);
   writeFileSync(file, entry);
 
@@ -65,7 +74,7 @@ async function sizeOf(name: string, entry: string, plugins: Plugin[]) {
     root: ROOM,
     configFile: false,
     logLevel: "silent",
-    plugins: [svelte(), ...plugins],
+    plugins,
     define: { "process.env.NODE_ENV": '"production"' },
     build: {
       write: false,
@@ -85,13 +94,18 @@ async function sizeOf(name: string, entry: string, plugins: Plugin[]) {
 }
 
 async function costOf(framework: Framework) {
-  const bare = await sizeOf(`${framework}-bare`, RUNTIMES[framework], []);
+  const compiler = COMPILERS[framework];
+  const bare = await sizeOf(
+    `${framework}-bare`,
+    RUNTIMES[framework],
+    compiler(),
+  );
 
   const rows = Object.entries(APPS).map(async ([app, parts]) => {
     const entry = entryOf(framework, parts);
     const [whole, trimmed] = await Promise.all([
-      sizeOf(`${framework}-${app}`, entry, []),
-      sizeOf(`${framework}-${app}-ui`, entry, [ui()]),
+      sizeOf(`${framework}-${app}`, entry, compiler()),
+      sizeOf(`${framework}-${app}-ui`, entry, [...compiler(), ui()]),
     ]);
     return {
       framework,

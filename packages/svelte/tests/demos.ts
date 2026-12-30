@@ -1,5 +1,5 @@
 // The site's demos, written in Svelte by `node scripts/svelte-from-solid.ts
-// --demos`, to hydrate in a browser as `window.kit`.
+// --tests`, to hydrate in a browser as `window.kit`.
 
 import { hydrate as start, unmount, type Component } from "svelte";
 

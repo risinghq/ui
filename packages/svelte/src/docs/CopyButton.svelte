@@ -28,6 +28,6 @@ Copies `text` to the clipboard and says so for a moment.
   };
 </script>
 
-<Button variant="ghost" size="sm" onClick={copy}
+<Button variant="ghost" size="sm" onclick={copy}
   >{copied() ? "Copied" : "Copy"}</Button
 >

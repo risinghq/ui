@@ -53,7 +53,7 @@ import {
   bare,
   canBeBoolean,
   hasMarkup,
-  isDomName,
+  isDomProp,
   isFn,
   isPlain,
   isPrimitive,
@@ -779,7 +779,12 @@ export class Markup extends Code {
   private prop(item: JsxAttributeLike, drawn: string[]): string {
     if (isJsxSpreadAttribute(item)) return this.spread(item);
     const given = this.text(item.name);
-    const isDom = /^on[A-Z]/.test(given) && isDomName(item.name, this.source);
+    const isDom =
+      /^on[A-Z]/.test(given) &&
+      isDomProp(
+        this.source.checker.getContextualType(item.parent as Expression),
+        given,
+      );
     const name = isDom ? given.toLowerCase() : given;
     const value = item.initializer;
     if (!value) return name.startsWith("data-") ? ` ${name}=""` : ` ${name}`;
