@@ -59,6 +59,10 @@ On a page that scrolls, the wheel moves the paper only once the sheet has the
 focus. The percentage shows the whole drawing. A saved drawing opens in view,
 wherever it was written.
 
+A sheet can fill the screen with other things floating over it. Set
+`scroll-padding` on it, in lengths, to what they cover on each side. A drawing
+then opens beside them, and it can still be written on everywhere.
+
 One sheet unit is one CSS pixel at 100%. Every line has the same weight on the
 sheet, whatever the zoom it was written at. A stroke written at another zoom
 also holds its `zoom`, so the smoothing fits the hand.
