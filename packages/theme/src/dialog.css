@@ -2,12 +2,6 @@
 @layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-sdk {
-  :where(:root, :host) {
-    --ui-icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
-  }
-}
-
-@layer rising-sdk {
   @layer ui-sdk {
     [data-slot="dialog-content"] {
       line-height: var(--ui-line-height);
@@ -82,11 +76,9 @@
     }
   }
 
-  /* The same parts on the native popover attribute, for a page with no
-     script: <div data-slot="menu-content" popover> with button or link
-     items, or <div data-slot="dialog-content" popover role="alertdialog">.
-     The browser opens them from popovertarget and draws the top layer; the
-     page places a menu, which has no anchor. */
+  /* A dialog for a page with no script:
+     <div data-slot="dialog-content" popover role="alertdialog">, which the
+     browser opens from popovertarget. */
   :is([data-slot="dialog-content"])[popover] {
     color: var(--fg);
     transition:

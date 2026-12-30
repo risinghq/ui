@@ -4,8 +4,13 @@ import Groups from "../../src/solid/demos/select/groups.tsx";
 
 ## Options
 
-A select opens a list anchored to its trigger and keeps one value. `options`
-takes its entries as data: strings, items, groups and separators.
+A select keeps one value of a list. It is the browser's own `select`, so a form
+sends it, a phone opens its own picker, and typing finds an option. Chrome and
+Edge open the list in the kit's look; Safari and Firefox open the system's.
+
+`options` takes its entries as data: strings, items, groups and separators.
+`onValueChange` reports the value as a string. `value={null}` shows the
+placeholder.
 
 <Live name="select/basic">
   <Basic client:load />

@@ -95,7 +95,7 @@ export default function Tuned() {
           label="Curve"
           options={curves}
           value={ease()}
-          onValueChange={(value) => value && setEase(value)}
+          onValueChange={setEase}
         />
       </div>
 

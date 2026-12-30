@@ -4,11 +4,6 @@
    data-ending-style mark its first frame and its way out. Bare parts carry
    data-bare, and no rule here selects them. */
 @layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
-@layer rising-sdk {
-  :where(:root, :host) {
-    --ui-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  }
-}
 
 @layer rising-sdk {
   @layer ui-sdk {

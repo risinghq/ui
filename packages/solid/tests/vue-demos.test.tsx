@@ -12,7 +12,7 @@ const DEMOS = "../../../apps/site/src/solid/demos/";
  * popover, whose markup is therefore not Solid's. packages/vue/tests drives
  * those in a browser. */
 const NATIVE =
-  /^(pagination\/|data-table\/(basic|open|sheet)|languages\/switch|meter\/solid|progress\/indeterminate|wall-calendar\/subscriptions)/;
+  /^(meter\/solid|progress\/indeterminate|wall-calendar\/subscriptions)/;
 
 const drawn = import.meta.glob<{ default?: () => JSX.Element }>(
   "../../../apps/site/src/solid/demos/**/*.tsx",

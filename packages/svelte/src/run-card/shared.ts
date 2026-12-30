@@ -1,6 +1,6 @@
+import type { MenuEntry } from "@risinghq/ui/menu";
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/run-card.tsx. Change that file and run `bun run svelte`.
 import type { RunStep as Step, RunAgent } from "@risinghq/ui/run-card";
-import type { MenuData } from "@ui-sdk/svelte/menu";
 import type { Snippet } from "svelte";
 
 import type { Content } from "../content.ts";
@@ -54,7 +54,7 @@ export type RunCardProps = {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** Fills a "…" menu. `onAction` receives a chosen item's value. */
-  actions?: MenuData;
+  actions?: readonly MenuEntry[];
   onAction?: (value: string) => void;
   /** Seconds between two labels on the timeline. 5 by default. */
   tick?: number;

@@ -10,12 +10,26 @@ import {
 } from "../../src/choice.tsx";
 import { Collapsible, Tabs } from "../../src/disclosure.tsx";
 import { TextField, TextareaField } from "../../src/field.tsx";
+import { Select } from "../../src/select.tsx";
 
 const PARTS = ["One", "Two", "Three"].map((label) => ({
   value: label,
   label,
   content: `${label} panel`,
 }));
+
+const TEAMS = [
+  "ops",
+  { type: "separator" as const },
+  {
+    type: "group" as const,
+    label: "Product",
+    items: [
+      { value: "web", label: "Web" },
+      { value: "old", label: "Old", disabled: true },
+    ],
+  },
+];
 
 /** A form that says what it would send. */
 export function Sending() {
@@ -36,6 +50,7 @@ export function Sending() {
       </Checkbox>
       <Switch name="news">News</Switch>
       <RadioGroup label="Size" name="size" options={["small", "large"]} />
+      <Select label="Team" name="team" options={TEAMS} defaultValue="ops" />
       <SegmentedControl
         label="View"
         options={["list", "grid"]}
@@ -64,6 +79,7 @@ export function Refusing() {
         onValueChange={refuse}
       />
       <TextField label="Name" value="Ada" onValueChange={refuse} />
+      <Select label="Team" options={TEAMS} value="ops" onValueChange={refuse} />
       <Toggle pressed={false} onPressedChange={refuse}>
         Bold
       </Toggle>
@@ -88,6 +104,12 @@ export function Setting() {
         label="Size"
         options={["small", "large"]}
         value={isSet ? "large" : null}
+      />
+      <Select
+        label="Team"
+        placeholder="Pick a team"
+        options={isSet ? TEAMS : []}
+        value={isSet ? "web" : null}
       />
       <Collapsible title="More" open={isSet}>
         Inside
@@ -118,6 +140,13 @@ export function Checking() {
         label="City"
         required
         messages={{ valueMissing: "Enter a city" }}
+      />
+      <Select
+        label="Team"
+        placeholder="Pick a team"
+        required
+        options={TEAMS}
+        messages={{ valueMissing: "A team is needed" }}
       />
       <button type="submit">Send</button>
     </form>

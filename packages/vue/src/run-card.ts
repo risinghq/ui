@@ -7,6 +7,7 @@
 // @risinghq/ui/layout-motion.
 
 import { layoutMotion } from "@risinghq/ui/layout-motion";
+import type { MenuEntry } from "@risinghq/ui/menu";
 import {
   activeAgent,
   glyphDots,
@@ -21,25 +22,18 @@ import {
   type RunAgent,
   type RunStep as Step,
 } from "@risinghq/ui/run-card";
-import {
-  Menu,
-  MenuContent,
-  MenuItems,
-  MenuTrigger,
-  type MenuData,
-} from "@ui-sdk/vue/menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/vue/tooltip";
 import { Fragment, useId } from "vue";
 
+import { component, type Child } from "./component.ts";
+
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/button.css";
-import "@risinghq/ui/theme/menu.css";
 import "@risinghq/ui/theme/tooltip.css";
 import "@risinghq/ui/theme/run-card.css";
 
-import { component, type Child } from "./component.ts";
 import { Shimmer, Swap, SwapItem } from "./feedback.ts";
 import { Clock, Dots, Handoff, Steps } from "./icons.ts";
+import { Menu } from "./menu.ts";
 import {
   createEffect,
   createMemo,
@@ -102,7 +96,7 @@ export type RunCardProps = {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** Fills a "…" menu. `onAction` receives a chosen item's value. */
-  actions?: MenuData;
+  actions?: readonly MenuEntry[];
   onAction?: (value: string) => void;
   /** Seconds between two labels on the timeline. 5 by default. */
   tick?: number;
@@ -322,23 +316,13 @@ export const RunCard = part<RunCardProps>(
               [Math.round(props.progress), "%"],
             ),
             given(props.actions, (actions) =>
-              h(
-                Menu,
-                {
-                  items: actions,
-                  onAction: (value) => props.onAction?.(value),
-                },
-                () => [
-                  h(
-                    MenuTrigger,
-                    { "data-bare": "", "aria-label": words().menu },
-                    () => [h(Dots)],
-                  ),
-                  h(MenuContent, null, () => [
-                    h(MenuItems, { items: actions }),
-                  ]),
-                ],
-              ),
+              h(Menu, {
+                variant: "bare",
+                "aria-label": words().menu,
+                label: h(Dots),
+                items: actions,
+                onAction: (value) => props.onAction?.(value),
+              }),
             ),
           ]),
           h("div", { "data-slot": "run-card-now" }, [

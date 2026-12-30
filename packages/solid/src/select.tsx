@@ -1,99 +1,141 @@
-// A labelled @ui-sdk select drawn from a list of options, painted by the
-// theme's sheets.
+// The browser's own select with a label, drawn from a list of options.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
-import "@risinghq/ui/theme/separator.css";
 import "@risinghq/ui/theme/select.css";
+import { controlAttributes, type ControlProps } from "@risinghq/ui/field";
+import { holdText, showText } from "@risinghq/ui/held";
 import {
-  Select as Base,
-  SelectContent,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-  type ListData,
-  type ListGroup,
-  type ListItem,
-} from "@ui-sdk/solid/select";
-import { For } from "solid-js";
+  hasEmptyOption,
+  isGroup,
+  isSeparator,
+  toOption,
+  type Option,
+  type OptionEntry,
+  type OptionGroup,
+} from "@risinghq/ui/options";
+import type { JSX } from "@solidjs/web";
+import {
+  For,
+  Show,
+  createEffect,
+  createSignal,
+  omit,
+  useContext,
+} from "solid-js";
 
-import type { FrameProps } from "./field.tsx";
-import { Check, Chevron } from "./icons.tsx";
-import { SdkField } from "./sdk-frame.tsx";
+import {
+  FieldContext,
+  FormField,
+  FRAME_KEYS,
+  type FrameProps,
+} from "./field.tsx";
 
-export type SelectProps = FrameProps & {
+type Picked = {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
-  options: ListData;
+  options: readonly OptionEntry[];
+  /** The picked value. Null shows the placeholder. */
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: (value: string) => void;
+  /** What it says until a value is picked. */
   placeholder?: string;
-  required?: boolean;
-  /** Names the trigger when the field has no visible label. */
-  "aria-label"?: string;
 };
 
-type Entry = ListData[number];
+export type SelectProps = FrameProps &
+  Picked & { id?: string; ref?: (el: HTMLSelectElement) => void } & Omit<
+    JSX.SelectHTMLAttributes<HTMLSelectElement>,
+    keyof FrameProps | keyof Picked | "id" | "ref" | "multiple" | "children"
+  >;
 
-const toItem = (option: ListItem | string): ListItem =>
-  typeof option === "string" ? { value: option, label: option } : option;
-
-function Option(props: { option: ListItem | string }) {
-  const item = () => toItem(props.option);
+function Choice(props: { option: Option | string; first?: string | null }) {
+  const option = () => toOption(props.option);
   return (
-    <SelectItem value={item().value} disabled={item().disabled}>
-      <SelectItemText>{item().label}</SelectItemText>
-      <SelectItemIndicator>
-        <Check />
-      </SelectItemIndicator>
-    </SelectItem>
+    <option
+      value={option().value}
+      disabled={option().disabled}
+      defaultSelected={option().value === props.first}
+    >
+      {option().label}
+    </option>
   );
 }
 
-function Group(props: { group: ListGroup }) {
+function Group(props: { group: OptionGroup; first?: string | null }) {
   return (
-    <SelectGroup>
-      <SelectGroupLabel>{props.group.label}</SelectGroupLabel>
+    <optgroup label={props.group.label}>
       <For each={props.group.items}>
-        {(option) => <Option option={option} />}
+        {(option) => <Choice option={option} first={props.first} />}
       </For>
-    </SelectGroup>
+    </optgroup>
   );
 }
 
-function Row(props: { entry: Entry }) {
+function Entry(props: { entry: OptionEntry; first?: string | null }) {
   const entry = props.entry;
-  if (typeof entry === "string" || !("type" in entry))
-    return <Option option={entry} />;
-  return entry.type === "group" ? <Group group={entry} /> : <SelectSeparator />;
+  if (isGroup(entry)) return <Group group={entry} first={props.first} />;
+  if (isSeparator(entry)) return <hr />;
+  return <Choice option={entry} first={props.first} />;
+}
+
+type ControlOwnProps = Omit<SelectProps, keyof FrameProps>;
+
+function Control(props: ControlOwnProps) {
+  const rest = omit(
+    props,
+    "options",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "placeholder",
+    "ref",
+  );
+  const field = useContext(FieldContext);
+  const [select, setSelect] = createSignal<HTMLSelectElement>();
+  const first = () => props.value ?? props.defaultValue;
+
+  createEffect(select, (el) =>
+    el
+      ? holdText(el, {
+          held: () => props.value,
+          report: (value) => props.onValueChange?.(value),
+        })
+      : undefined,
+  );
+  createEffect(
+    () => ({ el: select(), held: props.value, options: props.options }),
+    ({ el, held }) => {
+      if (el) showText(el, held);
+    },
+  );
+
+  return (
+    <div data-slot="select">
+      <select
+        data-slot="input"
+        {...rest}
+        {...controlAttributes(rest as ControlProps, field())}
+        ref={[setSelect, (el) => props.ref?.(el)]}
+      >
+        <Show when={!hasEmptyOption(props.options)}>
+          <option value="" hidden>
+            {props.placeholder}
+          </option>
+        </Show>
+        <For each={props.options}>
+          {(entry) => <Entry entry={entry} first={first()} />}
+        </For>
+      </select>
+    </div>
+  );
 }
 
 export function Select(props: SelectProps) {
+  const rest = omit(props, ...FRAME_KEYS) as ControlOwnProps;
   return (
-    <SdkField {...props}>
-      <Base
-        items={props.options}
-        value={props.value}
-        defaultValue={props.defaultValue}
-        onValueChange={(value) => props.onValueChange?.(value)}
-        placeholder={props.placeholder}
-        required={props.required}
-        disabled={props.disabled}
-      >
-        <SelectTrigger aria-label={props["aria-label"]}>
-          <SelectValue />
-          <Chevron />
-        </SelectTrigger>
-        <SelectContent>
-          <For each={props.options}>{(entry) => <Row entry={entry} />}</For>
-        </SelectContent>
-      </Base>
-    </SdkField>
+    <FormField {...props}>
+      <Control {...rest} />
+    </FormField>
   );
 }

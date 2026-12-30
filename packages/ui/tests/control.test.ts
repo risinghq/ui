@@ -30,6 +30,7 @@ eachFramework("control", (open) => {
     await page.getByRole("switch", { name: "News" }).click();
     const size = page.getByRole("radiogroup", { name: "Size" });
     await size.getByRole("radio", { name: "large" }).click();
+    await page.getByRole("combobox", { name: "Team" }).selectOption("Web");
     await send.click();
     await page.getByRole("button", { name: "Reset" }).click();
     await send.click();
@@ -37,7 +38,7 @@ eachFramework("control", (open) => {
     await expect
       .poll(() => said(page))
       .toBe(
-        "email=ada@rising.sh&note=Hello&news=on&size=large;email=a&note=b&terms=on;",
+        "email=ada@rising.sh&note=Hello&news=on&size=large&team=web;email=a&note=b&terms=on&team=ops;",
       );
   });
 
@@ -45,16 +46,19 @@ eachFramework("control", (open) => {
     const page = await open("Refusing");
     const checkbox = page.getByRole("checkbox", { name: "On" });
     const textbox = page.getByRole("textbox", { name: "Name" });
+    const team = page.getByRole("combobox", { name: "Team" });
     const toggle = page.getByRole("button", { name: "Bold" });
 
     await checkbox.click();
     await page.getByText("grid").click();
     await textbox.press("End");
     await textbox.press("x");
+    await team.selectOption("Web");
     await toggle.click();
     await page.getByRole("tab", { name: "Two" }).click();
 
-    await expect.poll(() => said(page)).toBe("true,grid,Adax,true,Two,");
+    await expect.poll(() => said(page)).toBe("true,grid,Adax,web,true,Two,");
+    expect(await team.inputValue()).toBe("ops");
     expect(await checkbox.isChecked()).toBe(false);
     expect(await page.getByRole("radio", { name: "list" }).isChecked()).toBe(
       true,
@@ -71,12 +75,17 @@ eachFramework("control", (open) => {
     const isMixed = () =>
       all.evaluate((el) => (el as HTMLInputElement).indeterminate);
     expect(await isMixed()).toBe(true);
+    const team = page.getByRole("combobox", { name: "Team" });
+    const shown = () =>
+      team.evaluate((el: HTMLSelectElement) => el.selectedOptions[0]?.text);
+    expect(await shown()).toBe("Pick a team");
 
     await page.getByRole("button", { name: "Set" }).click();
     await page.getByText("Inside").waitFor();
     expect(await page.getByRole("textbox").inputValue()).toBe("Eva");
     expect(await all.isChecked()).toBe(true);
     expect(await isMixed()).toBe(false);
+    expect(await shown()).toBe("Web");
     expect(await page.getByRole("radio", { name: "large" }).isChecked()).toBe(
       true,
     );
@@ -89,6 +98,7 @@ eachFramework("control", (open) => {
 
     await page.getByRole("button", { name: "Send" }).click();
     await page.getByText("Enter a city").waitFor();
+    await page.getByText("A team is needed").waitFor();
     expect(await described(email)).toEqual(["Work address", "Enter an email"]);
     expect(await email.getAttribute("aria-invalid")).toBe("true");
     expect(await email.evaluate((el) => el === document.activeElement)).toBe(

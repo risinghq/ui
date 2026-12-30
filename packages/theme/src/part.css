@@ -90,12 +90,11 @@
 
       /* A finger gets 44px. The parts listed draw their own ::after. */
       button[data-slot]:where(:not([data-bare])):not(
-          [data-slot="select-trigger"],
+          [data-slot="menu-item"],
           [data-slot="combobox-trigger"],
           [data-slot="navigation-menu-trigger"],
           [data-slot="accordion-trigger"],
           [data-slot="collapsible-trigger"],
-          [data-slot="menu-content"] [data-slot="menu-trigger"],
           [data-slot="carousel-indicator"],
           [data-slot="color-picker-eye-dropper"],
           [data-slot="carousel-previous"],

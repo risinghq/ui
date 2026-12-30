@@ -93,8 +93,8 @@ export function Create() {
   const [step, setStep] = createSignal(ORDER[0]!);
   let root!: HTMLDivElement;
 
-  const set = (key: keyof Draft) => (value: string | null) => {
-    setDraft((now) => ({ ...now, [key]: value ?? "" }));
+  const set = (key: keyof Draft) => (value: string) => {
+    setDraft((now) => ({ ...now, [key]: value }));
     setErrors((now) => ({ ...now, [key]: undefined }));
   };
   // Shows what the open step still needs, and moves to the first of it.

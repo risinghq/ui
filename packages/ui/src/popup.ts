@@ -27,10 +27,13 @@ function place(trigger: HTMLElement, popup: HTMLElement) {
     left: [anchor.left - width - GAP, centreY],
     right: [anchor.right + GAP, centreY],
   }[(popup.dataset.side as Side | undefined) ?? "bottom"] as [number, number];
+  const isMirrored = getComputedStyle(popup).direction === "rtl";
+  const startX = isMirrored ? anchor.right - width : anchor.left;
+  const x = popup.dataset.align === "start" ? startX : left;
 
   Object.assign(popup.style, {
     margin: "0",
-    left: `${clamp(left, width, innerWidth)}px`,
+    left: `${clamp(x, width, innerWidth)}px`,
     top: `${clamp(top, height, innerHeight)}px`,
   });
 }

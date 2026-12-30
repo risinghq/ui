@@ -74,6 +74,10 @@ const VOID = /^(area|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 const BOOLEAN =
   /^(allowfullscreen|async|autofocus|autoplay|checked|controls|default|defaultchecked|defer|disabled|hidden|indeterminate|inert|loop|multiple|muted|novalidate|open|playsinline|readonly|required|reversed|selected)$/i;
 
+/** Attributes Svelte writes under another name. Its `selected` on an option is
+ * the attribute, which Solid calls `defaultSelected`. */
+const RENAMED: Record<string, string> = { defaultSelected: "selected" };
+
 const isNothing = (node: Expression) =>
   /^(null|undefined|false|true)$/.test(
     node.kind === SyntaxKind.Identifier
@@ -609,7 +613,8 @@ export class Markup extends Code {
       return this.hasChildren(item.expression)
         ? ` {...${this.runtime("omit")}(${this.print(item.expression)}, "children")}`
         : this.spread(item);
-    const name = this.text(item.name);
+    const given = this.text(item.name);
+    const name = RENAMED[given] ?? given;
     const value = item.initializer;
     if (!value) return BOOLEAN.test(name) ? ` ${name}` : ` ${name}=""`;
     if (isStringLiteral(value)) return this.quoted(name, value);

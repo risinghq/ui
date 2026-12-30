@@ -65,8 +65,8 @@ export function Runs() {
       status: query.get("status") ?? "",
     });
   });
-  const set = (key: "pipeline" | "status", value: string | null) => {
-    const next = { ...filters(), [key]: value ?? "" };
+  const set = (key: "pipeline" | "status", value: string) => {
+    const next = { ...filters(), [key]: value };
     setFilters(next);
     const query = new URLSearchParams(
       Object.entries(next).filter(([, v]) => v),

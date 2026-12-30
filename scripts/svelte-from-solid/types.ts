@@ -27,6 +27,7 @@ const ELEMENTS: Record<string, string> = {
   "JSX.DialogHtmlAttributes": "HTMLDialogAttributes",
   "JSX.FormHTMLAttributes": "HTMLFormAttributes",
   "JSX.InputHTMLAttributes": "HTMLInputAttributes",
+  "JSX.SelectHTMLAttributes": "HTMLSelectAttributes",
   "JSX.TextareaHTMLAttributes": "HTMLTextareaAttributes",
   "JSX.VideoHTMLAttributes": "HTMLVideoAttributes",
 };

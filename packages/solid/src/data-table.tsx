@@ -1,24 +1,14 @@
 // A client-side data table: search, sortable columns, row selection and
-// pages, on elements.css's table and @ui-sdk's pagination.
+// pages, on elements.css's table.
 
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/field.css";
-import "@risinghq/ui/theme/input.css";
-import "@risinghq/ui/theme/pagination.css";
 import "@risinghq/ui/theme/table.css";
 import type { JSX } from "@solidjs/web";
-import { Input } from "@ui-sdk/solid/input";
-import {
-  Pagination,
-  PaginationItem,
-  PaginationLink,
-  PaginationList,
-  PaginationNext,
-  PaginationPrevious,
-} from "@ui-sdk/solid/pagination";
 import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
 import { Checkbox } from "./checkbox.tsx";
+import { Input } from "./field.tsx";
+import { Pagination } from "./pagination.tsx";
 import { useWords } from "./words.tsx";
 
 export type Column<Row> = {
@@ -183,7 +173,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 props.searchPlaceholder ?? words.searchIn(props.label)
               }
               value={query()}
-              onValueChange={(value: string) => {
+              onValueChange={(value) => {
                 setQuery(value);
                 setPage(1);
               }}
@@ -316,35 +306,11 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         <Show when={pageCount() > 1}>
           <div class="ui-toolbar-end">
             <Pagination
-              aria-label={words.pagesOf(props.label)}
+              label={words.pagesOf(props.label)}
               pageCount={pageCount()}
               page={current()}
               onPageChange={setPage}
-            >
-              <PaginationList>
-                {(state) => (
-                  <>
-                    <PaginationItem>
-                      <PaginationPrevious aria-label={words.previousPage} />
-                    </PaginationItem>
-                    <For each={state.items}>
-                      {(item) => (
-                        <PaginationItem>
-                          {typeof item === "number" ? (
-                            <PaginationLink page={item} />
-                          ) : (
-                            "…"
-                          )}
-                        </PaginationItem>
-                      )}
-                    </For>
-                    <PaginationItem>
-                      <PaginationNext aria-label={words.nextPage} />
-                    </PaginationItem>
-                  </>
-                )}
-              </PaginationList>
-            </Pagination>
+            />
           </div>
         </Show>
       </div>

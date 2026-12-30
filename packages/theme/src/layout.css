@@ -757,13 +757,13 @@
 
     /* A field with its label above is taller than a button: the controls
        line up, not the middles. */
-    &:has([data-slot="field-label"], [data-slot="select-label"]) {
+    &:has([data-slot="field-label"]) {
       align-items: end;
     }
 
     /* On a phone the labelled fields share their lines and fill them. */
     @media (max-width: 47.99rem) {
-      > :has(> [data-slot="field-label"], > [data-slot="select-label"]) {
+      > :has(> [data-slot="field-label"]) {
         flex: 1 1 9rem;
       }
     }

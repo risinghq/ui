@@ -115,7 +115,7 @@ function StepField(props: {
           label={props.field.label}
           options={options()}
           value={props.value}
-          onValueChange={(value) => value && props.onChange(value)}
+          onValueChange={props.onChange}
         />
       )}
     </Show>

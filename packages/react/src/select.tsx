@@ -1,110 +1,125 @@
-// A labelled @ui-sdk select drawn from a list of options, painted by the
-// theme's sheets.
+// The browser's own select with a label, drawn from a list of options.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
-import "@risinghq/ui/theme/separator.css";
 import "@risinghq/ui/theme/select.css";
+import { controlAttributes } from "@risinghq/ui/field";
 import {
-  Select as Base,
-  SelectContent,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-  type ListData,
-  type ListGroup,
-  type ListItem,
-} from "@ui-sdk/react/select";
+  hasEmptyOption,
+  isGroup,
+  isSeparator,
+  toOption,
+  type Option,
+  type OptionEntry,
+  type OptionGroup,
+} from "@risinghq/ui/options";
+import { useContext, type ChangeEvent, type ComponentProps } from "react";
 
-import type { FrameProps } from "./field.tsx";
-import { Check, Chevron } from "./icons.tsx";
+import { FieldContext, FormField, type FrameProps } from "./field.tsx";
 import { entryKeys } from "./list-keys.ts";
-import { SdkField } from "./sdk-frame.tsx";
 
-export type SelectProps = FrameProps & {
+type Picked = {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
-  options: ListData;
+  options: readonly OptionEntry[];
+  /** The picked value. Null shows the placeholder. */
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: (value: string) => void;
+  /** What it says until a value is picked. */
   placeholder?: string;
-  required?: boolean;
-  /** Names the trigger when the field has no visible label. */
-  "aria-label"?: string;
 };
 
-type Entry = ListData[number];
+export type SelectProps = FrameProps &
+  Picked &
+  Omit<
+    ComponentProps<"select">,
+    keyof FrameProps | keyof Picked | "multiple" | "children"
+  >;
 
-const toItem = (option: ListItem | string): ListItem =>
-  typeof option === "string" ? { value: option, label: option } : option;
-
-function Option({ option }: { option: ListItem | string }) {
-  const item = toItem(option);
+function Choice({ option }: { option: Option | string }) {
+  const { value, label, disabled } = toOption(option);
   return (
-    <SelectItem value={item.value} disabled={item.disabled}>
-      <SelectItemText>{item.label}</SelectItemText>
-      <SelectItemIndicator>
-        <Check />
-      </SelectItemIndicator>
-    </SelectItem>
+    <option value={value} disabled={disabled}>
+      {label}
+    </option>
   );
 }
 
-function Group({ group }: { group: ListGroup }) {
+function Group({ group }: { group: OptionGroup }) {
   return (
-    <SelectGroup>
-      <SelectGroupLabel>{group.label}</SelectGroupLabel>
+    <optgroup label={group.label}>
       {group.items.map((option) => (
-        <Option key={toItem(option).value} option={option} />
+        <Choice key={toOption(option).value} option={option} />
       ))}
-    </SelectGroup>
+    </optgroup>
   );
 }
 
-function Row({ entry }: { entry: Entry }) {
-  if (typeof entry === "string" || !("type" in entry))
-    return <Option option={entry} />;
-  return entry.type === "group" ? <Group group={entry} /> : <SelectSeparator />;
+function Entry({ entry }: { entry: OptionEntry }) {
+  if (isGroup(entry)) return <Group group={entry} />;
+  if (isSeparator(entry)) return <hr />;
+  return <Choice option={entry} />;
 }
 
-export function Select({
+function Control({
   options,
   value,
   defaultValue,
   onValueChange,
+  onChange,
   placeholder,
-  required,
-  "aria-label": ariaLabel,
-  ...frame
-}: SelectProps) {
+  ...rest
+}: Omit<SelectProps, keyof FrameProps>) {
+  const field = useContext(FieldContext);
   const keys = entryKeys(options);
+  // React takes one of the two, and no null.
+  const picked =
+    value === undefined
+      ? { defaultValue: defaultValue ?? undefined }
+      : { value: value ?? "" };
+
+  function change(event: ChangeEvent<HTMLSelectElement>) {
+    onChange?.(event);
+    onValueChange?.(event.target.value);
+  }
+
   return (
-    <SdkField {...frame}>
-      <Base
-        items={options}
-        value={value}
-        defaultValue={defaultValue}
-        onValueChange={(next) => onValueChange?.(next)}
-        placeholder={placeholder}
-        required={required}
-        disabled={frame.disabled}
+    <div data-slot="select">
+      <select
+        data-slot="input"
+        {...rest}
+        {...controlAttributes(rest, field)}
+        {...picked}
+        onChange={change}
       >
-        <SelectTrigger aria-label={ariaLabel}>
-          <SelectValue />
-          <Chevron />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((entry, index) => (
-            <Row key={keys[index]} entry={entry} />
-          ))}
-        </SelectContent>
-      </Base>
-    </SdkField>
+        {hasEmptyOption(options) ? null : (
+          <option value="" hidden>
+            {placeholder}
+          </option>
+        )}
+        {options.map((entry, index) => (
+          <Entry key={keys[index]} entry={entry} />
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export function Select({
+  label,
+  description,
+  error,
+  messages,
+  name,
+  disabled,
+  className,
+  ...control
+}: SelectProps) {
+  const frame = { label, description, error, messages, name, disabled };
+  return (
+    <FormField {...frame} id={control.id} className={className}>
+      <Control {...control} />
+    </FormField>
   );
 }

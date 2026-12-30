@@ -89,7 +89,7 @@ export default function Tuned() {
           label="Fill"
           options={fills}
           value={fill()}
-          onValueChange={(value) => value && setFill(value)}
+          onValueChange={setFill}
         />
       </div>
     </div>
