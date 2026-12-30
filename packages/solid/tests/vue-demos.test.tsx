@@ -8,12 +8,6 @@ import { solid, vue } from "./markup.ts";
 
 const DEMOS = "../../../apps/site/src/solid/demos/";
 
-/** Demos of the parts Vue builds on the browser's own controls, dialog and
- * popover, whose markup is therefore not Solid's. packages/vue/tests drives
- * those in a browser. */
-const NATIVE =
-  /^(meter\/solid|progress\/indeterminate|wall-calendar\/subscriptions)/;
-
 const drawn = import.meta.glob<{ default?: () => JSX.Element }>(
   "../../../apps/site/src/solid/demos/**/*.tsx",
 );
@@ -37,15 +31,7 @@ async function draw(name: string) {
 }
 
 const names = Object.keys(drawn).map((path) => path.slice(DEMOS.length));
-const native = names.filter((name) => NATIVE.test(name));
-const shared = names.filter((name) => !NATIVE.test(name));
-
-test.each(shared)("%s renders the same markup in Vue", async (name) => {
+test.each(names)("%s renders the same markup in Vue", async (name) => {
   const demo = await draw(name);
   expect(demo?.inVue).toBe(demo?.inSolid);
-});
-
-test.each(native)("%s is native in Vue", async (name) => {
-  const demo = await draw(name);
-  expect(demo?.inVue).not.toBe(demo?.inSolid);
 });

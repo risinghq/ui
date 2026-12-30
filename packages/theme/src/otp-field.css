@@ -1,115 +1,107 @@
-/* The otp field. */
+/* The one-time code: drawn slots under one unseen input. */
 @layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
-@layer rising-sdk {
-  :where(:root, :host) {
-    --ui-icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
-  }
-}
-
-@layer ui-sdk {
-  :where([data-slot="otp-input"]) {
+@layer rising-components {
+  [data-slot="otp-input"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--ui-spacing) * 8);
     position: relative;
+    width: fit-content;
+
+    &:has(:disabled) {
+      opacity: 0.5;
+    }
   }
 
-  :where([data-slot="otp-input-control"]) {
+  [data-slot="otp-input-group"] {
+    display: flex;
+    position: relative;
+
+    /* The dash between two groups. */
+    & + &::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: calc(var(--ui-spacing) * -5.5);
+      width: calc(var(--ui-spacing) * 3);
+      height: 1px;
+      background: var(--fg-muted);
+    }
+  }
+
+  [data-slot="otp-input-slot"] {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: calc(var(--ui-spacing) * 8);
+    height: calc(var(--ui-spacing) * 8);
+    border: 1px solid var(--field-edge);
+    background: var(--field-bg);
+    color: var(--fg);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+
+    & + & {
+      margin-inline-start: -1px;
+    }
+
+    &:first-child {
+      border-start-start-radius: var(--radius-field);
+      border-end-start-radius: var(--radius-field);
+    }
+
+    &:last-child {
+      border-start-end-radius: var(--radius-field);
+      border-end-end-radius: var(--radius-field);
+    }
+
+    [data-slot="otp-input"]:has(
+        :is([aria-invalid="true"], :user-invalid:not([novalidate] *))
+      )
+      & {
+      border-color: var(--danger);
+    }
+
+    [data-slot="otp-input"]:has(:focus-visible) &[data-active] {
+      z-index: 1;
+      border-color: var(--focus);
+      box-shadow: var(--focus-ring);
+
+      /* The caret of the input is unseen. */
+      &:empty::after {
+        content: "";
+        width: 1px;
+        height: 1em;
+        background: currentColor;
+      }
+    }
+  }
+
+  /* Over the slots, so every press and a phone's paste menu reach it. */
+  [data-slot="otp-input-control"] {
     position: absolute;
     inset: 0;
+    z-index: 2;
+    width: 100%;
     height: 100%;
-    margin: 0;
     padding: 0;
     border: 0;
     outline: none;
-    box-shadow: none;
-    appearance: none;
-    background: transparent;
+    background: none;
     color: transparent;
     -webkit-text-fill-color: transparent;
     caret-color: transparent;
-    font-size: 16px;
-    font-family: monospace;
+    font: 1rem monospace;
     letter-spacing: -0.5em;
-    width: 100%;
-  }
-}
 
-@layer rising-sdk {
-  @layer ui-sdk {
-    :is([data-slot="otp-input-separator"]):not(:has(svg)):before {
-      content: "";
-      width: var(--ui-icon-size, 1rem);
-      height: var(--ui-icon-size, 1rem);
-      mask: var(--ui-icon) center / contain no-repeat;
-      background: currentColor;
-      flex-shrink: 0;
+    &::selection {
+      background: none;
     }
 
-    [data-slot="otp-input-separator"] {
-      --ui-icon: var(--ui-icon-minus);
-    }
-
-    [data-slot="otp-input"] {
-      align-items: center;
-      gap: calc(var(--ui-spacing) * 2);
-      display: inline-flex;
-    }
-
-    [data-slot="otp-input-group"] {
-      display: flex;
-    }
-
-    [data-slot="otp-input-slot"] {
-      width: calc(var(--ui-spacing) * 8);
-      height: calc(var(--ui-spacing) * 8);
-      border: 1px solid var(--ui-input);
-      background: var(--ui-background);
-      color: var(--ui-foreground);
-      font-size: var(--ui-font-size);
-      font-variant-numeric: tabular-nums;
-      place-items: center;
-      display: grid;
-      position: relative;
-
-      & + & {
-        margin-inline-start: -1px;
-      }
-
-      &:first-child {
-        border-start-start-radius: var(--ui-radius);
-        border-end-start-radius: var(--ui-radius);
-      }
-
-      &:last-child {
-        border-start-end-radius: var(--ui-radius);
-        border-end-end-radius: var(--ui-radius);
-      }
-
-      &[data-active] {
-        z-index: 1;
-        border-color: var(--ui-ring-border);
-        outline: 4px solid var(--ui-ring);
-      }
-
-      &[data-fake-caret]:empty:after {
-        content: "";
-        background: currentColor;
-        width: 1px;
-        height: 1em;
-      }
-
-      &[data-disabled] {
-        opacity: 0.5;
-      }
-    }
-
-    [data-slot="otp-input"]:has([aria-invalid="true"])
-      [data-slot="otp-input-slot"] {
-      border-color: var(--ui-destructive);
-    }
-
-    [data-slot="otp-input-separator"] {
-      color: var(--ui-muted-foreground);
-      display: flex;
+    /* The browser paints a code it filled in over the slots. */
+    &:autofill {
+      background-clip: text;
     }
   }
 }

@@ -2,3 +2,4 @@
 
 export { default as OtpField } from "./otp-field/OtpField.svelte";
 export { type OtpFieldProps } from "./otp-field/shared.ts";
+export type { CodePattern } from "@risinghq/ui/code";

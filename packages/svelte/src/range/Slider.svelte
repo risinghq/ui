@@ -3,17 +3,16 @@
 The label and the current value share a row above the track.
 -->
 <script lang="ts">
-  import {
-    Slider as BaseSlider,
-    SliderValue,
-    SliderControl,
-    SliderTrack,
-    SliderIndicator,
-    SliderThumb,
-  } from "@ui-sdk/svelte/slider";
+  import { readNumber, watchRange, placeOf } from "@risinghq/ui/range";
 
-  import { withBound } from "../part.ts";
-  import { SdkField } from "../sdk-frame.ts";
+  import { FormField, Input } from "../field.ts";
+  import {
+    createSignal,
+    untrack,
+    createEffect,
+    ref,
+    withBound,
+  } from "../part.ts";
   import type { SliderProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -33,24 +32,44 @@ The label and the current value share a row above the track.
       tell: () => tellValue,
     },
   });
+
+  const min = () => partProps.min ?? 0;
+  const max = () => partProps.max ?? 100;
+  const first = () => partProps.defaultValue ?? min();
+  const [own, setOwn] = createSignal(untrack(first));
+  const [input, setInput] = createSignal<HTMLInputElement>();
+  const value = () => partProps.value ?? own();
+  const text = () => readNumber(value(), partProps.format);
+
+  function change(next: number) {
+    setOwn(next);
+    partProps.onValueChange?.(next);
+  }
+
+  createEffect(input, (el) =>
+    el
+      ? watchRange(el, {
+          onCommit: (next) => partProps.onValueCommit?.(next),
+          onReset: (next) => setOwn(next),
+        })
+      : undefined,
+  );
 </script>
 
-<SdkField {...partProps}
-  ><BaseSlider
-    value={partProps.value}
-    defaultValue={partProps.defaultValue}
-    onValueChange={(value) => partProps.onValueChange?.(value as number)}
-    onValueCommit={(value) => partProps.onValueCommit?.(value as number)}
-    min={partProps.min}
-    max={partProps.max}
-    step={partProps.step}
-    format={partProps.format}
-    ><SliderValue></SliderValue><SliderControl
-      ><SliderTrack
-        ><SliderIndicator></SliderIndicator><SliderThumb
-          aria-label={partProps["aria-label"]}
-        ></SliderThumb></SliderTrack
-      ></SliderControl
-    ></BaseSlider
-  ></SdkField
+<FormField {...partProps}
+  ><div data-slot="slider" style:--at={placeOf(value(), min(), max())}>
+    <output data-slot="slider-value" aria-live="off">{text()}</output><Input
+      data-slot="slider-control"
+      type="range"
+      min={min()}
+      max={max()}
+      step={partProps.step ?? 1}
+      bind:value={() => partProps.value, () => {}}
+      defaultValue={first()}
+      onValueChange={(next) => change(Number(next))}
+      aria-label={partProps["aria-label"]}
+      aria-valuetext={text()}
+      {@attach ref(setInput)}
+    ></Input>
+  </div></FormField
 >

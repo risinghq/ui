@@ -2,10 +2,9 @@
 <script lang="ts">
   import {
     type PillSlider as Handle,
-    nearestStep,
     pillSlider,
-    placeOf,
   } from "@risinghq/ui/pill-slider";
+  import { nearestStep, placeOf } from "@risinghq/ui/range";
 
   import {
     createSignal,

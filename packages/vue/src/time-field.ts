@@ -12,8 +12,8 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
 import "@risinghq/ui/theme/date.css";
+import { FRAME_KEYS, type FrameProps } from "./field.ts";
 import { h, omit } from "./part.ts";
-import { FRAME_KEYS, type FrameProps } from "./sdk-frame.ts";
 import { SdkField } from "./sdk-frame.ts";
 
 export type TimeFieldProps = FrameProps &

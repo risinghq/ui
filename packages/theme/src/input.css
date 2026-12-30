@@ -54,7 +54,8 @@
       border-color: var(--border-strong);
     }
 
-    &:focus-visible {
+    /* In an input group the group draws the ring. */
+    &:focus-visible:where(:not([data-slot="input-group"] > *)) {
       border-color: var(--focus);
       outline: none;
       box-shadow: var(--focus-ring);
@@ -86,7 +87,7 @@
       -webkit-text-fill-color: var(--fg);
     }
 
-    &:autofill:focus-visible {
+    &:autofill:focus-visible:where(:not([data-slot="input-group"] > *)) {
       box-shadow: var(--focus-ring), var(--_filled);
     }
   }

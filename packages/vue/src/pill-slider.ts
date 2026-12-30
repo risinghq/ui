@@ -5,11 +5,10 @@
 // by the theme's pill-slider.css and run by @risinghq/ui/pill-slider.
 
 import {
-  nearestStep,
   pillSlider,
-  placeOf,
   type PillSlider as Handle,
 } from "@risinghq/ui/pill-slider";
+import { nearestStep, placeOf } from "@risinghq/ui/range";
 
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 

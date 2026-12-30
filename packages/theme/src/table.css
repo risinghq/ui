@@ -121,7 +121,7 @@
        a device that hovers, and always on touch. It is an attribute, so it
        sits on a kit button. */
     @media (hover: hover) {
-      & [data-row-action] {
+      & tbody [data-row-action] {
         opacity: 0;
         transition: opacity var(--duration) var(--ease-out);
       }

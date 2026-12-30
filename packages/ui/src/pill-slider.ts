@@ -13,6 +13,7 @@
 // data-falling while the value goes down.
 
 import { letters } from "./letters.ts";
+import { nearestStep, placeOf } from "./range.ts";
 
 export type PillSliderOptions = {
   /** How far apart two values are. */
@@ -30,23 +31,6 @@ export type PillSlider = {
   set: (value: number) => void;
   stop: () => void;
 };
-
-/** The value on the scale that is nearest to `value`. */
-export function nearestStep(
-  value: number,
-  { min, max, step }: { min: number; max: number; step: number },
-): number {
-  // A range such as 0 to 10 in steps of 3 ends at 9. The small addition is for
-  // steps such as 0.1, whose division falls just short.
-  const last = Math.floor((max - min) / step + 1e-9);
-  const count = Math.min(Math.max(Math.round((value - min) / step), 0), last);
-  return Number((min + count * step).toFixed(10));
-}
-
-/** Where `value` lies between `min` and `max`, from 0 to 1. */
-export function placeOf(value: number, min: number, max: number): number {
-  return max > min ? Math.min(Math.max((value - min) / (max - min), 0), 1) : 0;
-}
 
 /** Starts the slider in `root`. `read` returns the options as they are now. */
 export function pillSlider(

@@ -180,7 +180,7 @@ test("a carousel takes arrow content and can drop its dots", () => {
 test("the code field splits its slots into groups of three", () => {
   const out = html(() => <OtpField label="Code" length={6} />);
   expect(out.match(/data-slot="otp-input-slot"/g)).toHaveLength(6);
-  expect(out.match(/data-slot="otp-input-separator"/g)).toHaveLength(1);
+  expect(out.match(/data-slot="otp-input-group"/g)).toHaveLength(2);
 });
 
 const FAQ = [{ value: "a", title: "Question", content: "Answer" }];

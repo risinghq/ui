@@ -43,8 +43,6 @@ const solid = (name: string) => readFileSync(sourceOf(name), "utf8");
 const moduleOf = (from: string) =>
   from
     .replace("@ui-sdk/solid/", "@ui-sdk/vue/")
-    // A generated field frames an @ui-sdk control, which needs its Field.
-    .replace("./field.tsx", "./sdk-frame.ts")
     .replace(/^(\..*)\.tsx$/, "$1.ts");
 
 async function generate(name: string): Promise<string> {

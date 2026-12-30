@@ -25,6 +25,8 @@ export const SPANISH: Words = {
   putPhotosBack: "Volver a poner las fotos",
   showPassword: "Mostrar contraseña",
   removeFile: (name) => `Quitar ${name}`,
+  decrease: "Disminuir",
+  increase: "Aumentar",
 
   loading: "Cargando",
   working: "En curso",
@@ -50,6 +52,11 @@ export const SPANISH: Words = {
   swatches: "Muestras",
   dropFiles: "Suelta los archivos aquí",
   browseFiles: "Elegir archivos",
+  filesAdded: (count) =>
+    count === 1 ? "1 archivo agregado" : `${count} archivos agregados`,
+  filesRefused: (count) =>
+    count === 1 ? "1 archivo rechazado" : `${count} archivos rechazados`,
+  fileRemoved: (name) => `${name} quitado`,
   chooseDate: "Elegir fecha",
   chooseDates: "Elegir fechas",
   endDate: "Fecha final",

@@ -10,7 +10,7 @@ import { availableParallelism } from "node:os";
 
 import { type Browser, chromium, type Page } from "playwright";
 
-import { badFocus } from "../packages/build/src/focus.ts";
+import { badFocus, marksThumb } from "../packages/build/src/focus.ts";
 import { DIST, fileFor, serve } from "./built-site.ts";
 
 const WIDTHS = [390, 1440];
@@ -183,7 +183,12 @@ async function checkFocus(page: Page): Promise<string[]> {
     ${badFocus}
     document.activeElement?.blur();
     window.focusFailures = [];
-    window.judgeFocus = () => window.focusFailures.push(badFocus());
+    window.judgeFocus = () => {
+      const failure = badFocus();
+      const at = document.activeElement;
+      if (failure && at.matches("input[type=range]")) at.dataset.unringed = failure;
+      else window.focusFailures.push(failure);
+    };
     addEventListener("keyup", window.judgeFocus, true);
   }`);
 
@@ -201,6 +206,9 @@ async function checkFocus(page: Page): Promise<string[]> {
     window.focusFailures;
   }`);
   const failures = found.filter((failure) => failure !== undefined);
+  for (const range of await page.locator("[data-unringed]").all())
+    if (!(await marksThumb(range)))
+      failures.push((await range.getAttribute("data-unringed"))!);
   return [...new Set(failures)].map((failure) => `keyboard: ${failure}`);
 }
 

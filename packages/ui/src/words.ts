@@ -26,6 +26,8 @@ export const ENGLISH = {
   putPhotosBack: "Put the photos back",
   showPassword: "Show password",
   removeFile: (name: string): string => `Remove ${name}`,
+  decrease: "Decrease",
+  increase: "Increase",
 
   // How it went
   loading: "Loading",
@@ -53,6 +55,11 @@ export const ENGLISH = {
   swatches: "Swatches",
   dropFiles: "Drop files here",
   browseFiles: "Browse files",
+  filesAdded: (count: number): string =>
+    count === 1 ? "1 file added" : `${count} files added`,
+  filesRefused: (count: number): string =>
+    count === 1 ? "1 file refused" : `${count} files refused`,
+  fileRemoved: (name: string): string => `${name} removed`,
   chooseDate: "Choose date",
   chooseDates: "Choose dates",
   endDate: "End date",

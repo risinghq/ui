@@ -25,8 +25,8 @@ import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
 import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/date.css";
+import { FRAME_KEYS, type FrameProps } from "./field.ts";
 import { createSignal, elementRef, h, omit, onSettled, part } from "./part.ts";
-import { FRAME_KEYS, type FrameProps } from "./sdk-frame.ts";
 import { SdkField } from "./sdk-frame.ts";
 import { useWords } from "./words.ts";
 

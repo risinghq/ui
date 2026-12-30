@@ -1,99 +1,98 @@
-/* The slider. */
+/* The slider: a native range input. The wrapper holds --at, from 0 to 1. */
 @layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
-@layer ui-sdk {
-  :where([data-slot="slider-thumb"]:dir(rtl)) {
-    --slider-thumb-sign: 1;
-  }
-
-  :where([data-slot="slider-thumb"]) {
-    position: relative;
-  }
-
-  :where([data-slot="slider-thumb-input"]) {
-    position: absolute;
-    inset: 0;
+@layer rising-components {
+  [data-slot="slider"] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--ui-spacing) * 2);
     width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    opacity: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    min-width: 12rem;
   }
-}
 
-@layer rising-sdk {
-  @layer ui-sdk {
-    [data-slot="slider"] {
-      gap: calc(var(--ui-spacing) * 2);
-      flex-direction: column;
-      width: 100%;
-      min-width: 12rem;
-      display: flex;
+  [data-slot="slider-value"] {
+    color: var(--ui-muted-foreground);
+    font-size: calc(var(--ui-font-size) - 0.0625rem);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="slider-control"] {
+    --thumb: 1rem;
+    --toward: to right;
+    /* The fill ends under the middle of the thumb, which stays in the track. */
+    --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at, 0));
+    --track: linear-gradient(
+      var(--toward),
+      var(--ui-primary) var(--fill),
+      var(--ui-muted) 0
+    );
+
+    appearance: none;
+    width: 100%;
+    height: 1.25rem;
+    margin: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+
+    &:dir(rtl) {
+      --toward: to left;
     }
 
-    :is([data-slot="slider-value"]) {
-      color: var(--ui-muted-foreground);
-      font-size: calc(var(--ui-font-size) - 0.0625rem);
-      font-variant-numeric: tabular-nums;
-    }
-
-    [data-slot="slider-control"] {
-      touch-action: none;
-      align-items: center;
-      width: 100%;
-      height: 1.25rem;
-      display: flex;
-
-      &[data-orientation="vertical"] {
-        justify-content: center;
-        width: 1.25rem;
-        height: 10rem;
-      }
-    }
-
-    [data-slot="slider-track"] {
-      border-radius: calc(var(--ui-radius) / 2);
-      background: var(--ui-muted);
-      width: 100%;
+    &::-webkit-slider-runnable-track {
       height: 0.25rem;
-
-      &[data-orientation="vertical"] {
-        width: 0.25rem;
-        height: 100%;
-      }
+      border-radius: calc(var(--ui-radius) / 2);
+      background: var(--track);
     }
 
-    [data-slot="slider-indicator"] {
-      border-radius: inherit;
-      background: var(--ui-primary);
+    &::-moz-range-track {
+      height: 0.25rem;
+      border-radius: calc(var(--ui-radius) / 2);
+      background: var(--track);
     }
 
-    [data-slot="slider-thumb"] {
+    &::-webkit-slider-thumb {
+      appearance: none;
+      box-sizing: border-box;
+      width: var(--thumb);
+      height: var(--thumb);
+      margin-top: calc((0.25rem - var(--thumb)) / 2);
       border: 1px solid var(--ui-primary);
-      border-radius: calc(var(--ui-radius) * 999);
+      border-radius: 50%;
       background: var(--ui-background);
-      width: 1rem;
-      height: 1rem;
+    }
 
-      &:has(:focus-visible) {
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      width: var(--thumb);
+      height: var(--thumb);
+      border: 1px solid var(--ui-primary);
+      border-radius: 50%;
+      background: var(--ui-background);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::-webkit-slider-thumb {
         outline: 4px solid var(--ui-ring);
       }
 
-      &[data-disabled] {
-        opacity: 0.5;
+      &::-moz-range-thumb {
+        outline: 4px solid var(--ui-ring);
       }
     }
 
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* A finger gets a taller strip; the row around it keeps its height. */
     @media (pointer: coarse) {
-      :is([data-slot="slider-thumb"]):after {
-        content: "";
-        position: absolute;
-        inset: min(0px, 50% - 1.375rem);
-      }
+      height: 2.75rem;
+      margin-block: -0.75rem;
     }
   }
 }

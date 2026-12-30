@@ -167,7 +167,7 @@ function findTies(sheets: Record<string, string>): Tie[] {
       const held = heaviest.get(element) ?? new Map<string, Rule[]>();
       heaviest.set(element, held);
       for (const property of rule.values.keys()) {
-        const key = [rule.layer, pseudo + states, property].join("|");
+        const key = [rule.layer, pseudo, states, property].join("|");
         const top = held.get(key) ?? [];
         const weight = top[0]?.weight ?? -1;
         if (rule.weight > weight) held.set(key, [rule]);
@@ -176,9 +176,20 @@ function findTies(sheets: Record<string, string>): Tie[] {
     }
   }
 
+  /** The rules that decide a property in a state, those without one included. */
+  function deciding(held: Map<string, Rule[]>, key: string): Rule[] {
+    const [layer, pseudo, states, property] = key.split("|");
+    const top = held.get(key)!;
+    if (!states) return top;
+
+    const always = held.get([layer, pseudo, "", property].join("|")) ?? [];
+    return always[0]?.weight === top[0]!.weight ? [...always, ...top] : top;
+  }
+
   const ties = new Map<string, Tie>();
   for (const [element, held] of heaviest)
-    for (const [key, top] of held) {
+    for (const key of held.keys()) {
+      const top = deciding(held, key);
       const property = key.split("|").at(-1)!;
       // The last rule of a sheet stands for the sheet.
       const bySheet = new Map(top.map((rule) => [rule.sheet, rule]));

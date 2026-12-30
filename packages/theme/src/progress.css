@@ -35,6 +35,8 @@
       background: var(--ui-primary);
       position: absolute;
       inset-block: 0;
+      inset-inline-start: 0;
+      width: calc(var(--at, 0) * 100%);
     }
 
     [data-slot="progress-indicator"][data-indeterminate] {
@@ -43,7 +45,7 @@
         color-mix(in oklab, var(--ui-primary) 35%, transparent) 0 0.25rem,
         transparent 0.25rem 0.5rem
       );
-      inset-inline: 0;
+      width: 100%;
     }
   }
 }

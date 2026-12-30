@@ -1,16 +1,22 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/otp-field.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
   import {
-    OTPInput,
-    OTPInputSeparator,
-    OTPInputGroup,
-    OTPInputSlot,
-  } from "@ui-sdk/svelte/otp-input";
+    cleanCode,
+    keepCaretAtEnd,
+    slotRuns,
+    nextSlot,
+  } from "@risinghq/ui/code";
+  import { onForm } from "@risinghq/ui/held";
 
-  import { FRAME_KEYS } from "../field.ts";
-  import { omit, withBound } from "../part.ts";
-  import { SdkField } from "../sdk-frame.ts";
-  import { groups, type OtpFieldProps } from "./shared.ts";
+  import { FormField, Input } from "../field.ts";
+  import {
+    untrack,
+    createSignal,
+    createEffect,
+    ref,
+    withBound,
+  } from "../part.ts";
+  import type { OtpFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/field.css";
@@ -29,20 +35,51 @@
     },
   });
 
-  const rest = omit(partProps, ...FRAME_KEYS, "length", "group");
-  const runs = () => groups(partProps.length ?? 6, partProps.group ?? 3);
+  const length = () => partProps.length ?? 6;
+  const pattern = () => partProps.pattern ?? "digits";
+  const first = untrack(() => partProps.defaultValue ?? "");
+  const [own, setOwn] = createSignal(first);
+  const [input, setInput] = createSignal<HTMLInputElement>();
+  const code = () => partProps.value ?? own();
+
+  function change(text: string) {
+    const next = cleanCode(text, pattern(), length());
+    if (next === code()) return;
+    setOwn(next);
+    partProps.onValueChange?.(next);
+    if (next.length === length()) partProps.onValueCommit?.(next);
+  }
+
+  createEffect(input, (el) => (el ? keepCaretAtEnd(el) : undefined));
+  createEffect(input, (el) =>
+    el ? onForm(el, ["reset"], () => setOwn(first)) : undefined,
+  );
 </script>
 
-<SdkField {...partProps}
-  ><OTPInput
-    {...rest}
-    maxLength={partProps.length ?? 6}
-    name={partProps.name}
-    disabled={partProps.disabled}
-    >{#each runs() as run, i (run)}{#if i > 0}<OTPInputSeparator
-        ></OTPInputSeparator>{/if}<OTPInputGroup
-        >{#each run as index}<OTPInputSlot {index}
-          ></OTPInputSlot>{/each}</OTPInputGroup
-      >{/each}</OTPInput
-  ></SdkField
+<FormField {...partProps}
+  ><div data-slot="otp-input">
+    {#each slotRuns(length(), partProps.group ?? 3) as run (run)}<div
+        data-slot="otp-input-group"
+        aria-hidden="true"
+      >
+        {#each run as index}<div
+            data-slot="otp-input-slot"
+            data-active={index === nextSlot(code(), length()) ? "" : undefined}
+          >
+            {code()[index]}
+          </div>{/each}
+      </div>{/each}<Input
+      data-slot="otp-input-control"
+      inputmode={pattern() === "digits" ? "numeric" : "text"}
+      autocomplete="one-time-code"
+      autocapitalize="off"
+      spellcheck="false"
+      pattern={`.{${length()}}`}
+      bind:value={() => code(), () => {}}
+      onValueChange={change}
+      required={partProps.required}
+      aria-label={partProps["aria-label"]}
+      {@attach ref(setInput)}
+    ></Input>
+  </div></FormField
 >

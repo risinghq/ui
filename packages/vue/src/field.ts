@@ -49,6 +49,17 @@ export type FrameProps = {
   class?: unknown;
 };
 
+/** The props that are the frame's, for a control to leave out. */
+export const FRAME_KEYS = [
+  "label",
+  "description",
+  "error",
+  "messages",
+  "name",
+  "disabled",
+  "class",
+] as const;
+
 /** The frame's own props, split from the control's. */
 export function splitFrame<P extends FrameProps>(props: P) {
   const { label, description, error, messages, name, disabled, ...control } =
@@ -85,7 +96,7 @@ export type FormFieldProps = FrameProps & {
 
 /* @__NO_SIDE_EFFECTS__ */
 const framed = (componentName: string, labelTag: "label" | "span") =>
-  stateful<FormFieldProps & Omit<Attrs, "class">>(
+  stateful<FormFieldProps>(
     componentName,
     (props, { slots }) => {
       const base = useId();
@@ -117,14 +128,11 @@ const framed = (componentName: string, labelTag: "label" | "span") =>
 
       return () => {
         const {
-          id: _id,
           label,
           description,
           error,
           messages,
-          name: _name,
-          disabled: _disabled,
-          ...rest
+          class: className,
         } = props();
         const { id, isDisabled, isInvalid } = field.value;
         const state = controlState(isDisabled, isInvalid);
@@ -146,11 +154,12 @@ const framed = (componentName: string, labelTag: "label" | "span") =>
 
         return h(
           "div",
-          mergeProps(rest as never, {
+          {
             "data-slot": "field",
+            class: className,
             ...state,
             ref: frame,
-          }),
+          },
           [
             label
               ? h(

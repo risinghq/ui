@@ -8,3 +8,4 @@ export {
   type ProgressProps,
   type MeterProps,
 } from "./range/shared.ts";
+export type { NumberFormat } from "@risinghq/ui/range";

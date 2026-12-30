@@ -1,5 +1,5 @@
 /** Tabs through a page and judges where the focus lands. */
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 
 const TAB_STOPS = 20;
 
@@ -9,11 +9,31 @@ export async function findLostFocus(page: Page): Promise<string[]> {
 
   for (let stop = 0; stop < TAB_STOPS; stop++) {
     await page.keyboard.press("Tab");
+    const lost = await page.evaluate(badFocus);
     const bad =
-      (await page.evaluate(badFocus)) ?? (await page.evaluate(coveredFocus));
+      lost && !(await marksThumb(page.locator("input[type=range]:focus")))
+        ? lost
+        : await page.evaluate(coveredFocus);
     if (bad) found.add(bad);
   }
   return [...found].slice(0, 4).map((bad) => `keyboard: ${bad}`);
+}
+
+/**
+ * Whether a range input looks different with the focus than without it. Its ring
+ * may be on the thumb, whose styles no script can read.
+ */
+export async function marksThumb(range: Locator): Promise<boolean> {
+  if ((await range.count()) === 0) return false;
+
+  const input = (await range.elementHandle())!;
+  await input.evaluate((el) => (el as HTMLElement).blur());
+  const blurred = await input.screenshot();
+  await input.evaluate((el) =>
+    (el as HTMLElement).focus({ preventScroll: true }),
+  );
+  const focused = await input.screenshot();
+  return !focused.equals(blurred);
 }
 
 /**
@@ -42,10 +62,10 @@ export function badFocus(): string | undefined {
   };
   if (!isHidden && ringOf(at)) return undefined;
 
-  // A field set in a box, like a chat composer, or a hidden native input in a
-  // slider thumb, lets the box draw the ring. A table row link draws it on its
-  // ::after, which covers the row. Either counts only when drawn because of the
-  // focus, so a shadow the box always has does not pass.
+  // A field set in a box, like a chat composer, lets the box draw the ring. A
+  // table row link draws it on its ::after, which covers the row. Either counts
+  // only when drawn because of the focus, so a shadow the box always has does
+  // not pass.
   const boxes: [Element, string?][] = [
     [at, "::before"],
     [at, "::after"],

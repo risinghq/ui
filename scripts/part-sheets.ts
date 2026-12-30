@@ -4,6 +4,9 @@
 //
 // Also fails when a sheet with layers does not open with the order of them all.
 // Pages load sheets in any order, and the first one to name a layer ranks it.
+//
+// Also fails on a rule with both `animation` and `animation-timeline`: the CSS
+// minifier folds them into one value, which browsers drop.
 
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -24,6 +27,9 @@ const SHEET = /import "@risinghq\/ui\/theme\/([\w-]+)\.css"/g;
 const LOCAL = /from "(\.[^"]+)"/g;
 const KIT = /from "@risinghq\/ui\/((?:solid|react|vue|svelte)\/[\w-]+)"/g;
 const IMPORTED = /@import "(?:@risinghq\/ui\/theme|\.)\/([\w-]+)\.css"/g;
+
+const FOLDED =
+  /[\s;{]animation:[^{}]*animation-timeline:|animation-timeline:[^{}]*[\s;]animation:/;
 
 const groups = (text: string, pattern: RegExp) =>
   [...text.matchAll(pattern)].map((match) => match[1]!);
@@ -150,6 +156,8 @@ for (const file of globSync(SHEETS, { cwd: ROOT }).toSorted()) {
   const css = readFileSync(join(ROOT, file), "utf8");
   const first = css.match(/^@layer .*$/m)?.[0];
   if (first && first !== ORDER) faults.push(`${file}: opens without ${ORDER}`);
+  if (FOLDED.test(css))
+    faults.push(`${file}: animation beside animation-timeline, use longhands`);
 }
 
 for (const file of globSync(MODULES, { cwd: ROOT }).toSorted()) {

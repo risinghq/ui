@@ -1,40 +1,32 @@
-// Values on a scale, on @ui-sdk: a slider the user drags, a progress bar for a
-// task and a meter for a reading, each with its label and formatted value.
+// Values on a scale: a slider on the browser's own range input, a progress bar
+// for a task and a meter for a reading, each with its label and its value.
+
+import {
+  placeOf,
+  readNumber,
+  watchRange,
+  type NumberFormat,
+} from "@risinghq/ui/range";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/progress.css";
 import "@risinghq/ui/theme/slider.css";
 import {
-  Meter as BaseMeter,
-  MeterIndicator,
-  MeterLabel,
-  MeterTrack,
-  MeterValue,
-} from "@ui-sdk/solid/meter";
-import {
-  Progress as BaseProgress,
-  ProgressIndicator,
-  ProgressLabel,
-  ProgressTrack,
-  ProgressValue,
-} from "@ui-sdk/solid/progress";
-import {
-  Slider as BaseSlider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-  SliderValue,
-  type NumberFormat,
-} from "@ui-sdk/solid/slider";
-import { Show } from "solid-js";
+  Show,
+  createEffect,
+  createSignal,
+  createUniqueId,
+  untrack,
+} from "solid-js";
 
-import type { FrameProps } from "./field.tsx";
-import { SdkField } from "./sdk-frame.tsx";
+import { FormField, Input, type FrameProps } from "./field.tsx";
+
+export type { NumberFormat } from "@risinghq/ui/range";
 
 export type SliderProps = FrameProps & {
   value?: number;
+  /** The value at the start. Defaults to `min`. */
   defaultValue?: number;
   onValueChange?: (value: number) => void;
   /** Runs once a drag or key press ends. */
@@ -45,35 +37,62 @@ export type SliderProps = FrameProps & {
   /** How the value reads on screen and to screen readers: `Intl.NumberFormat`
    * options, or a function of the value. */
   format?: NumberFormat;
-  /** Names the thumb when the field has no visible label. */
+  /** Names the slider when the field has no visible label. */
   "aria-label"?: string;
 };
 
 /** The label and the current value share a row above the track. */
 export function Slider(props: SliderProps) {
+  const min = () => props.min ?? 0;
+  const max = () => props.max ?? 100;
+  const first = () => props.defaultValue ?? min();
+  const [own, setOwn] = createSignal(untrack(first));
+  const [input, setInput] = createSignal<HTMLInputElement>();
+  const value = () => props.value ?? own();
+  const text = () => readNumber(value(), props.format);
+
+  function change(next: number) {
+    setOwn(next);
+    props.onValueChange?.(next);
+  }
+
+  createEffect(input, (el) =>
+    el
+      ? watchRange(el, {
+          onCommit: (next) => props.onValueCommit?.(next),
+          onReset: (next) => setOwn(next),
+        })
+      : undefined,
+  );
+
   return (
-    <SdkField {...props}>
-      <BaseSlider
-        value={props.value}
-        defaultValue={props.defaultValue}
-        onValueChange={(value) => props.onValueChange?.(value as number)}
-        onValueCommit={(value) => props.onValueCommit?.(value as number)}
-        min={props.min}
-        max={props.max}
-        step={props.step}
-        format={props.format}
+    <FormField {...props}>
+      <div
+        data-slot="slider"
+        style={{ "--at": placeOf(value(), min(), max()) }}
       >
-        <SliderValue />
-        <SliderControl>
-          <SliderTrack>
-            <SliderIndicator />
-            <SliderThumb aria-label={props["aria-label"]} />
-          </SliderTrack>
-        </SliderControl>
-      </BaseSlider>
-    </SdkField>
+        <output data-slot="slider-value" aria-live="off">
+          {text()}
+        </output>
+        <Input
+          data-slot="slider-control"
+          type="range"
+          min={min()}
+          max={max()}
+          step={props.step ?? 1}
+          value={props.value}
+          defaultValue={first()}
+          onValueChange={(next) => change(Number(next))}
+          aria-label={props["aria-label"]}
+          aria-valuetext={text()}
+          ref={setInput}
+        />
+      </div>
+    </FormField>
   );
 }
+
+const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 export type ProgressProps = {
   label: string;
@@ -85,22 +104,46 @@ export type ProgressProps = {
 };
 
 export function Progress(props: ProgressProps) {
+  const id = createUniqueId();
+  const share = () =>
+    props.value === null ? undefined : placeOf(props.value, 0, 100);
+  const text = () => {
+    const known = share();
+    return known === undefined ? undefined : percent(known);
+  };
+
   return (
-    <BaseProgress
-      value={props.value}
+    <div
+      data-slot="progress"
       class={props.class}
       data-label={props.hideLabel ? "hidden" : undefined}
+      role="progressbar"
+      aria-labelledby={id}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={props.value ?? undefined}
+      aria-valuetext={text()}
     >
-      <ProgressLabel class={props.hideLabel ? "ui-visually-hidden" : undefined}>
+      <span
+        data-slot="progress-label"
+        class={props.hideLabel ? "ui-visually-hidden" : undefined}
+        id={id}
+      >
         {props.label}
-      </ProgressLabel>
+      </span>
       <Show when={!props.hideLabel}>
-        <ProgressValue />
+        <span data-slot="progress-value" aria-hidden="true">
+          {text()}
+        </span>
       </Show>
-      <ProgressTrack>
-        <ProgressIndicator />
-      </ProgressTrack>
-    </BaseProgress>
+      <div data-slot="progress-track">
+        <div
+          data-slot="progress-indicator"
+          data-indeterminate={props.value === null ? "" : undefined}
+          style={{ "--at": share() }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -113,18 +156,31 @@ export type MeterProps = {
 };
 
 export function Meter(props: MeterProps) {
+  const id = createUniqueId();
+  const min = () => props.min ?? 0;
+  const max = () => props.max ?? 100;
+  const share = () => placeOf(props.value, min(), max());
+
   return (
-    <BaseMeter
-      value={props.value}
-      min={props.min}
-      max={props.max}
+    <div
+      data-slot="meter"
       class={props.class}
+      role="meter"
+      aria-labelledby={id}
+      aria-valuemin={min()}
+      aria-valuemax={max()}
+      aria-valuenow={props.value}
+      aria-valuetext={percent(share())}
     >
-      <MeterLabel>{props.label}</MeterLabel>
-      <MeterValue />
-      <MeterTrack>
-        <MeterIndicator />
-      </MeterTrack>
-    </BaseMeter>
+      <span data-slot="meter-label" id={id}>
+        {props.label}
+      </span>
+      <span data-slot="meter-value" aria-hidden="true">
+        {percent(share())}
+      </span>
+      <div data-slot="meter-track">
+        <div data-slot="meter-indicator" style={{ "--at": share() }} />
+      </div>
+    </div>
   );
 }
