@@ -3,7 +3,9 @@ import {
   ExtrudeGeometry,
   Float32BufferAttribute,
   LatheGeometry,
+  Path,
   Shape,
+  ShapeGeometry,
   SplineCurve,
   Vector2,
 } from "three";
@@ -119,10 +121,64 @@ export function lathe(profile: Point[], sides = 48) {
   return new LatheGeometry(creased, sides);
 }
 
-/** A flat sheet lying in x and z, centred on y = 0. The bevel adds to every side. */
-export function plate(outline: Point[], thickness: number, bevel = 0) {
-  const shape = new Shape(outline.map(([x, z]) => new Vector2(x, -z)));
-  const sheet = new ExtrudeGeometry(shape, {
+/** A rectangle with round corners, as an outline for a plate, a face or a hole. */
+export function rounded(
+  width: number,
+  height: number,
+  radius: number,
+  [x, y]: Point = [0, 0],
+) {
+  const [right, top] = [width / 2 - radius, height / 2 - radius];
+  if (!(radius >= 0 && right >= 0 && top >= 0))
+    throw new RangeError("A corner radius fits within half of each side");
+  const centres: Point[] = [
+    [right, top],
+    [-right, top],
+    [-right, -top],
+    [right, -top],
+  ];
+  const steps = radius ? 8 : 0;
+  return centres.flatMap(([cx, cy], corner) =>
+    Array.from({ length: steps + 1 }, (_, i): Point => {
+      const angle = ((corner + (steps && i / steps)) * Math.PI) / 2;
+      return [
+        x + cx + radius * Math.cos(angle),
+        y + cy + radius * Math.sin(angle),
+      ];
+    }),
+  );
+}
+
+function cut(outline: Point[], holes: Point[][]) {
+  const flat = (points: Point[]) => points.map(([x, z]) => new Vector2(x, -z));
+  const shape = new Shape(flat(outline));
+  shape.holes.push(...holes.map((hole) => new Path(flat(hole))));
+  return shape;
+}
+
+/** The printed side of a plate: it faces up, and one image covers its bounds. */
+export function face(outline: Point[], holes: Point[][] = []) {
+  const sheet = new ShapeGeometry(cut(outline, holes));
+  sheet.computeBoundingBox();
+  const { min, max } = sheet.boundingBox!;
+  const { position, uv } = sheet.attributes;
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(
+      i,
+      (position.getX(i) - min.x) / (max.x - min.x),
+      (position.getY(i) - min.y) / (max.y - min.y),
+    );
+  return sheet.rotateX(-Math.PI / 2);
+}
+
+/** A flat sheet lying in x and z, centred on y = 0. The bevel adds to every side and narrows the holes. */
+export function plate(
+  outline: Point[],
+  thickness: number,
+  bevel = 0,
+  holes: Point[][] = [],
+) {
+  const sheet = new ExtrudeGeometry(cut(outline, holes), {
     depth: thickness,
     bevelEnabled: bevel > 0,
     bevelSegments: 2,

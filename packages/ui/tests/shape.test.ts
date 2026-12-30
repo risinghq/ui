@@ -11,11 +11,13 @@ import {
   box,
   clip,
   curve,
+  face,
   hull,
   lathe,
   model,
   place,
   plate,
+  rounded,
   slide,
   turn,
 } from "../src/space.ts";
@@ -76,6 +78,27 @@ test("a plate keeps its outline in x and z and grows by its bevel", () => {
   expect(width).toBeCloseTo(4.2);
   expect(height).toBeCloseTo(0.7);
   expect(depth).toBeCloseTo(2.2);
+});
+
+test("a hole goes through a plate and its printed face", () => {
+  const card = rounded(2, 3, 0);
+  const slot = rounded(1, 0.5, 0, [0, -1]);
+  expect(volume(plate(card, 0.1, 0, [slot]))).toBeCloseTo(0.55);
+
+  const print = face(card, [slot]);
+  const { normal, position, uv } = print.attributes;
+  expect(normal.getY(0)).toBeCloseTo(1);
+  for (let i = 0; i < uv.count; i++) {
+    expect(uv.getX(i)).toBeCloseTo(position.getX(i) / 2 + 0.5);
+    expect(uv.getY(i)).toBeCloseTo(0.5 - position.getZ(i) / 3);
+  }
+});
+
+test("a rounded outline stays in its box and refuses corners that overlap", () => {
+  const outline = rounded(4, 2, 0.5, [1, 0]);
+  const xs = outline.map(([x]) => x);
+  expect([Math.min(...xs), Math.max(...xs)]).toEqual([-1, 3]);
+  expect(() => rounded(4, 2, 1.5)).toThrow("radius");
 });
 
 test("a lathe turns an upward profile into a solid with crisp corners", () => {
@@ -144,7 +167,8 @@ test("a GLB file holds the named parts and the motion between them", async () =>
   const page = await open();
   const bytes = await page.evaluate(async () => {
     const { kit } = window as any;
-    const lid = kit.box([1, 0.1, 1], "red");
+    const brushed = kit.surface("steel", { detail: { pattern: "brush" } });
+    const lid = kit.box([1, 0.1, 1], brushed);
     const chest = kit.model({ base: kit.box([1, 1, 1], "red"), lid });
     const opening = kit.clip("Open", [
       kit.turn(lid, "x", [
@@ -163,6 +187,11 @@ test("a GLB file holds the named parts and the motion between them", async () =>
   );
   const names = json.nodes.map((node: { name?: string }) => node.name);
   expect(names).toEqual(expect.arrayContaining(["base", "lid"]));
+  const { metallicRoughnessTexture } =
+    json.materials[
+      json.meshes[json.nodes[names.indexOf("lid")].mesh].primitives[0].material
+    ].pbrMetallicRoughness;
+  expect(metallicRoughnessTexture).toBeDefined();
   const [{ name, channels }] = json.animations;
   expect(name).toBe("Open");
   expect(names[channels[0].target.node]).toBe("lid");

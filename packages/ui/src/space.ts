@@ -42,9 +42,11 @@ export { glb } from "./glb.ts";
 export { box, drag, label, model, part, place } from "./model.ts";
 export {
   curve,
+  face,
   hull,
   lathe,
   plate,
+  rounded,
   type Point,
   type Station,
 } from "./shape.ts";

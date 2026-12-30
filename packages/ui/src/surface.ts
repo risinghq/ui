@@ -23,7 +23,7 @@ const finishes = {
 
 type Pattern = "grain" | "brush" | "weave";
 
-// Three reads relief from red and roughness from green. Both use the same UVs.
+// Three reads relief from red, roughness from green and metalness from blue. All use the same UVs.
 function imperfections(pattern: Pattern, seed: number) {
   const size = 128;
   const data = new Uint8Array(size * size * 4);
@@ -45,7 +45,7 @@ function imperfections(pattern: Pattern, seed: number) {
       const i = (y * size + x) * 4;
       data[i] = value * 255;
       data[i + 1] = 150 + value * 105;
-      data[i + 3] = 255;
+      data[i + 2] = data[i + 3] = 255;
     }
   }
   const texture = new DataTexture(data, size, size);
@@ -82,7 +82,9 @@ export function surface(
     material.bumpMap = texture;
     material.bumpScale = detail.strength ?? 0.001;
   }
-  material.roughnessMap ??= texture;
+  // A GLB keeps both in one image, and the exporter can't merge a generated one with nothing.
+  if (!material.roughnessMap && !material.metalnessMap)
+    material.roughnessMap = material.metalnessMap = texture;
   if (material.clearcoat) material.clearcoatRoughnessMap ??= texture;
   material.addEventListener("dispose", () => texture.dispose());
   return material;
