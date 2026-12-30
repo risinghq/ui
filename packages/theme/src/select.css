@@ -13,6 +13,8 @@
 
     & > select {
       appearance: none;
+      align-items: center; /* Not by the browser's padding, which a reset drops. */
+      padding-block: 0;
       padding-inline-end: calc(var(--space-3) * 2 + var(--ui-icon-size, 1rem));
       text-overflow: ellipsis;
       cursor: pointer;
