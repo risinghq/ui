@@ -26,8 +26,9 @@ import { FieldControl } from "@ui-sdk/solid/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { For, Show, omit } from "solid-js";
 
-import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+import { FRAME_KEYS, type FrameProps } from "./field.tsx";
 import { Pipette } from "./icons.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
 /** Names a screen reader speaks. In place of the WordsProvider's. */
@@ -65,7 +66,7 @@ export function ColorField(props: ColorFieldProps) {
       disabled={props.disabled}
       data-field=""
     >
-      <FormField {...props}>
+      <SdkField {...props}>
         <div data-slot="color-field-control">
           {/* The field names the text box. The picker submits, so the box has no name. */}
           <FieldControl
@@ -126,7 +127,7 @@ export function ColorField(props: ColorFieldProps) {
             </PopoverContent>
           </Popover>
         </div>
-      </FormField>
+      </SdkField>
     </ColorPicker>
   );
 }

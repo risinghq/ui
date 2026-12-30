@@ -76,6 +76,10 @@ const ENTRIES = {
   ink: "packages/ui/src/ink.ts",
   modal: "packages/ui/src/modal.ts",
   popup: "packages/ui/src/popup.ts",
+  field: "packages/ui/src/field.ts",
+  held: "packages/ui/src/held.ts",
+  panel: "packages/ui/src/panel.ts",
+  swap: "packages/ui/src/swap.ts",
   toast: "packages/ui/src/toast.ts",
 };
 

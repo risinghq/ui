@@ -12,7 +12,8 @@ import {
 } from "@ui-sdk/react/otp-input";
 import { Fragment, type ComponentProps } from "react";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type OtpFieldProps = FrameProps &
   Omit<
@@ -52,7 +53,7 @@ export function OtpField({
   ...input
 }: OtpFieldProps) {
   return (
-    <FormField
+    <SdkField
       {...{ label, description, error, messages, name, disabled, className }}
     >
       <OTPInput {...input} maxLength={length} name={name} disabled={disabled}>
@@ -67,6 +68,6 @@ export function OtpField({
           </Fragment>
         ))}
       </OTPInput>
-    </FormField>
+    </SdkField>
   );
 }

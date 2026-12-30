@@ -6,8 +6,9 @@
     PasswordInputToggle,
   } from "@ui-sdk/svelte/password-input";
 
-  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { FRAME_KEYS } from "../field.ts";
   import { omit, withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import { useWords } from "../words.ts";
   import type { PasswordFieldProps } from "./shared.ts";
 
@@ -40,10 +41,10 @@
   const rest = omit(partProps, ...FRAME_KEYS, "placeholder");
 </script>
 
-<FormField {...partProps}
+<SdkField {...partProps}
   ><PasswordInput {...rest} name={partProps.name} disabled={partProps.disabled}
     ><PasswordInputControl placeholder={partProps.placeholder}
     ></PasswordInputControl><PasswordInputToggle aria-label={words.showPassword}
     ></PasswordInputToggle></PasswordInput
-  ></FormField
+  ></SdkField
 >

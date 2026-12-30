@@ -1,9 +1,8 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/field.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
-  import { Input, type InputOptions } from "@ui-sdk/svelte/input";
-
   import { omit, withBound } from "../part.ts";
   import FormField from "./FormField.svelte";
+  import Input from "./Input.svelte";
   import { FRAME_KEYS, type TextFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -26,4 +25,4 @@
   const rest = omit(partProps, ...FRAME_KEYS);
 </script>
 
-<FormField {...partProps}><Input {...rest as InputOptions}></Input></FormField>
+<FormField {...partProps}><Input {...rest}></Input></FormField>

@@ -7,9 +7,9 @@
     SelectContent,
   } from "@ui-sdk/svelte/select";
 
-  import { FormField } from "../field.ts";
   import { Chevron } from "../icons.ts";
   import { withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import Row from "./Row.svelte";
   import type { SelectProps } from "./shared.ts";
 
@@ -33,7 +33,7 @@
   });
 </script>
 
-<FormField {...partProps}
+<SdkField {...partProps}
   ><Base
     items={partProps.options}
     value={partProps.value}
@@ -48,5 +48,5 @@
       >{#each partProps.options as entry (entry)}<Row {entry}
         ></Row>{/each}</SelectContent
     ></Base
-  ></FormField
+  ></SdkField
 >

@@ -12,8 +12,8 @@ The label and the current value share a row above the track.
     SliderThumb,
   } from "@ui-sdk/svelte/slider";
 
-  import { FormField } from "../field.ts";
   import { withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import type { SliderProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -35,7 +35,7 @@ The label and the current value share a row above the track.
   });
 </script>
 
-<FormField {...partProps}
+<SdkField {...partProps}
   ><BaseSlider
     value={partProps.value}
     defaultValue={partProps.defaultValue}
@@ -52,5 +52,5 @@ The label and the current value share a row above the track.
         ></SliderThumb></SliderTrack
       ></SliderControl
     ></BaseSlider
-  ></FormField
+  ></SdkField
 >

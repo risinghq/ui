@@ -2,8 +2,9 @@
 <script lang="ts">
   import { TimeInput } from "@ui-sdk/svelte/time-input";
 
-  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { FRAME_KEYS } from "../field.ts";
   import { omit, withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import type { TimeFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -27,7 +28,7 @@
   const rest = omit(partProps, ...FRAME_KEYS);
 </script>
 
-<FormField {...partProps}
+<SdkField {...partProps}
   ><TimeInput {...rest} name={partProps.name} disabled={partProps.disabled}
-  ></TimeInput></FormField
+  ></TimeInput></SdkField
 >

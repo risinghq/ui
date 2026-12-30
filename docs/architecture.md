@@ -310,14 +310,18 @@ and places them, and the sheet of each part paints it. A panel placed by CSS
 anchors carries `data-anchored`, since @ui-sdk sets `popover` on panels it
 places by hand.
 
-The Vue form controls are native inputs that the part sheets draw, and the
-browser validates them. [`panel.ts`](../packages/ui/src/panel.ts) opens and
-closes an accordion's or a collapsible's panel, which stays in the page for the
-browser's search. [`roving.ts`](../packages/ui/src/roving.ts) moves the focus
-among tabs and toggles with the arrow keys. The range slider, the number, code
-and file fields, the select, the combobox, the menu and the command palette
-still run on @ui-sdk, inside its own field from
-[`sdk-frame.ts`](../packages/vue/src/sdk-frame.ts).
+The form controls are native inputs that the part sheets draw, and the browser
+validates them. [`field.ts`](../packages/ui/src/field.ts) ties a control to its
+label, hint and error. [`held.ts`](../packages/ui/src/held.ts) keeps an input at
+the value its owner holds, since the browser changes it first.
+[`swap.ts`](../packages/ui/src/swap.ts) moves the old tab panel out while the
+new one comes in. [`panel.ts`](../packages/ui/src/panel.ts) opens and closes an
+accordion's or a collapsible's panel, which stays in the page for the browser's
+search. [`roving.ts`](../packages/ui/src/roving.ts) moves the focus among tabs
+and toggles with the arrow keys. The range slider, the number, code and file
+fields, the select, the combobox, the menu and the command palette still run on
+@ui-sdk. Each sits in the field that @ui-sdk reads, `SdkField` from the
+adapter's `sdk-frame`.
 
 [`packages/vapor`](../packages/vapor) holds Vue parts written as templates, so
 that the compiler can turn them into direct DOM updates. They write the markup

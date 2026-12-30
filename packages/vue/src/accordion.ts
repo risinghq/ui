@@ -144,17 +144,21 @@ export const AccordionItem = stateful<AccordionItemProps>(
   ["value"],
 );
 
-export const AccordionHeader = component<Part>((props, { slots }) => {
-  const item = useParent(ITEM, "AccordionHeader", "AccordionItem");
-  return h(
-    "h3",
-    mergeProps(props as never, {
-      "data-slot": "accordion-header",
-      ...stateOf(item),
-    }),
-    slots.default?.(),
-  );
-});
+export type AccordionHeaderProps = Part;
+
+export const AccordionHeader = component<AccordionHeaderProps>(
+  (props, { slots }) => {
+    const item = useParent(ITEM, "AccordionHeader", "AccordionItem");
+    return h(
+      "h3",
+      mergeProps(props as never, {
+        "data-slot": "accordion-header",
+        ...stateOf(item),
+      }),
+      slots.default?.(),
+    );
+  },
+);
 
 export type AccordionTriggerProps = Omit<ButtonHTMLAttributes, "class"> & {
   /** Drawn before the title, such as an icon. */
@@ -195,7 +199,9 @@ export const AccordionTrigger = component<AccordionTriggerProps>(
   },
 );
 
-export const AccordionPanel = stateful<Part>(
+export type AccordionPanelProps = Part;
+
+export const AccordionPanel = stateful<AccordionPanelProps>(
   "AccordionPanel",
   (props, { slots }) => {
     const item = useParent(ITEM, "AccordionPanel", "AccordionItem");

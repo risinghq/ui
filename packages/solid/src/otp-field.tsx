@@ -12,7 +12,8 @@ import {
 } from "@ui-sdk/solid/otp-input";
 import { For, Show, omit, type ComponentProps } from "solid-js";
 
-import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+import { FRAME_KEYS, type FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type OtpFieldProps = FrameProps &
   Omit<
@@ -43,7 +44,7 @@ export function OtpField(props: OtpFieldProps) {
   const rest = omit(props, ...FRAME_KEYS, "length", "group");
   const runs = () => groups(props.length ?? 6, props.group ?? 3);
   return (
-    <FormField {...props}>
+    <SdkField {...props}>
       <OTPInput
         {...rest}
         maxLength={props.length ?? 6}
@@ -65,6 +66,6 @@ export function OtpField(props: OtpFieldProps) {
           )}
         </For>
       </OTPInput>
-    </FormField>
+    </SdkField>
   );
 }

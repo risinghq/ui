@@ -48,13 +48,16 @@ project that mounts it shows its own tokens.
         ><button data-slot="button" data-size="lg">Large</button>
       </div>
       <div class="ui-cluster">
-        <input data-slot="input" placeholder="Search invoices" /><span
+        <input data-slot="input" placeholder="Search invoices" /><input
+          type="checkbox"
           data-slot="checkbox"
-          data-checked=""
-          ><span data-slot="checkbox-indicator" data-checked=""></span></span
-        ><span data-slot="switch" data-checked=""
-          ><span data-slot="switch-thumb" data-checked=""></span></span
-        >
+          defaultChecked
+        /><input
+          type="checkbox"
+          role="switch"
+          data-slot="switch"
+          defaultChecked
+        />
       </div>
       <div data-slot="tabs-list">
         <button data-slot="tabs-tab" data-selected="">Overview</button><button

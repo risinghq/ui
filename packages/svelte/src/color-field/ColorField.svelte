@@ -20,9 +20,10 @@
     PopoverContent,
   } from "@ui-sdk/svelte/popover";
 
-  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { FRAME_KEYS } from "../field.ts";
   import { Pipette } from "../icons.ts";
   import { omit, withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import { useWords } from "../words.ts";
   import { PART_KEYS, type Picker, type ColorFieldProps } from "./shared.ts";
 
@@ -56,7 +57,7 @@
   name={partProps.name}
   disabled={partProps.disabled}
   data-field=""
-  ><FormField {...partProps}
+  ><SdkField {...partProps}
     ><div data-slot="color-field-control">
       <FieldControl
         >{#snippet render({ props: control })}<ColorPickerInput
@@ -100,6 +101,6 @@
             >{/if}</PopoverContent
         ></Popover
       >
-    </div></FormField
+    </div></SdkField
   ></ColorPicker
 >

@@ -107,13 +107,7 @@
           [data-slot="toast-close"],
           [data-slot="slider-thumb"],
           [data-slot="color-picker-area-thumb"],
-          [data-slot="color-picker-slider-thumb"],
-          :not(label, [data-slot="label"])
-            > :is(
-              [data-slot="checkbox"],
-              [data-slot="radio"],
-              [data-slot="switch"]
-            )
+          [data-slot="color-picker-slider-thumb"]
         )::after {
         content: "";
         position: absolute;

@@ -16,8 +16,9 @@ import {
 } from "@ui-sdk/react/file-input";
 import type { ComponentProps, ReactNode } from "react";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
 import { Upload } from "./icons.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
 export type FileDropProps = FrameProps &
@@ -48,7 +49,7 @@ export function FileDrop({
 }: FileDropProps) {
   const words = useWords();
   return (
-    <FormField
+    <SdkField
       {...{ label, description, error, messages, name, disabled, className }}
     >
       <FileInput {...input} name={name} disabled={disabled}>
@@ -72,6 +73,6 @@ export function FileDrop({
           </FileInputItem>
         </FileInputList>
       </FileInput>
-    </FormField>
+    </SdkField>
   );
 }

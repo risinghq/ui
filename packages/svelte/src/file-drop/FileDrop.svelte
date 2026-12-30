@@ -11,9 +11,10 @@
   } from "@ui-sdk/svelte/file-input";
 
   import { draw } from "../Draw.svelte";
-  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { FRAME_KEYS } from "../field.ts";
   import { Upload } from "../icons.ts";
   import { omit, withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import { useWords } from "../words.ts";
   import type { FileDropProps } from "./shared.ts";
 
@@ -38,7 +39,7 @@
   const rest = omit(partProps, ...FRAME_KEYS, "title", "hint", "trigger");
 </script>
 
-<FormField {...partProps}
+<SdkField {...partProps}
   ><FileInput {...rest} name={partProps.name} disabled={partProps.disabled}
     ><FileInputDropzone
       ><Upload></Upload>
@@ -62,5 +63,5 @@
           ></FileInputItemRemove>{/snippet}</FileInputItem
       ></FileInputList
     ></FileInput
-  ></FormField
+  ></SdkField
 >

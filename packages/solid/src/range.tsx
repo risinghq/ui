@@ -30,7 +30,8 @@ import {
 } from "@ui-sdk/solid/slider";
 import { Show } from "solid-js";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type SliderProps = FrameProps & {
   value?: number;
@@ -51,7 +52,7 @@ export type SliderProps = FrameProps & {
 /** The label and the current value share a row above the track. */
 export function Slider(props: SliderProps) {
   return (
-    <FormField {...props}>
+    <SdkField {...props}>
       <BaseSlider
         value={props.value}
         defaultValue={props.defaultValue}
@@ -70,7 +71,7 @@ export function Slider(props: SliderProps) {
           </SliderTrack>
         </SliderControl>
       </BaseSlider>
-    </FormField>
+    </SdkField>
   );
 }
 

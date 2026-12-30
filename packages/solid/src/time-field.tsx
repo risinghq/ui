@@ -8,7 +8,8 @@ import "@risinghq/ui/theme/date.css";
 import { TimeInput } from "@ui-sdk/solid/time-input";
 import { omit, type ComponentProps } from "solid-js";
 
-import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+import { FRAME_KEYS, type FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type TimeFieldProps = FrameProps &
   Omit<
@@ -19,8 +20,8 @@ export type TimeFieldProps = FrameProps &
 export function TimeField(props: TimeFieldProps) {
   const rest = omit(props, ...FRAME_KEYS);
   return (
-    <FormField {...props}>
+    <SdkField {...props}>
       <TimeInput {...rest} name={props.name} disabled={props.disabled} />
-    </FormField>
+    </SdkField>
   );
 }

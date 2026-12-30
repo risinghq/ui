@@ -23,8 +23,9 @@ import {
 } from "@ui-sdk/solid/select";
 import { For } from "solid-js";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
 import { Check, Chevron } from "./icons.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type SelectProps = FrameProps & {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
@@ -75,7 +76,7 @@ function Row(props: { entry: Entry }) {
 
 export function Select(props: SelectProps) {
   return (
-    <FormField {...props}>
+    <SdkField {...props}>
       <Base
         items={props.options}
         value={props.value}
@@ -93,6 +94,6 @@ export function Select(props: SelectProps) {
           <For each={props.options}>{(entry) => <Row entry={entry} />}</For>
         </SelectContent>
       </Base>
-    </FormField>
+    </SdkField>
   );
 }

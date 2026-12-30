@@ -430,15 +430,17 @@ export function BrandSheet() {
         ]),
         h("div", { class: "ui-cluster" }, [
           h("input", { "data-slot": "input", placeholder: "Search invoices" }),
-          h("span", { "data-slot": "checkbox", "data-checked": "" }, [
-            h("span", {
-              "data-slot": "checkbox-indicator",
-              "data-checked": "",
-            }),
-          ]),
-          h("span", { "data-slot": "switch", "data-checked": "" }, [
-            h("span", { "data-slot": "switch-thumb", "data-checked": "" }),
-          ]),
+          h("input", {
+            type: "checkbox",
+            "data-slot": "checkbox",
+            defaultChecked: true,
+          }),
+          h("input", {
+            type: "checkbox",
+            role: "switch",
+            "data-slot": "switch",
+            defaultChecked: true,
+          }),
         ]),
         h("div", { "data-slot": "tabs-list" }, [
           h(

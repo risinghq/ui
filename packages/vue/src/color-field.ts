@@ -30,7 +30,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/vue/popover";
 import { type PropsOf } from "./component.ts";
 import { Pipette } from "./icons.ts";
 import { h, omit, part } from "./part.ts";
-import { FRAME_KEYS, FormField, type FrameProps } from "./sdk-frame.ts";
+import { FRAME_KEYS, type FrameProps } from "./sdk-frame.ts";
+import { SdkField } from "./sdk-frame.ts";
 import { useWords } from "./words.ts";
 
 /** Names a screen reader speaks. In place of the WordsProvider's. */
@@ -88,7 +89,7 @@ export const ColorField = part<ColorFieldProps>(
           "data-field": "",
         },
         () => [
-          h(FormField, { ...omit(props) }, () => [
+          h(SdkField, { ...omit(props) }, () => [
             h("div", { "data-slot": "color-field-control" }, [
               h(FieldControl, null, {
                 render: ({ props: control }: any) =>

@@ -48,7 +48,7 @@ test("the parts show what the variables are set to", async () => {
   );
 });
 
-test("a change the owner cancels does not show", async () => {
+test("a change the owner refuses does not show", async () => {
   const page = await open();
 
   await page.getByLabel("Locked").pressSequentially("!");

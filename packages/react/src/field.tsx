@@ -1,20 +1,36 @@
-// Labelled form fields on @ui-sdk Field, painted by the theme's
-// sheets. FormField frames any control; TextField and TextareaField
-// frame the native ones.
+// Labelled form fields on the browser's own controls and validation, painted by
+// the theme's sheets. FormField frames any control; TextField and
+// TextareaField frame the native ones.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
 import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
+  NO_FIELD,
+  controlAttributes,
+  controlState,
+  describedBy,
+  focusInput,
+  watchField,
+  type FieldState,
   type ValidityKey,
-} from "@ui-sdk/react/field";
-import { Input } from "@ui-sdk/react/input";
-import { Textarea } from "@ui-sdk/react/textarea";
-import type { ComponentProps, ReactNode } from "react";
+} from "@risinghq/ui/field";
+import { fitText, type Text } from "@risinghq/ui/held";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+
+export type { ValidityKey } from "@risinghq/ui/field";
 
 export type FrameProps = {
   label?: ReactNode;
@@ -28,8 +44,16 @@ export type FrameProps = {
   className?: string;
 };
 
-/** A label, a control, a description and its errors, tied together. */
-export function FormField({
+/** What a control reads from the field around it, if there is one. */
+export const FieldContext = createContext<FieldState>(NO_FIELD);
+
+export type FormFieldProps = FrameProps & {
+  /** The id of the control, when it needs one you know. */
+  id?: string;
+  children?: ReactNode;
+};
+
+function Frame({
   label,
   description,
   error,
@@ -37,31 +61,196 @@ export function FormField({
   name,
   disabled,
   className,
+  id,
   children,
-}: FrameProps & { children: ReactNode }) {
-  const entries = Object.entries(messages ?? {}) as [ValidityKey, ReactNode][];
+  isGroup,
+}: FormFieldProps & { isGroup: boolean }) {
+  const base = useId();
+  const frame = useRef<HTMLDivElement>(null);
+  const [refused, setRefused] = useState<ValidityKey>();
+
+  const message = refused && messages?.[refused];
+  const controlId = id ?? `${base}-control`;
+  const labelId = label ? `${base}-label` : undefined;
+  const described = describedBy(base, { description, error, message });
+  const isDisabled = Boolean(disabled);
+  const isInvalid = Boolean(error || message);
+  const field = useMemo<FieldState>(
+    () => ({
+      id: controlId,
+      labelId,
+      describedBy: described,
+      name,
+      isDisabled,
+      isInvalid,
+    }),
+    [controlId, labelId, described, name, isDisabled, isInvalid],
+  );
+  const state = controlState(field.isDisabled, field.isInvalid);
+
+  const latest = useRef(messages);
+  useEffect(() => {
+    latest.current = messages;
+  });
+  useEffect(
+    () =>
+      watchField(frame.current!, {
+        reasons: () => Object.keys(latest.current ?? {}),
+        onRefuse: setRefused,
+      }),
+    [],
+  );
+
+  const naming = { "data-slot": "field-label", id: `${base}-label`, ...state };
   return (
-    <Field
-      name={name}
-      disabled={disabled}
-      invalid={error ? true : undefined}
-      className={className}
-    >
-      {label ? <FieldLabel>{label}</FieldLabel> : null}
-      {children}
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-      {error ? <FieldError match>{error}</FieldError> : null}
-      {entries.map(([key, message]) => (
-        <FieldError key={key} match={key}>
-          {message}
-        </FieldError>
-      ))}
-    </Field>
+    <FieldContext value={field}>
+      <div data-slot="field" className={className} {...state} ref={frame}>
+        {label && isGroup ? <span {...naming}>{label}</span> : null}
+        {label && !isGroup ? (
+          <label {...naming} htmlFor={field.id}>
+            {label}
+          </label>
+        ) : null}
+        {children}
+        {description ? (
+          <p
+            data-slot="field-description"
+            id={`${base}-description`}
+            {...state}
+          >
+            {description}
+          </p>
+        ) : null}
+        {error ? (
+          <div data-slot="field-error" id={`${base}-error`} {...state}>
+            {error}
+          </div>
+        ) : null}
+        {message ? (
+          <div data-slot="field-error" id={`${base}-message`} {...state}>
+            {message}
+          </div>
+        ) : null}
+      </div>
+    </FieldContext>
   );
 }
 
-export type TextFieldProps = FrameProps &
-  Omit<ComponentProps<typeof Input>, "name" | "disabled" | "className">;
+/** A label, a control, a description and its errors, tied together. */
+export function FormField(props: FormFieldProps) {
+  return <Frame {...props} isGroup={false} />;
+}
+
+/** A field whose control is a group, which a label cannot point at. */
+export function GroupField(props: FormFieldProps) {
+  return <Frame {...props} isGroup={true} />;
+}
+
+type TextValue = {
+  value?: Text;
+  defaultValue?: Text;
+  onValueChange?: (value: string) => void;
+};
+
+/** React takes one of the two, and no null. */
+const textValue = (value?: Text, defaultValue?: Text) =>
+  value === undefined
+    ? { defaultValue: defaultValue ?? undefined }
+    : { value: value ?? "" };
+
+export type InputProps = Omit<
+  ComponentProps<"input">,
+  "value" | "defaultValue"
+> &
+  TextValue;
+
+/** A native input that takes its label and errors from the field around it. */
+export function Input({
+  value,
+  defaultValue,
+  onValueChange,
+  onChange,
+  ...rest
+}: InputProps) {
+  const field = useContext(FieldContext);
+
+  function change(event: ChangeEvent<HTMLInputElement>) {
+    onChange?.(event);
+    onValueChange?.(event.target.value);
+  }
+
+  return (
+    <input
+      data-slot="input"
+      {...rest}
+      {...controlAttributes(rest, field)}
+      {...textValue(value, defaultValue)}
+      onChange={change}
+    />
+  );
+}
+
+export type TextareaProps = Omit<
+  ComponentProps<"textarea">,
+  "value" | "defaultValue" | "ref"
+> &
+  TextValue & { ref?: (el: HTMLTextAreaElement | null) => void };
+
+/** A textarea that grows with its text, from `rows` lines up. */
+export function Textarea({
+  value,
+  defaultValue,
+  onValueChange,
+  onChange,
+  style,
+  ref,
+  ...rest
+}: TextareaProps) {
+  const field = useContext(FieldContext);
+  const area = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => fitText(area.current!));
+
+  function change(event: ChangeEvent<HTMLTextAreaElement>) {
+    fitText(event.target);
+    onChange?.(event);
+    onValueChange?.(event.target.value);
+  }
+
+  return (
+    <textarea
+      data-slot="textarea"
+      {...rest}
+      {...controlAttributes(rest, field)}
+      {...textValue(value, defaultValue)}
+      data-grow=""
+      style={{ ...style, "--rows": rest.rows } as CSSProperties}
+      onChange={change}
+      ref={(el) => {
+        area.current = el;
+        ref?.(el);
+      }}
+    />
+  );
+}
+
+export type InputGroupProps = Omit<ComponentProps<"div">, "onMouseDown">;
+
+/** A field box that holds an input with text, icons or buttons beside it. */
+export function InputGroup(props: InputGroupProps) {
+  return (
+    <div
+      {...props}
+      data-slot="input-group"
+      onMouseDown={(event) =>
+        focusInput(event.nativeEvent, event.currentTarget)
+      }
+    />
+  );
+}
+
+type Framed<P> = FrameProps & Omit<P, "name" | "disabled" | "className">;
+
+export type TextFieldProps = Framed<InputProps>;
 
 export function TextField({
   label,
@@ -76,14 +265,14 @@ export function TextField({
   return (
     <FormField
       {...{ label, description, error, messages, name, disabled, className }}
+      id={input.id}
     >
       <Input {...input} />
     </FormField>
   );
 }
 
-export type TextareaFieldProps = FrameProps &
-  Omit<ComponentProps<typeof Textarea>, "name" | "disabled" | "className">;
+export type TextareaFieldProps = Framed<TextareaProps>;
 
 /** A textarea that grows with its text. */
 export function TextareaField({
@@ -99,6 +288,7 @@ export function TextareaField({
   return (
     <FormField
       {...{ label, description, error, messages, name, disabled, className }}
+      id={textarea.id}
     >
       <Textarea {...textarea} />
     </FormField>

@@ -24,8 +24,9 @@ import {
 } from "@ui-sdk/solid/combobox";
 import { createSignal, For } from "solid-js";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
 import { Check } from "./icons.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
 export type ComboboxProps = FrameProps & {
@@ -89,7 +90,7 @@ export function Combobox(props: ComboboxProps) {
   const words = useWords();
   const [group, setGroup] = createSignal<HTMLElement>();
   return (
-    <FormField {...props}>
+    <SdkField {...props}>
       <Base
         items={props.options}
         value={props.value}
@@ -112,6 +113,6 @@ export function Combobox(props: ComboboxProps) {
           </ComboboxList>
         </ComboboxContent>
       </Base>
-    </FormField>
+    </SdkField>
   );
 }

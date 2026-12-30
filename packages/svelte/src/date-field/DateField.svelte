@@ -7,8 +7,9 @@
     DatePickerContent,
   } from "@ui-sdk/svelte/date-picker";
 
-  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { FRAME_KEYS } from "../field.ts";
   import { omit, withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import { useWords } from "../words.ts";
   import Months from "./Months.svelte";
   import { PART_KEYS, type Picker, type DateFieldProps } from "./shared.ts";
@@ -50,7 +51,7 @@
   const rest = omit(partProps, ...FRAME_KEYS, ...PART_KEYS);
 </script>
 
-<FormField {...partProps}
+<SdkField {...partProps}
   ><DatePicker
     {...rest as Picker}
     name={partProps.name}
@@ -65,5 +66,5 @@
         presets={partProps.presets}
       ></Months></DatePickerContent
     ></DatePicker
-  ></FormField
+  ></SdkField
 >

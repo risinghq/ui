@@ -22,7 +22,8 @@ import {
 } from "@ui-sdk/react/date-picker";
 import { useState, useSyncExternalStore, type ComponentProps } from "react";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
 /** Names a screen reader speaks, in place of the WordsProvider's. */
@@ -76,7 +77,7 @@ export function DateField({
 }: DateFieldProps) {
   const words = useWords();
   return (
-    <FormField
+    <SdkField
       {...{ label, description, error, messages, name, disabled, className }}
     >
       <DatePicker {...(picker as Picker)} name={name} disabled={disabled}>
@@ -90,7 +91,7 @@ export function DateField({
           />
         </DatePickerContent>
       </DatePicker>
-    </FormField>
+    </SdkField>
   );
 }
 
@@ -133,7 +134,7 @@ export function DateRangeField({
   const months = narrow ? 1 : wide;
   const [row, setRow] = useState<HTMLElement | null>(null);
   return (
-    <FormField
+    <SdkField
       {...{ label, description, error, messages, name, disabled, className }}
     >
       <DatePicker
@@ -160,7 +161,7 @@ export function DateRangeField({
           <Months count={months} labels={labels} presets={presets} />
         </DatePickerContent>
       </DatePicker>
-    </FormField>
+    </SdkField>
   );
 }
 

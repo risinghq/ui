@@ -1,8 +1,7 @@
-import { Toggle as BaseToggle } from "@ui-sdk/svelte/toggle";
-import type { ComponentProps } from "svelte";
+import type { HTMLButtonAttributes } from "svelte/elements";
 
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/choice.tsx. Change that file and run `bun run svelte`.
-import type { Content } from "../content.ts";
+import type { Content, Without } from "../content.ts";
 import type { FrameProps } from "../field.ts";
 
 /** One option: a string is both its value and its label. */
@@ -13,22 +12,31 @@ export type Choice =
 export const toChoice = (choice: Choice) =>
   typeof choice === "string" ? { value: choice, label: choice } : choice;
 
-export type OneOf = FrameProps & {
+export type RadioGroupProps = FrameProps & {
   options: Choice[];
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: (value: string) => void;
   required?: boolean;
-};
-
-export type SegmentedControlProps = OneOf & {
   /** Names the control when the field has no visible label. */
   "aria-label"?: string;
 };
 
-export type RadioGroupProps = OneOf;
+export type SegmentedControlProps = RadioGroupProps;
 
-export type ToggleProps = ComponentProps<typeof BaseToggle>;
+export type RadiosProps = RadioGroupProps & {
+  kind: "radio-group" | "segmented-control";
+};
+
+export type ToggleProps = Without<
+  HTMLButtonAttributes,
+  "onClick" | "disabled"
+> & {
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onPressedChange?: (pressed: boolean) => void;
+  disabled?: boolean;
+};
 
 export type ToggleItem = {
   value: string;

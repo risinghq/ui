@@ -1,21 +1,34 @@
-// Labelled form fields on @ui-sdk Field, painted by the theme's
-// sheets. FormField frames any control; TextField and TextareaField
-// frame the native ones.
+// Labelled form fields on the browser's own controls and validation, painted by
+// the theme's sheets. FormField frames any control; TextField and
+// TextareaField frame the native ones.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
+import {
+  NO_FIELD,
+  controlAttributes,
+  controlState,
+  describedBy,
+  focusInput,
+  watchField,
+  type ControlProps,
+  type FieldState,
+  type ValidityKey,
+} from "@risinghq/ui/field";
+import { fitText, holdText, showText, type Text } from "@risinghq/ui/held";
 import type { JSX } from "@solidjs/web";
 import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  type ValidityKey,
-} from "@ui-sdk/solid/field";
-import { Input, type InputOptions } from "@ui-sdk/solid/input";
-import { Textarea, type TextareaOptions } from "@ui-sdk/solid/textarea";
-import { For, Show, omit } from "solid-js";
+  Show,
+  createContext,
+  createEffect,
+  createSignal,
+  createUniqueId,
+  omit,
+  useContext,
+} from "solid-js";
+
+export type { ValidityKey } from "@risinghq/ui/field";
 
 export type FrameProps = {
   label?: JSX.Element;
@@ -40,65 +53,241 @@ export const FRAME_KEYS = [
   "class",
 ] as const;
 
-/** A label, a control, a description and its errors, tied together. */
-export function FormField(props: FrameProps & { children: JSX.Element }) {
-  const messages = () =>
-    Object.entries(props.messages ?? {}) as [ValidityKey, JSX.Element][];
+/** What a control reads from the field around it, if there is one. */
+export const FieldContext = createContext<() => FieldState>(() => NO_FIELD);
+
+export type FormFieldProps = FrameProps & {
+  /** The id of the control, when it needs one you know. */
+  id?: string;
+  children?: JSX.Element;
+};
+
+function Frame(props: FormFieldProps & { isGroup: boolean }) {
+  const base = createUniqueId();
+  const [frame, setFrame] = createSignal<HTMLElement>();
+  const [refused, setRefused] = createSignal<ValidityKey>();
+
+  const message = () => {
+    const reason = refused();
+    return reason && props.messages?.[reason];
+  };
+  const field = (): FieldState => ({
+    id: props.id ?? `${base}-control`,
+    labelId: props.label ? `${base}-label` : undefined,
+    describedBy: describedBy(base, {
+      description: props.description,
+      error: props.error,
+      message: message(),
+    }),
+    name: props.name,
+    isDisabled: Boolean(props.disabled),
+    isInvalid: Boolean(props.error || message()),
+  });
+  const state = () => controlState(field().isDisabled, field().isInvalid);
+
+  createEffect(frame, (el) =>
+    el
+      ? watchField(el, {
+          reasons: () => Object.keys(props.messages ?? {}),
+          onRefuse: (reason) => setRefused(reason),
+        })
+      : undefined,
+  );
+
   return (
-    <Field
-      name={props.name}
-      disabled={props.disabled}
-      invalid={props.error ? true : undefined}
-      class={props.class}
-    >
-      <Show when={props.label}>
-        <FieldLabel>{props.label}</FieldLabel>
-      </Show>
-      {props.children}
-      <Show when={props.description}>
-        <FieldDescription>{props.description}</FieldDescription>
-      </Show>
-      <Show when={props.error}>
-        <FieldError match>{props.error}</FieldError>
-      </Show>
-      <For each={messages()}>
-        {([key, message]) => <FieldError match={key}>{message}</FieldError>}
-      </For>
-    </Field>
+    <FieldContext value={field}>
+      <div data-slot="field" class={props.class} {...state()} ref={setFrame}>
+        <Show when={props.label}>
+          <Show
+            when={props.isGroup}
+            fallback={
+              <label
+                data-slot="field-label"
+                id={`${base}-label`}
+                for={field().id}
+                {...state()}
+              >
+                {props.label}
+              </label>
+            }
+          >
+            <span data-slot="field-label" id={`${base}-label`} {...state()}>
+              {props.label}
+            </span>
+          </Show>
+        </Show>
+        {props.children}
+        <Show when={props.description}>
+          <p
+            data-slot="field-description"
+            id={`${base}-description`}
+            {...state()}
+          >
+            {props.description}
+          </p>
+        </Show>
+        <Show when={props.error}>
+          <div data-slot="field-error" id={`${base}-error`} {...state()}>
+            {props.error}
+          </div>
+        </Show>
+        <Show when={message()}>
+          <div data-slot="field-error" id={`${base}-message`} {...state()}>
+            {message()}
+          </div>
+        </Show>
+      </div>
+    </FieldContext>
   );
 }
 
-// The input primitive handles input events itself and drops a caller's
-// onInput, so edits are read through onValueChange.
-type InputAttrs = Omit<
+/** A label, a control, a description and its errors, tied together. */
+export function FormField(props: FormFieldProps) {
+  return <Frame {...props} isGroup={false} />;
+}
+
+/** A field whose control is a group, which a label cannot point at. */
+export function GroupField(props: FormFieldProps) {
+  return <Frame {...props} isGroup={true} />;
+}
+
+type TextValue = {
+  value?: Text;
+  defaultValue?: Text;
+  onValueChange?: (value: string) => void;
+};
+
+export type InputProps = Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,
-  "name" | "disabled" | "class" | "onInput"
+  "value" | "defaultValue" | "disabled" | "ref"
+> &
+  TextValue & { disabled?: boolean; ref?: (el: HTMLInputElement) => void };
+
+/** A native input that takes its label and errors from the field around it. */
+export function Input(props: InputProps) {
+  const rest = omit(props, "value", "defaultValue", "onValueChange", "ref");
+  const field = useContext(FieldContext);
+  const [input, setInput] = createSignal<HTMLInputElement>();
+
+  createEffect(input, (el) =>
+    el
+      ? holdText(el, {
+          held: () => props.value,
+          report: (value) => props.onValueChange?.(value),
+        })
+      : undefined,
+  );
+  createEffect(
+    () => ({ el: input(), held: props.value }),
+    ({ el, held }) => {
+      if (el) showText(el, held);
+    },
+  );
+
+  // The attribute draws the first value, and a form's reset returns to it.
+  return (
+    <input
+      data-slot="input"
+      {...rest}
+      {...controlAttributes(rest as ControlProps, field())}
+      defaultValue={props.value ?? props.defaultValue ?? undefined}
+      ref={[setInput, (el) => props.ref?.(el)]}
+    />
+  );
+}
+
+export type TextareaProps = Omit<
+  JSX.TextareaHTMLAttributes<HTMLTextAreaElement>,
+  "value" | "defaultValue" | "disabled" | "ref" | "rows" | "style"
+> &
+  TextValue & {
+    /** The lines it starts with. It grows from there. */
+    rows?: number;
+    disabled?: boolean;
+    style?: JSX.CSSProperties;
+    ref?: (el: HTMLTextAreaElement) => void;
+  };
+
+/** A textarea that grows with its text, from `rows` lines up. */
+export function Textarea(props: TextareaProps) {
+  const rest = omit(
+    props,
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "ref",
+    "style",
+  );
+  const field = useContext(FieldContext);
+  const [area, setArea] = createSignal<HTMLTextAreaElement>();
+
+  createEffect(area, (el) =>
+    el
+      ? holdText(el, {
+          held: () => props.value,
+          report(value) {
+            fitText(el);
+            props.onValueChange?.(value);
+          },
+        })
+      : undefined,
+  );
+  createEffect(
+    () => ({ el: area(), held: props.value }),
+    ({ el, held }) => {
+      if (!el) return;
+      showText(el, held);
+      fitText(el);
+    },
+  );
+
+  return (
+    <textarea
+      data-slot="textarea"
+      {...rest}
+      {...controlAttributes(rest as ControlProps, field())}
+      data-grow=""
+      style={{ ...props.style, "--rows": props.rows }}
+      defaultValue={props.value ?? props.defaultValue ?? undefined}
+      ref={[setArea, (el) => props.ref?.(el)]}
+    />
+  );
+}
+
+export type InputGroupProps = Omit<
+  JSX.HTMLAttributes<HTMLDivElement>,
+  "onMouseDown"
 >;
 
-export type TextFieldProps = FrameProps & InputOptions & InputAttrs;
+/** A field box that holds an input with text, icons or buttons beside it. */
+export function InputGroup(props: InputGroupProps) {
+  return <div {...props} data-slot="input-group" onMouseDown={focusInput} />;
+}
+
+type Framed<P> = FrameProps & { id?: string } & Omit<
+    P,
+    "id" | "name" | "disabled" | "class"
+  >;
+
+export type TextFieldProps = Framed<InputProps>;
 
 export function TextField(props: TextFieldProps) {
   const rest = omit(props, ...FRAME_KEYS);
   return (
     <FormField {...props}>
-      <Input {...(rest as InputOptions)} />
+      <Input {...rest} />
     </FormField>
   );
 }
 
-type TextareaAttrs = Omit<
-  JSX.TextareaHTMLAttributes<HTMLTextAreaElement>,
-  "name" | "disabled" | "class" | "onSubmit" | "onInput"
->;
-
-export type TextareaFieldProps = FrameProps & TextareaOptions & TextareaAttrs;
+export type TextareaFieldProps = Framed<TextareaProps>;
 
 /** A textarea that grows with its text. */
 export function TextareaField(props: TextareaFieldProps) {
   const rest = omit(props, ...FRAME_KEYS);
   return (
     <FormField {...props}>
-      <Textarea {...(rest as TextareaOptions)} />
+      <Textarea {...rest} />
     </FormField>
   );
 }

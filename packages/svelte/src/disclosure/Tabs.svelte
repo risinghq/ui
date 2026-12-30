@@ -1,23 +1,18 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/disclosure.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
+  import { rovingTarget } from "@risinghq/ui/roving";
   import { cycleTabs } from "@risinghq/ui/tabs";
-  import {
-    Tabs as BaseTabs,
-    TabsList,
-    TabsTab,
-    TabsPanel,
-  } from "@ui-sdk/svelte/tabs";
 
   import { draw } from "../Draw.svelte";
   import {
     createSignal,
     untrack,
     createEffect,
-    css,
     ref,
     withBound,
   } from "../part.ts";
   import type { TabsProps } from "./shared.ts";
+  import TabPanel from "./TabPanel.svelte";
 
   import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/collapsible.css";
@@ -38,53 +33,92 @@
     },
   });
 
+  const id = $props.id();
   const [root, setRoot] = createSignal<HTMLElement>();
   const [own, setOwn] = createSignal(untrack(() => partProps.defaultValue));
-  /** The tab the reader or the rotation chose, or the first when it is gone. */
+
+  const orientation = () =>
+    partProps.variant === "steps"
+      ? "vertical"
+      : (partProps.orientation ?? "horizontal");
+
+  /** The held tab, or the first when none is held or it is gone. */
   const shown = () => {
-    const { items } = partProps;
-    const held = items.find(({ value }) => value === own()) ?? items[0];
-    return partProps.value ?? held?.value;
+    const held = partProps.value ?? own();
+    const item = partProps.items.find(({ value }) => value === held);
+    return (item ?? partProps.items[0])?.value;
   };
-  const change = (value: string | null) => {
-    if (value !== null) setOwn(value);
+
+  function select(value: string) {
+    if (value === shown()) return;
+    setOwn(value);
     partProps.onValueChange?.(value);
-  };
-  const select = (index: number) => change(partProps.items[index]!.value);
+  }
 
   createEffect(
     () => ({
       el: partProps.interval ? root() : undefined,
       resume: partProps.resume,
     }),
-    ({ el, resume }) => (el ? cycleTabs(el, { resume, select }) : undefined),
+    ({ el, resume }) =>
+      el
+        ? cycleTabs(el, {
+            resume,
+            select: (index) => select(partProps.items[index]!.value),
+          })
+        : undefined,
   );
+
+  function onKeyDown(event: KeyboardEvent) {
+    const list = event.currentTarget as HTMLElement;
+    const tabs = list.querySelectorAll<HTMLElement>("[role=tab]");
+    const target = rovingTarget(event, tabs, orientation());
+    if (!target) return;
+    event.preventDefault();
+    target.focus();
+    target.click();
+  }
 </script>
 
-<BaseTabs
-  value={shown()}
-  onValueChange={change}
-  orientation={partProps.variant === "steps"
-    ? "vertical"
-    : partProps.orientation}
+<div
+  data-slot="tabs"
   data-variant={partProps.variant === "line" ? undefined : partProps.variant}
-  style={css(
-    partProps.interval
-      ? { "--tabs-interval": `${partProps.interval}ms` }
-      : undefined,
-  )}
+  data-orientation={orientation()}
+  style:--tabs-interval={partProps.interval
+    ? `${partProps.interval}ms`
+    : undefined}
   {@attach ref(setRoot)}
-  ><TabsList aria-label={partProps.label}
-    >{#each partProps.items as item (item.value)}<TabsTab value={item.value}
+>
+  <div
+    data-slot="tabs-list"
+    role="tablist"
+    aria-label={partProps.label}
+    aria-orientation={orientation() === "vertical" ? "vertical" : undefined}
+    data-orientation={orientation()}
+    onkeydown={onKeyDown}
+  >
+    {#each partProps.items as item, index (item.value)}<button
+        data-slot="tabs-tab"
+        role="tab"
+        id={`${id}-tab-${index}`}
+        type="button"
+        tabindex={item.value === shown() ? 0 : -1}
+        aria-selected={item.value === shown() ? "true" : "false"}
+        data-selected={item.value === shown() ? "" : undefined}
+        data-orientation={orientation()}
+        onclick={() => select(item.value)}
         >{#if item.icon}<span data-slot="tabs-tab-icon"
             >{@render item.icon()}</span
           ><span data-slot="tabs-tab-label">{@render draw(item.label)}</span
           >{:else}{@render draw(item.label)}{/if}{#if item.description}<span
             data-slot="tabs-tab-description"
             >{@render draw(item.description)}</span
-          >{/if}</TabsTab
-      >{/each}</TabsList
-  >{#each partProps.items as item (item.value)}<TabsPanel value={item.value}
-      >{@render draw(item.content)}</TabsPanel
-    >{/each}</BaseTabs
->
+          >{/if}</button
+      >{/each}
+  </div>
+  {#each partProps.items as item, index (item.value)}<TabPanel
+      isShown={item.value === shown()}
+      tabId={`${id}-tab-${index}`}
+      orientation={orientation()}>{@render draw(item.content)}</TabPanel
+    >{/each}
+</div>

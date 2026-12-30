@@ -1,26 +1,85 @@
-// A checkbox and a switch with their label beside them, on @ui-sdk and
-// painted by the theme's sheets, which draws the check mark.
+// A checkbox and a switch with their label beside them: native checkboxes,
+// which the theme's sheets draw.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/checkbox.css";
+import { controlAttributes } from "@risinghq/ui/field";
+import type { Ticked } from "@risinghq/ui/held";
 import {
-  Checkbox as BaseCheckbox,
-  CheckboxIndicator,
-} from "@ui-sdk/react/checkbox";
-import { Switch as BaseSwitch, SwitchThumb } from "@ui-sdk/react/switch";
-import type { ComponentProps, ReactNode } from "react";
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
-type Labelled = {
+import { FieldContext } from "./field.tsx";
+
+type TickProps<State> = Omit<
+  ComponentProps<"input">,
+  "type" | "role" | "checked" | "defaultChecked" | "ref"
+> & {
+  /** Undefined leaves the state to the control. */
+  checked?: State;
+  defaultChecked?: State;
+  onCheckedChange?: (checked: boolean) => void;
   /** The label beside the control. Without it, name the control with aria-label. */
   children?: ReactNode;
-  className?: string;
 };
 
-function Labelled({
-  className,
+export type CheckboxProps = TickProps<Ticked>;
+export type SwitchProps = TickProps<boolean>;
+
+function Tick({
+  kind,
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  onChange,
   children,
-  control,
-}: Labelled & { control: ReactNode }) {
+  className,
+  ...rest
+}: TickProps<Ticked> & { kind: "checkbox" | "switch" }) {
+  const around = useContext(FieldContext);
+  const box = useRef<HTMLInputElement>(null);
+  const [presses, setPresses] = useState(0);
+
+  // A label of its own names it, so the field's label must not.
+  const field = children
+    ? { ...around, id: undefined, labelId: undefined }
+    : around;
+
+  // Only a script can set the third state, and a press clears it. Counting the
+  // presses renders again after an owner who keeps it.
+  const start = presses ? undefined : defaultChecked;
+  const isMixed = (checked ?? start) === "indeterminate";
+  useEffect(() => {
+    box.current!.indeterminate = isMixed;
+  });
+
+  function change(event: ChangeEvent<HTMLInputElement>) {
+    setPresses((count) => count + 1);
+    onChange?.(event);
+    onCheckedChange?.(event.target.checked);
+  }
+
+  const control = (
+    <input
+      {...rest}
+      {...controlAttributes(rest, field)}
+      {...(checked === undefined
+        ? { defaultChecked: defaultChecked === true }
+        : { checked: checked === true })}
+      className={children ? undefined : className}
+      type="checkbox"
+      role={kind === "switch" ? "switch" : undefined}
+      data-slot={kind}
+      onChange={change}
+      ref={box}
+    />
+  );
   if (!children) return control;
   return (
     <label className={className}>
@@ -30,40 +89,11 @@ function Labelled({
   );
 }
 
-export type CheckboxProps = Omit<
-  ComponentProps<typeof BaseCheckbox>,
-  "children" | "className"
-> &
-  Labelled;
-
-export function Checkbox({ children, className, ...props }: CheckboxProps) {
-  const control = (
-    <BaseCheckbox {...props}>
-      <CheckboxIndicator />
-    </BaseCheckbox>
-  );
-  return (
-    <Labelled className={className} control={control}>
-      {children}
-    </Labelled>
-  );
+export function Checkbox(props: CheckboxProps) {
+  return <Tick {...props} kind="checkbox" />;
 }
 
-export type SwitchProps = Omit<
-  ComponentProps<typeof BaseSwitch>,
-  "children" | "className"
-> &
-  Labelled;
-
-export function Switch({ children, className, ...props }: SwitchProps) {
-  const control = (
-    <BaseSwitch {...props}>
-      <SwitchThumb />
-    </BaseSwitch>
-  );
-  return (
-    <Labelled className={className} control={control}>
-      {children}
-    </Labelled>
-  );
+/** A checkbox that reads as on or off, labelled the same way. */
+export function Switch(props: SwitchProps) {
+  return <Tick {...props} kind="switch" />;
 }
