@@ -107,6 +107,8 @@
     display: grid;
     overflow: hidden;
     border-radius: 1.375rem;
+    /* The words stay readable until the photo is there. */
+    background: var(--fg);
 
     & img {
       position: absolute;
