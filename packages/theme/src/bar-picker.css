@@ -1,0 +1,117 @@
+/* The look of BarPicker: bars to pick one of, each under a cap with its value.
+   The caps stand at their height at once and the bars grow up to them.
+
+   --bar-picker-height, --bar-picker-gap, --bar-picker-radius, --bar-picker-bg,
+   --bar-picker-fg, --bar-picker-on, --bar-picker-on-fg, --bar-picker-duration
+   and --bar-picker-ease are public. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="bar-picker"] {
+    --_radius: var(--bar-picker-radius, 0.375rem);
+    --_cap: 1.75rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--bar-picker-gap, 0.25rem);
+  }
+
+  [data-slot="bar-picker-item"] {
+    --_bg: var(
+      --bar-picker-bg,
+      color-mix(in oklch, var(--accent) 22%, var(--surface))
+    );
+    display: grid;
+    gap: 0.375rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--_radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-xs, 0.75rem);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &[aria-checked="true"] {
+      --_bg: var(--bar-picker-on, var(--fg));
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  [data-slot="bar-picker-column"] {
+    position: relative;
+    block-size: var(--bar-picker-height, 9rem);
+    color: var(--bar-picker-fg, var(--fg));
+
+    [aria-checked="true"] > & {
+      color: var(--bar-picker-on-fg, var(--surface));
+    }
+  }
+
+  [data-slot="bar-picker-cap"],
+  [data-slot="bar-picker-bar"] {
+    --_full: calc((100% - var(--_cap) - 2px) * var(--bar-share));
+    position: absolute;
+    inset-inline: 0;
+    border-radius: var(--_radius);
+    background: var(--_bg);
+  }
+
+  [data-slot="bar-picker-cap"] {
+    inset-block-end: calc(var(--_full) + 2px);
+    display: grid;
+    place-items: center;
+    block-size: var(--_cap);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="bar-picker-bar"] {
+    inset-block-end: 0;
+    block-size: var(--_full);
+  }
+
+  [data-slot="bar-picker-label"] {
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) {
+      [data-slot="bar-picker-cap"],
+      [data-slot="bar-picker-bar"] {
+        --_look: 200ms var(--ease-easy);
+        transition:
+          background-color var(--_look),
+          color var(--_look),
+          block-size var(--bar-picker-duration, 500ms)
+            var(--bar-picker-ease, cubic-bezier(0.33, 1, 0.68, 1));
+      }
+
+      @starting-style {
+        [data-slot="bar-picker-bar"] {
+          block-size: 0;
+        }
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="bar-picker-cap"],
+    [data-slot="bar-picker-bar"] {
+      border: 1px solid ButtonBorder;
+
+      [aria-checked="true"] & {
+        border-color: Highlight;
+      }
+    }
+  }
+}

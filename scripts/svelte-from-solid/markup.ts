@@ -56,6 +56,7 @@ import {
   isDrawer,
   isDrawing,
   refuse,
+  some,
   typeOf,
   type Fn,
 } from "./source.ts";
@@ -745,6 +746,17 @@ export class Markup extends Code {
     return `{#snippet ${name}(${parameters.join(", ")})}${body}{/snippet}`;
   }
 
+  /** Whether a snippet called `name` would hide a variable its body reads. */
+  private hides(name: string, body: Node): boolean {
+    return some(
+      body,
+      (node) =>
+        isIdentifier(node) &&
+        this.text(node) === name &&
+        this.declarationOf(node) !== undefined,
+    );
+  }
+
   private prop(item: JsxAttributeLike, drawn: string[]): string {
     if (isJsxSpreadAttribute(item)) return this.spread(item);
     const given = this.text(item.name);
@@ -759,6 +771,7 @@ export class Markup extends Code {
     if (name === "ref") return this.ref(expression);
     if (name === "style" && !isPrimitive(typeOf(node, this.source)))
       return this.styleText(expression);
+    if (this.hides(name, node)) return ` ${name}={${this.print(expression)}}`;
     if (isFn(node) && isDrawing(node, this.source)) {
       drawn.push(this.childSnippet(name, node));
       return "";

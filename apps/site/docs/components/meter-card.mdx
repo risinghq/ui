@@ -1,0 +1,41 @@
+---
+parts: [MeterCard]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/meter-card/basic.tsx";
+
+## Example
+
+The card fills up to its value while the number counts with it, each time it
+comes on the page.
+
+<Live name="meter-card/basic">
+  <Basic client:load />
+</Live>
+
+`value` is out of `max`, which is 100, and `unit` stands after the number. A new
+value moves the fill and the number from where they are. For cards in a column,
+give each a little more `--meter-card-delay`.
+
+The fill never gets narrower than `--meter-card-least`, so that the text fits.
+For exact lengths to compare, use a [meter](/components/meter/) or a
+[bar list](/components/bar-list/).
+
+## Keyboard and screen readers
+
+It is a meter named by `label`, and it is read with its final value at once.
+Under reduced motion it does not move.
+
+## Look and motion
+
+| Token                   | Default       | Sets                        |
+| ----------------------- | ------------- | --------------------------- |
+| `--meter-card-tone`     | `--accent`    | The fill                    |
+| `--meter-card-track`    | a pale tone   | The rest of the card        |
+| `--meter-card-fg`       | `--on-accent` | The text                    |
+| `--meter-card-height`   | `6.5rem`      | The least height            |
+| `--meter-card-least`    | `42%`         | The least width of the fill |
+| `--meter-card-duration` | `600ms`       | How long it fills           |
+| `--meter-card-delay`    | `0ms`         | How long it waits           |
+| `--meter-card-ease`     | an ease-out   | How it fills                |

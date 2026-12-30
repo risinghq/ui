@@ -1,0 +1,53 @@
+/* The look of Expand. @risinghq/ui/expand opens the dialog, and moves its clip
+   and its picture. --expand-radius is the corner of the open view,
+   --expand-bg its ground and --expand-fg its text. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  dialog[data-slot="expand"] {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--expand-radius, 0px);
+    background: var(--expand-bg, var(--surface));
+    color: var(--expand-fg, var(--fg));
+
+    &::backdrop {
+      background: none;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  [data-slot="expand-picture"] {
+    position: absolute;
+    inset: 0;
+
+    [data-moving] > & {
+      will-change: transform;
+    }
+
+    & > * {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+  }
+
+  [data-slot="expand-content"] {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+  }
+}

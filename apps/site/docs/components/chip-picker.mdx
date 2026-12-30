@@ -1,0 +1,42 @@
+---
+parts: [ChipPicker]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/chip-picker/basic.tsx";
+
+## Example
+
+A day and a time. The picked chip is filled.
+
+<Live name="chip-picker/basic">
+  <Basic client:load />
+</Live>
+
+Each option has a `value` and a `label`. Give it a `content` to draw the chip
+your own way: the label still names it. With `fill` the chips are one width and
+fill the row; without it they wrap.
+
+Nothing is picked until the reader does, unless you set `defaultValue`. For two
+to four choices in one box, use a
+[segmented control](/components/segmented-control/).
+
+## Keyboard and screen readers
+
+It is a radio group named by `label`, and one tab stop. The arrow keys pick the
+chip beside, Home and End the first and the last.
+
+## Look and motion
+
+With `fill`, the chips share the row and take less room at their sides, so that
+seven fit a phone.
+
+| Token                   | Default            | Sets                   |
+| ----------------------- | ------------------ | ---------------------- |
+| `--chip-picker-gap`     | `0.375rem`         | The room between chips |
+| `--chip-picker-radius`  | `99px`             | The corners            |
+| `--chip-picker-padding` | `0.5rem 0.875rem`  | The room in a chip     |
+| `--chip-picker-bg`      | `--surface-raised` | A chip                 |
+| `--chip-picker-fg`      | `--fg`             | Its text               |
+| `--chip-picker-on`      | `--accent`         | The picked chip        |
+| `--chip-picker-on-fg`   | `--on-accent`      | Its text               |

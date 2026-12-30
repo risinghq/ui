@@ -1,0 +1,107 @@
+/* The look of MeterCard: a card that is filled as far as its value, which
+   counts up as the card fills. Both are one transition on the same clock, and
+   play each time the card comes into view of the page.
+
+   --meter-card-tone, --meter-card-track, --meter-card-fg, --meter-card-height,
+   --meter-card-least, --meter-card-duration, --meter-card-delay and
+   --meter-card-ease are public. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@property --rising-meter-card-share {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rising-meter-card-count {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer rising-components {
+  [data-slot="meter-card"] {
+    --rising-meter-card-share: var(--meter-card-share);
+    --rising-meter-card-count: var(--meter-card-count);
+    --_tone: var(--meter-card-tone, var(--accent));
+    position: relative;
+    box-sizing: border-box;
+    min-block-size: var(--meter-card-height, 6.5rem);
+    border-radius: var(--radius-lg, 1rem);
+    background: var(
+      --meter-card-track,
+      color-mix(in oklch, var(--_tone) 22%, var(--surface))
+    );
+  }
+
+  /* The fill holds the text, so the number stays at its end. */
+  [data-slot="meter-card-fill"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: grid;
+    grid-template: auto 1fr / auto 1fr;
+    box-sizing: border-box;
+    inline-size: max(
+      var(--meter-card-least, 42%),
+      var(--rising-meter-card-share) * 100%
+    );
+    padding: 0.875rem 1rem;
+    border-radius: inherit;
+    background: var(--_tone);
+    color: var(--meter-card-fg, var(--on-accent));
+  }
+
+  [data-slot="meter-card-label"] {
+    grid-column: 1 / -1;
+    white-space: nowrap;
+  }
+
+  [data-slot="meter-card-icon"] {
+    align-self: end;
+  }
+
+  [data-slot="meter-card-value"] {
+    grid-column: 2;
+    place-self: end;
+    font-size: var(--text-2xl, 1.75rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    counter-reset: count var(--rising-meter-card-count);
+
+    &::before {
+      content: counter(count);
+    }
+
+    & > span {
+      font-size: 0.55em;
+      vertical-align: super;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="meter-card"] {
+      --_move: var(--meter-card-duration, 600ms)
+        var(--meter-card-ease, cubic-bezier(0.33, 1, 0.68, 1))
+        var(--meter-card-delay, 0ms);
+      transition:
+        --rising-meter-card-share var(--_move),
+        --rising-meter-card-count var(--_move);
+
+      @starting-style {
+        --rising-meter-card-share: 0;
+        --rising-meter-card-count: 0;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="meter-card"] {
+      border: 1px solid CanvasText;
+    }
+
+    [data-slot="meter-card-fill"] {
+      border-inline-end: 4px solid Highlight;
+    }
+  }
+}

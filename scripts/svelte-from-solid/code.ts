@@ -346,7 +346,7 @@ export class Code {
   }
 
   /** Where this module declares the variable that a name stands for. */
-  private declarationOf(node: Node): Node | undefined {
+  protected declarationOf(node: Node): Node | undefined {
     const { checker, file } = this.source;
     const symbol = isShorthandPropertyAssignment(node.parent)
       ? checker.getShorthandAssignmentValueSymbol(node.parent)

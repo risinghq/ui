@@ -160,6 +160,11 @@ export const NAV: Group[] = [
         ["avatar", "Avatar", "A person's picture, or their initials."],
         ["badge", "Badge", "A short label in a pill, in any tone."],
         ["bar-list", "Bar list", "Rows ranked by value behind bars."],
+        [
+          "bar-picker",
+          "Bar picker",
+          "Bars with their value on top, to pick one of.",
+        ],
         ["board", "Board", "Cards in columns, moved by drag or keyboard."],
         ["breadcrumbs", "Breadcrumbs", "The trail to the current page."],
         [
@@ -201,6 +206,7 @@ export const NAV: Group[] = [
           "A conversation with an agent: messages, reasoning and tool calls.",
         ],
         ["checkbox", "Checkbox", "A choice to turn on or off in a form."],
+        ["chip-picker", "Chip picker", "Chips or tiles, to pick one of."],
         ["code-block", "Code block", "Code to read or copy, in a mono box."],
         ["collapsible", "Collapsible", "One panel shown and hidden in place."],
         ["color-field", "Color field", "A color typed or picked from a panel."],
@@ -255,6 +261,11 @@ export const NAV: Group[] = [
           "What a list shows before it has anything, with the next step.",
         ],
         [
+          "expand",
+          "Expand",
+          "A card or photo that opens into a full view, and goes back into place.",
+        ],
+        [
           "field",
           "Field",
           "A labelled input or textarea with its help text and error.",
@@ -275,6 +286,11 @@ export const NAV: Group[] = [
           "Lanes",
           "Rooms, people or machines against the clock, with what is free.",
         ],
+        [
+          "level-picker",
+          "Level picker",
+          "Numbered levels, ticked up to the one that was reached.",
+        ],
         ["list", "List", "Rows of text with a badge, value or action."],
         [
           "listen-button",
@@ -289,6 +305,11 @@ export const NAV: Group[] = [
         ],
         ["menu", "Menu", "A list of commands anchored to a button."],
         ["meter", "Meter", "A value within a known range."],
+        [
+          "meter-card",
+          "Meter card",
+          "A card that fills up to its value while the number counts.",
+        ],
         [
           "morph",
           "Morph",
@@ -361,6 +382,11 @@ export const NAV: Group[] = [
           "Agents at work, and a live timeline of the steps they hand over.",
         ],
         [
+          "screens",
+          "Screens",
+          "The screens of an app, each sliding in the way its menu goes.",
+        ],
+        [
           "scroll-area",
           "Scroll area",
           "A bounded region with its own scrollbar that fades its edges while more content waits.",
@@ -407,6 +433,11 @@ export const NAV: Group[] = [
         ["stepper", "Stepper", "A task done one step at a time."],
         ["switch", "Switch", "A setting that turns on or off at once."],
         ["table", "Table", "Rows of data that scroll sideways on their own."],
+        [
+          "tab-bar",
+          "Tab bar",
+          "The menu at the foot of an app, whose open place tells its name.",
+        ],
         ["tabs", "Tabs", "Panels shown one at a time."],
         [
           "theme-select",

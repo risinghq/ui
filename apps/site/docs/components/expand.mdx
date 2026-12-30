@@ -1,0 +1,39 @@
+---
+parts: [Expand]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/expand/basic.tsx";
+
+## Example
+
+Press the photo. It opens over the whole window from where it is, and goes back
+into its place when you close it.
+
+<Live name="expand/basic">
+  <Basic client:load />
+</Live>
+
+`from` returns the element the view grows out of. It is asked again as the view
+closes, so a view that paged on to another photo goes back into that one. The
+`picture` fills the view and starts at the size of `from`, so give it the same
+image. The rest of the view goes in as children: add `data-arrive` to what
+should wait until the view is nearly open.
+
+The view covers the window. Give `within` an element to cover only that, such as
+the frame of a phone. For something small that flies to another place on the
+page, use [`flight`](/effects/flight/).
+
+## Keyboard and screen readers
+
+It is a modal dialog named by `label`. The focus moves into it and back to where
+it was, and Escape closes it. Put a close button in the view too. Under reduced
+motion it opens and closes at once.
+
+## Look and motion
+
+| Token             | Default     | Sets                         |
+| ----------------- | ----------- | ---------------------------- |
+| `--expand-bg`     | `--surface` | The ground of the view       |
+| `--expand-fg`     | `--fg`      | Its text                     |
+| `--expand-radius` | `0px`       | The corners of the open view |

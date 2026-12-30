@@ -1,0 +1,38 @@
+---
+parts: [Screens]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/screens/basic.tsx";
+
+## Example
+
+Pick a screen. A later one comes in from the right, an earlier one from the
+left.
+
+<Live name="screens/basic">
+  <Basic client:load />
+</Live>
+
+List the screens in the order of the menu that leads to them, and set `value` to
+the one to show. The menu is yours: a [tab bar](/components/tab-bar/), a
+[chip picker](/components/chip-picker/) or links.
+
+A hidden screen keeps its state but is not laid out, so what plays an entrance
+plays it each time its screen is shown. Give the part a height, or it takes that
+of the screen in view. A screen that scrolls needs `overflow: auto` on
+`[data-slot="screen"]`, and starts at its top.
+
+## Keyboard and screen readers
+
+Only the shown screen is in the tab order and is read. Move the focus to its
+heading if the menu is not beside it. Under reduced motion screens change at
+once.
+
+## Look and motion
+
+| Token                | Default       | Sets                                      |
+| -------------------- | ------------- | ----------------------------------------- |
+| `--screens-slide`    | `4%`          | How far a screen slides. `0%` only fades. |
+| `--screens-duration` | `260ms`       | How long a change takes                   |
+| `--screens-ease`     | the kit's own | How it moves                              |

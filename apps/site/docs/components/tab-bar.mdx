@@ -1,0 +1,43 @@
+---
+parts: [TabBar]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/tab-bar/basic.tsx";
+
+## Example
+
+Press an icon. It widens to tell its name.
+
+<Live name="tab-bar/basic">
+  <Basic client:load />
+</Live>
+
+Use it for the three to five main places of an app on a phone, and show the
+place with [screens](/components/screens/). Give an item an `href` when the
+place has an address: it becomes a link. When `value` is not in the menu, as on
+a page one level down, no item is marked.
+
+To switch between panels on one page, use [tabs](/components/tabs/).
+
+## Keyboard and screen readers
+
+It is a navigation landmark named by `label`. Each item is a button or a link
+that keeps its name when only its icon shows, and the open place is the current
+page.
+
+## Look and motion
+
+| Token                | Default            | Sets                                               |
+| -------------------- | ------------------ | -------------------------------------------------- |
+| `--tab-bar-height`   | `3.75rem`          | The height of the bar                              |
+| `--tab-bar-padding`  | `0.375rem`         | The room around the items                          |
+| `--tab-bar-radius`   | `99px`             | The corners of the bar and the items               |
+| `--tab-bar-wide`     | `2`                | The width of the open item, as parts of the others |
+| `--tab-bar-bg`       | `--surface-raised` | The bar                                            |
+| `--tab-bar-fg`       | `--fg`             | The icons                                          |
+| `--tab-bar-on`       | `--accent`         | The open item                                      |
+| `--tab-bar-on-fg`    | `--on-accent`      | Its icon and name                                  |
+| `--tab-bar-shadow`   | `--shadow-2`       | The shadow of the bar                              |
+| `--tab-bar-duration` | `260ms`            | How long it takes to widen                         |
+| `--tab-bar-ease`     | `--ease-out`       | How it widens                                      |
