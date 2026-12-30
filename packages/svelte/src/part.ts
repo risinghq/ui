@@ -107,14 +107,12 @@ export function omit<P extends object, K extends PropertyKey>(
     get: (own, name) => (left.has(name) ? undefined : Reflect.get(own, name)),
     has: (own, name) => !left.has(name) && Reflect.has(own, name),
     ownKeys: (own) => Reflect.ownKeys(own).filter((name) => !left.has(name)),
-    getOwnPropertyDescriptor: (own, name) =>
-      left.has(name)
+    getOwnPropertyDescriptor(own, name) {
+      const given = left.has(name)
         ? undefined
-        : {
-            configurable: true,
-            enumerable: true,
-            value: Reflect.get(own, name),
-          },
+        : Reflect.getOwnPropertyDescriptor(own, name);
+      return given && { ...given, configurable: true };
+    },
   });
 }
 
@@ -161,6 +159,12 @@ export function withBound<P extends object>(
     Object.hasOwn(own, name)
       ? own[name]!() !== undefined
       : Reflect.has(rest, name);
+  const describe = (rest: object, name: PropertyKey): PropertyDescriptor =>
+    Object.hasOwn(own, name)
+      ? // The setter makes the prop count as bound in a part this one is spread
+        // on. The change itself comes back through the owner.
+        { get: () => own[name]!(), set: () => {} }
+      : { value: read(rest, name) };
   const reporting: object = new Proxy(given, {
     get: read,
     has,
@@ -170,7 +174,7 @@ export function withBound<P extends object>(
     ],
     getOwnPropertyDescriptor: (rest, name) =>
       has(rest, name)
-        ? { configurable: true, enumerable: true, value: read(rest, name) }
+        ? { ...describe(rest, name), configurable: true, enumerable: true }
         : undefined,
   });
   return reporting as Reporting<P>;

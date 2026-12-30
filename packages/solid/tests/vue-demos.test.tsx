@@ -12,7 +12,7 @@ const DEMOS = "../../../apps/site/src/solid/demos/";
  * popover, whose markup is therefore not Solid's. packages/vue/tests drives
  * those in a browser. */
 const NATIVE =
-  /^(checkbox|hover-card|languages|pagination|popover|radio-group|segmented-control|switch|toast|tooltip)\/|^(accordion\/(basic|cards|multiple|parts)|burst\/basic|button\/pending|data-table\/(basic|open|sheet)|field\/(error|textarea)|flight\/basic|meter\/solid|number-roll\/basic|progress\/indeterminate|status-picker\/basic|toggle\/group|wall-calendar\/subscriptions)\.tsx$/;
+  /^(checkbox|languages|pagination|radio-group|segmented-control|switch)\/|^(accordion\/(basic|cards|multiple|parts)|burst\/basic|data-table\/(basic|open|sheet)|field\/(error|textarea)|meter\/solid|number-roll\/basic|progress\/indeterminate|status-picker\/basic|toggle\/group|wall-calendar\/subscriptions)\.tsx$/;
 
 const drawn = import.meta.glob<{ default?: () => JSX.Element }>(
   "../../../apps/site/src/solid/demos/**/*.tsx",

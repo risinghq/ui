@@ -1,4 +1,4 @@
-import { HoverCard } from "@risinghq/ui/solid/overlay";
+import { HoverCard } from "@risinghq/ui/solid/hover-card";
 
 export default function Basic() {
   return (

@@ -42,7 +42,9 @@ const STATE = /\b(create[A-Z]\w+|useContext|useWords|onSettled)\b/;
 /** Solid's types that Vue has under another name. */
 const VUE_TYPES: Record<string, string> = {
   "JSX.CSSProperties": "CSSProperties",
+  "JSX.AnchorHTMLAttributes": "AnchorHTMLAttributes",
   "JSX.ButtonHTMLAttributes": "ButtonHTMLAttributes",
+  "JSX.DialogHtmlAttributes": "DialogHTMLAttributes",
   "JSX.VideoHTMLAttributes": "VideoHTMLAttributes",
 };
 
@@ -589,7 +591,7 @@ export function translate(
   const isStateful = (node: Node) =>
     node.type === "FunctionDeclaration" &&
     isPartName(node.id?.name) &&
-    /\bcreate[A-Z]\w+\(/.test(text(node.body)) &&
+    STATE.test(text(node.body)) &&
     node.body.body.at(-1)?.type === "ReturnStatement";
 
   function isPart(node: Node | null | undefined): node is Node {
@@ -751,7 +753,8 @@ export function translate(
     const [param] = fn.params as Node[];
     if (param && !param.typeAnnotation) fail(fn, "a part with untyped props");
     const type = param ? write(param.typeAnnotation.typeAnnotation) : "object";
-    const args = found.usesSlots ? "(props, { slots })" : "(props)";
+    const readsProps = param ? "(props)" : "()";
+    const args = found.usesSlots ? "(props, { slots })" : readsProps;
     const booleans = [...found.booleans].map(quote).join(", ");
     part = outer;
 
@@ -1020,7 +1023,9 @@ const TYPE_NAMES = new Set([
   "Component",
   "PropsOf",
   "CSSProperties",
+  "AnchorHTMLAttributes",
   "ButtonHTMLAttributes",
+  "DialogHTMLAttributes",
   "VideoHTMLAttributes",
 ]);
 const importName = (name: string) =>

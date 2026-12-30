@@ -7,6 +7,7 @@ import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/command.css";
 import "@risinghq/ui/theme/dialog.css";
 import "@risinghq/ui/theme/search.css";
+import { CONTROL_K, onSearchKey, searchKey } from "@risinghq/ui/shortcut";
 import {
   Command,
   CommandEmpty,
@@ -14,18 +15,11 @@ import {
   CommandList,
   type CommandData,
 } from "@ui-sdk/solid/command";
-import {
-  Dialog,
-  DialogBackdrop,
-  DialogContent,
-  DialogShortcut,
-  DialogTitle,
-  DialogTrigger,
-} from "@ui-sdk/solid/dialog";
 import { Show, createSignal, onSettled } from "solid-js";
 
 import { CommandRows } from "./command.tsx";
 import { Magnifier } from "./icons.tsx";
+import { Window } from "./window.tsx";
 import { useWords } from "./words.tsx";
 
 export type SearchProps = {
@@ -40,48 +34,48 @@ export type SearchProps = {
   trigger?: "field" | "icon";
 };
 
-const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  !!target.closest("input, textarea, select, [contenteditable]");
-
 export function Search(props: SearchProps) {
   const words = useWords();
   const [open, setOpen] = createSignal(false);
+  const [shortcut, setShortcut] = createSignal(CONTROL_K);
   const label = () => props.label ?? words.search;
+  const isIcon = () => props.trigger === "icon";
 
   onSettled(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "/" || typing(event.target)) return;
-      event.preventDefault();
-      setOpen(true);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    setShortcut(searchKey());
+    return onSearchKey(() => setOpen(true));
   });
 
   return (
-    <Dialog open={open()} onOpenChange={(next) => setOpen(next)}>
-      <Show
-        when={props.trigger === "icon"}
-        fallback={
-          <DialogTrigger class="ui-search-open" shortcut="mod+k">
-            {label()}
-            <DialogShortcut />
-          </DialogTrigger>
-        }
+    <>
+      <button
+        type="button"
+        class="ui-search-open"
+        data-slot="dialog-trigger"
+        data-trigger={isIcon() ? "icon" : undefined}
+        aria-haspopup="dialog"
+        aria-keyshortcuts={shortcut().aria}
+        aria-label={isIcon() ? label() : undefined}
+        data-open={open() ? "" : undefined}
+        data-closed={open() ? undefined : ""}
+        onClick={() => setOpen(true)}
       >
-        <DialogTrigger
-          class="ui-search-open"
-          data-trigger="icon"
-          shortcut="mod+k"
-          aria-label={label()}
-        >
+        <Show when={isIcon()} fallback={label()}>
           <Magnifier />
-        </DialogTrigger>
-      </Show>
-      <DialogBackdrop />
-      <DialogContent class="ui-search">
-        <DialogTitle class="ui-visually-hidden">{label()}</DialogTitle>
+        </Show>
+        <Show when={!isIcon()}>
+          <span data-slot="dialog-shortcut" aria-hidden="true">
+            {shortcut().label}
+          </span>
+        </Show>
+      </button>
+      <Window
+        isOpen={open()}
+        behaviour={{ onDismiss: () => setOpen(false) }}
+        class="ui-search"
+        data-slot="dialog-content"
+        aria-label={label()}
+      >
         <Command
           items={props.items}
           emptyItems={props.emptyItems}
@@ -91,6 +85,7 @@ export function Search(props: SearchProps) {
           }}
         >
           <CommandInput
+            autofocus
             aria-label={label()}
             placeholder={props.placeholder ?? label()}
           />
@@ -99,7 +94,7 @@ export function Search(props: SearchProps) {
             {(state) => <CommandRows items={state.items} />}
           </CommandList>
         </Command>
-      </DialogContent>
-    </Dialog>
+      </Window>
+    </>
   );
 }

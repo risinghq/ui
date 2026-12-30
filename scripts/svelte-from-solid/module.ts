@@ -48,7 +48,8 @@ function partOf(statement: Statement, source: Source): Part | undefined {
   if (isFunctionDeclaration(statement) && statement.name) {
     const name = textOf(statement.name, source);
     const type = source.checker.typeToString(typeOf(statement.name, source));
-    const isDrawing = hasMarkup(statement) || /=> .*Element/.test(type);
+    // A part that returns null, such as `Toaster`, works beside the page.
+    const isDrawing = hasMarkup(statement) || /=> (.*Element|null)/.test(type);
     return nameIsPart(name) && isDrawing
       ? { name, statement, node: statement }
       : undefined;

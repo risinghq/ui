@@ -35,24 +35,42 @@ const ALL = Symbol("all props");
 
 const MODEL_EVENTS = ["onUpdate:modelValue", "onUpdate:value"];
 const MODEL_NAMES = ["modelValue", ...MODEL_EVENTS];
+const OPEN_EVENT = "onUpdate:open";
+
+/** What a part calls to report a change, which `v-model` hears too. */
+const reporter =
+  (own: Record<string, unknown>, attrs: object, name: string, on: string[]) =>
+  (next: unknown, ...details: unknown[]) => {
+    const heard = attrs as Record<string, Teller | undefined>;
+    (own[name] as Teller | undefined)?.(next, ...details);
+    for (const event of on) heard[event]?.(next);
+  };
 
 /** Lets `v-model` give what the part reads as `value`, and hear what it
  * reports with `onValueChange`. */
 function addModel(props: object, own: Record<string, unknown>, attrs: object) {
-  const report = (next: unknown, ...details: unknown[]) => {
-    const heard = attrs as Record<string, Teller | undefined>;
-    (own.onValueChange as Teller | undefined)?.(next, ...details);
-    for (const event of MODEL_EVENTS) heard[event]?.(next);
-  };
-
   Object.defineProperties(props, {
     value: {
       enumerable: true,
       get: () => (own.value === undefined ? own.modelValue : own.value),
     },
-    onValueChange: { enumerable: true, value: report },
+    onValueChange: {
+      enumerable: true,
+      value: reporter(own, attrs, "onValueChange", MODEL_EVENTS),
+    },
   });
 }
+
+/** Lets `v-model:open` hear what the part reports with `onOpenChange`. */
+const addOpenModel = (
+  props: object,
+  own: Record<string, unknown>,
+  attrs: object,
+) =>
+  Object.defineProperty(props, "onOpenChange", {
+    enumerable: true,
+    value: reporter(own, attrs, "onOpenChange", [OPEN_EVENT]),
+  });
 
 const hasModel = (names: readonly string[]) =>
   names.includes("value") && names.includes("onValueChange");
@@ -74,6 +92,8 @@ function reader(names: readonly string[], own: object, ctx: SetupContext) {
     });
   if (hasModel(names))
     addModel(props, own as Record<string, unknown>, ctx.attrs);
+  if (names.includes("onOpenChange"))
+    addOpenModel(props, own as Record<string, unknown>, ctx.attrs);
   for (const name of ["class", "style", "aria-label"])
     Object.defineProperty(props, name, { get: () => ctx.attrs[name] });
   return props;
@@ -97,14 +117,16 @@ export function part<P>(
 }
 
 /** The props that are not named, for an element to take. A part that keeps
- * `onValueChange` to itself keeps what `v-model` adds too. */
+ * `onValueChange` or `onOpenChange` to itself keeps what `v-model` adds too. */
 export function omit<P extends object, K extends string>(
   props: P,
   ...names: K[]
 ): Omit<P, K> {
   const all = (props as { [ALL]?: () => object })[ALL]?.() ?? props;
   const own: string[] = names;
-  const left = own.includes("onValueChange") ? [...own, ...MODEL_NAMES] : own;
+  const left = [...own];
+  if (own.includes("onValueChange")) left.push(...MODEL_NAMES);
+  if (own.includes("onOpenChange")) left.push(OPEN_EVENT);
   const kept = Object.entries(all).filter(
     ([name, value]) => value !== undefined && !left.includes(name),
   );

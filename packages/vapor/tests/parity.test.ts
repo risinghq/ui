@@ -143,7 +143,7 @@ describe.each([
 
     const held = page.getByRole("dialog", { name: "Held" });
     await held.getByRole("button", { name: "Close" }).click();
-    expect(await seen(page)).toEqual([["asked", false]]);
+    await expect.poll(() => seen(page)).toEqual([["asked", false]]);
     expect(await held.isVisible()).toBe(true);
     await button(page, "Let go").click();
     await held.waitFor({ state: "detached" });

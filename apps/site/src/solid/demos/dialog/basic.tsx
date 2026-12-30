@@ -1,5 +1,5 @@
+import { Dialog, DialogClose } from "@risinghq/ui/solid/dialog";
 import { TextField } from "@risinghq/ui/solid/field";
-import { Dialog, DialogClose } from "@risinghq/ui/solid/overlay";
 
 export default function Basic() {
   return (

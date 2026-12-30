@@ -27,7 +27,7 @@
   class="ui-prefs-select ui-prefs-context"
   aria-label={words.sizeContext}
   options={CONTEXTS.map((c) => ({ value: c, label: capital(c) }))}
-  value={context()}
+  bind:value={() => context(), () => {}}
   onValueChange={(value) => {
     const next = CONTEXTS.find((c) => c === value);
     if (!next) return;

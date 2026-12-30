@@ -4,9 +4,11 @@ Return a Promise from `onClick` and the button stays pending until it
 settles, so a form cannot submit twice.
 -->
 <script lang="ts">
-  import { Button as Base } from "@ui-sdk/svelte/button";
+  import { pressable, restingAttributes, handle } from "@risinghq/ui/press";
 
-  import { omit } from "../part.ts";
+  import { draw } from "../Draw.svelte";
+  import { omit, createSignal, onCleanup } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -14,11 +16,32 @@ settles, so a form cannot submit twice.
 
   const props: ButtonProps = $props();
 
-  const rest = omit(props, "variant", "size");
+  const rest = omit(
+    props,
+    "variant",
+    "size",
+    "disabled",
+    "focusableWhenDisabled",
+    "pendingLabel",
+    "onclick",
+  );
+  const words = useWords();
+  const [pending, setPending] = createSignal(false);
+  const { press, stop } = pressable(setPending);
+  onCleanup(stop);
 </script>
 
-<Base
-  {...rest}
+<button
+  type="button"
   data-variant={props.variant === "secondary" ? undefined : props.variant}
   data-size={props.size === "md" ? undefined : props.size}
-></Base>
+  {...omit(rest, "children")}
+  {...restingAttributes(props, pending())}
+  data-slot="button"
+  onclick={(event) =>
+    press(event, {
+      disabled: props.disabled,
+      pendingLabel: props.pendingLabel ?? words.loading,
+      run: () => [handle(props.onclick, event)],
+    })}>{@render draw(rest.children)}</button
+>

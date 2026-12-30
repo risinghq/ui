@@ -170,15 +170,19 @@ export const CanvasTools = part<Div>(
 );
 
 /** Every tool the canvas allows, then the colours. */
-export function CanvasToolList() {
-  const state = useContext(BarContext)!;
-  return [
-    (state.tools ?? []).map((tool: any) =>
-      h(CanvasToolButton, { value: tool }),
-    ),
-    !state.readonly ? h(CanvasColors) : null,
-  ];
-}
+export const CanvasToolList = part<object>(
+  "CanvasToolList",
+  { props: [], booleans: [] },
+  () => {
+    const state = useContext(BarContext)!;
+    return () => [
+      (state.tools ?? []).map((tool: any) =>
+        h(CanvasToolButton, { value: tool }),
+      ),
+      !state.readonly ? h(CanvasColors) : null,
+    ];
+  },
+);
 
 export type CanvasToolButtonProps = Omit<Button, "value"> & {
   value: CanvasTool;
@@ -220,26 +224,30 @@ export const CanvasActions = part<Div>(
 );
 
 /** Every history, zoom and selection button the canvas allows. */
-export function CanvasActionList() {
-  const state = useContext(BarContext)!;
-  return [
-    !state.readonly ? [h(CanvasUndo), h(CanvasRedo)] : null,
-    h(CanvasZoomOut),
-    h(CanvasZoom),
-    h(CanvasZoomIn),
-    h(CanvasFit),
-    !state.readonly
-      ? [
-          h(CanvasFill),
-          h(CanvasFront),
-          h(CanvasBack),
-          h(CanvasDuplicate),
-          h(CanvasRemove),
-        ]
-      : null,
-    h(CanvasExport),
-  ];
-}
+export const CanvasActionList = part<object>(
+  "CanvasActionList",
+  { props: [], booleans: [] },
+  () => {
+    const state = useContext(BarContext)!;
+    return () => [
+      !state.readonly ? [h(CanvasUndo), h(CanvasRedo)] : null,
+      h(CanvasZoomOut),
+      h(CanvasZoom),
+      h(CanvasZoomIn),
+      h(CanvasFit),
+      !state.readonly
+        ? [
+            h(CanvasFill),
+            h(CanvasFront),
+            h(CanvasBack),
+            h(CanvasDuplicate),
+            h(CanvasRemove),
+          ]
+        : null,
+      h(CanvasExport),
+    ];
+  },
+);
 
 /** A button for one action. It shows `icon` unless it has children. */
 const CanvasButton = component<Button & { action: CanvasAction; icon: Child }>(

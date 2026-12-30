@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { Dialog } from "@risinghq/ui/svelte/dialog";
   import { TextField } from "@risinghq/ui/svelte/field";
-  import { Dialog } from "@risinghq/ui/svelte/overlay";
   import { PillSlider } from "@risinghq/ui/svelte/pill-slider";
 
   let isOpen = $state(false);

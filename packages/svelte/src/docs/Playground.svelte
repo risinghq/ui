@@ -42,7 +42,7 @@ A live effect beside its controls, over the code that draws it.
   >
     {@render draw(partProps.controls)}<Button
       size="sm"
-      onClick={() => partProps.onReset()}>Reset</Button
+      onclick={() => partProps.onReset()}>Reset</Button
     >
   </form>
   <div class="ui-playground-code">
@@ -50,7 +50,7 @@ A live effect beside its controls, over the code that draws it.
       <SegmentedControl
         aria-label="Language"
         options={partProps.languages}
-        value={partProps.language}
+        bind:value={() => partProps.language, () => {}}
         onValueChange={(v) => v && partProps.onLanguageChange(v)}
       ></SegmentedControl><CopyButton text={partProps.code}></CopyButton>
     </div>

@@ -53,7 +53,7 @@ import {
   bare,
   canBeBoolean,
   hasMarkup,
-  isDomName,
+  isDomProp,
   isFn,
   isPlain,
   isPrimitive,
@@ -717,7 +717,13 @@ export class Markup extends Code {
       return this.localPart(name, tag, attributes, children);
 
     const drawn: string[] = [];
-    const own = attributes.map((item) => this.prop(item, drawn)).join("");
+    const own = attributes
+      .map((item) =>
+        this.isHeld(item, name, attributes)
+          ? this.held(item)
+          : this.prop(item, drawn),
+      )
+      .join("");
     const fn = this.onlyFn(children);
     const inner =
       isFn(fn) && fn.parameters.length
@@ -726,6 +732,30 @@ export class Markup extends Code {
           ? this.body(fn.body)
           : this.children(children);
     return `<${name}${own}>${drawn.join("")}${inner}</${name}>`;
+  }
+
+  /** Whether the item is a state of one of our parts, such as `open`, that
+   * this module holds: it hears of each change in `onOpenChange`. */
+  private isHeld(
+    item: JsxAttributeLike,
+    part: string,
+    attributes: JsxAttributeLike[],
+  ): item is JsxAttribute {
+    const from = this.names.get(part)?.from ?? "";
+    if (!OUR_PART.test(from) || isJsxSpreadAttribute(item)) return false;
+    const name = this.text(item.name);
+    const change = `on${name[0]!.toUpperCase()}${name.slice(1)}Change`;
+    return attributes.some(
+      (other) => isJsxAttribute(other) && this.text(other.name) === change,
+    );
+  }
+
+  /** A plain `open={…}` lets a Svelte part move on by itself. Bound to a
+   * reader alone, the part stays where its owner holds it. */
+  private held(item: JsxAttribute): string {
+    const value = this.attribute([item], this.text(item.name));
+    const read = value ? this.print(value) : "true";
+    return ` bind:${this.text(item.name)}={() => ${read}, () => {}}`;
   }
 
   /** A component declared inside the part is a snippet that takes its props. */
@@ -779,7 +809,12 @@ export class Markup extends Code {
   private prop(item: JsxAttributeLike, drawn: string[]): string {
     if (isJsxSpreadAttribute(item)) return this.spread(item);
     const given = this.text(item.name);
-    const isDom = /^on[A-Z]/.test(given) && isDomName(item.name, this.source);
+    const isDom =
+      /^on[A-Z]/.test(given) &&
+      isDomProp(
+        this.source.checker.getContextualType(item.parent as Expression),
+        given,
+      );
     const name = isDom ? given.toLowerCase() : given;
     const value = item.initializer;
     if (!value) return name.startsWith("data-") ? ` ${name}=""` : ` ${name}`;
@@ -877,6 +912,9 @@ export class Markup extends Code {
     return this.blocks[0]!.join("");
   }
 }
+
+/** Where our own parts come from. The bare ones are those of `@ui-sdk`. */
+const OUR_PART = /^(?!.*\/bare\/)(\.|@risinghq\/ui\/solid)/;
 
 /** `parts` in `parts.Item`. */
 const firstName = (tag: Node): Node =>

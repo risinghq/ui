@@ -1,5 +1,5 @@
 import { DataTable, type Column } from "@risinghq/ui/solid/data-table";
-import { Drawer } from "@risinghq/ui/solid/overlay";
+import { Drawer } from "@risinghq/ui/solid/drawer";
 import { createSignal } from "solid-js";
 
 import { invoices, money, type Invoice } from "./invoices.ts";

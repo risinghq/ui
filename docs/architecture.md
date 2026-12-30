@@ -8,7 +8,7 @@ maps each import path to source:
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [`packages/ui`](../packages/ui)                                 | `@risinghq/ui`, `/gl`, `/fluid`, `/ascii`, `/dither`, `/engraving`, `/shot`, `/walkthrough`, `/chart`, `/cycle` | The scene runtime, the shared WebGL2 context, the scenes, the walkthrough behaviour and the chart geometry. |
 | [`packages/solid`](../packages/solid), `react`, `vue`, `svelte` | `@risinghq/ui/solid`, `/solid/<file>` and the same for React, Vue and Svelte                                    | One adapter per framework, with a component per scene.                                                      |
-| [`packages/vapor`](../packages/vapor)                           | `@risinghq/ui/vapor/button`, `/field`, `/overlay`                                                               | The button, the field parts and the dialog for apps on Vue Vapor, which needs Vue 3.6.                      |
+| [`packages/vapor`](../packages/vapor)                           | `@risinghq/ui/vapor/button`, `/field`, `/dialog`                                                                | The button, the field parts and the dialog for apps on Vue Vapor, which needs Vue 3.6.                      |
 | [`packages/theme`](../packages/theme)                           | `@risinghq/ui/theme.css`, `/theme/<file>`                                                                       | The design tokens, base element styles, component styles, Tailwind map.                                     |
 
 The package exports TypeScript and CSS source; the consumer's build compiles it.
@@ -294,10 +294,11 @@ renders them. Given a speed, it sets the time of one loop and keeps the row
 where it is. It pauses the row off screen. `MeasuredMarquee` runs on it;
 `Marquee` is CSS alone.
 
-The overlays of the Vue components run on the browser's own `<dialog>` and
-popover, without @ui-sdk. [`modal.ts`](../packages/ui/src/modal.ts) runs a
-dialog or a drawer: the browser traps the focus and closes on Escape, and the
-module adds the press outside, the held page and a way for the owner to refuse.
+The overlays run on the browser's own `<dialog>` and popover, without @ui-sdk.
+Each has a file of its own, so an app carries only those it uses.
+[`modal.ts`](../packages/ui/src/modal.ts) runs a dialog or a drawer: the browser
+traps the focus and closes on Escape, and the module adds the press outside, the
+held page and a way for the owner to refuse.
 [`popup.ts`](../packages/ui/src/popup.ts) runs a panel anchored to its trigger,
 opened by a press or by rest. [`toast.ts`](../packages/ui/src/toast.ts) holds
 the toasts and draws their region, which moves into an open modal because a
@@ -451,7 +452,7 @@ compares the markup with Solid's, and
 | [`./chart`](../packages/solid/src/chart.tsx)                               | `LineChart`, `BarChart`, `Sparkline`, `BarList`, `Tracker`, built on the geometry in [`@risinghq/ui/chart`](../packages/ui/src/chart.ts)                                                                                                                                                               |
 | [`./blocks`](../packages/solid/src/blocks.tsx)                             | `Dashboard`, `StatRow`, `SettingsPage`, `SettingsSection` (a form card), `SettingsRow`, `ListDetail` (`items`, `itemKey`, `label`, `detail`), `Hero` (`layout`), `LogoRow`, `Features` (`layout`), `Steps`, `Testimonials`, `Pricing` (`layout`), `FAQ`, `CallToAction`; a page footer is `SiteFooter` |
 | [`./comparison`](../packages/solid/src/comparison.tsx)                     | `Comparison` (`plans`, `groups`, `pick`): plans in columns and features in rows, one plan at a time on a narrow screen                                                                                                                                                                                 |
-| [`./overlay`](../packages/solid/src/overlay.tsx)                           | `Dialog`, `Drawer` (`trigger`, `title`, `description`, `actions`), `DialogClose`, `DrawerClose`, `Popover`, `Tooltip`, `HoverCard`, `Toaster` and `toast`                                                                                                                                              |
+| [`./dialog`](../packages/solid/src/dialog.tsx)                             | `Dialog` (`trigger`, `title`, `description`, `actions`), `DialogClose`; `./drawer`, `./popover`, `./tooltip`, `./hover-card` and `./toast` hold the rest                                                                                                                                               |
 | [`./menu`](../packages/solid/src/menu.tsx)                                 | `Menu` (`label`, `items` as ui-sdk `MenuData`, `onAction`)                                                                                                                                                                                                                                             |
 | [`./accordion`](../packages/solid/src/accordion.tsx)                       | `Accordion` (`items`, `icon`) and its parts `AccordionRoot`, `AccordionItem`, `AccordionHeader`, `AccordionTrigger` (`icon`), `AccordionPanel`                                                                                                                                                         |
 | [`./bare/accordion`](../packages/solid/src/bare/accordion.tsx)             | The same five parts with no look                                                                                                                                                                                                                                                                       |

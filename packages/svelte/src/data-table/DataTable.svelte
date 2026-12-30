@@ -123,7 +123,7 @@
           >{#if props.selectable}<th data-slot="table-select"
               ><Checkbox
                 aria-label={words.selectPage}
-                checked={allChecked()}
+                bind:checked={() => allChecked(), () => {}}
                 disabled={visible().length === 0}
                 onCheckedChange={(on) =>
                   toggle(visible().map(props.rowKey), on === true)}
@@ -149,7 +149,7 @@
             >{#if props.selectable}<td data-slot="table-select"
                 ><Checkbox
                   aria-label={words.selectRow(id)}
-                  checked={selected().has(id)}
+                  bind:checked={() => selected().has(id), () => {}}
                   onCheckedChange={(on) => toggle([id], on === true)}
                 ></Checkbox></td
               >{/if}{#each props.columns as column, i (column)}{#snippet content()}{#if column.cell}{@render column.cell(

@@ -24,6 +24,7 @@ import { SignatureKind, TypeFlags } from "typescript/sync";
 
 import {
   isDomName,
+  isDomProp,
   isDrawer,
   isDrawing,
   isFn,
@@ -302,11 +303,7 @@ export class Code {
     const printed = names.map((name) => {
       if (!isStringLiteral(name) || !EVENT.test(name.text))
         return this.print(name);
-      const paths = (type.getProperty(name.text)?.declarations ?? []).map(
-        ({ path }) => String(path),
-      );
-      const isDom =
-        paths.length > 0 && paths.every((p) => p.includes("@solidjs/web"));
+      const isDom = isDomProp(type, name.text);
       return JSON.stringify(isDom ? name.text.toLowerCase() : name.text);
     });
     return `${this.runtime("omit")}(${[this.print(props!), ...printed].join(", ")})`;

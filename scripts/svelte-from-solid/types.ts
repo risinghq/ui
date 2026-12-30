@@ -24,6 +24,7 @@ const ELEMENTS: Record<string, string> = {
   "JSX.AnchorHTMLAttributes": "HTMLAnchorAttributes",
   "JSX.ButtonHTMLAttributes": "HTMLButtonAttributes",
   "JSX.CanvasHTMLAttributes": "HTMLCanvasAttributes",
+  "JSX.DialogHtmlAttributes": "HTMLDialogAttributes",
   "JSX.FormHTMLAttributes": "HTMLFormAttributes",
   "JSX.InputHTMLAttributes": "HTMLInputAttributes",
   "JSX.TextareaHTMLAttributes": "HTMLTextareaAttributes",

@@ -72,7 +72,7 @@ Plans in columns and features in rows, grouped under headings.
               <Select
                 aria-label={props.pick ?? words.plan}
                 options={props.plans}
-                value={props.plans[picked()]}
+                bind:value={() => props.plans[picked()], () => {}}
                 onValueChange={(v) =>
                   setPicked(Math.max(0, props.plans.indexOf(v ?? "")))}
               ></Select>

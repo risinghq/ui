@@ -32,7 +32,7 @@
 
 <AccordionRoot
   variant={partProps.variant}
-  value={partProps.value}
+  bind:value={() => partProps.value, () => {}}
   defaultValue={partProps.defaultValue}
   onValueChange={(value) => partProps.onValueChange?.(value)}
   multiple={partProps.multiple}

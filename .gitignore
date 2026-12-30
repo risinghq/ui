@@ -3,3 +3,4 @@ dist
 .astro
 .wrangler
 packages/svelte/tests/demos
+packages/svelte/tests/scenes

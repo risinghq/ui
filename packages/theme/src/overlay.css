@@ -1,6 +1,6 @@
 /*
  * Overlays on the browser's own <dialog> and popover, which the cores in
- * packages/ui/src/{modal,popup,toast}.ts run. The sheet of each part paints it;
+ * packages/ui/src/{modal,popup}.ts run. The sheet of each part paints it;
  * this file opens, closes and places them. [data-anchored] marks a panel that
  * CSS anchors place: @ui-sdk puts [popover] on panels it places by hand.
  */
@@ -13,6 +13,7 @@
     transition:
       opacity var(--duration) var(--ease-out),
       scale var(--duration) var(--ease-out),
+      filter var(--duration) var(--ease-out),
       display var(--duration-fast) allow-discrete,
       overlay var(--duration-fast) allow-discrete;
 
@@ -69,60 +70,6 @@
     }
   }
 
-  dialog[data-slot="drawer-content"] {
-    --away: 0 100%;
-
-    position: fixed;
-    inset: auto 0 0;
-    margin: 0 auto;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    transition:
-      translate var(--duration-slow) var(--ease-out),
-      transform var(--duration-slow) var(--ease-out),
-      display var(--duration-slow) allow-discrete,
-      overlay var(--duration-slow) allow-discrete;
-
-    &[data-side="top"] {
-      --away: 0 -100%;
-
-      inset: 0 0 auto;
-    }
-
-    &:is([data-side="left"], [data-side="right"]) {
-      height: 100dvh;
-      margin: 0;
-    }
-
-    &[data-side="left"] {
-      --away: -100% 0;
-
-      inset: 0 auto 0 0;
-    }
-
-    &[data-side="right"] {
-      --away: 100% 0;
-
-      inset: 0 0 0 auto;
-    }
-
-    &:not([open], :popover-open) {
-      opacity: 1;
-      translate: var(--away);
-      transition-duration: var(--duration);
-    }
-
-    &[data-swiping] {
-      transition: none;
-    }
-
-    @starting-style {
-      &:is([open], :popover-open) {
-        translate: var(--away);
-      }
-    }
-  }
-
   [data-anchored][popover] {
     position: fixed;
     inset: auto;
@@ -152,9 +99,11 @@
     }
   }
 
-  /* Waits behind the ones on screen. */
-  [data-slot="toast"][data-limited] {
-    opacity: 0;
-    pointer-events: none;
+  /* The row of buttons at the end of the panel. */
+  [data-slot="overlay-actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
   }
 }

@@ -10,7 +10,7 @@ export * from "../src/choice.ts";
 export { DateField, DateRangeField } from "../src/date-field.ts";
 export * from "../src/disclosure.ts";
 export * from "../src/field.ts";
-export * from "../src/overlay.ts";
+export { Dialog, DialogClose } from "../src/dialog.ts";
 export * from "../src/password-field.ts";
 export { MotionToggle, SchemeToggle } from "../src/prefs.ts";
 export { prefsPrePaint } from "../../theme/src/prefs.ts";

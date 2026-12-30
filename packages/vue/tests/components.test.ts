@@ -5,10 +5,10 @@ import { renderToString } from "vue/server-renderer";
 import { ListDetail } from "../src/blocks.ts";
 import { Button } from "../src/button.ts";
 import { DataTable } from "../src/data-table.ts";
+import { Dialog } from "../src/dialog.ts";
 import { Badge, Breadcrumbs, Snippet, Stat } from "../src/elements.ts";
 import { TextField } from "../src/field.ts";
 import { OtpField } from "../src/otp-field.ts";
-import { Dialog } from "../src/overlay.ts";
 import { Pagination } from "../src/pagination.ts";
 
 const render = (view: () => VNodeChild) =>

@@ -3,8 +3,8 @@
 import { ref } from "vue";
 
 import { Button, LinkButton } from "#parts/button";
+import { Dialog } from "#parts/dialog";
 import { FormField, Input, InputGroup } from "#parts/field";
-import { Dialog } from "#parts/overlay";
 
 const name = ref("Ada");
 const error = ref<string>();

@@ -81,7 +81,6 @@ onBeforeUnmount(drop);
   <dialog
     v-if="isOnPage"
     ref="element"
-    tabindex="-1"
     v-bind="$attrs"
     data-slot="dialog-content"
     :aria-labelledby="`${id}-title`"
