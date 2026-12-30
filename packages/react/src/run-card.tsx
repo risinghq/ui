@@ -4,6 +4,7 @@
 // @risinghq/ui/layout-motion.
 
 import { layoutMotion } from "@risinghq/ui/layout-motion";
+import type { MenuEntry } from "@risinghq/ui/menu";
 import {
   activeAgent,
   glyphDots,
@@ -20,17 +21,8 @@ import {
 } from "@risinghq/ui/run-card";
 
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/button.css";
-import "@risinghq/ui/theme/menu.css";
 import "@risinghq/ui/theme/tooltip.css";
 import "@risinghq/ui/theme/run-card.css";
-import {
-  Menu,
-  MenuContent,
-  MenuItems,
-  MenuTrigger,
-  type MenuData,
-} from "@ui-sdk/react/menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import {
   useEffect,
@@ -43,6 +35,7 @@ import {
 
 import { Shimmer, Swap, SwapItem } from "./feedback.tsx";
 import { Clock, Dots, Handoff, Steps } from "./icons.tsx";
+import { Menu } from "./menu.tsx";
 import { Progress } from "./range.tsx";
 
 export type { RunAgent };
@@ -96,7 +89,7 @@ export type RunCardProps = {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** Fills a "…" menu. `onAction` receives a chosen item's value. */
-  actions?: MenuData;
+  actions?: readonly MenuEntry[];
   onAction?: (value: string) => void;
   /** Seconds between two labels on the timeline. 5 by default. */
   tick?: number;
@@ -313,14 +306,13 @@ export function RunCard({
           {Math.round(progress)}%
         </span>
         {actions && (
-          <Menu items={actions} onAction={(value) => onAction?.(value)}>
-            <MenuTrigger data-bare aria-label={words.menu}>
-              <Dots />
-            </MenuTrigger>
-            <MenuContent>
-              <MenuItems items={actions} />
-            </MenuContent>
-          </Menu>
+          <Menu
+            variant="bare"
+            aria-label={words.menu}
+            label={<Dots />}
+            items={actions}
+            onAction={onAction}
+          />
         )}
       </div>
 

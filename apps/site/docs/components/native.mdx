@@ -50,8 +50,9 @@ that was pressed: the other submit buttons fade, and none can be pressed again.
 
 `popover` on a `menu-content` or `dialog-content` part opens it from a button's
 `popovertarget`. The browser draws it in the top layer and closes it on Escape
-or an outside click. A form inside a menu, such as sign-out, adds no box. The
-page places a menu: the example uses `position-area` against its button.
+or an outside click. `data-anchored` places it against that button, and
+`data-align="start"` lines up their edges. A form inside a menu, such as
+sign-out, adds no box.
 
 <Example name="native-menu" />
 

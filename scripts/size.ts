@@ -78,6 +78,7 @@ const ENTRIES = {
   popup: "packages/ui/src/popup.ts",
   field: "packages/ui/src/field.ts",
   held: "packages/ui/src/held.ts",
+  menu: "packages/ui/src/menu.ts",
   options: "packages/ui/src/options.ts",
   panel: "packages/ui/src/panel.ts",
   swap: "packages/ui/src/swap.ts",

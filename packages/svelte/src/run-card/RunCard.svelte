@@ -13,12 +13,6 @@
     runTime,
   } from "@risinghq/ui/run-card";
   import {
-    Menu,
-    MenuTrigger,
-    MenuContent,
-    MenuItems,
-  } from "@ui-sdk/svelte/menu";
-  import {
     Tooltip,
     TooltipTrigger,
     TooltipContent,
@@ -28,6 +22,7 @@
   import { draw } from "../Draw.svelte";
   import { Swap, SwapItem, Shimmer } from "../feedback.ts";
   import { Dots, Handoff, Clock, Steps } from "../icons.ts";
+  import { Menu } from "../menu.ts";
   import {
     createSignal,
     createMemo,
@@ -41,8 +36,6 @@
   import { LABELS, type RunCardProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/button.css";
-  import "@risinghq/ui/theme/menu.css";
   import "@risinghq/ui/theme/tooltip.css";
   import "@risinghq/ui/theme/run-card.css";
 
@@ -170,12 +163,11 @@
     ></Progress><span data-slot="run-card-percent" aria-hidden="true"
       >{Math.round(partProps.progress)}%</span
     >{#if partProps.actions}{@const actions = partProps.actions!}<Menu
+        variant="bare"
+        aria-label={words().menu}
         items={actions}
         onAction={(value) => partProps.onAction?.(value)}
-        ><MenuTrigger data-bare="" aria-label={words().menu}
-          ><Dots></Dots></MenuTrigger
-        ><MenuContent><MenuItems items={actions}></MenuItems></MenuContent
-        ></Menu
+        >{#snippet label()}<Dots></Dots>{/snippet}</Menu
       >{/if}
   </div>
   <div data-slot="run-card-now">

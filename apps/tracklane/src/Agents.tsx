@@ -389,7 +389,7 @@ function AgentWindow(props: { scene: Scene; active: boolean; run: number }) {
             </>
           }
           items={skills}
-          onAction={(skill) => setDraft(`/${String(skill).toLowerCase()} `)}
+          onAction={(skill) => setDraft(`/${skill.toLowerCase()} `)}
         />
       </Composer>
     </section>
