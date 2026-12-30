@@ -23,7 +23,7 @@
   onSettled(() => {
     startShell();
     fitExamples();
-    const toc = document.querySelector<HTMLElement>(".doc-toc");
+    const toc = document.querySelector<HTMLElement>(".ui-doc-toc");
     return toc ? contents(toc) : undefined;
   });
 </script>
@@ -34,7 +34,7 @@
       ><rect x="1" y="1" width="14" height="14" rx="3"></rect></svg
     >{props.name}</Logo
   >
-  <div class="app-actions">
+  <div class="ui-app-actions">
     <Search
       items={props.search}
       emptyItems={props.suggestions}
@@ -43,7 +43,7 @@
       ></ContextSelect>{/if}<ThemeSelect></ThemeSelect><SchemeToggle
     ></SchemeToggle><MotionToggle
     ></MotionToggle>{#if props.repository}{@const href = props.repository!}<a
-        class="docs-repository"
+        class="ui-docs-repository"
         data-slot="button"
         data-size="sm"
         {href}>GitHub</a

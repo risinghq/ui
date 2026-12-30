@@ -169,7 +169,7 @@
     "pages": "bun scripts/pages.ts",
     "deploy": "bun run build && wrangler deploy",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run svelte --demos && svelte-check --tsconfig ./tsconfig.svelte.json && bun run --filter './apps/*' typecheck",
-    "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check && bun scripts/site-css.ts && bun scripts/sdk-css.ts --check && bun scripts/skill-parts.ts && bun scripts/vue-from-solid.ts --check && node scripts/svelte-from-solid.ts --check && bun scripts/vue-parts.ts && bun scripts/hidden-table.ts",
+    "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check && bun scripts/site-css.ts && bun scripts/class-names.ts && bun scripts/sdk-css.ts --check && bun scripts/skill-parts.ts && bun scripts/vue-from-solid.ts --check && node scripts/svelte-from-solid.ts --check && bun scripts/vue-parts.ts && bun scripts/hidden-table.ts",
     "sdk-css": "bun scripts/sdk-css.ts",
     "svelte": "node scripts/svelte-from-solid.ts",
     "vue": "bun scripts/vue-from-solid.ts",

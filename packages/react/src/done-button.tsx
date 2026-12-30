@@ -88,7 +88,7 @@ export function DoneButton({
       <span
         data-slot="done-button-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

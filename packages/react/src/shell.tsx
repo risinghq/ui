@@ -39,7 +39,7 @@ export function AppShell({ frame, className, ...rest }: AppShellProps) {
   return (
     <div
       {...rest}
-      className={cx("app", className)}
+      className={cx("ui-app", className)}
       data-frame={frame === "viewport" ? "viewport" : undefined}
     />
   );
@@ -53,7 +53,7 @@ export function SkipLink({
   ...rest
 }: ComponentProps<"a">) {
   return (
-    <a href="#main" {...rest} className={cx("skip-link", className)}>
+    <a href="#main" {...rest} className={cx("ui-skip-link", className)}>
       {children}
     </a>
   );
@@ -67,15 +67,15 @@ export function AppHeader({
   ...rest
 }: ComponentProps<"header">) {
   return (
-    <header {...rest} className={cx("app-header", className)}>
-      <MenuButton className="app-menu" />
+    <header {...rest} className={cx("ui-app-header", className)}>
+      <MenuButton className="ui-app-menu" />
       {children}
     </header>
   );
 }
 
 export function Logo({ className, ...rest }: ComponentProps<"a">) {
-  return <a {...rest} className={cx("app-logo", className)} />;
+  return <a {...rest} className={cx("ui-app-logo", className)} />;
 }
 
 export type SidebarProps = ComponentProps<"nav"> & {
@@ -90,11 +90,11 @@ export function Sidebar({ className, resizable, ...rest }: SidebarProps) {
       <nav
         aria-label="Main"
         {...rest}
-        className={cx("app-sidebar", className)}
+        className={cx("ui-app-sidebar", className)}
       />
       {resizable ? (
         <div
-          className="app-sidebar-handle"
+          className="ui-app-sidebar-handle"
           role="separator"
           tabIndex={0}
           aria-orientation="vertical"
@@ -151,7 +151,11 @@ export function SidebarLink({
  * They show under 48rem only. */
 export function TabBar({ className, ...rest }: ComponentProps<"nav">) {
   return (
-    <nav aria-label="Tabs" {...rest} className={cx("app-tabbar", className)} />
+    <nav
+      aria-label="Tabs"
+      {...rest}
+      className={cx("ui-app-tabbar", className)}
+    />
   );
 }
 
@@ -216,7 +220,7 @@ export function MenuButton(props: ComponentProps<"button">) {
 }
 
 export function Main({ className, ...rest }: ComponentProps<"main">) {
-  return <main id="main" {...rest} className={cx("app-main", className)} />;
+  return <main id="main" {...rest} className={cx("ui-app-main", className)} />;
 }
 
 /** The bar pinned to the top of Main. It leads with the menu button, which
@@ -227,8 +231,8 @@ export function Topbar({
   ...rest
 }: ComponentProps<"div">) {
   return (
-    <div {...rest} className={cx("app-topbar", className)}>
-      <MenuButton className="app-menu" />
+    <div {...rest} className={cx("ui-app-topbar", className)}>
+      <MenuButton className="ui-app-menu" />
       {children}
     </div>
   );
@@ -276,7 +280,7 @@ export function Panel({
   return (
     <>
       <div
-        className="app-panel-handle"
+        className="ui-app-panel-handle"
         role="separator"
         tabIndex={0}
         aria-orientation="vertical"
@@ -285,13 +289,13 @@ export function Panel({
       <aside
         aria-label="Details"
         {...rest}
-        className={cx("app-panel", className)}
+        className={cx("ui-app-panel", className)}
         data-foldable={foldable ? "" : undefined}
       >
         {onClose || foldable ? (
           <button
             type="button"
-            className="app-panel-close"
+            className="ui-app-panel-close"
             data-slot="button"
             data-variant="ghost"
             data-size="sm"
@@ -319,11 +323,11 @@ export function Panel({
 /** The marketing frame: a SiteHeader, a <main> that fills the window, and a
  * SiteFooter. Set data-context="site" on <html> beside it. */
 export function Site({ className, ...rest }: ComponentProps<"div">) {
-  return <div {...rest} className={cx("site", className)} />;
+  return <div {...rest} className={cx("ui-site", className)} />;
 }
 
 export function SiteLogo({ className, ...rest }: ComponentProps<"a">) {
-  return <a {...rest} className={cx("site-logo", className)} />;
+  return <a {...rest} className={cx("ui-site-logo", className)} />;
 }
 
 export type SiteHeaderProps = ComponentProps<"header"> & {
@@ -362,17 +366,17 @@ export function SiteHeader({
   return (
     <header
       {...rest}
-      className={cx("site-header", className)}
+      className={cx("ui-site-header", className)}
       data-scroll={scroll}
       data-drawer={drawer}
       data-position={position}
       data-align={align}
     >
       {logo}
-      {menu ? <div className="site-nav">{menu}</div> : null}
-      {links ? <ul className="site-links">{links}</ul> : null}
-      {actions ? <div className="site-actions">{actions}</div> : null}
-      {links ? <MenuButton className="site-menu" /> : null}
+      {menu ? <div className="ui-site-nav">{menu}</div> : null}
+      {links ? <ul className="ui-site-links">{links}</ul> : null}
+      {actions ? <div className="ui-site-actions">{actions}</div> : null}
+      {links ? <MenuButton className="ui-site-menu" /> : null}
     </header>
   );
 }
@@ -393,12 +397,12 @@ export function SiteFooter({
   ...rest
 }: SiteFooterProps) {
   return (
-    <footer {...rest} className={cx("site-footer", className)}>
-      <div className="footer-columns">
+    <footer {...rest} className={cx("ui-site-footer", className)}>
+      <div className="ui-footer-columns">
         {brand ? <div>{brand}</div> : null}
         {children}
       </div>
-      {bottom ? <div className="footer-bottom">{bottom}</div> : null}
+      {bottom ? <div className="ui-footer-bottom">{bottom}</div> : null}
     </footer>
   );
 }

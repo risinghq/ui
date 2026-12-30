@@ -82,7 +82,7 @@ export function ConfirmSplitButton({
       <span
         data-slot="confirm-split-button-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

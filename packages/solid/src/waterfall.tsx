@@ -109,7 +109,7 @@ export function Waterfall(props: WaterfallProps) {
           <For each={props.marks}>
             {(mark) => (
               <WaterfallMark time={mark.time}>
-                <span class="visually-hidden">{mark.label}</span>
+                <span class="ui-visually-hidden">{mark.label}</span>
               </WaterfallMark>
             )}
           </For>

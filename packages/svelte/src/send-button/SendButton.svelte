@@ -58,6 +58,6 @@
         ><Tick></Tick></span
       ></span
     ></button
-  ><span data-slot="send-button-status" role="status" class="visually-hidden"
+  ><span data-slot="send-button-status" role="status" class="ui-visually-hidden"
   ></span></span
 >

@@ -196,7 +196,7 @@ test("a docs page shows its contents column from two headings", () => {
       </DocsPage>,
     );
   const one = [{ depth: 2, slug: "a", text: "A" }];
-  expect(page(one)).not.toContain("doc-toc");
+  expect(page(one)).not.toContain("ui-doc-toc");
   const two = [...one, { depth: 3, slug: "b", text: "B" }];
   expect(page(two)).toContain('<li data-level="3"><a href="#b">B</a></li>');
 });

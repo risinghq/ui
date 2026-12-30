@@ -53,14 +53,14 @@ const columns = [
     <link rel="alternate" type="application/rss+xml" title="Tracklane Changelog" href={`${changelogHref()}rss.xml`} />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23f7f8f8'/></svg>" />
   </head>
-  <body class="site">
+  <body class="ui-site">
     <SkipLink />
     <Header path={path} client:load />
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="footer-columns">
+    <footer class="ui-site-footer">
+      <div class="ui-footer-columns">
         <a class="footer-mark" href={href.home} aria-label="Tracklane home"><Mark size={20} /></a>
         {
           columns.map((column) => (
@@ -75,7 +75,7 @@ const columns = [
           ))
         }
       </div>
-      <div class="footer-bottom">
+      <div class="ui-footer-bottom">
         <span>Tracklane is not a real company. Its site is a demo of @risinghq/ui.</span>
       </div>
     </footer>

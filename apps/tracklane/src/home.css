@@ -418,7 +418,7 @@
   margin-inline-start: auto;
 }
 
-.doc {
+.ui-doc {
   display: grid;
   justify-items: start;
   gap: var(--space-3);

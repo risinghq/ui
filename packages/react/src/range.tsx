@@ -96,7 +96,7 @@ export function Progress({
       className={className}
       data-label={hideLabel ? "hidden" : undefined}
     >
-      <ProgressLabel className={hideLabel ? "visually-hidden" : undefined}>
+      <ProgressLabel className={hideLabel ? "ui-visually-hidden" : undefined}>
         {label}
       </ProgressLabel>
       {hideLabel ? null : <ProgressValue />}

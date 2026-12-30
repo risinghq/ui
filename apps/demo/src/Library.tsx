@@ -38,7 +38,7 @@ export function Library() {
         </For>
       </div>
       <div class="library-results">
-        <p class="visually-hidden" role="status">
+        <p class="ui-visually-hidden" role="status">
           {found().length} stories
         </p>
         <ul>

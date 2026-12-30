@@ -3,7 +3,7 @@ import { WordReveal } from "@risinghq/ui/solid/motifs";
 export default function Basic() {
   return (
     <div
-      class="stack"
+      class="ui-stack"
       style={{ height: "18rem", "overflow-y": "auto" }}
       tabindex="0"
       role="region"

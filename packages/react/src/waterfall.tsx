@@ -107,7 +107,7 @@ export function Waterfall({
           )}
           {marks?.map((mark) => (
             <WaterfallMark key={mark.label} time={mark.time}>
-              <span className="visually-hidden">{mark.label}</span>
+              <span className="ui-visually-hidden">{mark.label}</span>
             </WaterfallMark>
           ))}
         </WaterfallColumnHeader>

@@ -146,7 +146,7 @@ export const ConfirmSplitButton = part<ConfirmSplitButtonProps>(
           h("span", {
             "data-slot": "confirm-split-button-status",
             role: "status",
-            class: "visually-hidden",
+            class: "ui-visually-hidden",
           }),
         ],
       );

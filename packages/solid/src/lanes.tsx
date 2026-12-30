@@ -102,7 +102,7 @@ export function Lanes(props: LanesProps) {
                     {(gap) => (
                       <li data-slot="lane-free" style={place(gap)}>
                         <span>{props.free}</span>
-                        <span class="visually-hidden">
+                        <span class="ui-visually-hidden">
                           {`${print(gap.start)}–${print(gap.end)}`}
                         </span>
                       </li>
@@ -165,7 +165,7 @@ function Item(props: {
       <span data-slot="lane-item-label">{props.item.label}</span>
       <span data-slot="lane-item-note">{props.item.note ?? props.hours}</span>
       <Show when={props.item.note}>
-        <span class="visually-hidden">{props.hours}</span>
+        <span class="ui-visually-hidden">{props.hours}</span>
       </Show>
     </Dynamic>
   );

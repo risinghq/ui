@@ -129,7 +129,7 @@ export const Waterfall = part<WaterfallProps>(
               ),
               props.marks?.map((mark) =>
                 h(WaterfallMark, { time: mark.time }, () => [
-                  h("span", { class: "visually-hidden" }, [mark.label]),
+                  h("span", { class: "ui-visually-hidden" }, [mark.label]),
                 ]),
               ),
             ]),

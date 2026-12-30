@@ -115,7 +115,7 @@ export const ProgressSlideButton = part<ProgressSlideButtonProps>(
           h("span", {
             "data-slot": "progress-slide-button-status",
             role: "status",
-            class: "visually-hidden",
+            class: "ui-visually-hidden",
           }),
         ],
       );

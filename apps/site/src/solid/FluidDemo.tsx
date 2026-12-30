@@ -7,7 +7,7 @@ export function FluidDemo() {
   const [phrase, setPhrase] = createSignal("Built once, used in Solid");
   return (
     <>
-      <div class="demo-stage">
+      <div class="ui-demo-stage">
         <Fluid
           phrase={phrase()}
           aria-label="A fluid gradient behind the phrase"

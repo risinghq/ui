@@ -123,7 +123,7 @@ export function EffectPlayground(props: { effect: EffectName; label: string }) {
     <Branch>
       <Match when={props.effect === "shot"}>
         <Shot {...options()} role="group" aria-label={props.label}>
-          <div class="stack" innerHTML={stats + table} />
+          <div class="ui-stack" innerHTML={stats + table} />
         </Shot>
       </Match>
       <Match when={props.effect !== "shot"}>

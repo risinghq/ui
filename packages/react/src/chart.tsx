@@ -303,11 +303,11 @@ function Chart({
         </div>
       </div>
       {source && <p data-slot="chart-source">{source}</p>}
-      <span className="visually-hidden" aria-live="polite">
+      <span className="ui-visually-hidden" aria-live="polite">
         {said}
       </span>
       {/* A table grows to its content past width: 1px; the div holds the clip. */}
-      <div className="visually-hidden">
+      <div className="ui-visually-hidden">
         <table>
           <caption>{name}</caption>
           <thead>

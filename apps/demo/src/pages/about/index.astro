@@ -29,7 +29,7 @@ const years = [
 >
   <section class="opening-about">
     <Ruler />
-    <div class="page" data-slot="copy" data-align="center">
+    <div class="ui-page" data-slot="copy" data-align="center">
       <span class="tag mark">About</span>
       <h1 data-slot="heading" data-size="display">Every charge has a name</h1>
       <p data-slot="lead">We find it, so that a person reading a statement knows where the money went.</p>
@@ -38,7 +38,7 @@ const years = [
   </section>
 
   <section class="wide panel cut story-panel" data-ground="pine">
-    <div class="page" data-slot="pair">
+    <div class="ui-page" data-slot="pair">
       <div><div class="figure" data-scrub><Shape of={["coin"]} sweep={0.6} cuts={56} progress={null} client:visible /></div></div>
       <Fill
         class="words"
@@ -47,15 +47,15 @@ const years = [
     </div>
   </section>
 
-  <section class="page">
-    <h2 class="visually-hidden">Tamber in numbers</h2>
+  <section class="ui-page">
+    <h2 class="ui-visually-hidden">Tamber in numbers</h2>
     <dl class="numbers">
       {facts.map(([label, value, text]) => <div class="frame"><dt class="tag">{label}</dt><dd><strong>{value}</strong>{text}</dd></div>)}
     </dl>
   </section>
 
   <section class="wash">
-    <div class="page years" data-slot="pair">
+    <div class="ui-page years" data-slot="pair">
       <h2 data-slot="heading" data-size="section">How we got here</h2>
       <ol>
         {years.map(([year, title, text]) => <li><span class="tag mark">{year}</span><div><h3 data-slot="heading" data-size="item">{title}</h3><p>{text}</p></div></li>)}

@@ -104,7 +104,7 @@ export function VoiceRecorder(props: VoiceRecorderProps): JSX.Element {
       <span
         data-slot="voice-recorder-status"
         role="status"
-        class="visually-hidden"
+        class="ui-visually-hidden"
       />
     </span>
   );

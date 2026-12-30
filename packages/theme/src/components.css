@@ -312,7 +312,7 @@
 
   /* A layout that restyles a component. It sits in this layer because a
      rising-layout rule loses to the component's own rule. */
-  .toolbar > [data-slot="input"][type="search"] {
+  .ui-toolbar > [data-slot="input"][type="search"] {
     width: min(100%, 16rem);
   }
 
@@ -1291,7 +1291,7 @@
   }
 
   /* Search: the trigger reads as a field with its shortcut. */
-  [data-slot="dialog-trigger"].search-open {
+  [data-slot="dialog-trigger"].ui-search-open {
     gap: var(--space-6);
     padding-inline: var(--space-3) var(--space-1);
     background: var(--surface-sunken);
@@ -1351,7 +1351,7 @@
 
   /* The search palette sits near the top of the viewport, the list scrolls
      inside it, and the panel has no padding of its own. */
-  [data-slot="dialog-content"].search {
+  [data-slot="dialog-content"].ui-search {
     gap: 0;
     width: min(36rem, calc(100% - 2 * var(--page-margin)));
     margin-block: 12dvh auto;
@@ -1463,7 +1463,7 @@
   }
 
   /* ThemeSelect and ContextSelect size to their option, for a header row. */
-  .prefs-select [data-slot="select-trigger"] {
+  .ui-prefs-select [data-slot="select-trigger"] {
     width: auto;
     min-width: 6.5rem;
 

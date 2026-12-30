@@ -1,4 +1,4 @@
-.space-stage {
+.ui-space-stage {
   position: fixed;
   inset: 0;
   background: black;
@@ -37,14 +37,14 @@
   }
 }
 
-body:has(> .space-view) {
+body:has(> .ui-space-view) {
   margin: 0;
   background: #f8f7f1;
   color: #202722;
   color-scheme: light;
 }
 
-.space-view {
+.ui-space-view {
   font:
     15px/1.4 "Geist",
     Arial,

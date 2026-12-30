@@ -108,7 +108,7 @@ export function VoiceRecorder({
       <span
         data-slot="voice-recorder-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

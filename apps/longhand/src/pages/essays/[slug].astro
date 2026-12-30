@@ -15,14 +15,14 @@ const next = essays[(essays.indexOf(essay) + 1) % essays.length];
 
 <Base title={`${essay.title} | Longhand`} description={essay.summary}>
   <article>
-    <header class="page article-head">
+    <header class="ui-page article-head">
       <p data-slot="eyebrow">
         {essay.topics.join(" · ")}<span>Reading time: {essay.minutes} minutes</span>
       </p>
       <h1 data-slot="heading" data-size="display">{essay.title}</h1>
     </header>
-    <div class="page">
-      <div class="essay prose">
+    <div class="ui-page">
+      <div class="essay ui-prose">
         {
           essay.body.map((line) =>
             line.startsWith("> ") ? <blockquote><p>{line.slice(2)}</p></blockquote> : <p>{line}</p>,
@@ -33,7 +33,7 @@ const next = essays[(essays.indexOf(essay) + 1) % essays.length];
   </article>
 
   <section class="after">
-    <div class="page">
+    <div class="ui-page">
       <div class="letter" data-ground="paper">
         <h2 data-slot="heading" data-size="item">Get the next one on Sunday</h2>
         <p class="serif">One email a week. Five ideas, one question, and a quote to keep.</p>
@@ -70,7 +70,7 @@ const next = essays[(essays.indexOf(essay) + 1) % essays.length];
   .after {
     padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 6rem);
 
-    & .page {
+    & .ui-page {
       display: grid;
       justify-items: start;
       gap: 2rem;

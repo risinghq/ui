@@ -46,6 +46,6 @@
   ><span
     data-slot="progress-steps-button-status"
     role="status"
-    class="visually-hidden"
+    class="ui-visually-hidden"
   ></span></span
 >

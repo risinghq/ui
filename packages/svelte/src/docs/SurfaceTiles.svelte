@@ -9,7 +9,7 @@ A tile in each surface material.
   import "@risinghq/ui/theme/docs.css";
 </script>
 
-<ul class="brand-tiles">
+<ul class="ui-brand-tiles">
   {#each BRAND_SURFACES as surface}<li data-surface={surface}>
       <code>{surface}</code>
     </li>{/each}

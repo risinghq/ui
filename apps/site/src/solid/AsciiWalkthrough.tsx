@@ -112,8 +112,8 @@ export function AsciiWalkthrough() {
   );
 
   return (
-    <div class="stack">
-      <div class="cluster">
+    <div class="ui-stack">
+      <div class="ui-cluster">
         <SegmentedControl
           aria-label="Source"
           options={["Clip", "Camera"]}

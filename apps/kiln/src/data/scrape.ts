@@ -75,7 +75,7 @@ Five releases in five days.
     label: "API docs",
     host: "example.com/docs/auth",
     html: `<main><div class="toc" role="nav">…</div>
-<article class="prose dark:prose-invert">
+<article class="ui-prose dark:prose-invert">
 <h1 id="auth">Authentication<a href="#auth">#
 </a></h1><p>Send your key in the header.</p>
 <pre><code class="hljs language-sh">

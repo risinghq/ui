@@ -105,7 +105,7 @@ export function StepNav(props: StepNavProps): JSX.Element {
           <Chevron path={RIGHT} />
         </span>
       </button>
-      <span role="status" class="visually-hidden">
+      <span role="status" class="ui-visually-hidden">
         {props.step === null ? "" : stepLabel()(props.step + 1, props.count)}
       </span>
     </span>

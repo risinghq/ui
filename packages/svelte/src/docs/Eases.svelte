@@ -11,7 +11,7 @@ A dot per easing token that crosses its track on hover or focus.
   const props: { names?: string[] } = $props();
 </script>
 
-<ul class="brand-motion" tabindex="0" aria-label="Easing curves">
+<ul class="ui-brand-motion" tabindex="0" aria-label="Easing curves">
   {#each props.names ?? BRAND_EASES as ease}<li
       style:--track-ease={`var(--${ease})`}
     >

@@ -27,17 +27,18 @@ The marketing header, first inside Site.
 
 <header
   {...omit(rest, "children")}
-  class={["site-header", props.class]}
+  class={["ui-site-header", props.class]}
   data-scroll={props.scroll}
   data-drawer={props.drawer}
   data-position={props.position}
   data-align={props.align}
 >
-  {@render draw(props.logo)}{#if props.menu}<div class="site-nav">
+  {@render draw(props.logo)}{#if props.menu}<div class="ui-site-nav">
       {@render draw(props.menu)}
-    </div>{/if}{#if props.links}<ul class="site-links">
+    </div>{/if}{#if props.links}<ul class="ui-site-links">
       {@render draw(props.links)}
-    </ul>{/if}{#if props.actions}<div class="site-actions">
+    </ul>{/if}{#if props.actions}<div class="ui-site-actions">
       {@render draw(props.actions)}
-    </div>{/if}{#if props.links}<MenuButton class="site-menu"></MenuButton>{/if}
+    </div>{/if}{#if props.links}<MenuButton class="ui-site-menu"
+    ></MenuButton>{/if}
 </header>

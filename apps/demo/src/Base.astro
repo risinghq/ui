@@ -62,7 +62,7 @@ const columns = [
     <Font cssVariable="--font-martian" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 2h12v4h-4v8H6V6H2z' fill='%23648a3a'/></svg>" />
   </head>
-  <body class="site">
+  <body class="ui-site">
     <SkipLink />
     <a class="news" href={to("/solutions/insights/")} data-ground="clay">
       <span data-ground="sand">New</span> Spending insights for every account
@@ -72,14 +72,14 @@ const columns = [
       <slot />
     </main>
     <div class="end panel" data-ground="ink">
-      <section class="page">
+      <section class="ui-page">
         <div class="coin one"><Shape of={["coin"]} cuts={32} client:visible /></div>
         <div class="coin two"><Shape of={["coin"]} cuts={32} turn={0.4} client:visible /></div>
         <Fill as="h2" text={closing} lit={lit} />
         <LinkButton variant="primary" size="lg" href={action.href}>{action.label}</LinkButton>
       </section>
-      <footer class="site-footer">
-        <div class="footer-columns">
+      <footer class="ui-site-footer">
+        <div class="ui-footer-columns">
           {
             columns.map((column) => (
               <section>
@@ -94,7 +94,7 @@ const columns = [
           }
           <div class="sign"><Letter client:visible /></div>
         </div>
-        <div class="footer-bottom">
+        <div class="ui-footer-bottom">
           <span>Tamber is not a real company. Its site is a demo of @risinghq/ui.</span>
           <a href={colophonHref}>About this demo</a>
           <MotionToggle client:load />
@@ -189,7 +189,7 @@ const columns = [
     }
   }
 
-  .site-footer {
+  .ui-site-footer {
     border: 0;
   }
 </style>

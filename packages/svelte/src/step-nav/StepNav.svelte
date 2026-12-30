@@ -87,7 +87,7 @@
         ></span
       ><Chevron path={RIGHT}></Chevron></span
     ></button
-  ><span role="status" class="visually-hidden"
+  ><span role="status" class="ui-visually-hidden"
     >{partProps.step === null
       ? ""
       : stepLabel()(partProps.step + 1, partProps.count)}</span

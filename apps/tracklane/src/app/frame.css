@@ -4,7 +4,7 @@
   color: var(--chart-2);
 }
 
-.app-topbar [data-slot="breadcrumbs"] svg {
+.ui-app-topbar [data-slot="breadcrumbs"] svg {
   display: inline;
   width: 0.875rem;
   height: 0.875rem;

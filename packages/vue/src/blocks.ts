@@ -325,7 +325,7 @@ export const Hero = component<HeroProps>(
         "data-align": align === "center" ? "center" : undefined,
         "data-layout": layout === "stack" ? undefined : layout,
       },
-      [h("div", { class: "page" }, split ? [h(Pair, () => parts)] : parts)],
+      [h("div", { class: "ui-page" }, split ? [h(Pair, () => parts)] : parts)],
     );
   },
 );
@@ -369,7 +369,7 @@ export const Features = component<FeaturesProps>(
         "data-layout": layout === "rows" ? "rows" : undefined,
       },
       [
-        h("div", { class: "page" }, [
+        h("div", { class: "ui-page" }, [
           h(SectionHeader, { title, description }),
           h("ul", { "data-slot": "features-grid" }, items.map(feature)),
         ]),
@@ -385,7 +385,7 @@ export type StepsProps = Block & { items: Step[] };
 export const Steps = component<StepsProps>(
   ({ title, description, items, ...rest }) =>
     h("section", { ...rest, "data-slot": "steps" }, [
-      h("div", { class: "page" }, [
+      h("div", { class: "ui-page" }, [
         h(SectionHeader, { title, description }),
         h(
           "ol",
@@ -426,7 +426,7 @@ const testimonial = ({ quote, name, role, avatar }: Testimonial, key: number) =>
 export const Testimonials = component<TestimonialsProps>(
   ({ title, description, items, ...rest }) =>
     h("section", { ...rest, "data-slot": "testimonials" }, [
-      h("div", { class: "page" }, [
+      h("div", { class: "ui-page" }, [
         title ? h(SectionHeader, { title, description }) : null,
         h("ul", { "data-slot": "testimonials-list" }, items.map(testimonial)),
       ]),
@@ -444,7 +444,7 @@ export type CallToActionProps = Omit<Attrs, "title"> & {
 export const CallToAction = component<CallToActionProps>(
   ({ title, lead, actions, ...rest }) =>
     h("section", { ...rest, "data-slot": "cta" }, [
-      h("div", { class: "page" }, [
+      h("div", { class: "ui-page" }, [
         h("div", { "data-slot": "cta-panel" }, [
           h(Heading, () => [title]),
           lead ? h(Lead, () => [lead]) : null,
@@ -480,7 +480,7 @@ export type LogoRowProps = Attrs & {
 export const LogoRow = component<LogoRowProps>(
   ({ label, logos = [], ...rest }, { slots }) =>
     h("section", { ...rest, "data-slot": "logo-row" }, [
-      h("div", { class: "page" }, [
+      h("div", { class: "ui-page" }, [
         label ? h("p", { "data-slot": "logo-row-label" }, [label]) : null,
         h("ul", { "data-slot": "logo-row-items" }, [
           ...logos.map((logo) =>
@@ -560,7 +560,7 @@ export const Pricing = component<PricingProps>(
         "data-layout": layout === "columns" ? "columns" : undefined,
       },
       [
-        h("div", { class: "page" }, [
+        h("div", { class: "ui-page" }, [
           title ? h(SectionHeader, { title, description }) : null,
           h(
             "ul",
@@ -580,7 +580,7 @@ export type FAQProps = Block & { items: Question[] };
 export const FAQ = component<FAQProps>(
   ({ title, description, items, ...rest }) =>
     h("section", { ...rest, "data-slot": "faq" }, [
-      h("div", { class: "page" }, [
+      h("div", { class: "ui-page" }, [
         h(SectionHeader, { title, description }),
         h(Accordion, {
           items: items.map((item, i) => ({

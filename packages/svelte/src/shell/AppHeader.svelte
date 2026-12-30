@@ -14,6 +14,6 @@ menu button that opens the sidebar on narrow screens.
   const rest = omit(props, "class", "children");
 </script>
 
-<header {...rest} class={["app-header", props.class]}>
-  <MenuButton class="app-menu"></MenuButton>{@render draw(props.children)}
+<header {...rest} class={["ui-app-header", props.class]}>
+  <MenuButton class="ui-app-menu"></MenuButton>{@render draw(props.children)}
 </header>

@@ -7,7 +7,7 @@ import { ae, web } from "./notes.ts";
 
 const film = (stage: ShotStage, label: string) => (
   <Shot stage={stage} role="img" aria-label={label}>
-    <div class="stack" innerHTML={stats + table} />
+    <div class="ui-stack" innerHTML={stats + table} />
   </Shot>
 );
 

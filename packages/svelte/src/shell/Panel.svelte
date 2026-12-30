@@ -17,7 +17,7 @@
 </script>
 
 <div
-  class="app-panel-handle"
+  class="ui-app-panel-handle"
   role="separator"
   tabindex="0"
   aria-orientation="vertical"
@@ -26,12 +26,12 @@
 <aside
   aria-label="Details"
   {...rest}
-  class={["app-panel", props.class]}
+  class={["ui-app-panel", props.class]}
   data-foldable={props.foldable ? "" : undefined}
 >
   {#if props.onClose || props.foldable}<button
       type="button"
-      class="app-panel-close"
+      class="ui-app-panel-close"
       data-slot="button"
       data-variant="ghost"
       data-size="sm"

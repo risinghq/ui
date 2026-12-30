@@ -68,7 +68,7 @@ export function Comparison(props: ComparisonProps) {
       return (
         <span data-slot="comparison-no">
           <Close />
-          <span class="visually-hidden">
+          <span class="ui-visually-hidden">
             {props.excluded ?? "Not included"}
           </span>
         </span>
@@ -76,7 +76,7 @@ export function Comparison(props: ComparisonProps) {
     return (
       <span data-slot="comparison-yes">
         {value === true ? (
-          <span class="visually-hidden">{props.included ?? "Included"}</span>
+          <span class="ui-visually-hidden">{props.included ?? "Included"}</span>
         ) : (
           <span>{value}</span>
         )}
@@ -86,7 +86,7 @@ export function Comparison(props: ComparisonProps) {
 
   return (
     <section {...rest} data-slot="comparison" class={props.class}>
-      <div class="page">
+      <div class="ui-page">
         <Show when={props.title}>
           <SectionHeader title={props.title} description={props.description} />
         </Show>

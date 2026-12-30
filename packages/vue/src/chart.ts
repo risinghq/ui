@@ -332,10 +332,10 @@ const Chart = part<LineChartProps & { kind: "line" | "bar" }>(
         props.source
           ? h("p", { "data-slot": "chart-source" }, [props.source])
           : null,
-        h("span", { class: "visually-hidden", "aria-live": "polite" }, [
+        h("span", { class: "ui-visually-hidden", "aria-live": "polite" }, [
           said(),
         ]),
-        h("div", { class: "visually-hidden" }, [
+        h("div", { class: "ui-visually-hidden" }, [
           h("table", null, [
             h("caption", null, [name()]),
             h("thead", null, [

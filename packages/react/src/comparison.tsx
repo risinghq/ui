@@ -57,13 +57,13 @@ function Cell({
     return (
       <span data-slot="comparison-no">
         <Close />
-        <span className="visually-hidden">{excluded}</span>
+        <span className="ui-visually-hidden">{excluded}</span>
       </span>
     );
   return (
     <span data-slot="comparison-yes">
       {value === true ? (
-        <span className="visually-hidden">{included}</span>
+        <span className="ui-visually-hidden">{included}</span>
       ) : (
         <span>{value}</span>
       )}
@@ -88,7 +88,7 @@ export function Comparison({
   const shown = (i: number) => (i === picked ? "" : undefined);
   return (
     <section {...rest} data-slot="comparison" className={className}>
-      <div className="page">
+      <div className="ui-page">
         {title ? (
           <SectionHeader title={title} description={description} />
         ) : null}

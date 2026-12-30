@@ -160,7 +160,7 @@ export function DataTable<Row>({
   return (
     <div data-slot="data-table">
       {search || filters || actions ? (
-        <div className="toolbar">
+        <div className="ui-toolbar">
           {search ? (
             <Input
               type="search"
@@ -174,7 +174,7 @@ export function DataTable<Row>({
             />
           ) : null}
           {filters}
-          <div className="toolbar-end">
+          <div className="ui-toolbar-end">
             {selected.size > 0 ? (
               <>
                 <span data-slot="table-count">{selected.size} selected</span>
@@ -276,10 +276,10 @@ export function DataTable<Row>({
           </tbody>
         </table>
       </div>
-      <div className="toolbar">
+      <div className="ui-toolbar">
         <span data-slot="table-count">{range}</span>
         {pageCount > 1 ? (
-          <div className="toolbar-end">
+          <div className="ui-toolbar-end">
             <Pagination
               aria-label={`${label} pages`}
               pageCount={pageCount}

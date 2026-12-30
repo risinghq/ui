@@ -24,7 +24,7 @@ const { customer, next } = Astro.props as {
 ---
 
 <Base title={`${customer.name} | Tamber`} description={customer.title}>
-  <article class="page story-page">
+  <article class="ui-page story-page">
     <header>
       <More href={customersHref}>All stories</More>
       <h1 data-slot="heading" data-size="display">{customer.title}</h1>
@@ -61,7 +61,7 @@ const { customer, next } = Astro.props as {
     </div>
   </article>
 
-  <section class="page">
+  <section class="ui-page">
     <h2 data-slot="heading" data-size="section">Read next</h2>
     <Cases of={next} />
   </section>

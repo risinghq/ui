@@ -222,7 +222,7 @@
             ></span>{/if}{/each}
       </div>
     </div>
-    <ol class="visually-hidden">
+    <ol class="ui-visually-hidden">
       {#each steps() as step (step.value)}<li>
           {`${step.label}, ${agents()[lane(step.agent)]?.label ?? ""}, ${words()[stepState(step, now())]}`}
         </li>{/each}

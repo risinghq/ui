@@ -9,8 +9,8 @@
   const rest = omit(props, "class", "end", "children");
 </script>
 
-<div {...rest} class={["toolbar", props.class]}>
-  {@render draw(props.children)}{#if props.end}<div class="toolbar-end">
+<div {...rest} class={["ui-toolbar", props.class]}>
+  {@render draw(props.children)}{#if props.end}<div class="ui-toolbar-end">
       {@render draw(props.end)}
     </div>{/if}
 </div>

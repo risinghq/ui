@@ -4,9 +4,9 @@
 
 @layer rising-layout {
   /* A column of fields with its buttons last:
-     <form class="form"> fields.. <div class="form-actions"> buttons </div> </form>
+     <form class="ui-form"> fields.. <div class="ui-form-actions"> buttons </div> </form>
      The buttons sit at the end of the row, the primary one last. */
-  .form {
+  .ui-form {
     display: grid;
     gap: var(--space-5);
     max-inline-size: 28rem;
@@ -14,7 +14,7 @@
 
   /* One field and its button. The field's rows join the row's grid, so the
      button stays beside the input whatever text runs under it. */
-  .form-row {
+  .ui-form-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--space-2);
@@ -34,7 +34,7 @@
     }
   }
 
-  .form-actions {
+  .ui-form-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -45,7 +45,7 @@
 
 /* In the components layer, where the field's own flex rule sits. */
 @layer rising-components {
-  .form-row > [data-slot="field"] {
+  .ui-form-row > [data-slot="field"] {
     display: grid;
     grid-row: span 4;
     grid-template-rows: subgrid;

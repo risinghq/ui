@@ -9,7 +9,7 @@ A sample line in each type role.
   import "@risinghq/ui/theme/docs.css";
 </script>
 
-<dl class="brand-type">
+<dl class="ui-brand-type">
   {#each BRAND_TYPE as [role, sample]}<dt>{role}</dt>
     <dd data-role={role}>{sample}</dd>{/each}
 </dl>

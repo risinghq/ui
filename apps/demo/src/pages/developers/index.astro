@@ -43,7 +43,7 @@ const slugs = ["authorization", "rewards", "insights", "disputes"];
   lit="today"
   action={{ label: "Get a test key", href: contactHref }}
 >
-  <section class="page" data-slot="pair">
+  <section class="ui-page" data-slot="pair">
     <div data-slot="copy">
       <span class="tag mark">Developers</span>
       <h1 data-slot="heading" data-size="display">One call, one clean record</h1>
@@ -59,7 +59,7 @@ const slugs = ["authorization", "rewards", "insights", "disputes"];
   </section>
 
   <section class="wash">
-    <div class="page">
+    <div class="ui-page">
       <h2 data-slot="heading" data-size="section">What comes back</h2>
       <dl class="fields">
         {fields.map(([name, type, text]) => <div><dt><code>{name}</code><span class="tag">{type}</span></dt><dd>{text}</dd></div>)}
@@ -67,7 +67,7 @@ const slugs = ["authorization", "rewards", "insights", "disputes"];
     </div>
   </section>
 
-  <section class="page" data-slot="pair" data-flip>
+  <section class="ui-page" data-slot="pair" data-flip>
     <div data-slot="copy">
       <h2 data-slot="heading" data-size="section">Told when a merchant changes</h2>
       <p data-slot="lead">Businesses move, merge and rename. We send an event, and you update the charges you already hold.</p>
@@ -75,7 +75,7 @@ const slugs = ["authorization", "rewards", "insights", "disputes"];
     <Code title="Webhook" code={event} />
   </section>
 
-  <section class="page">
+  <section class="ui-page">
     <h2 data-slot="heading" data-size="section">Pick the job you have</h2>
     <div class="jobs">
       {

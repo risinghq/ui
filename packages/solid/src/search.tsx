@@ -58,14 +58,14 @@ export function Search(props: SearchProps) {
       <Show
         when={props.trigger === "icon"}
         fallback={
-          <DialogTrigger class="search-open" shortcut="mod+k">
+          <DialogTrigger class="ui-search-open" shortcut="mod+k">
             {label()}
             <DialogShortcut />
           </DialogTrigger>
         }
       >
         <DialogTrigger
-          class="search-open"
+          class="ui-search-open"
           data-trigger="icon"
           shortcut="mod+k"
           aria-label={label()}
@@ -74,8 +74,8 @@ export function Search(props: SearchProps) {
         </DialogTrigger>
       </Show>
       <DialogBackdrop />
-      <DialogContent class="search">
-        <DialogTitle class="visually-hidden">{label()}</DialogTitle>
+      <DialogContent class="ui-search">
+        <DialogTitle class="ui-visually-hidden">{label()}</DialogTitle>
         <Command
           items={props.items}
           emptyItems={props.emptyItems}

@@ -6,13 +6,13 @@ import EntryBody from "../../EntryBody.astro";
 ---
 
 <Base title="Changelog · Tracklane" description="New features, improvements and fixes in Tracklane.">
-  <div class="page title-head">
+  <div class="ui-page title-head">
     <PageHeader title="Changelog" description="New features, improvements and fixes in Tracklane." />
   </div>
-  <div class="page changelog">
+  <div class="ui-page changelog">
     {
       changelog.map((entry) => (
-        <article class="entry">
+        <article class="ui-entry">
           <time datetime={entry.date}>{longDate(entry.date)}</time>
           <div>
             <header>

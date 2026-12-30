@@ -13,7 +13,7 @@ A section of the brand sheet: a label beside its specimens.
   const props: { title: string } & { children?: Snippet } = $props();
 </script>
 
-<section class="brand-row">
+<section class="ui-brand-row">
   <h3>{props.title}</h3>
   <div>{@render draw(props.children)}</div>
 </section>

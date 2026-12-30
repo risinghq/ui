@@ -15,7 +15,7 @@ export default function Basic() {
 
   return (
     <div
-      class="stack"
+      class="ui-stack"
       style={{ "justify-items": "center", "text-align": "center" }}
     >
       <VoiceRecorder

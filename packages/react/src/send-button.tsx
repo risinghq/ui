@@ -98,7 +98,7 @@ export function SendButton({
       <span
         data-slot="send-button-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

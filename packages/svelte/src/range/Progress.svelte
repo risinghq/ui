@@ -19,7 +19,7 @@
   value={props.value}
   class={props.class}
   data-label={props.hideLabel ? "hidden" : undefined}
-  ><ProgressLabel class={props.hideLabel ? "visually-hidden" : undefined}
+  ><ProgressLabel class={props.hideLabel ? "ui-visually-hidden" : undefined}
     >{props.label}</ProgressLabel
   >{#if !props.hideLabel}<ProgressValue></ProgressValue>{/if}<ProgressTrack
     ><ProgressIndicator></ProgressIndicator></ProgressTrack

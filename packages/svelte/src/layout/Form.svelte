@@ -12,8 +12,8 @@ A column of fields with its buttons in a row at the end.
   const rest = omit(props, "class", "actions", "children");
 </script>
 
-<form {...rest} class={["form", props.class]}>
-  {@render draw(props.children)}{#if props.actions}<div class="form-actions">
+<form {...rest} class={["ui-form", props.class]}>
+  {@render draw(props.children)}{#if props.actions}<div class="ui-form-actions">
       {@render draw(props.actions)}
     </div>{/if}
 </form>

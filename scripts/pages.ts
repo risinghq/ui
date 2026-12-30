@@ -291,15 +291,15 @@ async function checkKeyboard(page: Page): Promise<string[]> {
   const toggle = page.locator("[data-nav-toggle]:visible").first();
   if (!(await toggle.count())) return failures;
   await toggle.press("Enter");
-  const sheet = ".site-links, .app-sidebar";
-  const reach = `${sheet}, .site-header, .app-header, [data-nav-toggle]`;
+  const sheet = ".ui-site-links, .ui-app-sidebar";
+  const reach = `${sheet}, .ui-site-header, .ui-app-header, [data-nav-toggle]`;
   if (!(await isFocusIn(sheet)))
     failures.push("keyboard: opening the menu leaves focus outside it");
   for (const [end, key] of [
     ["first", "Shift+Tab"],
     ["last", "Tab"],
   ] as const) {
-    await page.locator(":is(.site-links, .app-sidebar) a")[end]().focus();
+    await page.locator(":is(.ui-site-links, .ui-app-sidebar) a")[end]().focus();
     await page.keyboard.press(key);
     const isLost = await page.evaluate(
       (within) =>
@@ -318,7 +318,7 @@ async function checkKeyboard(page: Page): Promise<string[]> {
   const isLeftOpen = await page.evaluate(() => {
     if (document.documentElement.hasAttribute("data-nav-open")) return true;
     const starts = document.querySelectorAll(
-      ".site-links, .app-sidebar, [data-nav-toggle]",
+      ".ui-site-links, .ui-app-sidebar, [data-nav-toggle]",
     );
     for (const start of starts)
       for (let at: Element | null = start; at; at = at.parentElement)
@@ -386,7 +386,7 @@ async function checkPage(
   // A component's example links to "#name" to stay on the page.
   const links = await page.$$eval("a[href]", (anchors) =>
     anchors
-      .filter((a) => !a.closest(".example-preview"))
+      .filter((a) => !a.closest(".ui-example-preview"))
       .map((a) => {
         const href = a.getAttribute("href")!;
         const id = decodeURIComponent(href.slice(1));

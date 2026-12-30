@@ -18,7 +18,7 @@ export default function States() {
 
   return (
     <div
-      class="stack"
+      class="ui-stack"
       style={{
         width: "100%",
         "--stack-gap": "0.75rem",

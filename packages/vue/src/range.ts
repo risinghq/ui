@@ -77,7 +77,7 @@ function bar({ slot, id, label, share, hideLabel, root }: Bar) {
       h(
         "span",
         {
-          class: hideLabel ? "visually-hidden" : undefined,
+          class: hideLabel ? "ui-visually-hidden" : undefined,
           "data-slot": `${slot}-label`,
           id,
         },

@@ -166,7 +166,7 @@ function NewCycle() {
           ]}
         />
       </Dialog>
-      <p class="visually-hidden" role="status">
+      <p class="ui-visually-hidden" role="status">
         {made()}
       </p>
     </>

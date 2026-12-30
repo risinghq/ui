@@ -13,6 +13,6 @@ main column runs short.
   const rest = omit(props, "class");
 </script>
 
-<div {...omit(rest, "children")} class={["split", props.class]}>
+<div {...omit(rest, "children")} class={["ui-split", props.class]}>
   {@render draw(rest.children)}
 </div>

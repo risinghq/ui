@@ -13,12 +13,12 @@
   const headings = () => props.headings ?? [];
 </script>
 
-<div class="doc-page">
-  <article class="doc">
-    <p class="doc-group">{props.group}</p>
+<div class="ui-doc-page">
+  <article class="ui-doc">
+    <p class="ui-doc-group">{props.group}</p>
     <h1>{props.title}</h1>
-    {#if props.lead}<p class="lead">{props.lead}</p>{/if}{#if props.note}<p
-        class="doc-note"
+    {#if props.lead}<p class="ui-lead">{props.lead}</p>{/if}{#if props.note}<p
+        class="ui-doc-note"
       >
         {props.note}
       </p>{/if}{@render draw(props.children)}<Pager

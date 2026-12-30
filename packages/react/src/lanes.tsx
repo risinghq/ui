@@ -105,7 +105,7 @@ export function Lanes({
                       style={place(gap)}
                     >
                       <span>{free}</span>
-                      <span className="visually-hidden">
+                      <span className="ui-visually-hidden">
                         {`${format(gap.start)}–${format(gap.end)}`}
                       </span>
                     </li>
@@ -165,7 +165,7 @@ function Item({
     <>
       <span data-slot="lane-item-label">{item.label}</span>
       <span data-slot="lane-item-note">{item.note ?? hours}</span>
-      {item.note && <span className="visually-hidden">{hours}</span>}
+      {item.note && <span className="ui-visually-hidden">{hours}</span>}
     </>
   );
 

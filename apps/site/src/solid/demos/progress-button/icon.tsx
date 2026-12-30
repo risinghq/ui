@@ -18,7 +18,7 @@ const sync = () => new Promise((resolve) => setTimeout(resolve, 3000));
 
 export default function IconDemo() {
   return (
-    <div class="cluster" style={{ "--cluster-gap": "2rem" }}>
+    <div class="ui-cluster" style={{ "--cluster-gap": "2rem" }}>
       <ProgressIconButton
         label="Download"
         busyLabel="Downloading"

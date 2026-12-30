@@ -27,10 +27,10 @@ A live effect beside its controls, over the code that draws it.
   });
 </script>
 
-<div class="playground">
-  <div class="playground-stage">{@render draw(partProps.stage)}</div>
+<div class="ui-playground">
+  <div class="ui-playground-stage">{@render draw(partProps.stage)}</div>
   <form
-    class="playground-controls"
+    class="ui-playground-controls"
     aria-label={partProps.label}
     onsubmit={(e) => e.preventDefault()}
   >
@@ -39,8 +39,8 @@ A live effect beside its controls, over the code that draws it.
       onClick={() => partProps.onReset()}>Reset</Button
     >
   </form>
-  <div class="playground-code">
-    <div class="playground-bar">
+  <div class="ui-playground-code">
+    <div class="ui-playground-bar">
       <SegmentedControl
         aria-label="Language"
         options={partProps.languages}

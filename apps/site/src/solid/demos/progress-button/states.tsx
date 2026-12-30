@@ -19,7 +19,7 @@ export default function States() {
   const [problem, setProblem] = createSignal("");
 
   return (
-    <div class="auto-grid" style={{ "--grid-min": "14rem", width: "100%" }}>
+    <div class="ui-auto-grid" style={{ "--grid-min": "14rem", width: "100%" }}>
       <ProgressButton
         align="start"
         label="Connect"
@@ -28,7 +28,7 @@ export default function States() {
         action={() => wait(3000)}
         indeterminate
       />
-      <div class="stack" style={{ "--stack-gap": "0.5rem" }}>
+      <div class="ui-stack" style={{ "--stack-gap": "0.5rem" }}>
         <ProgressButton
           align="start"
           label="Upload"

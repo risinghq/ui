@@ -11,7 +11,7 @@
 
 <div
   {...omit(rest, "children")}
-  class={["columns", props.class]}
+  class={["ui-columns", props.class]}
   data-columns={props.count === 2 ? undefined : props.count}
 >
   {@render draw(rest.children)}

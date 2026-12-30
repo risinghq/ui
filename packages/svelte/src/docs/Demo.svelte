@@ -13,7 +13,7 @@ Live components under a label bar that names them.
   const props: { title: string } & { children?: Snippet } = $props();
 </script>
 
-<section class="demo">
+<section class="ui-demo">
   <h3>{props.title}</h3>
   {@render draw(props.children)}
 </section>

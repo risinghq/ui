@@ -9,6 +9,6 @@
   const rest = omit(props, "class");
 </script>
 
-<div {...omit(rest, "children")} class={["bento", props.class]}>
+<div {...omit(rest, "children")} class={["ui-bento", props.class]}>
   {@render draw(rest.children)}
 </div>

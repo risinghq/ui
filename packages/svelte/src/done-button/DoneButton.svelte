@@ -73,6 +73,6 @@
     type="button"
     data-slot="done-button-mark"
     disabled={partProps.disabled}><Tick></Tick><span>{label()}</span></button
-  ><span data-slot="done-button-status" role="status" class="visually-hidden"
+  ><span data-slot="done-button-status" role="status" class="ui-visually-hidden"
   ></span></span
 >

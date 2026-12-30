@@ -128,7 +128,7 @@ export const ProgressIconButton = part<ProgressIconButtonProps>(
           h("span", {
             "data-slot": "progress-icon-button-status",
             role: "status",
-            class: "visually-hidden",
+            class: "ui-visually-hidden",
           }),
         ],
       );

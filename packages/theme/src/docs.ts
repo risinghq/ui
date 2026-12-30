@@ -56,7 +56,7 @@ function watch(view: HTMLElement) {
  * examples are in the document; a second call fits only new ones. */
 export function fitExamples() {
   for (const view of document.querySelectorAll<HTMLElement>(
-    ".example-viewport",
+    ".ui-example-viewport",
   ))
     watch(view);
 }

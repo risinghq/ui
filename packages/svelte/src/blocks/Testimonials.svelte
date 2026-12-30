@@ -18,7 +18,7 @@ Quotes from customers in a wall of cards.
   data-slot="testimonials"
   class={props.class}
 >
-  <div class="page">
+  <div class="ui-page">
     {#if props.title}<SectionHeader
         title={props.title}
         description={props.description}

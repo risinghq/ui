@@ -36,7 +36,7 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
   closing={solution.closing}
   lit={solution.closing.split(". ").at(-1)}
 >
-  <section class="page opening-use" data-slot="pair">
+  <section class="ui-page opening-use" data-slot="pair">
     <div data-slot="copy">
       <div class="kicker">
         <Glyph slug={solution.slug} ground={solution.ground} />
@@ -51,11 +51,11 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
 
   <Logos />
 
-  <section class="page statement" data-slot="copy" data-align="center">
+  <section class="ui-page statement" data-slot="copy" data-align="center">
     <Fill text={solution.statement} class="words" />
   </section>
 
-  <section class="page">
+  <section class="ui-page">
     <Cards
       slug={solution.slug}
       title={isUse ? "One record, every field you need" : `What ${solution.name.toLowerCase()} build with it`}
@@ -64,19 +64,19 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
     />
   </section>
 
-  <section class="page">
+  <section class="ui-page">
     <Stories of={[lead.slug, second.slug]} client:visible />
   </section>
 
   <section class="wide panel cut ways-panel" data-ground="bark">
-    <div class="page" data-slot="copy" data-align="center">
+    <div class="ui-page" data-slot="copy" data-align="center">
       <h2 data-slot="heading" data-size="section">See the data. <em>Follow the steps.</em></h2>
       <Ways slug={solution.slug} client:visible />
     </div>
   </section>
 
   <section class="wash">
-    <div class="page pair" data-slot="pair">
+    <div class="ui-page pair" data-slot="pair">
       <div data-slot="copy">
         <span class="tag">{isUse ? "Industries" : "Use cases"}</span>
         <h2 data-slot="heading" data-size="section">{isUse ? "Built for the teams that issue cards" : "Start with the job you have today"}</h2>
@@ -96,7 +96,7 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
     </div>
   </section>
 
-  <section class="page">
+  <section class="ui-page">
     <div data-slot="copy" data-align="center">
       <h2 data-slot="heading" data-size="section">What changed for our customers</h2>
       <More href={customersHref}>See all stories</More>
@@ -104,7 +104,7 @@ const second = customers.filter((c) => c !== lead)[isUse ? 2 : 4];
     <Cases of={[lead.slug, second.slug]} />
   </section>
 
-  <section class="page">
+  <section class="ui-page">
     <h2 data-slot="heading" data-size="section">Do more with the same record</h2>
     <div class="next">
       {

@@ -49,7 +49,7 @@ The section that opens a landing page.
     ? props.layout
     : undefined}
 >
-  <div class="page">
+  <div class="ui-page">
     {#if split()}<Pair
         >{@render copy()}<Media>{@render draw(props.media)}</Media></Pair
       >{:else}{@render copy()}{#if props.media}<Media

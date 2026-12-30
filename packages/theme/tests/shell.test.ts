@@ -35,7 +35,7 @@ it.each(FRAMEWORKS)(
       );
     const width = () =>
       page
-        .locator(".app-sidebar")
+        .locator(".ui-app-sidebar")
         .evaluate((el) => (el as HTMLElement).offsetWidth);
     const start = await width();
     await expect.poll(range).toEqual([192, start, 384]);
@@ -59,7 +59,7 @@ it.each(FRAMEWORKS)(
     await page.setContent(`<style>${files.css}</style><div id="root"></div>`);
     await page.addScriptTag({ content: files.js });
     const button = page.getByRole("button", { name: "Settings" });
-    const panel = page.locator(".app-panel");
+    const panel = page.locator(".ui-app-panel");
     const isFocused = (el: Element) => el === document.activeElement;
 
     await expect.poll(() => button.getAttribute("aria-expanded")).toBe("false");

@@ -14,7 +14,7 @@ Customer or partner logos, muted, in one wrapping row. Its children are `<li>`s 
 </script>
 
 <section {...rest} data-slot="logo-row" class={props.class}>
-  <div class="page">
+  <div class="ui-page">
     {#if props.label}<p data-slot="logo-row-label">
         {@render draw(props.label)}
       </p>{/if}

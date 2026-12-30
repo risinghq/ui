@@ -19,7 +19,7 @@ const STEP = 16;
 // document, such as an embedded example, shares the page's sessionStorage, so
 // it neither saves nor reads the position.
 function saveSidebarScroll() {
-  const sidebar = document.querySelector(".app-sidebar");
+  const sidebar = document.querySelector(".ui-app-sidebar");
   if (!sidebar || self !== top) return;
   try {
     sessionStorage.setItem("nav-scroll", String(sidebar.scrollTop));
@@ -27,7 +27,7 @@ function saveSidebarScroll() {
 }
 
 function restoreSidebarScroll() {
-  const sidebar = document.querySelector<HTMLElement>(".app-sidebar");
+  const sidebar = document.querySelector<HTMLElement>(".ui-app-sidebar");
   if (!sidebar || sidebar.hasAttribute("data-scroll-restored")) return;
   sidebar.setAttribute("data-scroll-restored", "");
   try {
@@ -98,9 +98,10 @@ function unfence() {
 function openSheet(toggle: HTMLElement) {
   opener = toggle;
   setOpen(true);
-  const bar = toggle.closest(".site-header, .app-header") ?? toggle;
+  const bar = toggle.closest(".ui-site-header, .ui-app-header") ?? toggle;
   const sheet =
-    bar.querySelector(".site-links") ?? document.querySelector(".app-sidebar");
+    bar.querySelector(".ui-site-links") ??
+    document.querySelector(".ui-app-sidebar");
   if (!sheet) return;
   fence(bar.contains(sheet) ? [bar] : [bar, sheet]);
   const start =
@@ -136,7 +137,7 @@ type Edge = {
 
 const EDGES: Edge[] = [
   {
-    handle: ".app-panel-handle",
+    handle: ".ui-app-panel-handle",
     property: "--panel-width",
     min: "--panel-min",
     max: "--panel-max",
@@ -146,7 +147,7 @@ const EDGES: Edge[] = [
     grow: "ArrowLeft",
   },
   {
-    handle: ".app-sidebar-handle",
+    handle: ".ui-app-sidebar-handle",
     property: "--sidebar-width",
     min: "--sidebar-min",
     max: "--sidebar-max",
@@ -210,7 +211,7 @@ function saveWidth(edge: Edge, pane: HTMLElement) {
 }
 
 const foldable = () =>
-  document.querySelector<HTMLElement>(".app-panel[data-foldable]");
+  document.querySelector<HTMLElement>(".ui-app-panel[data-foldable]");
 /** From here the panel sits beside the main column; under it, it covers it. */
 const BESIDE = "(min-width: 64rem)";
 const shown = (panel: HTMLElement) =>
@@ -221,7 +222,7 @@ function describePanel() {
   if (!panel) return;
   const expanded = String(shown(panel));
   for (const toggle of document.querySelectorAll(
-    "[data-panel-toggle]:not(.app-panel *)",
+    "[data-panel-toggle]:not(.ui-app-panel *)",
   ))
     toggle.setAttribute("aria-expanded", expanded);
 }
@@ -234,7 +235,7 @@ function setPanel(panel: HTMLElement, open: boolean) {
   describeAll();
   if (!open) {
     document
-      .querySelector<HTMLElement>("[data-panel-toggle]:not(.app-panel *)")
+      .querySelector<HTMLElement>("[data-panel-toggle]:not(.ui-app-panel *)")
       ?.focus();
   } else if (!matchMedia(BESIDE).matches) {
     panel.querySelector<HTMLElement>("[data-panel-toggle]")?.focus();
@@ -264,8 +265,8 @@ function onClick(e: MouseEvent) {
     setCollapsed(!root().hasAttribute(COLLAPSED));
   } else if (
     root().hasAttribute(OPEN) &&
-    (target.classList.contains("app") ||
-      target.closest(".app-sidebar a, .site-links a"))
+    (target.classList.contains("ui-app") ||
+      target.closest(".ui-app-sidebar a, .ui-site-links a"))
   ) {
     setOpen(false);
   }
@@ -322,7 +323,7 @@ function onWide(e: MediaQueryListEvent) {
 }
 
 const HIDDEN = "data-header-hidden";
-const HIDE_HEADER = '.site-header[data-scroll~="hide"]';
+const HIDE_HEADER = '.ui-site-header[data-scroll~="hide"]';
 /** Scroll smaller than this, in pixels, leaves the header as it is. */
 const SCROLL_SLACK = 4;
 let lastY = 0;

@@ -14,7 +14,7 @@ main > section {
   padding-block: clamp(4rem, 9vw, 8rem);
 }
 
-.site-nav {
+.ui-site-nav {
   margin-inline-start: auto;
 }
 

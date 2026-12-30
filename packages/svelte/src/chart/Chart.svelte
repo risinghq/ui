@@ -180,8 +180,8 @@
   </div>
   {#if props.source}<p data-slot="chart-source">
       {@render draw(props.source)}
-    </p>{/if}<span class="visually-hidden" aria-live="polite">{said()}</span>
-  <div class="visually-hidden">
+    </p>{/if}<span class="ui-visually-hidden" aria-live="polite">{said()}</span>
+  <div class="ui-visually-hidden">
     <table>
       <caption>{name()}</caption><thead
         ><tr

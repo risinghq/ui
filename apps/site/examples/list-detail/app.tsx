@@ -50,7 +50,7 @@ const CUSTOMERS: Customer[] = [
 ];
 
 const detail = (c: Customer) => (
-  <div class="stack">
+  <div class="ui-stack">
     <SectionHeader
       title={c.name}
       description={c.email}

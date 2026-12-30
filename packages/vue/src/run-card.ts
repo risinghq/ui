@@ -429,7 +429,7 @@ export const RunCard = part<RunCardProps>(
                 ],
               ),
             ]),
-            h("ol", { class: "visually-hidden" }, [
+            h("ol", { class: "ui-visually-hidden" }, [
               steps().map((step) =>
                 h("li", { key: step.value }, [
                   `${step.label}, ${agents()[lane(step.agent)]?.label ?? ""}, ${words()[stepState(step, now())]}`,

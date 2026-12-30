@@ -6,7 +6,7 @@ export default function FluidDemo() {
   const [phrase, setPhrase] = useState("Built once, used in React");
   return (
     <>
-      <div className="demo-stage">
+      <div className="ui-demo-stage">
         <Fluid
           phrase={phrase}
           aria-label="A fluid gradient behind the phrase"

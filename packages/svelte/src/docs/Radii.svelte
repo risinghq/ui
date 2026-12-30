@@ -9,7 +9,7 @@ A tile in each component radius.
   import "@risinghq/ui/theme/docs.css";
 </script>
 
-<ul class="brand-tiles">
+<ul class="ui-brand-tiles">
   {#each BRAND_RADII as radius}<li style:--tile-radius={`var(--${radius})`}>
       <code>{radius}</code>
     </li>{/each}

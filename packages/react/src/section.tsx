@@ -13,7 +13,7 @@ export type SectionProps = ComponentProps<"section"> & {
 export function Section({ width, children, ...rest }: SectionProps) {
   return (
     <section {...rest} data-slot="section">
-      <div className="page" data-width={width}>
+      <div className="ui-page" data-width={width}>
         {children}
       </div>
     </section>

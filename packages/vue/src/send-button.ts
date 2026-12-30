@@ -139,7 +139,7 @@ export const SendButton = part<SendButtonProps>(
           h("span", {
             "data-slot": "send-button-status",
             role: "status",
-            class: "visually-hidden",
+            class: "ui-visually-hidden",
           }),
         ],
       );

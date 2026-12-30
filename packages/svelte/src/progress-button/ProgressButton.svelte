@@ -54,6 +54,6 @@
   ><span
     data-slot="progress-button-status"
     role="status"
-    class="visually-hidden"
+    class="ui-visually-hidden"
   ></span></span
 >

@@ -106,7 +106,7 @@ export function StepNav({
           <Chevron path={RIGHT} />
         </span>
       </button>
-      <span role="status" className="visually-hidden">
+      <span role="status" className="ui-visually-hidden">
         {step === null ? "" : stepLabel(step + 1, count)}
       </span>
     </span>

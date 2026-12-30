@@ -15,7 +15,7 @@ export default function States() {
   const [problem, setProblem] = createSignal("");
 
   return (
-    <div class="auto-grid" style={{ "--grid-min": "16rem", width: "100%" }}>
+    <div class="ui-auto-grid" style={{ "--grid-min": "16rem", width: "100%" }}>
       <ConfirmButton
         align="start"
         label="Delete"
@@ -26,7 +26,7 @@ export default function States() {
         doneLabel="Deleted"
         action={() => wait(1200)}
       />
-      <div class="stack" style={{ "--stack-gap": "0.5rem" }}>
+      <div class="ui-stack" style={{ "--stack-gap": "0.5rem" }}>
         <ConfirmButton
           align="start"
           label="Renew"

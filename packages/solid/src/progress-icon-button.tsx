@@ -70,7 +70,7 @@ export function ProgressIconButton(
       <span
         data-slot="progress-icon-button-status"
         role="status"
-        class="visually-hidden"
+        class="ui-visually-hidden"
       />
     </span>
   );

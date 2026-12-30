@@ -107,6 +107,9 @@
         ></path></svg
       ><span>{doneLabel()}</span></span
     ></span
-  ><span data-slot="confirm-button-status" role="status" class="visually-hidden"
+  ><span
+    data-slot="confirm-button-status"
+    role="status"
+    class="ui-visually-hidden"
   ></span></span
 >

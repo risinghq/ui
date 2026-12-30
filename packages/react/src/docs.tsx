@@ -61,7 +61,7 @@ export function DocsHeader({
   useEffect(() => {
     startShell();
     fitExamples();
-    const toc = document.querySelector<HTMLElement>(".doc-toc");
+    const toc = document.querySelector<HTMLElement>(".ui-doc-toc");
     return toc ? contents(toc) : undefined;
   }, []);
   return (
@@ -72,7 +72,7 @@ export function DocsHeader({
         </svg>
         {name}
       </Logo>
-      <div className="app-actions">
+      <div className="ui-app-actions">
         <Search
           items={search}
           emptyItems={suggestions}
@@ -84,7 +84,7 @@ export function DocsHeader({
         <MotionToggle />
         {repository ? (
           <a
-            className="docs-repository"
+            className="ui-docs-repository"
             data-slot="button"
             data-size="sm"
             href={repository}
@@ -149,12 +149,12 @@ export function DocsPage({
   children,
 }: DocsPageProps) {
   return (
-    <div className="doc-page">
-      <article className="doc">
-        <p className="doc-group">{group}</p>
+    <div className="ui-doc-page">
+      <article className="ui-doc">
+        <p className="ui-doc-group">{group}</p>
         <h1>{title}</h1>
-        {lead ? <p className="lead">{lead}</p> : null}
-        {note ? <p className="doc-note">{note}</p> : null}
+        {lead ? <p className="ui-lead">{lead}</p> : null}
+        {note ? <p className="ui-doc-note">{note}</p> : null}
         {children}
         <Pager prev={prev} next={next} />
       </article>
@@ -165,7 +165,7 @@ export function DocsPage({
 
 function Pager({ prev, next }: { prev?: DocsLink; next?: DocsLink }) {
   return (
-    <nav className="doc-pager" aria-label="Previous and next page">
+    <nav className="ui-doc-pager" aria-label="Previous and next page">
       {prev ? (
         <a href={prev.href} rel="prev">
           <small>Previous</small>
@@ -188,7 +188,7 @@ function Pager({ prev, next }: { prev?: DocsLink; next?: DocsLink }) {
 function Toc({ headings }: { headings: DocsHeading[] }) {
   return (
     <Contents
-      className="doc-toc"
+      className="ui-doc-toc"
       items={headings.map((h) => ({
         href: `#${h.slug}`,
         label: h.text,
@@ -209,7 +209,7 @@ export type LinkCard = {
 /** Linked cards in one ruled panel; a short last row stretches to fill. */
 export function LinkCards({ items }: { items: LinkCard[] }) {
   return (
-    <ul className="link-cards">
+    <ul className="ui-link-cards">
       {items.map((card) => (
         <li key={card.href}>
           <a href={card.href}>
@@ -242,25 +242,25 @@ export type ExampleProps = {
 /** A live preview over the source that draws it. */
 export function Example({ code, file, html, src, title }: ExampleProps) {
   return (
-    <div className="example">
+    <div className="ui-example">
       {html ? (
         <div
-          className="example-preview"
+          className="ui-example-preview"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
         <>
-          <div className="example-bar">
+          <div className="ui-example-bar">
             <span>{src}</span>
             <a href={src}>Open full page</a>
           </div>
-          <div className="example-viewport">
+          <div className="ui-example-viewport">
             {/* The frame shows a page of the same site, whose module scripts
                 and stored shell state need its own origin; a sandbox with
                 scripts and same-origin adds no protection. */}
             {/* oxlint-disable-next-line react/iframe-missing-sandbox */}
             <iframe
-              className="example-frame"
+              className="ui-example-frame"
               src={src}
               title={title}
               loading="lazy"
@@ -269,7 +269,7 @@ export function Example({ code, file, html, src, title }: ExampleProps) {
         </>
       )}
       <details
-        className="example-code"
+        className="ui-example-code"
         open={code.split("\n").length <= OPEN_LINES}
       >
         <summary>
@@ -292,7 +292,7 @@ export function Demo({
   children?: ReactNode;
 }) {
   return (
-    <section className="demo">
+    <section className="ui-demo">
       <h3>{title}</h3>
       {children}
     </section>
@@ -343,10 +343,10 @@ export function Playground({
   onLanguageChange,
 }: PlaygroundProps) {
   return (
-    <div className="playground">
-      <div className="playground-stage">{stage}</div>
+    <div className="ui-playground">
+      <div className="ui-playground-stage">{stage}</div>
       <form
-        className="playground-controls"
+        className="ui-playground-controls"
         aria-label={label}
         onSubmit={(e) => e.preventDefault()}
       >
@@ -355,8 +355,8 @@ export function Playground({
           Reset
         </Button>
       </form>
-      <div className="playground-code">
-        <div className="playground-bar">
+      <div className="ui-playground-code">
+        <div className="ui-playground-bar">
           <SegmentedControl
             aria-label="Language"
             options={languages}
@@ -422,7 +422,7 @@ const swatch = (value: string) => ({ "--swatch": value }) as CSSProperties;
 /** A section of the brand sheet: a label beside its specimens. */
 function BrandRow({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="brand-row">
+    <section className="ui-brand-row">
       <h3>{title}</h3>
       <div>{children}</div>
     </section>
@@ -436,7 +436,7 @@ function BrandRow({ title, children }: { title: string; children: ReactNode }) {
  */
 export function BrandSheet() {
   return (
-    <div className="brand-sheet">
+    <div className="ui-brand-sheet">
       <BrandRow title="Colour">
         <Swatches roles={BRAND_ROLES} />
         <Scales />
@@ -451,8 +451,8 @@ export function BrandSheet() {
         <SurfaceTiles />
       </BrandRow>
       <BrandRow title="Controls">
-        <div className="brand-controls" inert>
-          <div className="cluster">
+        <div className="ui-brand-controls" inert>
+          <div className="ui-cluster">
             <button data-slot="button" data-variant="primary">
               Save
             </button>
@@ -467,7 +467,7 @@ export function BrandSheet() {
               Delete
             </button>
           </div>
-          <div className="cluster">
+          <div className="ui-cluster">
             <button data-slot="button" data-size="sm">
               Small
             </button>
@@ -476,7 +476,7 @@ export function BrandSheet() {
               Large
             </button>
           </div>
-          <div className="cluster">
+          <div className="ui-cluster">
             <input data-slot="input" placeholder="Search invoices" />
             <span data-slot="checkbox" data-checked="">
               <span data-slot="checkbox-indicator" data-checked="" />
@@ -492,11 +492,11 @@ export function BrandSheet() {
             <button data-slot="tabs-tab">Activity</button>
             <button data-slot="tabs-tab">Settings</button>
           </div>
-          <ul className="brand-nav">
+          <ul className="ui-brand-nav">
             <li aria-current="page">Invoices</li>
             <li>Customers</li>
           </ul>
-          <div className="cluster">
+          <div className="ui-cluster">
             <span data-slot="badge">Draft</span>
             <span data-slot="badge" data-tone="accent">
               New
@@ -526,7 +526,7 @@ export function BrandSheet() {
 /** The accent, neutral and chart scales, one swatch per step. */
 export function Scales() {
   return BRAND_SCALES.map(([name, steps]) => (
-    <ol key={name} className="brand-scale" aria-label={`${name} scale`}>
+    <ol key={name} className="ui-brand-scale" aria-label={`${name} scale`}>
       {Array.from({ length: steps }, (_, i) => i + 1).map((step) => (
         <li key={step} style={swatch(`var(--${name}-${step})`)}>
           <code>{step}</code>
@@ -539,7 +539,7 @@ export function Scales() {
 /** A sample line in each type role. */
 export function TypeRoles() {
   return (
-    <dl className="brand-type">
+    <dl className="ui-brand-type">
       {BRAND_TYPE.map(([role, sample]) => (
         <Fragment key={role}>
           <dt>{role}</dt>
@@ -553,7 +553,7 @@ export function TypeRoles() {
 /** A tile in each component radius. */
 export function Radii() {
   return (
-    <ul className="brand-tiles">
+    <ul className="ui-brand-tiles">
       {BRAND_RADII.map((radius) => (
         <li
           key={radius}
@@ -569,7 +569,7 @@ export function Radii() {
 /** A tile in each surface material. */
 export function SurfaceTiles() {
   return (
-    <ul className="brand-tiles">
+    <ul className="ui-brand-tiles">
       {BRAND_SURFACES.map((surface) => (
         <li key={surface} data-surface={surface}>
           <code>{surface}</code>
@@ -582,7 +582,7 @@ export function SurfaceTiles() {
 /** A dot per easing token that crosses its track on hover or focus. */
 export function Eases({ names = BRAND_EASES }: { names?: string[] }) {
   return (
-    <ul className="brand-motion" tabIndex={0} aria-label="Easing curves">
+    <ul className="ui-brand-motion" tabIndex={0} aria-label="Easing curves">
       {names.map((ease) => (
         <li
           key={ease}
@@ -598,7 +598,7 @@ export function Eases({ names = BRAND_EASES }: { names?: string[] }) {
 /** A bar per spacing step. */
 export function SpaceSteps() {
   return (
-    <ul className="brand-space">
+    <ul className="ui-brand-space">
       {BRAND_SPACE.map((step) => (
         <li
           key={step}
@@ -614,7 +614,7 @@ export function SpaceSteps() {
 /** Colour roles as swatches, each painted from its custom property. */
 export function Swatches({ roles }: { roles: string[] }) {
   return (
-    <ul className="swatches">
+    <ul className="ui-swatches">
       {roles.map((role) => (
         <li
           key={role}

@@ -293,11 +293,11 @@ function Chart(props: LineChartProps & { kind: "line" | "bar" }) {
       <Show when={props.source}>
         <p data-slot="chart-source">{props.source}</p>
       </Show>
-      <span class="visually-hidden" aria-live="polite">
+      <span class="ui-visually-hidden" aria-live="polite">
         {said()}
       </span>
       {/* A table grows to its content past width: 1px; the div holds the clip. */}
-      <div class="visually-hidden">
+      <div class="ui-visually-hidden">
         <table>
           <caption>{name()}</caption>
           <thead>

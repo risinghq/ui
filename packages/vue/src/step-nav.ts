@@ -142,7 +142,7 @@ export const StepNav = part<StepNavProps>(
               ]),
             ],
           ),
-          h("span", { role: "status", class: "visually-hidden" }, [
+          h("span", { role: "status", class: "ui-visually-hidden" }, [
             props.step === null ? "" : stepLabel()(props.step + 1, props.count),
           ]),
         ],

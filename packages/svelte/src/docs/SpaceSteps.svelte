@@ -9,7 +9,7 @@ A bar per spacing step.
   import "@risinghq/ui/theme/docs.css";
 </script>
 
-<ul class="brand-space">
+<ul class="ui-brand-space">
   {#each BRAND_SPACE as step}<li style:--step={`var(--space-${step})`}>
       <code>{step}</code>
     </li>{/each}

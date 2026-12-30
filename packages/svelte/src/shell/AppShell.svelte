@@ -15,7 +15,7 @@ The application frame: a Sidebar, a Main and an optional Panel.
 
 <div
   {...omit(rest, "children")}
-  class={["app", props.class]}
+  class={["ui-app", props.class]}
   data-frame={props.frame === "viewport" ? "viewport" : undefined}
 >
   {@render draw(rest.children)}

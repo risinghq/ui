@@ -185,7 +185,7 @@ export function Workspace() {
           </span>
         </span>
       </div>
-      <div class="doc">
+      <div class="ui-doc">
         <span class="doc-icon">
           <Icon icon={Route} />
         </span>

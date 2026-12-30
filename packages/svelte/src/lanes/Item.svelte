@@ -23,6 +23,6 @@
   style:--lane-done={props.done}
   ><span data-slot="lane-item-label">{props.item.label}</span><span
     data-slot="lane-item-note">{props.item.note ?? props.hours}</span
-  >{#if props.item.note}<span class="visually-hidden">{props.hours}</span
+  >{#if props.item.note}<span class="ui-visually-hidden">{props.hours}</span
     >{/if}</svelte:element
 >

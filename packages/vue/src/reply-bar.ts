@@ -121,7 +121,7 @@ export const ReplyBar = part<ReplyBarProps>(
           h("span", {
             "data-slot": "reply-bar-status",
             role: "status",
-            class: "visually-hidden",
+            class: "ui-visually-hidden",
           }),
         ],
       );

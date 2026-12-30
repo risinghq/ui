@@ -191,7 +191,7 @@
   }
 }
 
-.site-footer {
+.ui-site-footer {
   background: var(--surface-sunken);
 
   & h2 {

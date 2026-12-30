@@ -7,14 +7,14 @@ import Cover from "../../parts/Cover.astro";
 
 <Base title="Books | Longhand" description="Two short books about thinking on paper and editing your ideas.">
   <section class="head">
-    <div class="page" data-slot="copy">
+    <div class="ui-page" data-slot="copy">
       <p data-slot="eyebrow">Books</p>
       <h1 data-slot="heading" data-size="display">Books</h1>
       <p data-slot="lead">Short books you can finish on a weekend and use on Monday.</p>
     </div>
   </section>
   <section class="shelf">
-    <div class="page">
+    <div class="ui-page">
       {
         books.map((book) => (
           <article data-ground="paper">
@@ -40,7 +40,7 @@ import Cover from "../../parts/Cover.astro";
   .shelf {
     padding-bottom: clamp(4rem, 8vw, 6rem);
 
-    & .page {
+    & .ui-page {
       display: grid;
       gap: 1.5rem;
 

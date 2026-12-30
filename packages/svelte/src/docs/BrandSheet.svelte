@@ -19,15 +19,15 @@ project that mounts it shows its own tokens.
   import "@risinghq/ui/theme/docs.css";
 </script>
 
-<div class="brand-sheet">
+<div class="ui-brand-sheet">
   <BrandRow title="Colour"
     ><Swatches roles={BRAND_ROLES}></Swatches><Scales></Scales></BrandRow
   ><BrandRow title="Type"><TypeRoles></TypeRoles></BrandRow><BrandRow
     title="Shape"><Radii></Radii></BrandRow
   ><BrandRow title="Surfaces"><SurfaceTiles></SurfaceTiles></BrandRow><BrandRow
     title="Controls"
-    ><div class="brand-controls" inert>
-      <div class="cluster">
+    ><div class="ui-brand-controls" inert>
+      <div class="ui-cluster">
         <button data-slot="button" data-variant="primary">Save</button><button
           data-slot="button">Cancel</button
         ><button data-slot="button" data-variant="outline">Export</button
@@ -36,12 +36,12 @@ project that mounts it shows its own tokens.
           data-variant="danger">Delete</button
         >
       </div>
-      <div class="cluster">
+      <div class="ui-cluster">
         <button data-slot="button" data-size="sm">Small</button><button
           data-slot="button">Default</button
         ><button data-slot="button" data-size="lg">Large</button>
       </div>
-      <div class="cluster">
+      <div class="ui-cluster">
         <input data-slot="input" placeholder="Search invoices" /><span
           data-slot="checkbox"
           data-checked=""
@@ -55,11 +55,11 @@ project that mounts it shows its own tokens.
           data-slot="tabs-tab">Activity</button
         ><button data-slot="tabs-tab">Settings</button>
       </div>
-      <ul class="brand-nav">
+      <ul class="ui-brand-nav">
         <li aria-current="page">Invoices</li>
         <li>Customers</li>
       </ul>
-      <div class="cluster">
+      <div class="ui-cluster">
         <span data-slot="badge">Draft</span><span
           data-slot="badge"
           data-tone="accent">New</span

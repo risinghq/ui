@@ -75,7 +75,7 @@ export const Search = stateful<SearchProps>("Search", (props) => {
       "button",
       {
         type: "button",
-        class: "search-open",
+        class: "ui-search-open",
         "data-slot": "dialog-trigger",
         "aria-haspopup": "dialog",
         ...openState(open.value),
@@ -132,7 +132,7 @@ export const Search = stateful<SearchProps>("Search", (props) => {
       button,
       renderWindow(
         {
-          class: "search",
+          class: "ui-search",
           "data-slot": "dialog-content",
           "aria-label": label,
         },

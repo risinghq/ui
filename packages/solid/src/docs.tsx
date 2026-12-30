@@ -50,7 +50,7 @@ export function DocsHeader(props: DocsHeaderProps) {
   onSettled(() => {
     startShell();
     fitExamples();
-    const toc = document.querySelector<HTMLElement>(".doc-toc");
+    const toc = document.querySelector<HTMLElement>(".ui-doc-toc");
     return toc ? contents(toc) : undefined;
   });
   return (
@@ -61,7 +61,7 @@ export function DocsHeader(props: DocsHeaderProps) {
         </svg>
         {props.name}
       </Logo>
-      <div class="app-actions">
+      <div class="ui-app-actions">
         <Search
           items={props.search}
           emptyItems={props.suggestions}
@@ -76,7 +76,7 @@ export function DocsHeader(props: DocsHeaderProps) {
         <Show when={props.repository}>
           {(href) => (
             <a
-              class="docs-repository"
+              class="ui-docs-repository"
               data-slot="button"
               data-size="sm"
               href={href()}
@@ -128,15 +128,15 @@ export type DocsPageProps = ParentProps<{
 export function DocsPage(props: DocsPageProps) {
   const headings = () => props.headings ?? [];
   return (
-    <div class="doc-page">
-      <article class="doc">
-        <p class="doc-group">{props.group}</p>
+    <div class="ui-doc-page">
+      <article class="ui-doc">
+        <p class="ui-doc-group">{props.group}</p>
         <h1>{props.title}</h1>
         <Show when={props.lead}>
-          <p class="lead">{props.lead}</p>
+          <p class="ui-lead">{props.lead}</p>
         </Show>
         <Show when={props.note}>
-          <p class="doc-note">{props.note}</p>
+          <p class="ui-doc-note">{props.note}</p>
         </Show>
         {props.children}
         <Pager prev={props.prev} next={props.next} />
@@ -150,7 +150,7 @@ export function DocsPage(props: DocsPageProps) {
 
 function Pager(props: { prev?: DocsLink; next?: DocsLink }) {
   return (
-    <nav class="doc-pager" aria-label="Previous and next page">
+    <nav class="ui-doc-pager" aria-label="Previous and next page">
       <Show when={props.prev} fallback={<span />}>
         {(page) => (
           <a href={page().href} rel="prev">
@@ -175,7 +175,7 @@ function Pager(props: { prev?: DocsLink; next?: DocsLink }) {
 function Toc(props: { headings: DocsHeading[] }) {
   return (
     <Contents
-      class="doc-toc"
+      class="ui-doc-toc"
       items={props.headings.map((heading) => ({
         href: `#${heading.slug}`,
         label: heading.text,
@@ -196,7 +196,7 @@ export type LinkCard = {
 /** Linked cards in one ruled panel; a short last row stretches to fill. */
 export function LinkCards(props: { items: LinkCard[] }) {
   return (
-    <ul class="link-cards">
+    <ul class="ui-link-cards">
       <For each={props.items}>
         {(card) => (
           <li>
@@ -234,22 +234,22 @@ export type ExampleProps = {
 export function Example(props: ExampleProps) {
   const open = () => props.code.split("\n").length <= OPEN_LINES;
   return (
-    <div class="example">
+    <div class="ui-example">
       <Show
         when={props.html}
         fallback={
           <>
-            <div class="example-bar">
+            <div class="ui-example-bar">
               <span>{props.src}</span>
               <a href={props.src}>Open full page</a>
             </div>
-            <div class="example-viewport">
+            <div class="ui-example-viewport">
               {/* The frame shows a page of the same site, whose module
                   scripts and stored shell state need its own origin; a
                   sandbox with scripts and same-origin adds no protection. */}
               {/* oxlint-disable-next-line react/iframe-missing-sandbox */}
               <iframe
-                class="example-frame"
+                class="ui-example-frame"
                 src={props.src}
                 title={props.title}
                 loading="lazy"
@@ -258,9 +258,9 @@ export function Example(props: ExampleProps) {
           </>
         }
       >
-        {(html) => <div class="example-preview" innerHTML={html()} />}
+        {(html) => <div class="ui-example-preview" innerHTML={html()} />}
       </Show>
-      <details class="example-code" open={open()}>
+      <details class="ui-example-code" open={open()}>
         <summary>
           <span>{props.file ?? "Code"}</span>
         </summary>
@@ -275,7 +275,7 @@ export function Example(props: ExampleProps) {
 /** Live components under a label bar that names them. */
 export function Demo(props: ParentProps<{ title: string }>) {
   return (
-    <section class="demo">
+    <section class="ui-demo">
       <h3>{props.title}</h3>
       {props.children}
     </section>
@@ -320,10 +320,10 @@ export type PlaygroundProps = {
 /** A live effect beside its controls, over the code that draws it. */
 export function Playground(props: PlaygroundProps) {
   return (
-    <div class="playground">
-      <div class="playground-stage">{props.stage}</div>
+    <div class="ui-playground">
+      <div class="ui-playground-stage">{props.stage}</div>
       <form
-        class="playground-controls"
+        class="ui-playground-controls"
         aria-label={props.label}
         onSubmit={(e) => e.preventDefault()}
       >
@@ -332,8 +332,8 @@ export function Playground(props: PlaygroundProps) {
           Reset
         </Button>
       </form>
-      <div class="playground-code">
-        <div class="playground-bar">
+      <div class="ui-playground-code">
+        <div class="ui-playground-bar">
           <SegmentedControl
             aria-label="Language"
             options={props.languages}
@@ -397,7 +397,7 @@ const BRAND_SPACE = [1, 2, 3, 4, 6, 8, 12, 16, 24];
 /** A section of the brand sheet: a label beside its specimens. */
 function BrandRow(props: ParentProps<{ title: string }>) {
   return (
-    <section class="brand-row">
+    <section class="ui-brand-row">
       <h3>{props.title}</h3>
       <div>{props.children}</div>
     </section>
@@ -411,7 +411,7 @@ function BrandRow(props: ParentProps<{ title: string }>) {
  */
 export function BrandSheet() {
   return (
-    <div class="brand-sheet">
+    <div class="ui-brand-sheet">
       <BrandRow title="Colour">
         <Swatches roles={BRAND_ROLES} />
         <Scales />
@@ -426,8 +426,8 @@ export function BrandSheet() {
         <SurfaceTiles />
       </BrandRow>
       <BrandRow title="Controls">
-        <div class="brand-controls" inert>
-          <div class="cluster">
+        <div class="ui-brand-controls" inert>
+          <div class="ui-cluster">
             <button data-slot="button" data-variant="primary">
               Save
             </button>
@@ -442,7 +442,7 @@ export function BrandSheet() {
               Delete
             </button>
           </div>
-          <div class="cluster">
+          <div class="ui-cluster">
             <button data-slot="button" data-size="sm">
               Small
             </button>
@@ -451,7 +451,7 @@ export function BrandSheet() {
               Large
             </button>
           </div>
-          <div class="cluster">
+          <div class="ui-cluster">
             <input data-slot="input" placeholder="Search invoices" />
             <span data-slot="checkbox" data-checked>
               <span data-slot="checkbox-indicator" data-checked />
@@ -467,11 +467,11 @@ export function BrandSheet() {
             <button data-slot="tabs-tab">Activity</button>
             <button data-slot="tabs-tab">Settings</button>
           </div>
-          <ul class="brand-nav">
+          <ul class="ui-brand-nav">
             <li aria-current="page">Invoices</li>
             <li>Customers</li>
           </ul>
-          <div class="cluster">
+          <div class="ui-cluster">
             <span data-slot="badge">Draft</span>
             <span data-slot="badge" data-tone="accent">
               New
@@ -503,7 +503,7 @@ export function Scales() {
   return (
     <For each={BRAND_SCALES}>
       {([name, steps]) => (
-        <ol class="brand-scale" aria-label={`${name} scale`}>
+        <ol class="ui-brand-scale" aria-label={`${name} scale`}>
           <For each={Array.from({ length: steps }, (_, i) => i + 1)}>
             {(step) => (
               <li style={{ "--swatch": `var(--${name}-${step})` }}>
@@ -520,7 +520,7 @@ export function Scales() {
 /** A sample line in each type role. */
 export function TypeRoles() {
   return (
-    <dl class="brand-type">
+    <dl class="ui-brand-type">
       <For each={BRAND_TYPE}>
         {([role, sample]) => (
           <>
@@ -536,7 +536,7 @@ export function TypeRoles() {
 /** A tile in each component radius. */
 export function Radii() {
   return (
-    <ul class="brand-tiles">
+    <ul class="ui-brand-tiles">
       <For each={BRAND_RADII}>
         {(radius) => (
           <li style={{ "--tile-radius": `var(--${radius})` }}>
@@ -551,7 +551,7 @@ export function Radii() {
 /** A tile in each surface material. */
 export function SurfaceTiles() {
   return (
-    <ul class="brand-tiles">
+    <ul class="ui-brand-tiles">
       <For each={BRAND_SURFACES}>
         {(surface) => (
           <li data-surface={surface}>
@@ -566,7 +566,7 @@ export function SurfaceTiles() {
 /** A dot per easing token that crosses its track on hover or focus. */
 export function Eases(props: { names?: string[] }) {
   return (
-    <ul class="brand-motion" tabindex="0" aria-label="Easing curves">
+    <ul class="ui-brand-motion" tabindex="0" aria-label="Easing curves">
       <For each={props.names ?? BRAND_EASES}>
         {(ease) => (
           <li style={{ "--track-ease": `var(--${ease})` }}>
@@ -581,7 +581,7 @@ export function Eases(props: { names?: string[] }) {
 /** A bar per spacing step. */
 export function SpaceSteps() {
   return (
-    <ul class="brand-space">
+    <ul class="ui-brand-space">
       <For each={BRAND_SPACE}>
         {(step) => (
           <li style={{ "--step": `var(--space-${step})` }}>
@@ -596,7 +596,7 @@ export function SpaceSteps() {
 /** Colour roles as swatches, each painted from its custom property. */
 export function Swatches(props: { roles: string[] }) {
   return (
-    <ul class="swatches">
+    <ul class="ui-swatches">
       <For each={props.roles}>
         {(role) => (
           <li style={{ "--swatch": `var(--${role})` }}>

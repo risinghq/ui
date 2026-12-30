@@ -125,7 +125,7 @@ export const Lanes = part<LanesProps>(
                     gaps(lane).map((gap) =>
                       h("li", { "data-slot": "lane-free", style: place(gap) }, [
                         h("span", null, [props.free]),
-                        h("span", { class: "visually-hidden" }, [
+                        h("span", { class: "ui-visually-hidden" }, [
                           `${print(gap.start)}–${print(gap.end)}`,
                         ]),
                       ]),
@@ -199,7 +199,7 @@ const Item = component<{
         props.item.note ?? props.hours,
       ]),
       props.item.note
-        ? h("span", { class: "visually-hidden" }, [props.hours])
+        ? h("span", { class: "ui-visually-hidden" }, [props.hours])
         : null,
     ],
   );

@@ -168,7 +168,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   return (
     <div data-slot="data-table">
       <Show when={props.search || props.filters || props.actions}>
-        <div class="toolbar">
+        <div class="ui-toolbar">
           <Show when={props.search}>
             <Input
               type="search"
@@ -182,7 +182,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             />
           </Show>
           {props.filters}
-          <div class="toolbar-end">
+          <div class="ui-toolbar-end">
             <Show when={selected().size > 0}>
               <span data-slot="table-count">{selected().size} selected</span>
               {props.actions?.([...selected()], clear)}
@@ -301,10 +301,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           </tbody>
         </table>
       </div>
-      <div class="toolbar">
+      <div class="ui-toolbar">
         <span data-slot="table-count">{range()}</span>
         <Show when={pageCount() > 1}>
-          <div class="toolbar-end">
+          <div class="ui-toolbar-end">
             <Pagination
               aria-label={`${props.label} pages`}
               pageCount={pageCount()}

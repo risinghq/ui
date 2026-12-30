@@ -159,7 +159,7 @@ export function ConfirmButton({
       <span
         data-slot="confirm-button-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

@@ -216,7 +216,7 @@ export const ConfirmButton = part<ConfirmButtonProps>(
           h("span", {
             "data-slot": "confirm-button-status",
             role: "status",
-            class: "visually-hidden",
+            class: "ui-visually-hidden",
           }),
         ],
       );

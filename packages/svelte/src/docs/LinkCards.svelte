@@ -11,7 +11,7 @@ Linked cards in one ruled panel; a short last row stretches to fill.
   const props: { items: LinkCard[] } = $props();
 </script>
 
-<ul class="link-cards">
+<ul class="ui-link-cards">
   {#each props.items as card (card)}<li>
       <a href={card.href}
         ><strong>{card.title}</strong>{card.text}{#if card.tag}<small

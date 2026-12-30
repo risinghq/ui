@@ -87,7 +87,7 @@ export function Progress(props: ProgressProps) {
       class={props.class}
       data-label={props.hideLabel ? "hidden" : undefined}
     >
-      <ProgressLabel class={props.hideLabel ? "visually-hidden" : undefined}>
+      <ProgressLabel class={props.hideLabel ? "ui-visually-hidden" : undefined}>
         {props.label}
       </ProgressLabel>
       <Show when={!props.hideLabel}>

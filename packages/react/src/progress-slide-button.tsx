@@ -79,7 +79,7 @@ export function ProgressSlideButton({
       <span
         data-slot="progress-slide-button-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

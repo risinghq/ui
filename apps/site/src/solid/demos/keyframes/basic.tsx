@@ -66,7 +66,7 @@ export default function Basic() {
   };
 
   return (
-    <div class="stack" style={{ width: "min(100%, 27rem)" }}>
+    <div class="ui-stack" style={{ width: "min(100%, 27rem)" }}>
       <svg
         viewBox={`-6 -14 ${GRAPH.width + 12} ${GRAPH.height + 28}`}
         width="100%"
@@ -120,7 +120,7 @@ export default function Basic() {
         />
       </div>
 
-      <div class="auto-grid" style={{ "--grid-min": "8.5rem" }}>
+      <div class="ui-auto-grid" style={{ "--grid-min": "8.5rem" }}>
         <For each={moments}>
           {(moment, index) => (
             <Select

@@ -85,7 +85,7 @@ export function DoneButton(props: DoneButtonProps): JSX.Element {
       <span
         data-slot="done-button-status"
         role="status"
-        class="visually-hidden"
+        class="ui-visually-hidden"
       />
     </span>
   );

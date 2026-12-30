@@ -40,7 +40,7 @@ export function ThemeSelect() {
   );
   return (
     <Select
-      className="prefs-select"
+      className="ui-prefs-select"
       aria-label="Theme"
       options={THEMES.map((t) => ({ value: t, label: capital(t) }))}
       value={theme}
@@ -60,7 +60,7 @@ export function ContextSelect() {
   );
   return (
     <Select
-      className="prefs-select prefs-context"
+      className="ui-prefs-select ui-prefs-context"
       aria-label="Size context"
       options={CONTEXTS.map((c) => ({ value: c, label: capital(c) }))}
       value={context}

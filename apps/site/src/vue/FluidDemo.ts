@@ -6,7 +6,7 @@ import { defineComponent, h, ref } from "vue";
 export default defineComponent(() => {
   const phrase = ref("Built once, used in Vue");
   return () => [
-    h("div", { class: "demo-stage" }, [
+    h("div", { class: "ui-demo-stage" }, [
       h(Fluid, {
         phrase: phrase.value,
         "aria-label": "A fluid gradient behind the phrase",

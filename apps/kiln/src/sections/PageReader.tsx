@@ -18,7 +18,7 @@ function Result(props: { text: string; active: boolean }) {
   );
   return (
     <>
-      <pre class="visually-hidden">{props.text}</pre>
+      <pre class="ui-visually-hidden">{props.text}</pre>
       <pre class="reader-markdown" aria-hidden="true" ref={setValue}>
         {props.text}
       </pre>

@@ -129,7 +129,7 @@ export function SecretField({
       <span
         data-slot="secret-field-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

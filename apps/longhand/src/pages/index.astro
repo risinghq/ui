@@ -18,7 +18,7 @@ const press = ["The Morning Ledger", "Northwind Review", "Atlas Weekly", "The Fi
   description="Essays, a podcast and a Sunday newsletter about thinking clearly and making better decisions."
 >
   <section class="opening">
-    <div class="page">
+    <div class="ui-page">
       <div class="opening-copy">
         <h1 data-slot="heading" data-size="display">Ideas That Last for Work and Life</h1>
         <p class="serif">
@@ -47,7 +47,7 @@ const press = ["The Morning Ledger", "Northwind Review", "Atlas Weekly", "The Fi
   </section>
 
   <section class="show" data-ground="paper">
-    <div class="page">
+    <div class="ui-page">
       <div class="show-card">
         <a href={href.podcast} class="show-art-link" aria-label="The Long Answer podcast"><ShowArt /></a>
         <blockquote class="serif">“The rare podcast where the guest gets to finish the thought.”</blockquote>
@@ -75,7 +75,7 @@ const press = ["The Morning Ledger", "Northwind Review", "Atlas Weekly", "The Fi
   </section>
 
   <section class="books">
-    <div class="page">
+    <div class="ui-page">
       <p data-slot="eyebrow">Books</p>
       <h2 data-slot="heading" data-size="section">Short Books That Help You Think on Paper</h2>
       <ul class="book-rows">
@@ -104,7 +104,7 @@ const press = ["The Morning Ledger", "Northwind Review", "Atlas Weekly", "The Fi
   </section>
 
   <section class="members" data-ground="ink">
-    <div class="page">
+    <div class="ui-page">
       <div class="members-head">
         <div>
           <p data-slot="eyebrow">Longhand Members</p>
@@ -123,7 +123,7 @@ const press = ["The Morning Ledger", "Northwind Review", "Atlas Weekly", "The Fi
   .opening {
     padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 6vw, 5rem);
 
-    & .page {
+    & .ui-page {
       display: grid;
       gap: clamp(1.5rem, 3vw, 2.25rem);
     }
@@ -215,7 +215,7 @@ const press = ["The Morning Ledger", "Northwind Review", "Atlas Weekly", "The Fi
   .show {
     padding-block: clamp(3.5rem, 7vw, 5.5rem);
 
-    & .page {
+    & .ui-page {
       display: grid;
       gap: clamp(2.5rem, 6vw, 5rem);
 

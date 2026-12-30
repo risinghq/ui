@@ -79,6 +79,9 @@
       ></span
     ><svg data-slot="voice-recorder-line" aria-hidden="true"><rect></rect></svg
     ></button
-  ><span data-slot="voice-recorder-status" role="status" class="visually-hidden"
+  ><span
+    data-slot="voice-recorder-status"
+    role="status"
+    class="ui-visually-hidden"
   ></span></span
 >

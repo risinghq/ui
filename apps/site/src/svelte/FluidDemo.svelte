@@ -5,7 +5,7 @@
   let phrase = $state("Built once, used in Svelte");
 </script>
 
-<div class="demo-stage">
+<div class="ui-demo-stage">
   <Fluid {phrase} aria-label="A fluid gradient behind the phrase" />
 </div>
 <input
