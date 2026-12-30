@@ -59,6 +59,12 @@
 
   [data-slot="meter-card-icon"] {
     align-self: end;
+    font-size: 1.25rem;
+
+    & > svg {
+      inline-size: 1em;
+      block-size: 1em;
+    }
   }
 
   [data-slot="meter-card-value"] {

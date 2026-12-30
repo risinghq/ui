@@ -55,5 +55,5 @@ run = [
   "cap browser check --serve 'bun run --cwd apps/whiteboard dev' 'http://localhost:{port}/whiteboard/'",
   "cap browser check --serve 'bun run --cwd apps/kiln dev' 'http://localhost:{port}/kiln/'",
   "cap browser check --serve 'bun run --cwd apps/kiln dev' 'http://localhost:{port}/kiln/pricing/'",
-  "cap browser check --serve 'bun run --cwd apps/cairn dev' 'http://localhost:{port}/cairn/'",
+  "cap browser check --serve 'bun run --cwd apps/volley dev' 'http://localhost:{port}/volley/'",
 ]

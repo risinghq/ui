@@ -1,6 +1,8 @@
 /* The look of Expand. @risinghq/ui/expand opens the dialog, and moves its clip
    and its picture. --expand-radius is the corner of the open view,
-   --expand-bg its ground and --expand-fg its text. */
+   --expand-bg its ground and --expand-fg its text. --expand-swap is how long
+   the closed view takes to fade into what it came from: 0ms when the two look
+   the same. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @layer rising-components {
@@ -19,6 +21,14 @@
     border-radius: var(--expand-radius, 0px);
     background: var(--expand-bg, var(--surface));
     color: var(--expand-fg, var(--fg));
+
+    /* Its box is the one around it, with the same corners, under what the page
+       draws over that. */
+    &[data-inside] {
+      position: absolute;
+      z-index: 1;
+      border-radius: var(--expand-radius, inherit);
+    }
 
     &::backdrop {
       background: none;

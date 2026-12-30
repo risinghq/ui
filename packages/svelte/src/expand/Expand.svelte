@@ -26,7 +26,7 @@
     el
       ? expand(el, () => ({
           from: () => partProps.from?.(),
-          within: () => partProps.within?.(),
+          inside: partProps.inside,
           onDismiss: () => partProps.onOpenChange(false),
         }))
       : undefined,
@@ -35,6 +35,7 @@
 
 <dialog
   data-slot="expand"
+  data-inside={partProps.inside ? "" : undefined}
   data-open={partProps.open ? "" : undefined}
   aria-label={partProps.label}
   class={partProps.class}

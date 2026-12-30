@@ -6,12 +6,12 @@ const open = partPages(
   "expand",
   `<style>
     body { margin: 0 }
-    #card { position: absolute; left: 40px; top: 60px; width: 100px; height: 80px }
+    #card { position: absolute; left: 20px; top: 40px; width: 100px; height: 80px }
     #frame { position: absolute; left: 20px; top: 20px; width: 300px; height: 400px }
-    dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0 }
+    dialog { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0 }
   </style>
-  <div id="frame"></div><button id="card">Open</button>
-  <dialog><div data-slot="expand-picture"></div><button id="close">Close</button></dialog>`,
+  <div id="frame"><button id="card">Open</button>
+  <dialog><div data-slot="expand-picture"></div><button id="close">Close</button></dialog></div>`,
 );
 
 /** Runs a view that opens from the card, within the frame. */
@@ -23,7 +23,7 @@ async function start() {
     (window as any).asked = asked;
     (window as any).kit.expand(dialog, () => ({
       from: () => document.getElementById("card"),
-      within: () => document.getElementById("frame"),
+      inside: true,
       onDismiss: (reason: string) => asked.push(reason),
     }));
   });
@@ -52,6 +52,28 @@ it("starts as the card, ends as the frame, and goes back", async () => {
 
   await toggle();
   await expect.poll(isOpen).toBe(false);
+  await page.close();
+});
+
+it("holds the box around it, and gives the focus back", async () => {
+  const { page, toggle, isOpen } = await start();
+  const isHeld = () =>
+    page.evaluate(() => document.getElementById("card")!.inert);
+
+  await page.locator("#card").focus();
+  await toggle();
+  await page.waitForSelector("dialog:not([data-moving])");
+  expect(await isHeld()).toBe(true);
+
+  await page.keyboard.press("Escape");
+  expect(await page.evaluate(() => (window as any).asked)).toEqual([
+    "escape-key",
+  ]);
+
+  await toggle();
+  await expect.poll(isOpen).toBe(false);
+  expect(await isHeld()).toBe(false);
+  expect(await page.evaluate(() => document.activeElement!.id)).toBe("card");
   await page.close();
 });
 

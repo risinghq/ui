@@ -1,0 +1,172 @@
+/* The look of Phone: a phone drawn in CSS around a screen of its own. Every
+   size of the frame is a share of the phone's width, so a small one is the same
+   phone. What is on the screen keeps its own sizes.
+
+   --phone-width, --phone-ratio, --phone-bg, --phone-fg, --phone-frame,
+   --phone-ring, --phone-shadow and --phone-status-size are public. The screen
+   tells its content how much of it the status bar and the home bar take, in
+   --phone-top and --phone-bottom. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+/* Read as lengths here, so content in a container of its own gets the same. */
+@property --phone-top {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --phone-bottom {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer rising-components {
+  [data-slot="phone"] {
+    container-type: inline-size;
+    box-sizing: border-box;
+    inline-size: var(--phone-width, 25.5rem);
+    max-inline-size: 100%;
+  }
+
+  [data-slot="phone-frame"] {
+    /* One pixel of a phone whose screen is 390 wide in a 408 frame. */
+    --_px: calc(100cqi / 408);
+    --phone-top: calc(54 * var(--_px));
+    --phone-bottom: calc(22 * var(--_px));
+
+    box-sizing: border-box;
+    padding: calc(7.6 * var(--_px));
+    border: calc(1.4 * var(--_px)) solid var(--phone-ring, #7b817d);
+    border-radius: calc(62 * var(--_px));
+    background: var(--phone-frame, #101511);
+    box-shadow: var(
+      --phone-shadow,
+      0 calc(18 * var(--_px)) calc(50 * var(--_px)) rgb(20 30 25 / 16%)
+    );
+  }
+
+  [data-slot="phone-screen"] {
+    position: relative;
+    aspect-ratio: var(--phone-ratio, 390 / 844);
+    overflow: clip;
+    border-radius: calc(54 * var(--_px));
+    background: var(--phone-bg, var(--surface));
+    color: var(--phone-fg, var(--fg));
+
+    /* Holds a layer of the app under the status bar. */
+    isolation: isolate;
+  }
+
+  [data-slot="phone-content"] {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: auto;
+    border-radius: inherit;
+    scrollbar-width: none;
+  }
+
+  [data-slot="phone-status"],
+  [data-slot="phone-island"],
+  [data-slot="phone-home"] {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  [data-slot="phone-status"] {
+    inset: calc(16 * var(--_px)) calc(35 * var(--_px)) auto
+      calc(32 * var(--_px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    block-size: calc(22 * var(--_px));
+    direction: ltr;
+    font-size: var(--phone-status-size, calc(14 * var(--_px)));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  [data-slot="phone-signs"] {
+    flex: none;
+    inline-size: calc(57 * var(--_px));
+    block-size: calc(13 * var(--_px));
+  }
+
+  [data-slot="phone-island"] {
+    inset-block-start: calc(10 * var(--_px));
+    inset-inline: 0;
+    inline-size: calc(106 * var(--_px));
+    block-size: calc(28.5 * var(--_px));
+    margin-inline: auto;
+    border-radius: 99px;
+    background: #10120f;
+  }
+
+  [data-slot="phone-home"] {
+    inset-block-end: calc(5.5 * var(--_px));
+    inset-inline: 0;
+    inline-size: calc(111 * var(--_px));
+    block-size: calc(4 * var(--_px));
+    margin-inline: auto;
+    border-radius: 99px;
+    background: currentcolor;
+  }
+
+  [data-slot="phone-status"],
+  [data-slot="phone-home"] {
+    color: #121318;
+
+    [data-tone="light"] > * > * > & {
+      color: #fff;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="phone-status"],
+    :root:not([data-motion="off"]) [data-slot="phone-home"] {
+      transition: color 260ms var(--ease-easy);
+    }
+  }
+
+  /* An app shown in a phone fills the window of a real one. */
+  @media (max-width: 30rem) {
+    [data-slot="phone"][data-app] {
+      container-type: normal;
+      inline-size: 100%;
+
+      & > [data-slot="phone-frame"] {
+        --phone-top: env(safe-area-inset-top, 0px);
+        --phone-bottom: env(safe-area-inset-bottom, 0px);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      & [data-slot="phone-screen"] {
+        aspect-ratio: auto;
+        block-size: 100dvh;
+        border-radius: 0;
+      }
+
+      & [data-slot="phone-status"],
+      & [data-slot="phone-island"],
+      & [data-slot="phone-home"] {
+        display: none;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="phone-screen"] {
+      outline: 1px solid CanvasText;
+    }
+
+    [data-slot="phone-island"] {
+      background: CanvasText;
+    }
+  }
+}

@@ -355,6 +355,11 @@ export const NAV: Group[] = [
           "Pagination",
           "Page buttons or links with an ellipsis for long runs.",
         ],
+        [
+          "phone",
+          "Phone",
+          "A phone drawn in CSS, around an app or a picture of one.",
+        ],
         ["popover", "Popover", "A panel anchored to its trigger."],
         [
           "product-art",

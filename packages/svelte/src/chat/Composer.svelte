@@ -61,9 +61,11 @@ new line, and Enter that ends an input method's composition does not send.
         : (partProps.sendLabel ?? words.send)}
       disabled={partProps.disabled || (!partProps.busy && empty())}
       ><Swap value={partProps.busy ? "stop" : "send"}
-        ><SwapItem value="send"><ArrowUp></ArrowUp></SwapItem><SwapItem
-          value="stop"><Stop></Stop></SwapItem
-        ></Swap
+        ><SwapItem value="send"
+          >{#if partProps.sendIcon != null}{@render draw(
+              partProps.sendIcon,
+            )}{:else}<ArrowUp></ArrowUp>{/if}</SwapItem
+        ><SwapItem value="stop"><Stop></Stop></SwapItem></Swap
       ></button
     >
   </div>
