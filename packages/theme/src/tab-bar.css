@@ -1,0 +1,119 @@
+/* The look of TabBar: the menu at the foot of an app. The open place widens to
+   tell its name, and its neighbours give it the room.
+
+   --tab-bar-height, --tab-bar-padding, --tab-bar-radius, --tab-bar-wide,
+   --tab-bar-bg, --tab-bar-fg, --tab-bar-on, --tab-bar-on-fg, --tab-bar-shadow,
+   --tab-bar-duration and --tab-bar-ease are public. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="tab-bar"] {
+    box-sizing: border-box;
+    display: flex;
+    block-size: var(--tab-bar-height, 3.75rem);
+    padding: var(--tab-bar-padding, 0.375rem);
+    border-radius: var(--tab-bar-radius, 99px);
+    background: var(--tab-bar-bg, var(--surface-raised));
+    box-shadow: var(--tab-bar-shadow, var(--shadow-2));
+    color: var(--tab-bar-fg, var(--fg));
+  }
+
+  [data-slot="tab-bar-item"] {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    overflow: clip;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &[aria-current="page"] {
+      flex-grow: var(--tab-bar-wide, 2);
+      background: var(--tab-bar-on, var(--accent));
+      color: var(--tab-bar-on-fg, var(--on-accent));
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  [data-slot="tab-bar-icon"] {
+    display: grid;
+    flex: none;
+    font-size: 1.25rem;
+  }
+
+  /* A column of no width, so the icon stands in the middle without the name. */
+  [data-slot="tab-bar-label"] {
+    display: grid;
+    grid-template-columns: 0fr;
+    min-inline-size: 0;
+    opacity: 0;
+
+    & > span {
+      min-inline-size: 0;
+      overflow: hidden;
+      padding-inline-start: 0.375rem;
+      text-overflow: ellipsis;
+    }
+
+    [aria-current="page"] > & {
+      grid-template-columns: 1fr;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="tab-bar"] {
+      --_time: var(--tab-bar-duration, 260ms);
+      --_ease: var(--tab-bar-ease, var(--ease-out));
+
+      & > [data-slot="tab-bar-item"] {
+        transition:
+          flex-grow var(--_time) var(--_ease),
+          background-color var(--_time) var(--ease-easy),
+          color var(--_time) var(--ease-easy);
+      }
+
+      [data-slot="tab-bar-label"] {
+        transition:
+          grid-template-columns var(--_time) var(--_ease),
+          opacity var(--_time) var(--ease-easy);
+      }
+
+      [data-slot="tab-bar-icon"] {
+        transition: scale var(--motion-feedback);
+      }
+
+      :active > [data-slot="tab-bar-icon"] {
+        scale: 0.88;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="tab-bar"] {
+      border: 1px solid CanvasText;
+    }
+
+    [data-slot="tab-bar-item"][aria-current="page"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

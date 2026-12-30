@@ -1,0 +1,33 @@
+---
+parts: [LevelPicker]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/level-picker/basic.tsx";
+
+## Example
+
+Press a level. It is ticked with all those before it.
+
+<Live name="level-picker/basic">
+  <Basic client:load />
+</Live>
+
+`levels` is how many there are, and `value` the one reached, from 1. With 0 none
+is ticked. `format` writes a level another way, such as `05`.
+
+## Keyboard and screen readers
+
+It is a radio group named by `label`, and one tab stop. The arrow keys pick the
+level beside, Home and End the first and the last.
+
+## Look and motion
+
+| Token                   | Default       | Sets                     |
+| ----------------------- | ------------- | ------------------------ |
+| `--level-picker-height` | `3.75rem`     | The least height         |
+| `--level-picker-gap`    | `0.25rem`     | The room between levels  |
+| `--level-picker-radius` | `0.5rem`      | The corners              |
+| `--level-picker-bg`     | a pale grey   | A level to come          |
+| `--level-picker-on`     | a pale accent | A level that was reached |
+| `--level-picker-fg`     | inherited     | The number and the tick  |

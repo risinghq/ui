@@ -1,0 +1,42 @@
+---
+parts: [BarPicker]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/bar-picker/basic.tsx";
+
+## Example
+
+Pick a bar. The text above belongs to the page and follows the choice.
+
+<Live name="bar-picker/basic">
+  <Basic client:load />
+</Live>
+
+Each bar has a `value`, a `label` under it and an `amount`, which also stands in
+the cap unless you give a `text`. The tallest bar fills the height, or set `max`
+to compare two sets on one scale. Give it other bars under the same values, and
+they move to the new heights.
+
+It is a control with a few bars. To show values over time, use a
+[chart](/components/chart/).
+
+## Keyboard and screen readers
+
+It is a radio group named by `label`, and one tab stop. The arrow keys pick the
+bar beside, Home and End the first and the last. Each bar is read with its label
+and value.
+
+## Look and motion
+
+| Token                   | Default       | Sets                     |
+| ----------------------- | ------------- | ------------------------ |
+| `--bar-picker-height`   | `9rem`        | The height of a full bar |
+| `--bar-picker-gap`      | `0.25rem`     | The room between bars    |
+| `--bar-picker-radius`   | `0.375rem`    | The corners              |
+| `--bar-picker-bg`       | a pale accent | A bar                    |
+| `--bar-picker-fg`       | `--fg`        | The value on it          |
+| `--bar-picker-on`       | `--fg`        | The picked bar           |
+| `--bar-picker-on-fg`    | `--surface`   | The value on that        |
+| `--bar-picker-duration` | `500ms`       | How long the bars grow   |
+| `--bar-picker-ease`     | an ease-out   | How they grow            |

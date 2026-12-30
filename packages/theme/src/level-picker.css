@@ -1,0 +1,81 @@
+/* The look of LevelPicker: a row of numbered levels, ticked up to the one that
+   was reached.
+
+   --level-picker-height, --level-picker-gap, --level-picker-radius,
+   --level-picker-bg, --level-picker-on and --level-picker-fg are public. */
+@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+
+@layer rising-components {
+  [data-slot="level-picker"] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--level-picker-gap, 0.25rem);
+  }
+
+  [data-slot="level-picker-item"] {
+    display: grid;
+    align-content: space-between;
+    justify-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--level-picker-height, 3.75rem);
+    margin: 0;
+    padding: 0.5rem 0;
+    border: 0;
+    border-radius: var(--level-picker-radius, 0.5rem);
+    background: var(
+      --level-picker-bg,
+      color-mix(in oklch, var(--fg) 10%, transparent)
+    );
+    color: var(--level-picker-fg, inherit);
+    font: inherit;
+    font-size: var(--text-xs, 0.75rem);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & > svg {
+      inline-size: 1em;
+      block-size: 1em;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    &[data-reached] {
+      background: var(
+        --level-picker-on,
+        color-mix(in oklch, var(--accent) 22%, var(--surface))
+      );
+
+      & > svg {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) [data-slot="level-picker-item"] {
+      transition: background-color 200ms var(--ease-easy);
+
+      & > svg {
+        transition: stroke-dashoffset 240ms var(--ease-out);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="level-picker-item"] {
+      border: 1px solid ButtonBorder;
+
+      &[data-reached] {
+        border-color: Highlight;
+      }
+    }
+  }
+}
