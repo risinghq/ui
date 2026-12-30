@@ -169,7 +169,7 @@
       &
         [data-enter]:is(
           [hidden],
-          dialog:not([open]),
+          dialog:not([open], :popover-open),
           [popover]:not(:popover-open)
         ) {
         opacity: 0;
@@ -192,7 +192,7 @@
 
       &
         [data-enter]:is(
-          dialog:not([open]),
+          dialog:not([open], :popover-open),
           [popover]:not(:popover-open)
         )::backdrop {
         opacity: 0;
