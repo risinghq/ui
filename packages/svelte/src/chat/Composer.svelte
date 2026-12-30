@@ -12,7 +12,6 @@ new line, and Enter that ends an input method's composition does not send.
   import type { ComposerProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/popover.css";
   import "@risinghq/ui/theme/chat.css";
 
   let {

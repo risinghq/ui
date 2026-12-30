@@ -5,9 +5,7 @@
 import { listMotion } from "@risinghq/ui/flip";
 
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/chat.css";
-import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
 import {
   useCallback,
   useState,
@@ -20,6 +18,7 @@ import {
 import { Shimmer, Swap, SwapItem } from "./feedback.tsx";
 import { ArrowUp, Check, Chevron, Close, SmilePlus, Stop } from "./icons.tsx";
 import { NumberRoll } from "./motifs.tsx";
+import { Popover } from "./popover.tsx";
 import { useWords } from "./words.tsx";
 
 export type ChatProps = {
@@ -311,26 +310,28 @@ export function Reactions(props: ReactionsProps) {
             <NumberRoll value={reaction.count} />
           </button>
         ))}
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger data-bare="" aria-label={addLabel}>
-          <SmilePlus />
-        </PopoverTrigger>
-        <PopoverContent side="top">
-          <div data-slot="reaction-options">
-            {options.map((option, i) => (
-              <button
-                key={option.emoji}
-                data-slot="reaction-option"
-                type="button"
-                aria-label={option.label}
-                style={{ "--i": i } as CSSProperties}
-                onClick={() => pick(option.emoji)}
-              >
-                {option.emoji}
-              </button>
-            ))}
-          </div>
-        </PopoverContent>
+      <Popover
+        open={open}
+        onOpenChange={setOpen}
+        trigger={<SmilePlus />}
+        label={addLabel}
+        variant="bare"
+        side="top"
+      >
+        <div data-slot="reaction-options">
+          {options.map((option, i) => (
+            <button
+              key={option.emoji}
+              data-slot="reaction-option"
+              type="button"
+              aria-label={option.label}
+              style={{ "--i": i } as CSSProperties}
+              onClick={() => pick(option.emoji)}
+            >
+              {option.emoji}
+            </button>
+          ))}
+        </div>
       </Popover>
     </div>
   );

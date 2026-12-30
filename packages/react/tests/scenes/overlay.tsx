@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { type Reaction, Reactions } from "../../src/chat.tsx";
 import { Dialog, DialogClose } from "../../src/dialog.tsx";
 import { Drawer } from "../../src/drawer.tsx";
 import { HoverCard } from "../../src/hover-card.tsx";
@@ -134,6 +135,22 @@ export function Toasting() {
         </button>
       </Dialog>
       <Toaster />
+    </main>
+  );
+}
+
+const THUMB = { emoji: "👍", label: "Thumbs up" };
+
+/** A message nobody has reacted to yet. */
+export function Reacting() {
+  const [reactions, setReactions] = useState<Reaction[]>([]);
+  return (
+    <main>
+      <Reactions
+        reactions={reactions}
+        options={[THUMB]}
+        onToggle={() => setReactions([{ ...THUMB, count: 1, mine: true }])}
+      />
     </main>
   );
 }

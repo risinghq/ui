@@ -7,7 +7,6 @@ Three dots that pulse while the other side writes.
   import type { TypingIndicatorProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/popover.css";
   import "@risinghq/ui/theme/chat.css";
 
   const props: TypingIndicatorProps = $props();

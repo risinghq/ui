@@ -4,7 +4,6 @@
   import type { MessageProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/popover.css";
   import "@risinghq/ui/theme/chat.css";
 
   const props: MessageProps = $props();

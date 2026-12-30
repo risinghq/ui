@@ -156,7 +156,8 @@ export function listMotion(
   const children = () =>
     [...list.children].filter(
       (child): child is HTMLElement =>
-        child instanceof HTMLElement && !ghosts.has(child),
+        // A popover stands on its own place, not in the list.
+        child instanceof HTMLElement && !child.popover && !ghosts.has(child),
     );
 
   const measure = () => {

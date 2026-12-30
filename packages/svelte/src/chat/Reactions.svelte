@@ -5,20 +5,15 @@ after another. Chips enter, leave and slide as the reactions change.
 -->
 <script lang="ts">
   import { listMotion } from "@risinghq/ui/flip";
-  import {
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
-  } from "@ui-sdk/svelte/popover";
 
   import { SmilePlus } from "../icons.ts";
   import { NumberRoll } from "../motifs.ts";
   import { createSignal, createEffect, ref } from "../part.ts";
+  import { Popover } from "../popover.ts";
   import { useWords } from "../words.ts";
   import type { ReactionsProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/popover.css";
   import "@risinghq/ui/theme/chat.css";
 
   const props: ReactionsProps = $props();
@@ -42,21 +37,21 @@ after another. Chips enter, leave and slide as the reactions change.
       ><span data-slot="reaction-emoji" role="img" aria-label={reaction.label}
         >{reaction.emoji}</span
       ><NumberRoll value={reaction.count}></NumberRoll></button
-    >{/each}<Popover open={open()} onOpenChange={setOpen}
-    ><PopoverTrigger
-      data-bare=""
-      aria-label={props.addLabel ?? words.addReaction}
-      ><SmilePlus></SmilePlus></PopoverTrigger
-    ><PopoverContent side="top"
-      ><div data-slot="reaction-options">
-        {#each props.options as option, i (option)}<button
-            data-slot="reaction-option"
-            type="button"
-            aria-label={option.label}
-            style:--i={i}
-            onclick={() => pick(option.emoji)}>{option.emoji}</button
-          >{/each}
-      </div></PopoverContent
-    ></Popover
+    >{/each}<Popover
+    bind:open={() => open(), () => {}}
+    onOpenChange={setOpen}
+    label={props.addLabel ?? words.addReaction}
+    variant="bare"
+    side="top"
+    >{#snippet trigger()}<SmilePlus></SmilePlus>{/snippet}
+    <div data-slot="reaction-options">
+      {#each props.options as option, i (option)}<button
+          data-slot="reaction-option"
+          type="button"
+          aria-label={option.label}
+          style:--i={i}
+          onclick={() => pick(option.emoji)}>{option.emoji}</button
+        >{/each}
+    </div></Popover
   >
 </div>

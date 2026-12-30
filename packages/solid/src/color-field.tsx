@@ -7,7 +7,6 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
-import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/color-field.css";
 import {
   ColorPicker,
@@ -23,11 +22,11 @@ import {
   ColorPickerSwatchItem,
 } from "@ui-sdk/solid/color-picker";
 import { FieldControl } from "@ui-sdk/solid/field";
-import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { For, Show, omit } from "solid-js";
 
 import { FRAME_KEYS, type FrameProps } from "./field.tsx";
 import { Pipette } from "./icons.tsx";
+import { Popover } from "./popover.tsx";
 import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
@@ -77,54 +76,52 @@ export function ColorField(props: ColorFieldProps) {
               />
             )}
           />
-          <Popover>
-            <PopoverTrigger
-              data-bare=""
-              aria-label={open()}
-              disabled={props.disabled}
-            >
-              <ColorPickerSwatch />
-            </PopoverTrigger>
-            <PopoverContent align="end" aria-label={open()} data-color-panel="">
-              <ColorPickerArea>
-                <Show when={props.space === "oklch"}>
-                  <ColorPickerAreaCanvas />
-                </Show>
-                <ColorPickerAreaThumb />
-              </ColorPickerArea>
-              <div data-slot="color-field-sliders">
-                <ColorPickerEyeDropper
-                  aria-label={props.labels?.eyeDropper ?? words.pickFromScreen}
-                >
-                  <Pipette />
-                </ColorPickerEyeDropper>
-                <div>
-                  <ColorPickerSlider channel="hue">
+          <Popover
+            trigger={<ColorPickerSwatch />}
+            label={open()}
+            variant="bare"
+            disabled={props.disabled}
+            align="end"
+            data-color-panel=""
+          >
+            <ColorPickerArea>
+              <Show when={props.space === "oklch"}>
+                <ColorPickerAreaCanvas />
+              </Show>
+              <ColorPickerAreaThumb />
+            </ColorPickerArea>
+            <div data-slot="color-field-sliders">
+              <ColorPickerEyeDropper
+                aria-label={props.labels?.eyeDropper ?? words.pickFromScreen}
+              >
+                <Pipette />
+              </ColorPickerEyeDropper>
+              <div>
+                <ColorPickerSlider channel="hue">
+                  <ColorPickerSliderThumb />
+                </ColorPickerSlider>
+                <Show when={props.alpha}>
+                  <ColorPickerSlider channel="alpha">
                     <ColorPickerSliderThumb />
                   </ColorPickerSlider>
-                  <Show when={props.alpha}>
-                    <ColorPickerSlider channel="alpha">
-                      <ColorPickerSliderThumb />
-                    </ColorPickerSlider>
-                  </Show>
-                </div>
+                </Show>
               </div>
-              <Show when={props.swatches}>
-                <ColorPickerSwatches
-                  aria-label={props.labels?.swatches ?? words.swatches}
-                >
-                  <For each={props.swatches}>
-                    {(swatch) => (
-                      <ColorPickerSwatchItem
-                        value={swatch.value}
-                        aria-label={swatch.label}
-                        title={swatch.label}
-                      />
-                    )}
-                  </For>
-                </ColorPickerSwatches>
-              </Show>
-            </PopoverContent>
+            </div>
+            <Show when={props.swatches}>
+              <ColorPickerSwatches
+                aria-label={props.labels?.swatches ?? words.swatches}
+              >
+                <For each={props.swatches}>
+                  {(swatch) => (
+                    <ColorPickerSwatchItem
+                      value={swatch.value}
+                      aria-label={swatch.label}
+                      title={swatch.label}
+                    />
+                  )}
+                </For>
+              </ColorPickerSwatches>
+            </Show>
           </Popover>
         </div>
       </SdkField>

@@ -1,63 +1,19 @@
-/* The tooltip. */
+/* The tooltip. overlay.css opens, closes and places it. */
+
 @layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
-@layer rising-sdk {
-  @layer ui-sdk {
-    :is([data-slot="tooltip-content"]) {
-      line-height: var(--ui-line-height);
-    }
-
-    [data-slot="tooltip-content"] {
-      border: 0;
-      margin: 0;
-      overflow: visible;
-    }
-  }
-}
-
 @layer rising-components {
-  /* Popups: dialog, popover, menu, select and tooltip */
-
-  :is([data-slot="tooltip-content"]) {
-    transition:
-      opacity var(--duration) var(--ease-out),
-      scale var(--duration) var(--ease-out),
-      translate var(--duration) var(--ease-out),
-      filter var(--duration) var(--ease-out);
-
-    &:is([data-starting-style], [data-ending-style]) {
-      opacity: 0;
-    }
-
-    /* A popup leaves faster than it came. */
-    &[data-ending-style] {
-      transition-duration: var(--duration-fast);
-      transition-timing-function: var(--ease-out);
-    }
-  }
-
-  :is([data-slot="tooltip-shortcut"]) {
-    margin-inline-start: auto;
-    color: var(--fg-subtle);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-  }
-
   [data-slot="tooltip-content"] {
-    z-index: var(--z-tooltip);
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    max-width: 16rem;
     padding: var(--space-1) var(--space-2);
+    overflow: visible;
+    border: 0;
     border-radius: var(--radius-sm);
-    background: var(--fg);
     color: var(--surface);
+    background: var(--fg);
     font-size: var(--text-xs);
-    transform-origin: var(--transform-origin);
-
-    &:is([data-starting-style], [data-ending-style]) {
-      scale: 0.96;
-    }
+    line-height: var(--ui-line-height);
   }
 }

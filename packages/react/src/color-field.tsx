@@ -19,14 +19,13 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
-import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/color-field.css";
 import { FieldControl } from "@ui-sdk/react/field";
-import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
 import type { ComponentProps } from "react";
 
 import type { FrameProps } from "./field.tsx";
 import { Pipette } from "./icons.tsx";
+import { Popover } from "./popover.tsx";
 import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
@@ -80,47 +79,49 @@ export function ColorField({
               <ColorPickerInput {...control} placeholder={placeholder} />
             )}
           />
-          <Popover>
-            <PopoverTrigger data-bare="" aria-label={open} disabled={disabled}>
-              <ColorPickerSwatch />
-            </PopoverTrigger>
-            <PopoverContent align="end" aria-label={open} data-color-panel="">
-              <ColorPickerArea>
-                {picker.space === "oklch" && <ColorPickerAreaCanvas />}
-                <ColorPickerAreaThumb />
-              </ColorPickerArea>
-              <div data-slot="color-field-sliders">
-                <ColorPickerEyeDropper
-                  aria-label={labels?.eyeDropper ?? words.pickFromScreen}
-                >
-                  <Pipette />
-                </ColorPickerEyeDropper>
-                <div>
-                  <ColorPickerSlider channel="hue">
+          <Popover
+            trigger={<ColorPickerSwatch />}
+            label={open}
+            variant="bare"
+            disabled={disabled}
+            align="end"
+            data-color-panel=""
+          >
+            <ColorPickerArea>
+              {picker.space === "oklch" && <ColorPickerAreaCanvas />}
+              <ColorPickerAreaThumb />
+            </ColorPickerArea>
+            <div data-slot="color-field-sliders">
+              <ColorPickerEyeDropper
+                aria-label={labels?.eyeDropper ?? words.pickFromScreen}
+              >
+                <Pipette />
+              </ColorPickerEyeDropper>
+              <div>
+                <ColorPickerSlider channel="hue">
+                  <ColorPickerSliderThumb />
+                </ColorPickerSlider>
+                {alpha && (
+                  <ColorPickerSlider channel="alpha">
                     <ColorPickerSliderThumb />
                   </ColorPickerSlider>
-                  {alpha && (
-                    <ColorPickerSlider channel="alpha">
-                      <ColorPickerSliderThumb />
-                    </ColorPickerSlider>
-                  )}
-                </div>
+                )}
               </div>
-              {swatches && (
-                <ColorPickerSwatches
-                  aria-label={labels?.swatches ?? words.swatches}
-                >
-                  {swatches.map((swatch) => (
-                    <ColorPickerSwatchItem
-                      key={swatch.value}
-                      value={swatch.value}
-                      aria-label={swatch.label}
-                      title={swatch.label}
-                    />
-                  ))}
-                </ColorPickerSwatches>
-              )}
-            </PopoverContent>
+            </div>
+            {swatches && (
+              <ColorPickerSwatches
+                aria-label={labels?.swatches ?? words.swatches}
+              >
+                {swatches.map((swatch) => (
+                  <ColorPickerSwatchItem
+                    key={swatch.value}
+                    value={swatch.value}
+                    aria-label={swatch.label}
+                    title={swatch.label}
+                  />
+                ))}
+              </ColorPickerSwatches>
+            )}
           </Popover>
         </div>
       </SdkField>
