@@ -11,8 +11,7 @@ const DEMOS = "../../../apps/site/src/solid/demos/";
 /** Demos of the parts Vue builds on the browser's own controls, dialog and
  * popover, whose markup is therefore not Solid's. packages/vue/tests drives
  * those in a browser. */
-const NATIVE =
-  /^(meter\/solid|progress\/indeterminate|wall-calendar\/subscriptions)/;
+const NATIVE = /^wall-calendar\/subscriptions/;
 
 const drawn = import.meta.glob<{ default?: () => JSX.Element }>(
   "../../../apps/site/src/solid/demos/**/*.tsx",

@@ -2,11 +2,10 @@
 // by the theme's pill-slider.css and run by @risinghq/ui/pill-slider.
 
 import {
-  nearestStep,
   pillSlider,
-  placeOf,
   type PillSlider as Handle,
 } from "@risinghq/ui/pill-slider";
+import { nearestStep, placeOf } from "@risinghq/ui/range";
 
 import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/pill-slider.css";

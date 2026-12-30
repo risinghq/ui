@@ -1,143 +1,186 @@
-// Values on a scale: a slider the user drags, on @ui-sdk, and plain elements
-// for the progress of a task and for a reading, each with its label and value.
+// Written by scripts/vue-from-solid.ts from packages/solid/src/range.tsx.
+// Change that file and run `bun run vue`.
+
+// Values on a scale: a slider on the browser's own range input, a progress bar
+// for a task and a meter for a reading, each with its label and its value.
+
+import {
+  placeOf,
+  readNumber,
+  watchRange,
+  type NumberFormat,
+} from "@risinghq/ui/range";
+import { useId } from "vue";
+
+import { FormField, Input, type FrameProps } from "./field.ts";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/progress.css";
 import "@risinghq/ui/theme/slider.css";
+
 import {
-  Slider as BaseSlider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-  SliderValue,
-} from "@ui-sdk/vue/slider";
-import { h, mergeProps, useId } from "vue";
+  createEffect,
+  createSignal,
+  elementRef,
+  h,
+  omit,
+  part,
+} from "./part.ts";
 
-import { component, stateful, type PropsOf } from "./component.ts";
-import { splitFrame, type FrameProps } from "./field.ts";
-import { sdkFrame } from "./sdk-frame.ts";
+export type { NumberFormat } from "@risinghq/ui/range";
 
-export type SliderProps = FrameProps &
-  Omit<PropsOf<typeof BaseSlider>, "name" | "disabled" | "class"> & {
-    /** Names the thumb when the field has no visible label. */
-    "aria-label"?: string;
-  };
-
-/** The label and the current value share a row above the track. */
-export const Slider = component<SliderProps>(
-  (props) => {
-    const { frame, control } = splitFrame(props);
-    const { "aria-label": ariaLabel, ...slider } = control;
-    return sdkFrame(
-      frame,
-      h(
-        BaseSlider,
-        { ...slider, name: frame.name, disabled: frame.disabled },
-        () => [
-          h(SliderValue),
-          h(SliderControl, () => [
-            h(SliderTrack, () => [
-              h(SliderIndicator),
-              h(SliderThumb, { "aria-label": ariaLabel }),
-            ]),
-          ]),
-        ],
-      ),
-    );
-  },
-  ["disabled"],
-);
-
-type Bar = {
-  slot: "progress" | "meter";
-  id: string;
-  label: string;
-  /** The share that is filled, from 0 to 100, or null when it is unknown. */
-  share: number | null;
-  hideLabel?: boolean;
-  /** What the root holds beside what every bar has. */
-  root: object;
+export type SliderProps = FrameProps & {
+  value?: number;
+  /** The value at the start. Defaults to `min`. */
+  defaultValue?: number;
+  onValueChange?: (value: number) => void;
+  /** Runs once a drag or key press ends. */
+  onValueCommit?: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** How the value reads on screen and to screen readers: `Intl.NumberFormat`
+   * options, or a function of the value. */
+  format?: NumberFormat;
+  /** Names the slider when the field has no visible label. */
+  "aria-label"?: string;
 };
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
-
-function bar({ slot, id, label, share, hideLabel, root }: Bar) {
-  const isUnknown = share === null;
-  const text = isUnknown ? undefined : `${Math.round(share)}%`;
-
-  return h(
-    "div",
-    mergeProps(root as never, {
-      "data-slot": slot,
-      role: slot === "meter" ? "meter" : "progressbar",
-      "aria-valuetext": text,
-      "aria-labelledby": id,
-    }),
-    [
-      h(
-        "span",
-        {
-          class: hideLabel ? "ui-visually-hidden" : undefined,
-          "data-slot": `${slot}-label`,
-          id,
-        },
-        label,
-      ),
-      hideLabel
-        ? null
-        : h("span", { "data-slot": `${slot}-value`, "aria-hidden": "true" }, [
-            text,
-          ]),
-      h("div", { "data-slot": `${slot}-track` }, [
-        h("div", {
-          "data-slot": `${slot}-indicator`,
-          "data-indeterminate": isUnknown ? "" : undefined,
-          style: isUnknown
-            ? undefined
-            : { insetInlineStart: 0, width: `${share}%` },
-        }),
-      ]),
+/** The label and the current value share a row above the track. */
+export const Slider = part<SliderProps>(
+  "Slider",
+  {
+    props: [
+      "value",
+      "defaultValue",
+      "onValueChange",
+      "onValueCommit",
+      "min",
+      "max",
+      "step",
+      "format",
     ],
-  );
-}
+    booleans: [],
+  },
+  (props) => {
+    const min = () => props.min ?? 0;
+    const max = () => props.max ?? 100;
+    const first = () => props.defaultValue ?? min();
+    const [own, setOwn] = createSignal(first());
+    const [input, setInput] = createSignal<HTMLInputElement>();
+    const value = () => props.value ?? own();
+    const text = () => readNumber(value(), props.format);
+
+    function change(next: number) {
+      setOwn(next);
+      props.onValueChange?.(next);
+    }
+
+    createEffect(input, (el) =>
+      el
+        ? watchRange(el, {
+            onCommit: (next) => props.onValueCommit?.(next),
+            onReset: (next) => setOwn(next),
+          })
+        : undefined,
+    );
+
+    return () =>
+      h(FormField, { ...omit(props) }, () => [
+        h(
+          "div",
+          {
+            "data-slot": "slider",
+            style: { "--at": placeOf(value(), min(), max()) },
+          },
+          [
+            h("output", { "data-slot": "slider-value", "aria-live": "off" }, [
+              text(),
+            ]),
+            h(Input, {
+              "data-slot": "slider-control",
+              type: "range",
+              min: min(),
+              max: max(),
+              step: props.step ?? 1,
+              value: props.value,
+              defaultValue: first(),
+              onValueChange: (next) => change(Number(next)),
+              "aria-label": props["aria-label"],
+              "aria-valuetext": text(),
+              ref: elementRef(setInput),
+            }),
+          ],
+        ),
+      ]);
+  },
+);
+
+const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 export type ProgressProps = {
   label: string;
   /** From 0 to 100. `null` shows work of unknown length. */
   value: number | null;
-  /** Shows the bar alone, for a row that already says what it measures. The
-   * label still names it. */
+  /** Shows the bar alone, for a row that already says what it measures. The label still names it. */
   hideLabel?: boolean;
-  class?: unknown;
+  class?: string;
 };
 
-export const Progress = stateful<ProgressProps>(
+export const Progress = part<ProgressProps>(
   "Progress",
+  { props: ["label", "value"], booleans: ["hideLabel"] },
   (props) => {
     const id = useId();
+    const share = () =>
+      props.value === null ? undefined : placeOf(props.value, 0, 100);
+    const text = () => {
+      const known = share();
+      return known === undefined ? undefined : percent(known);
+    };
 
-    return () => {
-      const { label, value, hideLabel, ...rest } = props();
-      const share = value == null ? null : clamp(value, 0, 100);
-      return bar({
-        slot: "progress",
-        id,
-        label,
-        share,
-        hideLabel,
-        root: mergeProps(rest as never, {
+    return () =>
+      h(
+        "div",
+        {
+          "data-slot": "progress",
+          class: props.class,
+          "data-label": props.hideLabel ? "hidden" : undefined,
+          role: "progressbar",
+          "aria-labelledby": id,
           "aria-valuemin": 0,
           "aria-valuemax": 100,
-          "aria-valuenow": share ?? undefined,
-          "data-label": hideLabel ? "hidden" : undefined,
-        }),
-      });
-    };
+          "aria-valuenow": props.value ?? undefined,
+          "aria-valuetext": text(),
+        },
+        [
+          h(
+            "span",
+            {
+              "data-slot": "progress-label",
+              class: props.hideLabel ? "ui-visually-hidden" : undefined,
+              id,
+            },
+            [props.label],
+          ),
+          !props.hideLabel
+            ? h(
+                "span",
+                { "data-slot": "progress-value", "aria-hidden": "true" },
+                [text()],
+              )
+            : null,
+          h("div", { "data-slot": "progress-track" }, [
+            h("div", {
+              "data-slot": "progress-indicator",
+              "data-indeterminate": props.value === null ? "" : undefined,
+              style: { "--at": share() },
+            }),
+          ]),
+        ],
+      );
   },
-  ["hideLabel"],
 );
 
 export type MeterProps = {
@@ -145,25 +188,43 @@ export type MeterProps = {
   value: number;
   min?: number;
   max?: number;
-  class?: unknown;
+  class?: string;
 };
 
-export const Meter = stateful<MeterProps>("Meter", (props) => {
-  const id = useId();
+export const Meter = part<MeterProps>(
+  "Meter",
+  { props: ["label", "value", "min", "max"], booleans: [] },
+  (props) => {
+    const id = useId();
+    const min = () => props.min ?? 0;
+    const max = () => props.max ?? 100;
+    const share = () => placeOf(props.value, min(), max());
 
-  return () => {
-    const { label, value, min = 0, max = 100, ...rest } = props();
-    const now = clamp(value, min, max);
-    return bar({
-      slot: "meter",
-      id,
-      label,
-      share: max > min ? ((now - min) / (max - min)) * 100 : 0,
-      root: mergeProps(rest as never, {
-        "aria-valuemin": min,
-        "aria-valuemax": max,
-        "aria-valuenow": now,
-      }),
-    });
-  };
-});
+    return () =>
+      h(
+        "div",
+        {
+          "data-slot": "meter",
+          class: props.class,
+          role: "meter",
+          "aria-labelledby": id,
+          "aria-valuemin": min(),
+          "aria-valuemax": max(),
+          "aria-valuenow": props.value,
+          "aria-valuetext": percent(share()),
+        },
+        [
+          h("span", { "data-slot": "meter-label", id }, [props.label]),
+          h("span", { "data-slot": "meter-value", "aria-hidden": "true" }, [
+            percent(share()),
+          ]),
+          h("div", { "data-slot": "meter-track" }, [
+            h("div", {
+              "data-slot": "meter-indicator",
+              style: { "--at": share() },
+            }),
+          ]),
+        ],
+      );
+  },
+);

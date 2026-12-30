@@ -1,6 +1,6 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/tick-slider.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
-  import { nearestStep } from "@risinghq/ui/pill-slider";
+  import { nearestStep } from "@risinghq/ui/range";
   import {
     type TickSlider as Handle,
     tickSlider,

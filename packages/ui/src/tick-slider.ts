@@ -13,7 +13,7 @@
 import { milliseconds } from "./css-time.ts";
 import { letters } from "./letters.ts";
 import { motionAllowed } from "./motion.ts";
-import { nearestStep } from "./pill-slider.ts";
+import { nearestStep } from "./range.ts";
 
 export type TickSliderOptions = {
   /** Writes a value as text. */

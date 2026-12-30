@@ -14,19 +14,6 @@ import { h } from "vue";
 import { component, type Child } from "./component.ts";
 import type { FrameProps, ValidityKey } from "./field.ts";
 
-export type { FrameProps } from "./field.ts";
-
-/** The props that are the frame's, for a control to leave out. */
-export const FRAME_KEYS = [
-  "label",
-  "description",
-  "error",
-  "messages",
-  "name",
-  "disabled",
-  "class",
-] as const;
-
 export function sdkFrame(props: FrameProps, control: Child) {
   const { label, description, error, messages, name, disabled } = props;
   const entries = Object.entries(messages ?? {}) as [ValidityKey, Child][];

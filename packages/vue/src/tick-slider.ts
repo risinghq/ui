@@ -4,7 +4,7 @@
 // A slider whose ruler slides under a fixed needle, and coasts when thrown.
 // Painted by the theme's tick-slider.css and run by @risinghq/ui/tick-slider.
 
-import { nearestStep } from "@risinghq/ui/pill-slider";
+import { nearestStep } from "@risinghq/ui/range";
 import {
   tickSlider,
   type TickSlider as Handle,

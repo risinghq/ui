@@ -28,9 +28,9 @@ import "@risinghq/ui/theme/color-field.css";
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/vue/popover";
 
 import { type PropsOf } from "./component.ts";
+import { FRAME_KEYS, type FrameProps } from "./field.ts";
 import { Pipette } from "./icons.ts";
 import { h, omit, part } from "./part.ts";
-import { FRAME_KEYS, type FrameProps } from "./sdk-frame.ts";
 import { SdkField } from "./sdk-frame.ts";
 import { useWords } from "./words.ts";
 

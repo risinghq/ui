@@ -4,7 +4,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { nearestStep } from "../src/pill-slider.ts";
+import { nearestStep } from "../src/range.ts";
 
 // The thumb is 80 px of a 380 px track, so each of the 5 steps is 60 px.
 const PAGE = `
