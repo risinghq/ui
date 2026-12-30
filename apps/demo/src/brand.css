@@ -1,4 +1,8 @@
 @import "@risinghq/ui/theme.css";
+@import "@risinghq/ui/theme/layout.css";
+@import "@risinghq/ui/theme/shell.css";
+@import "@risinghq/ui/theme/motion.css";
+@import "@risinghq/ui/theme/blocks.css";
 
 /* Tamber: white and sage paper, bottle-green panels, lime ink, mono labels. */
 @layer rising-brand {

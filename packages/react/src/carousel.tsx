@@ -2,7 +2,9 @@
 // Carousel, which builds them from data. ./bare/carousel has the same parts
 // without the look.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/carousel.css";
 import {
   CarouselContent,
   CarouselIndicator,

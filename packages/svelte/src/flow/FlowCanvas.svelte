@@ -7,7 +7,7 @@
   import Ports from "./Ports.svelte";
   import { parts, type FlowCanvasProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/flow.css";
 
   const props: FlowCanvasProps<Data> = $props();

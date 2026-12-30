@@ -4,6 +4,9 @@
   import { omit } from "../part.ts";
   import type { ToolbarProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/form.css";
+
   const props: ToolbarProps = $props();
 
   const rest = omit(props, "class", "end", "children");

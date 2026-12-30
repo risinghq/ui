@@ -14,7 +14,8 @@
   import { useWords } from "../words.ts";
   import type { PaginationProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/pagination.css";
 
   let {
     page: boundPage = $bindable(),

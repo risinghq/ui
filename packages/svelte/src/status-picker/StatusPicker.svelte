@@ -13,6 +13,7 @@
   } from "../part.ts";
   import type { StatusPickerProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/status-picker.css";
 
   let {

@@ -7,6 +7,9 @@ The title block that opens a page, with its actions.
   import { omit } from "../part.ts";
   import type { HeaderProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/form.css";
+
   const props: HeaderProps & { divided?: boolean } = $props();
 
   const rest = omit(

@@ -9,6 +9,13 @@ Without a title the plan names are h2, under the page's own h1.
   import { omit } from "../part.ts";
   import type { PricingProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: PricingProps = $props();
 
   const rest = omit(props, "class", "title", "description", "plans", "layout");

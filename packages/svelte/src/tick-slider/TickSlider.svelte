@@ -15,6 +15,7 @@
   } from "../part.ts";
   import type { TickSliderProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/tick-slider.css";
 
   let {

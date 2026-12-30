@@ -2,6 +2,8 @@
    Solid twin export. Bare parts carry data-bare, and no rule here selects
    them. A site adjusts the look through the --accordion-* tokens, set on the
    root or anywhere above it. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-components {
   [data-slot="accordion"]:where(:not([data-bare])) {
     width: 100%;

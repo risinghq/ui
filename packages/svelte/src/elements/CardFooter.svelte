@@ -7,6 +7,12 @@ A sunken strip across the bottom of the card, for actions or a summary.
   import { omit } from "../part.ts";
   import type { Attrs } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/code.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: Attrs<HTMLElement> = $props();
 </script>
 

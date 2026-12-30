@@ -1,12 +1,14 @@
-// Checks the minified, gzipped size of each core entry against
+// Checks the minified, gzipped size of each core entry, and what three small
+// apps pay for the kit in each framework (app-cost.ts), against
 // size-budget.json. `--update` rewrites the budget from the current build.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
-import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { build } from "vite";
+
+import { appCosts } from "./app-cost.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const BUDGET = join(ROOT, "size-budget.json");
@@ -75,17 +77,12 @@ const ENTRIES = {
   modal: "packages/ui/src/modal.ts",
   popup: "packages/ui/src/popup.ts",
   toast: "packages/ui/src/toast.ts",
-  "svelte-dialog": "scripts/size-entries/svelte-dialog.ts",
-  "svelte-form": "scripts/size-entries/svelte-form.ts",
-  "vue-dialog": "scripts/size-entries/vue-dialog.ts",
-  "vue-form": "scripts/size-entries/vue-form.ts",
 };
 
 async function measure(entry: string): Promise<number> {
   const out = await build({
     configFile: false,
     logLevel: "silent",
-    plugins: [svelte()],
     build: {
       write: false,
       minify: true,
@@ -97,13 +94,30 @@ async function measure(entry: string): Promise<number> {
   return gzipSync(result.output[0].code).length;
 }
 
+async function entrySizes(): Promise<[string, number][]> {
+  return Promise.all(
+    Object.entries(ENTRIES).map(
+      async ([name, entry]): Promise<[string, number]> => [
+        name,
+        await measure(entry),
+      ],
+    ),
+  );
+}
+
+async function appSizes(): Promise<[string, number][]> {
+  const costs = await appCosts();
+  return costs.flatMap(
+    ({ framework, app, cssWhole, cssTrimmed, js }): [string, number][] => [
+      [`${framework} ${app} css`, cssWhole],
+      [`${framework} ${app} css, trimmed`, cssTrimmed],
+      [`${framework} ${app} js`, js],
+    ],
+  );
+}
+
 const sizes: Record<string, number> = Object.fromEntries(
-  await Promise.all(
-    Object.entries(ENTRIES).map(async ([name, entry]) => [
-      name,
-      await measure(entry),
-    ]),
-  ),
+  (await Promise.all([entrySizes(), appSizes()])).flat(),
 );
 
 if (process.argv.includes("--update")) {

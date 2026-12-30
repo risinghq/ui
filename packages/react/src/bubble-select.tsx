@@ -4,6 +4,7 @@
 
 import { bubbleSelect } from "@risinghq/ui/bubble-select";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/bubble-select.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 

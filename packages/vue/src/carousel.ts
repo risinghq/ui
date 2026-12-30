@@ -1,7 +1,9 @@
 // Carousel on @ui-sdk, painted by the theme's carousel.css: the parts, and
 // Carousel, which builds them from data.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/carousel.css";
 import {
   CarouselContent,
   CarouselIndicator,

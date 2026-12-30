@@ -1,0 +1,159 @@
+/* The popover and the hover card. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    :is([data-slot="popover-content"], [data-slot="hover-card-content"]) {
+      line-height: var(--ui-line-height);
+    }
+
+    :is([data-slot="popover-content"], [data-slot="hover-card-content"]) {
+      min-width: 10rem;
+      max-height: var(--available-height);
+      padding: calc(var(--ui-spacing) * 1);
+      overscroll-behavior: contain;
+      border: 1px solid var(--ui-border);
+      color: var(--ui-foreground);
+      font-size: var(--ui-font-size);
+      outline: none;
+      margin: 0;
+      overflow-y: auto;
+    }
+
+    :is([data-slot="popover-content"], [data-slot="hover-card-content"]) {
+      gap: calc(var(--ui-spacing) * 2);
+      max-width: 20rem;
+      padding: calc(var(--ui-spacing) * 4);
+      flex-direction: column;
+      display: flex;
+    }
+
+    [data-slot="popover-title"] {
+      margin: 0;
+    }
+
+    [data-slot="popover-description"] {
+      margin: 0;
+    }
+
+    :is([data-slot="popover-content"])[data-presentation="sheet"]:not(
+        [data-nested]
+      ) {
+      box-shadow:
+        0 1.5rem 0 var(--ui-background),
+        0 3rem 0 var(--ui-background),
+        0 4.5rem 0 var(--ui-background),
+        0 6rem 0 var(--ui-background),
+        var(--ui-shadow);
+      border-bottom: 0;
+    }
+  }
+}
+
+@layer rising-components {
+  /* Popups: dialog, popover, menu, select and tooltip */
+
+  :is([data-slot="popover-content"]) {
+    transition:
+      opacity var(--duration) var(--ease-out),
+      scale var(--duration) var(--ease-out),
+      translate var(--duration) var(--ease-out),
+      filter var(--duration) var(--ease-out);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+
+    /* A popup leaves faster than it came. */
+    &[data-ending-style] {
+      transition-duration: var(--duration-fast);
+      transition-timing-function: var(--ease-out);
+    }
+  }
+
+  /* A surface comes into focus as it opens: a 2px blur clears with the scale. */
+  :is([data-slot="popover-content"]):is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+    filter: blur(2px);
+  }
+
+  :is([data-slot="popover-title"]) {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: var(--leading-heading);
+  }
+
+  [data-slot="popover-title"] {
+    font-size: var(--text-base);
+  }
+
+  :is([data-slot="popover-description"]) {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  [data-slot="hover-card-content"] {
+    border-color: var(--popover-edge);
+    border-radius: var(--radius-popover);
+    background: var(--popover-bg);
+    box-shadow: var(--popover-shadow);
+  }
+
+  :is([data-slot="popover-content"]) {
+    z-index: var(--z-overlay);
+    min-width: max(10rem, var(--anchor-width, 0px));
+    max-height: var(--available-height);
+    overflow-y: auto;
+    border: 1px solid var(--popover-edge);
+    border-radius: var(--radius-popover);
+    background: var(--popover-bg);
+    box-shadow: var(--popover-shadow);
+    outline: none;
+    transform-origin: var(--transform-origin);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      scale: 0.96;
+    }
+  }
+
+  [data-slot="popover-content"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: min(20rem, calc(100vw - 2 * var(--page-margin)));
+    padding: var(--space-4);
+  }
+
+  /* The same parts on the native popover attribute, for a page with no
+     script: <div data-slot="menu-content" popover> with button or link
+     items, or <div data-slot="dialog-content" popover role="alertdialog">.
+     The browser opens them from popovertarget and draws the top layer; the
+     page places a menu, which has no anchor. */
+  :is([data-slot="popover-content"])[popover] {
+    color: var(--fg);
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out),
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+
+    /* The part's own display beats the browser's rule that hides a closed
+       popover, so the part hides itself. */
+    &:not(:popover-open) {
+      display: none;
+      opacity: 0;
+      scale: 0.96;
+    }
+
+    @starting-style {
+      &:popover-open {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+  }
+}

@@ -1,7 +1,8 @@
 // A rail of links to the sections of a page, painted by the theme's
-// components.css. The behaviour is @risinghq/ui/contents.
+// sheets. The behaviour is @risinghq/ui/contents.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/contents.css";
 import { contents } from "@risinghq/ui/contents";
 
 import { useWords } from "./words.tsx";

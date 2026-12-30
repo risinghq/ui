@@ -8,6 +8,9 @@ Rows of app tiles that fade out around one large tile.
   import Drawn from "./Drawn.svelte";
   import type { IconWallProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: IconWallProps = $props();
 
   const rest = omit(props, "label", "rows", "center");

@@ -1,11 +1,11 @@
 /* The "steps" look of tabs: a column of steps, each with a line beside it, and
    a panel that swaps behind a blur. The shown step's line fills as its time
-   passes. It adds to the vertical tabs of components.css, which come later, so
+   passes. It adds to the vertical tabs of tabs.css, which may come later, so
    a rule here names the orientation to win over them.
 
    Panels share one grid cell. @ui-sdk keeps the old one mounted until its
    transition ends, so the two cross while both are blurred. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="tabs"][data-variant="steps"][data-orientation="vertical"] {
@@ -84,7 +84,6 @@
       border: 0;
       border-radius: var(--radius-sm);
       background: none;
-      box-shadow: none;
       color: var(--fg);
       font-size: var(--tab-size, var(--text-base));
       font-weight: var(--tabs-step-weight, 600);

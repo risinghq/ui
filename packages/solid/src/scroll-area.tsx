@@ -1,7 +1,8 @@
 // A named scrolling region with a thin themed scrollbar and edge fades, on
 // @ui-sdk ScrollArea. A table inside keeps its header row in view.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/scroll-area.css";
 import type { JSX } from "@solidjs/web";
 import {
   ScrollArea as Base,

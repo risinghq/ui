@@ -6,6 +6,8 @@ Columns from zero, one group per label; several series share a group.
   import Chart from "./Chart.svelte";
   import type { ChartProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/charts.css";
+
   const props: ChartProps = $props();
 </script>
 

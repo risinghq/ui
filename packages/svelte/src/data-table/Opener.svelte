@@ -6,7 +6,11 @@ A row's first cell: a link or a button when the row opens something.
   import type { Content } from "../content.ts";
   import { draw } from "../Draw.svelte";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/input.css";
+  import "@risinghq/ui/theme/pagination.css";
+  import "@risinghq/ui/theme/table.css";
 
   const props: {
     row: Row;

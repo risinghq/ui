@@ -11,6 +11,8 @@ A fanned pile of polaroids that a pointer can drag apart and restack.
   import RestackIcon from "./RestackIcon.svelte";
   import type { PolaroidStackProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/marquee.css";
   import "@risinghq/ui/theme/motifs.css";
 
   const props: PolaroidStackProps = $props();

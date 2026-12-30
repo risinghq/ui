@@ -19,7 +19,11 @@
   } from "../part.ts";
   import type { TabsProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/collapsible.css";
+  import "@risinghq/ui/theme/tabs.css";
+  import "@risinghq/ui/theme/tabs-icons.css";
+  import "@risinghq/ui/theme/tabs-steps.css";
 
   let {
     value: boundValue = $bindable(),

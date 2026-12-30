@@ -4,7 +4,7 @@
   import FlowButton from "./FlowButton.svelte";
   import type { Button } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/flow.css";
 
   const props: Button = $props();

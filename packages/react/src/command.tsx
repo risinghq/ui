@@ -1,7 +1,9 @@
 // A command list from data: a search field over always-open commands, on
-// @ui-sdk Command and painted by the theme's components.css.
+// @ui-sdk Command and painted by the theme's sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/separator.css";
+import "@risinghq/ui/theme/command.css";
 import {
   Command as Base,
   CommandEmpty,

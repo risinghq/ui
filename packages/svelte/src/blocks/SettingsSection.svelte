@@ -14,6 +14,13 @@ One setting as a form card: title, fields, then a hint and its save.
   import { omit } from "../part.ts";
   import type { SettingsSectionProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: SettingsSectionProps = $props();
 
   const rest = omit(

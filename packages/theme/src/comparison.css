@@ -1,0 +1,151 @@
+/* A comparison: plans in columns and features in rows, as one section of a
+   page. A phone shows one plan at a time. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-components {
+  [data-slot="comparison"] {
+    padding-block: var(--section-padding, calc(var(--section-gap) / 2));
+  }
+
+  /* Plans in columns, features in rows. The header row sticks under
+     --comparison-sticky-top, which a page with a fixed header sets to its
+     height. Hairlines run down the plan columns, not across the rows. */
+  [data-slot="comparison-table"] {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    text-align: start;
+
+    & th,
+    & td {
+      padding: var(--space-2) var(--space-4);
+      font-weight: inherit;
+      text-align: start;
+      vertical-align: top;
+    }
+
+    & thead th {
+      position: sticky;
+      inset-block-start: var(--comparison-sticky-top, 0);
+      z-index: 1;
+      padding-block: var(--space-4);
+      border-block-end: var(--edge-width) solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: var(--comparison-head-size, var(--text-lg));
+      font-weight: var(--comparison-head-weight, 500);
+    }
+
+    & tbody th {
+      padding-inline-start: 0;
+      color: var(--fg-muted);
+    }
+
+    & tbody td {
+      border-inline-start: var(--edge-width) solid var(--border);
+    }
+
+    & thead th:first-child {
+      padding-inline-start: 0;
+    }
+
+    & tbody:first-of-type tr:first-child > * {
+      padding-block-start: var(--space-6);
+    }
+  }
+
+  [data-slot="comparison-table"] [data-slot="comparison-group"] > th {
+    padding-block: var(--space-10) var(--space-2);
+    color: var(--fg);
+    font-size: var(--comparison-head-size, var(--text-lg));
+    font-weight: var(--comparison-head-weight, 500);
+  }
+
+  [data-slot="comparison-table"] tbody th > [data-slot="badge"] {
+    margin-inline-start: var(--space-2);
+  }
+
+  [data-slot="comparison-table"] [data-slot="tooltip-trigger"] {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.25em;
+    cursor: help;
+
+    &:hover {
+      color: var(--fg);
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-sm);
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  [data-slot="comparison-yes"],
+  [data-slot="comparison-no"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 1lh;
+  }
+
+  [data-slot="comparison-yes"]::before {
+    content: "";
+    flex: none;
+    width: var(--comparison-marker-size, 1rem);
+    height: 1lh;
+    background: var(--comparison-marker-color, var(--fg));
+    mask: var(
+        --comparison-marker,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 8.5 3 3 6-7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      )
+      center / contain no-repeat;
+  }
+
+  [data-slot="comparison-yes"] > span:not(.ui-visually-hidden) {
+    color: var(--fg);
+  }
+
+  [data-slot="comparison-no"] {
+    color: var(--fg-subtle);
+  }
+
+  [data-slot="comparison-pick"] {
+    display: none;
+  }
+
+  /* Under 48rem the table shows one plan, picked from the select that
+     replaces the label column's header. */
+  @media (width < 48rem) {
+    [data-slot="comparison-table"] {
+      table-layout: fixed;
+
+      & td:not([data-shown]),
+      & thead th:not(:first-child) {
+        display: none;
+      }
+
+      & tbody td {
+        border-inline-start: 0;
+        padding-inline-end: 0;
+        text-align: end;
+      }
+    }
+
+    [data-slot="comparison-label"] {
+      display: none;
+    }
+
+    [data-slot="comparison-pick"] {
+      display: block;
+      inline-size: max-content;
+    }
+  }
+}

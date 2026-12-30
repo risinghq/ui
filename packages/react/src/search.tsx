@@ -2,7 +2,11 @@
 // command list. Each command's value is the URL it opens. It opens on the
 // trigger, Cmd/Ctrl-K, or "/" outside a text field.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/command.css";
+import "@risinghq/ui/theme/dialog.css";
+import "@risinghq/ui/theme/search.css";
 import {
   Command,
   CommandEmpty,

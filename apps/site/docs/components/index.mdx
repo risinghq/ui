@@ -2,14 +2,11 @@ import Children from "../../src/shell/Children.astro";
 
 ## Install
 
-The theme's stylesheet paints the display parts, and
-`@risinghq/ui/theme/components.css` paints the @ui-sdk parts from the same
-tokens. Site sizes suit pages people read; app sizes suit screens people work
-in.
+Import the theme once. Each component brings the styles that paint it. Site
+sizes suit pages people read; app sizes suit screens people work in.
 
 ```css
 @import "@risinghq/ui/theme.css";
-@import "@risinghq/ui/theme/components.css";
 ```
 
 In Solid, `@risinghq/ui/solid/elements` renders each display part as a

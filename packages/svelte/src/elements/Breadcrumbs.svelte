@@ -8,6 +8,12 @@ The trail to the current page; the last crumb is the current one.
   import { useWords } from "../words.ts";
   import type { Attrs, Crumb } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/code.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: Attrs<HTMLElement> & { items: readonly Crumb[] } = $props();
 
   const words = useWords();

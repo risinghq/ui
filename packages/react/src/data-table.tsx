@@ -1,7 +1,11 @@
 // A client-side data table: search, sortable columns, row selection and
 // pages, on elements.css's table and @ui-sdk's pagination.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/pagination.css";
+import "@risinghq/ui/theme/table.css";
 import { Input } from "@ui-sdk/react/input";
 import {
   Pagination,

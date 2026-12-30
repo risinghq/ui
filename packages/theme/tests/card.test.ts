@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 
 async function themeCss(): Promise<string> {
   const { code } = await bundleAsync({
-    filename: fileURLToPath(new URL("../src/index.css", import.meta.url)),
+    filename: fileURLToPath(new URL("./fixtures/app.css", import.meta.url)),
     resolver: {
       resolve: (specifier: string, from: string) =>
         specifier.startsWith(".")

@@ -2,6 +2,11 @@
 // renders the data-slot markup that file styles; native attributes pass
 // through to the outer element.
 
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/code.css";
+import "@risinghq/ui/theme/elements.css";
+import "@risinghq/ui/theme/table.css";
 import { h, ref } from "vue";
 
 import {

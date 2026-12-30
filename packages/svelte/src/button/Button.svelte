@@ -9,7 +9,8 @@ settles, so a form cannot submit twice.
   import { omit } from "../part.ts";
   import type { ButtonProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
 
   const props: ButtonProps = $props();
 

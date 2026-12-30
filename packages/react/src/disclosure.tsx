@@ -1,7 +1,11 @@
 // Tabs, accordion and collapsible on @ui-sdk built from data, painted by the
-// theme's components.css.
+// theme's sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/collapsible.css";
+import "@risinghq/ui/theme/tabs.css";
+import "@risinghq/ui/theme/tabs-icons.css";
+import "@risinghq/ui/theme/tabs-steps.css";
 import { cycleTabs } from "@risinghq/ui/tabs";
 import {
   Collapsible as BaseCollapsible,

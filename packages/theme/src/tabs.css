@@ -1,0 +1,246 @@
+/* The tabs. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    :is([data-slot="tabs-panel"]) {
+      line-height: var(--ui-line-height);
+    }
+
+    :is([data-slot="tabs-tab-icon"]) {
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    [data-slot="tabs-list"] {
+      &[data-orientation="vertical"] {
+        border-inline-end: 1px solid var(--ui-border);
+        flex-direction: column;
+      }
+    }
+
+    [data-slot="tabs-tab"] {
+      align-items: center;
+      gap: calc(var(--ui-spacing) * 1.5);
+      font: inherit;
+      margin-bottom: -1px;
+      display: inline-flex;
+
+      &[data-disabled] {
+        opacity: 0.5;
+      }
+
+      &[data-orientation="vertical"] {
+        margin-bottom: 0;
+        margin-inline-end: -1px;
+      }
+    }
+
+    [data-slot="tabs-panel"] {
+      &:not([hidden]) {
+        padding-block-start: calc(var(--ui-spacing) * 3);
+      }
+
+      &[data-orientation="vertical"]:not([hidden]) {
+        padding-block-start: 0;
+        padding-inline-start: calc(var(--ui-spacing) * 3);
+      }
+    }
+  }
+}
+
+@layer rising-components {
+  /* Tabs */
+
+  [data-slot="tabs"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tabs-gap, var(--space-4));
+  }
+
+  [data-slot="tabs-list"] {
+    position: relative;
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--tabs-inset);
+    border-bottom: 1px solid var(--tabs-rule);
+    border-radius: calc(var(--radius-tab) + var(--tabs-inset));
+    background: var(--tabs-track);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* The base hangs a tab 1px over the list's edge. This list scrolls, so an
+     overhang would scroll it. The base's height becomes a minimum, so a label
+     can hold a title and a sentence. */
+  [data-slot="tabs-tab"] {
+    position: relative;
+    flex-shrink: 0;
+    height: auto;
+    min-height: calc(var(--ui-spacing) * 8);
+    margin-block-end: 0;
+    padding: var(--tab-padding, var(--space-2) var(--space-3));
+    border: 0;
+    border-radius: var(--radius-tab);
+    background: none;
+    color: var(--fg-muted);
+    font-size: var(--tab-size, var(--text-sm));
+    font-weight: var(--label-weight);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+
+    &:hover:not([data-disabled]) {
+      color: var(--fg);
+    }
+
+    /* A tab can be a link to a sibling page; aria-current marks the open one. */
+    &:is([data-selected], [aria-current="page"]) {
+      background: var(--tab-selected-bg);
+      color: var(--tab-selected-fg);
+      box-shadow: var(--tab-selected-shadow);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* The tabs-indicator part, when a site renders one, replaces the underline
+     on the selected tab and slides between tabs. */
+  [data-slot="tabs-list"]:has([data-slot="tabs-indicator"])
+    > [data-slot="tabs-tab"][data-selected] {
+    box-shadow: none;
+  }
+
+  [data-slot="tabs-indicator"] {
+    position: absolute;
+    bottom: 0;
+    left: var(--active-tab-left);
+    width: var(--active-tab-width);
+    height: 2px;
+    background: var(--fg);
+    transition:
+      left var(--duration) var(--ease-out),
+      width var(--duration) var(--ease-out);
+
+    &[data-activation-direction="none"] {
+      transition: none;
+    }
+  }
+
+  [data-slot="tabs-panel"] {
+    font-size: var(--text-sm);
+  }
+
+  /* A vertical list stays a column at every width, so Up and Down match what
+     the reader sees. It stands beside the panel once the tabs have room;
+     narrower, every part spans both tracks and the list sits above. The list's
+     track shrinks, so a set size wider than a phone does not widen the page. */
+  [data-slot="tabs"][data-orientation="vertical"] {
+    display: grid;
+    grid-template-columns:
+      minmax(0, var(--tabs-list-size, auto))
+      minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--tabs-column-gap, var(--space-8));
+    container-type: inline-size;
+
+    & > * {
+      grid-column: 1 / -1;
+    }
+
+    /* The column gap is the only space beside the list. */
+    & > [data-slot="tabs-panel"] {
+      padding-inline: 0;
+    }
+
+    & > [data-slot="tabs-list"] {
+      flex-direction: column;
+      border-inline-end: 0;
+      overflow-x: visible;
+
+      & > [data-slot="tabs-tab"] {
+        text-align: start;
+
+        &:is([data-selected], [aria-current="page"]) {
+          box-shadow: var(--tab-selected-shadow-vertical);
+        }
+      }
+    }
+  }
+
+  @container (width >= 40rem) {
+    [data-slot="tabs"][data-orientation="vertical"] {
+      & > [data-slot="tabs-list"] {
+        grid-column: 1;
+        grid-row: 1;
+        border-bottom: 0;
+        border-inline-end: 1px solid var(--tabs-rule);
+      }
+
+      & > [data-slot="tabs-panel"] {
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"])
+      [data-slot="tabs"][data-cycle]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"][data-selected]::after {
+      animation: rising-tabs-progress var(--tabs-interval, 5s) linear both;
+      animation-play-state: paused;
+    }
+
+    :root:not([data-motion="off"])
+      [data-slot="tabs"]:where(:not([data-variant="steps"]))[data-cycle]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"][data-selected]::after {
+      content: "";
+      position: absolute;
+      inset-inline: var(--space-3);
+      inset-block-end: 2px;
+      height: 2px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      transform-origin: left;
+    }
+
+    :root:not([data-motion="off"])
+      [data-slot="tabs"][data-cycle="running"]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"][data-selected]::after {
+      animation-play-state: running;
+    }
+
+    :root:not([data-motion="off"])
+      [data-slot="tabs"]:where(
+        :not([data-variant="steps"])
+      )[data-orientation="vertical"][data-cycle]
+      > [data-slot="tabs-list"]
+      > [data-slot="tabs-tab"][data-selected]::after {
+      --tabs-progress-from: 1 0;
+      inset-block: var(--space-2);
+      inset-inline: auto 2px;
+      width: 2px;
+      height: auto;
+      transform-origin: top;
+    }
+  }
+
+  @keyframes rising-tabs-progress {
+    from {
+      scale: var(--tabs-progress-from, 0 1);
+      clip-path: var(--tabs-progress-clip, none);
+    }
+  }
+}

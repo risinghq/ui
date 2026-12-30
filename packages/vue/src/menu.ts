@@ -1,7 +1,9 @@
 // A dropdown menu on @ui-sdk built from data, painted by the theme's
-// components.css.
+// sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/menu.css";
 import {
   Menu as Base,
   MenuContent,

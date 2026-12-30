@@ -1,8 +1,14 @@
-// Overlays on @ui-sdk, painted by the theme's components.css: a dialog and a
+// Overlays on @ui-sdk, painted by the theme's sheets: a dialog and a
 // drawer that frame a title, a body and actions; a popover, a tooltip and a
 // hover card anchored to their trigger; and the toast region.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/dialog.css";
+import "@risinghq/ui/theme/drawer.css";
+import "@risinghq/ui/theme/popover.css";
+import "@risinghq/ui/theme/toast.css";
+import "@risinghq/ui/theme/tooltip.css";
 import type { JSX } from "@solidjs/web";
 import {
   Dialog as BaseDialog,

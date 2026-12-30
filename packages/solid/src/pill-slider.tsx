@@ -8,6 +8,7 @@ import {
   type PillSlider as Handle,
 } from "@risinghq/ui/pill-slider";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/pill-slider.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, untrack } from "solid-js";

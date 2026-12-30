@@ -16,6 +16,7 @@ import {
   part,
 } from "./part.ts";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/secret-field.css";
 
 import { useWords } from "./words.ts";

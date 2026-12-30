@@ -7,6 +7,10 @@ Switches between light and dark. The icon is the scheme it switches to.
 
   import { useWords } from "../words.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/scheme-toggle.css";
+
   const props: { label?: string } = $props();
 
   const words = useWords();

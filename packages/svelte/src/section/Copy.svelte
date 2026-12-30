@@ -7,6 +7,9 @@ The text column of a section: eyebrow, heading, lead and actions.
   import { omit } from "../part.ts";
   import type { CopyProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+
   const props: CopyProps = $props();
 
   const rest = omit(props, "align");

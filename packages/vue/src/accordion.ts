@@ -1,7 +1,9 @@
 // An accordion painted by the theme's accordion.css: the parts, and Accordion,
 // which builds them from data.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/accordion.css";
+import "@risinghq/ui/theme/accordion-cards.css";
 import {
   computed,
   h,

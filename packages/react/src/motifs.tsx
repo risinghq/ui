@@ -14,6 +14,8 @@ import { rotator } from "@risinghq/ui/rotator";
 import { scramble } from "@risinghq/ui/scramble";
 import { ticker } from "@risinghq/ui/ticker";
 
+import "@risinghq/ui/theme/motion.css";
+import "@risinghq/ui/theme/marquee.css";
 import "@risinghq/ui/theme/motifs.css";
 import {
   Fragment,

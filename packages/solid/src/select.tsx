@@ -1,7 +1,11 @@
 // A labelled @ui-sdk select drawn from a list of options, painted by the
-// theme's components.css.
+// theme's sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/separator.css";
+import "@risinghq/ui/theme/select.css";
 import {
   Select as Base,
   SelectContent,

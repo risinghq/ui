@@ -2,6 +2,7 @@
 // theme's charts.css styles. The server renders the final layout; the browser
 // adds the hover and keyboard readout.
 
+import "@risinghq/ui/theme/charts.css";
 import {
   barChart,
   formatNumber,

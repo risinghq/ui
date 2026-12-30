@@ -8,6 +8,13 @@ Customer or partner logos, muted, in one wrapping row. Its children are `<li>`s 
   import { omit } from "../part.ts";
   import type { LogoRowProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: LogoRowProps = $props();
 
   const rest = omit(props, "class", "label", "logos", "children");

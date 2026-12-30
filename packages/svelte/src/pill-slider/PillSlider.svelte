@@ -16,6 +16,7 @@
   } from "../part.ts";
   import type { PillSliderProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/pill-slider.css";
 
   let {

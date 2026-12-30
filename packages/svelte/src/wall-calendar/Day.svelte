@@ -6,7 +6,9 @@
   import { Check } from "../icons.ts";
   import type { DayMark } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/date.css";
+  import "@risinghq/ui/theme/page-turn.css";
   import "@risinghq/ui/theme/wall-calendar.css";
 
   const props: {

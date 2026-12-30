@@ -6,7 +6,7 @@
 
    An item is drawn at the size it has in the middle and made smaller on the
    ring, so that it is sharp at both. Every other seat holds a smaller one. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="orbit-picker"] {

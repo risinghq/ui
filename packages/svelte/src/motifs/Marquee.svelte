@@ -7,6 +7,8 @@ closes the loop. Under reduced motion the row holds still and scrolls.
 <script lang="ts">
   import { MarqueeRow, type MarqueeProps } from "../marquee/row.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/marquee.css";
   import "@risinghq/ui/theme/motifs.css";
 
   const props: MarqueeProps = $props();

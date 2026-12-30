@@ -4,6 +4,7 @@
 
 import { statusPicker } from "@risinghq/ui/status-picker";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/status-picker.css";
 import type { JSX } from "@solidjs/web";
 import { For, createEffect, createMemo, createSignal, untrack } from "solid-js";

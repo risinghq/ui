@@ -24,7 +24,6 @@ a project installs only what its imports use:
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@risinghq/ui/theme/fonts.css`                    | `@fontsource-variable/geist`, `@fontsource-variable/geist-mono`                                                                                                                   |
 | `@risinghq/ui/theme/theme-fonts.css`              | `@fontsource-variable/inter`, `/source-serif-4`, `/instrument-sans`, `/ibm-plex-sans`, `/bricolage-grotesque`, `@fontsource/ibm-plex-mono`                                        |
-| `@risinghq/ui/theme/components.css`               | `@ui-sdk/core`                                                                                                                                                                    |
 | `@risinghq/ui/solid`, `/react`, `/vue`, `/svelte` | The framework (`solid-js` and `@solidjs/web`, `react` and `react-dom`, `vue`, or `svelte`), and for components `@ui-sdk/core` with `@ui-sdk/solid`, `/react`, `/vue` or `/svelte` |
 | `@risinghq/ui/theme/tailwind.css`                 | `tailwindcss`                                                                                                                                                                     |
 | `@risinghq/ui/vite`                               | `vite`, `lightningcss`                                                                                                                                                            |
@@ -40,12 +39,23 @@ nothing.
 ```css
 @import "@risinghq/ui/theme.css";
 @import "@risinghq/ui/theme/fonts.css";
-@import "@risinghq/ui/theme/components.css";
 ```
 
-`theme.css` holds the tokens, the named themes, the layouts and the motion.
-`fonts.css` loads Geist and Geist Mono. `components.css` paints the @ui-sdk
-components.
+`theme.css` holds the tokens and the base elements. `fonts.css` loads Geist and
+Geist Mono. A component brings its own styles.
+
+Classes and attributes you write yourself come from a sheet you import, each
+from `@risinghq/ui/theme/`:
+
+| Sheet            | Holds                                                    |
+| ---------------- | -------------------------------------------------------- |
+| `layout.css`     | `.ui-page`, `.ui-section`, `.ui-stack` and other layouts |
+| `shell.css`      | The application shell, `.ui-app`                         |
+| `form.css`       | `.ui-form` and `.ui-form-row`                            |
+| `motion.css`     | `data-enter`, `data-stagger` and `data-reveal`           |
+| `scroll.css`     | `data-scrollbar`, `data-sticky` and scroll progress      |
+| `themes.css`     | The named themes                                         |
+| `components.css` | Every part, for a page that writes the markup by hand    |
 
 A project with a reset of its own puts it in the `rising-base` layer. In any
 other layer it can load after the kit and strip the padding and borders of the

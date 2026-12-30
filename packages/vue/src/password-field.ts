@@ -1,7 +1,10 @@
 // A labelled password input with a show and hide toggle, painted by the theme's
-// components.css. sdk.css draws the toggle's eye icon.
+// sheets. sdk.css draws the toggle's eye icon.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/password-field.css";
 import { h, onBeforeUnmount, onMounted, shallowRef, useId } from "vue";
 
 import { component, stateful } from "./component.ts";

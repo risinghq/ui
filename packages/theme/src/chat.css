@@ -30,9 +30,7 @@
 
    Nothing moves under prefers-reduced-motion: reduce or with
    data-motion="off" on <html>. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
-
-@import "./visually-hidden.css";
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="chat"] {

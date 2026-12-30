@@ -31,7 +31,10 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/vue/tooltip";
 import { Fragment, useId } from "vue";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/menu.css";
+import "@risinghq/ui/theme/tooltip.css";
 import "@risinghq/ui/theme/run-card.css";
 
 import { component, type Child } from "./component.ts";

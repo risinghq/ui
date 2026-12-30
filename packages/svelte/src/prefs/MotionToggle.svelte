@@ -9,6 +9,10 @@ stays the same, since aria-pressed says which state it is in.
   import { createSignal, onSettled } from "../part.ts";
   import { useWords } from "../words.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/scheme-toggle.css";
+
   const props: { label?: string } = $props();
 
   const words = useWords();

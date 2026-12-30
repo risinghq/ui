@@ -8,7 +8,10 @@ import { TimeInput } from "@ui-sdk/vue/time-input";
 
 import { component, type PropsOf } from "./component.ts";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/date.css";
 import { h, omit } from "./part.ts";
 import { FRAME_KEYS, FormField, type FrameProps } from "./sdk-frame.ts";
 

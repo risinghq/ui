@@ -6,10 +6,8 @@
    A site sets the --progress-icon-button-* tokens on the button or on anything
    around it. The rules read them through the --_ names, which hold the
    defaults. */
-@import "./visually-hidden.css";
-@import "./burst.css";
 
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="progress-icon-button"] {

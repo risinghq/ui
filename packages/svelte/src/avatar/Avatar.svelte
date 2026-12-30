@@ -8,7 +8,8 @@
 
   import { initials, type AvatarProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/avatar.css";
 
   const props: AvatarProps = $props();
 </script>

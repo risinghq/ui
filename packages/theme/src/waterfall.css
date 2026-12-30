@@ -1,6 +1,6 @@
 /* The look of a Waterfall. --waterfall-name on the grid, or on anything around
    it, sizes the first column, and --waterfall-color colours a row's bar. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="waterfall"] {

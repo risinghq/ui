@@ -1,7 +1,10 @@
 // Values on a scale, on @ui-sdk: a slider the user drags, a progress bar for a
 // task and a meter for a reading, each with its label and formatted value.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/progress.css";
+import "@risinghq/ui/theme/slider.css";
 import {
   Meter as BaseMeter,
   MeterIndicator,

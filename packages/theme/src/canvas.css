@@ -5,7 +5,7 @@
    anything around it. Each palette name maps to a colour through
    --canvas-color on its [data-color]; a site adds a name by adding that
    rule. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="canvas"] {

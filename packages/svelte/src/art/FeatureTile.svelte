@@ -7,6 +7,9 @@ A picture with a title and one sentence. The children are the picture.
   import { omit } from "../part.ts";
   import type { FeatureTileProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: FeatureTileProps = $props();
 
   const rest = omit(

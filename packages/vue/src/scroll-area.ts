@@ -1,8 +1,9 @@
 // A named scrolling region with a thin themed scrollbar and edge fades, both
-// drawn by the theme's components.css. A table inside keeps its header row in
+// drawn by the theme's sheets. A table inside keeps its header row in
 // view.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/scroll-area.css";
 import { h } from "vue";
 
 import { component } from "./component.ts";

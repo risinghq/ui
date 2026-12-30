@@ -2,7 +2,7 @@
 
    A site sizes it through --flow-height on the root, or on anything around
    it, and sizes a node through --flow-node-width. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="flow"] {

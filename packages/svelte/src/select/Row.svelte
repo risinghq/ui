@@ -6,7 +6,11 @@
   import Option from "./Option.svelte";
   import type { Entry } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/input.css";
+  import "@risinghq/ui/theme/separator.css";
+  import "@risinghq/ui/theme/select.css";
 
   const props: { entry: Entry } = $props();
 

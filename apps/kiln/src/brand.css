@@ -1,4 +1,8 @@
 @import "@risinghq/ui/theme.css";
+@import "@risinghq/ui/theme/layout.css";
+@import "@risinghq/ui/theme/shell.css";
+@import "@risinghq/ui/theme/blocks.css";
+@import "@risinghq/ui/theme/elements.css";
 
 /* Kiln: an off-white ground ruled by hairlines, near-black type in Geist and
    one heat orange. The full-strength heat is about 3:1 on the ground, so it

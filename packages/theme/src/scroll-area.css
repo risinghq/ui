@@ -1,0 +1,194 @@
+/* The scroll area. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    [data-slot="scroll-area"] {
+      border: 1px solid var(--ui-border);
+      font-size: var(--ui-font-size);
+      position: relative;
+      overflow: hidden;
+    }
+
+    [data-slot="scroll-area-viewport"] {
+      border-radius: inherit;
+      width: 100%;
+      height: 100%;
+    }
+
+    [data-slot="scroll-area-content"] {
+      padding: calc(var(--ui-spacing) * 3) calc(var(--ui-spacing) * 4);
+    }
+
+    [data-slot="scroll-area-scrollbar"] {
+      visibility: hidden;
+      padding: 2px;
+      display: flex;
+
+      &[data-orientation="vertical"] {
+        flex-direction: column;
+        width: 0.625rem;
+      }
+
+      &[data-orientation="horizontal"] {
+        height: 0.625rem;
+      }
+
+      &:is([data-visible], [data-hovering], [data-scrolling]) {
+        visibility: visible;
+      }
+    }
+
+    [data-slot="scroll-area-thumb"] {
+      border-radius: calc(var(--ui-radius) * 999);
+      position: relative;
+    }
+  }
+}
+
+@property --scroll-edge-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-edge-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer rising-components {
+  /* Sized by --scroll-area-height or a height of the site's own. */
+  [data-slot="scroll-area"] {
+    --scroll-area-fade: var(--space-8);
+    block-size: var(--scroll-area-height);
+    border-color: var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  /* Fades each edge while content lies past it. The root's overflow
+     variables do not inherit, so the viewport takes them with inherit. Until
+     the script registers them they are unset, the mask is invalid, and no
+     edge fades. --scroll-area-fade-start: 0 keeps a sticky header sharp. */
+  [data-slot="scroll-area-viewport"] {
+    --scroll-area-overflow-y-start: inherit;
+    --scroll-area-overflow-y-end: inherit;
+    --scroll-area-overflow-x-start: inherit;
+    --scroll-area-overflow-x-end: inherit;
+    --fade-y-start: min(
+      var(--scroll-area-fade-start, var(--scroll-area-fade)),
+      var(--scroll-area-overflow-y-start)
+    );
+    --fade-y-end: min(
+      var(--scroll-area-fade),
+      var(--scroll-area-overflow-y-end)
+    );
+    --fade-x-start: min(
+      var(--scroll-area-fade),
+      var(--scroll-area-overflow-x-start)
+    );
+    --fade-x-end: min(
+      var(--scroll-area-fade),
+      var(--scroll-area-overflow-x-end)
+    );
+    overscroll-behavior: contain;
+    outline-offset: -2px;
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent,
+        #000 var(--fade-y-start),
+        #000 calc(100% - var(--fade-y-end)),
+        transparent
+      ),
+      linear-gradient(
+        to right,
+        transparent,
+        #000 var(--fade-x-start),
+        #000 calc(100% - var(--fade-x-end)),
+        transparent
+      );
+    mask-composite: intersect;
+
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--focus);
+    }
+
+    & [data-slot="table"] thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface);
+    }
+
+    /* The viewport scrolls, so a table container inside must not: the
+       header row sticks to the nearest scroller. */
+    & [data-slot="table-container"] {
+      overflow: visible;
+    }
+  }
+
+  /* A viewport with no script: the browser's scrollbar, and edge fades that
+     its scroll position drives. Where a browser has no scroll timelines, or
+     nothing overflows, no edge fades. */
+  [data-slot="scroll-area-viewport"][data-native] {
+    height: 100%;
+    overflow: auto;
+    scrollbar-width: thin;
+    mask-image: none;
+
+    @supports (animation-timeline: scroll()) {
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        #000 var(--scroll-edge-start),
+        #000 calc(100% - var(--scroll-edge-end)),
+        transparent
+      );
+      animation:
+        rising-scroll-edge-start linear both,
+        rising-scroll-edge-end linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range:
+        0 var(--scroll-area-fade),
+        calc(100% - var(--scroll-area-fade)) 100%;
+    }
+  }
+
+  @keyframes rising-scroll-edge-start {
+    from {
+      --scroll-edge-start: 0px;
+    }
+
+    to {
+      --scroll-edge-start: var(
+        --scroll-area-fade-start,
+        var(--scroll-area-fade)
+      );
+    }
+  }
+
+  @keyframes rising-scroll-edge-end {
+    from {
+      --scroll-edge-end: var(--scroll-area-fade);
+    }
+
+    to {
+      --scroll-edge-end: 0px;
+    }
+  }
+
+  [data-slot="scroll-area"]:has([data-slot="table"] thead) {
+    --scroll-area-fade-start: 0px;
+  }
+
+  [data-slot="scroll-area-thumb"] {
+    background: var(--scrollbar-thumb, var(--border-strong));
+
+    &[data-dragging] {
+      background: var(--fg-muted);
+    }
+  }
+}

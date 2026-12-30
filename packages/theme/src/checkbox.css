@@ -1,0 +1,366 @@
+/* The checkbox, the radio, the switch and rows of choices, on the browser's
+   own inputs too. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  :where(:root, :host) {
+    --ui-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    --ui-icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  }
+}
+@layer rising-sdk {
+  @layer ui-sdk {
+    [data-slot="checkbox-indicator"]:not(:has(svg)):before {
+      content: "";
+      width: var(--ui-icon-size, 1rem);
+      height: var(--ui-icon-size, 1rem);
+      mask: var(--ui-icon) center / contain no-repeat;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    :is([data-slot="checkbox-indicator"]) {
+      --ui-icon: var(--ui-icon-check);
+    }
+
+    [data-slot="checkbox-indicator"][data-indeterminate] {
+      --ui-icon: var(--ui-icon-minus);
+    }
+
+    :is([data-slot="checkbox"], [data-slot="radio"]) {
+      font: inherit;
+      contain: layout;
+      justify-content: center;
+      align-items: center;
+
+      &[data-disabled] {
+        opacity: 0.5;
+      }
+    }
+
+    [data-slot="checkbox"]:is([data-checked], [data-indeterminate]) {
+      border-color: var(--ui-primary);
+      background: var(--ui-primary);
+    }
+
+    [data-slot="checkbox-indicator"] {
+      --ui-icon-size: 0.75rem;
+      display: flex;
+    }
+
+    [data-slot="radio-indicator"] {
+      background: var(--ui-primary);
+      border-radius: 50%;
+      width: 0.5rem;
+      height: 0.5rem;
+    }
+
+    [data-slot="switch"] {
+      font: inherit;
+
+      &[data-disabled] {
+        opacity: 0.5;
+      }
+    }
+
+    :is(
+      [data-slot="checkbox"],
+      [data-slot="radio"],
+      [data-slot="switch"]
+    )[data-invalid],
+    [data-slot="radio-group"][data-invalid] [data-slot="radio"] {
+      border-color: var(--ui-destructive);
+    }
+
+    [data-slot="switch-thumb"] {
+      &[data-checked] {
+        margin-inline-start: auto;
+      }
+    }
+
+    :is(
+      [data-slot="checkbox-indicator"],
+      [data-slot="radio-indicator"]
+    )[data-unchecked] {
+      visibility: hidden;
+    }
+  }
+}
+@layer rising-components {
+  input:is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"]) {
+    appearance: none;
+    margin: 0;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  input[data-slot="checkbox"]:is(:checked, :indeterminate),
+  input[data-slot="radio"]:checked {
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+  }
+
+  input[data-slot="checkbox"]:checked::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    background: currentColor;
+    mask: var(--check-mark) center / contain no-repeat;
+  }
+
+  input[data-slot="checkbox"]:indeterminate::before {
+    content: "";
+    width: 0.5rem;
+    height: 2px;
+    background: currentColor;
+    mask: none;
+  }
+
+  input[data-slot="radio"]:checked::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--radius-full);
+    background: currentColor;
+  }
+
+  input[data-slot="switch"] {
+    &::before {
+      content: "";
+      width: var(--thumb);
+      height: var(--thumb);
+      border-radius: var(--radius-full);
+      background: #fff;
+      box-shadow: var(--shadow-1);
+      transition: translate var(--duration) var(--ease-out);
+    }
+
+    &:checked {
+      background: var(--accent-fill);
+    }
+
+    &:checked::before {
+      translate: calc(
+          var(--switch-width) - var(--thumb) - 2 * var(--switch-pad)
+        )
+        0;
+    }
+
+    &:checked:dir(rtl)::before {
+      translate: calc(
+          var(--thumb) + 2 * var(--switch-pad) - var(--switch-width)
+        )
+        0;
+    }
+  }
+  @media (forced-colors: active) {
+    input:is(
+      [data-slot="checkbox"],
+      [data-slot="radio"],
+      [data-slot="switch"]
+    ) {
+      appearance: auto;
+
+      &::before,
+      &:checked::before {
+        content: none;
+      }
+    }
+  }
+
+  /* Choice rows: native radios or checkboxes, one per bordered row, the
+     chosen row lifted.
+     <fieldset data-slot="choices"><legend>..</legend>
+       <label><input type="radio" name=".."> Text</label> ..</fieldset> */
+  [data-slot="choices"] {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    /* Short choices side by side; the hint and error keep their own line. */
+    &[data-layout="row"] {
+      display: flex;
+      flex-wrap: wrap;
+
+      & > p {
+        flex-basis: 100%;
+      }
+    }
+
+    & > legend {
+      margin-block-end: var(--space-2);
+      padding: 0;
+      font-size: var(--text-sm);
+      font-weight: var(--weight-medium);
+      letter-spacing: var(--label-tracking);
+      text-transform: var(--label-transform);
+    }
+
+    & > label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-block-size: var(--control);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-field);
+      font-size: var(--text-sm);
+      overflow-wrap: anywhere;
+      cursor: pointer;
+      transition:
+        background var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out);
+
+      &:hover {
+        background: var(--surface-hover);
+      }
+
+      &:has(:checked) {
+        border-color: var(--accent-fill);
+        background: var(--surface-raised);
+        box-shadow: var(--control-shadow);
+      }
+
+      &:has(:focus-visible) {
+        box-shadow: var(--focus-ring);
+      }
+
+      & > input {
+        flex: none;
+        margin: 0;
+        accent-color: var(--accent-fill);
+      }
+    }
+  }
+
+  /* Checkbox, radio and switch */
+
+  :is([data-slot="checkbox"], [data-slot="radio"]) {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-raised);
+    color: var(--on-accent);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+
+    &:is([data-checked], [data-indeterminate]) {
+      border-color: var(--accent-fill);
+      background: var(--accent-fill);
+    }
+
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="checkbox"] {
+    border-radius: var(--radius-sm);
+  }
+
+  [data-slot="radio"] {
+    border-radius: var(--radius-full);
+  }
+
+  /* A mask, not a rotated border box: rotated 2px borders render as a bent
+     smear at fractional zoom. */
+  :is([data-slot="checkbox"]) {
+    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.25 5 8.75 9.5 3.5'/%3E%3C/svg%3E");
+  }
+
+  /* An empty indicator draws its own mark; one holding an icon shows it. */
+  :is([data-slot="checkbox-indicator"][data-checked]):empty {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: currentColor;
+    mask: var(--check-mark) center / contain no-repeat;
+  }
+
+  [data-slot="checkbox-indicator"][data-indeterminate]:empty {
+    width: 0.5rem;
+    height: 2px;
+    background: currentColor;
+  }
+
+  [data-slot="radio-indicator"][data-checked] {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--radius-full);
+    background: currentColor;
+  }
+
+  :is([data-slot="radio-group"], [data-slot="checkbox-group"]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  [data-slot="switch"] {
+    --switch-width: 2rem;
+    --switch-pad: 2px;
+    --thumb: calc(1.125rem - 2 * var(--switch-pad));
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: var(--switch-width);
+    height: 1.125rem;
+    padding: var(--switch-pad);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--border-strong);
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease-out);
+
+    &[data-checked] {
+      background: var(--accent-fill);
+    }
+
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot="switch-thumb"] {
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: var(--radius-full);
+    background: #fff;
+    box-shadow: var(--shadow-1);
+    transition: translate var(--duration) var(--ease-out);
+
+    /* web.css moves the thumb with an auto margin, which cannot animate. */
+    &[data-checked] {
+      margin-inline-start: 0;
+      translate: calc(
+          var(--switch-width) - var(--thumb) - 2 * var(--switch-pad)
+        )
+        0;
+    }
+  }
+
+  /* A label that wraps a checkbox, radio or switch puts the text beside it. */
+  label:has(
+    > :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])
+  ) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+}

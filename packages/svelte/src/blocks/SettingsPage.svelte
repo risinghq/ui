@@ -9,6 +9,13 @@ A page header over a column of SettingsSection cards.
   import { useWords } from "../words.ts";
   import type { SettingsPageProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: SettingsPageProps = $props();
 
   const words = useWords();

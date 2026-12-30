@@ -13,7 +13,7 @@ import {
 } from "@risinghq/ui/lanes";
 import { Dynamic } from "@solidjs/web";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/lanes.css";
 import { For, Show, createEffect, createSignal } from "solid-js";
 

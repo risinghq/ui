@@ -7,6 +7,9 @@ Tiles that share their borders, in one column on a narrow page.
   import { omit } from "../part.ts";
   import type { FeatureGridProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: FeatureGridProps = $props();
 
   const rest = omit(props, "columns", "children");

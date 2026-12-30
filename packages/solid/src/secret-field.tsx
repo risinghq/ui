@@ -4,6 +4,7 @@
 
 import { coverSecret, secretField } from "@risinghq/ui/secret-field";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/secret-field.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal } from "solid-js";

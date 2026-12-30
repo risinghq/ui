@@ -35,10 +35,15 @@ The root's one workspace is `apps/*`:
 ## Theme
 
 [`packages/theme`](../packages/theme) is CSS only.
-[`index.css`](../packages/theme/src/index.css) imports the layered files, so a
-site's unlayered CSS always wins. A site imports `fonts.css` beside it for
-Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
-`--font-mono`:
+[`index.css`](../packages/theme/src/index.css) holds what every page needs: the
+tokens, the base element styles, the colour scheme and the hidden-text rule.
+Everything else is a sheet a page asks for. A component imports the sheets that
+paint it, so an app ships the CSS of the parts it renders; the shells, the
+layouts, the named themes and the motion attributes are classes and attributes
+in a site's own markup, so the site imports their sheets itself. Every rule sits
+in a layer, so a site's unlayered CSS always wins. A site imports `fonts.css`
+beside the theme for Geist, or loads its own fonts and sets `--font-body`,
+`--font-display` and `--font-mono`:
 
 | File                                                               | Layer                                | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,20 +52,19 @@ Geist, or loads its own fonts and sets `--font-body`, `--font-display` and
 | [`themes.css`](../packages/theme/src/themes.css)                   | `rising-brand`                       | Imports the named themes `console`, `ledger`, `stage` and `arcade` from `brands/`, one file each that a project may import alone. Each sets hue, tint, fonts, weights, `--radius-scale`, control shape and a few roles on `[data-theme]` and on a `[data-context]` inside it. It also makes `data-scheme` on any element flip the colour scheme of its subtree.                                                                                                                                                                                                                                                                                 |
 | [`tokens.css`](../packages/theme/src/tokens.css)                   | `rising-tokens`                      | Fonts, type scale, `--space-*`, page widths, radius, motion, neutral and accent 1 to 12 scales, the colour roles, `--shadow-1` to `-3`, `--header-height` and the stacking order `--z-sticky`, `--z-header`, `--z-drawer`, `--z-overlay`, `--z-tooltip` and `--z-toast`.                                                                                                                                                                                                                                                                                                                                                                        |
 | [`base.css`](../packages/theme/src/base.css)                       | `rising-base`                        | A reset with zero margins, body and heading type, mono for code, focus rings and selection. A list with a class loses its bullets and indent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| [`visually-hidden.css`](../packages/theme/src/visually-hidden.css) | `rising-base`                        | Hides text from sight and leaves it to assistive tech: the `.ui-visually-hidden` class and the `visually-hidden` slot. The theme, `components.css`, `charts.css`, `chat.css` and `motifs.css` import it, so a part loaded on its own hides its labels.                                                                                                                                                                                                                                                                                                                                                                                          |
+| [`visually-hidden.css`](../packages/theme/src/visually-hidden.css) | `rising-base`                        | Hides text from sight and leaves it to assistive tech: the `.ui-visually-hidden` class and the `visually-hidden` slot. The theme imports it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [`layout.css`](../packages/theme/src/layout.css)                   | `rising-layout`                      | The `.ui-site` shell with `.ui-site-header` and `.ui-site-footer`, `.ui-page` (`data-width` `narrow` or `wide`), `.ui-section`, `.ui-stack`, `.ui-cluster`, `.ui-auto-grid`, `data-nest` for corners that follow the box around them, the primitives `.ui-columns`, `.ui-split`, `.ui-bento`, `.ui-card-grid`, `.ui-page-header`, `.ui-section-header`, `.ui-toolbar` and `.ui-fade-edges`, `.ui-lead`, and `.ui-prose` for article typography.                                                                                                                                                                                                 |
-| [`form.css`](../packages/theme/src/form.css)                       | `rising-layout`, `rising-components` | The form layouts `.ui-form`, `.ui-form-row` and `.ui-form-actions`. The theme imports it; an app that takes only `tokens.css` and `components.css` imports it for its raw forms.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| [`form.css`](../packages/theme/src/form.css)                       | `rising-layout`, `rising-components` | The form layouts `.ui-form`, `.ui-form-row` and `.ui-form-actions`. A site with forms of its own imports it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [`shell.css`](../packages/theme/src/shell.css)                     | `rising-layout`                      | The application shell: `.ui-app-header` with `.ui-app-logo` and `.ui-app-actions`, and `.ui-app` holding `.ui-app-sidebar`, `.ui-app-main` with an optional `.ui-app-topbar`, and an optional `.ui-app-panel` behind a resize `.ui-app-panel-handle`. By default the page scrolls below the header; `data-frame="viewport"` fills the window and scrolls each column on its own. From 48rem `data-nav-collapsed` on `<html>` shrinks the sidebar to a rail of icons; below it the sidebar is a sheet, open while `<html>` has `data-nav-open`. `--panel-width` sizes the panel, which overlays the main column under 64rem.                     |
 | [`shell.ts`](../packages/theme/src/shell.ts)                       | none                                 | The `./shell` export. `startShell()` wires the menu button, makes the page behind an open menu `inert`, and wires the collapse button and the panel handle with listeners on `document`, saves the collapse and panel width to `localStorage` and the sidebar scroll to `sessionStorage`, and returns a function that unwires it. Calls are counted, so each component may call it. `shellPrePaint` is the inline `<head>` script that restores the saved state before the first paint; `sidebarPrePaint`, part of it, restores only the sidebar scroll and then brings the `aria-current` link into view.                                      |
 | [`motion.css`](../packages/theme/src/motion.css)                   | `rising-base`                        | Motion keyed on attributes. `data-enter` animates an element in when it renders or opens and out when it closes, through `@starting-style` and `transition-behavior: allow-discrete`; `data-stagger` does the same for each child, delayed by `--stagger` times its place; `data-reveal` runs on a `view()` timeline as the element scrolls in. The value is empty for a fade or holds `rise`, `scale` and `blur`. It also times view transitions; under `data-scheme-switch` the new scheme grows as a circle from `--scheme-x` and `--scheme-y` to `--scheme-r`. Nothing moves under `prefers-reduced-motion: reduce` or `data-motion="off"`. |
 | [`scroll.css`](../packages/theme/src/scroll.css)                   | `rising-base`, `rising-components`   | Scrolling keyed on attributes. `--scrollbar-thumb` and `--scrollbar-track` colour every scrollbar, and `data-scrollbar` (`thin`, `none` or `auto`) sets its width. `data-sticky` pins a block past `--sticky-top` and, through a `scroll-state(stuck: top)` query, shadows it while stuck. `data-slot="scroll-progress"` scales on a `scroll(root)` timeline, or `scroll(nearest)` with `data-scroll="nearest"`, and stays hidden where scroll timelines are missing.                                                                                                                                                                           |
 | [`elements.css`](../packages/theme/src/elements.css)               | `rising-components`                  | Display elements keyed on `data-slot`: `badge` and `status`, `card` with its header, title, description, content and footer, `stat`, `table-container` and `table`, `empty`, `skeleton`, `spinner`, `kbd`, `snippet`, `note`, `breadcrumbs` and `description-list`. `data-tone` (`accent`, `success`, `warning` or `danger`) colours a badge, status, note or stat delta. A `stat-chart` block holds a small chart under a stat.                                                                                                                                                                                                                |
 | [`charts.css`](../packages/theme/src/charts.css)                   | `rising-components`                  | Charts and data displays keyed on `data-slot`: `chart` with its header, legend, axes, plot, rules, lines, areas, bars, guides, end labels and hover readout, `sparkline`, `bar-list` and `tracker`. Positions are fractions in custom properties (`--at`, `--x`, `--w`, `--y0`, `--y1`, `--share`), so the server renders the final layout. The palette is `--chart-1` (the accent) to `--chart-6`, turned from the accent's hue, with `--chart-context` for greyed series.                                                                                                                                                                     |
-| [`overlay.css`](../packages/theme/src/overlay.css)                 | `rising-components`                  | How a `<dialog>` and an anchored `popover` open, close and sit beside their trigger. The Vue overlays import it; `components.css` paints the same slots.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| [`controls.css`](../packages/theme/src/controls.css)               | `rising-components`                  | The browser's own checkbox, radio, switch, segmented control and growing textarea, drawn as the kit's. `components.css` imports it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [`overlay.css`](../packages/theme/src/overlay.css)                 | `rising-components`                  | How a `<dialog>` and an anchored `popover` open, close and sit beside their trigger. The Vue overlays import it beside the sheet that paints each one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [`blocks.css`](../packages/theme/src/blocks.css)                   | `rising-components`                  | Whole page sections. Keyed on `data-slot`, so a block never takes a class a site uses. App blocks fill a main column: `dashboard` with a `stat-row`, `settings` with a sticky `settings-nav` and section cards, and `list-detail`, which shows one pane at a time under a 40rem container. Site blocks carry their own `.ui-page`: `hero`, `logo-row`, `features`, `pricing` with `plan` cards or columns, `comparison` and `faq`.                                                                                                                                                                                                              |
 | [`prefs.ts`](../packages/theme/src/prefs.ts)                       | none                                 | The `./prefs` export. `THEMES` and `CONTEXTS`, and a getter and setter each for the theme, the colour scheme and the size context, which write `data-theme`, `data-scheme` and `data-context` on `<html>` and save to `localStorage`. `prefsPrePaint({ theme, context })` is the inline `<head>` script that restores them, from `?theme=` and `?context=` first, before the first paint. `pauseMotion` sets and saves `data-motion="off"`. `setScheme(scheme, centreOf(button))` draws the new scheme as a circle growing from the control, in a view transition `motion.css` times.                                                           |
-| [`docs.css`](../packages/theme/src/docs.css)                       | `rising-components`                  | The documentation parts of `solid/docs`: the search trigger and palette, the look selects, the page with its contents column, `.ui-doc` article type and the pager. Not imported by `index.css`.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| [`docs.css`](../packages/theme/src/docs.css)                       | `rising-components`                  | The documentation parts of `solid/docs`: the search trigger and palette, the look selects, the page with its contents column, `.ui-doc` article type and the pager. Only a documentation site imports it.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [`docs.ts`](../packages/theme/src/docs.ts)                         | none                                 | The `./docs` export. `fitExamples()` lays each framed page example out at 1280px, or at the column width below 640px, and scales it to the column at its full content height. A ResizeObserver refits it when the column or the page resizes. `DocsHeader` calls it.                                                                                                                                                                                                                                                                                                                                                                            |
 
 Every colour is `light-dark(oklch(...))` on `--hue`, or `--accent-hue` for the
@@ -88,52 +92,39 @@ undo a brand's value on a nested context, and a brand's own rule matches
 `[data-theme="x"] [data-context]` too. A theme nested in another theme, with a
 context inside, takes the later brand in source order, not the nearer one. The
 reduced-motion durations sit in `rising-base`, after the brands, so a brand's
-durations stop as well. `tokens.css` opens with
-`@layer rising-tokens, rising-brand, rising-base;`, so a sheet that imports only
-the tokens and a brand gets the same order.
+durations stop as well.
 
 [`tailwind.css`](../packages/theme/src/tailwind.css) imports Tailwind and the
-layered files and maps the tokens into `@theme inline`. Its first line orders
-the layers
-`theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities`:
-the mapping writes `--font-sans: var(--font-sans)` into Tailwind's `theme`
-layer, and `rising-tokens` comes after it and wins.
+files of the theme and maps the tokens into `@theme inline`. The mapping writes
+`--font-sans: var(--font-sans)` into Tailwind's `theme` layer, and
+`rising-tokens` comes after it and wins.
 
-[`components.css`](../packages/theme/src/components.css) styles the headless
-[@ui-sdk](https://github.com/vercel-labs/ui) components in the
-`rising-components` layer. @ui-sdk gives every part a `data-slot` attribute and
-its state as `data-*` attributes (`data-checked`, `data-open`,
-`data-highlighted`) the same way in each framework, so one file styles the
-components of all four. The file imports
-[`sdk.css`](../packages/theme/src/sdk.css), the library's own styles for every
-part, into the `rising-sdk` layer, which sits after `rising-base` so the reset's
-zero margins never beat a component rule.
-[`scripts/sdk-css.ts`](../scripts/sdk-css.ts) writes `sdk.css` from
-`@ui-sdk/core/web.css` and drops each rule that styles a bare element (`a`,
-`hr`, `code`, `kbd`, focus rings), so every rule `components.css` brings in
-selects a data attribute and a site's own markup keeps its look. `bun run lint`
-fails when `sdk.css` no longer matches the installed web.css; `bun run sdk-css`
-rewrites it. The same script copies `layer.css`, the rules a part needs to work
-at all, to [`sdk-layer.css`](../packages/theme/src/sdk-layer.css), so a site
-whose parts run on native elements needs no @ui-sdk package. `base.css` gives
-those elements the kit's look on a site that imports the theme. web.css nests
-its rules in a `ui-sdk` layer inside `rising-sdk`, so a rule written directly in
-`rising-sdk` wins over them: `components.css` maps the `--ui-*` variables
-web.css reads onto the theme roles there. The `rising-components` rules then
-paint each part. `index.css` and `tailwind.css` declare the full order, so a
-site that imports `components.css` after the theme gets it. A component whose
-sheet is not `components.css` imports its own: the video imports `media.css`,
-the motifs import `motifs.css`, which brings in `marquee.css`, and the measured
-marquee imports `marquee.css` alone.
+Every sheet opens with the order of all layers:
+`theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities`.
+A bundler puts the sheets of a page in an order nobody chose, and the first
+sheet to name a layer ranks it. With the same line in each sheet, any of them
+may come first.
 
-`DRAWN` in [`sdk-css.ts`](../scripts/sdk-css.ts) lists the components the kit
-draws in full. Their rules are left out of `sdk.css`, and one sheet named after
-the component holds the whole look, with a token for each value a site may
-change: [`accordion.css`](../packages/theme/src/accordion.css),
-[`carousel.css`](../packages/theme/src/carousel.css) and
-[`navigation-menu.css`](../packages/theme/src/navigation-menu.css).
+One sheet paints one part, in the `rising-components` layer, and is named after
+it: [`button.css`](../packages/theme/src/button.css),
+[`dialog.css`](../packages/theme/src/dialog.css),
+[`tabs.css`](../packages/theme/src/tabs.css). It selects the part's `data-slot`
+and its state as `data-*` attributes (`data-checked`, `data-open`,
+`data-highlighted`), which every framework renders the same way, so one file
+paints the part in all four. [`part.css`](../packages/theme/src/part.css) holds
+what they share, such as the size of an icon. A component's module imports the
+sheets its markup needs. A sheet never imports the sheet of another part, since
+a bundler would copy it into every page that uses either.
 
-Each of them, and the video, also has a bare module, such as
+[`components.css`](../packages/theme/src/components.css) lists every part sheet,
+for a page that writes the kit's markup by hand.
+
+[`scripts/part-sheets.ts`](../scripts/part-sheets.ts) fails `bun run lint` when
+a component, or an app's own markup, renders a slot without a sheet that paints
+it, and when a sheet does not open with the layer order.
+
+The accordion, the carousel, the navigation menu and the video also have a bare
+module each, such as
 [`bare/accordion.tsx`](../packages/solid/src/bare/accordion.tsx), whose parts
 have the behaviour and no look. A bare part keeps its `data-slot` and carries
 `data-bare`. Every kit rule that could select it excludes it with
@@ -314,18 +305,17 @@ modal makes the rest of the page inert.
 [`swipe.ts`](../packages/ui/src/swipe.ts) throws a drawer or a toast over an
 edge, and [`announce.ts`](../packages/ui/src/announce.ts) says a line to a
 screen reader. [`overlay.css`](../packages/theme/src/overlay.css) opens, closes
-and places them, and `components.css` paints them. A panel placed by CSS anchors
-carries `data-anchored`, since @ui-sdk sets `popover` on panels it places by
-hand.
+and places them, and the sheet of each part paints it. A panel placed by CSS
+anchors carries `data-anchored`, since @ui-sdk sets `popover` on panels it
+places by hand.
 
-The Vue form controls are native inputs that
-[`controls.css`](../packages/theme/src/controls.css) draws, and the browser
-validates them. [`panel.ts`](../packages/ui/src/panel.ts) opens and closes an
-accordion's or a collapsible's panel, which stays in the page for the browser's
-search. [`roving.ts`](../packages/ui/src/roving.ts) moves the focus among tabs
-and toggles with the arrow keys. The range slider, the number, code and file
-fields, the select, the combobox, the menu and the command palette still run on
-@ui-sdk, inside its own field from
+The Vue form controls are native inputs that the part sheets draw, and the
+browser validates them. [`panel.ts`](../packages/ui/src/panel.ts) opens and
+closes an accordion's or a collapsible's panel, which stays in the page for the
+browser's search. [`roving.ts`](../packages/ui/src/roving.ts) moves the focus
+among tabs and toggles with the arrow keys. The range slider, the number, code
+and file fields, the select, the combobox, the menu and the command palette
+still run on @ui-sdk, inside its own field from
 [`sdk-frame.ts`](../packages/vue/src/sdk-frame.ts).
 
 [`packages/vapor`](../packages/vapor) holds Vue parts written as templates, so
@@ -406,7 +396,7 @@ track of which test polls.
 ### Shell, layout and element components
 
 `@risinghq/ui/solid`, `/react`, `/vue` and `/svelte` render the shells and
-primitives of `@risinghq/ui/theme.css` as components. Each one renders the
+primitives of `layout.css` and `shell.css` as components. Each one renders the
 markup the CSS documents, passes native attributes through and merges `class`
 (`className` in React), so a page composes the frame from parts. Every class the
 kit styles starts with `ui-`, so a project can name its own `.page` or `.tile`
@@ -691,7 +681,7 @@ changes at once. It returns a teardown.
 renders the parts and runs the behaviour once the root exists. A step's `notes`
 render as labelled asides; a figure with more than one child becomes a 2×2 grid.
 The Walkthrough rules in
-[`components.css`](../packages/theme/src/components.css) lay the steps and the
+[`walkthrough.css`](../packages/theme/src/walkthrough.css) lay the steps and the
 sticky stage in two columns, and stack them when the container is narrower than
 40rem.
 

@@ -9,7 +9,7 @@ import {
   Tree as TreeRoot,
 } from "@ui-sdk/react/tree";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/tree.css";
 import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
 

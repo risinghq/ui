@@ -1,6 +1,5 @@
-/* The layouts of a form. The theme imports this file; an app that takes only
-   tokens.css and components.css imports it for its raw forms. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+/* The layouts of a form, for an app that writes its own. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-layout {
   /* A column of fields with its buttons last:

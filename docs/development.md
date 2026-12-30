@@ -17,6 +17,7 @@ server or a typecheck on a fresh checkout. `bun run check` does this itself.
 | `mise run check`    | Everything below, then loads each page in headless Chrome.             |
 | `bun run check`     | Lint, typecheck, test, build, the size check and the page check.       |
 | `bun run pages`     | Loads each built page: contrast in both schemes, links and errors.     |
+| `bun run ties`      | Finds looks on built pages that depend on the order of two sheets.     |
 | `bun run build`     | Builds the site into `apps/site/dist`.                                 |
 | `bun run build:lib` | Builds the `./build` and `./vite` entries into `packages/build/dist`.  |
 | `bun run size`      | Compares each core entry's minified gzip size with `size-budget.json`. |
@@ -33,8 +34,10 @@ change it by hand too.
 
 ## Size budgets
 
-[`scripts/size.ts`](../scripts/size.ts) bundles `ui`, `fluid` and `ascii` with
-Vite, minifies and gzips each, and fails when one grows more than 3% over
+[`scripts/size.ts`](../scripts/size.ts) bundles each core entry with Vite,
+minifies and gzips it. It also builds three small apps (one button, a form and
+an admin page) in each framework, and counts the CSS and JS they pay for the
+kit. It fails when a size grows more than 3% over
 [`size-budget.json`](../size-budget.json). When the growth is intended, run
 `bun run size --update` and commit the new budget.
 

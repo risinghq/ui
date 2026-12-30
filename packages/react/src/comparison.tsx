@@ -1,7 +1,11 @@
 // A plan comparison table, styled by the theme's blocks.css. On a narrow
 // screen it shows one plan at a time, picked from a select in its header.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/elements.css";
+import "@risinghq/ui/theme/comparison.css";
+import "@risinghq/ui/theme/tooltip.css";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { useState, type ComponentProps, type ReactNode } from "react";
 

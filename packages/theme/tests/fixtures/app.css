@@ -1,2 +1,8 @@
 @import "../../src/index.css";
+@import "../../src/themes.css";
+@import "../../src/layout.css";
+@import "../../src/form.css";
+@import "../../src/shell.css";
+@import "../../src/motion.css";
+@import "../../src/scroll.css";
 @import "../../src/components.css";

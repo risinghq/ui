@@ -7,6 +7,9 @@ Lays out its children at a fixed size and scales them to the space.
   import { omit } from "../part.ts";
   import type { VignetteProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: VignetteProps = $props();
 
   const rest = omit(

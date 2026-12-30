@@ -8,6 +8,11 @@ Opens and closes a foldable Panel. Name the panel's content in its text.
   import { draw } from "../Draw.svelte";
   import { omit } from "../part.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/shell.css";
+
   const props: HTMLButtonAttributes = $props();
 </script>
 

@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
 
-const SHEETS = ["index", "components", "board", "navigation-menu"];
+const SHEETS = ["index", "layout", "components", "board"];
 
 async function sheetCss(name: string): Promise<string> {
   const { code } = await bundleAsync({

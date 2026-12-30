@@ -6,6 +6,8 @@ A row of periods coloured by state, such as daily uptime.
   import { omit } from "../part.ts";
   import type { TrackerProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/charts.css";
+
   const props: TrackerProps = $props();
 
   const rest = omit(props, "items", "label");

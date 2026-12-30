@@ -7,6 +7,9 @@ A column of fields with its buttons in a row at the end.
   import { omit } from "../part.ts";
   import type { FormProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/form.css";
+
   const props: FormProps = $props();
 
   const rest = omit(props, "class", "actions", "children");

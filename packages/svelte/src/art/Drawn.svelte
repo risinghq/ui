@@ -3,6 +3,9 @@
   import { Icon } from "../icon.ts";
   import type { Glyph } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: { glyph: Glyph } = $props();
 </script>
 

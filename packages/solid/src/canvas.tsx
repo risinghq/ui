@@ -11,7 +11,7 @@ import {
   type CanvasTool,
 } from "@risinghq/ui/canvas";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/canvas.css";
 import type { ComponentProps, JSX } from "@solidjs/web";
 import { createParts } from "@ui-sdk/solid/primitive";

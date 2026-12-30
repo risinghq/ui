@@ -1,7 +1,10 @@
 // A labelled @ui-sdk combobox: a text input that filters a list of options
-// and keeps one value, painted by the theme's components.css.
+// and keeps one value, painted by the theme's sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/combobox.css";
 import {
   Combobox as Base,
   ComboboxContent,

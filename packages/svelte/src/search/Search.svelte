@@ -21,7 +21,11 @@
   import { useWords } from "../words.ts";
   import { typing, type SearchProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/command.css";
+  import "@risinghq/ui/theme/dialog.css";
+  import "@risinghq/ui/theme/search.css";
 
   const props: SearchProps = $props();
 

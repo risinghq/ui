@@ -8,6 +8,9 @@ Two children side by side that stack when the row is narrower than
   import { omit } from "../part.ts";
   import type { PairProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+
   const props: PairProps = $props();
 
   const rest = omit(props, "flip");

@@ -8,9 +8,8 @@
    Sizes are parts of the button's, so one token scales the whole. A site sets
    the --voice-recorder-* tokens on the recorder or on anything around it. The
    rules read them through the --_ names, which hold the defaults. */
-@import "./letters.css";
 
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @property --rising-voice-open {
   syntax: "<number>";

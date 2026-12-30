@@ -10,7 +10,10 @@
 
   import type { ProgressProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/progress.css";
+  import "@risinghq/ui/theme/slider.css";
 
   const props: ProgressProps = $props();
 </script>

@@ -4,6 +4,7 @@
 
 import { labelParts, progressButton } from "@risinghq/ui/progress-button";
 
+import "@risinghq/ui/theme/burst.css";
 import "@risinghq/ui/theme/progress-button.css";
 import type { JSX } from "@solidjs/web";
 import { For, createEffect, createMemo, createSignal } from "solid-js";

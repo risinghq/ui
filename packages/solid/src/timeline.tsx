@@ -3,7 +3,7 @@
 import type { ComponentProps, JSX } from "@solidjs/web";
 import { formatDate, type ISODate } from "@ui-sdk/solid/date";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/timeline.css";
 import {
   TimelineConnector,

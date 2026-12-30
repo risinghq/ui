@@ -17,7 +17,7 @@
     },
     {
       "files": [
-        "scripts/pages.ts",
+        "scripts/{pages,sheet-ties}.ts",
         "packages/build/src/{focus,hover,reveal}.ts",
         "packages/{svelte,vue}/tests/demos.test.ts"
       ],

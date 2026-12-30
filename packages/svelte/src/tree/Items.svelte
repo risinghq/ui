@@ -13,7 +13,7 @@
   import Items from "./Items.svelte";
   import type { TreeItem, Loaded } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/tree.css";
 
   const props: {

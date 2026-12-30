@@ -2,6 +2,8 @@
    and its Solid twin export. Bare parts carry data-bare, and no rule here
    selects them. A site adjusts the look through the --nav-* tokens, set on the
    root or anywhere above it. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-components {
   [data-slot="navigation-menu"]:where(:not([data-bare])) {
     position: relative;

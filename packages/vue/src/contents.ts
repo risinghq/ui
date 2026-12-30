@@ -2,11 +2,12 @@
 // Change that file and run `bun run vue`.
 
 // A rail of links to the sections of a page, painted by the theme's
-// components.css. The behaviour is @risinghq/ui/contents.
+// sheets. The behaviour is @risinghq/ui/contents.
 
 import { contents } from "@risinghq/ui/contents";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/contents.css";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 import { useWords } from "./words.ts";
 

@@ -1,24 +1,11 @@
 /* The theme for a site without Tailwind. A site with Tailwind imports
    tailwind.css instead. Neither loads font files: import fonts.css for Geist,
-   or load the site's own fonts and set --font-sans or --font-body. The layer statement fixes the order before any
-   import declares a layer, so components.css lands after layout. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+   or load the site's own fonts and set --font-sans or --font-body. Each part
+   brings its own sheet, and every sheet opens with the order of all layers, so
+   it does not matter which one a page loads first. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @import "./tokens.css";
 @import "./base.css";
+@import "./scheme.css";
 @import "./visually-hidden.css";
-@import "./layout.css";
-@import "./form.css";
-@import "./shell.css";
-@import "./themes.css";
-@import "./elements.css";
-@import "./charts.css";
-@import "./blocks.css";
-@import "./motifs.css";
-@import "./art.css";
-@import "./code.css";
-@import "./media.css";
-@import "./motion.css";
-@import "./feedback.css";
-@import "./chat.css";
-@import "./scroll.css";

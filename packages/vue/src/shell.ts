@@ -3,6 +3,10 @@
 // a page composes the shell from parts and fills it with its own content.
 // AppShell and SiteHeader wire the shell's behaviour while they are mounted.
 
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/layout.css";
+import "@risinghq/ui/theme/shell.css";
 import { startShell } from "@risinghq/ui/theme/shell";
 import {
   h,

@@ -1,7 +1,7 @@
 /* The documentation site that docs.tsx renders: the header search and look
    controls, a page of article, pager and contents, and the link cards,
    examples and swatches between its prose. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   /* A phone has no room for the size context, which ?context= still sets,

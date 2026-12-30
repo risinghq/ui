@@ -1,9 +1,15 @@
 // Overlays on the browser's own dialog and popover, painted by the theme's
-// components.css: a dialog and a drawer that frame a title, a body and
+// sheets: a dialog and a drawer that frame a title, a body and
 // actions; a popover, a tooltip and a hover card anchored to their trigger;
 // and the toasts.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/dialog.css";
+import "@risinghq/ui/theme/drawer.css";
+import "@risinghq/ui/theme/popover.css";
+import "@risinghq/ui/theme/toast.css";
+import "@risinghq/ui/theme/tooltip.css";
 import "@risinghq/ui/theme/overlay.css";
 import type { ModalOptions } from "@risinghq/ui/modal";
 import {

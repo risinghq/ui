@@ -28,10 +28,7 @@
    </span>
 
    The marquee's look is marquee.css. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
-
-@import "./marquee.css";
-@import "./visually-hidden.css";
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   /* Number ticker (@risinghq/ui/ticker). Even-width digits keep the count

@@ -32,6 +32,8 @@
      <span data-slot="icon-wall-center">..</span> </div>
    <div data-slot="flock" data-stagger="left blur" data-onview aria-hidden="true">
      <span data-slot="flock-item" style="--x: 20%; --y: 40%">..</span> </div> */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-components {
   [data-slot="vignette"] {
     container-type: inline-size;

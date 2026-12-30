@@ -1,7 +1,8 @@
 // An avatar on @ui-sdk that falls back to the person's initials, painted by
-// the theme's components.css.
+// the theme's sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/avatar.css";
 import {
   Avatar as Base,
   AvatarFallback,

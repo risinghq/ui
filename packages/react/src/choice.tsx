@@ -1,7 +1,9 @@
 // Controls that pick from a few visible options, on @ui-sdk: a segmented
 // control and a radio group that keep one value, and toggles that stay pressed.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/checkbox.css";
+import "@risinghq/ui/theme/segmented.css";
 import {
   Radio,
   RadioGroup as BaseRadioGroup,

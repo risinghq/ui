@@ -9,7 +9,9 @@
   import { withBound } from "../part.ts";
   import type { ToggleGroupProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/checkbox.css";
+  import "@risinghq/ui/theme/segmented.css";
 
   let {
     value: boundValue = $bindable(),

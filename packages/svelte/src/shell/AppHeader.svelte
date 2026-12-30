@@ -9,6 +9,11 @@ menu button that opens the sidebar on narrow screens.
   import MenuButton from "./MenuButton.svelte";
   import type { Attrs } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/shell.css";
+
   const props: Attrs<HTMLElement> = $props();
 
   const rest = omit(props, "class", "children");

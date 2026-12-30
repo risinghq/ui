@@ -9,7 +9,7 @@
    --letters-scale and --letters-blur. The curve is of a cell that comes or
    goes, and the ease of one that slides. A negative --letters-rise turns the
    direction round. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="letters"] {

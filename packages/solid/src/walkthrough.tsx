@@ -1,8 +1,9 @@
 // A scroll-told breakdown: numbered steps beside a sticky stage that shows
-// each step's figure, painted by the theme's components.css. The behaviour is
+// each step's figure, painted by the theme's sheets. The behaviour is
 // @risinghq/ui/walkthrough.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/walkthrough.css";
 import { walkthrough } from "@risinghq/ui/walkthrough";
 import type { JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";

@@ -7,6 +7,8 @@ A photo on white paper with a handwritten-style caption.
   import { css } from "../part.ts";
   import type { PolaroidProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/marquee.css";
   import "@risinghq/ui/theme/motifs.css";
 
   const props: PolaroidProps = $props();

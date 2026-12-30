@@ -8,7 +8,7 @@ import {
 } from "@risinghq/ui/board";
 import type { ComponentProps, JSX } from "@solidjs/web";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/board.css";
 import { createParts } from "@ui-sdk/solid/primitive";
 import { type Accessor, For, Show, omit } from "solid-js";

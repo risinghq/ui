@@ -17,7 +17,9 @@ Takes the props of Carousel, and fades where that one slides.
   import { withBound } from "../part.ts";
   import { useWords } from "../words.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/carousel.css";
 
   let {
     page: boundPage = $bindable(),

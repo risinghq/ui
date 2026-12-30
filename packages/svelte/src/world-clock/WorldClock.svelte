@@ -6,7 +6,7 @@
   import Face from "./Face.svelte";
   import type { WorldClockProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/world-clock.css";
 
   const props: WorldClockProps = $props();

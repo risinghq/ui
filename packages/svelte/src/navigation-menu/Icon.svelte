@@ -3,7 +3,8 @@
   import type { Content } from "../content.ts";
   import { draw } from "../Draw.svelte";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/navigation-menu.css";
 
   const props: { icon: Content } = $props();
 

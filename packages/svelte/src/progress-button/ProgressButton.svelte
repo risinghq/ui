@@ -6,6 +6,7 @@
   import { useWords } from "../words.ts";
   import type { ProgressButtonProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/burst.css";
   import "@risinghq/ui/theme/progress-button.css";
 
   const props: ProgressButtonProps = $props();

@@ -10,6 +10,11 @@ It shows only while it holds focus. Children replace its label.
   import { omit } from "../part.ts";
   import { useWords } from "../words.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/shell.css";
+
   const props: HTMLAnchorAttributes = $props();
 
   const words = useWords();

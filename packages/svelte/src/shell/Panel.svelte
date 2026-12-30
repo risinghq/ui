@@ -5,6 +5,11 @@
   import { useWords } from "../words.ts";
   import type { PanelProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/shell.css";
+
   const props: PanelProps = $props();
 
   const words = useWords();

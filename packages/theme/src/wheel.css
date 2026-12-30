@@ -11,7 +11,7 @@
    --wheel-near goes from 0 to 1 as an item comes to the middle. The contents
    may use it, such as in a color-mix(). It is flat within a tenth of a step of
    either end, so a spring that swings past its place does not show in it. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @property --rising-wheel-at {
   syntax: "<number>";

@@ -8,6 +8,9 @@ Items that circle a centre. They hold still under reduced motion.
   import Drawn from "./Drawn.svelte";
   import type { OrbitProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: OrbitProps = $props();
 
   const rest = omit(props, "label", "center", "rings");

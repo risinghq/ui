@@ -1,7 +1,10 @@
 // A labelled @ui-sdk time input: hours and minutes typed segment by segment,
 // on the 12 or 24 hour clock of the page's language.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/date.css";
 import { TimeInput } from "@ui-sdk/react/time-input";
 import type { ComponentProps } from "react";
 

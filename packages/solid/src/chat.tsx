@@ -4,6 +4,8 @@
 
 import { listMotion } from "@risinghq/ui/flip";
 
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/chat.css";
 import type { JSX } from "@solidjs/web";
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/solid/popover";

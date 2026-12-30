@@ -1,0 +1,345 @@
+/* The table: its container, the dense sheet, the stacked rows of a phone and
+   the sorting headers. elements.css has the markup of the small parts. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-components {
+  /* The container scrolls a wide table sideways inside its border. A card
+     already draws that border, so a table in one has none of its own. */
+  [data-slot="table-container"] {
+    overflow-x: auto;
+
+    &:where(:not([data-slot="card"] *)) {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface-raised);
+    }
+  }
+
+  [data-slot="table"] {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+
+    & :is(th, td) {
+      padding: var(--cell-block) var(--space-4);
+      text-align: start;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    & thead th {
+      block-size: var(--control);
+      padding-block: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-sunken);
+      color: var(--fg-muted);
+      font-weight: var(--weight-medium);
+    }
+
+    & tbody tr:not(:last-child) {
+      border-bottom: 1px solid var(--border);
+    }
+
+    & tbody tr:has(a, button):hover {
+      background: var(--surface-hover);
+    }
+
+    & [data-align="end"] {
+      text-align: end;
+    }
+
+    & tfoot :is(th, td) {
+      border-top: 1px solid var(--border-strong);
+      font-weight: var(--weight-strong);
+    }
+
+    /* A second, muted line under a cell's main text. */
+    & [data-slot="table-detail"] {
+      display: block;
+      color: var(--fg-muted);
+      font-weight: var(--weight-regular);
+    }
+
+    & tbody tr[data-selected] {
+      background: var(--surface-active);
+    }
+
+    & [data-slot="table-select"] {
+      inline-size: 1px;
+      padding-inline-end: 0;
+    }
+
+    /* One link or button in the first cell answers a click anywhere on the
+       row. It is data-bare because the touch hit area would position it, and
+       its own hit area is placed on the row. */
+    & tbody tr:has([data-slot="table-row-action"]) {
+      position: relative;
+
+      &
+        :is(a, button, input, [data-slot="checkbox"]):not(
+          [data-slot="table-row-action"]
+        ) {
+        position: relative;
+        z-index: 1;
+      }
+    }
+
+    & [data-slot="table-row-action"] {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: inherit;
+      text-decoration: none;
+      cursor: pointer;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          outline: var(--focus-width) solid var(--focus);
+          outline-offset: calc(-1 * var(--focus-width));
+        }
+      }
+    }
+
+    & [data-slot="table-empty"] {
+      padding-block: var(--space-12);
+      color: var(--fg-muted);
+      text-align: center;
+    }
+
+    /* A row action, such as an open button, shows on row hover or focus on
+       a device that hovers, and always on touch. It is an attribute, so it
+       sits on a kit button. */
+    @media (hover: hover) {
+      & [data-row-action] {
+        opacity: 0;
+        transition: opacity var(--duration) var(--ease-out);
+      }
+
+      & tbody tr:is(:hover, :focus-within) [data-row-action] {
+        opacity: 1;
+      }
+    }
+  }
+
+  /* The sheet variant is a dense spreadsheet grid: a hairline round every
+     cell, a sticky header and a sticky first column (after the select
+     column when there is one). The collapsed border model drops borders on
+     sticky cells, so the sheet separates them and paints each cell opaque;
+     a row tint layers over the cell paint through --row-tint. */
+  [data-slot="table"][data-variant="sheet"] {
+    --sheet-select: 2.5rem;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    & :is(th, td) {
+      block-size: var(--control-sm);
+      padding-block: 0;
+      padding-inline: var(--space-2);
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(var(--row-tint, transparent) 0 0)
+        var(--surface-raised);
+    }
+
+    & :is(th, td):not(:last-child) {
+      border-inline-end: 1px solid var(--border);
+    }
+
+    /* A small button is as tall as a sheet row; a row action sits inside it. */
+    & [data-row-action] {
+      height: calc(var(--control-sm) - var(--space-1));
+    }
+
+    & thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-sunken);
+    }
+
+    & tbody tr:last-child > td {
+      border-bottom: 0;
+    }
+
+    & tbody tr:is(:hover, [data-selected]) {
+      background: none;
+    }
+
+    & tbody tr:hover {
+      --row-tint: var(--surface-hover);
+    }
+
+    & tbody tr[data-selected] {
+      --row-tint: var(--surface-active);
+    }
+
+    & :is(th, td):first-child,
+    & [data-slot="table-select"] + :is(th, td) {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+    }
+
+    & thead :is(th:first-child, [data-slot="table-select"] + th) {
+      z-index: 3;
+    }
+
+    & [data-slot="table-select"] {
+      box-sizing: border-box;
+      inline-size: var(--sheet-select);
+      min-inline-size: var(--sheet-select);
+      padding-inline: 0;
+      text-align: center;
+    }
+
+    & [data-slot="table-select"] + :is(th, td) {
+      inset-inline-start: var(--sheet-select);
+    }
+  }
+
+  /* The pinned column casts a shadow once the sheet scrolls sideways. */
+  [data-slot="table-container"]:has(> [data-variant="sheet"]) {
+    container-type: scroll-state;
+  }
+
+  @container scroll-state(scrollable: inline-start) {
+    [data-variant="sheet"]
+      :is(
+        :is(th, td):first-child:not([data-slot="table-select"]),
+        [data-slot="table-select"] + :is(th, td)
+      ) {
+      box-shadow: 6px 0 8px -6px color-mix(in oklch, var(--fg) 25%, transparent);
+    }
+  }
+
+  /* A stacking table turns each row into a card of label and value lines
+     when its container is narrow. Each cell names its column in data-label. */
+  [data-slot="table-container"][data-stack] {
+    container: table / inline-size;
+  }
+
+  @container table (width < 40rem) {
+    [data-stack] > [data-slot="table"] {
+      & thead {
+        display: none;
+      }
+
+      & :is(tbody, tfoot, tr) {
+        display: block;
+      }
+
+      & tr {
+        padding-block: var(--space-2);
+      }
+
+      & :is(th, td) {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: first baseline;
+        justify-items: end;
+        column-gap: var(--space-4);
+        padding-block: var(--space-1);
+        border: 0;
+        white-space: normal;
+        text-align: end;
+      }
+
+      & :is(th, td)[data-label]::before {
+        content: attr(data-label);
+        color: var(--fg-muted);
+        font-weight: var(--weight-regular);
+        text-align: start;
+      }
+
+      & :is(th, td):not([data-label]) {
+        grid-template-columns: 1fr;
+      }
+
+      /* A cell of several pieces keeps them all under its value. */
+      & [data-label] > * {
+        grid-column: 2;
+      }
+
+      & tfoot tr {
+        border-top: 1px solid var(--border-strong);
+      }
+    }
+  }
+
+  /* A sortable header is a button that fills its cell; the chevron shows
+     only on the sorted column and on hover. The words set the baseline: with
+     both centred, a reversed row takes it from the chevron. */
+  [data-slot="table-sort"] {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    [data-align="end"] > & {
+      flex-direction: row-reverse;
+    }
+
+    &::after {
+      content: "";
+      align-self: center;
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+      background: currentColor;
+      opacity: 0;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      transition:
+        opacity var(--duration) var(--ease-out),
+        rotate var(--duration) var(--ease-out);
+    }
+
+    &:hover {
+      color: var(--fg);
+    }
+
+    &:hover::after {
+      opacity: 0.5;
+    }
+
+    [aria-sort="ascending"] > &,
+    [aria-sort="descending"] > & {
+      color: var(--fg);
+    }
+
+    [aria-sort="ascending"] > &::after {
+      opacity: 1;
+      rotate: 180deg;
+    }
+
+    [aria-sort="descending"] > &::after {
+      opacity: 1;
+    }
+  }
+
+  [data-slot="data-table"] {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  [data-slot="table-count"] {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -8,7 +8,20 @@
 
    A brand sets the --code-* colours; each one falls back to a role that
    already meets text contrast. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-components {
+  /* Code to read or copy, in a mono box that scrolls sideways. */
+  [data-slot="code-block"] {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    overflow-x: auto;
+  }
+
   [data-slot="code"] {
     display: block;
     inline-size: max-content;

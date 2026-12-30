@@ -7,6 +7,7 @@ import {
   type TickSlider as Handle,
 } from "@risinghq/ui/tick-slider";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/tick-slider.css";
 import { useEffect, useRef, useState } from "react";
 

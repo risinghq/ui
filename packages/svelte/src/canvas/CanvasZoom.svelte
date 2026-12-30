@@ -7,7 +7,7 @@ The zoom, as a percentage.
 
   import { parts } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/canvas.css";
 
   const props: SvelteHTMLElements["span"] = $props();

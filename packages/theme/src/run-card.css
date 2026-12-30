@@ -5,7 +5,7 @@
    placed against the card, so nothing between them and the card may be a
    containing block: no position, transform or filter on the body, the
    timeline or the facts. @risinghq/ui/layout-motion slides them across. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="agent-glyph"] {

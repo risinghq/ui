@@ -10,7 +10,7 @@ import {
   type ZoneTime,
 } from "@risinghq/ui/world-clock";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/world-clock.css";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 

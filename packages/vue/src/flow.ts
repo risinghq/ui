@@ -17,7 +17,7 @@ import { Fragment, type ButtonHTMLAttributes } from "vue";
 
 import { component, drawn, type Attrs, type Child } from "./component.ts";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/flow.css";
 
 import { Fit, Minus, Plus, Redo, Tidy, Undo } from "./icons.ts";

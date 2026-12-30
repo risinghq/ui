@@ -14,7 +14,7 @@
   import { omit } from "../part.ts";
   import { type TimelineEvent, printed, type TimelineProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/timeline.css";
 
   const props: TimelineProps = $props();

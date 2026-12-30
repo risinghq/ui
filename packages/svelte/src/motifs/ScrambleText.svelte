@@ -10,6 +10,8 @@ reads only the final text.
   import { createSignal, createEffect, ref } from "../part.ts";
   import type { ScrambleTextProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/marquee.css";
   import "@risinghq/ui/theme/motifs.css";
 
   const props: ScrambleTextProps = $props();

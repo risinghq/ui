@@ -1,6 +1,6 @@
 /* The dots @risinghq/ui/burst puts in a disc. The part that holds the disc
    sets --burst-size, its width, and the times. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="burst-dot"] {

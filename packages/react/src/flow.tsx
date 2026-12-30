@@ -10,7 +10,7 @@ import {
   type FlowTool,
 } from "@risinghq/ui/flow";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/flow.css";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps, ReactNode } from "react";

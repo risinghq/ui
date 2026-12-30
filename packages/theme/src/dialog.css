@@ -1,0 +1,235 @@
+/* The dialog. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  :where(:root, :host) {
+    --ui-icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+  }
+}
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    :is([data-slot="dialog-content"]) {
+      line-height: var(--ui-line-height);
+    }
+
+    :is([data-slot="dialog-backdrop"]) {
+      border: 0;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0;
+    }
+
+    :is([data-slot="dialog-content"]) {
+      overscroll-behavior: contain;
+      color: var(--ui-foreground);
+      font-size: var(--ui-font-size);
+
+      &[data-presentation="sheet"] {
+        margin-block: 0;
+      }
+    }
+
+    [data-slot="dialog-viewport"][data-presentation="dialog"] {
+      z-index: 50;
+      overscroll-behavior: contain;
+      background: none;
+      border: 0;
+      width: auto;
+      max-width: none;
+      height: auto;
+      max-height: none;
+      margin: 0;
+      padding: 1rem;
+      display: flex;
+      position: fixed;
+      inset: 0;
+      overflow-y: auto;
+
+      & [data-slot="dialog-content"][data-viewport] {
+        flex: none;
+        max-height: none;
+        position: static;
+        overflow-y: visible;
+      }
+    }
+
+    :is([data-slot="dialog-content"])[data-presentation="sheet"]:not(
+        [data-nested]
+      ) {
+      box-shadow:
+        0 1.5rem 0 var(--ui-background),
+        0 3rem 0 var(--ui-background),
+        0 4.5rem 0 var(--ui-background),
+        0 6rem 0 var(--ui-background),
+        var(--ui-shadow);
+      border-bottom: 0;
+    }
+
+    :is([data-slot="dialog-title"]) {
+      margin: 0;
+    }
+
+    :is([data-slot="dialog-description"]) {
+      margin: calc(var(--ui-spacing) * -2) 0 0;
+    }
+  }
+}
+
+@layer rising-components {
+  /* Popups: dialog, popover, menu, select and tooltip */
+
+  :is([data-slot="dialog-backdrop"], [data-slot="dialog-content"]) {
+    transition:
+      opacity var(--duration) var(--ease-out),
+      scale var(--duration) var(--ease-out),
+      translate var(--duration) var(--ease-out),
+      filter var(--duration) var(--ease-out);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+
+    /* A popup leaves faster than it came. */
+    &[data-ending-style] {
+      transition-duration: var(--duration-fast);
+      transition-timing-function: var(--ease-out);
+    }
+  }
+
+  /* A surface comes into focus as it opens: a 2px blur clears with the scale. */
+  :is([data-slot="dialog-content"]):is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+    filter: blur(2px);
+  }
+
+  [data-slot="dialog-backdrop"] {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    background: var(--overlay);
+  }
+
+  [data-slot="dialog-content"] {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: min(28rem, calc(100% - 2 * var(--page-margin)));
+    height: fit-content;
+    max-height: calc(100dvh - 2 * var(--page-margin));
+    margin: auto;
+    padding: var(--space-6);
+    overflow-y: auto;
+    border: 1px solid var(--modal-edge);
+    border-radius: var(--radius-modal);
+    background: var(--modal-bg);
+    box-shadow: var(--modal-shadow);
+    outline: none;
+
+    &:is([data-starting-style], [data-ending-style]) {
+      scale: 0.96;
+    }
+  }
+
+  :is([data-slot="dialog-title"]) {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: var(--leading-heading);
+  }
+
+  :is([data-slot="dialog-description"]) {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* The Solid overlays' row of buttons, at the end of the panel. */
+  [data-slot="overlay-actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  [data-slot="dialog-close"][aria-label] {
+    position: absolute;
+    top: var(--space-3);
+    inset-inline-end: var(--space-3);
+    width: var(--control-sm);
+    height: var(--control-sm);
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--fg-muted);
+
+    /* web.css draws this icon on toast-close but not on dialog-close. */
+    &:not(:has(svg))::before {
+      content: "";
+      width: 1rem;
+      height: 1rem;
+      background: currentColor;
+      mask: var(--ui-icon-x) center / contain no-repeat;
+    }
+  }
+
+  /* The same parts on the native popover attribute, for a page with no
+     script: <div data-slot="menu-content" popover> with button or link
+     items, or <div data-slot="dialog-content" popover role="alertdialog">.
+     The browser opens them from popovertarget and draws the top layer; the
+     page places a menu, which has no anchor. */
+  :is([data-slot="dialog-content"])[popover] {
+    color: var(--fg);
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out),
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+
+    /* The part's own display beats the browser's rule that hides a closed
+       popover, so the part hides itself. */
+    &:not(:popover-open) {
+      display: none;
+      opacity: 0;
+      scale: 0.96;
+    }
+
+    @starting-style {
+      &:popover-open {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+  }
+
+  [data-slot="dialog-content"][popover]::backdrop {
+    background: var(--overlay);
+  }
+
+  /* The search palette sits near the top of the viewport, the list scrolls
+     inside it, and the panel has no padding of its own. */
+  [data-slot="dialog-content"].ui-search {
+    gap: 0;
+    width: min(36rem, calc(100% - 2 * var(--page-margin)));
+    margin-block: 12dvh auto;
+    padding: 0;
+    overflow: hidden;
+
+    & [data-slot="command"] {
+      width: 100%;
+      border: 0;
+      box-shadow: none;
+    }
+
+    & [data-slot="command-list"] {
+      max-height: min(24rem, 60dvh);
+      overflow-y: auto;
+    }
+  }
+}

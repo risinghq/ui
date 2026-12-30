@@ -7,6 +7,8 @@ Assistive tech reads the sentence whole.
   import { createMemo } from "../part.ts";
   import type { WordRevealProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/marquee.css";
   import "@risinghq/ui/theme/motifs.css";
 
   const props: WordRevealProps = $props();

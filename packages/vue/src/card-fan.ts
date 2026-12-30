@@ -9,7 +9,7 @@ import { cardFan } from "@risinghq/ui/card-fan";
 import { type Child } from "./component.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/card-fan.css";
 
 export type FanCard = {

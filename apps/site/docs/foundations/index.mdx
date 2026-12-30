@@ -2,11 +2,14 @@ import Children from "../../src/shell/Children.astro";
 
 ## Install
 
-The theme's stylesheet holds the foundations: the tokens, the base styles,
-scrollbars and the CSS motion. They need no JavaScript.
+Style sheets hold the foundations: the tokens, the base styles, scrollbars and
+the CSS motion. They need no JavaScript. `theme.css` has the tokens and the base
+styles; a page that writes the attributes of the other two imports their sheets.
 
 ```css
 @import "@risinghq/ui/theme.css";
+@import "@risinghq/ui/theme/scroll.css";
+@import "@risinghq/ui/theme/motion.css";
 ```
 
 ## Token layers

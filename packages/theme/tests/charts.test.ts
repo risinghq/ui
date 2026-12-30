@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 
 it("hides a chart's data table in a 1px box that still reads as a table", async () => {
   const { code } = await bundleAsync({
-    filename: fileURLToPath(new URL("../src/charts.css", import.meta.url)),
+    filename: fileURLToPath(new URL("./fixtures/app.css", import.meta.url)),
     resolver: {
       resolve: (specifier: string, from: string) =>
         specifier.startsWith(".")
@@ -46,9 +46,10 @@ it("hides a chart's data table in a 1px box that still reads as a table", async 
     ).resolves.toBe(1);
     const hidden = await table.evaluate((el) => {
       const box = el.parentElement!.getBoundingClientRect();
-      return [box.width, box.height, document.documentElement.scrollWidth];
+      const { scrollWidth, clientWidth } = document.documentElement;
+      return [box.width, box.height, scrollWidth - clientWidth];
     });
-    expect(hidden).toEqual([1, 1, 400]);
+    expect(hidden).toEqual([1, 1, 0]);
   } finally {
     await browser.close();
   }

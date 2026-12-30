@@ -7,6 +7,9 @@ The sentence under a heading that says what the section offers.
   import { omit } from "../part.ts";
   import type { Attrs } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+
   const props: Attrs<HTMLParagraphElement> = $props();
 </script>
 

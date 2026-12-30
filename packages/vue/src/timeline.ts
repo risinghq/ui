@@ -16,7 +16,7 @@ import {
 
 import { component, type Child, type PropsOf } from "./component.ts";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/timeline.css";
 import { h, omit } from "./part.ts";
 

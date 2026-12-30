@@ -9,7 +9,8 @@
   import { omit, withBound } from "../part.ts";
   import type { CheckboxProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/checkbox.css";
 
   let {
     checked: boundChecked = $bindable(),

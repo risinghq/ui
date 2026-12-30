@@ -22,7 +22,7 @@ import {
 
 import { type Child, type PropsOf } from "./component.ts";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/waterfall.css";
 import { Chevron } from "./icons.ts";
 import { createMemo, createSignal, given, h, omit, part } from "./part.ts";

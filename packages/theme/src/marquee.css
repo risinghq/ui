@@ -9,7 +9,7 @@
 
    A site adjusts it through --marquee-gap, --marquee-duration and
    --marquee-fade, set on the root or on anything around it. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   /* At rest the row scrolls by hand and the copies are hidden. With motion
