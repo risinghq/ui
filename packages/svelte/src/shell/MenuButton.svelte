@@ -5,7 +5,7 @@ Opens the sidebar or the site links as a sheet, below 48rem.
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
 
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import MenuIcon from "./MenuIcon.svelte";
 
   const props: HTMLButtonAttributes = $props();

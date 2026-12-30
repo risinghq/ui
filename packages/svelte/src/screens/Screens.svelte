@@ -2,7 +2,7 @@
 <script lang="ts">
   import { screens } from "@risinghq/ui/screens";
 
-  import { createSignal, createEffect, css, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, css, ref } from "../part.ts";
   import type { ScreensProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/screens.css";

@@ -4,7 +4,7 @@ Tiles that share their borders, in one column on a narrow page.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { FeatureGridProps } from "./shared.ts";
 
   const props: FeatureGridProps = $props();

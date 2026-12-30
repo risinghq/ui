@@ -34,7 +34,7 @@
     createEffect,
     ref,
     withBound,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import { Progress } from "../range.ts";
   import AgentGlyph from "./AgentGlyph.svelte";
   import Fact from "./Fact.svelte";

@@ -4,7 +4,7 @@ The application frame: a Sidebar, a Main and an optional Panel.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import { useShell, type AppShellProps } from "./shared.ts";
 
   const props: AppShellProps = $props();

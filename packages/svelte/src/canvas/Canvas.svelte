@@ -6,7 +6,7 @@ Draws the board and its toolbars when it has no children.
   import type { CanvasOptions } from "@risinghq/ui/canvas";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import CanvasActions from "./CanvasActions.svelte";
   import CanvasBoard from "./CanvasBoard.svelte";
   import CanvasTools from "./CanvasTools.svelte";

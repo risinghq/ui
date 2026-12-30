@@ -389,7 +389,8 @@
   }
 
   [data-slot="stat-chart"] {
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
+    min-inline-size: 0;
     margin-block-start: var(--space-2);
   }
 

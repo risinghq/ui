@@ -4,7 +4,7 @@ The same shape one level down, with an h2.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { HeaderProps } from "./shared.ts";
 
   const props: HeaderProps = $props();

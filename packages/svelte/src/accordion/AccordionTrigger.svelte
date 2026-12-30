@@ -3,7 +3,7 @@
   import { AccordionTrigger as BaseTrigger } from "@ui-sdk/svelte/accordion";
 
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { AccordionTriggerProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

@@ -3,7 +3,7 @@
 Every tool the canvas allows, then the colours.
 -->
 <script lang="ts">
-  import { useContext } from "../part.svelte.ts";
+  import { useContext } from "../part.ts";
   import CanvasColors from "./CanvasColors.svelte";
   import CanvasToolButton from "./CanvasToolButton.svelte";
   import { BarContext } from "./shared.ts";

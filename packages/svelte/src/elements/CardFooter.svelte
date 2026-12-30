@@ -4,7 +4,7 @@ A sunken strip across the bottom of the card, for actions or a summary.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { Attrs } from "./shared.ts";
 
   const props: Attrs<HTMLElement> = $props();

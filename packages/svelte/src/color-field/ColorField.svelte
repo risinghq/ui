@@ -22,7 +22,7 @@
 
   import { FRAME_KEYS, FormField } from "../field.ts";
   import { Pipette } from "../icons.ts";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import { PART_KEYS, type Picker, type ColorFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

@@ -5,7 +5,7 @@ A textarea that grows with its text.
 <script lang="ts">
   import { Textarea, type TextareaOptions } from "@ui-sdk/svelte/textarea";
 
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import FormField from "./FormField.svelte";
   import { FRAME_KEYS, type TextareaFieldProps } from "./shared.ts";
 

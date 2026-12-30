@@ -9,7 +9,7 @@
 
   import { draw } from "../Draw.svelte";
   import { Chevron } from "../icons.ts";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import type { MenuProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

@@ -3,12 +3,7 @@
   import { radialMenu } from "@risinghq/ui/radial-menu";
 
   import { draw } from "../Draw.svelte";
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import Plus from "./Plus.svelte";
   import type { RadialMenuProps } from "./shared.ts";
 

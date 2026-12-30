@@ -7,7 +7,7 @@
   } from "@ui-sdk/svelte/resizable";
 
   import { draw } from "../Draw.svelte";
-  import { omit, createMemo, withBound } from "../part.svelte.ts";
+  import { omit, createMemo, withBound } from "../part.ts";
   import type { ResizableProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

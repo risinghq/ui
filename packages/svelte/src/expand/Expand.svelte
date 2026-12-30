@@ -3,13 +3,7 @@
   import { expand } from "@risinghq/ui/expand";
 
   import { draw } from "../Draw.svelte";
-  import {
-    createSignal,
-    createEffect,
-    css,
-    ref,
-    withBound,
-  } from "../part.svelte.ts";
+  import { createSignal, createEffect, css, ref, withBound } from "../part.ts";
   import type { ExpandProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/expand.css";

@@ -2,13 +2,7 @@
 <script lang="ts">
   import { findMatches, matchList } from "@risinghq/ui/match-list";
 
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    css,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, css, ref } from "../part.ts";
   import { countOf, type MatchListProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/match-list.css";

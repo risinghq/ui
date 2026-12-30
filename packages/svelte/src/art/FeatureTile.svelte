@@ -4,7 +4,7 @@ A picture with a title and one sentence. The children are the picture.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { FeatureTileProps } from "./shared.ts";
 
   const props: FeatureTileProps = $props();

@@ -10,7 +10,7 @@ A short label shown while the pointer rests on, or focus is on, its trigger.
   } from "@ui-sdk/svelte/tooltip";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import { variant, type TooltipProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

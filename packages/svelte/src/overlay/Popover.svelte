@@ -12,7 +12,7 @@ A panel anchored to its trigger; focus leaving it closes it.
   } from "@ui-sdk/svelte/popover";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import { FRAMED, variant, type PopoverProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

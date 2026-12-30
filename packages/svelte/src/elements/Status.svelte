@@ -4,7 +4,7 @@ A coloured dot before a short label.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import { tone, type BadgeProps } from "./shared.ts";
 
   const props: BadgeProps = $props();

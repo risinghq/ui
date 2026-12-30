@@ -10,7 +10,7 @@
     doneShare,
   } from "@risinghq/ui/lanes";
 
-  import { createSignal, createEffect, ref, css } from "../part.svelte.ts";
+  import { createSignal, createEffect, ref, css } from "../part.ts";
   import Item from "./Item.svelte";
   import type { LanesProps } from "./shared.ts";
 

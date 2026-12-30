@@ -5,7 +5,7 @@ Rows ranked by value, each behind a bar as long as its share of the top.
 <script lang="ts">
   import { shares, formatNumber } from "@risinghq/ui/chart";
 
-  import { omit, createMemo } from "../part.svelte.ts";
+  import { omit, createMemo } from "../part.ts";
   import { f, type BarListProps } from "./shared.ts";
 
   const props: BarListProps = $props();

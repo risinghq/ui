@@ -14,7 +14,7 @@ A sheet that slides in from an edge, with a title, a body and actions.
   } from "@ui-sdk/svelte/drawer";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import { FRAMED, variant, type DrawerProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

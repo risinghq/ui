@@ -5,7 +5,7 @@ menu button that opens the sidebar on narrow screens.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import MenuButton from "./MenuButton.svelte";
   import type { Attrs } from "./shared.ts";
 

@@ -4,7 +4,7 @@ Cards whose title, body and footer rows line up across each grid row.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { Attrs } from "./shared.ts";
 
   const props: Attrs<HTMLDivElement> = $props();

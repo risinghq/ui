@@ -9,7 +9,7 @@
 
   import { FormField } from "../field.ts";
   import { Chevron } from "../icons.ts";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import Row from "./Row.svelte";
   import type { SelectProps } from "./shared.ts";
 

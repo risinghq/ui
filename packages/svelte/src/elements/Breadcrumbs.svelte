@@ -4,7 +4,7 @@ The trail to the current page; the last crumb is the current one.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { Attrs, Crumb } from "./shared.ts";
 
   const props: Attrs<HTMLElement> & { items: readonly Crumb[] } = $props();

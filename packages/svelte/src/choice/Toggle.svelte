@@ -5,7 +5,7 @@ A button that stays pressed. An icon-only toggle needs an aria-label.
 <script lang="ts">
   import { Toggle as BaseToggle } from "@ui-sdk/svelte/toggle";
 
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import type { ToggleProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

@@ -1,6 +1,6 @@
 import { mount, resolveOptions, type Mounted, type Scene } from "@risinghq/ui";
 
-import { createEffect, createMemo, type Accessor } from "./part.svelte.ts";
+import { createEffect, createMemo, type Accessor } from "./part.ts";
 
 /** Mounts `scene` on `canvas` while it exists and keeps its options current. */
 export function createScene<O extends object>(

@@ -5,7 +5,7 @@ A page header over a column of SettingsSection cards.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { PageHeader } from "../layout.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { SettingsPageProps } from "./shared.ts";
 
   const props: SettingsPageProps = $props();

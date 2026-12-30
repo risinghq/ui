@@ -1,7 +1,7 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/feedback.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { useContext } from "../part.svelte.ts";
+  import { useContext } from "../part.ts";
   import { SwapContext, type SwapItemProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/feedback.css";

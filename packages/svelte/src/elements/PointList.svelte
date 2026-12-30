@@ -5,7 +5,7 @@ Short titled points, with no section or heading of their own.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { Icon } from "../icon.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { PointListProps } from "./shared.ts";
 
   const props: PointListProps = $props();

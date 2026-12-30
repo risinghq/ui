@@ -12,7 +12,7 @@
 
   import { Checkbox } from "../checkbox.ts";
   import { draw } from "../Draw.svelte";
-  import { createSignal, createMemo } from "../part.svelte.ts";
+  import { createSignal, createMemo } from "../part.ts";
   import Opener from "./Opener.svelte";
   import { type SortState, compare, type DataTableProps } from "./shared.ts";
 

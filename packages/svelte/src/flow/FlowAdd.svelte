@@ -5,7 +5,7 @@ Adds a node in the middle of the view and moves focus to it.
 <script lang="ts" generics="Data = unknown">
   import { draw } from "../Draw.svelte";
   import { Plus } from "../icons.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import { parts, type FlowAddProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

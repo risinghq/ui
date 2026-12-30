@@ -5,7 +5,7 @@ A heading over short features, in a grid or in alternating rows.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { SectionHeader } from "../layout.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { FeaturesProps } from "./shared.ts";
 
   const props: FeaturesProps = $props();

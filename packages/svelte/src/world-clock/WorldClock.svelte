@@ -2,12 +2,7 @@
 <script lang="ts">
   import { onTick, zoneTime, zoneCity } from "@risinghq/ui/world-clock";
 
-  import {
-    createSignal,
-    createEffect,
-    ref,
-    createMemo,
-  } from "../part.svelte.ts";
+  import { createSignal, createEffect, ref, createMemo } from "../part.ts";
   import Face from "./Face.svelte";
   import type { WorldClockProps } from "./shared.ts";
 

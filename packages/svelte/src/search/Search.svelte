@@ -17,7 +17,7 @@
 
   import { CommandRows } from "../command.ts";
   import { Magnifier } from "../icons.ts";
-  import { createSignal, onSettled } from "../part.svelte.ts";
+  import { createSignal, onSettled } from "../part.ts";
   import { typing, type SearchProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

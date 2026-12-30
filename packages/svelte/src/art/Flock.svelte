@@ -4,7 +4,7 @@ Copies of one glyph that fly in from a side, blurred, and settle on their
 points once the box scrolls into view. Decoration, hidden from readers.
 -->
 <script lang="ts">
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import Drawn from "./Drawn.svelte";
   import type { FlockProps } from "./shared.ts";
 

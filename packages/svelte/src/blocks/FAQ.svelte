@@ -5,7 +5,7 @@ A heading beside an accordion of questions; stacked when narrow.
 <script lang="ts">
   import { Accordion } from "../disclosure.ts";
   import { SectionHeader } from "../layout.ts";
-  import { omit, createMemo } from "../part.svelte.ts";
+  import { omit, createMemo } from "../part.ts";
   import type { FAQProps } from "./shared.ts";
 
   const props: FAQProps = $props();

@@ -4,7 +4,7 @@ Lays out its children at a fixed size and scales them to the space.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { VignetteProps } from "./shared.ts";
 
   const props: VignetteProps = $props();

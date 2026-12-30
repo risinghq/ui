@@ -1,6 +1,6 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/section.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import { sizes, type HeadingProps } from "./shared.ts";
 
   const props: HeadingProps = $props();

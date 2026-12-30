@@ -3,7 +3,7 @@
   import type { FlowNode } from "@risinghq/ui/flow";
 
   import { Minus } from "../icons.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import Ports from "./Ports.svelte";
   import { parts, type FlowCanvasProps } from "./shared.ts";
 

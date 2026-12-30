@@ -9,13 +9,7 @@
   } from "@ui-sdk/svelte/date-picker";
 
   import { FRAME_KEYS, FormField } from "../field.ts";
-  import {
-    omit,
-    createSignal,
-    onSettled,
-    ref,
-    withBound,
-  } from "../part.svelte.ts";
+  import { omit, createSignal, onSettled, ref, withBound } from "../part.ts";
   import Months from "./Months.svelte";
   import {
     PART_KEYS,

@@ -5,7 +5,7 @@ A poster and a play button that load the third-party player on click.
 <script lang="ts">
   import { embed } from "@risinghq/ui/video";
 
-  import { createSignal, createEffect, css, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, css, ref } from "../part.ts";
   import Play from "./Play.svelte";
   import type { VideoEmbedProps } from "./shared.ts";
 

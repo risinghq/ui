@@ -2,7 +2,7 @@
 <script lang="ts">
   import { hoverPreview } from "@risinghq/ui/hover-preview";
 
-  import { createSignal, createEffect, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, ref } from "../part.ts";
   import type { HoverPreviewProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/hover-preview.css";

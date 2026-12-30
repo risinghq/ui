@@ -3,7 +3,7 @@
   import type { BoardOptions, BoardView, BoardCard } from "@risinghq/ui/board";
 
   import { Grip } from "../icons.ts";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import { parts, type BoardProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

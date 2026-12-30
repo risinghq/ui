@@ -14,7 +14,7 @@ Takes the props of Carousel, and fades where that one slides.
     FadeCarouselIndicatorGroup,
     FadeCarouselIndicator,
   } from "../fade/parts.ts";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
 
   import "@risinghq/ui/theme/components.css";
 

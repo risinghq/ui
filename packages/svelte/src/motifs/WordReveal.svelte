@@ -4,7 +4,7 @@ Text whose words rise in turn as it scrolls into view, with no script.
 Assistive tech reads the sentence whole.
 -->
 <script lang="ts">
-  import { createMemo } from "../part.svelte.ts";
+  import { createMemo } from "../part.ts";
   import type { WordRevealProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/motifs.css";

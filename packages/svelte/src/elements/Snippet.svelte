@@ -3,7 +3,7 @@
 A shell command with a button that copies it.
 -->
 <script lang="ts">
-  import { omit, createSignal } from "../part.svelte.ts";
+  import { omit, createSignal } from "../part.ts";
   import type { SnippetProps } from "./shared.ts";
 
   const props: SnippetProps = $props();

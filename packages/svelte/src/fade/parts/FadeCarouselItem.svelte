@@ -1,7 +1,7 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/fade/parts.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
   import { draw } from "../../Draw.svelte";
-  import { useContext, omit } from "../../part.svelte.ts";
+  import { useContext, omit } from "../../part.ts";
   import { FadeContext, on, type DivProps } from "./shared.ts";
 
   const props: { page: number } & DivProps = $props();

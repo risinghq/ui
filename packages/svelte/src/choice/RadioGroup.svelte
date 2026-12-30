@@ -8,7 +8,7 @@
 
   import { draw } from "../Draw.svelte";
   import { FormField } from "../field.ts";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import { toChoice, type RadioGroupProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

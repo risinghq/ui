@@ -5,7 +5,7 @@ A page header, a strip of figures, then the page's own content.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { PageHeader } from "../layout.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { DashboardProps } from "./shared.ts";
   import StatRow from "./StatRow.svelte";
 

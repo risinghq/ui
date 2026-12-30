@@ -4,7 +4,7 @@ Stops and starts the rotation. Label it for what a press does.
 -->
 <script lang="ts">
   import { draw } from "../../Draw.svelte";
-  import { useContext, omit } from "../../part.svelte.ts";
+  import { useContext, omit } from "../../part.ts";
   import { FadeContext, on, passed, type ButtonProps } from "./shared.ts";
 
   const props: ButtonProps = $props();

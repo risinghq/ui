@@ -2,7 +2,7 @@
 <script lang="ts">
   import { Accordion as BaseRoot } from "@ui-sdk/svelte/accordion";
 
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import type { AccordionRootProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

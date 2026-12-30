@@ -49,7 +49,7 @@ export type Origin = {
 export type Names = Map<string, Origin>;
 
 const EVENT = /^on[A-Z]/;
-const RUNTIME = "./src/part.svelte.ts";
+const RUNTIME = "./src/part.ts";
 const DRAWS_ITSELF = new Set(["For", "Show", "Switch", "Match", "Repeat"]);
 
 const GLOBAL_TYPE =

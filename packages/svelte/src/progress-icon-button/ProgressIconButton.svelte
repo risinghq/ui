@@ -3,12 +3,7 @@
   import { progressIconButton } from "@risinghq/ui/progress-icon-button";
 
   import { draw } from "../Draw.svelte";
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import type { ProgressIconButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/progress-icon-button.css";

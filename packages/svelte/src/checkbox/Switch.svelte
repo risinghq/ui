@@ -3,7 +3,7 @@
   import { Switch as BaseSwitch, SwitchThumb } from "@ui-sdk/svelte/switch";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import type { SwitchProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

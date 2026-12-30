@@ -16,13 +16,7 @@
   } from "@ui-sdk/svelte/waterfall";
 
   import { Chevron } from "../icons.ts";
-  import {
-    omit,
-    createSignal,
-    createMemo,
-    css,
-    withBound,
-  } from "../part.svelte.ts";
+  import { omit, createSignal, createMemo, css, withBound } from "../part.ts";
   import type { WaterfallProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

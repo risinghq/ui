@@ -7,7 +7,7 @@ A button for one tool. It shows `icon` unless it has children.
 
   import type { Content } from "../content.ts";
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import { parts, type Button } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

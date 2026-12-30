@@ -2,12 +2,7 @@
 <script lang="ts">
   import { titleBar } from "@risinghq/ui/title-bar";
 
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import Line from "./Line.svelte";
   import type { TitleBarProps } from "./shared.ts";
 

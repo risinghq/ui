@@ -4,7 +4,7 @@ Copies `text` to the clipboard and says so for a moment.
 -->
 <script lang="ts">
   import { Button } from "../button.ts";
-  import { createSignal } from "../part.svelte.ts";
+  import { createSignal } from "../part.ts";
 
   import "@risinghq/ui/theme/components.css";
   import "@risinghq/ui/theme/docs.css";

@@ -7,7 +7,7 @@
   } from "@ui-sdk/svelte/password-input";
 
   import { FRAME_KEYS, FormField } from "../field.ts";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import type { PasswordFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

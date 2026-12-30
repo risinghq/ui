@@ -6,7 +6,7 @@ The clip: muted, looping and decorative. Its ref is the video element.
   import type { HTMLVideoAttributes } from "svelte/elements";
 
   import { draw } from "../../Draw.svelte";
-  import { omit } from "../../part.svelte.ts";
+  import { omit } from "../../part.ts";
 
   const props: HTMLVideoAttributes = $props();
 </script>

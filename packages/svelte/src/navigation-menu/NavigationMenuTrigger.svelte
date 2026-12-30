@@ -4,7 +4,7 @@
 
   import { draw } from "../Draw.svelte";
   import { Chevron } from "../icons.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import Icon from "./Icon.svelte";
   import type { NavigationMenuTriggerProps } from "./shared.ts";
 

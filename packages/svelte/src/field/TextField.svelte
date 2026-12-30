@@ -2,7 +2,7 @@
 <script lang="ts">
   import { Input, type InputOptions } from "@ui-sdk/svelte/input";
 
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import FormField from "./FormField.svelte";
   import { FRAME_KEYS, type TextFieldProps } from "./shared.ts";
 

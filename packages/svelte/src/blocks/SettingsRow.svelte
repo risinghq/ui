@@ -4,7 +4,7 @@ One setting that applies at once: its label and description, then its control.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { SettingsRowProps } from "./shared.ts";
 
   const props: SettingsRowProps = $props();

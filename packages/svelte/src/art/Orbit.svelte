@@ -4,7 +4,7 @@ Items that circle a centre. They hold still under reduced motion.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import Drawn from "./Drawn.svelte";
   import type { OrbitProps } from "./shared.ts";
 

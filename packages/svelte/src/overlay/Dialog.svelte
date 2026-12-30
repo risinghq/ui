@@ -14,7 +14,7 @@ A modal window with a title, a body, actions and a close button.
   } from "@ui-sdk/svelte/dialog";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import { FRAMED, variant, type DialogProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

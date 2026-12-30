@@ -7,7 +7,7 @@ sees the new value at once.
 <script lang="ts">
   import { rollCells, ROLL_FACES } from "@risinghq/ui/roll";
 
-  import { createMemo } from "../part.svelte.ts";
+  import { createMemo } from "../part.ts";
   import type { NumberRollProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/motifs.css";

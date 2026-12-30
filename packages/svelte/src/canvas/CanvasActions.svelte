@@ -4,7 +4,7 @@ The history, zoom and selection buttons: CanvasActionList by default.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import Provided from "../Provided.svelte";
   import CanvasActionList from "./CanvasActionList.svelte";
   import { parts, BarContext, type Div } from "./shared.ts";

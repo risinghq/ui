@@ -2,7 +2,7 @@ import type { ListMovement } from "@risinghq/ui/flip";
 
 import type { Content } from "../content.ts";
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/feedback.tsx. Change that file and run `bun run svelte`.
-import { createContext } from "../part.svelte.ts";
+import { createContext } from "../part.ts";
 
 export const SwapContext = createContext<() => string>();
 

@@ -5,7 +5,7 @@ Customer or partner logos, muted, in one wrapping row. Its children are `<li>`s 
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { Icon } from "../icon.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { LogoRowProps } from "./shared.ts";
 
   const props: LogoRowProps = $props();

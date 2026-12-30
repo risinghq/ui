@@ -4,7 +4,7 @@ A muted, decorative loop. It plays only while on screen, and holds on its
 poster under reduced motion or save-data until the reader presses play.
 -->
 <script lang="ts">
-  import { css } from "../part.svelte.ts";
+  import { css } from "../part.ts";
   import { VideoRoot, VideoClip, VideoToggle } from "./parts.ts";
   import Pause from "./Pause.svelte";
   import Play from "./Play.svelte";

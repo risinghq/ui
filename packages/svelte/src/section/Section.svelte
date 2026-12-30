@@ -4,7 +4,7 @@ A page section: vertical rhythm outside, the page column inside.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { SectionProps } from "./shared.ts";
 
   const props: SectionProps = $props();

@@ -12,7 +12,7 @@ Plans in columns and features in rows, grouped under headings.
   import { draw } from "../Draw.svelte";
   import { Close } from "../icons.ts";
   import { SectionHeader } from "../layout.ts";
-  import { omit, createSignal } from "../part.svelte.ts";
+  import { omit, createSignal } from "../part.ts";
   import { Select } from "../select.ts";
   import {
     type ComparisonCell,

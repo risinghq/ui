@@ -3,12 +3,7 @@
   import { confirmSplitButton } from "@risinghq/ui/confirm-split-button";
 
   import { draw } from "../Draw.svelte";
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import Bin from "./Bin.svelte";
   import type { ConfirmSplitButtonProps } from "./shared.ts";
 

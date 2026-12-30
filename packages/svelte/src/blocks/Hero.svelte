@@ -4,7 +4,7 @@ The section that opens a landing page.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import {
     Copy,
     Eyebrow,

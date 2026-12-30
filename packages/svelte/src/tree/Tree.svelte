@@ -2,7 +2,7 @@
 <script lang="ts">
   import { Tree as TreeRoot } from "@ui-sdk/svelte/tree";
 
-  import { omit, createMemo, createSignal, withBound } from "../part.svelte.ts";
+  import { omit, createMemo, createSignal, withBound } from "../part.ts";
   import Items from "./Items.svelte";
   import { type Loaded, withLoaded, type TreeProps } from "./shared.ts";
 

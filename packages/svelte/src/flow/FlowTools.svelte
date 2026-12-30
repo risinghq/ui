@@ -4,7 +4,7 @@ Holds the buttons over the canvas: all of them when it has no children.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import FlowFit from "./FlowFit.svelte";
   import FlowRedo from "./FlowRedo.svelte";
   import FlowTidy from "./FlowTidy.svelte";

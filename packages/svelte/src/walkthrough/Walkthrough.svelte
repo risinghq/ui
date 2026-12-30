@@ -3,12 +3,7 @@
   import { walkthrough } from "@risinghq/ui/walkthrough";
 
   import { draw } from "../Draw.svelte";
-  import {
-    createMemo,
-    createSignal,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createMemo, createSignal, createEffect, ref } from "../part.ts";
   import { number, type WalkthroughProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

@@ -4,7 +4,7 @@ Figures in one bordered strip, as many per row as fit.
 -->
 <script lang="ts">
   import { Stat, type StatProps } from "../elements.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { Attrs } from "./shared.ts";
 
   const props: Attrs<HTMLDivElement> & { stats: StatProps[] } = $props();

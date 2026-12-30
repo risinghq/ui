@@ -7,7 +7,7 @@ row, so a short list leaves no gap on a wide screen.
   import { marquee } from "@risinghq/ui/marquee";
 
   import { MarqueeRow } from "../marquee/row.ts";
-  import { createSignal, createEffect, omit } from "../part.svelte.ts";
+  import { createSignal, createEffect, omit } from "../part.ts";
   import type { MeasuredMarqueeProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/marquee.css";

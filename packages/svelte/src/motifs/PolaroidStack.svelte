@@ -5,13 +5,7 @@ A fanned pile of polaroids that a pointer can drag apart and restack.
 <script lang="ts">
   import { polaroidStack, fanned } from "@risinghq/ui/polaroids";
 
-  import {
-    createMemo,
-    createSignal,
-    createEffect,
-    ref,
-    css,
-  } from "../part.svelte.ts";
+  import { createMemo, createSignal, createEffect, ref, css } from "../part.ts";
   import Polaroid from "./Polaroid.svelte";
   import RestackIcon from "./RestackIcon.svelte";
   import type { PolaroidStackProps } from "./shared.ts";

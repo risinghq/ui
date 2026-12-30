@@ -4,7 +4,7 @@ A column of fields with its buttons in a row at the end.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { FormProps } from "./shared.ts";
 
   const props: FormProps = $props();

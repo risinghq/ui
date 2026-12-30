@@ -11,7 +11,7 @@
 
   import { draw } from "../Draw.svelte";
   import { FormField } from "../field.ts";
-  import { createSignal, ref, withBound } from "../part.svelte.ts";
+  import { createSignal, ref, withBound } from "../part.ts";
   import Row from "./Row.svelte";
   import type { ComboboxProps } from "./shared.ts";
 

@@ -14,7 +14,7 @@
     provideContext,
     ref,
     withBound,
-  } from "../../part.svelte.ts";
+  } from "../../part.ts";
   import {
     type Fade,
     FadeContext,

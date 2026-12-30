@@ -2,12 +2,7 @@
 <script lang="ts">
   import { cardFan } from "@risinghq/ui/card-fan";
 
-  import {
-    createMemo,
-    createSignal,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createMemo, createSignal, createEffect, ref } from "../part.ts";
   import type { FanCard, CardFanProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

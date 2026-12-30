@@ -5,6 +5,7 @@ import { flushSync, getContext, onDestroy, setContext, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
 import type { Without } from "./content.ts";
+import { derived, effect, state } from "./runes.svelte.js";
 
 export { fill } from "./fill.ts";
 export { untrack };
@@ -38,31 +39,22 @@ const nextOf = <T>(next: unknown, last: T): T =>
   typeof next === "function" ? next(last) : (next as T);
 
 function plainSignal<T>(initial: T): [Accessor<T>, Setter<T>] {
-  let value = $state.raw(initial);
-  const set = (next: unknown) =>
-    void (value = nextOf(
-      next,
-      untrack(() => value),
-    ));
-  return [() => value, set];
+  const value = state(initial);
+  const set = (next: unknown) => value.set(nextOf(next, untrack(value.get)));
+  return [value.get, set];
 }
 
 function derivedSignal<T>(seed: (last?: T) => T): [Accessor<T>, Setter<T>] {
   let last: T | undefined;
-  let value = $derived.by(() => (last = seed(last)));
+  const value = derived(() => (last = seed(last)));
   const set = (next: unknown) =>
-    void (value = last =
-      nextOf(
-        next,
-        untrack(() => value),
-      ));
-  return [() => value, set];
+    value.set((last = nextOf(next, untrack(value.get))));
+  return [value.get, set];
 }
 
 export function createMemo<T>(read: (last?: T) => T): Accessor<T> {
   let last: T | undefined;
-  const value = $derived.by(() => (last = read(last)));
-  return () => value;
+  return derived(() => (last = read(last))).get;
 }
 
 /** Runs on the page once it is drawn and after each change of `read`. What
@@ -71,11 +63,11 @@ export function createEffect<T>(
   read: () => T,
   run: (value: T, last?: T) => Teardown,
 ) {
-  const value = $derived.by(read);
+  const value = derived(read);
   let last: T | undefined;
 
-  $effect(() => {
-    const next = value;
+  effect(() => {
+    const next = value.get();
     const undo = untrack(() => run(next, last));
     last = next;
     return typeof undo === "function" ? () => untrack(undo) : undefined;
@@ -152,14 +144,14 @@ export function withBound<P extends object>(
   states: Record<string, Bound>,
 ): Reporting<P> {
   const own: Record<PropertyKey, () => unknown> = {};
-  for (const [name, state] of Object.entries(states)) {
+  for (const [name, bound] of Object.entries(states)) {
     const change = (next: unknown, ...details: any[]) => {
-      const before = untrack(state.get);
-      untrack(state.tell)?.(next, ...details);
+      const before = untrack(bound.get);
+      untrack(bound.tell)?.(next, ...details);
       const isRefused = details[0]?.canceled === true;
-      if (!isRefused && untrack(state.get) === before) state.set(next);
+      if (!isRefused && untrack(bound.get) === before) bound.set(next);
     };
-    own[name] = state.get;
+    own[name] = bound.get;
     own[`on${name[0]!.toUpperCase()}${name.slice(1)}Change`] = () => change;
   }
 

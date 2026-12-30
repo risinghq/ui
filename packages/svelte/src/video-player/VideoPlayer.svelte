@@ -6,7 +6,7 @@ A spoken video with its captions and controls on the picture.
   import { clock } from "@risinghq/ui/audio";
   import { videoPlayer } from "@risinghq/ui/video-player";
 
-  import { createSignal, createEffect, css, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, css, ref } from "../part.ts";
   import Icon from "./Icon.svelte";
   import type { VideoPlayerProps } from "./shared.ts";
   import Speaker from "./Speaker.svelte";
