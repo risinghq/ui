@@ -39,16 +39,20 @@ async function start() {
   function draw() {
     const record = data.trees[tree];
     const [name, family] = city.types[record[2]];
-    view.show(map?.group ?? specimen(record, family));
+    if (map) {
+      view.show(map.group);
+      details.textContent = `${data.trees.length} street trees · Select a crown to inspect`;
+    } else {
+      const grown = specimen(record, name, family);
+      view.show(grown.tree);
+      details.textContent = `${record[4]} · ${record[3]} cm trunk · about ${Math.round(grown.metres)} m tall (estimate) · The pole is 2 m`;
+    }
     reset();
 
     root.querySelector("h1")!.textContent = map ? select.value : name;
     root.querySelector("small")!.textContent = map
       ? "Neighbourhood sample"
       : `Tree ${tree + 1} / ${data.trees.length}`;
-    details.textContent = map
-      ? `${data.trees.length} street trees · Select a crown to inspect`
-      : `${record[4]} · ${record[3]} cm trunk diameter`;
     toggle.textContent = map ? "Tree" : "Neighbourhood";
     canvas.setAttribute(
       "aria-label",

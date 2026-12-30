@@ -1,172 +1,22 @@
-import { model, surface, sweep, type Section } from "@risinghq/ui/space";
+import { model, rods, surface, sweep, type Position } from "@risinghq/ui/space";
 import {
   CanvasTexture,
   Color,
   InstancedMesh,
-  Matrix4,
   Mesh,
   MeshBasicMaterial,
-  ShadowMaterial,
-  Object3D,
   PlaneGeometry,
   RepeatWrapping,
+  ShadowMaterial,
   SRGBColorSpace,
   TextureLoader,
-  Vector3,
   type Texture,
 } from "three";
 
 import type { TreeRecord } from "./atlas.ts";
-
-function randomSource(seed: number) {
-  let state = seed;
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-}
-
-function growth(record: TreeRecord, family: string) {
-  const random = randomSource(record[6]);
-  const pine = /pine|spruce|fir|cedar/.test(family);
-  const narrow = /pear|poplar|aspen/.test(family);
-  const branches: Section[][] = [];
-  const sprays: Matrix4[] = [];
-  const tints: Color[] = [];
-  const leaf = new Object3D();
-  const trunk = 0.105 + Math.min(record[3], 100) * 0.0027;
-
-  function foliage(base: Vector3, angle: number) {
-    const size = (0.62 + random() * 0.54) * (pine ? 1.25 : 1);
-    const exposure = Math.hypot(base.x, base.z) * 0.14 + base.y * 0.06;
-    const brightness = 0.38 + 0.45 * random() + exposure;
-    const aged = Math.sin(base.x * 16 + base.y * 37 + base.z * 5) > 0.974;
-    leaf.position.copy(base);
-    leaf.rotation.set(
-      random() * 0.95 - 0.35,
-      angle,
-      random() * 2.5 - 1.25,
-      "YXZ",
-    );
-    leaf.scale.setScalar(size);
-    leaf.updateMatrix();
-    sprays.push(leaf.matrix.clone());
-    tints.push(
-      new Color(
-        (aged ? 1.48 : 0.76) + random() * 0.34,
-        (aged ? 0.62 : 0.95) + random() * 0.15,
-        (aged ? 0.24 : 0.62) + random() * 0.32,
-      ).multiplyScalar(brightness),
-    );
-  }
-
-  function limb(
-    start: Vector3,
-    angle: number,
-    reach: number,
-    rise: number,
-    radius: number,
-    level: number,
-  ) {
-    const path: Section[] = [{ center: start, radius }];
-    const steps = level === 2 ? 7 : 4;
-    let direction = angle;
-    let center = start;
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps;
-      direction += (random() - 0.5) * 0.68;
-      const dy = rise / steps + (random() - 0.5) * reach * 0.23;
-      center = center
-        .clone()
-        .add(
-          new Vector3(
-            (Math.cos(direction) * reach) / steps,
-            dy,
-            (Math.sin(direction) * reach) / steps,
-          ),
-        );
-      path.push({ center, radius: radius * (1 - 0.92 * t) });
-
-      if (level === 0) {
-        if (i > 1) foliage(center, direction + i * 2.4);
-      } else if (i >= 2) {
-        if (random() < 0.13 && i !== steps) continue;
-        const turn = (i % 2 ? 1 : -1) * (0.32 + random() * 0.95);
-        const stretch = 0.36 + random() * 0.45;
-        limb(
-          center,
-          direction + turn,
-          reach * stretch,
-          (pine ? 0.1 : 0.44) + random() * 0.6,
-          radius * (0.54 - t * 0.29),
-          level - 1,
-        );
-      }
-    }
-    branches.push(path);
-  }
-
-  const main: Section[] = [];
-  let center = new Vector3();
-  const count = pine ? 38 : 21;
-  const crown = pine ? 1.25 : 2.25;
-  for (let i = 0; i <= count + 4; i++) {
-    const t = Math.max(0, (i - 4) / count);
-    const height = pine ? 8.2 : narrow ? 7.3 : 6.2;
-    const y = i < 4 ? (i * crown) / 4 : crown + t * (height - crown);
-    center = new Vector3(
-      center.x + (random() - 0.5) * 0.13,
-      y,
-      center.z + (random() - 0.5) * 0.13,
-    );
-    const radius = trunk * (i === 0 ? 1.65 : 1 - 0.95 * t);
-    main.push({ center, radius });
-    if (i < 4) continue;
-
-    const angle = i * 2.4 + random() * 0.5;
-    const spread = pine
-      ? 1.65 * (1 - t)
-      : Math.sqrt(1 - t * t) * (narrow ? 1.36 : 2.27);
-    const reach = (0.15 + spread) * (0.52 + random() * 0.54);
-    const rise = pine
-      ? random() * 0.3 - 0.13
-      : (narrow ? 1.55 : 1.12) * (0.65 + random() * 0.72);
-    limb(center, angle, reach, rise, radius * (pine ? 0.24 : 0.48), 2);
-  }
-  branches.push(main);
-
-  for (const index of [3, 5, 8]) {
-    const { center: base, radius } = main[index];
-    const angle = random() * Math.PI * 2;
-    const axis = new Vector3(Math.cos(angle), 0.7, Math.sin(angle));
-    const tip = base.clone().addScaledVector(axis, radius * 1.5);
-    branches.push([
-      { center: base, radius: radius * 0.58 },
-      { center: tip, radius: radius * 0.35 },
-      { center: tip.clone().addScaledVector(axis, 0.014), radius: 0 },
-    ]);
-  }
-
-  for (let i = 0; i < 9; i++) {
-    const angle = i * 2.4;
-    const base = main[0].center;
-    const root = [{ center: main[1].center, radius: trunk * 0.76 }];
-    for (const distance of [0.8, 1.6, 3 + random() * 2]) {
-      const height = trunk * Math.max(0, 0.44 / distance - 0.04 * distance);
-      root.push({
-        center: new Vector3(
-          base.x + Math.cos(angle) * trunk * distance,
-          height,
-          base.z + Math.sin(angle) * trunk * distance,
-        ),
-        radius: height * 1.4,
-      });
-    }
-    branches.push(root);
-  }
-
-  return { branches, sprays, tints, pine };
-}
+import { drawSpray } from "./foliage.ts";
+import { growth } from "./growth.ts";
+import { species, type Leaf } from "./species.ts";
 
 function leafSpray() {
   const geometry = new PlaneGeometry(1, 1, 2, 2).translate(0, 0.48, 0);
@@ -194,6 +44,36 @@ function shadow() {
   return new CanvasTexture(canvas);
 }
 
+/** The ground catches the sun's shadow and darkens where the trunk meets it. */
+function earth(shade: Texture) {
+  const floor = new Mesh(
+    new PlaneGeometry(30, 30),
+    new ShadowMaterial({ color: 0x413926, opacity: 0.15, depthWrite: false }),
+  );
+  floor.receiveShadow = true;
+
+  const contact = new Mesh(
+    new PlaneGeometry(6, 4),
+    new MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false }),
+  );
+  const ground = model({ floor, contact });
+  ground.rotation.x = -Math.PI / 2;
+  return ground;
+}
+
+/** A surveyor's pole two metres tall, banded every half metre, gives the tree a scale. */
+function rangingPole() {
+  const bands = [0, 0.5, 1, 1.5].map((y, index) => ({
+    from: [0, y, 0] as Position,
+    to: [0, y + 0.5, 0] as Position,
+    radius: 0.03,
+    color: index % 2 ? 0xf4f1e8 : 0xc8472f,
+  }));
+  const pole = rods(bands);
+  pole.castShadow = true;
+  return pole;
+}
+
 // Textures from Daniel Greenheck's EZ Tree 1.1.0, licensed in public/forest/LICENSE.
 export function nursery(render: () => void) {
   const loader = new TextureLoader();
@@ -210,62 +90,54 @@ export function nursery(render: () => void) {
     return map;
   }
 
-  return function specimen(record: TreeRecord, family: string) {
-    const { branches, sprays, tints, pine } = growth(record, family);
+  function spray(leaf: Leaf) {
+    if (leaf === "oak" || leaf === "ash" || leaf === "pine")
+      return texture(leaf + "_color.png");
+    const drawn = maps.get(leaf) ?? drawSpray(leaf);
+    maps.set(leaf, drawn);
+    return drawn;
+  }
+
+  return function specimen(record: TreeRecord, name: string, family: string) {
+    const kind = species(name, family);
+    const { branches, sprays, tints, metres } = growth(record, kind);
     const bark = surface("bark", {
-      map: texture("oak_color_1k.jpg"),
+      ...(kind.smooth
+        ? { color: kind.smooth }
+        : { map: texture("oak_color_1k.jpg") }),
       normalMap: texture("oak_normal_1k.jpg"),
       detail: { pattern: "grain", repeat: [2, 2] },
     });
+    if (kind.smooth) bark.normalScale.setScalar(0.25);
     const wood = new Mesh(sweep(branches), bark);
-    const species = pine
-      ? "pine"
-      : /ash|locust|walnut/.test(family)
-        ? "ash"
-        : /aspen|birch/.test(family)
-          ? "aspen"
-          : "oak";
-    const material = surface("foliage", {
-      map: texture(species + "_color.png"),
-      emissiveMap: texture(species + "_color.png"),
-      emissive: 0x323922,
+
+    const artwork = spray(kind.leaf);
+    const foliage = surface("foliage", {
+      color: kind.tint,
+      map: artwork,
+      emissiveMap: artwork,
+      emissive: new Color(0x323922).multiply(new Color(kind.tint)),
     });
-    const geometry = leafSpray();
-    const leaves = new InstancedMesh(geometry, material, sprays.length);
+    const leaves = new InstancedMesh(leafSpray(), foliage, sprays.length);
     sprays.forEach((matrix, index) => {
       leaves.setMatrixAt(index, matrix);
       leaves.setColorAt(index, tints[index]);
     });
-
     wood.castShadow = wood.receiveShadow = true;
     leaves.castShadow = leaves.receiveShadow = true;
-    const floor = new Mesh(
-      new PlaneGeometry(30, 30),
-      new ShadowMaterial({ color: 0x413926, opacity: 0.15, depthWrite: false }),
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
 
-    const ground = new Mesh(
-      new PlaneGeometry(6, 4),
-      new MeshBasicMaterial({
-        map: shade,
-        transparent: true,
-        depthWrite: false,
-      }),
-    );
-    ground.rotation.x = -Math.PI / 2;
     leaves.computeBoundingBox();
-    const bounds = leaves.boundingBox!;
-    const height = bounds.max.y;
-    const span = Math.max(
-      height,
-      bounds.max.x - bounds.min.x,
-      bounds.max.z - bounds.min.z,
-    );
-    const tree = model({ wood, leaves, ground, floor });
+    const { min, max } = leaves.boundingBox!;
+    const height = max.y;
+    const span = Math.max(height, max.x - min.x, max.z - min.z);
+
+    const pole = rangingPole();
+    pole.scale.setScalar(height / metres);
+    pole.position.set(-1.2, 0, 0.5);
+
+    const tree = model({ wood, leaves, ground: earth(shade), pole });
     tree.scale.setScalar(11.35 / span);
     tree.position.y = 5.5 - (height * tree.scale.y) / 2;
-    return tree;
+    return { tree, metres };
   };
 }
