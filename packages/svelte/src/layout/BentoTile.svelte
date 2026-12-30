@@ -4,6 +4,9 @@
   import { omit } from "../part.ts";
   import type { BentoTileProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/form.css";
+
   const props: BentoTileProps = $props();
 
   const rest = omit(props, "span", "rows");

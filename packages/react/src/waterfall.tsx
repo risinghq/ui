@@ -17,7 +17,7 @@ import {
   type WaterfallDataItem,
 } from "@ui-sdk/react/waterfall";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/waterfall.css";
 import {
   useState,

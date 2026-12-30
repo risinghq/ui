@@ -8,7 +8,10 @@
 
   import Option from "./Option.svelte";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/input.css";
+  import "@risinghq/ui/theme/combobox.css";
 
   const props: { group: ListGroup } = $props();
 </script>

@@ -1,7 +1,10 @@
 // A labelled @ui-sdk password input with a show and hide toggle, painted by
-// the theme's components.css. web.css draws the toggle's eye icon.
+// the theme's sheets. web.css draws the toggle's eye icon.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/password-field.css";
 import {
   PasswordInput,
   PasswordInputControl,

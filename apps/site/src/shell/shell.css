@@ -1,4 +1,10 @@
 @import "@risinghq/ui/theme.css";
 @import "@risinghq/ui/theme/fonts.css";
 @import "@risinghq/ui/theme/theme-fonts.css";
+@import "@risinghq/ui/theme/themes.css";
+@import "@risinghq/ui/theme/layout.css";
+@import "@risinghq/ui/theme/form.css";
+@import "@risinghq/ui/theme/shell.css";
+@import "@risinghq/ui/theme/motion.css";
+@import "@risinghq/ui/theme/scroll.css";
 @import "@risinghq/ui/theme/components.css";

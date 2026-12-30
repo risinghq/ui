@@ -4,6 +4,9 @@
   import { omit } from "../part.ts";
   import type { AppWindowProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: AppWindowProps = $props();
 
   const rest = omit(props, "title", "actions", "dots", "children");

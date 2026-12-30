@@ -23,7 +23,6 @@ bun add react react-dom @ui-sdk/core @ui-sdk/react \
 ```css
 @import "@risinghq/ui/theme.css";
 @import "@risinghq/ui/theme/fonts.css";
-@import "@risinghq/ui/theme/components.css";
 ```
 
 ```tsx
@@ -53,10 +52,10 @@ project's `AGENTS.md`.
   `@risinghq/ui/build` lightningcss visitor fixes the theme and context at build
   time and drops the CSS an app never uses. The first two then inline the tokens
   nothing overrides and warn when a text colour falls below WCAG AA contrast.
-- **Components.** `@risinghq/ui/theme/components.css` paints the headless
-  [@ui-sdk](https://github.com/vercel-labs/ui) components from the tokens in
-  every framework, since it targets the `data-slot` attributes each adapter
-  renders.
+- **Components.** Each one imports the sheet that paints it, so an app ships the
+  CSS of the parts it renders. The sheets target `data-slot` attributes, which
+  every framework renders the same way. `@risinghq/ui/theme/components.css`
+  lists them all, for a page written by hand.
 - **Layouts and shells.** The site and app shells, page and section headers,
   columns, split, bento and card grids. `@risinghq/ui/solid/shell`, `/layout`
   and `/elements` render them as Solid components, and `/docs` builds a

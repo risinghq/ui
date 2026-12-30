@@ -7,7 +7,7 @@ The drawing surface. Pans, zooms and draws with the current tool.
   import Shape from "./Shape.svelte";
   import { parts, HANDLES, type Div } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/canvas.css";
 
   const props: Without<Div, "children"> = $props();

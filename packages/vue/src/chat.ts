@@ -10,6 +10,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/vue/popover";
 
 import { component, type Child } from "./component.ts";
 
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/chat.css";
 
 import { Shimmer, Swap, SwapItem } from "./feedback.ts";

@@ -13,6 +13,7 @@ import {
 
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/pill-slider.css";
 
 export type PillSliderProps = {

@@ -8,12 +8,15 @@ each pattern in both.
 
 ## Install
 
-The theme's stylesheet holds the layout classes and the blocks.
-`@risinghq/ui/solid/layout` and `@risinghq/ui/solid/shell` render the layout
-classes as components, and `@risinghq/ui/solid/blocks` renders the blocks.
+`@risinghq/ui/solid/layout`, `@risinghq/ui/solid/shell` and
+`@risinghq/ui/solid/blocks` render the layouts, the shells and the blocks, and
+bring their styles. A page that writes the classes by hand imports the sheets.
 
 ```css
 @import "@risinghq/ui/theme.css";
+@import "@risinghq/ui/theme/layout.css";
+@import "@risinghq/ui/theme/shell.css";
+@import "@risinghq/ui/theme/blocks.css";
 ```
 
 ```ts

@@ -145,7 +145,8 @@ describe.concurrent.each(FRAMEWORKS)(
 
     it("reports once when the reader changes the slide", async ({ expect }) => {
       const page = await load(files);
-      await page.getByRole("button", { name: "Next slide" }).click();
+      // The arrows are off at the ends, where a turn may have left it.
+      await page.getByRole("tab", { name: "Two" }).click();
       await page.mouse.move(700, 590);
       await expect.poll(() => holds(page)).toBe(true);
       await page.getByRole("tab", { name: "One" }).click();

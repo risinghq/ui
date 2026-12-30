@@ -7,7 +7,7 @@
    A site sets --ink-height, --ink-color, --ink-blue, --ink-red, --ink-paper and
    --ink-dots on the sheet or on anything around it. */
 
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="ink"] {

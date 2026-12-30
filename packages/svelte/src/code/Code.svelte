@@ -5,6 +5,8 @@
   import { omit, createMemo } from "../part.ts";
   import type { CodeProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/code.css";
+
   const props: CodeProps = $props();
 
   const rest = omit(props, "code", "lang", "start", "marks");

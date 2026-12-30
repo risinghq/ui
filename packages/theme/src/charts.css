@@ -31,7 +31,8 @@
    <div data-slot="tracker" role="img" aria-label="..">
      <span data-tone="success" title=".."></span>
    </div> */
-@import "./visually-hidden.css";
+
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="chart"] {
@@ -386,12 +387,6 @@
       vertical-align: -0.125em;
       margin-inline: 0.25em;
     }
-  }
-
-  [data-slot="stat-chart"] {
-    flex: 0 0 100%;
-    min-inline-size: 0;
-    margin-block-start: var(--space-2);
   }
 
   /* Ranked rows, each with a bar as long as its value's share of the

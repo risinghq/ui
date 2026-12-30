@@ -1,7 +1,8 @@
 // Native buttons and a link that looks like one, painted by the theme's
-// components.css.
+// sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
 import { announce } from "@risinghq/ui/announce";
 import {
   h,

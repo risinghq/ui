@@ -2,6 +2,8 @@
    uppercase tracked labels, thick ink edges, controls that sink onto a solid
    ledge, radii that grow with size, a raised segment for the selected tab and
    item, and a magenta primary. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-brand {
   [data-theme="arcade"],
   [data-theme="arcade"] [data-context] {

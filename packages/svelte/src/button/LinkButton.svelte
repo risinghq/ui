@@ -7,7 +7,8 @@ A link that looks like a button. With no `href` it reads as disabled.
   import { omit } from "../part.ts";
   import type { LinkButtonProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
 
   const props: LinkButtonProps = $props();
 

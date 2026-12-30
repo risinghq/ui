@@ -1,5 +1,7 @@
 <script setup vapor lang="ts">
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
 
 /** A field box that holds an input with text, icons or buttons beside it. */
 const PRESSABLE = "input, textarea, select, button, a, label, [tabindex]";

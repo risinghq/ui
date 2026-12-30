@@ -1,7 +1,8 @@
 // A checkbox and a switch with their label beside them, on @ui-sdk and
-// painted by the theme's components.css, which draws the check mark.
+// painted by the theme's sheets, which draws the check mark.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/checkbox.css";
 import {
   Checkbox as BaseCheckbox,
   CheckboxIndicator,

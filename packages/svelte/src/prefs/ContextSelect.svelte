@@ -12,6 +12,10 @@
   import { useWords } from "../words.ts";
   import { capital } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/scheme-toggle.css";
+
   const words = useWords();
   const [context, set] = createSignal<Context>("app");
   onSettled(() => {

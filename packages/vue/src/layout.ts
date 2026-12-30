@@ -1,6 +1,8 @@
 // Vue parts for the layout classes in the theme's layout.css. They set
 // structure and spacing only; native attributes pass through to the element.
 
+import "@risinghq/ui/theme/layout.css";
+import "@risinghq/ui/theme/form.css";
 import { h } from "vue";
 
 import { component, type Attrs, type Child } from "./component.ts";

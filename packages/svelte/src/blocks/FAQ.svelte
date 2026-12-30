@@ -8,6 +8,13 @@ A heading beside an accordion of questions; stacked when narrow.
   import { omit, createMemo } from "../part.ts";
   import type { FAQProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: FAQProps = $props();
 
   const rest = omit(props, "class", "title", "description", "items");

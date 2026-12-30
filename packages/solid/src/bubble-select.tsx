@@ -4,6 +4,7 @@
 
 import { bubbleSelect } from "@risinghq/ui/bubble-select";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/bubble-select.css";
 import type { JSX } from "@solidjs/web";
 import { For, createEffect, createMemo, createSignal, untrack } from "solid-js";

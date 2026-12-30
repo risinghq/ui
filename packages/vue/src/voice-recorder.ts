@@ -22,6 +22,7 @@ import {
   part,
 } from "./part.ts";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/voice-recorder.css";
 
 export type { VoiceNote, VoiceRecorderLabels };

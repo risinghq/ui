@@ -2,7 +2,9 @@
 // Accordion, which builds them from data. ./bare/accordion has the same parts
 // without the look.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/accordion.css";
+import "@risinghq/ui/theme/accordion-cards.css";
 import {
   AccordionHeader,
   AccordionItem,

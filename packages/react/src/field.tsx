@@ -1,8 +1,10 @@
 // Labelled form fields on @ui-sdk Field, painted by the theme's
-// components.css. FormField frames any control; TextField and TextareaField
+// sheets. FormField frames any control; TextField and TextareaField
 // frame the native ones.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
 import {
   Field,
   FieldDescription,

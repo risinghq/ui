@@ -1,6 +1,8 @@
 // Pictures of a product made from its own interface, styled by the theme's
 // art.css. A vignette holds real parts and reads as one image.
 
+import "@risinghq/ui/theme/motion.css";
+import "@risinghq/ui/theme/art.css";
 import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, omit } from "solid-js";
 

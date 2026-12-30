@@ -9,6 +9,11 @@ shows only while the sidebar is a sheet.
   import MenuButton from "./MenuButton.svelte";
   import type { Attrs } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/shell.css";
+
   const props: Attrs<HTMLDivElement> = $props();
 
   const rest = omit(props, "class", "children");

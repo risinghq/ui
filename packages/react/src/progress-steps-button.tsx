@@ -7,6 +7,7 @@ import {
   type ProgressStep,
 } from "@risinghq/ui/progress-steps-button";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/progress-steps-button.css";
 import { useEffect, useRef } from "react";
 

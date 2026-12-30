@@ -18,7 +18,17 @@ import { ENTRIES, type Entry } from "./nav.ts";
 const SITE = fileURLToPath(root);
 const EXAMPLE = /<Example\s+name="([^"]+)"/g;
 const LIVE = /<Live\s+name="([^"]+)"/g;
-const BASE = `import "@risinghq/ui/theme.css";\nimport "@risinghq/ui/theme/components.css";\n`;
+/** The sheets an app imports itself: the theme and the page sheets. */
+const BASE = [
+  "theme.css",
+  ...["layout", "form", "shell", "motion", "scroll"].map(
+    (name) => `theme/${name}.css`,
+  ),
+]
+  .map((sheet) => `import "@risinghq/ui/${sheet}";\n`)
+  .join("");
+/** Markup written by hand brings no sheets of its own. */
+const MARKUP = `import "@risinghq/ui/theme/components.css";\n`;
 
 /** The modules a page shows: its example files and its demos. */
 function sources(e: Entry): string[] {
@@ -42,7 +52,8 @@ function entryCode(modules: string[]): string {
     (m, i) => `import * as m${i} from ${JSON.stringify(m)};\n`,
   );
   const keep = modules.map((_, i) => `m${i}`).join(", ");
-  return `${BASE}${imports.join("")}globalThis.__cost = [${keep}];\n`;
+  const base = modules.some((m) => m.endsWith("?raw")) ? BASE + MARKUP : BASE;
+  return `${base}${imports.join("")}globalThis.__cost = [${keep}];\n`;
 }
 
 /** Runs every entry's build on a pool of workers; resolves each to its bytes. */

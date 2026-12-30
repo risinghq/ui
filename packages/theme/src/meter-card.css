@@ -5,7 +5,7 @@
    --meter-card-tone, --meter-card-track, --meter-card-fg, --meter-card-height,
    --meter-card-least, --meter-card-duration, --meter-card-delay and
    --meter-card-ease are public. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @property --rising-meter-card-share {
   syntax: "<number>";

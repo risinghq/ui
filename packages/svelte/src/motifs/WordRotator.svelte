@@ -8,6 +8,8 @@ Cycles through words in place. Assistive tech reads the whole list once.
   import { createMemo, createSignal, createEffect, ref } from "../part.ts";
   import type { WordRotatorProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/marquee.css";
   import "@risinghq/ui/theme/motifs.css";
 
   const props: WordRotatorProps = $props();

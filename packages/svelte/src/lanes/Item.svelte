@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { LaneItem } from "@risinghq/ui/lanes";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/lanes.css";
 
   const props: {

@@ -1,6 +1,8 @@
 /* Data and long reads: charts, tables and articles. Warm paper, IBM Plex with
    tabular figures, Source Serif headings, navy that turns teal in the dark,
    flat surfaces split by rules, and a bar marking the selection. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-brand {
   [data-theme="ledger"],
   [data-theme="ledger"] [data-context] {

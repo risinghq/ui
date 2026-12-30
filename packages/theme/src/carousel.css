@@ -1,9 +1,11 @@
 /* The carousel's look, for the parts @risinghq/ui/react/carousel and its Solid
    twin export. Bare parts carry data-bare, and no rule here selects them. The
-   arrows take their surface and states from the button rule in components.css.
+   arrows take their surface and states from button.css.
    A site adjusts the look through the --carousel-* tokens, set on the root or
    anywhere above it. --carousel-slide is one slide's share of the track: under
    100% the next slide shows at the edge. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-components {
   [data-slot="carousel"]:where(:not([data-bare])) {
     display: grid;
@@ -115,7 +117,6 @@
     --carousel-arrow-turn: 90deg;
 
     width: var(--control);
-    font-family: inherit;
 
     &:not(:has(svg))::before {
       content: "";

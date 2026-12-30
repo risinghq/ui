@@ -7,6 +7,9 @@ A framed screenshot, video or illustration.
   import { omit } from "../part.ts";
   import type { Attrs } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+
   const props: Attrs<HTMLDivElement> = $props();
 </script>
 

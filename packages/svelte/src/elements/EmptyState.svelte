@@ -4,6 +4,12 @@
   import { omit } from "../part.ts";
   import type { EmptyStateProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/code.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: EmptyStateProps = $props();
 
   const rest = omit(props, "icon", "title", "description", "actions");

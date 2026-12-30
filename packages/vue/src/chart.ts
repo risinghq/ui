@@ -19,6 +19,8 @@ import {
 } from "@risinghq/ui/chart";
 
 import { component, type Attrs, type Child } from "./component.ts";
+
+import "@risinghq/ui/theme/charts.css";
 import { createMemo, createSignal, h, omit, part } from "./part.ts";
 
 export type {

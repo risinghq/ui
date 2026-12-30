@@ -8,6 +8,13 @@ Quotes from customers in a wall of cards.
   import { omit } from "../part.ts";
   import type { TestimonialsProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: TestimonialsProps = $props();
 
   const rest = omit(props, "class", "title", "description", "items");

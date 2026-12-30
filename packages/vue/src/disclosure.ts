@@ -1,7 +1,11 @@
 // Tabs and a collapsible built from data, painted by the theme's
-// components.css.
+// sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/collapsible.css";
+import "@risinghq/ui/theme/tabs.css";
+import "@risinghq/ui/theme/tabs-icons.css";
+import "@risinghq/ui/theme/tabs-steps.css";
 import { rovingTarget } from "@risinghq/ui/roving";
 import { cycleTabs } from "@risinghq/ui/tabs";
 import { h, mergeProps, useId } from "vue";

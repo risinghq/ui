@@ -1,7 +1,11 @@
 // A client-side data table: search, sortable columns, row selection and
 // pages, on elements.css's table.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/pagination.css";
+import "@risinghq/ui/theme/table.css";
 import { computed, defineComponent, h, ref, type PropType } from "vue";
 
 import { Checkbox } from "./checkbox.ts";

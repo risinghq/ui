@@ -6,7 +6,8 @@
   import { createMemo, createSignal, createEffect, ref } from "../part.ts";
   import { number, type WalkthroughProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/walkthrough.css";
 
   const props: WalkthroughProps = $props();
 

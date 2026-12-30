@@ -16,7 +16,10 @@ The label and the current value share a row above the track.
   import { withBound } from "../part.ts";
   import type { SliderProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/progress.css";
+  import "@risinghq/ui/theme/slider.css";
 
   let {
     value: boundValue = $bindable(),

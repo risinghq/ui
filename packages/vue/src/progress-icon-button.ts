@@ -17,6 +17,7 @@ import {
   part,
 } from "./part.ts";
 
+import "@risinghq/ui/theme/burst.css";
 import "@risinghq/ui/theme/progress-icon-button.css";
 
 import { useWords } from "./words.ts";

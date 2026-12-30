@@ -7,7 +7,7 @@
    sets the --title-bar-* tokens on the part or on anything around it. The
    rules read them through the --_ names, which hold the defaults. */
 
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @property --rising-title-bar-open {
   syntax: "<number>";

@@ -14,7 +14,7 @@
    data-context="site" to return to the default inside it. A context sets its
    final tokens itself, because a token derived on :root keeps the value it
    resolved there. */
-@layer rising-tokens, rising-brand, rising-base;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 /* The corner of a box that sits just inside a rounded surface: the surface's
    radius less its padding and border, so both curves share a centre. The

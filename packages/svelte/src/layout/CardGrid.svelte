@@ -7,6 +7,9 @@ Cards whose title, body and footer rows line up across each grid row.
   import { omit } from "../part.ts";
   import type { Attrs } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/form.css";
+
   const props: Attrs<HTMLDivElement> = $props();
 
   const rest = omit(props, "class");

@@ -3,7 +3,7 @@
    --chip-picker-gap, --chip-picker-radius, --chip-picker-padding,
    --chip-picker-bg, --chip-picker-fg, --chip-picker-on and --chip-picker-on-fg
    are public. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="chip-picker"] {

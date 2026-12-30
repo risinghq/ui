@@ -8,6 +8,12 @@ Short titled points, with no section or heading of their own.
   import { omit } from "../part.ts";
   import type { PointListProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/code.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: PointListProps = $props();
 
   const rest = omit(props, "items", "columns", "frame", "numbered", "level");

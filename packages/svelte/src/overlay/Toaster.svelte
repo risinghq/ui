@@ -15,7 +15,13 @@ Shows the toasts `toast()` adds. Place it once per page.
 
   import { useWords } from "../words.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/dialog.css";
+  import "@risinghq/ui/theme/drawer.css";
+  import "@risinghq/ui/theme/popover.css";
+  import "@risinghq/ui/theme/toast.css";
+  import "@risinghq/ui/theme/tooltip.css";
 
   const words = useWords();
 </script>

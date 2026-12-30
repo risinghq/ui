@@ -1,0 +1,62 @@
+/* The button that opens a search, drawn as a field with its shortcut. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-components {
+  [data-slot="dialog-trigger"].ui-search-open {
+    gap: var(--space-6);
+    padding-inline: var(--space-3) var(--space-1);
+    background: var(--surface-sunken);
+    box-shadow: none;
+    color: var(--fg-subtle);
+    font-weight: var(--weight-regular);
+
+    &:hover {
+      background: var(--surface-sunken);
+      color: var(--fg-muted);
+    }
+
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+
+    & [data-slot="dialog-shortcut"] {
+      display: inline-flex;
+      align-items: center;
+      block-size: 1.25rem;
+      padding-inline: var(--space-1);
+      border: 1px solid var(--border);
+      border-block-end-width: 2px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-raised);
+      color: var(--fg-muted);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-medium);
+    }
+
+    /* A phone has no keyboard shortcut to show. */
+    @media (width < 40rem) {
+      & [data-slot="dialog-shortcut"] {
+        display: none;
+      }
+    }
+
+    /* The icon trigger is a square button; its label is the accessible name. */
+    &[data-trigger="icon"] {
+      inline-size: var(--control);
+      padding: 0;
+      justify-content: center;
+      background: transparent;
+      color: var(--fg);
+
+      &:hover {
+        background: var(--surface-hover);
+        color: var(--fg);
+      }
+
+      & svg {
+        inline-size: 1rem;
+        block-size: 1rem;
+      }
+    }
+  }
+}

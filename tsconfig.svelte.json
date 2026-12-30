@@ -7,8 +7,7 @@
   },
   "include": [
     "packages/svelte",
-    "apps/site/src/svelte",
-    "scripts/size-entries/svelte-*.ts"
+    "apps/site/src/svelte"
   ],
   "exclude": []
 }

@@ -7,6 +7,8 @@ at their ends; `highlight` greys every series but one.
   import Chart from "./Chart.svelte";
   import type { LineChartProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/charts.css";
+
   const props: LineChartProps = $props();
 </script>
 

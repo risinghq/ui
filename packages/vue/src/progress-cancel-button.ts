@@ -17,6 +17,7 @@ import {
   part,
 } from "./part.ts";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/progress-cancel-button.css";
 
 import { useWords } from "./words.ts";

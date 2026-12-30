@@ -1,8 +1,10 @@
 // Controls that pick from a few visible options: a segmented control and a
 // radio group on the browser's own radios, and toggles that stay pressed. The
-// theme's components.css draws them.
+// theme's sheets draws them.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/checkbox.css";
+import "@risinghq/ui/theme/segmented.css";
 import { rovingTarget } from "@risinghq/ui/roving";
 import {
   h,

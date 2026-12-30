@@ -21,7 +21,11 @@ Plans in columns and features in rows, grouped under headings.
     type ComparisonProps,
   } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/comparison.css";
+  import "@risinghq/ui/theme/tooltip.css";
 
   const props: ComparisonProps = $props();
 

@@ -5,7 +5,7 @@
   import { createMemo, createSignal, createEffect, ref } from "../part.ts";
   import type { FanCard, CardFanProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/card-fan.css";
 
   const props: CardFanProps = $props();

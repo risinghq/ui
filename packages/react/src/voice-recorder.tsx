@@ -9,6 +9,7 @@ import {
   type VoiceRecorderLabels,
 } from "@risinghq/ui/voice-recorder";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/voice-recorder.css";
 import { useEffect, useRef } from "react";
 

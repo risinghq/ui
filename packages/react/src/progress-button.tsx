@@ -4,6 +4,7 @@
 
 import { labelParts, progressButton } from "@risinghq/ui/progress-button";
 
+import "@risinghq/ui/theme/burst.css";
 import "@risinghq/ui/theme/progress-button.css";
 import { useEffect, useRef, type CSSProperties } from "react";
 

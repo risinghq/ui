@@ -8,6 +8,9 @@ main column runs short.
   import { omit } from "../part.ts";
   import type { Attrs } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/form.css";
+
   const props: Attrs<HTMLDivElement> = $props();
 
   const rest = omit(props, "class");

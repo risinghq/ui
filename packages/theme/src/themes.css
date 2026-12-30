@@ -7,23 +7,3 @@
 @import "./brands/ledger.css";
 @import "./brands/stage.css";
 @import "./brands/arcade.css";
-
-/* A scheme set on an element flips its subtree, and on <html> it is the scheme
-   the reader picked, from prefs.ts, which wins over a brand's own. */
-@layer rising-brand {
-  [data-scheme="light"] {
-    color-scheme: light;
-  }
-
-  [data-scheme="dark"] {
-    color-scheme: dark;
-  }
-}
-
-@layer rising-base {
-  [data-scheme]:not(:root),
-  [data-ground] {
-    color: var(--fg);
-    background-color: var(--surface);
-  }
-}

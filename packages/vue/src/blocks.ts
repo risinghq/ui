@@ -2,6 +2,12 @@
 // Main; site blocks are each one section of a marketing page. Every block
 // takes data and slots, so a page is a list of blocks with its copy.
 
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/layout.css";
+import "@risinghq/ui/theme/blocks.css";
+import "@risinghq/ui/theme/elements.css";
+import "@risinghq/ui/theme/table.css";
 import {
   Comment,
   defineComponent,

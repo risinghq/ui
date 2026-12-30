@@ -13,7 +13,7 @@ import { createParts } from "@ui-sdk/vue/primitive";
 
 import { component, type Attrs, type Child } from "./component.ts";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/board.css";
 import { Grip } from "./icons.ts";
 import { h, omit } from "./part.ts";

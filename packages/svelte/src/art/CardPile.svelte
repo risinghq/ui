@@ -7,6 +7,9 @@ A card with the edges of more cards behind it.
   import { omit } from "../part.ts";
   import type { Attrs } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: Attrs<HTMLDivElement> & { behind?: number } = $props();
 
   const rest = omit(props, "behind", "children");

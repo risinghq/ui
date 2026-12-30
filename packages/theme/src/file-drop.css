@@ -1,0 +1,206 @@
+/* The file drop. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  :where(:root, :host) {
+    --ui-icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+  }
+}
+@layer rising-sdk {
+  @layer ui-sdk {
+    :is([data-slot="file-input-item-remove"]):not(:has(svg)):before {
+      content: "";
+      width: var(--ui-icon-size, 1rem);
+      height: var(--ui-icon-size, 1rem);
+      mask: var(--ui-icon) center / contain no-repeat;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    :is([data-slot="file-input-item-remove"]) {
+      --ui-icon: var(--ui-icon-x);
+    }
+
+    :is([data-slot="file-input-trigger"]) {
+      justify-content: center;
+      align-items: center;
+      gap: calc(var(--ui-spacing) * 1.5);
+      min-width: calc(var(--ui-spacing) * 8);
+      height: calc(var(--ui-spacing) * 8);
+      padding-inline: calc(var(--ui-spacing) * 3);
+      border: 1px solid var(--ui-input);
+      border-radius: var(--ui-radius);
+      background: var(--ui-background);
+      color: var(--ui-foreground);
+      font: inherit;
+      font-size: var(--ui-font-size);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+
+      &:hover:not([data-disabled]) {
+        background: var(--ui-muted);
+      }
+
+      &[data-disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      &[data-variant="solid"] {
+        border-color: var(--ui-primary);
+        background: var(--ui-primary);
+        color: var(--ui-primary-foreground);
+
+        &:hover:not([data-disabled]) {
+          background: color-mix(
+            in oklab,
+            var(--ui-primary) 85%,
+            var(--ui-background)
+          );
+        }
+      }
+    }
+
+    :is([data-slot="file-input-item-remove"]) {
+      width: calc(var(--ui-spacing) * 7);
+      height: calc(var(--ui-spacing) * 7);
+      border-radius: max(0px, calc(var(--ui-radius) - 2px));
+      color: var(--ui-muted-foreground);
+      font: inherit;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      display: inline-flex;
+
+      &:hover:not([data-disabled]) {
+        background: var(--ui-muted);
+        color: var(--ui-foreground);
+      }
+
+      &[data-disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    [data-slot="file-input"] {
+      gap: calc(var(--ui-spacing) * 3);
+      flex-direction: column;
+      width: 100%;
+      max-width: 24rem;
+      display: flex;
+    }
+
+    [data-slot="file-input-dropzone"] {
+      align-items: center;
+      gap: calc(var(--ui-spacing) * 1);
+      padding: calc(var(--ui-spacing) * 8) calc(var(--ui-spacing) * 6);
+      border: 1px dashed var(--ui-input);
+      border-radius: var(--ui-radius);
+      color: var(--ui-muted-foreground);
+      font-size: var(--ui-font-size);
+      text-align: center;
+      flex-direction: column;
+      display: flex;
+
+      & > p {
+        margin: 0;
+      }
+
+      & > p:first-of-type {
+        color: var(--ui-foreground);
+        font-weight: 500;
+      }
+
+      & > svg {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-bottom: calc(var(--ui-spacing) * 2);
+      }
+
+      & > :has(> [data-slot="file-input-trigger"]),
+      & > [data-slot="file-input-trigger"],
+      & > ui-file-input-trigger > [data-slot="file-input-trigger"] {
+        margin-top: calc(var(--ui-spacing) * 3);
+      }
+
+      &[data-dragging] {
+        border-style: solid;
+        border-color: var(--ui-foreground);
+        background: var(--ui-muted);
+      }
+
+      &[data-drag-reject] {
+        border-color: var(--ui-destructive);
+        color: var(--ui-destructive);
+      }
+
+      &[data-disabled] {
+        opacity: 0.5;
+      }
+    }
+
+    [data-slot="file-input-list"] {
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-radius);
+      font-size: var(--ui-font-size);
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+
+      &:not(:has([data-slot="file-input-item"])) {
+        display: none;
+      }
+    }
+
+    [data-slot="file-input-item"] {
+      align-items: center;
+      gap: calc(var(--ui-spacing) * 2);
+      min-height: calc(var(--ui-spacing) * 9);
+      padding-inline: calc(var(--ui-spacing) * 3) calc(var(--ui-spacing) * 1);
+      display: flex;
+
+      & + & {
+        border-top: 1px solid var(--ui-border);
+      }
+
+      & > :first-of-type:not(svg, [data-slot]) {
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      & > :not(:first-of-type):not([data-slot], svg) {
+        color: var(--ui-muted-foreground);
+        font-size: calc(var(--ui-font-size) - 0.0625rem);
+        font-variant-numeric: tabular-nums;
+      }
+
+      & > svg {
+        color: var(--ui-muted-foreground);
+      }
+    }
+
+    @media (pointer: coarse) {
+      :is([data-slot="file-input-item-remove"]):after {
+        content: "";
+        position: absolute;
+        inset: min(0px, 50% - 1.375rem);
+      }
+    }
+  }
+}

@@ -8,7 +8,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/vue/tooltip";
 
 import { type Attrs, type Child } from "./component.ts";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/elements.css";
+import "@risinghq/ui/theme/comparison.css";
+import "@risinghq/ui/theme/tooltip.css";
 
 import { Close } from "./icons.ts";
 import { SectionHeader } from "./layout.ts";

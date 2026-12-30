@@ -5,7 +5,7 @@
    --tabs-icons-height, --tabs-icons-wide, --tabs-icons-gap, --tabs-icons-bg,
    --tabs-icons-shadow, --tabs-icons-color and --tabs-icons-on-bg (also per
    tab), --tabs-icons-duration and --tabs-icons-ease are public. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="tabs"][data-variant="icons"] > [data-slot="tabs-list"] {

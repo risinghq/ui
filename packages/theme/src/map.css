@@ -2,7 +2,7 @@
 
    A site sizes it through --map-height on the root, or on anything around it,
    and colours a pin through --map-color. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   /* Clipped rather than hidden: a hidden box scrolls to a focused pin. */

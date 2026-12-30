@@ -5,63 +5,19 @@
 // is hidden or shows no focus ring, and on a menu the keyboard cannot use.
 // `bun scripts/pages.ts REGEX` checks only the paths that match.
 
-import { existsSync, globSync, readFileSync, statSync } from "node:fs";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
+import { globSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { extname, join } from "node:path";
 
 import { type Browser, chromium, type Page } from "playwright";
 
 import { badFocus } from "../packages/build/src/focus.ts";
+import { DIST, fileFor, serve } from "./built-site.ts";
 
-const DIST = join(import.meta.dirname, "../apps/site/dist");
 const WIDTHS = [390, 1440];
 /** Just above the 48rem fold, where a site header is at its tightest. */
 const FOLD_EDGE = 768;
 const FOCUS_STOPS = 25;
 const SCHEMES = ["light", "dark"] as const;
-const TYPES: Record<string, string> = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".svg": "image/svg+xml",
-  ".json": "application/json",
-  ".woff2": "font/woff2",
-  ".webp": "image/webp",
-  ".mp4": "video/mp4",
-};
-
-/** The built file a URL path serves, or undefined when there is none. */
-function fileFor(path: string): string | undefined {
-  const file = join(DIST, decodeURIComponent(path));
-  if (!existsSync(file)) return undefined;
-  if (!statSync(file).isDirectory()) return file;
-  const index = join(file, "index.html");
-  return existsSync(index) ? index : undefined;
-}
-
-function serve(): Promise<{ origin: string; close: () => void }> {
-  const server = createServer((request, response) => {
-    const file = fileFor(new URL(request.url ?? "/", "http://x").pathname);
-    if (!file) {
-      response.writeHead(404).end();
-      return;
-    }
-    const type = TYPES[extname(file)] ?? "application/octet-stream";
-    const headers = { "content-type": type, "cache-control": "max-age=3600" };
-    response.writeHead(200, headers).end(readFileSync(file));
-  });
-  return new Promise((resolve) => {
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address() as AddressInfo;
-      resolve({
-        origin: `http://127.0.0.1:${port}`,
-        close: () => server.close(),
-      });
-    });
-  });
-}
 
 /**
  * The visible text below AA. Runs in the page. A canvas paints each colour, so

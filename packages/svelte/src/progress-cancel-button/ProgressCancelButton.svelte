@@ -10,6 +10,7 @@
   import type { ProgressCancelButtonProps } from "./shared.ts";
   import Tick from "./Tick.svelte";
 
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/progress-cancel-button.css";
 
   const props: ProgressCancelButtonProps = $props();

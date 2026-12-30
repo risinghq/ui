@@ -1,7 +1,8 @@
 // A checkbox and a switch with their label beside them: native checkboxes,
-// which the theme's components.css draws.
+// which the theme's sheets draws.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/checkbox.css";
 import { h, mergeProps, nextTick, type InputHTMLAttributes } from "vue";
 
 import { stateful } from "./component.ts";

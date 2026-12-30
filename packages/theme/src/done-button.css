@@ -8,9 +8,8 @@
    Sizes are parts of the button's height, so one token scales the whole. A
    site sets the --done-button-* tokens on the button or on anything around it.
    The rules read them through the --_ names, which hold the defaults. */
-@import "./visually-hidden.css";
 
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @property --rising-done-open {
   syntax: "<number>";

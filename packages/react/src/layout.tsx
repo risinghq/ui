@@ -1,6 +1,8 @@
 // React parts for the layout classes in the theme's layout.css. They set
 // structure and spacing only; native attributes pass through to the element.
 
+import "@risinghq/ui/theme/layout.css";
+import "@risinghq/ui/theme/form.css";
 import type { ComponentProps, ReactNode } from "react";
 
 import { cx } from "./cx.ts";

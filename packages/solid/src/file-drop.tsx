@@ -1,8 +1,10 @@
 // A labelled @ui-sdk file input with a drop zone and a file list, painted by
-// web.css through the theme's components.css. web.css styles the zone's plain
+// web.css through the theme's sheets. web.css styles the zone's plain
 // paragraphs and the item's plain spans, so they carry no data-slot.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/file-drop.css";
 import type { JSX } from "@solidjs/web";
 import {
   FileInput,

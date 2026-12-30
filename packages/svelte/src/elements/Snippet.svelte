@@ -7,6 +7,12 @@ A shell command with a button that copies it.
   import { useWords } from "../words.ts";
   import type { SnippetProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/code.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: SnippetProps = $props();
 
   const words = useWords();

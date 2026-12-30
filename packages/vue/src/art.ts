@@ -6,6 +6,10 @@
 
 import { component, type Attrs, type Child } from "./component.ts";
 import { Icon, type IconNode } from "./icon.ts";
+
+import "@risinghq/ui/theme/motion.css";
+import "@risinghq/ui/theme/art.css";
+
 import { given, h, omit } from "./part.ts";
 
 /** An icon's data, or a short text such as a file type. */

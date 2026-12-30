@@ -7,6 +7,9 @@ A page section: vertical rhythm outside, the page column inside.
   import { omit } from "../part.ts";
   import type { SectionProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+
   const props: SectionProps = $props();
 
   const rest = omit(props, "width", "children");

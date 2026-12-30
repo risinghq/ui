@@ -13,6 +13,8 @@
   import { useWords } from "../words.ts";
   import { OWN, f, flag, type LineChartProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/charts.css";
+
   const props: LineChartProps & { kind: "line" | "bar" } = $props();
 
   const words = useWords();

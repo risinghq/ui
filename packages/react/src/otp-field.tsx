@@ -1,7 +1,9 @@
 // A labelled @ui-sdk one-time code input, painted by the theme's
-// components.css.
+// sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/otp-field.css";
 import {
   OTPInput,
   OTPInputGroup,

@@ -9,6 +9,8 @@ value, which is what assistive tech and a reader with motion off get.
   import { createMemo, createSignal, createEffect, ref } from "../part.ts";
   import type { NumberTickerProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/marquee.css";
   import "@risinghq/ui/theme/motifs.css";
 
   const props: NumberTickerProps = $props();

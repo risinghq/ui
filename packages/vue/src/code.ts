@@ -11,6 +11,8 @@ import {
 } from "@risinghq/ui/highlight";
 
 import { type Attrs } from "./component.ts";
+
+import "@risinghq/ui/theme/code.css";
 import { createMemo, h, omit, part } from "./part.ts";
 
 export type { CodeLang };

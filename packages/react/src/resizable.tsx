@@ -6,7 +6,8 @@ import {
   Resizable as ResizableRoot,
 } from "@ui-sdk/react/resizable";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/resizable.css";
 import { Fragment, type ComponentProps, type ReactNode } from "react";
 
 import { useWords } from "./words.tsx";

@@ -15,7 +15,9 @@ A label, a control, a description and its errors, tied together.
   import { draw } from "../Draw.svelte";
   import type { FrameProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/input.css";
 
   const props: FrameProps & { children: Content } = $props();
 

@@ -4,6 +4,7 @@
 
 import { progressIconButton } from "@risinghq/ui/progress-icon-button";
 
+import "@risinghq/ui/theme/burst.css";
 import "@risinghq/ui/theme/progress-icon-button.css";
 import { useEffect, useRef, type ReactNode } from "react";
 

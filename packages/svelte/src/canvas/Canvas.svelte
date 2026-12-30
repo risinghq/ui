@@ -12,7 +12,7 @@ Draws the board and its toolbars when it has no children.
   import CanvasTools from "./CanvasTools.svelte";
   import { parts, type CanvasProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/canvas.css";
 
   let {

@@ -1,5 +1,6 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/voice-recorder.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/voice-recorder.css";
 
   const props: { name?: string; d: string; filled?: boolean } = $props();

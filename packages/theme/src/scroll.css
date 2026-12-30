@@ -7,8 +7,9 @@
 
    The stuck mark needs scroll-state queries and the progress bar needs scroll
    timelines; where a browser lacks one, that part is left out and the
-   scrolling still works. The scroll area and carousel are @ui-sdk components,
-   painted in components.css. */
+   scrolling still works. */
+
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-base {
   :root {

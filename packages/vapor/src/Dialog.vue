@@ -1,5 +1,7 @@
 <script setup vapor lang="ts">
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/dialog.css";
 import "@risinghq/ui/theme/overlay.css";
 import { modal, type Modal } from "@risinghq/ui/modal";
 import { useWords } from "@risinghq/ui/vue/words";

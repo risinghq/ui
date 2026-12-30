@@ -1,0 +1,56 @@
+/* The progress bar and the meter. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    :is([data-slot="progress-value"], [data-slot="meter-value"]) {
+      color: var(--ui-muted-foreground);
+      font-size: calc(var(--ui-font-size) - 0.0625rem);
+      font-variant-numeric: tabular-nums;
+    }
+
+    :is([data-slot="progress"], [data-slot="meter"]) {
+      gap: calc(var(--ui-spacing) * 1.5);
+      grid-template-columns: 1fr auto;
+      width: 100%;
+      min-width: 12rem;
+      display: grid;
+    }
+
+    :is([data-slot="progress-label"], [data-slot="meter-label"]) {
+      font-size: calc(var(--ui-font-size) - 0.0625rem);
+      font-weight: 500;
+    }
+
+    :is([data-slot="progress-track"], [data-slot="meter-track"]) {
+      border-radius: calc(var(--ui-radius) / 2);
+      background: var(--ui-muted);
+      grid-column: 1 / -1;
+      height: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    :is([data-slot="progress-indicator"], [data-slot="meter-indicator"]) {
+      background: var(--ui-primary);
+      position: absolute;
+      inset-block: 0;
+    }
+
+    [data-slot="progress-indicator"][data-indeterminate] {
+      background: repeating-linear-gradient(
+        -45deg,
+        color-mix(in oklab, var(--ui-primary) 35%, transparent) 0 0.25rem,
+        transparent 0.25rem 0.5rem
+      );
+      inset-inline: 0;
+    }
+  }
+}
+
+@layer rising-components {
+  /* A bar with its label hidden fits any column, however narrow. */
+  [data-slot="progress"][data-label="hidden"] {
+    min-width: 0;
+  }
+}

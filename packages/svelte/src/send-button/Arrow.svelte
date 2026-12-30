@@ -1,5 +1,6 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/send-button.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/send-button.css";
 </script>
 

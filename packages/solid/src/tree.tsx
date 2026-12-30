@@ -2,7 +2,7 @@
 
 import type { ComponentProps, JSX } from "@solidjs/web";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/tree.css";
 import {
   TreeGroup,

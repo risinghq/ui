@@ -1,0 +1,14 @@
+/* The switch between a light and a dark page. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-components {
+  [data-scheme-toggle] {
+    & [data-moon] {
+      stroke: light-dark(currentColor, transparent);
+    }
+
+    & [data-sun] {
+      stroke: light-dark(transparent, currentColor);
+    }
+  }
+}

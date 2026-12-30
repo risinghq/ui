@@ -2,7 +2,7 @@
    its own entrance each time it is shown. @risinghq/ui/screens sets data-way.
    --screens-slide is how far a screen slides, 0px for a fade alone;
    --screens-duration and --screens-ease are public. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="screens"] {

@@ -8,6 +8,9 @@ points once the box scrolls into view. Decoration, hidden from readers.
   import Drawn from "./Drawn.svelte";
   import type { FlockProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: FlockProps = $props();
 
   const rest = omit(props, "glyph", "points", "from");

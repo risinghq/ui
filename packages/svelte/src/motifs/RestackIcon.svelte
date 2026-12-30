@@ -1,5 +1,7 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/motifs.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/marquee.css";
   import "@risinghq/ui/theme/motifs.css";
 </script>
 

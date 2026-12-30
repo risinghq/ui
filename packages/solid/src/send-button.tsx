@@ -4,6 +4,7 @@
 
 import { sendButton } from "@risinghq/ui/send-button";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/send-button.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";

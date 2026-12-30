@@ -11,7 +11,7 @@ import {
   Timeline as TimelineRoot,
 } from "@ui-sdk/react/timeline";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/timeline.css";
 import type { ComponentProps, ReactNode } from "react";
 

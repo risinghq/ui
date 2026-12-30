@@ -9,6 +9,13 @@ A page header, a strip of figures, then the page's own content.
   import type { DashboardProps } from "./shared.ts";
   import StatRow from "./StatRow.svelte";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+  import "@risinghq/ui/theme/elements.css";
+  import "@risinghq/ui/theme/table.css";
+
   const props: DashboardProps = $props();
 
   const rest = omit(

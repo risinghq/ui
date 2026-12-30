@@ -1,6 +1,7 @@
 // Source code in colour. The spans are made while the page renders, so a
 // static page ships no highlighter.
 
+import "@risinghq/ui/theme/code.css";
 import {
   highlight,
   type CodeLang,

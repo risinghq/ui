@@ -7,6 +7,11 @@ The application frame: a Sidebar, a Main and an optional Panel.
   import { omit } from "../part.ts";
   import { useShell, type AppShellProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/shell.css";
+
   const props: AppShellProps = $props();
 
   useShell();

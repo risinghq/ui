@@ -1,0 +1,94 @@
+/* The box an input, a textarea, a select and a color field share. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-components {
+  :is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"],
+    [data-slot="color-picker-input"]
+  ) {
+    width: 100%;
+    height: var(--control);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--field-edge);
+    border-radius: var(--radius-field);
+    background: var(--field-bg);
+    color: var(--fg);
+    font-size: var(--text-sm);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+
+    /* Mixed from the field's own ink, so a hint reads on any ground. */
+    &::placeholder {
+      color: color-mix(in oklab, currentColor 66%, transparent);
+
+      @media (prefers-contrast: more) {
+        color: var(--fg-muted);
+      }
+    }
+
+    /* Sizes match the buttons, so a field and its submit line up. */
+    &[data-size="sm"] {
+      height: var(--control-sm);
+      padding-inline: var(--space-2);
+    }
+
+    &[data-size="lg"] {
+      height: var(--control-lg);
+    }
+
+    /* The browser's own file button is taller than a line of text. */
+    &[type="file"] {
+      height: auto;
+      padding-block: var(--space-2);
+    }
+
+    /* The swatch fills the field, inset by a hairline. */
+    &[type="color"] {
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    &:hover:not(:disabled, [data-disabled], :focus-visible) {
+      border-color: var(--border-strong);
+    }
+
+    &:focus-visible {
+      border-color: var(--focus);
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* The browser's own checks count once the reader has left the field. A form
+       with novalidate reports its errors itself. */
+    &:is(
+      [aria-invalid="true"],
+      [data-invalid],
+      :user-invalid:not([novalidate] *)
+    ) {
+      border-color: var(--danger);
+    }
+
+    &:is(:disabled, [data-disabled]) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* The browser paints a field it filled in its own blue, marked important.
+       Clipped to the letters that paint is hidden, and an inset shadow brings
+       back the field's ground with a touch of the accent. */
+    &:autofill {
+      --_filled: inset 0 0 0 100vmax
+        color-mix(in oklch, var(--accent) 10%, var(--field-bg));
+      background-clip: text;
+      box-shadow: var(--_filled);
+      -webkit-text-fill-color: var(--fg);
+    }
+
+    &:autofill:focus-visible {
+      box-shadow: var(--focus-ring), var(--_filled);
+    }
+  }
+}

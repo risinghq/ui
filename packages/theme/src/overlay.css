@@ -1,9 +1,11 @@
 /*
  * Overlays on the browser's own <dialog> and popover, which the cores in
- * packages/ui/src/{modal,popup,toast}.ts run. components.css paints the parts;
+ * packages/ui/src/{modal,popup,toast}.ts run. The sheet of each part paints it;
  * this file opens, closes and places them. [data-anchored] marks a panel that
  * CSS anchors place: @ui-sdk puts [popover] on panels it places by hand.
  */
+
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   dialog:is([data-slot="dialog-content"], [data-slot="drawer-content"]),

@@ -12,6 +12,7 @@
   } from "../part.ts";
   import type { BubbleSelectProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/bubble-select.css";
 
   let {

@@ -9,6 +9,8 @@ for another colour.
   import { omit, createMemo } from "../part.ts";
   import { f, type SparklineProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/charts.css";
+
   const props: SparklineProps = $props();
 
   const rest = omit(props, "values", "kind", "reference", "label");

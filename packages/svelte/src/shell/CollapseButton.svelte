@@ -8,6 +8,11 @@ Folds the sidebar to its rail and back, from 48rem.
   import { omit } from "../part.ts";
   import { useWords } from "../words.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/shell.css";
+
   const props: HTMLButtonAttributes = $props();
 
   const words = useWords();

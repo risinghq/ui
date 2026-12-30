@@ -3,6 +3,9 @@
 // attributes on <html>, where the pre-paint script has already put the saved
 // value.
 
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/scheme-toggle.css";
 import {
   centreOf,
   CONTEXTS,

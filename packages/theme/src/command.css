@@ -1,0 +1,132 @@
+/* The command. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    :is([data-slot="command-item-icon"]) {
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    :is([data-slot="command-empty"]):not(:empty) {
+      padding: calc(var(--ui-spacing) * 2);
+      color: var(--ui-muted-foreground);
+      font-size: calc(var(--ui-font-size) - 0.0625rem);
+    }
+
+    :is([data-slot="command-item"]) {
+      align-items: center;
+      gap: calc(var(--ui-spacing) * 2);
+      min-height: calc(var(--ui-spacing) * 7.5);
+      padding-inline: calc(var(--ui-spacing) * 2);
+      border-radius: max(0px, calc(var(--ui-radius) * 1.5 - var(--ui-spacing)));
+      cursor: default;
+      user-select: none;
+      outline: none;
+      display: flex;
+
+      &[data-highlighted] {
+        background: var(--ui-muted);
+      }
+
+      &:focus-visible:not([data-modality="pointer"] *),
+      [data-modality="keyboard"] &[data-highlighted]:not([data-open], :focus) {
+        outline: 2px solid var(--ui-ring);
+        outline-offset: -2px;
+      }
+
+      &[data-disabled] {
+        opacity: 0.5;
+      }
+
+      &[data-destructive] {
+        color: var(--ui-destructive);
+      }
+    }
+
+    :is([data-slot="command-shortcut"]) {
+      color: var(--ui-muted-foreground);
+      font-size: calc(var(--ui-font-size) - 0.125rem);
+      margin-inline-start: auto;
+    }
+
+    :is([data-slot="command-group-label"]) {
+      padding: calc(var(--ui-spacing) * 1.5) calc(var(--ui-spacing) * 2)
+        calc(var(--ui-spacing) * 1);
+      color: var(--ui-muted-foreground);
+      font-size: calc(var(--ui-font-size) - 0.125rem);
+    }
+
+    :is([data-slot="command-separator"]) {
+      height: 1px;
+      margin: calc(var(--ui-spacing) * 1) calc(var(--ui-spacing) * -1);
+      background: var(--ui-border);
+    }
+
+    [data-slot="command"] {
+      border: 1px solid var(--ui-border);
+      border-radius: calc(var(--ui-radius) * 1.5);
+      background: var(--ui-background);
+      width: 22rem;
+      max-width: 100%;
+      color: var(--ui-foreground);
+      font-size: var(--ui-font-size);
+      flex-direction: column;
+      display: flex;
+      overflow: hidden;
+    }
+
+    [data-slot="command"] :has(> svg):has([data-slot="command-input"]) {
+      align-items: center;
+      gap: calc(var(--ui-spacing) * 2);
+      padding-inline: calc(var(--ui-spacing) * 3);
+      border-bottom: 1px solid var(--ui-border);
+      color: var(--ui-muted-foreground);
+      display: flex;
+
+      & > svg {
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+      }
+
+      & [data-slot="command-input"] {
+        color: var(--ui-foreground);
+        border-bottom: 0;
+        padding-inline: 0;
+      }
+    }
+
+    [data-slot="command-input"] {
+      width: 100%;
+      height: calc(var(--ui-spacing) * 10);
+      padding-inline: calc(var(--ui-spacing) * 3);
+      border: 0;
+      border-bottom: 1px solid var(--ui-border);
+      color: inherit;
+      font: inherit;
+      background: none;
+      border-radius: 0;
+      outline: none;
+
+      &::placeholder {
+        color: var(--ui-muted-foreground);
+      }
+    }
+
+    [data-slot="command-list"] {
+      max-height: 18rem;
+      padding: var(--ui-spacing);
+      overscroll-behavior: contain;
+      overflow-y: auto;
+    }
+
+    @media (pointer: coarse) {
+      :is([data-slot="command-item"]) {
+        min-height: 2.75rem;
+      }
+    }
+  }
+}

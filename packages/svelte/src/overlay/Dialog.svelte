@@ -18,7 +18,13 @@ A modal window with a title, a body, actions and a close button.
   import { useWords } from "../words.ts";
   import { FRAMED, variant, type DialogProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/dialog.css";
+  import "@risinghq/ui/theme/drawer.css";
+  import "@risinghq/ui/theme/popover.css";
+  import "@risinghq/ui/theme/toast.css";
+  import "@risinghq/ui/theme/tooltip.css";
 
   let {
     open: boundOpen = $bindable(),

@@ -9,6 +9,11 @@ Opens the sidebar or the site links as a sheet, below 48rem.
   import { useWords } from "../words.ts";
   import MenuIcon from "./MenuIcon.svelte";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/shell.css";
+
   const props: HTMLButtonAttributes = $props();
 
   const words = useWords();

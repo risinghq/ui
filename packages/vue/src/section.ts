@@ -2,6 +2,8 @@
 // Each part reads its own tokens, so a site changes a look by setting tokens
 // on a parent, and builds a section the blocks do not cover from the parts.
 
+import "@risinghq/ui/theme/layout.css";
+import "@risinghq/ui/theme/blocks.css";
 import { h } from "vue";
 
 import { component, slotted, type Attrs } from "./component.ts";

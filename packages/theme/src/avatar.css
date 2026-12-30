@@ -1,0 +1,44 @@
+/* The avatar. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    [data-slot="avatar"] {
+      width: calc(var(--ui-spacing) * 8);
+      height: calc(var(--ui-spacing) * 8);
+      border-radius: var(--ui-radius);
+      background: var(--ui-muted);
+      color: var(--ui-muted-foreground);
+      font-size: calc(var(--ui-font-size) - 0.125rem);
+      user-select: none;
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      font-weight: 500;
+      display: inline-flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    [data-slot="avatar-image"] {
+      object-fit: cover;
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
+
+@layer rising-components {
+  /* A small avatar fits a table row or a card beside a line of text. */
+  [data-slot="avatar"][data-size="sm"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 0.5625rem;
+  }
+
+  /* Over the initials, where both are in the page. */
+  [data-slot="avatar-image"] {
+    position: absolute;
+    inset: 0;
+  }
+}

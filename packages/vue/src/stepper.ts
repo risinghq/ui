@@ -19,7 +19,8 @@ import {
 
 import { type Child, type PropsOf } from "./component.ts";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/stepper.css";
 import { Check } from "./icons.ts";
 import {

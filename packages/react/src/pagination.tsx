@@ -1,7 +1,8 @@
 // Page links with previous and next, on @ui-sdk Pagination. Long ranges
 // collapse into ellipses around the current page.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/pagination.css";
 import {
   Pagination as Base,
   PaginationEllipsis,

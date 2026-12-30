@@ -2,7 +2,7 @@
 <script lang="ts">
   import { handAngles, type ZoneTime } from "@risinghq/ui/world-clock";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/world-clock.css";
 
   const props: { time: ZoneTime | undefined; seconds?: boolean } = $props();

@@ -2,6 +2,8 @@
    Inter with tabular figures, compact controls, colour-only press, an
    accent-tinted selection, and the main column inset as a card on a sunken
    ground. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-brand {
   [data-theme="console"],
   [data-theme="console"] [data-context] {

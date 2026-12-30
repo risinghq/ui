@@ -19,6 +19,7 @@
     type VoiceRecorderProps,
   } from "./shared.ts";
 
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/voice-recorder.css";
 
   const props: VoiceRecorderProps = $props();

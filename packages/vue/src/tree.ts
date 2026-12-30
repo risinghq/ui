@@ -15,7 +15,7 @@ import { type Component } from "vue";
 
 import { component, type Child, type PropsOf } from "./component.ts";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/tree.css";
 import { Check, Chevron, Minus } from "./icons.ts";
 import { createSignal, h, omit, part } from "./part.ts";

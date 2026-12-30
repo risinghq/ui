@@ -1,7 +1,10 @@
 // A labelled @ui-sdk number input with steppers, painted by the theme's
-// components.css. web.css draws the minus and plus icons.
+// sheets. web.css draws the minus and plus icons.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/number-field.css";
 import { FieldLabel } from "@ui-sdk/vue/field";
 import {
   NumberInput,

@@ -7,6 +7,9 @@ The same shape one level down, with an h2.
   import { omit } from "../part.ts";
   import type { HeaderProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/form.css";
+
   const props: HeaderProps = $props();
 
   const rest = omit(props, "class", "title", "description", "actions");

@@ -8,7 +8,8 @@ as "Resend the code". A place to go is an `<a>`.
 
   import type { TextButtonProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
 
   const props: TextButtonProps = $props();
 </script>

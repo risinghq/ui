@@ -1,6 +1,7 @@
-// A styled @ui-sdk button, painted by the theme's components.css.
+// A styled @ui-sdk button, painted by the theme's sheets.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
 import {
   Button as Base,
   type ButtonProps as BaseProps,

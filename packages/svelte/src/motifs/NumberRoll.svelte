@@ -10,6 +10,8 @@ sees the new value at once.
   import { createMemo } from "../part.ts";
   import type { NumberRollProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/marquee.css";
   import "@risinghq/ui/theme/motifs.css";
 
   const props: NumberRollProps = $props();

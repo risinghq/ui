@@ -3,6 +3,9 @@
   import { omit } from "../part.ts";
   import { sizes, type HeadingProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/blocks.css";
+
   const props: HeadingProps = $props();
 
   const rest = omit(props, "level", "size");

@@ -17,7 +17,11 @@
   import Opener from "./Opener.svelte";
   import { type SortState, compare, type DataTableProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/input.css";
+  import "@risinghq/ui/theme/pagination.css";
+  import "@risinghq/ui/theme/table.css";
 
   const props: DataTableProps<Row> = $props();
 

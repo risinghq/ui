@@ -6,6 +6,7 @@
   import { useWords } from "../words.ts";
   import type { SecretFieldProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/secret-field.css";
 
   const props: SecretFieldProps = $props();

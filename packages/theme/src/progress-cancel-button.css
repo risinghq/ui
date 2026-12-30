@@ -9,10 +9,8 @@
    A site sets the --progress-cancel-button-* tokens on the button or on
    anything around it. The rules read them through the --_ names, which hold the
    defaults. */
-@import "./letters.css";
-@import "./visually-hidden.css";
 
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @property --rising-bud-rest {
   syntax: "<number>";
@@ -163,9 +161,13 @@
     /* Until the outline is drawn. */
     clip-path: inset(0);
     & > * {
-      position: absolute;
       inset-block-start: 0;
       translate: 0 -50%;
+    }
+
+    & > *,
+    & > [data-slot="letters"] {
+      position: absolute;
     }
   }
 

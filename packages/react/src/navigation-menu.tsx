@@ -2,7 +2,8 @@
 // navigation-menu.css: the parts, and NavigationMenu, which builds them from
 // data. ./bare/navigation-menu has the same parts without the look.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/navigation-menu.css";
 import {
   NavigationMenuLink as BaseLink,
   NavigationMenuTrigger as BaseTrigger,

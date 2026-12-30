@@ -1,7 +1,10 @@
 // Values on a scale: a slider the user drags, on @ui-sdk, and plain elements
 // for the progress of a task and for a reading, each with its label and value.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/progress.css";
+import "@risinghq/ui/theme/slider.css";
 import {
   Slider as BaseSlider,
   SliderControl,

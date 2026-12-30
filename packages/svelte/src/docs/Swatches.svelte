@@ -3,7 +3,13 @@
 Colour roles as swatches, each painted from its custom property.
 -->
 <script lang="ts">
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/checkbox.css";
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/input.css";
+  import "@risinghq/ui/theme/tabs.css";
+  import "@risinghq/ui/theme/elements.css";
   import "@risinghq/ui/theme/docs.css";
 
   const props: { roles: string[] } = $props();

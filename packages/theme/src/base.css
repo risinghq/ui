@@ -1,6 +1,8 @@
 /* Element defaults on top of the tokens. The layer loses to every unlayered
    rule; tailwind.css places it before Tailwind's utilities so a utility class
    always wins. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-base {
   *,
   *::before,

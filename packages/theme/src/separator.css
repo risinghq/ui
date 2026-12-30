@@ -1,0 +1,38 @@
+/* The separator. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    [data-slot="separator"] {
+      align-self: center;
+      width: 100%;
+
+      &[data-orientation="vertical"] {
+        width: 1px;
+        min-height: calc(var(--ui-spacing) * 4);
+        flex-shrink: 0;
+        align-self: stretch;
+      }
+    }
+  }
+}
+
+@layer rising-components {
+  :is([data-slot="separator"]) {
+    height: 1px;
+    margin-block: var(--space-1);
+    border: 0;
+    background: var(--border);
+
+    &[data-orientation="vertical"] {
+      width: 1px;
+      height: auto;
+      margin: 0 var(--space-1);
+      align-self: stretch;
+    }
+  }
+
+  [data-slot="separator"] {
+    margin-block: 0;
+  }
+}

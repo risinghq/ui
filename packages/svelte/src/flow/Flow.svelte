@@ -11,7 +11,7 @@ Draws a canvas and its tools when it has no children.
   import FlowTools from "./FlowTools.svelte";
   import { parts, type FlowProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/flow.css";
 
   let {

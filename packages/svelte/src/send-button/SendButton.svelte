@@ -10,6 +10,7 @@
   import Tick from "./Tick.svelte";
   import Undo from "./Undo.svelte";
 
+  import "@risinghq/ui/theme/letters.css";
   import "@risinghq/ui/theme/send-button.css";
 
   const props: SendButtonProps = $props();

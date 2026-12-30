@@ -1,7 +1,8 @@
-// Page links with previous and next, painted by the theme's components.css.
+// Page links with previous and next, painted by the theme's sheets.
 // Long ranges collapse into ellipses around the current page.
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/pagination.css";
 import { h, mergeProps } from "vue";
 
 import { stateful, type Child } from "./component.ts";

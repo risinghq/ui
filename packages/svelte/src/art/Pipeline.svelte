@@ -4,6 +4,9 @@
   import { omit } from "../part.ts";
   import type { PipelineProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/motion.css";
+  import "@risinghq/ui/theme/art.css";
+
   const props: PipelineProps = $props();
 
   const rest = omit(props, "steps", "feedback");

@@ -12,7 +12,11 @@
   import { useWords } from "../words.ts";
   import type { DateLabels } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/input.css";
+  import "@risinghq/ui/theme/popover.css";
+  import "@risinghq/ui/theme/date.css";
 
   const props: {
     count: number;

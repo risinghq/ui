@@ -8,6 +8,8 @@ Rows ranked by value, each behind a bar as long as its share of the top.
   import { omit, createMemo } from "../part.ts";
   import { f, type BarListProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/charts.css";
+
   const props: BarListProps = $props();
 
   const rest = omit(props, "items", "unit", "decimals");

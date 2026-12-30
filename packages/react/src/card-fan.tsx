@@ -3,7 +3,7 @@
 
 import { cardFan } from "@risinghq/ui/card-fan";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/card-fan.css";
 import type { CSSProperties, ReactNode } from "react";
 

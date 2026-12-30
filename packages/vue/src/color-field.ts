@@ -19,7 +19,11 @@ import {
 } from "@ui-sdk/vue/color-picker";
 import { FieldControl } from "@ui-sdk/vue/field";
 
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/button.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
+import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/color-field.css";
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/vue/popover";
 

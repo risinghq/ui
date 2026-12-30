@@ -57,7 +57,11 @@ Complete when the import below typechecks and the page shows the canvas.
 
 Import the theme once, first in the global stylesheet: `@risinghq/ui/theme.css`
 for plain CSS, or `@risinghq/ui/theme/tailwind.css` in place of
-`@import "tailwindcss"` for Tailwind v4. For the default Geist type, also import
+`@import "tailwindcss"` for Tailwind v4. It holds the tokens and the base
+elements. Import what else the site's own markup uses, each from
+`@risinghq/ui/theme/`: `layout.css` (`.ui-page`, `.ui-stack`), `shell.css`
+(`.ui-app`), `form.css`, `motion.css` (`data-enter`, `data-reveal`),
+`scroll.css` and `themes.css`. For the default Geist type, also import
 `@risinghq/ui/theme/fonts.css`. A site with its own type loads its fonts and
 sets `--font-body`, `--font-display` and `--font-mono`.
 
@@ -111,9 +115,10 @@ resolves in devtools.
 
 ## Components
 
-`@risinghq/ui/theme/components.css` styles the headless `@ui-sdk` components
-(`@ui-sdk/solid`, `/react`, `/vue` or `/svelte`). Import it right after the
-theme. Use the components unstyled and set variants as attributes:
+A component from `@risinghq/ui/<fw>/<part>` brings its own styles. A page that
+writes the markup by hand, or uses `@ui-sdk` parts directly, imports
+`@risinghq/ui/theme/components.css` right after the theme, or `part.css` and the
+sheets of the parts it uses, such as `button.css`. Set variants as attributes:
 `data-variant="primary" | "ghost" | "danger"` and `data-size="sm" | "lg"` on a
 button, trigger or input. `data-align="center"` on `[data-slot="copy"]` centres
 a heading and its lead. A checkbox, radio or select indicator left empty gets a
@@ -366,10 +371,10 @@ stuck. `<div data-slot="scroll-progress" aria-hidden="true">` fills as the page
 scrolls, or its nearest scroller with `data-scroll="nearest"`. For a bounded
 region with fading edges use the `@ui-sdk` `ScrollArea`, sized by
 `--scroll-area-height`; for slides use `Carousel`, or `FadeCarousel` to
-crossfade. `components.css` paints them. `data-bleed` on `CarouselRoot` runs the
-slides to the screen edge from the `.ui-page` column. For a row that slides in a
-loop use `Marquee`, or `MeasuredMarquee` when the items may not fill the row or
-the speed must be in pixels per second.
+crossfade. `data-bleed` on `CarouselRoot` runs the slides to the screen edge
+from the `.ui-page` column. For a row that slides in a loop use `Marquee`, or
+`MeasuredMarquee` when the items may not fill the row or the speed must be in
+pixels per second.
 
 Complete when a `ScrollArea` with more content than its height fades its bottom
 edge.

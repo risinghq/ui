@@ -1,0 +1,165 @@
+/* What every part stands on. A part's module imports this sheet, then the
+   sheet of each part it draws. Every rule selects a data attribute, so a site's
+   own elements are left alone, and any unlayered rule a site writes wins. A part
+   with data-bare has no look: :where(:not([data-bare])) keeps the rules off it
+   and adds no specificity. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer ui-sdk {
+  :where([data-slot][hidden]:not([hidden="until-found"])) {
+    display: none !important;
+  }
+
+  /* An arrow that points the other way where the text runs right to left. */
+  :where([data-mirror][aria-hidden]) {
+    display: inline-block;
+  }
+
+  :where([data-mirror][aria-hidden]:dir(rtl)) {
+    scale: -1 1;
+  }
+
+  /* The browser's own input behind a drawn one: a form still sends it. */
+  :where(:is(input, textarea)[data-slot][aria-hidden="true"][tabindex="-1"]) {
+    position: absolute;
+    inset: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    [data-slot]:where(:not([data-bare])) {
+      box-sizing: border-box;
+    }
+
+    [data-slot]:where(:not([data-bare]))[hidden="until-found"] {
+      padding: 0;
+    }
+
+    :where([data-slot]:where(:not([data-bare]))) {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* An icon in a line of text or a control. A drawing sits in a block, and
+       keeps its own size. */
+    :is(a, button, label, li, span)[data-slot]:where(:not([data-bare])) > svg {
+      flex-shrink: 0;
+      width: 1rem;
+      height: 1rem;
+    }
+
+    [data-slot]:where(:not([data-bare]))[data-pending] {
+      filter: opacity(0.6);
+      cursor: progress;
+      transition: filter 0s linear 0.15s;
+    }
+
+    @media (pointer: coarse) {
+      /* iOS zooms the page into a field whose text is under 16px. */
+      :is(
+        input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="range"],
+          [type="file"]
+        ),
+        textarea,
+        select,
+        [contenteditable="true"]
+      ):is(
+        [data-slot]:where(:not([data-bare])),
+        [data-slot]:where(:not([data-bare])) *
+      ) {
+        font-size: max(1rem, var(--ui-font-size));
+      }
+
+      :where(button[data-slot]:where(:not([data-bare]))) {
+        position: relative;
+      }
+
+      /* A finger gets 44px. The parts listed draw their own ::after. */
+      button[data-slot]:where(:not([data-bare])):not(
+          [data-slot="select-trigger"],
+          [data-slot="combobox-trigger"],
+          [data-slot="navigation-menu-trigger"],
+          [data-slot="accordion-trigger"],
+          [data-slot="collapsible-trigger"],
+          [data-slot="menu-content"] [data-slot="menu-trigger"],
+          [data-slot="carousel-indicator"],
+          [data-slot="color-picker-eye-dropper"],
+          [data-slot="carousel-previous"],
+          [data-slot="carousel-next"],
+          [data-slot="calendar-previous"],
+          [data-slot="calendar-next"],
+          [data-slot="password-input-toggle"],
+          [data-slot="file-input-item-remove"],
+          [data-slot="toast-close"],
+          [data-slot="slider-thumb"],
+          [data-slot="color-picker-area-thumb"],
+          [data-slot="color-picker-slider-thumb"],
+          :not(label, [data-slot="label"])
+            > :is(
+              [data-slot="checkbox"],
+              [data-slot="radio"],
+              [data-slot="switch"]
+            )
+        )::after {
+        content: "";
+        position: absolute;
+        inset-block: min(0px, 50% - 1.375rem);
+        inset-inline: 0;
+      }
+    }
+  }
+
+  /* A part rendered as a link takes the text colour around it. */
+  a[data-slot]:where(:not([data-bare])) {
+    color: inherit;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.2em;
+  }
+
+  [data-slot]:where(:not([data-bare])):focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* The part sheets draw from these. They repeat on every theme, ground and
+     context root, since each value resolves where it is declared. */
+  :root,
+  [data-theme],
+  [data-ground],
+  [data-context] {
+    --ui-background: var(--surface);
+    --ui-foreground: var(--fg);
+    --ui-muted: color-mix(in oklch, var(--fg) 6%, var(--surface));
+    --ui-muted-foreground: var(--fg-muted);
+    --ui-border: var(--border);
+    --ui-input: var(--border-strong);
+    --ui-primary: var(--accent-fill);
+    --ui-primary-foreground: var(--on-accent);
+    --ui-destructive: var(--danger);
+    --ui-ring: var(--focus);
+    --ui-ring-border: var(--focus);
+    --ui-overlay: var(--overlay);
+    --ui-shadow: var(--popover-shadow);
+    --ui-radius: var(--radius-control);
+    /* A control is 8 units tall. */
+    --ui-spacing: calc(var(--control) / 8);
+    --ui-font-size: var(--text-sm);
+    --ui-line-height: var(--leading-body);
+    --ui-font-sans: var(--font-body);
+    --ui-font-mono: var(--font-mono);
+  }
+}

@@ -1,0 +1,66 @@
+/* Light and dark, and the page's own transitions: a scheme set on any element,
+   the look of a ground, and the circle setScheme in prefs.ts draws as the
+   reader switches. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+/* A scheme set on an element flips its subtree, and on <html> it is the scheme
+   the reader picked, from prefs.ts, which wins over a brand's own. */
+@layer rising-brand {
+  [data-scheme="light"] {
+    color-scheme: light;
+  }
+
+  [data-scheme="dark"] {
+    color-scheme: dark;
+  }
+}
+
+@layer rising-base {
+  [data-scheme]:not(:root),
+  [data-ground] {
+    color: var(--fg);
+    background-color: var(--surface);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: var(--duration-slow);
+      animation-timing-function: var(--ease-out);
+    }
+
+    /* setScheme draws the new scheme as a circle growing from the control
+       the reader pressed, over the old one held still. */
+    :root[data-scheme-switch]::view-transition-old(root) {
+      animation: none;
+    }
+
+    :root[data-scheme-switch]::view-transition-new(root) {
+      animation: rising-scheme 500ms var(--ease-in-out);
+    }
+  }
+
+  @keyframes rising-scheme {
+    from {
+      clip-path: circle(0 at var(--scheme-x) var(--scheme-y));
+    }
+    to {
+      clip-path: circle(var(--scheme-r) at var(--scheme-x) var(--scheme-y));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="off"]::view-transition-group(*),
+  :root[data-motion="off"]::view-transition-old(*),
+  :root[data-motion="off"]::view-transition-new(*) {
+    animation: none;
+  }
+}

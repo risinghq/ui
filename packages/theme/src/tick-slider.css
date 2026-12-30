@@ -6,9 +6,7 @@
    the part or on anything around it. The rules read them through the --_
    names, which hold the defaults. */
 
-@import "./letters.css";
-
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-slot="tick-slider"] {

@@ -1,0 +1,248 @@
+/* The button, and every part that opens, closes or steps and looks like one. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-sdk {
+  @layer ui-sdk {
+    :is(
+      [data-slot="button"]:where(:not([data-bare])),
+      [data-slot="dialog-trigger"]:where(:not([data-bare])),
+      [data-slot="dialog-close"]:where(:not([data-bare])),
+      [data-slot="drawer-trigger"]:where(:not([data-bare])),
+      [data-slot="drawer-close"]:where(:not([data-bare])),
+      [data-slot="tooltip-trigger"]:where(:not([data-bare])),
+      [data-slot="popover-trigger"]:where(:not([data-bare])),
+      [data-slot="popover-close"]:where(:not([data-bare])),
+      [data-slot="menu-trigger"]:where(:not([data-bare]))
+    ) {
+      font: inherit;
+
+      &[data-disabled] {
+        opacity: 0.5;
+      }
+
+      &[aria-label]:has(> svg:only-child, > [data-slot$="-icon"]:only-child) {
+        width: calc(var(--ui-spacing) * 8);
+        padding: 0;
+      }
+    }
+  }
+}
+
+@layer rising-components {
+  /* Buttons, and every trigger or close part that renders as one. */
+  :is(
+    [data-slot="button"],
+    [data-slot="dialog-trigger"],
+    [data-slot="dialog-close"],
+    [data-slot="drawer-trigger"],
+    [data-slot="drawer-close"],
+    [data-slot="popover-trigger"],
+    [data-slot="popover-close"],
+    [data-slot="menu-trigger"],
+    [data-slot="tooltip-trigger"],
+    [data-slot="toast-action"],
+    [data-slot="toast-close"],
+    [data-slot="carousel-previous"],
+    [data-slot="carousel-next"],
+    [data-slot="stepper-previous"],
+    [data-slot="stepper-next"]
+  ):where(:not([data-bare])) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--control);
+    padding-inline: var(--button-padding, var(--space-3));
+    border: var(--edge-width) solid var(--edge);
+    border-radius: var(--button-radius, var(--radius-control));
+    background: var(--control-bg);
+    box-shadow:
+      0 var(--ledge) 0 var(--ledge-color),
+      var(--control-shadow);
+    color: var(--fg);
+    font-family: var(--label-font, inherit);
+    font-size: var(--label-size, var(--text-sm));
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: var(--label-transform);
+    white-space: nowrap;
+    text-decoration: none;
+    user-select: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      scale var(--duration-slow) var(--ease-out),
+      translate var(--duration-slow) var(--ease-out);
+
+    &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+      background: color-mix(in oklch, var(--fg) 4%, var(--control-bg));
+      scale: var(--hover-scale);
+    }
+
+    /* The press lands at once and the release settles slowly. */
+    &:active {
+      transition-duration: var(--duration-fast);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow:
+        0 var(--ledge) 0 var(--ledge-color),
+        var(--focus-ring);
+    }
+
+    &:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+      scale: var(--press-scale);
+      translate: 0 var(--press-y);
+      box-shadow:
+        0 calc(var(--ledge) - var(--press-y)) 0 var(--ledge-color),
+        var(--control-shadow);
+    }
+
+    /* A link button has no disabled state; aria-disabled marks one whose
+       href the page dropped. */
+    &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &[data-width="full"] {
+      width: 100%;
+    }
+
+    &[data-size="sm"] {
+      height: var(--control-sm);
+      padding-inline: var(--button-padding-sm, var(--space-2));
+      border-radius: var(--button-radius, var(--radius-control-sm));
+      font-size: var(--label-size-sm, var(--label-size, var(--text-sm)));
+    }
+
+    &[data-size="lg"] {
+      height: var(--control-lg);
+      padding-inline: var(--space-4);
+      border-radius: var(--button-radius, var(--radius-control-lg));
+    }
+
+    /* A button that holds only an icon is square. Bare text beside the icon still
+       matches, since `:only-child` counts elements, so the button can grow around it. */
+    &:is([aria-label], [aria-labelledby]):has(> svg:only-child) {
+      width: auto;
+      min-width: var(--control);
+      padding-inline: var(--space-1);
+
+      &[data-size="sm"] {
+        min-width: var(--control-sm);
+      }
+
+      &[data-size="lg"] {
+        min-width: var(--control-lg);
+      }
+    }
+
+    &[data-variant="primary"] {
+      --ledge-color: color-mix(in oklch, var(--primary) 70%, #000);
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+
+      &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: var(--primary-hover);
+      }
+    }
+
+    &[data-variant="ghost"] {
+      --ledge: 0px;
+      --press-y: 0px;
+      --control-shadow: 0 0 #0000;
+      border-color: transparent;
+      background: transparent;
+
+      &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: var(--surface-hover);
+      }
+
+      &:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: var(--surface-active);
+      }
+    }
+
+    &[data-variant="danger"] {
+      color: var(--danger);
+
+      &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: color-mix(in oklab, var(--danger) 10%, var(--surface));
+      }
+
+      /* The button that opens a confirm stays quiet. The one that ends it does
+         the damage, so it is filled. */
+      [data-slot="overlay-actions"] & {
+        --ledge-color: color-mix(in oklch, var(--danger-fill) 70%, #000);
+        border-color: var(--danger-fill);
+        background: var(--danger-fill);
+        color: var(--on-danger);
+
+        &:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+          background: color-mix(in oklab, var(--danger-fill) 88%, var(--fg));
+        }
+      }
+    }
+
+    & > svg {
+      width: 1em;
+      height: 1em;
+    }
+  }
+  @media (pointer: coarse) {
+    [data-slot="button"][data-size="sm"]:where(:not([data-bare])) {
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: clamp(-0.25rem, (100% - 2.75rem) / 2, 0px);
+        inset-inline: 0;
+      }
+    }
+  }
+
+  /* While a form is busy its other submit buttons rest. The one marked busy
+     keeps its strength, since its label says what is happening. */
+  form[aria-busy="true"]
+    [data-slot="button"][type="submit"]:not([aria-busy="true"]) {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  [data-slot="button"][aria-busy="true"] {
+    pointer-events: none;
+  }
+
+  /* A button that reads as a link in the text around it. */
+  [data-slot="button"][data-variant="text"] {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+
+    &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* The switch that pauses motion has nothing to pause here. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="button"][data-motion-toggle] {
+      display: none;
+    }
+  }
+}

@@ -12,7 +12,9 @@
   import { omit, withBound } from "../part.ts";
   import type { MenuProps } from "./shared.ts";
 
-  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/menu.css";
 
   let {
     open: boundOpen = $bindable(),

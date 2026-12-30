@@ -1,5 +1,7 @@
 <script setup vapor lang="ts">
-import "@risinghq/ui/theme/components.css";
+import "@risinghq/ui/theme/part.css";
+import "@risinghq/ui/theme/field.css";
+import "@risinghq/ui/theme/input.css";
 import { computed, provide, useId, useTemplateRef } from "vue";
 
 import {

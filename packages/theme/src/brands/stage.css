@@ -1,6 +1,8 @@
 /* Marketing pages: a few big statements and one action. Warm neutrals,
    Instrument Sans at light weights and tight tracking, roomy pill controls,
    flat filled cards, no press, and a slow settle on every transition. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
 @layer rising-brand {
   [data-theme="stage"],
   [data-theme="stage"] [data-context] {

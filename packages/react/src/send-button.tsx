@@ -4,6 +4,7 @@
 
 import { sendButton } from "@risinghq/ui/send-button";
 
+import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/send-button.css";
 import { useEffect, useRef, type ReactNode } from "react";
 

@@ -24,7 +24,6 @@
     "packages/solid",
     "packages/svelte",
     "apps/site/src/solid",
-    "apps/site/src/svelte",
-    "scripts/size-entries/svelte-*.ts"
+    "apps/site/src/svelte"
   ]
 }

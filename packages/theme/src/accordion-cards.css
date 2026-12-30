@@ -6,7 +6,7 @@
    above and below it. An item owns the space above it, never the space below.
    The spring passes 0 on the way back, which pulls the rows together for a
    moment. Only the numbers that must stay in range are clamped. */
-@layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @property --rising-accordion-open {
   syntax: "<number>";

@@ -8,6 +8,11 @@ The marketing header, first inside Site.
   import MenuButton from "./MenuButton.svelte";
   import { useShell, type SiteHeaderProps } from "./shared.ts";
 
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/layout.css";
+  import "@risinghq/ui/theme/shell.css";
+
   const props: SiteHeaderProps = $props();
 
   useShell();
