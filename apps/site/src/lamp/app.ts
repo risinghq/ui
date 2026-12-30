@@ -11,6 +11,7 @@ import {
 } from "@risinghq/ui/space";
 import { ACESFilmicToneMapping, Vector3 } from "three";
 
+import { save } from "../save.ts";
 import { deskLamp } from "./lamp.ts";
 
 const root = document.querySelector<HTMLElement>(".ui-space-view")!;
@@ -40,14 +41,6 @@ function table() {
     96,
   );
   return part(top, surface("laminate", { color: 0x8a5f3f, clearcoat: 0.15 }));
-}
-
-function save(file: ArrayBuffer, name: string) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([file]));
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(link.href);
 }
 
 function open() {
