@@ -38,15 +38,33 @@
 }
 
 body:has(> .ui-space-view) {
+  --space-ground: #f8f7f1;
+  --space-ink: #202722;
+  --space-quiet: #656a62;
+  --space-line: #d4d5cc;
+  --space-edge: #cccec5;
+  --space-accent: #204d39;
+  --space-on-accent: white;
   margin: 0;
-  background: #f8f7f1;
-  color: #202722;
+  background: var(--space-ground);
+  color: var(--space-ink);
   color-scheme: light;
+}
+
+body:has(> .ui-space-view[data-tone="dusk"]) {
+  --space-ground: #211d1a;
+  --space-ink: #f4ede3;
+  --space-quiet: #b3a89b;
+  --space-line: #3d3631;
+  --space-edge: #5c524a;
+  --space-accent: #f0c58a;
+  --space-on-accent: #211d1a;
+  color-scheme: dark;
 }
 
 .ui-space-view {
   font:
-    15px/1.4 "Geist",
+    15px/1.4 "Geist Variable",
     Arial,
     sans-serif;
   padding: 0 4vw;
@@ -71,7 +89,7 @@ body:has(> .ui-space-view) {
   }
 
   header {
-    border-bottom: 1px solid #d4d5cc;
+    border-bottom: 1px solid var(--space-line);
     font-size: 19px;
     letter-spacing: -0.04em;
   }
@@ -79,7 +97,7 @@ body:has(> .ui-space-view) {
   header span,
   footer,
   p {
-    color: #656a62;
+    color: var(--space-quiet);
   }
 
   section {
@@ -131,7 +149,7 @@ body:has(> .ui-space-view) {
 
   button,
   select {
-    border: 1px solid #cccec5;
+    border: 1px solid var(--space-edge);
     border-radius: 24px;
     background: transparent;
     padding: 10px 16px;
@@ -147,9 +165,20 @@ body:has(> .ui-space-view) {
 
   button:hover,
   button:first-child {
-    background: #204d39;
-    color: white;
-    border-color: #204d39;
+    background: var(--space-accent);
+    color: var(--space-on-accent);
+    border-color: var(--space-accent);
+  }
+
+  button[aria-pressed="false"]:not(:hover) {
+    background: transparent;
+    color: inherit;
+    border-color: var(--space-edge);
+  }
+
+  canvas:focus-visible {
+    outline: 2px solid var(--space-accent);
+    outline-offset: -3px;
   }
 
   nav {
@@ -162,7 +191,7 @@ body:has(> .ui-space-view) {
   }
 
   footer {
-    border-top: 1px solid #d4d5cc;
+    border-top: 1px solid var(--space-line);
     font-size: 13px;
   }
 

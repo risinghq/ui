@@ -10,7 +10,9 @@ import { expect, test } from "vitest";
 import {
   box,
   clip,
+  curve,
   hull,
+  lathe,
   model,
   place,
   plate,
@@ -74,6 +76,42 @@ test("a plate keeps its outline in x and z and grows by its bevel", () => {
   expect(width).toBeCloseTo(4.2);
   expect(height).toBeCloseTo(0.7);
   expect(depth).toBeCloseTo(2.2);
+});
+
+test("a lathe turns an upward profile into a solid with crisp corners", () => {
+  const drum = lathe(
+    [
+      [0, 0],
+      [1, 0],
+      [1, 2],
+      [0, 2],
+    ],
+    96,
+  );
+  expect(volume(drum.toNonIndexed())).toBeCloseTo(2 * Math.PI, 1);
+
+  const { normal } = drum.attributes;
+  const slants = Array.from({ length: normal.count }, (_, i) =>
+    Math.abs(normal.getY(i)),
+  );
+  expect(slants.every((y) => y < 0.001 || y > 0.999)).toBe(true);
+});
+
+test("a curve passes through its ends and its middle point", () => {
+  const line = curve(
+    [
+      [0, 0],
+      [1, 2],
+      [4, 0],
+    ],
+    8,
+  );
+  expect(line).toHaveLength(9);
+  expect([line[0], line[4], line[8]]).toEqual([
+    [0, 0],
+    [1, 2],
+    [4, 0],
+  ]);
 });
 
 test("a clip turns past half a circle and moves from the rest pose", () => {
@@ -150,6 +188,35 @@ async function openedLid(page: Awaited<ReturnType<typeof open>>, wait: number) {
     return degrees;
   }, wait);
 }
+
+test("a resized view is drawn again before the reader sees it", async () => {
+  const page = await open();
+  const alpha = await page.evaluate(async () => {
+    const { kit } = window as any;
+    const canvas = document.body.appendChild(document.createElement("canvas"));
+    canvas.style.cssText = "width: 200px; height: 200px";
+    const view = kit.space(canvas);
+    view.show(kit.model({ block: kit.box([1, 1, 1], "red") }));
+    const twoFrames = (done: () => void) =>
+      requestAnimationFrame(() => requestAnimationFrame(done));
+    await new Promise<void>(twoFrames);
+
+    canvas.style.width = "100px";
+    // This observer runs after the view's own, in the same frame.
+    return new Promise<number>((done) => {
+      let calls = 0;
+      new ResizeObserver(() => {
+        if (canvas.clientWidth !== 100 || calls++) return;
+        const gl = canvas.getContext("webgl2")!;
+        const pixel = new Uint8Array(4);
+        gl.readPixels(50, 100, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        done(pixel[3]);
+      }).observe(canvas);
+    });
+  });
+  expect(alpha).toBe(255);
+  await page.close();
+});
 
 test("a view plays a clip to its last pose and holds it", async () => {
   const page = await open();

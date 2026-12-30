@@ -61,13 +61,16 @@ export const studio: Lighting = (scene, renderer) => {
   };
 };
 
-/** Fit shadows to a static subject standing at the origin. Refresh after alpha maps load. */
-export function daylight(height: number): Lighting {
+/**
+ * Fit shadows to a static subject standing at the origin. Refresh after alpha maps load.
+ * A strength under 1 dims the day, so a light in the model shows.
+ */
+export function daylight(height: number, strength = 1): Lighting {
   if (!(height > 0 && Number.isFinite(height)))
     throw new RangeError("Supply a positive subject height");
   return (scene, renderer) => {
-    const sky = new HemisphereLight(0xdceaff, 0xf3cd91, 1.65);
-    const sun = new DirectionalLight(0xffefd0, 3.2);
+    const sky = new HemisphereLight(0xdceaff, 0xf3cd91, 1.65 * strength);
+    const sun = new DirectionalLight(0xffefd0, 3.2 * strength);
     sun.position.set(-0.64, 2, 0.72).multiplyScalar(height);
     sun.target.position.y = height / 2;
     scene.add(sky, sun, sun.target);
