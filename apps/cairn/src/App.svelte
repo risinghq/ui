@@ -114,7 +114,6 @@
 
 <style>
   .phone {
-    --expand-radius: inherit;
     position: relative;
     overflow: clip;
     block-size: 100dvh;
@@ -126,9 +125,9 @@
       inline-size: 24.375rem;
       block-size: min(48.5rem, 100dvh);
       margin: max(0px, (100dvh - 48.5rem) / 2) auto;
-      border-radius: 2.25rem;
+      --expand-radius: 2.25rem;
+      border-radius: var(--expand-radius);
       box-shadow: var(--shadow-3);
-
     }
 
     & :global(.floors) {

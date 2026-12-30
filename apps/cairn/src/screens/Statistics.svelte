@@ -99,6 +99,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
   }
 
   h1,
@@ -133,6 +134,7 @@
 
   .period {
     --control-radius: 99px;
+    flex: none;
     inline-size: 6rem;
   }
 

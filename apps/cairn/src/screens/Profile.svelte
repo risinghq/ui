@@ -34,7 +34,10 @@
   </div>
 
   <div class="numbers">
-    <p><NumberRoll value={club.passed} /> <span class="what">Levels<br />passed</span></p>
+    <p>
+      <NumberRoll value={club.passed} />
+      <span class="what">Levels<br />passed</span>
+    </p>
     <p><b>86</b> <span class="what">Routes<br />finished %</span></p>
   </div>
 

@@ -1,8 +1,8 @@
 @import "@risinghq/ui/theme.css";
 
 /* Cairn: a pale stone ground, near-black type in Figtree, marigold for what is
-   picked or done and sky blue beside it. Marigold carries dark text and is
-   never the colour of text itself. */
+   picked or done and sky blue beside it. Marigold carries dark text; text that
+   needs the accent is a dark amber. */
 @layer rising-brand {
   :root,
   [data-context] {
@@ -15,7 +15,9 @@
     --surface-raised: #fff;
     --fg: #161a18;
     --fg-muted: #5c625e;
-    --accent: var(--marigold);
+    --fg-subtle: #646a65;
+    --accent: #8a5600;
+    --accent-fill: var(--marigold);
     --on-accent: var(--fg);
     --button-radius: 99px;
     --scrollbar-gutter: auto;
