@@ -4,7 +4,12 @@ import Basic from "../../src/solid/demos/popover/basic.tsx";
 ## Panel
 
 A popover opens a panel anchored to its trigger and closes on Escape or a click
-outside. `side` places it, and `title` is optional.
+outside. `side` places it, `align` lines it up with an edge of its trigger, and
+`title` is optional.
+
+When the trigger shows only an icon, `label` names it and the panel.
+`variant="bare"` drops the button's look, for a trigger drawn by the part around
+it.
 
 <Live name="popover/basic">
   <Basic client:load />
