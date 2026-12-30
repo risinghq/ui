@@ -4,7 +4,7 @@ The text column of a section: eyebrow, heading, lead and actions.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { CopyProps } from "./shared.ts";
 
   const props: CopyProps = $props();

@@ -4,7 +4,7 @@
   import { fitExamples } from "@risinghq/ui/theme/docs";
   import { startShell } from "@risinghq/ui/theme/shell";
 
-  import { onSettled } from "../part.svelte.ts";
+  import { onSettled } from "../part.ts";
   import {
     ContextSelect,
     ThemeSelect,

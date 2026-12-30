@@ -10,7 +10,7 @@
     PaginationNext,
   } from "@ui-sdk/svelte/pagination";
 
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import type { PaginationProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

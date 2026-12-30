@@ -5,7 +5,7 @@ Folds the sidebar to its rail and back, from 48rem.
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
 
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
 
   const props: HTMLButtonAttributes = $props();
 </script>

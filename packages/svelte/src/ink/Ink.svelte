@@ -11,7 +11,7 @@
   } from "@risinghq/ui/ink";
 
   import { draw } from "../Draw.svelte";
-  import { createSignal, createEffect, untrack, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, untrack, ref } from "../part.ts";
   import Icon from "./Icon.svelte";
   import type { InkProps } from "./shared.ts";
 

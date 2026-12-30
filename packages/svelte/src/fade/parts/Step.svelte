@@ -3,7 +3,7 @@
   import { pageAt } from "@risinghq/ui/pages";
 
   import { draw } from "../../Draw.svelte";
-  import { useContext, omit } from "../../part.svelte.ts";
+  import { useContext, omit } from "../../part.ts";
   import { FadeContext, on, passed, type ButtonProps } from "./shared.ts";
 
   const props: { step: 1 | -1 } & ButtonProps = $props();

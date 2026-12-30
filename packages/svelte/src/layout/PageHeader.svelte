@@ -4,7 +4,7 @@ The title block that opens a page, with its actions.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { HeaderProps } from "./shared.ts";
 
   const props: HeaderProps & { divided?: boolean } = $props();

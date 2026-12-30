@@ -3,7 +3,7 @@
   import { NavigationMenuLink as BaseLink } from "@ui-sdk/svelte/navigation-menu";
 
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import Icon from "./Icon.svelte";
   import type { NavigationMenuLinkProps } from "./shared.ts";
 

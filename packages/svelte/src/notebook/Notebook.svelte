@@ -9,7 +9,7 @@
     createEffect,
     ref,
     withBound,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import Chevron from "./Chevron.svelte";
   import { type Page, pagesOpen, type NotebookProps } from "./shared.ts";
 

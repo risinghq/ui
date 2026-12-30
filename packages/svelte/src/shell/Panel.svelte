@@ -1,7 +1,7 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/shell.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit, onSettled } from "../part.svelte.ts";
+  import { omit, onSettled } from "../part.ts";
   import type { PanelProps } from "./shared.ts";
 
   const props: PanelProps = $props();

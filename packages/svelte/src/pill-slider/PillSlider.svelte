@@ -13,7 +13,7 @@
     createEffect,
     ref,
     withBound,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import type { PillSliderProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/pill-slider.css";

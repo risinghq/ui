@@ -3,7 +3,7 @@
   import type { HTMLAnchorAttributes } from "svelte/elements";
 
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
 
   const props: HTMLAnchorAttributes = $props();
 

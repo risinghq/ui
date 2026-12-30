@@ -1,7 +1,7 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/art.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
   import { Icon } from "../icon.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { PipelineProps } from "./shared.ts";
 
   const props: PipelineProps = $props();

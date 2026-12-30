@@ -6,7 +6,7 @@ Without a title the plan names are h2, under the page's own h1.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { SectionHeader } from "../layout.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { PricingProps } from "./shared.ts";
 
   const props: PricingProps = $props();

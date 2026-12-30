@@ -6,7 +6,7 @@ Draws a canvas and its tools when it has no children.
   import type { FlowOptions } from "@risinghq/ui/flow";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import FlowCanvas from "./FlowCanvas.svelte";
   import FlowTools from "./FlowTools.svelte";
   import { parts, type FlowProps } from "./shared.ts";

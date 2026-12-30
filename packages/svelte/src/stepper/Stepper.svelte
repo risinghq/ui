@@ -23,7 +23,7 @@
     createEffect,
     ref,
     withBound,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import type { StepperProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

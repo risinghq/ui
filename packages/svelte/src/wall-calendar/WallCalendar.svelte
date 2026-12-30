@@ -24,7 +24,7 @@
     createEffect,
     ref,
     withBound,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import Day from "./Day.svelte";
   import { NO_MARKS, type WallCalendarProps } from "./shared.ts";
 

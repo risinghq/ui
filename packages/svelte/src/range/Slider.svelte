@@ -13,7 +13,7 @@ The label and the current value share a row above the track.
   } from "@ui-sdk/svelte/slider";
 
   import { FormField } from "../field.ts";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import type { SliderProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

@@ -4,7 +4,7 @@ The closing band of a landing page: one line and its actions.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import { Heading, Lead, Actions } from "../section.ts";
   import type { CallToActionProps } from "./shared.ts";
 

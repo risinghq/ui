@@ -3,12 +3,7 @@
   import { progressCancelButton } from "@risinghq/ui/progress-cancel-button";
 
   import { draw } from "../Draw.svelte";
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import Arrow from "./Arrow.svelte";
   import Cross from "./Cross.svelte";
   import type { ProgressCancelButtonProps } from "./shared.ts";

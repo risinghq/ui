@@ -2,12 +2,7 @@
 <script lang="ts">
   import { splitActions } from "@risinghq/ui/split-actions";
 
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import Cross from "./Cross.svelte";
   import type { SplitAction, SplitActionsProps } from "./shared.ts";
 

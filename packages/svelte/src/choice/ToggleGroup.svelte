@@ -6,7 +6,7 @@
   } from "@ui-sdk/svelte/toggle";
 
   import { draw } from "../Draw.svelte";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import type { ToggleGroupProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

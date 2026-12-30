@@ -13,7 +13,7 @@
   import { draw } from "../Draw.svelte";
   import { FRAME_KEYS, FormField } from "../field.ts";
   import { Upload } from "../icons.ts";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import type { FileDropProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

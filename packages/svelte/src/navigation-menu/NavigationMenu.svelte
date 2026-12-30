@@ -9,7 +9,7 @@
   } from "@ui-sdk/svelte/navigation-menu";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import NavigationMenuLink from "./NavigationMenuLink.svelte";
   import NavigationMenuTrigger from "./NavigationMenuTrigger.svelte";
   import PanelGroup from "./PanelGroup.svelte";

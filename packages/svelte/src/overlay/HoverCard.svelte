@@ -10,7 +10,7 @@ A link whose target is previewed while the pointer rests on it.
   } from "@ui-sdk/svelte/hover-card";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import type { HoverCardProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

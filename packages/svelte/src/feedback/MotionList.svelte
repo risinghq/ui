@@ -7,7 +7,7 @@ Render it as usual; the motion follows the DOM.
   import { listMotion, type ListMovement } from "@risinghq/ui/flip";
 
   import { draw } from "../Draw.svelte";
-  import { createSignal, createEffect, css, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, css, ref } from "../part.ts";
   import type { MotionListProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/feedback.css";

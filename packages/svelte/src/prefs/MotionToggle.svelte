@@ -6,7 +6,7 @@ stays the same, since aria-pressed says which state it is in.
 <script lang="ts">
   import { motionPaused, pauseMotion } from "@risinghq/ui/theme/prefs";
 
-  import { createSignal, onSettled } from "../part.svelte.ts";
+  import { createSignal, onSettled } from "../part.ts";
 
   const props: { label?: string } = $props();
 

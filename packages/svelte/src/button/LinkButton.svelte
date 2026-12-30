@@ -4,7 +4,7 @@ A link that looks like a button. With no `href` it reads as disabled.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { LinkButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

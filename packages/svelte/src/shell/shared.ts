@@ -4,7 +4,7 @@ import type { Snippet } from "svelte";
 import type { HTMLAttributes, HTMLAnchorAttributes } from "svelte/elements";
 
 import type { Content } from "../content.ts";
-import { onSettled } from "../part.svelte.ts";
+import { onSettled } from "../part.ts";
 
 export type Attrs<E> = HTMLAttributes<E & EventTarget>;
 

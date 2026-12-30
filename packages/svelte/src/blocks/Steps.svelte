@@ -5,7 +5,7 @@ A heading over numbered steps, in order across or down the page.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { SectionHeader } from "../layout.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { StepsProps } from "./shared.ts";
 
   const props: StepsProps = $props();

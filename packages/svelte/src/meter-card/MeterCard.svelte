@@ -1,6 +1,6 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/meter-card.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
-  import { css } from "../part.svelte.ts";
+  import { css } from "../part.ts";
   import type { MeterCardProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/meter-card.css";

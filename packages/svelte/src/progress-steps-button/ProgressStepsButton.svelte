@@ -2,12 +2,7 @@
 <script lang="ts">
   import { progressStepsButton } from "@risinghq/ui/progress-steps-button";
 
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import type { ProgressStepsButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/progress-steps-button.css";

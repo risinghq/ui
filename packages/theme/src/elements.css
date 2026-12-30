@@ -189,10 +189,11 @@
     background: var(--surface-sunken);
   }
 
-  /* A label over a large figure, with an optional change beside it. */
+  /* A label over a large figure, with an optional change beside it. A change
+     too long for that space goes under the figure whole. */
   [data-slot="stat"] {
-    display: grid;
-    grid-template-columns: auto 1fr;
+    display: flex;
+    flex-wrap: wrap;
     align-content: start;
     align-items: baseline;
     column-gap: var(--space-2);
@@ -201,7 +202,7 @@
   }
 
   [data-slot="stat-label"] {
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
     color: var(--fg-muted);
     font-size: var(--text-sm);
   }
@@ -492,7 +493,8 @@
         grid-template-columns: 1fr;
       }
 
-      & [data-label] > [data-slot="table-detail"] {
+      /* A cell of several pieces keeps them all under its value. */
+      & [data-label] > * {
         grid-column: 2;
       }
 

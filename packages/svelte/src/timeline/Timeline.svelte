@@ -11,7 +11,7 @@
   } from "@ui-sdk/svelte/timeline";
 
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import { type TimelineEvent, printed, type TimelineProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

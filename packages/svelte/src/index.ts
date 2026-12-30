@@ -2,7 +2,7 @@ import type { Scene } from "@risinghq/ui";
 import type { Component } from "svelte";
 import type { HTMLCanvasAttributes } from "svelte/elements";
 
-import { preset } from "./part.svelte.ts";
+import { preset } from "./part.ts";
 import SceneCanvas from "./scene/SceneCanvas.svelte";
 
 export { fill } from "./fill.ts";

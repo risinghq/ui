@@ -6,7 +6,7 @@ The dots. Arrow keys, Home and End move between them.
   import { pageForKey } from "@risinghq/ui/pages";
 
   import { draw } from "../../Draw.svelte";
-  import { useContext, omit } from "../../part.svelte.ts";
+  import { useContext, omit } from "../../part.ts";
   import { FadeContext, passed, type DivProps } from "./shared.ts";
 
   const props: DivProps = $props();

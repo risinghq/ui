@@ -9,7 +9,7 @@
   } from "@risinghq/ui/chart";
 
   import { draw } from "../Draw.svelte";
-  import { omit, createMemo, createSignal } from "../part.svelte.ts";
+  import { omit, createMemo, createSignal } from "../part.ts";
   import { OWN, f, flag, type LineChartProps } from "./shared.ts";
 
   const props: LineChartProps & { kind: "line" | "bar" } = $props();

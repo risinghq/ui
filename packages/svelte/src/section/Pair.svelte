@@ -5,7 +5,7 @@ Two children side by side that stack when the row is narrower than
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { PairProps } from "./shared.ts";
 
   const props: PairProps = $props();

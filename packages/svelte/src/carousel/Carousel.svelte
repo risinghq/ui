@@ -12,7 +12,7 @@
   } from "@ui-sdk/svelte/carousel";
 
   import { draw } from "../Draw.svelte";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import type { CarouselProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

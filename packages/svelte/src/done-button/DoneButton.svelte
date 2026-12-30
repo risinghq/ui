@@ -9,7 +9,7 @@
     createEffect,
     ref,
     withBound,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import Back from "./Back.svelte";
   import type { DoneButtonProps } from "./shared.ts";
   import Tick from "./Tick.svelte";

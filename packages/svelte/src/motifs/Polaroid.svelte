@@ -4,7 +4,7 @@ A photo on white paper with a handwritten-style caption.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { css } from "../part.svelte.ts";
+  import { css } from "../part.ts";
   import type { PolaroidProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/motifs.css";

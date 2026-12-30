@@ -6,7 +6,7 @@ A live effect beside its controls, over the code that draws it.
   import { Button } from "../button.ts";
   import { SegmentedControl } from "../choice.ts";
   import { draw } from "../Draw.svelte";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import CopyButton from "./CopyButton.svelte";
   import type { PlaygroundProps } from "./shared.ts";
 

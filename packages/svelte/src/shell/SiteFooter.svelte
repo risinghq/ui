@@ -4,7 +4,7 @@ The marketing footer. Its children are FooterSections.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { SiteFooterProps } from "./shared.ts";
 
   const props: SiteFooterProps = $props();

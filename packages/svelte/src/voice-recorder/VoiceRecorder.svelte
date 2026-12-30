@@ -6,12 +6,7 @@
     voiceRecorder,
   } from "@risinghq/ui/voice-recorder";
 
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import Icon from "./Icon.svelte";
   import Mic from "./Mic.svelte";
   import {

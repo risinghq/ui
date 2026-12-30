@@ -2,7 +2,7 @@
 <script lang="ts">
   import { morph } from "@risinghq/ui/morph";
 
-  import { createSignal, createEffect, css, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, css, ref } from "../part.ts";
   import type { MorphProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/morph.css";

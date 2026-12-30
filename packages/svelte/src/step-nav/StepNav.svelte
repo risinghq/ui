@@ -2,12 +2,7 @@
 <script lang="ts">
   import { stepNav } from "@risinghq/ui/step-nav";
 
-  import {
-    createSignal,
-    createEffect,
-    ref,
-    withBound,
-  } from "../part.svelte.ts";
+  import { createSignal, createEffect, ref, withBound } from "../part.ts";
   import Chevron from "./Chevron.svelte";
   import { stepOf, LEFT, RIGHT, type StepNavProps } from "./shared.ts";
 

@@ -1,7 +1,7 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/art.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { AppWindowProps } from "./shared.ts";
 
   const props: AppWindowProps = $props();

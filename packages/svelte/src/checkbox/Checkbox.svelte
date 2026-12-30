@@ -6,7 +6,7 @@
   } from "@ui-sdk/svelte/checkbox";
 
   import { draw } from "../Draw.svelte";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import type { CheckboxProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

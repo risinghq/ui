@@ -20,7 +20,7 @@ import {
   Pen,
   Type,
 } from "../icons.ts";
-import { createContext } from "../part.svelte.ts";
+import { createContext } from "../part.ts";
 
 export const parts = createParts(canvas, {
   root: "div",

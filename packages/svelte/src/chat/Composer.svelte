@@ -7,7 +7,7 @@ new line, and Enter that ends an input method's composition does not send.
   import { draw } from "../Draw.svelte";
   import { Swap, SwapItem } from "../feedback.ts";
   import { ArrowUp, Stop } from "../icons.ts";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import type { ComposerProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/chat.css";

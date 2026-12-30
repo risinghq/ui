@@ -9,7 +9,7 @@
   } from "@ui-sdk/svelte/scroll-area";
 
   import { draw } from "../Draw.svelte";
-  import { css } from "../part.svelte.ts";
+  import { css } from "../part.ts";
   import type { ScrollAreaProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

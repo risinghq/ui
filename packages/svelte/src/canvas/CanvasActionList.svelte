@@ -3,7 +3,7 @@
 Every history, zoom and selection button the canvas allows.
 -->
 <script lang="ts">
-  import { useContext } from "../part.svelte.ts";
+  import { useContext } from "../part.ts";
   import CanvasBack from "./CanvasBack.svelte";
   import CanvasDuplicate from "./CanvasDuplicate.svelte";
   import CanvasExport from "./CanvasExport.svelte";

@@ -3,7 +3,7 @@
   import type { CanvasTool } from "@risinghq/ui/canvas";
 
   import { draw } from "../Draw.svelte";
-  import { untrack, omit } from "../part.svelte.ts";
+  import { untrack, omit } from "../part.ts";
   import { TOOL_ICONS, parts, type CanvasToolButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

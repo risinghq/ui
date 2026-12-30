@@ -6,12 +6,7 @@ value, which is what assistive tech and a reader with motion off get.
 <script lang="ts">
   import { ticker } from "@risinghq/ui/ticker";
 
-  import {
-    createMemo,
-    createSignal,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createMemo, createSignal, createEffect, ref } from "../part.ts";
   import type { NumberTickerProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/motifs.css";

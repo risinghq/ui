@@ -3,7 +3,7 @@
 Text that arrives in pieces, as a model's answer.
 -->
 <script lang="ts">
-  import { createMemo } from "../part.svelte.ts";
+  import { createMemo } from "../part.ts";
   import type { StreamTextProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/feedback.css";

@@ -6,7 +6,7 @@ Opens and closes a foldable Panel. Name the panel's content in its text.
   import type { HTMLButtonAttributes } from "svelte/elements";
 
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
 
   const props: HTMLButtonAttributes = $props();
 </script>

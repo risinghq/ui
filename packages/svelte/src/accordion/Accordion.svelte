@@ -7,7 +7,7 @@
   } from "@ui-sdk/svelte/accordion";
 
   import { draw } from "../Draw.svelte";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import AccordionRoot from "./AccordionRoot.svelte";
   import AccordionTrigger from "./AccordionTrigger.svelte";
   import type { AccordionProps } from "./shared.ts";

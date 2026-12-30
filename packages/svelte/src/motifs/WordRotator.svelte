@@ -5,12 +5,7 @@ Cycles through words in place. Assistive tech reads the whole list once.
 <script lang="ts">
   import { rotator } from "@risinghq/ui/rotator";
 
-  import {
-    createMemo,
-    createSignal,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createMemo, createSignal, createEffect, ref } from "../part.ts";
   import type { WordRotatorProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/motifs.css";

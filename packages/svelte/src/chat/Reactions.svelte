@@ -13,7 +13,7 @@ after another. Chips enter, leave and slide as the reactions change.
 
   import { SmilePlus } from "../icons.ts";
   import { NumberRoll } from "../motifs.ts";
-  import { createSignal, createEffect, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, ref } from "../part.ts";
   import type { ReactionsProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/chat.css";

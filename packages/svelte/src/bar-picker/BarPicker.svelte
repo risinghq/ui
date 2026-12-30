@@ -10,7 +10,7 @@
     css,
     ref,
     withBound,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import type { BarPickerProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/bar-picker.css";

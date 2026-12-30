@@ -1,7 +1,7 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/marquee/row.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
   import { draw } from "../../Draw.svelte";
-  import { css, ref } from "../../part.svelte.ts";
+  import { css, ref } from "../../part.ts";
   import type { MarqueeProps } from "./shared.ts";
 
   const props: MarqueeProps & {

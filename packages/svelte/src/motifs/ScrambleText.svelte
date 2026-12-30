@@ -7,7 +7,7 @@ reads only the final text.
 <script lang="ts">
   import { scramble } from "@risinghq/ui/scramble";
 
-  import { createSignal, createEffect, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, ref } from "../part.ts";
   import type { ScrambleTextProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/motifs.css";

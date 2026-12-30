@@ -1,6 +1,6 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/tab-bar.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
-  import { css, withBound } from "../part.svelte.ts";
+  import { css, withBound } from "../part.ts";
   import type { TabBarProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/tab-bar.css";

@@ -3,12 +3,7 @@
   import { sendButton } from "@risinghq/ui/send-button";
 
   import { draw } from "../Draw.svelte";
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import Arrow from "./Arrow.svelte";
   import type { SendButtonProps } from "./shared.ts";
   import Tick from "./Tick.svelte";

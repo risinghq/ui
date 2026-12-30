@@ -2,12 +2,7 @@
 <script lang="ts">
   import { secretField, coverSecret } from "@risinghq/ui/secret-field";
 
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import type { SecretFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/secret-field.css";

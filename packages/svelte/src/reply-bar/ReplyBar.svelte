@@ -3,12 +3,7 @@
   import { replyBar } from "@risinghq/ui/reply-bar";
 
   import { draw } from "../Draw.svelte";
-  import {
-    createSignal,
-    createMemo,
-    createEffect,
-    ref,
-  } from "../part.svelte.ts";
+  import { createSignal, createMemo, createEffect, ref } from "../part.ts";
   import Bubble from "./Bubble.svelte";
   import Plane from "./Plane.svelte";
   import type { ReplyBarProps } from "./shared.ts";

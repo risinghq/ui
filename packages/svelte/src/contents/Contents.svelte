@@ -2,7 +2,7 @@
 <script lang="ts">
   import { contents } from "@risinghq/ui/contents";
 
-  import { createSignal, createEffect, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, ref } from "../part.ts";
   import type { ContentsProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

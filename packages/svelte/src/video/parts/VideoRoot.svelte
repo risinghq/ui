@@ -9,7 +9,7 @@ clip only while the box is on screen.
 
   import type { Without } from "../../content.ts";
   import { draw } from "../../Draw.svelte";
-  import { createSignal, createEffect, omit, ref } from "../../part.svelte.ts";
+  import { createSignal, createEffect, omit, ref } from "../../part.ts";
 
   const props: Without<HTMLAttributes<HTMLDivElement>, "ref"> = $props();
 

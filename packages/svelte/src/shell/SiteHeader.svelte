@@ -4,7 +4,7 @@ The marketing header, first inside Site.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import MenuButton from "./MenuButton.svelte";
   import { useShell, type SiteHeaderProps } from "./shared.ts";
 

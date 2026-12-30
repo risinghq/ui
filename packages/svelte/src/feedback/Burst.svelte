@@ -6,7 +6,7 @@ Sends particles out from its children, as for a like.
   import { burst } from "@risinghq/ui/feedback";
 
   import { draw } from "../Draw.svelte";
-  import { createSignal, createEffect, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, ref } from "../part.ts";
   import type { BurstProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/feedback.css";

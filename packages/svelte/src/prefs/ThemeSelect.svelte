@@ -7,7 +7,7 @@
     setTheme,
   } from "@risinghq/ui/theme/prefs";
 
-  import { createSignal, onSettled } from "../part.svelte.ts";
+  import { createSignal, onSettled } from "../part.ts";
   import { Select } from "../select.ts";
   import { capital } from "./shared.ts";
 

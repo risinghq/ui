@@ -442,9 +442,13 @@ hydrates each demo of the site in Vue.
 Svelte component from the Solid one: a `.svelte` file for each part, and a `.ts`
 file with the names of the module. It asks TypeScript for the types, since a
 prop that holds markup becomes a snippet and one that holds text does not. The
-files stand on [`part.svelte.ts`](../packages/svelte/src/part.svelte.ts), which
-also lets a caller bind `open` where the part reports `onOpenChange`. Written by
-hand are that file, the canvas, `fill` and the bare elements in `src/bare`.
+files stand on [`part.ts`](../packages/svelte/src/part.ts), which also lets a
+caller bind `open` where the part reports `onOpenChange`. Written by hand are
+that file, the canvas, `fill` and the bare elements in `src/bare`. The runes are
+in [`runes.svelte.js`](../packages/svelte/src/runes.svelte.js): no file here may
+end in `.svelte.ts`, which Vite cannot prebundle for a project's dev server.
+[`prebundle.test.ts`](../packages/svelte/tests/prebundle.test.ts) prebundles
+every module as that server does.
 [`svelte-demos.test.tsx`](../packages/solid/tests/svelte-demos.test.tsx)
 compares the markup with Solid's, and
 [`demos.test.ts`](../packages/svelte/tests/demos.test.ts) hydrates each demo.

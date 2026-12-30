@@ -6,7 +6,7 @@ for another colour.
 <script lang="ts">
   import { sparkline } from "@risinghq/ui/chart";
 
-  import { omit, createMemo } from "../part.svelte.ts";
+  import { omit, createMemo } from "../part.ts";
   import { f, type SparklineProps } from "./shared.ts";
 
   const props: SparklineProps = $props();

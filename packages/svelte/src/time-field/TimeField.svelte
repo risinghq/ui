@@ -3,7 +3,7 @@
   import { TimeInput } from "@ui-sdk/svelte/time-input";
 
   import { FRAME_KEYS, FormField } from "../field.ts";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import type { TimeFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

@@ -3,7 +3,7 @@
 A row of periods coloured by state, such as daily uptime.
 -->
 <script lang="ts">
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { TrackerProps } from "./shared.ts";
 
   const props: TrackerProps = $props();

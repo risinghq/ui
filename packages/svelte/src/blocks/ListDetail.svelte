@@ -5,7 +5,7 @@ A list beside the item it selects; one pane at a time when narrow.
 <script lang="ts" generics="T">
   import { Button } from "../button.ts";
   import { draw } from "../Draw.svelte";
-  import { omit, createSignal, createMemo } from "../part.svelte.ts";
+  import { omit, createSignal, createMemo } from "../part.ts";
   import type { ListDetailProps } from "./shared.ts";
 
   const props: ListDetailProps<T> = $props();

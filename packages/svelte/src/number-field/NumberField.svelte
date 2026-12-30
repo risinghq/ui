@@ -12,7 +12,7 @@
 
   import { draw } from "../Draw.svelte";
   import { FRAME_KEYS, FormField } from "../field.ts";
-  import { omit, withBound } from "../part.svelte.ts";
+  import { omit, withBound } from "../part.ts";
   import type { NumberFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

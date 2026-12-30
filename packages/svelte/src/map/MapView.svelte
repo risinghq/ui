@@ -17,7 +17,7 @@
     ref,
     css,
     withBound,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import { KEYS, textOf, tint, type MapViewProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

@@ -5,7 +5,7 @@ Quotes from customers in a wall of cards.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { SectionHeader } from "../layout.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { TestimonialsProps } from "./shared.ts";
 
   const props: TestimonialsProps = $props();

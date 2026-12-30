@@ -6,7 +6,7 @@ settles, so a form cannot submit twice.
 <script lang="ts">
   import { Button as Base } from "@ui-sdk/svelte/button";
 
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { ButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";

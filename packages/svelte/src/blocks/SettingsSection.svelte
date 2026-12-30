@@ -11,7 +11,7 @@ One setting as a form card: title, fields, then a hint and its save.
     CardContent,
     CardFooter,
   } from "../elements.ts";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { SettingsSectionProps } from "./shared.ts";
 
   const props: SettingsSectionProps = $props();

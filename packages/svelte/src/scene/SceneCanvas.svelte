@@ -6,7 +6,7 @@ options, and the rest go to the canvas. The server renders it empty.
   import type { Scene } from "@risinghq/ui";
 
   import type { SceneProps } from "../index.ts";
-  import { createSignal, omit, ref } from "../part.svelte.ts";
+  import { createSignal, omit, ref } from "../part.ts";
   import { createScene } from "../scene.ts";
 
   const props: SceneProps<O> & { scene: Scene<O> } = $props();

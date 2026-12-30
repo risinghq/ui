@@ -10,7 +10,7 @@
     createEffect,
     ref,
     withBound,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import type { ConfirmButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/confirm-button.css";

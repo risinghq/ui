@@ -4,7 +4,7 @@ The slides, stacked in one place.
 -->
 <script lang="ts">
   import { draw } from "../../Draw.svelte";
-  import { useContext, omit } from "../../part.svelte.ts";
+  import { useContext, omit } from "../../part.ts";
   import { FadeContext, type DivProps } from "./shared.ts";
 
   const props: DivProps = $props();

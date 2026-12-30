@@ -2,7 +2,7 @@
 <script lang="ts">
   import { highlight } from "@risinghq/ui/highlight";
 
-  import { omit, createMemo } from "../part.svelte.ts";
+  import { omit, createMemo } from "../part.ts";
   import type { CodeProps } from "./shared.ts";
 
   const props: CodeProps = $props();

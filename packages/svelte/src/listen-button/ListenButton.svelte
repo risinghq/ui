@@ -1,7 +1,7 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/listen-button.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { withBound } from "../part.svelte.ts";
+  import { withBound } from "../part.ts";
   import Cross from "./Cross.svelte";
   import Microphone from "./Microphone.svelte";
   import { DASHES, type ListenButtonProps } from "./shared.ts";

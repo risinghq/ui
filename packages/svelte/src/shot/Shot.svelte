@@ -19,7 +19,7 @@ the camera starts in an effect's apply phase.
     createMemo,
     createEffect,
     ref,
-  } from "../part.svelte.ts";
+  } from "../part.ts";
   import { keys, type ShotProps } from "./shared.ts";
 
   const props: ShotProps = $props();

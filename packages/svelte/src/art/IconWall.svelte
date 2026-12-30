@@ -4,7 +4,7 @@ Rows of app tiles that fade out around one large tile.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import Drawn from "./Drawn.svelte";
   import type { IconWallProps } from "./shared.ts";
 

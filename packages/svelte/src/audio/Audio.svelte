@@ -7,7 +7,7 @@ length and the speed. Buttons inside seek it.
   import { player, clock } from "@risinghq/ui/audio";
 
   import { draw } from "../Draw.svelte";
-  import { createSignal, createEffect, css, ref } from "../part.svelte.ts";
+  import { createSignal, createEffect, css, ref } from "../part.ts";
   import Pause from "./Pause.svelte";
   import Play from "./Play.svelte";
   import type { AudioProps } from "./shared.ts";

@@ -5,7 +5,7 @@ Draws `icon` at 1em in the current text colour.
 <script lang="ts">
   import { iconMarkup } from "@risinghq/ui/icon";
 
-  import { omit } from "../part.svelte.ts";
+  import { omit } from "../part.ts";
   import type { IconProps } from "./shared.ts";
 
   const props: IconProps = $props();

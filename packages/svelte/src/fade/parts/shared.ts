@@ -1,7 +1,7 @@
 import type { HTMLAttributes, HTMLButtonAttributes } from "svelte/elements";
 
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/fade/parts.tsx. Change that file and run `bun run svelte`.
-import { createContext } from "../../part.svelte.ts";
+import { createContext } from "../../part.ts";
 
 export type FadeCarouselOptions = {
   /** How many slides there are. */
