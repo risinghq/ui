@@ -26,7 +26,7 @@ export default defineConfig({
       name: "DM Sans Variable",
       cssVariable: "--font-dm-italic",
       weights: ["100 1000"],
-      styles: ["italic"],
+      // No `styles`: Astro would check them against index.css, not `file`.
       subsets: ["latin"],
       fallbacks: ["sans-serif"],
       options: {
