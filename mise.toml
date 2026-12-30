@@ -51,6 +51,7 @@ run = [
   "cap browser check --serve 'bun run preview' 'http://localhost:{port}/frameworks/'",
   "cap browser check --serve 'bun run preview' 'http://localhost:{port}/examples/forest/'",
   "cap browser check --serve 'bun run preview' 'http://localhost:{port}/examples/badge/'",
+  "cap browser check --serve 'bun run preview' 'http://localhost:{port}/examples/lamp/'",
   "cap browser check --serve 'bun run preview' 'http://localhost:{port}/demo/'",
   "cap browser check --serve 'bun run preview' 'http://localhost:{port}/longhand/'",
   "cap browser check --serve 'bun run preview' 'http://localhost:{port}/tracklane/'",

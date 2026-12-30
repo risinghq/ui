@@ -10,10 +10,14 @@ import { expect, test } from "vitest";
 import {
   box,
   clip,
+  curve,
+  face,
   hull,
+  lathe,
   model,
   place,
   plate,
+  rounded,
   slide,
   turn,
 } from "../src/space.ts";
@@ -76,6 +80,63 @@ test("a plate keeps its outline in x and z and grows by its bevel", () => {
   expect(depth).toBeCloseTo(2.2);
 });
 
+test("a hole goes through a plate and its printed face", () => {
+  const card = rounded(2, 3, 0);
+  const slot = rounded(1, 0.5, 0, [0, -1]);
+  expect(volume(plate(card, 0.1, 0, [slot]))).toBeCloseTo(0.55);
+
+  const print = face(card, [slot]);
+  const { normal, position, uv } = print.attributes;
+  expect(normal.getY(0)).toBeCloseTo(1);
+  for (let i = 0; i < uv.count; i++) {
+    expect(uv.getX(i)).toBeCloseTo(position.getX(i) / 2 + 0.5);
+    expect(uv.getY(i)).toBeCloseTo(0.5 - position.getZ(i) / 3);
+  }
+});
+
+test("a rounded outline stays in its box and refuses corners that overlap", () => {
+  const outline = rounded(4, 2, 0.5, [1, 0]);
+  const xs = outline.map(([x]) => x);
+  expect([Math.min(...xs), Math.max(...xs)]).toEqual([-1, 3]);
+  expect(() => rounded(4, 2, 1.5)).toThrow("radius");
+});
+
+test("a lathe turns an upward profile into a solid with crisp corners", () => {
+  const drum = lathe(
+    [
+      [0, 0],
+      [1, 0],
+      [1, 2],
+      [0, 2],
+    ],
+    96,
+  );
+  expect(volume(drum.toNonIndexed())).toBeCloseTo(2 * Math.PI, 1);
+
+  const { normal } = drum.attributes;
+  const slants = Array.from({ length: normal.count }, (_, i) =>
+    Math.abs(normal.getY(i)),
+  );
+  expect(slants.every((y) => y < 0.001 || y > 0.999)).toBe(true);
+});
+
+test("a curve passes through its ends and its middle point", () => {
+  const line = curve(
+    [
+      [0, 0],
+      [1, 2],
+      [4, 0],
+    ],
+    8,
+  );
+  expect(line).toHaveLength(9);
+  expect([line[0], line[4], line[8]]).toEqual([
+    [0, 0],
+    [1, 2],
+    [4, 0],
+  ]);
+});
+
 test("a clip turns past half a circle and moves from the rest pose", () => {
   const wheel = place(box([1, 1, 1], "red"), [2, 0, 0], [0, 0, Math.PI / 2]);
   const car = model({ wheel });
@@ -106,7 +167,8 @@ test("a GLB file holds the named parts and the motion between them", async () =>
   const page = await open();
   const bytes = await page.evaluate(async () => {
     const { kit } = window as any;
-    const lid = kit.box([1, 0.1, 1], "red");
+    const brushed = kit.surface("steel", { detail: { pattern: "brush" } });
+    const lid = kit.box([1, 0.1, 1], brushed);
     const chest = kit.model({ base: kit.box([1, 1, 1], "red"), lid });
     const opening = kit.clip("Open", [
       kit.turn(lid, "x", [
@@ -125,6 +187,11 @@ test("a GLB file holds the named parts and the motion between them", async () =>
   );
   const names = json.nodes.map((node: { name?: string }) => node.name);
   expect(names).toEqual(expect.arrayContaining(["base", "lid"]));
+  const { metallicRoughnessTexture } =
+    json.materials[
+      json.meshes[json.nodes[names.indexOf("lid")].mesh].primitives[0].material
+    ].pbrMetallicRoughness;
+  expect(metallicRoughnessTexture).toBeDefined();
   const [{ name, channels }] = json.animations;
   expect(name).toBe("Open");
   expect(names[channels[0].target.node]).toBe("lid");
@@ -150,6 +217,35 @@ async function openedLid(page: Awaited<ReturnType<typeof open>>, wait: number) {
     return degrees;
   }, wait);
 }
+
+test("a resized view is drawn again before the reader sees it", async () => {
+  const page = await open();
+  const alpha = await page.evaluate(async () => {
+    const { kit } = window as any;
+    const canvas = document.body.appendChild(document.createElement("canvas"));
+    canvas.style.cssText = "width: 200px; height: 200px";
+    const view = kit.space(canvas);
+    view.show(kit.model({ block: kit.box([1, 1, 1], "red") }));
+    const twoFrames = (done: () => void) =>
+      requestAnimationFrame(() => requestAnimationFrame(done));
+    await new Promise<void>(twoFrames);
+
+    canvas.style.width = "100px";
+    // This observer runs after the view's own, in the same frame.
+    return new Promise<number>((done) => {
+      let calls = 0;
+      new ResizeObserver(() => {
+        if (canvas.clientWidth !== 100 || calls++) return;
+        const gl = canvas.getContext("webgl2")!;
+        const pixel = new Uint8Array(4);
+        gl.readPixels(50, 100, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        done(pixel[3]);
+      }).observe(canvas);
+    });
+  });
+  expect(alpha).toBe(255);
+  await page.close();
+});
 
 test("a view plays a clip to its last pose and holds it", async () => {
   const page = await open();

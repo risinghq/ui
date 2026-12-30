@@ -1,14 +1,48 @@
 ---
-import Base from "../../layouts/Base.astro";
-import "@risinghq/ui/theme/space.css";
+import Base from "../../layouts/Base.astro"
+import "@fontsource-variable/geist"
+import "@risinghq/ui/theme/space.css"
 ---
-<Base title="Ship 24 · Interactive badge" context="app" example>
-  <main class="ui-space-stage">
-    <canvas aria-label="Vercel Ship 24 badge. Drag and release to swing, or press Space to replay the drop." tabindex="0"></canvas>
-    <p role="status">Loading badge…</p>
-    <a href="https://vercel.com/blog/building-an-interactive-3d-event-badge-with-react-three-fiber">Model and strap by Vercel</a>
+<Base title="Event badge · 3D model" context="app" example>
+  <main class="ui-space-view">
+    <header>
+      <strong>Event badge</strong>
+    </header>
+
+    <section>
+      <canvas tabindex="0" aria-label="3D event badge on a strap. Drag and release it to swing, or press Space to drop it again."></canvas>
+      <form autocomplete="off">
+        <h1>Make a badge</h1>
+        <label>Name <input name="name" value="Ines Duarte" maxlength="40" /></label>
+        <label>Event <input name="event" value="Paper &amp; Light 2027" maxlength="32" /></label>
+        <label>Artwork
+          <select name="artwork">
+            <option value="petals">Petals, drawn from the name</option>
+            <option value="ripples">Ripples, drawn from the name</option>
+            <option value="halftone">Halftone, drawn from the name</option>
+            <option value="image">Your own image</option>
+          </select>
+        </label>
+        <label id="upload" hidden>Image <input id="file" type="file" accept="image/*" /></label>
+        <fieldset>
+          <label>Card colour <input name="card" type="color" value="#f4b3c2" /></label>
+          <label>Print colour <input name="print" type="color" value="#17392e" /></label>
+        </fieldset>
+        <p role="status"></p>
+      </form>
+    </section>
+
+    <nav aria-label="Badge controls">
+      <button id="save" disabled>Download GLB</button>
+      <button id="drop" disabled>Drop again</button>
+    </nav>
+
+    <footer>
+      <span>Drag the badge and let go</span>
+      <span>Made with @risinghq/ui/space</span>
+    </footer>
   </main>
   <script>
-    import "../../badge.ts"
+    import "../../badge/app.ts"
   </script>
 </Base>

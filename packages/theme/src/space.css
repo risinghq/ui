@@ -1,52 +1,31 @@
-.ui-space-stage {
-  position: fixed;
-  inset: 0;
-  background: black;
-  color: white;
-  font: 14px system-ui;
-  display: grid;
-  place-items: center;
-
-  canvas {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-    cursor: grab;
-  }
-
-  canvas:active {
-    cursor: grabbing;
-  }
-
-  canvas:focus-visible {
-    outline: 2px solid white;
-    outline-offset: -3px;
-  }
-
-  a {
-    position: absolute;
-    bottom: 16px;
-    right: 16px;
-    color: white;
-    clip-path: inset(100%);
-  }
-
-  a:focus {
-    clip-path: none;
-  }
+body:has(> .ui-space-view) {
+  --space-ground: #f8f7f1;
+  --space-ink: #202722;
+  --space-quiet: #656a62;
+  --space-line: #d4d5cc;
+  --space-edge: #cccec5;
+  --space-accent: #204d39;
+  --space-on-accent: white;
+  margin: 0;
+  background: var(--space-ground);
+  color: var(--space-ink);
+  color-scheme: light;
 }
 
-body:has(> .ui-space-view) {
-  margin: 0;
-  background: #f8f7f1;
-  color: #202722;
-  color-scheme: light;
+body:has(> .ui-space-view[data-tone="dusk"]) {
+  --space-ground: #211d1a;
+  --space-ink: #f4ede3;
+  --space-quiet: #b3a89b;
+  --space-line: #3d3631;
+  --space-edge: #5c524a;
+  --space-accent: #f0c58a;
+  --space-on-accent: #211d1a;
+  color-scheme: dark;
 }
 
 .ui-space-view {
   font:
-    15px/1.4 "Geist",
+    15px/1.4 "Geist Variable",
     Arial,
     sans-serif;
   padding: 0 4vw;
@@ -71,7 +50,7 @@ body:has(> .ui-space-view) {
   }
 
   header {
-    border-bottom: 1px solid #d4d5cc;
+    border-bottom: 1px solid var(--space-line);
     font-size: 19px;
     letter-spacing: -0.04em;
   }
@@ -79,7 +58,7 @@ body:has(> .ui-space-view) {
   header span,
   footer,
   p {
-    color: #656a62;
+    color: var(--space-quiet);
   }
 
   section {
@@ -131,7 +110,7 @@ body:has(> .ui-space-view) {
 
   button,
   select {
-    border: 1px solid #cccec5;
+    border: 1px solid var(--space-edge);
     border-radius: 24px;
     background: transparent;
     padding: 10px 16px;
@@ -147,9 +126,20 @@ body:has(> .ui-space-view) {
 
   button:hover,
   button:first-child {
-    background: #204d39;
-    color: white;
-    border-color: #204d39;
+    background: var(--space-accent);
+    color: var(--space-on-accent);
+    border-color: var(--space-accent);
+  }
+
+  button[aria-pressed="false"]:not(:hover) {
+    background: transparent;
+    color: inherit;
+    border-color: var(--space-edge);
+  }
+
+  canvas:focus-visible {
+    outline: 2px solid var(--space-accent);
+    outline-offset: -3px;
   }
 
   nav {
@@ -162,7 +152,7 @@ body:has(> .ui-space-view) {
   }
 
   footer {
-    border-top: 1px solid #d4d5cc;
+    border-top: 1px solid var(--space-line);
     font-size: 13px;
   }
 
@@ -195,7 +185,7 @@ body:has(> .ui-space-view) {
     }
 
     canvas {
-      grid-row: 1;
+      grid-row: 1 / 2;
     }
 
     h1 {
@@ -213,5 +203,101 @@ body:has(> .ui-space-view) {
       justify-content: center;
       font-size: 12px;
     }
+  }
+}
+
+/* With a form, the model has the whole view and the form lies over its empty side. */
+.ui-space-view:has(form) {
+  --space-field: #8b8f86;
+
+  canvas {
+    left: 0;
+    width: 100%;
+  }
+
+  form {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: min(33%, 340px);
+    display: grid;
+    gap: 20px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 3.6vw, 52px);
+    margin: 0 0 4px;
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  label[hidden] {
+    display: none;
+  }
+
+  input,
+  select {
+    font: inherit;
+    font-size: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--space-field);
+    border-radius: 8px;
+    background: white;
+    color: inherit;
+  }
+
+  input[type="file"] {
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+
+  input[type="color"] {
+    padding: 4px;
+    cursor: pointer;
+  }
+
+  :is(input, select, button):focus-visible {
+    outline: 2px solid var(--space-accent);
+    outline-offset: 2px;
+  }
+
+  fieldset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  [role="status"]:empty {
+    display: none;
+  }
+
+  @container (width < 760px) {
+    section {
+      grid-template-rows: 54dvh auto;
+    }
+
+    form {
+      position: static;
+      translate: none;
+      grid-row: 2;
+      width: 100%;
+      padding: 8px 0 12px;
+    }
+  }
+
+  @media (width < 826px) {
+    height: auto;
+    min-height: 100dvh;
   }
 }

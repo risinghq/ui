@@ -1,0 +1,41 @@
+---
+import Base from "../../layouts/Base.astro"
+import "@fontsource-variable/geist"
+import "@risinghq/ui/theme/space.css"
+---
+<Base title="Desk lamp · 3D model" context="app" example>
+  <main class="ui-space-view" data-tone="dusk">
+    <header>
+      <strong>Desk lamp</strong>
+      <select aria-label="Paint colour" disabled>
+        <option value="#c23b22">Signal red</option>
+        <option value="#2f6b57">Bottle green</option>
+        <option value="#e0a52e">Mustard</option>
+        <option value="#e9e4d8">Chalk</option>
+      </select>
+    </header>
+
+    <section>
+      <canvas tabindex="0" aria-label="3D desk lamp. Drag its head or use the arrow keys to bend it."></canvas>
+      <article>
+        <h1>Bend the lamp</h1>
+        <p role="status">Drag the head and both arms follow. Built from turned, swept and cut parts, at real size.</p>
+      </article>
+    </section>
+
+    <nav aria-label="Lamp controls">
+      <button id="power" aria-pressed="false" disabled>Light</button>
+      <button id="nod" disabled>Nod</button>
+      <button id="reset" disabled>Reset</button>
+      <button id="save" disabled>Download GLB</button>
+    </nav>
+
+    <footer>
+      <span>Drag the head to bend · Drag elsewhere to orbit · Scroll to zoom</span>
+      <span>Made with @risinghq/ui/space</span>
+    </footer>
+  </main>
+  <script>
+    import "../../lamp/app.ts"
+  </script>
+</Base>

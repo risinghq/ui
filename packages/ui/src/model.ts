@@ -11,6 +11,7 @@ import {
   SRGBColorSpace,
   Vector2,
   Vector3,
+  type BufferGeometry,
   type Camera,
   type ColorRepresentation,
   type Object3D,
@@ -22,19 +23,19 @@ import type { Position } from "./space.ts";
 /** Children use local coordinates. The keys stay available for posing, and name the parts in a GLB file. */
 export function model<T extends Record<string, Object3D>>(parts: T) {
   const group = Object.assign(new Group(), { parts });
-  for (const [name, part] of Object.entries(parts)) part.name ||= name;
+  for (const [name, child] of Object.entries(parts)) child.name ||= name;
   group.add(...Object.values(parts));
   return group;
 }
 
 export function place<T extends Object3D>(
-  part: T,
+  object: T,
   at: Position,
   rotation: Position = [0, 0, 0],
 ) {
-  part.position.set(...at);
-  part.rotation.set(...rotation);
-  return part;
+  object.position.set(...at);
+  object.rotation.set(...rotation);
+  return object;
 }
 
 export function box<T extends Material>(
@@ -55,10 +56,20 @@ export function box(
   const geometry = radius
     ? new RoundedBoxGeometry(...size, 3, radius)
     : new BoxGeometry(...size);
-  return new Mesh(
+  return part(
     geometry,
     color instanceof Material ? color : new MeshLambertMaterial({ color }),
   );
+}
+
+/** One solid of a model. It casts and takes shadows where the lighting has them. */
+export function part<G extends BufferGeometry, M extends Material>(
+  geometry: G,
+  material: M,
+) {
+  const mesh = new Mesh(geometry, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
 }
 
 /** A canvas label occupies the positive z face. Redraw it by setting texture.needsUpdate. */
@@ -74,7 +85,7 @@ export function label(size: [number, number], canvas: HTMLCanvasElement) {
 export function drag(
   canvas: HTMLCanvasElement,
   camera: Camera,
-  part: Object3D,
+  object: Object3D,
   change: (position: Vector3) => void,
   end: () => void,
 ) {
@@ -97,12 +108,12 @@ export function drag(
   function down(event: PointerEvent) {
     if (active !== undefined || event.button !== 0) return;
     aim(event);
-    const hit = ray.intersectObject(part)[0];
+    const hit = ray.intersectObject(object)[0];
     if (!hit) return;
 
     camera.getWorldDirection(plane.normal);
     plane.setFromNormalAndCoplanarPoint(plane.normal, hit.point);
-    part.getWorldPosition(offset).sub(hit.point);
+    object.getWorldPosition(offset).sub(hit.point);
     active = event.pointerId;
     canvas.setPointerCapture(active);
     event.stopImmediatePropagation();
@@ -113,7 +124,7 @@ export function drag(
     aim(event);
     if (!ray.ray.intersectPlane(plane, point)) return;
     point.add(offset);
-    part.parent?.worldToLocal(point);
+    object.parent?.worldToLocal(point);
     change(point);
   }
 
