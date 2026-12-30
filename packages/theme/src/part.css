@@ -90,7 +90,6 @@
 
       /* A finger gets 44px. The parts listed draw their own ::after. */
       button[data-slot]:where(:not([data-bare])):not(
-          [data-slot="select-trigger"],
           [data-slot="combobox-trigger"],
           [data-slot="navigation-menu-trigger"],
           [data-slot="accordion-trigger"],

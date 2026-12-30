@@ -11,7 +11,8 @@ export type Held<T, Reported> = {
   report: (next: Reported) => void;
 };
 
-type TextElement = HTMLInputElement | HTMLTextAreaElement;
+/** A select holds text too: the value of the option it shows. */
+type TextElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 function onEdit(
   el: HTMLElement,

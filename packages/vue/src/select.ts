@@ -1,92 +1,129 @@
-// A labelled @ui-sdk select drawn from a list of options, painted by the
-// theme's sheets.
+// The browser's own select with a label, drawn from a list of options.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
-import "@risinghq/ui/theme/separator.css";
 import "@risinghq/ui/theme/select.css";
+import { holdText, showText } from "@risinghq/ui/held";
 import {
-  Select as Base,
-  SelectContent,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-  type ListData,
-  type ListGroup,
-  type ListItem,
-} from "@ui-sdk/vue/select";
-import { h } from "vue";
+  hasEmptyOption,
+  isGroup,
+  isSeparator,
+  toOption,
+  type Option,
+  type OptionEntry,
+} from "@risinghq/ui/options";
+import {
+  h,
+  mergeProps,
+  onMounted,
+  onUnmounted,
+  onUpdated,
+  shallowRef,
+  type SelectHTMLAttributes,
+} from "vue";
 
-import { component } from "./component.ts";
-import { splitFrame, type FrameProps } from "./field.ts";
-import { Check, Chevron } from "./icons.ts";
+import { component, stateful } from "./component.ts";
+import { FormField, splitFrame, useControl, type FrameProps } from "./field.ts";
 import { entryKeys } from "./list-keys.ts";
-import { sdkFrame } from "./sdk-frame.ts";
+import { splitValue, VALUE_PROPS, type ValueProps } from "./state.ts";
 
-export type SelectProps = FrameProps & {
+type Picked = Omit<
+  ValueProps<string | null>,
+  "onValueChange" | "onUpdate:value" | "onUpdate:modelValue"
+> & {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
-  options: ListData;
-  value?: string | null;
-  defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  options: readonly OptionEntry[];
+  onValueChange?: (value: string) => void;
+  "onUpdate:value"?: (value: string) => void;
+  "onUpdate:modelValue"?: (value: string) => void;
+  /** What it says until a value is picked. */
   placeholder?: string;
-  required?: boolean;
-  /** Names the trigger when the field has no visible label. */
-  "aria-label"?: string;
 };
 
-type Entry = ListData[number];
+export type SelectProps = FrameProps &
+  Picked &
+  Omit<
+    SelectHTMLAttributes,
+    keyof FrameProps | keyof Picked | "multiple" | "disabled"
+  >;
 
-const toItem = (option: ListItem | string): ListItem =>
-  typeof option === "string" ? { value: option, label: option } : option;
-
-function renderOption(entry: ListItem | string, key?: string) {
-  const item = toItem(entry);
+function choice(option: Option | string, first?: string | null) {
+  const { value, label, disabled } = toOption(option);
+  // `^selected` writes the attribute, the option a form's reset returns to.
+  const selected = value === first ? "" : undefined;
   return h(
-    SelectItem,
-    { key: key ?? item.value, value: item.value, disabled: item.disabled },
-    () => [
-      h(SelectItemText, () => item.label),
-      h(SelectItemIndicator, () => [h(Check)]),
-    ],
+    "option",
+    { key: value, value, disabled, "^selected": selected },
+    label,
   );
 }
 
-const group = (entry: ListGroup, key: string) =>
-  h(SelectGroup, { key }, () => [
-    h(SelectGroupLabel, () => entry.label),
-    ...entry.items.map((item) => renderOption(item)),
-  ]);
-
-function row(entry: Entry, key: string) {
-  if (typeof entry === "string" || !("type" in entry))
-    return renderOption(entry, key);
-  return entry.type === "group"
-    ? group(entry, key)
-    : h(SelectSeparator, { key });
+function row(entry: OptionEntry, key: string, first?: string | null) {
+  if (isSeparator(entry)) return h("hr", { key });
+  if (!isGroup(entry)) return choice(entry, first);
+  const options = entry.items.map((option) => choice(option, first));
+  return h("optgroup", { key, label: entry.label }, options);
 }
+
+type ControlOwnProps = Omit<SelectProps, keyof FrameProps>;
+
+const Control = stateful<ControlOwnProps>(
+  "SelectControl",
+  (props) => {
+    const control = useControl();
+    const read = () =>
+      splitValue(props() as ControlOwnProps & ValueProps<string | null>);
+    const element = shallowRef<HTMLSelectElement>();
+    const show = () => showText(element.value!, read().given);
+
+    let release = () => {};
+    onMounted(() => {
+      release = holdText(element.value!, {
+        held: () => read().given,
+        report: (value) => read().report(value),
+      });
+      show();
+    });
+    onUpdated(show);
+    onUnmounted(() => release());
+
+    return () => {
+      const { given, initial, rest } = read();
+      const { options, placeholder, ...attributes } = rest;
+      const keys = entryKeys(options);
+      const first = given ?? initial;
+      return h("div", { "data-slot": "select" }, [
+        h(
+          "select",
+          mergeProps({ "data-slot": "input", ...attributes } as never, {
+            ...control(attributes as never),
+            ref: element,
+          }),
+          [
+            hasEmptyOption(options)
+              ? null
+              : h(
+                  "option",
+                  { key: "placeholder:", value: "", hidden: true },
+                  placeholder,
+                ),
+            ...options.map((entry, index) => row(entry, keys[index]!, first)),
+          ],
+        ),
+      ]);
+    };
+  },
+  ["disabled", "required"],
+  [...VALUE_PROPS, "options", "placeholder"],
+);
 
 export const Select = component<SelectProps>(
   (props) => {
-    const { frame: f, control } = splitFrame(props);
-    const { options, "aria-label": ariaLabel, ...select } = control;
-    const keys = entryKeys(options);
-    return sdkFrame(
-      f,
-      h(Base, { ...select, items: options, disabled: f.disabled }, () => [
-        h(SelectTrigger, { "aria-label": ariaLabel }, () => [
-          h(SelectValue),
-          h(Chevron),
-        ]),
-        h(SelectContent, () => options.map((entry, i) => row(entry, keys[i]!))),
-      ]),
+    const { frame, control } = splitFrame(props);
+    return h(FormField, { ...frame, id: props.id }, () =>
+      h(Control, control as never),
     );
   },
-  ["disabled"],
+  ["disabled", "required"],
 );

@@ -63,7 +63,7 @@ function App() {
             description="A digest of what came in and what is due."
             for="notify-summary"
           >
-            <div data-slot="native-select">
+            <div data-slot="select">
               <select data-slot="input" id="notify-summary" name="summary">
                 <option>Weekly</option>
                 <option>Daily</option>

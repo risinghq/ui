@@ -122,11 +122,6 @@
       );
     }
 
-    [data-slot="field"] [data-slot="select-trigger"] {
-      width: 100%;
-      min-width: 0;
-    }
-
     :is([data-slot="input-clear"]) {
       font: inherit;
       flex-shrink: 0;
