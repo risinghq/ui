@@ -11,6 +11,7 @@
   } from "@ui-sdk/svelte/pagination";
 
   import { withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { PaginationProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
@@ -27,10 +28,12 @@
       tell: () => tellPage,
     },
   });
+
+  const words = useWords();
 </script>
 
 <Base
-  aria-label={partProps.label ?? "Pages"}
+  aria-label={partProps.label ?? words.pages}
   pageCount={partProps.pageCount}
   page={partProps.page}
   defaultPage={partProps.defaultPage}
@@ -39,14 +42,14 @@
   class={partProps.class}
   ><PaginationList
     >{#snippet children(state)}<PaginationItem
-        ><PaginationPrevious aria-label="Previous page"
+        ><PaginationPrevious aria-label={words.previousPage}
         ></PaginationPrevious></PaginationItem
       >{#each state.items as item}<PaginationItem
           >{#if typeof item === "number"}<PaginationLink page={item}
             ></PaginationLink>{:else}<PaginationEllipsis>…</PaginationEllipsis
             >{/if}</PaginationItem
         >{/each}<PaginationItem
-        ><PaginationNext aria-label="Next page"
+        ><PaginationNext aria-label={words.nextPage}
         ></PaginationNext></PaginationItem
       >{/snippet}</PaginationList
   ></Base

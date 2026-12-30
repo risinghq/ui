@@ -14,6 +14,7 @@ import {
 import { useMemo, useState, type ReactNode } from "react";
 
 import { Checkbox } from "./checkbox.tsx";
+import { useWords } from "./words.tsx";
 
 export type Column<Row> = {
   key: keyof Row & string;
@@ -82,6 +83,7 @@ export function DataTable<Row>({
   empty,
   variant,
 }: DataTableProps<Row>) {
+  const words = useWords();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
   const [page, setPage] = useState(1);
@@ -154,8 +156,12 @@ export function DataTable<Row>({
   const total = matches.length;
   const range =
     total === 0
-      ? `0 ${label.toLowerCase()}`
-      : `${(current - 1) * pageSize + 1}–${Math.min(current * pageSize, total)} of ${total}`;
+      ? words.noRows(label)
+      : words.range(
+          (current - 1) * pageSize + 1,
+          Math.min(current * pageSize, total),
+          total,
+        );
 
   return (
     <div data-slot="data-table">
@@ -164,8 +170,8 @@ export function DataTable<Row>({
           {search ? (
             <Input
               type="search"
-              placeholder={searchPlaceholder ?? "Search"}
-              aria-label={searchPlaceholder ?? `Search ${label}`}
+              placeholder={searchPlaceholder ?? words.search}
+              aria-label={searchPlaceholder ?? words.searchIn(label)}
               value={query}
               onValueChange={(value: string) => {
                 setQuery(value);
@@ -177,7 +183,9 @@ export function DataTable<Row>({
           <div className="ui-toolbar-end">
             {selected.size > 0 ? (
               <>
-                <span data-slot="table-count">{selected.size} selected</span>
+                <span data-slot="table-count">
+                  {words.selected(selected.size)}
+                </span>
                 {actions?.([...selected], clear)}
               </>
             ) : null}
@@ -191,7 +199,7 @@ export function DataTable<Row>({
               {selectable ? (
                 <th data-slot="table-select">
                   <Checkbox
-                    aria-label="Select this page"
+                    aria-label={words.selectPage}
                     checked={allChecked}
                     disabled={visible.length === 0}
                     onCheckedChange={(on) =>
@@ -231,7 +239,7 @@ export function DataTable<Row>({
             {visible.length === 0 ? (
               <tr>
                 <td colSpan={span} data-slot="table-empty">
-                  {empty?.(query) ?? "Nothing to show."}
+                  {empty?.(query) ?? words.nothingToShow}
                 </td>
               </tr>
             ) : (
@@ -245,7 +253,7 @@ export function DataTable<Row>({
                     {selectable ? (
                       <td data-slot="table-select">
                         <Checkbox
-                          aria-label={`Select ${id}`}
+                          aria-label={words.selectRow(id)}
                           checked={selected.has(id)}
                           onCheckedChange={(on) => toggle([id], on === true)}
                         />
@@ -281,7 +289,7 @@ export function DataTable<Row>({
         {pageCount > 1 ? (
           <div className="ui-toolbar-end">
             <Pagination
-              aria-label={`${label} pages`}
+              aria-label={words.pagesOf(label)}
               pageCount={pageCount}
               page={current}
               onPageChange={setPage}
@@ -290,7 +298,7 @@ export function DataTable<Row>({
                 {(state) => (
                   <>
                     <PaginationItem>
-                      <PaginationPrevious aria-label="Previous page" />
+                      <PaginationPrevious aria-label={words.previousPage} />
                     </PaginationItem>
                     {state.items.map((item, i) => (
                       <PaginationItem
@@ -304,7 +312,7 @@ export function DataTable<Row>({
                       </PaginationItem>
                     ))}
                     <PaginationItem>
-                      <PaginationNext aria-label="Next page" />
+                      <PaginationNext aria-label={words.nextPage} />
                     </PaginationItem>
                   </>
                 )}

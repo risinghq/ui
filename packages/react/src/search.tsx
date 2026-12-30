@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 
 import { CommandRows } from "./command.tsx";
 import { Magnifier } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type SearchProps = {
   /** Commands and groups; a command's value is the URL it opens. */
@@ -39,13 +40,15 @@ const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   !!target.closest("input, textarea, select, [contenteditable]");
 
-export function Search({
-  items,
-  emptyItems,
-  label = "Search",
-  placeholder,
-  trigger = "field",
-}: SearchProps) {
+export function Search(props: SearchProps) {
+  const words = useWords();
+  const {
+    items,
+    emptyItems,
+    label = words.search,
+    placeholder,
+    trigger = "field",
+  } = props;
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -87,7 +90,7 @@ export function Search({
           }}
         >
           <CommandInput aria-label={label} placeholder={placeholder ?? label} />
-          <CommandEmpty>No results</CommandEmpty>
+          <CommandEmpty>{words.noResults}</CommandEmpty>
           <CommandList>
             {(state) => <CommandRows items={state.items} />}
           </CommandList>

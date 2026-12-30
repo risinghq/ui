@@ -10,6 +10,7 @@ import {
 import { omit, type ComponentProps } from "solid-js";
 
 import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+import { useWords } from "./words.tsx";
 
 export type PasswordFieldProps = FrameProps &
   Omit<
@@ -20,12 +21,13 @@ export type PasswordFieldProps = FrameProps &
   };
 
 export function PasswordField(props: PasswordFieldProps) {
+  const words = useWords();
   const rest = omit(props, ...FRAME_KEYS, "placeholder");
   return (
     <FormField {...props}>
       <PasswordInput {...rest} name={props.name} disabled={props.disabled}>
         <PasswordInputControl placeholder={props.placeholder} />
-        <PasswordInputToggle />
+        <PasswordInputToggle aria-label={words.showPassword} />
       </PasswordInput>
     </FormField>
   );

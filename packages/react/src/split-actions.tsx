@@ -6,6 +6,8 @@ import { splitActions } from "@risinghq/ui/split-actions";
 import "@risinghq/ui/theme/split-actions.css";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type SplitActionsOption = {
   value: string;
   label: string;
@@ -33,13 +35,9 @@ export type SplitActionsProps = {
   className?: string;
 };
 
-export function SplitActions({
-  label,
-  actions,
-  onSelect,
-  backLabel = "Back",
-  className,
-}: SplitActionsProps) {
+export function SplitActions(props: SplitActionsProps) {
+  const words = useWords();
+  const { label, actions, onSelect, backLabel = words.back, className } = props;
   const root = useRef<HTMLSpanElement>(null);
   const work = useRef({ onSelect });
 

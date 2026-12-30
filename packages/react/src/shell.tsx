@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { cx } from "./cx.ts";
+import { useWords } from "./words.tsx";
 
 function MenuIcon() {
   return (
@@ -46,12 +47,10 @@ export function AppShell({ frame, className, ...rest }: AppShellProps) {
 }
 
 /** The first element of a page: a link past the header to `<main id="main">`.
- * It shows only while it holds focus. Children replace its English label. */
-export function SkipLink({
-  className,
-  children = "Skip to content",
-  ...rest
-}: ComponentProps<"a">) {
+ * It shows only while it holds focus. Children replace its label. */
+export function SkipLink(props: ComponentProps<"a">) {
+  const words = useWords();
+  const { className, children = words.skipToContent, ...rest } = props;
   return (
     <a href="#main" {...rest} className={cx("ui-skip-link", className)}>
       {children}
@@ -85,10 +84,11 @@ export type SidebarProps = ComponentProps<"nav"> & {
 };
 
 export function Sidebar({ className, resizable, ...rest }: SidebarProps) {
+  const words = useWords();
   return (
     <>
       <nav
-        aria-label="Main"
+        aria-label={words.main}
         {...rest}
         className={cx("ui-app-sidebar", className)}
       />
@@ -98,7 +98,7 @@ export function Sidebar({ className, resizable, ...rest }: SidebarProps) {
           role="separator"
           tabIndex={0}
           aria-orientation="vertical"
-          aria-label="Resize sidebar"
+          aria-label={words.resizeSidebar}
         />
       ) : null}
     </>
@@ -150,9 +150,10 @@ export function SidebarLink({
 /** The phone's bottom tabs: three to five TabBarLinks, last inside AppShell.
  * They show under 48rem only. */
 export function TabBar({ className, ...rest }: ComponentProps<"nav">) {
+  const words = useWords();
   return (
     <nav
-      aria-label="Tabs"
+      aria-label={words.tabs}
       {...rest}
       className={cx("ui-app-tabbar", className)}
     />
@@ -180,13 +181,14 @@ export function TabBarLink({
 
 /** Folds the sidebar to its rail and back, from 48rem. */
 export function CollapseButton(props: ComponentProps<"button">) {
+  const words = useWords();
   return (
     <button
       data-slot="button"
       data-variant="ghost"
       data-size="sm"
       type="button"
-      aria-label="Collapse sidebar"
+      aria-label={words.collapseSidebar}
       {...props}
       data-nav-collapse=""
     >
@@ -206,11 +208,12 @@ export function CollapseButton(props: ComponentProps<"button">) {
 
 /** Opens the sidebar or the site links as a sheet, below 48rem. */
 export function MenuButton(props: ComponentProps<"button">) {
+  const words = useWords();
   return (
     <button
       type="button"
       aria-expanded="false"
-      aria-label="Menu"
+      aria-label={words.menu}
       {...props}
       data-nav-toggle=""
     >
@@ -269,6 +272,7 @@ export function Panel({
   foldable,
   ...rest
 }: PanelProps) {
+  const words = useWords();
   const close = useEffectEvent(() => onClose?.());
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -284,10 +288,10 @@ export function Panel({
         role="separator"
         tabIndex={0}
         aria-orientation="vertical"
-        aria-label="Resize panel"
+        aria-label={words.resizePanel}
       />
       <aside
-        aria-label="Details"
+        aria-label={words.details}
         {...rest}
         className={cx("ui-app-panel", className)}
         data-foldable={foldable ? "" : undefined}
@@ -300,7 +304,7 @@ export function Panel({
             data-variant="ghost"
             data-size="sm"
             data-panel-toggle={foldable ? "" : undefined}
-            aria-label="Close panel"
+            aria-label={words.closePanel}
             onClick={() => onClose?.()}
           >
             <svg

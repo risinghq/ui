@@ -17,6 +17,8 @@ import {
   useContext,
 } from "solid-js";
 
+import { useWords } from "../words.tsx";
+
 export type FadeCarouselOptions = {
   /** How many slides there are. */
   count: number;
@@ -184,6 +186,7 @@ export function FadeCarouselSlides(props: DivProps): JSX.Element {
 export function FadeCarouselItem(
   props: { page: number } & DivProps,
 ): JSX.Element {
+  const words = useWords();
   const fade = useContext(FadeContext);
   const active = () => props.page === fade.page();
   return (
@@ -192,7 +195,7 @@ export function FadeCarouselItem(
       data-slot="carousel-item"
       role="group"
       aria-roledescription="slide"
-      aria-label={`${props.page} of ${fade.count()}`}
+      aria-label={words.place(props.page, fade.count())}
       aria-hidden={active() ? undefined : "true"}
       inert={!active()}
       data-active={on(active())}

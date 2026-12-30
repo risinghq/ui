@@ -9,8 +9,10 @@
 
   import { createSignal, onSettled } from "../part.ts";
   import { Select } from "../select.ts";
+  import { useWords } from "../words.ts";
   import { capital } from "./shared.ts";
 
+  const words = useWords();
   const [theme, set] = createSignal<Theme>("rising");
   onSettled(() => {
     set(getTheme());
@@ -19,7 +21,7 @@
 
 <Select
   class="ui-prefs-select"
-  aria-label="Theme"
+  aria-label={words.theme}
   options={THEMES.map((t) => ({ value: t, label: capital(t) }))}
   value={theme()}
   onValueChange={(value) => {

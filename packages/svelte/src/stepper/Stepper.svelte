@@ -24,6 +24,7 @@
     ref,
     withBound,
   } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { StepperProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
@@ -42,6 +43,7 @@
     },
   });
 
+  const words = useWords();
   const rest = omit(
     partProps,
     "steps",
@@ -78,7 +80,7 @@
 </script>
 
 {#snippet nextButton()}<StepperNext data-variant="primary"
-    >{partProps.labels?.next ?? "Next"}</StepperNext
+    >{partProps.labels?.next ?? words.next}</StepperNext
   >{/snippet}<StepperRoot
   {...rest}
   aria-label={partProps.label}
@@ -107,7 +109,7 @@
         value={step.value}>{@render draw(step.content)}</StepperPanel
       >{/if}{/each}
   <div data-slot="stepper-actions">
-    <StepperPrevious>{partProps.labels?.previous ?? "Back"}</StepperPrevious
+    <StepperPrevious>{partProps.labels?.previous ?? words.back}</StepperPrevious
     >{#if last()}{#if partProps.finish != null}{@render draw(
           partProps.finish,
         )}{:else}{@render nextButton()}{/if}{:else}{@render nextButton()}{/if}

@@ -4,6 +4,7 @@
 
   import { draw } from "../Draw.svelte";
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Arrow from "./Arrow.svelte";
   import type { SendButtonProps } from "./shared.ts";
   import Tick from "./Tick.svelte";
@@ -13,14 +14,15 @@
 
   const props: SendButtonProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
-    label: props.label ?? "Send",
-    busyLabel: props.busyLabel ?? "Sending",
-    undoLabel: props.undoLabel ?? "Undo",
-    undoneLabel: props.undoneLabel ?? "Not sent",
-    doneLabel: props.doneLabel ?? "Sent",
-    failedLabel: props.failedLabel ?? "Failed",
+    label: props.label ?? words.send,
+    busyLabel: props.busyLabel ?? words.sending,
+    undoLabel: props.undoLabel ?? words.undo,
+    undoneLabel: props.undoneLabel ?? words.notSent,
+    doneLabel: props.doneLabel ?? words.sent,
+    failedLabel: props.failedLabel ?? words.failed,
     delay: props.delay ?? 5,
     onSend: props.onSend,
     onUndo: props.onUndo,

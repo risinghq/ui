@@ -15,6 +15,7 @@ import {
 import { h } from "vue";
 
 import { component, type Child } from "./component.ts";
+import { useWords } from "./words.ts";
 
 export {
   CarouselContent,
@@ -62,7 +63,7 @@ export type CarouselProps = {
 const dots = (label: string, slides: Slide[]) =>
   h(
     CarouselIndicatorGroup,
-    { "aria-label": `Choose a slide in ${label}` },
+    { "aria-label": useWords().chooseSlide(label) },
     () =>
       slides.map((slide, i) =>
         h(CarouselIndicator, {
@@ -76,7 +77,9 @@ const dots = (label: string, slides: Slide[]) =>
 export const Carousel = component<CarouselProps>(
   ({ label, slides, previous, next, indicators = true, ...options }) =>
     h(CarouselRoot, { "aria-label": label, ...options }, () => [
-      h(CarouselPrevious, { "aria-label": "Previous slide" }, () => [previous]),
+      h(CarouselPrevious, { "aria-label": useWords().previousSlide }, () => [
+        previous,
+      ]),
       h(CarouselViewport, () => [
         h(CarouselContent, () =>
           slides.map((slide) =>
@@ -84,7 +87,7 @@ export const Carousel = component<CarouselProps>(
           ),
         ),
       ]),
-      h(CarouselNext, { "aria-label": "Next slide" }, () => [next]),
+      h(CarouselNext, { "aria-label": useWords().nextSlide }, () => [next]),
       indicators ? dots(label, slides) : null,
     ]),
   ["loop", "playing", "defaultPlaying", "indicators"],

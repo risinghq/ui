@@ -23,6 +23,7 @@ import {
 import { For, Show, createMemo, createSignal, omit } from "solid-js";
 
 import { Chevron } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 /** A span: `value`, `label`, `start`, `duration` and `children`. */
 export type Span = WaterfallDataItem;
@@ -55,6 +56,7 @@ export type WaterfallProps = Own &
   Omit<ComponentProps<typeof WaterfallRoot>, keyof Own | "children">;
 
 export function Waterfall(props: WaterfallProps) {
+  const words = useWords();
   const rest = omit(
     props,
     "items",
@@ -85,7 +87,9 @@ export function Waterfall(props: WaterfallProps) {
       }}
     >
       <WaterfallHeaderRow>
-        <WaterfallColumnHeader>{props.heading ?? "Name"}</WaterfallColumnHeader>
+        <WaterfallColumnHeader>
+          {props.heading ?? words.name}
+        </WaterfallColumnHeader>
         <For each={props.columns}>
           {(column) => (
             <WaterfallColumnHeader>{column.label}</WaterfallColumnHeader>

@@ -5,6 +5,7 @@ poster under reduced motion or save-data until the reader presses play.
 -->
 <script lang="ts">
   import { css } from "../part.ts";
+  import { useWords } from "../words.ts";
   import { VideoRoot, VideoClip, VideoToggle } from "./parts.ts";
   import Pause from "./Pause.svelte";
   import Play from "./Play.svelte";
@@ -13,12 +14,14 @@ poster under reduced motion or save-data until the reader presses play.
   import "@risinghq/ui/theme/media.css";
 
   const props: VideoProps = $props();
+
+  const words = useWords();
 </script>
 
 <VideoRoot class={props.class} style={css(props.style)}
   ><VideoClip src={props.src} poster={props.poster}
   ></VideoClip>{#if props.toggle ?? true}<VideoToggle
-      aria-label={props.label ?? "Pause video"}
+      aria-label={props.label ?? words.pauseVideo}
       ><Pause></Pause><Play></Play></VideoToggle
     >{/if}</VideoRoot
 >

@@ -4,6 +4,8 @@
 import "@risinghq/ui/theme/listen-button.css";
 import { type CSSProperties, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type ListenButtonProps = {
   /** Whether it listens now. */
   listening: boolean;
@@ -21,15 +23,17 @@ export type ListenButtonProps = {
 
 const DASHES = Array.from({ length: 8 }, (_, index) => index);
 
-export function ListenButton({
-  listening,
-  onListeningChange,
-  label = "Listen",
-  icon,
-  stopIcon,
-  disabled,
-  className,
-}: ListenButtonProps) {
+export function ListenButton(props: ListenButtonProps) {
+  const words = useWords();
+  const {
+    listening,
+    onListeningChange,
+    label = words.listen,
+    icon,
+    stopIcon,
+    disabled,
+    className,
+  } = props;
   return (
     <button
       type="button"

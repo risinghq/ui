@@ -6,6 +6,7 @@ import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, createSignal, omit } from "solid-js";
 
 import { Icon, type IconNode } from "./icon.tsx";
+import { useWords } from "./words.tsx";
 
 type Attrs<E> = JSX.HTMLAttributes<E>;
 
@@ -135,11 +136,12 @@ export function Skeleton(props: Attrs<HTMLSpanElement>) {
 }
 
 export function Spinner(props: Attrs<HTMLSpanElement> & { label?: string }) {
+  const words = useWords();
   const rest = omit(props, "label");
   return (
     <span
       role="status"
-      aria-label={props.label ?? "Loading"}
+      aria-label={props.label ?? words.loading}
       {...rest}
       data-slot="spinner"
     />
@@ -160,6 +162,7 @@ export type SnippetProps = Attrs<HTMLDivElement> & { code: string };
 
 /** A shell command with a button that copies it. */
 export function Snippet(props: SnippetProps) {
+  const words = useWords();
   const rest = omit(props, "code");
   // The time of the last copy; a reset only clears the copy that scheduled it,
   // so a second click keeps the label for its own full interval.
@@ -180,7 +183,7 @@ export function Snippet(props: SnippetProps) {
         data-size="sm"
         onClick={copy}
       >
-        {copied() ? "Copied" : "Copy"}
+        {copied() ? words.copied : words.copy}
       </button>
     </div>
   );
@@ -209,9 +212,10 @@ export type Crumb = { label: JSX.Element; href: string };
 export function Breadcrumbs(
   props: Attrs<HTMLElement> & { items: readonly Crumb[] },
 ) {
+  const words = useWords();
   const rest = omit(props, "items");
   return (
-    <nav aria-label="Breadcrumb" {...rest} data-slot="breadcrumbs">
+    <nav aria-label={words.breadcrumb} {...rest} data-slot="breadcrumbs">
       <ol>
         <For each={props.items}>
           {(item, i) => (

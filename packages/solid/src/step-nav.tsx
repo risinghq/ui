@@ -8,6 +8,8 @@ import "@risinghq/ui/theme/step-nav.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, For } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type StepNavProps = {
   /** How many steps there are. */
   count: number;
@@ -33,16 +35,15 @@ export type StepNavProps = {
 const LEFT = "M14.5 5 8 12l6.5 7";
 const RIGHT = "M9.5 5 16 12l-6.5 7";
 
-const stepOf = (step: number, count: number) => `Step ${step} of ${count}`;
-
 export function StepNav(props: StepNavProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   createEffect(root, (el) => (el ? stepNav(el) : undefined));
-  const startLabel = () => props.startLabel ?? "Start";
-  const nextLabel = () => props.nextLabel ?? "Next";
-  const finishLabel = () => props.finishLabel ?? "Finish";
-  const backLabel = () => props.backLabel ?? "Back";
-  const stepLabel = () => props.stepLabel ?? stepOf;
+  const startLabel = () => props.startLabel ?? words.start;
+  const nextLabel = () => props.nextLabel ?? words.next;
+  const finishLabel = () => props.finishLabel ?? words.finish;
+  const backLabel = () => props.backLabel ?? words.back;
+  const stepLabel = () => props.stepLabel ?? words.step;
   const isLast = () => props.step === props.count - 1;
   const current = () =>
     props.step === null ? startLabel() : isLast() ? finishLabel() : nextLabel();

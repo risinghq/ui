@@ -19,6 +19,8 @@ import {
 
 import "@risinghq/ui/theme/progress-icon-button.css";
 
+import { useWords } from "./words.ts";
+
 export type ProgressIconButtonProps = {
   /** Names the button, such as "Download". */
   label: string;
@@ -58,13 +60,14 @@ export const ProgressIconButton = part<ProgressIconButtonProps>(
     booleans: ["indeterminate", "disabled"],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const work = createMemo(() => ({
       action: props.action,
       onError: props.onError,
       busyLabel: props.busyLabel,
-      doneLabel: props.doneLabel ?? "Done",
-      failedLabel: props.failedLabel ?? "Failed",
+      doneLabel: props.doneLabel ?? words.done,
+      failedLabel: props.failedLabel ?? words.failed,
       indeterminate: props.indeterminate,
     }));
     createEffect(root, (el) => (el ? progressIconButton(el, work) : undefined));

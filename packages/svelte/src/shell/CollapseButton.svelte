@@ -6,8 +6,11 @@ Folds the sidebar to its rail and back, from 48rem.
   import type { HTMLButtonAttributes } from "svelte/elements";
 
   import { omit } from "../part.ts";
+  import { useWords } from "../words.ts";
 
   const props: HTMLButtonAttributes = $props();
+
+  const words = useWords();
 </script>
 
 <button
@@ -15,7 +18,7 @@ Folds the sidebar to its rail and back, from 48rem.
   data-variant="ghost"
   data-size="sm"
   type="button"
-  aria-label="Collapse sidebar"
+  aria-label={words.collapseSidebar}
   {...omit(props, "children")}
   data-nav-collapse=""
   ><svg

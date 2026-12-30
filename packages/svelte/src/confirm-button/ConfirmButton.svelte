@@ -11,6 +11,7 @@
     ref,
     withBound,
   } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ConfirmButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/confirm-button.css";
@@ -28,6 +29,7 @@
     },
   });
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const options = createMemo(() => partProps.options);
   const [picked, setPicked] = createSignal<string>();
@@ -39,16 +41,16 @@
       options()[0]?.value ??
       "",
   );
-  const doneLabel = () => partProps.doneLabel ?? "Done";
+  const doneLabel = () => partProps.doneLabel ?? words.done;
   const work = createMemo(() => {
     const { action } = partProps;
     const value = chosen();
     return {
       action: () => action(value),
       onError: partProps.onError,
-      busyLabel: partProps.busyLabel ?? "Working",
+      busyLabel: partProps.busyLabel ?? words.working,
       doneLabel: doneLabel(),
-      failedLabel: partProps.failedLabel ?? "Failed",
+      failedLabel: partProps.failedLabel ?? words.failed,
     };
   });
   createEffect(root, (el) => (el ? confirmButton(el, work) : undefined));

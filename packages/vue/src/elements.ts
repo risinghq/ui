@@ -12,6 +12,7 @@ import {
   type Child,
 } from "./component.ts";
 import { Icon, type IconNode } from "./icon.ts";
+import { useWords } from "./words.ts";
 
 export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
 
@@ -115,7 +116,7 @@ export const Skeleton = component<Attrs>((props) =>
 );
 
 export const Spinner = component<Attrs & { label?: string }>(
-  ({ label = "Loading", ...rest }) =>
+  ({ label = useWords().loading, ...rest }) =>
     h("span", {
       role: "status",
       "aria-label": label,
@@ -140,6 +141,7 @@ export type SnippetProps = Attrs & { code: string };
 
 /** A shell command with a button that copies it. */
 export const Snippet = stateful<SnippetProps>("Snippet", (props) => {
+  const words = useWords();
   const copied = ref(false);
   // The time of the last copy; a reset only clears the copy that scheduled it,
   // so a second click keeps the label for its own full interval.
@@ -166,7 +168,7 @@ export const Snippet = stateful<SnippetProps>("Snippet", (props) => {
           "data-size": "sm",
           onClick: copy,
         },
-        copied.value ? "Copied" : "Copy",
+        copied.value ? words.copied : words.copy,
       ),
     ]);
   };
@@ -190,7 +192,11 @@ export const Breadcrumbs = component<Attrs & { items: readonly Crumb[] }>(
   ({ items, ...rest }) =>
     h(
       "nav",
-      { "aria-label": "Breadcrumb", ...rest, "data-slot": "breadcrumbs" },
+      {
+        "aria-label": useWords().breadcrumb,
+        ...rest,
+        "data-slot": "breadcrumbs",
+      },
       [
         h(
           "ol",
@@ -227,7 +233,7 @@ export type PointListProps = Attrs & {
   columns?: 1 | 2 | 3 | 4;
   /** A border round each point, or a rule between the columns. */
   frame?: "none" | "card" | "rule";
-  /** Counts the points and puts each number beside its words. */
+  /** Counts the points and puts each number beside its useWords(). */
   numbered?: boolean;
   level?: 2 | 3 | 4;
 };

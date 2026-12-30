@@ -4,10 +4,12 @@ A shell command with a button that copies it.
 -->
 <script lang="ts">
   import { omit, createSignal } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { SnippetProps } from "./shared.ts";
 
   const props: SnippetProps = $props();
 
+  const words = useWords();
   const rest = omit(props, "code");
   // The time of the last copy; a reset only clears the copy that scheduled it,
   // so a second click keeps the label for its own full interval.
@@ -26,6 +28,6 @@ A shell command with a button that copies it.
     data-slot="button"
     data-variant="ghost"
     data-size="sm"
-    onclick={copy}>{copied() ? "Copied" : "Copy"}</button
+    onclick={copy}>{copied() ? words.copied : words.copy}</button
   >
 </div>

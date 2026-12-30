@@ -6,6 +6,8 @@ import { titleBar } from "@risinghq/ui/title-bar";
 import "@risinghq/ui/theme/title-bar.css";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type TitleBarAction = {
   value: string;
   /** Names the button, which shows only its icon. */
@@ -32,17 +34,19 @@ export type TitleBarProps = {
   className?: string;
 };
 
-export function TitleBar({
-  title,
-  detail,
-  picture,
-  actions,
-  onSelect,
-  onBack,
-  backLabel = "Back",
-  moreLabel = "Actions",
-  className,
-}: TitleBarProps) {
+export function TitleBar(props: TitleBarProps) {
+  const words = useWords();
+  const {
+    title,
+    detail,
+    picture,
+    actions,
+    onSelect,
+    onBack,
+    backLabel = words.back,
+    moreLabel = words.actions,
+    className,
+  } = props;
   const root = useRef<HTMLDivElement>(null);
   const work = useRef({ onSelect });
   const values = actions.map((action) => action.value).join("\n");

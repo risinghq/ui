@@ -32,6 +32,7 @@ export type {
   Series,
   Values,
 } from "@risinghq/ui/chart";
+import { useWords } from "./words.tsx";
 
 /** A fraction as a custom property value, short enough to read in markup. */
 const f = (n: number) => String(Math.round(n * 1e4) / 1e4);
@@ -70,6 +71,7 @@ function Chart({
   area,
   ...rest
 }: LineChartProps & { kind: "line" | "bar" }) {
+  const words = useWords();
   const input = useMemo<ChartInput>(
     () => ({
       labels,
@@ -97,7 +99,7 @@ function Chart({
     (a, b) => Number(b.context) - Number(a.context),
   );
   const ends = (line?.lines ?? []).filter((l) => l.end);
-  const name = label ?? (typeof title === "string" ? title : "Chart");
+  const name = label ?? (typeof title === "string" ? title : words.chart);
   const legend =
     kind === "bar" && series.length > 1
       ? (bar?.bars ?? []).filter((b) => b.index === 0)

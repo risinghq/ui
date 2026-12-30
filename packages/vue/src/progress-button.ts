@@ -18,6 +18,8 @@ import {
 
 import "@risinghq/ui/theme/progress-button.css";
 
+import { useWords } from "./words.ts";
+
 export type ProgressButtonProps = {
   /** What the button does, such as "Update". */
   label: string;
@@ -57,14 +59,15 @@ export const ProgressButton = part<ProgressButtonProps>(
     booleans: ["indeterminate", "disabled"],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const parts = createMemo(() => labelParts(props.label, props.busyLabel));
     const work = createMemo(() => ({
       action: props.action,
       onError: props.onError,
       busyLabel: props.busyLabel,
-      doneLabel: props.doneLabel ?? "Done",
-      failedLabel: props.failedLabel ?? "Failed",
+      doneLabel: props.doneLabel ?? words.done,
+      failedLabel: props.failedLabel ?? words.failed,
       indeterminate: props.indeterminate,
     }));
     createEffect(root, (el) => (el ? progressButton(el, work) : undefined));

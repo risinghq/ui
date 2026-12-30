@@ -13,15 +13,19 @@ Shows the toasts `toast()` adds. Place it once per page.
     ToastClose,
   } from "@ui-sdk/svelte/toast";
 
+  import { useWords } from "../words.ts";
+
   import "@risinghq/ui/theme/components.css";
+
+  const words = useWords();
 </script>
 
-<ToastRegion toaster={toast}
+<ToastRegion toaster={toast} aria-label={words.notifications}
   ><Toast
     ><div data-slot="toast-labels">
       <ToastTitle></ToastTitle><ToastDescription></ToastDescription>
     </div>
-    <ToastAction></ToastAction><ToastClose aria-label="Dismiss"
+    <ToastAction></ToastAction><ToastClose aria-label={words.dismiss}
     ></ToastClose></Toast
   ></ToastRegion
 >

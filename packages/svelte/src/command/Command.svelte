@@ -8,12 +8,15 @@
   } from "@ui-sdk/svelte/command";
 
   import { draw } from "../Draw.svelte";
+  import { useWords } from "../words.ts";
   import CommandRows from "./CommandRows.svelte";
   import type { CommandProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
 
   const props: CommandProps = $props();
+
+  const words = useWords();
 </script>
 
 <Base
@@ -26,7 +29,7 @@
   ></CommandInput><CommandEmpty
     >{#if props.empty != null}{@render draw(
         props.empty,
-      )}{:else}{"No command matches."}{/if}</CommandEmpty
+      )}{:else}{words.noCommand}{/if}</CommandEmpty
   ><CommandList
     >{#snippet children(state)}<CommandRows items={state.items}
       ></CommandRows>{/snippet}</CommandList

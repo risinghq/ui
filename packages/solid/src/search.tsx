@@ -22,6 +22,7 @@ import { Show, createSignal, onSettled } from "solid-js";
 
 import { CommandRows } from "./command.tsx";
 import { Magnifier } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type SearchProps = {
   /** Commands and groups; a command's value is the URL it opens. */
@@ -40,8 +41,9 @@ const typing = (target: EventTarget | null) =>
   !!target.closest("input, textarea, select, [contenteditable]");
 
 export function Search(props: SearchProps) {
+  const words = useWords();
   const [open, setOpen] = createSignal(false);
-  const label = () => props.label ?? "Search";
+  const label = () => props.label ?? words.search;
 
   onSettled(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -88,7 +90,7 @@ export function Search(props: SearchProps) {
             aria-label={label()}
             placeholder={props.placeholder ?? label()}
           />
-          <CommandEmpty>No results</CommandEmpty>
+          <CommandEmpty>{words.noResults}</CommandEmpty>
           <CommandList>
             {(state) => <CommandRows items={state.items} />}
           </CommandList>

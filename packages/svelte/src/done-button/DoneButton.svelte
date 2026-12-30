@@ -10,6 +10,7 @@
     ref,
     withBound,
   } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Back from "./Back.svelte";
   import type { DoneButtonProps } from "./shared.ts";
   import Tick from "./Tick.svelte";
@@ -29,13 +30,14 @@
     },
   });
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const [own, setOwn] = createSignal(
     untrack(() => partProps.defaultDone ?? false),
   );
-  const label = () => partProps.label ?? "Mark as done";
-  const doneLabel = () => partProps.doneLabel ?? "Done";
-  const undoLabel = () => partProps.undoLabel ?? "Undo";
+  const label = () => partProps.label ?? words.markDone;
+  const doneLabel = () => partProps.doneLabel ?? words.done;
+  const undoLabel = () => partProps.undoLabel ?? words.undo;
   const work = createMemo(() => ({
     isDone: partProps.done ?? own(),
     onChange: (isDone: boolean) => {
@@ -43,7 +45,7 @@
       partProps.onDoneChange?.(isDone);
     },
     doneLabel: doneLabel(),
-    undoneLabel: partProps.undoneLabel ?? "Not done",
+    undoneLabel: partProps.undoneLabel ?? words.notDone,
   }));
   let control: DoneButtonControl | undefined;
   createEffect(root, (el) => {

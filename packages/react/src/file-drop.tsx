@@ -16,6 +16,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { FormField, type FrameProps } from "./field.tsx";
 import { Upload } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type FileDropProps = FrameProps &
   Omit<
@@ -43,6 +44,7 @@ export function FileDrop({
   trigger,
   ...input
 }: FileDropProps) {
+  const words = useWords();
   return (
     <FormField
       {...{ label, description, error, messages, name, disabled, className }}
@@ -50,9 +52,9 @@ export function FileDrop({
       <FileInput {...input} name={name} disabled={disabled}>
         <FileInputDropzone>
           <Upload />
-          <p>{title ?? "Drop files here"}</p>
+          <p>{title ?? words.dropFiles}</p>
           {hint ? <p>{hint}</p> : null}
-          <FileInputTrigger>{trigger ?? "Browse files"}</FileInputTrigger>
+          <FileInputTrigger>{trigger ?? words.browseFiles}</FileInputTrigger>
         </FileInputDropzone>
         <FileInputList>
           <FileInputItem>
@@ -60,7 +62,9 @@ export function FileDrop({
               <>
                 <span>{state.file.name}</span>
                 <span>{formatFileSize(state.file.size)}</span>
-                <FileInputItemRemove />
+                <FileInputItemRemove
+                  aria-label={words.removeFile(state.file.name)}
+                />
               </>
             )}
           </FileInputItem>

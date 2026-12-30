@@ -10,10 +10,12 @@
 
   import { draw } from "../Draw.svelte";
   import { omit, createMemo, createSignal } from "../part.ts";
+  import { useWords } from "../words.ts";
   import { OWN, f, flag, type LineChartProps } from "./shared.ts";
 
   const props: LineChartProps & { kind: "line" | "bar" } = $props();
 
+  const words = useWords();
   const rest = omit(props, ...OWN);
   const line = createMemo(() =>
     props.kind === "line" ? lineChart(props) : undefined,
@@ -29,7 +31,8 @@
     );
   const ends = () => (line()?.lines ?? []).filter((l) => l.end);
   const name = () =>
-    props.label ?? (typeof props.title === "string" ? props.title : "Chart");
+    props.label ??
+    (typeof props.title === "string" ? props.title : words.chart);
 
   const [active, setActive] = createSignal<number>();
   const read = createMemo(() => {

@@ -8,6 +8,7 @@ import { contents } from "@risinghq/ui/contents";
 
 import "@risinghq/ui/theme/components.css";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
+import { useWords } from "./words.ts";
 
 export type ContentsItem = {
   /** The section's anchor, such as "#pricing". */
@@ -28,7 +29,8 @@ export const Contents = part<ContentsProps>(
   "Contents",
   { props: ["items", "label"], booleans: [] },
   (props) => {
-    const label = () => props.label ?? "On this page";
+    const words = useWords();
+    const label = () => props.label ?? words.onThisPage;
     const [nav, setNav] = createSignal<HTMLElement>();
     // contents() reads the links once, so it starts again when they change.
     createEffect(

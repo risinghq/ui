@@ -6,6 +6,8 @@ import { doneButton, type DoneButtonControl } from "@risinghq/ui/done-button";
 import "@risinghq/ui/theme/done-button.css";
 import { useEffect, useRef, useState } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type DoneButtonProps = {
   done?: boolean;
   /** What it is at the start. Defaults to false. */
@@ -23,17 +25,19 @@ export type DoneButtonProps = {
   className?: string;
 };
 
-export function DoneButton({
-  done,
-  defaultDone = false,
-  onDoneChange,
-  label = "Mark as done",
-  doneLabel = "Done",
-  undoLabel = "Undo",
-  undoneLabel = "Not done",
-  disabled,
-  className,
-}: DoneButtonProps) {
+export function DoneButton(props: DoneButtonProps) {
+  const words = useWords();
+  const {
+    done,
+    defaultDone = false,
+    onDoneChange,
+    label = words.markDone,
+    doneLabel = words.done,
+    undoLabel = words.undo,
+    undoneLabel = words.notDone,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const control = useRef<DoneButtonControl>(null);
   const [own, setOwn] = useState(defaultDone);

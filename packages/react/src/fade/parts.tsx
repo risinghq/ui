@@ -17,6 +17,8 @@ import {
   type ComponentProps,
 } from "react";
 
+import { useWords } from "../words.tsx";
+
 export type FadeCarouselOptions = {
   /** How many slides there are. */
   count: number;
@@ -176,6 +178,7 @@ export function FadeCarouselItem({
   page,
   ...props
 }: { page: number } & ComponentProps<"div">) {
+  const words = useWords();
   const fade = useFade();
   const active = page === fade.page;
   return (
@@ -184,7 +187,7 @@ export function FadeCarouselItem({
       data-slot="carousel-item"
       role="group"
       aria-roledescription="slide"
-      aria-label={`${page} of ${fade.count}`}
+      aria-label={words.place(page, fade.count)}
       aria-hidden={active ? undefined : true}
       inert={!active}
       data-active={on(active)}

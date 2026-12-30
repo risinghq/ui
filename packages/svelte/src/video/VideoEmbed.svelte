@@ -6,6 +6,7 @@ A poster and a play button that load the third-party player on click.
   import { embed } from "@risinghq/ui/video";
 
   import { createSignal, createEffect, css, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Play from "./Play.svelte";
   import type { VideoEmbedProps } from "./shared.ts";
 
@@ -13,6 +14,7 @@ A poster and a play button that load the third-party player on click.
 
   const props: VideoEmbedProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   // embed() reads src once, so a new source re-attaches it.
   createEffect(
@@ -32,6 +34,6 @@ A poster and a play button that load the third-party player on click.
   <img src={props.poster} alt="" loading="lazy" decoding="async" /><button
     type="button"
     data-slot="video-embed-play"
-    aria-label={`Play ${props.title}`}><Play></Play></button
+    aria-label={words.play(props.title)}><Play></Play></button
   >
 </div>

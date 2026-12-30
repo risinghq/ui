@@ -13,6 +13,8 @@ import {
 } from "@ui-sdk/solid/pagination";
 import { For } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type PaginationProps = {
   pageCount: number;
   page?: number;
@@ -26,9 +28,10 @@ export type PaginationProps = {
 };
 
 export function Pagination(props: PaginationProps) {
+  const words = useWords();
   return (
     <Base
-      aria-label={props.label ?? "Pages"}
+      aria-label={props.label ?? words.pages}
       pageCount={props.pageCount}
       page={props.page}
       defaultPage={props.defaultPage}
@@ -40,7 +43,7 @@ export function Pagination(props: PaginationProps) {
         {(state) => (
           <>
             <PaginationItem>
-              <PaginationPrevious aria-label="Previous page" />
+              <PaginationPrevious aria-label={words.previousPage} />
             </PaginationItem>
             <For each={state.items}>
               {(item) => (
@@ -54,7 +57,7 @@ export function Pagination(props: PaginationProps) {
               )}
             </For>
             <PaginationItem>
-              <PaginationNext aria-label="Next page" />
+              <PaginationNext aria-label={words.nextPage} />
             </PaginationItem>
           </>
         )}

@@ -13,6 +13,7 @@
 
   import { draw } from "../Draw.svelte";
   import { withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { CarouselProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
@@ -36,6 +37,8 @@
       tell: () => tellPlaying,
     },
   });
+
+  const words = useWords();
 </script>
 
 <CarouselRoot
@@ -49,7 +52,7 @@
   onPlayingChange={(playing) => partProps.onPlayingChange?.(playing)}
   interval={partProps.interval}
   class={partProps.class}
-  ><CarouselPrevious aria-label="Previous slide"
+  ><CarouselPrevious aria-label={words.previousSlide}
     >{@render draw(partProps.previous)}</CarouselPrevious
   ><CarouselViewport
     ><CarouselContent
@@ -57,10 +60,10 @@
           >{@render draw(slide.content)}</CarouselItem
         >{/each}</CarouselContent
     ></CarouselViewport
-  ><CarouselNext aria-label="Next slide"
+  ><CarouselNext aria-label={words.nextSlide}
     >{@render draw(partProps.next)}</CarouselNext
   >{#if partProps.indicators ?? true}<CarouselIndicatorGroup
-      aria-label={`Choose a slide in ${partProps.label}`}
+      aria-label={words.chooseSlide(partProps.label)}
       >{#each partProps.slides as slide, i (slide)}<CarouselIndicator
           page={i + 1}
           aria-label={slide.label}

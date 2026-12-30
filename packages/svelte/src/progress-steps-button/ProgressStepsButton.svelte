@@ -3,16 +3,18 @@
   import { progressStepsButton } from "@risinghq/ui/progress-steps-button";
 
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ProgressStepsButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/progress-steps-button.css";
 
   const props: ProgressStepsButtonProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     steps: props.steps,
-    failedLabel: props.failedLabel ?? "Failed",
+    failedLabel: props.failedLabel ?? words.failed,
     onError: props.onError,
     onStep: props.onStep,
   }));

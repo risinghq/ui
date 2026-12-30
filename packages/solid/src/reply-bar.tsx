@@ -7,6 +7,8 @@ import "@risinghq/ui/theme/reply-bar.css";
 import type { JSX } from "@solidjs/web";
 import { Show, createEffect, createMemo, createSignal } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type ReplyBarProps = {
   /** Names the first tool and the field, such as "Write a reply". */
   label: string;
@@ -34,15 +36,16 @@ export type ReplyBarProps = {
 };
 
 export function ReplyBar(props: ReplyBarProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const tools = createMemo(() => props.children);
   const end = createMemo(() => props.end);
   const work = createMemo(() => ({
     action: props.action,
     onError: props.onError,
-    busyLabel: props.busyLabel ?? "Sending",
-    doneLabel: props.doneLabel ?? "Sent",
-    failedLabel: props.failedLabel ?? "Not sent",
+    busyLabel: props.busyLabel ?? words.sending,
+    doneLabel: props.doneLabel ?? words.sent,
+    failedLabel: props.failedLabel ?? words.notSent,
   }));
   createEffect(root, (el) => (el ? replyBar(el, work) : undefined));
 
@@ -73,7 +76,7 @@ export function ReplyBar(props: ReplyBarProps): JSX.Element {
           <button
             type="submit"
             data-slot="reply-bar-send"
-            aria-label={props.sendLabel ?? "Send"}
+            aria-label={props.sendLabel ?? words.send}
           >
             <Plane />
           </button>

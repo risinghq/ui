@@ -17,6 +17,7 @@ import { Show, omit, type ComponentProps } from "solid-js";
 
 import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
 import { Upload } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type FileDropProps = FrameProps &
   Omit<
@@ -32,17 +33,20 @@ export type FileDropProps = FrameProps &
   };
 
 export function FileDrop(props: FileDropProps) {
+  const words = useWords();
   const rest = omit(props, ...FRAME_KEYS, "title", "hint", "trigger");
   return (
     <FormField {...props}>
       <FileInput {...rest} name={props.name} disabled={props.disabled}>
         <FileInputDropzone>
           <Upload />
-          <p>{props.title ?? "Drop files here"}</p>
+          <p>{props.title ?? words.dropFiles}</p>
           <Show when={props.hint}>
             <p>{props.hint}</p>
           </Show>
-          <FileInputTrigger>{props.trigger ?? "Browse files"}</FileInputTrigger>
+          <FileInputTrigger>
+            {props.trigger ?? words.browseFiles}
+          </FileInputTrigger>
         </FileInputDropzone>
         <FileInputList>
           <FileInputItem>
@@ -50,7 +54,9 @@ export function FileDrop(props: FileDropProps) {
               <>
                 <span>{state.file.name}</span>
                 <span>{formatFileSize(state.file.size)}</span>
-                <FileInputItemRemove />
+                <FileInputItemRemove
+                  aria-label={words.removeFile(state.file.name)}
+                />
               </>
             )}
           </FileInputItem>

@@ -18,15 +18,16 @@ import {
   type DatePickerValue,
 } from "@ui-sdk/vue/date-picker";
 
-import { component, type PropsOf } from "./component.ts";
+import { type PropsOf } from "./component.ts";
 
 import "@risinghq/ui/theme/components.css";
 import { createSignal, elementRef, h, omit, onSettled, part } from "./part.ts";
 import { FRAME_KEYS, FormField, type FrameProps } from "./sdk-frame.ts";
+import { useWords } from "./words.ts";
 
-/** Names a screen reader speaks. Pass them on a page that is not in English. */
+/** Names a screen reader speaks, in place of the WordsProvider's. */
 export type DateLabels = {
-  /** The calendar button. "Choose date" by default. */
+  /** The calendar button. */
   open?: string;
   previous?: string;
   next?: string;
@@ -62,26 +63,51 @@ export type DateFieldProps = SharedProps & {
   presets?: { label: string; value: string }[];
 };
 
-export const DateField = component<DateFieldProps>((props) => {
-  const rest = () => omit(props, ...FRAME_KEYS, ...PART_KEYS);
-  return h(FormField, { ...props }, () => [
-    h(
-      DatePicker,
-      { ...(rest() as Picker), name: props.name, disabled: props.disabled },
-      () => [
-        h(DatePickerInput, { placeholder: props.placeholder }),
-        h(DatePickerTrigger, { ...named(props.labels?.open) }),
-        h(DatePickerContent, null, () => [
-          h(Months, {
-            count: props.months ?? 1,
-            labels: props.labels,
-            presets: props.presets,
-          }),
-        ]),
-      ],
-    ),
-  ]);
-});
+export const DateField = part<DateFieldProps>(
+  "DateField",
+  {
+    props: [
+      "labels",
+      "value",
+      "defaultValue",
+      "onValueChange",
+      "placeholder",
+      "presets",
+      "label",
+      "description",
+      "error",
+      "messages",
+      "name",
+      "disabled",
+      "months",
+    ],
+    booleans: [],
+  },
+  (props) => {
+    const words = useWords();
+    const rest = () => omit(props, ...FRAME_KEYS, ...PART_KEYS);
+    return () =>
+      h(FormField, { ...omit(props) }, () => [
+        h(
+          DatePicker,
+          { ...(rest() as Picker), name: props.name, disabled: props.disabled },
+          () => [
+            h(DatePickerInput, { placeholder: props.placeholder }),
+            h(DatePickerTrigger, {
+              "aria-label": props.labels?.open ?? words.chooseDate,
+            }),
+            h(DatePickerContent, { "aria-label": words.chooseDate }, () => [
+              h(Months, {
+                count: props.months ?? 1,
+                labels: props.labels,
+                presets: props.presets,
+              }),
+            ]),
+          ],
+        ),
+      ]);
+  },
+);
 
 export type DateRange = [start: string, end: string];
 
@@ -98,7 +124,7 @@ export type DateRangeFieldProps = SharedProps & {
   labels?: DateLabels & {
     /** The first input. The field's label by default. */
     start?: string;
-    /** The second input. "End date" by default. */
+    /** The second input. */
     end?: string;
   };
 };
@@ -124,6 +150,7 @@ export const DateRangeField = part<DateRangeFieldProps>(
     booleans: [],
   },
   (props) => {
+    const words = useWords();
     const rest = () => omit(props, ...FRAME_KEYS, ...PART_KEYS, "months");
     const [narrow, setNarrow] = createSignal(false);
     onSettled(() => {
@@ -154,48 +181,65 @@ export const DateRangeField = part<DateRangeFieldProps>(
               h(DatePickerInput, {
                 end: true,
                 placeholder: props.placeholder?.end,
-                "aria-label": props.labels?.end ?? "End date",
+                "aria-label": props.labels?.end ?? words.endDate,
               }),
-              h(DatePickerTrigger, { ...named(props.labels?.open) }),
-            ]),
-            h(DatePickerContent, { anchor: row() }, () => [
-              h(Months, {
-                count: months(),
-                labels: props.labels,
-                presets: props.presets,
+              h(DatePickerTrigger, {
+                "aria-label": props.labels?.open ?? words.chooseDates,
               }),
             ]),
+            h(
+              DatePickerContent,
+              { anchor: row(), "aria-label": words.chooseDates },
+              () => [
+                h(Months, {
+                  count: months(),
+                  labels: props.labels,
+                  presets: props.presets,
+                }),
+              ],
+            ),
           ],
         ),
       ]);
   },
 );
 
-const Months = component<{
+const Months = part<{
   count: number;
   labels?: DateLabels;
   presets?: { label: string; value: DatePickerValue }[];
-}>((props) => {
-  return [
-    h("div", null, [
-      h(CalendarPrevious, { ...named(props.labels?.previous) }),
-      h(CalendarHeading, null),
-      h(CalendarNext, { ...named(props.labels?.next) }),
-    ]),
-    h("div", { "data-slot": "date-months" }, [
-      Array.from({ length: props.count }, (_, offset) =>
-        h(CalendarGrid, { offset }),
-      ),
-    ]),
-    props.presets?.length
-      ? h("div", { "data-slot": "date-presets" }, [
-          props.presets?.map((preset) =>
-            h(DatePickerPreset, { value: preset.value }, () => [preset.label]),
-          ),
-        ])
-      : null,
-  ];
-});
+}>(
+  "Months",
+  { props: ["count", "labels", "presets"], booleans: [] },
+  (props) => {
+    const words = useWords();
+    return () => [
+      h("div", null, [
+        h(CalendarPrevious, {
+          "aria-label": props.labels?.previous ?? words.previousMonth,
+        }),
+        h(CalendarHeading, null),
+        h(CalendarNext, {
+          "aria-label": props.labels?.next ?? words.nextMonth,
+        }),
+      ]),
+      h("div", { "data-slot": "date-months" }, [
+        Array.from({ length: props.count }, (_, offset) =>
+          h(CalendarGrid, { offset }),
+        ),
+      ]),
+      props.presets?.length
+        ? h("div", { "data-slot": "date-presets" }, [
+            props.presets?.map((preset) =>
+              h(DatePickerPreset, { value: preset.value }, () => [
+                preset.label,
+              ]),
+            ),
+          ])
+        : null,
+    ];
+  },
+);
 
 // An undefined aria-label would replace the part's own name.
 const named = (label?: string) => (label ? { "aria-label": label } : {});

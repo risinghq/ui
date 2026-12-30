@@ -14,10 +14,12 @@ import {
   type InputProps,
 } from "./field.ts";
 import { VALUE_PROPS } from "./state.ts";
+import { useWords } from "./words.ts";
 
 const PasswordInput = stateful<InputProps>(
   "PasswordInput",
   (props) => {
+    const words = useWords();
     const control = useControl();
     const ownId = useId();
     const isVisible = shallowRef(false);
@@ -58,7 +60,7 @@ const PasswordInput = stateful<InputProps>(
           "data-slot": "password-input-toggle",
           ref: toggle,
           type: "button",
-          "aria-label": "Show password",
+          "aria-label": words.showPassword,
           "aria-pressed": isVisible.value,
           "aria-controls": id,
           "data-visible": isVisible.value ? "" : undefined,

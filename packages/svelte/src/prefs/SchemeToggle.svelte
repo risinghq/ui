@@ -5,7 +5,11 @@ Switches between light and dark. The icon is the scheme it switches to.
 <script lang="ts">
   import { toggleScheme, centreOf } from "@risinghq/ui/theme/prefs";
 
+  import { useWords } from "../words.ts";
+
   const props: { label?: string } = $props();
+
+  const words = useWords();
 </script>
 
 <button
@@ -14,7 +18,7 @@ Switches between light and dark. The icon is the scheme it switches to.
   data-size="sm"
   data-scheme-toggle=""
   type="button"
-  aria-label={props.label ?? "Toggle colour scheme"}
+  aria-label={props.label ?? words.toggleScheme}
   onclick={(event) => toggleScheme(centreOf(event.currentTarget))}
   ><svg
     viewBox="0 0 16 16"

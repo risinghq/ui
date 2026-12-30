@@ -8,6 +8,7 @@ length and the speed. Buttons inside seek it.
 
   import { draw } from "../Draw.svelte";
   import { createSignal, createEffect, css, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Pause from "./Pause.svelte";
   import Play from "./Play.svelte";
   import type { AudioProps } from "./shared.ts";
@@ -16,6 +17,7 @@ length and the speed. Buttons inside seek it.
 
   const props: AudioProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   createEffect(root, (el) => (el ? player(el) : undefined));
 </script>
@@ -32,7 +34,7 @@ length and the speed. Buttons inside seek it.
       type="button"
       data-slot="audio-play"
       aria-pressed="false"
-      aria-label={`Play ${props.title}`}><Play></Play><Pause></Pause></button
+      aria-label={words.play(props.title)}><Play></Play><Pause></Pause></button
     ><span data-slot="audio-time">0:00</span><input
       type="range"
       data-slot="audio-seek"
@@ -40,11 +42,11 @@ length and the speed. Buttons inside seek it.
       max={props.seconds}
       step="1"
       value="0"
-      aria-label={`Seek ${props.title}`}
+      aria-label={words.seek(props.title)}
     /><span data-slot="audio-length">{clock(props.seconds)}</span><button
       type="button"
       data-slot="audio-rate"
-      aria-label="Speed">1×</button
+      aria-label={words.speed}>1×</button
     >
   </div>
   {@render draw(props.children)}

@@ -3,6 +3,7 @@
   import { titleBar } from "@risinghq/ui/title-bar";
 
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Line from "./Line.svelte";
   import type { TitleBarProps } from "./shared.ts";
 
@@ -10,6 +11,7 @@
 
   const props: TitleBarProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({ onSelect: props.onSelect }));
   createEffect(
@@ -25,7 +27,7 @@
   >{#if props.onBack}<button
       type="button"
       data-slot="title-bar-back"
-      aria-label={props.backLabel ?? "Back"}
+      aria-label={props.backLabel ?? words.back}
       onclick={() => props.onBack?.()}><Line d="m15 5-7 7 7 7"></Line></button
     >{/if}
   <div data-slot="title-bar-subject">
@@ -47,7 +49,7 @@
     >{/each}<button
     type="button"
     data-slot="title-bar-more"
-    aria-label={props.moreLabel ?? "Actions"}
+    aria-label={props.moreLabel ?? words.actions}
     aria-expanded="false"
     ><Line d="M5 12h.01M12 12h.01M19 12h.01"></Line><Line
       d="m6 6 12 12M18 6 6 18"

@@ -9,7 +9,7 @@
   "chart": 2311,
   "audio": 1094,
   "video": 987,
-  "video-player": 2580,
+  "video-player": 2593,
   "cycle": 955,
   "marquee": 587,
   "board": 17752,
@@ -59,9 +59,9 @@
   "ink": 7127,
   "modal": 2412,
   "popup": 1071,
-  "toast": 3968,
-  "svelte-dialog": 64195,
-  "svelte-form": 75469,
-  "vue-dialog": 21536,
-  "vue-form": 25421
+  "toast": 5097,
+  "svelte-dialog": 65417,
+  "svelte-form": 76863,
+  "vue-dialog": 22708,
+  "vue-form": 26513
 }

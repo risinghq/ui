@@ -4,19 +4,21 @@
 
   import { draw } from "../Draw.svelte";
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ProgressIconButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/progress-icon-button.css";
 
   const props: ProgressIconButtonProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     action: props.action,
     onError: props.onError,
     busyLabel: props.busyLabel,
-    doneLabel: props.doneLabel ?? "Done",
-    failedLabel: props.failedLabel ?? "Failed",
+    doneLabel: props.doneLabel ?? words.done,
+    failedLabel: props.failedLabel ?? words.failed,
     indeterminate: props.indeterminate,
   }));
   createEffect(root, (el) => (el ? progressIconButton(el, work) : undefined));

@@ -4,6 +4,7 @@ import "@risinghq/ui/theme/media.css";
 import { useCallback, type CSSProperties } from "react";
 
 import { VideoClip, VideoRoot, VideoToggle } from "./video/parts.tsx";
+import { useWords } from "./words.tsx";
 
 export { VideoClip, VideoRoot, VideoToggle };
 
@@ -57,11 +58,12 @@ export function Video({
   className,
   style,
 }: VideoProps) {
+  const words = useWords();
   return (
     <VideoRoot className={className} style={style}>
       <VideoClip src={src} poster={poster} />
       {toggle && (
-        <VideoToggle aria-label={label ?? "Pause video"}>
+        <VideoToggle aria-label={label ?? words.pauseVideo}>
           <Pause />
           <Play />
         </VideoToggle>
@@ -88,6 +90,7 @@ export function VideoEmbed({
   className,
   style,
 }: VideoEmbedProps) {
+  const words = useWords();
   const attach = useCallback(
     (el: HTMLDivElement | null) => (el ? embed(el) : undefined),
     [],
@@ -107,7 +110,7 @@ export function VideoEmbed({
       <button
         type="button"
         data-slot="video-embed-play"
-        aria-label={`Play ${title}`}
+        aria-label={words.play(title)}
       >
         <Play />
       </button>

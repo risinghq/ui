@@ -7,6 +7,8 @@ import { confirmSplitButton } from "@risinghq/ui/confirm-split-button";
 import "@risinghq/ui/theme/confirm-split-button.css";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type ConfirmSplitButtonProps = {
   /** Names the round button, such as "Delete the draft". */
   label: string;
@@ -32,20 +34,22 @@ export type ConfirmSplitButtonProps = {
   className?: string;
 };
 
-export function ConfirmSplitButton({
-  label,
-  icon,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
-  busyLabel = "Working",
-  doneLabel = "Done",
-  failedLabel = "Failed",
-  action,
-  onError,
-  onCancel,
-  disabled,
-  className,
-}: ConfirmSplitButtonProps) {
+export function ConfirmSplitButton(props: ConfirmSplitButtonProps) {
+  const words = useWords();
+  const {
+    label,
+    icon,
+    confirmLabel = words.confirm,
+    cancelLabel = words.cancel,
+    busyLabel = words.working,
+    doneLabel = words.done,
+    failedLabel = words.failed,
+    action,
+    onError,
+    onCancel,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = { action, onError, onCancel, busyLabel, doneLabel, failedLabel };
   const work = useRef(now);

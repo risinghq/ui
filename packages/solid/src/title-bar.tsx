@@ -7,6 +7,8 @@ import "@risinghq/ui/theme/title-bar.css";
 import type { JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type TitleBarAction = {
   value: string;
   /** Names the button, which shows only its icon. */
@@ -34,6 +36,7 @@ export type TitleBarProps = {
 };
 
 export function TitleBar(props: TitleBarProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({ onSelect: props.onSelect }));
   createEffect(
@@ -51,7 +54,7 @@ export function TitleBar(props: TitleBarProps): JSX.Element {
         <button
           type="button"
           data-slot="title-bar-back"
-          aria-label={props.backLabel ?? "Back"}
+          aria-label={props.backLabel ?? words.back}
           onClick={() => props.onBack?.()}
         >
           <Line d="m15 5-7 7 7 7" />
@@ -85,7 +88,7 @@ export function TitleBar(props: TitleBarProps): JSX.Element {
       <button
         type="button"
         data-slot="title-bar-more"
-        aria-label={props.moreLabel ?? "Actions"}
+        aria-label={props.moreLabel ?? words.actions}
         aria-expanded="false"
       >
         <Line d="M5 12h.01M12 12h.01M19 12h.01" />

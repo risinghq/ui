@@ -7,6 +7,8 @@ import { progressCancelButton } from "@risinghq/ui/progress-cancel-button";
 import "@risinghq/ui/theme/progress-cancel-button.css";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type ProgressCancelButtonProps = {
   label: string;
   /** While the work runs, such as "Updating". Defaults to "Working". */
@@ -40,21 +42,23 @@ export type ProgressCancelButtonProps = {
   className?: string;
 };
 
-export function ProgressCancelButton({
-  label,
-  busyLabel = "Working",
-  doneLabel = "Done",
-  cancelLabel = "Cancel",
-  cancelledLabel = "Cancelled",
-  failedLabel = "Failed",
-  icon,
-  action,
-  onCancel,
-  onError,
-  indeterminate,
-  disabled,
-  className,
-}: ProgressCancelButtonProps) {
+export function ProgressCancelButton(props: ProgressCancelButtonProps) {
+  const words = useWords();
+  const {
+    label,
+    busyLabel = words.working,
+    doneLabel = words.done,
+    cancelLabel = words.cancel,
+    cancelledLabel = words.cancelled,
+    failedLabel = words.failed,
+    icon,
+    action,
+    onCancel,
+    onError,
+    indeterminate,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = {
     label,

@@ -3,13 +3,15 @@
   import { contents } from "@risinghq/ui/contents";
 
   import { createSignal, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ContentsProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
 
   const props: ContentsProps = $props();
 
-  const label = () => props.label ?? "On this page";
+  const words = useWords();
+  const label = () => props.label ?? words.onThisPage;
   const [nav, setNav] = createSignal<HTMLElement>();
   // contents() reads the links once, so it starts again when they change.
   createEffect(

@@ -20,6 +20,3 @@ export type NotebookProps = {
 };
 
 export type Page = Snippet;
-
-export const pagesOpen = (left: number, count: number) =>
-  `Pages ${left} and ${left + 1} of ${count}`;

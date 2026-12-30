@@ -19,6 +19,8 @@ import {
 
 import "@risinghq/ui/theme/progress-cancel-button.css";
 
+import { useWords } from "./words.ts";
+
 export type ProgressCancelButtonProps = {
   label: string;
   /** While the work runs, such as "Updating". Defaults to "Working". */
@@ -70,13 +72,14 @@ export const ProgressCancelButton = part<ProgressCancelButtonProps>(
     booleans: ["indeterminate", "disabled"],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const work = createMemo(() => ({
       label: props.label,
-      busyLabel: props.busyLabel ?? "Working",
-      doneLabel: props.doneLabel ?? "Done",
-      cancelledLabel: props.cancelledLabel ?? "Cancelled",
-      failedLabel: props.failedLabel ?? "Failed",
+      busyLabel: props.busyLabel ?? words.working,
+      doneLabel: props.doneLabel ?? words.done,
+      cancelledLabel: props.cancelledLabel ?? words.cancelled,
+      failedLabel: props.failedLabel ?? words.failed,
       action: props.action,
       onCancel: props.onCancel,
       onError: props.onError,
@@ -87,7 +90,7 @@ export const ProgressCancelButton = part<ProgressCancelButtonProps>(
     );
     const busyLabel = () => work().busyLabel;
     const doneLabel = () => work().doneLabel;
-    const cancelLabel = () => props.cancelLabel ?? "Cancel";
+    const cancelLabel = () => props.cancelLabel ?? words.cancel;
 
     return () =>
       h(

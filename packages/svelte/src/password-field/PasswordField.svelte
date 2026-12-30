@@ -8,6 +8,7 @@
 
   import { FRAME_KEYS, FormField } from "../field.ts";
   import { omit, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { PasswordFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
@@ -32,13 +33,14 @@
     },
   });
 
+  const words = useWords();
   const rest = omit(partProps, ...FRAME_KEYS, "placeholder");
 </script>
 
 <FormField {...partProps}
   ><PasswordInput {...rest} name={partProps.name} disabled={partProps.disabled}
     ><PasswordInputControl placeholder={partProps.placeholder}
-    ></PasswordInputControl><PasswordInputToggle
+    ></PasswordInputControl><PasswordInputToggle aria-label={words.showPassword}
     ></PasswordInputToggle></PasswordInput
   ></FormField
 >

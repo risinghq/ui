@@ -20,6 +20,7 @@ import {
   h,
   part,
 } from "./part.ts";
+import { useWords } from "./words.ts";
 
 export type ConfirmOption = {
   value: string;
@@ -78,6 +79,7 @@ export const ConfirmButton = part<ConfirmButtonProps>(
     booleans: ["disabled"],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const options = () => props.options;
     const [picked, setPicked] = createSignal<string>();
@@ -89,16 +91,16 @@ export const ConfirmButton = part<ConfirmButtonProps>(
         options()[0]?.value ??
         "",
     );
-    const doneLabel = () => props.doneLabel ?? "Done";
+    const doneLabel = () => props.doneLabel ?? words.done;
     const work = createMemo(() => {
       const { action } = props;
       const value = chosen();
       return {
         action: () => action(value),
         onError: props.onError,
-        busyLabel: props.busyLabel ?? "Working",
+        busyLabel: props.busyLabel ?? words.working,
         doneLabel: doneLabel(),
-        failedLabel: props.failedLabel ?? "Failed",
+        failedLabel: props.failedLabel ?? words.failed,
       };
     });
     createEffect(root, (el) => (el ? confirmButton(el, work) : undefined));

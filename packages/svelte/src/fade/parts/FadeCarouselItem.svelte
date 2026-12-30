@@ -2,10 +2,12 @@
 <script lang="ts">
   import { draw } from "../../Draw.svelte";
   import { useContext, omit } from "../../part.ts";
+  import { useWords } from "../../words.ts";
   import { FadeContext, on, type DivProps } from "./shared.ts";
 
   const props: { page: number } & DivProps = $props();
 
+  const words = useWords();
   const fade = useContext(FadeContext);
   const active = () => props.page === fade.page();
 </script>
@@ -15,7 +17,7 @@
   data-slot="carousel-item"
   role="group"
   aria-roledescription="slide"
-  aria-label={`${props.page} of ${fade.count()}`}
+  aria-label={words.place(props.page, fade.count())}
   aria-hidden={active() ? undefined : "true"}
   inert={!active()}
   data-active={on(active())}

@@ -11,10 +11,11 @@ import type * as Demos from "./demos.ts";
 
 const open = useBrowser("demos.ts");
 
-/** What ui-sdk advises about a demo, pictures and tiles nobody serves, and a
- * map that has no size because the page has no stylesheet. */
+/** What ui-sdk advises about a demo, pictures and tiles nobody serves, a map
+ * that has no size because the page has no stylesheet, and the speed the
+ * graphics driver reports on a busy machine. */
 const IS_EXPECTED =
-  /^\[ui-sdk\]|^Failed to load resource|^Map cannot fit within canvas/;
+  /^\[ui-sdk\]|^Failed to load resource|^Map cannot fit within canvas|GL Driver Message/;
 
 test("each demo hydrates without a warning or an error", async () => {
   const page = await open(() => {});

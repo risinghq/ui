@@ -18,6 +18,8 @@ import {
 
 import "@risinghq/ui/theme/title-bar.css";
 
+import { useWords } from "./words.ts";
+
 export type TitleBarAction = {
   value: string;
   /** Names the button, which shows only its icon. */
@@ -60,6 +62,7 @@ export const TitleBar = part<TitleBarProps>(
     booleans: [],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const work = createMemo(() => ({ onSelect: props.onSelect }));
     createEffect(
@@ -90,7 +93,7 @@ export const TitleBar = part<TitleBarProps>(
                 {
                   type: "button",
                   "data-slot": "title-bar-back",
-                  "aria-label": props.backLabel ?? "Back",
+                  "aria-label": props.backLabel ?? words.back,
                   onClick: () => props.onBack?.(),
                 },
                 [h(Line, { d: "m15 5-7 7 7 7" })],
@@ -128,7 +131,7 @@ export const TitleBar = part<TitleBarProps>(
             {
               type: "button",
               "data-slot": "title-bar-more",
-              "aria-label": props.moreLabel ?? "Actions",
+              "aria-label": props.moreLabel ?? words.actions,
               "aria-expanded": "false",
             },
             [

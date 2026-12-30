@@ -24,6 +24,3 @@ export type StepNavProps = {
 
 export const LEFT = "M14.5 5 8 12l6.5 7";
 export const RIGHT = "M9.5 5 16 12l-6.5 7";
-
-export const stepOf = (step: number, count: number) =>
-  `Step ${step} of ${count}`;

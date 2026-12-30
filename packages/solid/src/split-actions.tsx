@@ -7,6 +7,8 @@ import "@risinghq/ui/theme/split-actions.css";
 import type { JSX } from "@solidjs/web";
 import { For, createEffect, createMemo, createSignal } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type SplitActionsOption = {
   value: string;
   label: string;
@@ -35,6 +37,7 @@ export type SplitActionsProps = {
 };
 
 export function SplitActions(props: SplitActionsProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({ onSelect: props.onSelect }));
   createEffect(root, (el) => (el ? splitActions(el, work) : undefined));
@@ -43,7 +46,7 @@ export function SplitActions(props: SplitActionsProps): JSX.Element {
     <button
       type="button"
       data-slot="split-actions-back"
-      aria-label={props.backLabel ?? "Back"}
+      aria-label={props.backLabel ?? words.back}
     >
       <Cross />
     </button>

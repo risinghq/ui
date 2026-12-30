@@ -6,6 +6,7 @@ import { h, mergeProps } from "vue";
 
 import { stateful, type Child } from "./component.ts";
 import { useHeld } from "./state.ts";
+import { useWords } from "./words.ts";
 
 const span = (from: number, to: number) =>
   Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
@@ -59,6 +60,7 @@ type Target = {
 export const Pagination = stateful<PaginationProps>(
   "Pagination",
   (props) => {
+    const words = useWords();
     const { value: held, change } = useHeld(
       () => props().page,
       props().defaultPage ?? 1,
@@ -117,7 +119,7 @@ export const Pagination = stateful<PaginationProps>(
         onPageChange: _change,
         "onUpdate:page": _update,
         getHref: _href,
-        label = "Pages",
+        label = words.pages,
         ...rest
       } = props();
       const current = Math.min(Math.max(held.value, 1), Math.max(1, pageCount));
@@ -142,13 +144,13 @@ export const Pagination = stateful<PaginationProps>(
         slot: "pagination-previous",
         page: current - 1,
         isDisabled: current <= 1,
-        "aria-label": "Previous page",
+        "aria-label": words.previousPage,
       });
       const next = target({
         slot: "pagination-next",
         page: current + 1,
         isDisabled: current >= pageCount,
-        "aria-label": "Next page",
+        "aria-label": words.nextPage,
       });
 
       return h(

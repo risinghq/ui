@@ -17,6 +17,8 @@ import {
 
 import "@risinghq/ui/theme/video-player.css";
 
+import { useWords } from "./words.ts";
+
 export type VideoPlayerProps = {
   src: string;
   /** Names the video for the play button and the seek bar. */
@@ -65,6 +67,7 @@ export const VideoPlayer = part<VideoPlayerProps>(
     booleans: ["autoplay"],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     createEffect(root, (el) => (el ? videoPlayer(el) : undefined));
     return () =>
@@ -99,7 +102,7 @@ export const VideoPlayer = part<VideoPlayerProps>(
             {
               type: "button",
               "data-slot": "video-start",
-              "aria-label": `Play ${props.title}`,
+              "aria-label": words.play(props.title),
             },
             [h(Icon, null, () => [h(Triangle)])],
           ),
@@ -116,7 +119,7 @@ export const VideoPlayer = part<VideoPlayerProps>(
                 max: props.seconds,
                 step: "0.1",
                 value: "0",
-                "aria-label": `Seek ${props.title}`,
+                "aria-label": words.seek(props.title),
               }),
               h("span", { "data-slot": "video-hover", "aria-hidden": "true" }),
             ]),
@@ -127,7 +130,7 @@ export const VideoPlayer = part<VideoPlayerProps>(
                   type: "button",
                   "data-slot": "video-play",
                   "aria-pressed": "false",
-                  "aria-label": `Play ${props.title}`,
+                  "aria-label": words.play(props.title),
                 },
                 [
                   h(Icon, { state: "off" }, () => [h(Triangle)]),
@@ -146,7 +149,7 @@ export const VideoPlayer = part<VideoPlayerProps>(
                   type: "button",
                   "data-slot": "video-mute",
                   "aria-pressed": "false",
-                  "aria-label": "Mute",
+                  "aria-label": words.mute,
                 },
                 [
                   h(Icon, { state: "off" }, () => [
@@ -166,7 +169,7 @@ export const VideoPlayer = part<VideoPlayerProps>(
                 max: "1",
                 step: "0.05",
                 value: "1",
-                "aria-label": "Volume",
+                "aria-label": words.volume,
               }),
               h("span", { "data-slot": "video-clock" }, [
                 h("span", { "data-slot": "video-time" }, "0:00"),
@@ -180,7 +183,8 @@ export const VideoPlayer = part<VideoPlayerProps>(
                 {
                   type: "button",
                   "data-slot": "video-speed",
-                  "aria-label": "Speed 1×",
+                  "aria-label": `${words.speed} 1×`,
+                  "data-label": words.speed,
                 },
                 "1×",
               ),
@@ -191,7 +195,7 @@ export const VideoPlayer = part<VideoPlayerProps>(
                       type: "button",
                       "data-slot": "video-captions",
                       "aria-pressed": "true",
-                      "aria-label": "Captions",
+                      "aria-label": words.captions,
                     },
                     [
                       h(Icon, { state: "off" }, () => [
@@ -211,7 +215,7 @@ export const VideoPlayer = part<VideoPlayerProps>(
                   type: "button",
                   "data-slot": "video-fullscreen",
                   "aria-pressed": "false",
-                  "aria-label": "Full screen",
+                  "aria-label": words.fullScreen,
                 },
                 [
                   h(Icon, { state: "off" }, () => [
@@ -225,12 +229,10 @@ export const VideoPlayer = part<VideoPlayerProps>(
             ]),
           ]),
           h("div", { "data-slot": "video-problem", role: "alert" }, [
-            h("p", null, "The video did not load."),
-            h(
-              "button",
-              { type: "button", "data-slot": "video-retry" },
-              "Try again",
-            ),
+            h("p", null, [words.videoFailed]),
+            h("button", { type: "button", "data-slot": "video-retry" }, [
+              words.retry,
+            ]),
           ]),
         ],
       );

@@ -8,6 +8,7 @@ import "@risinghq/ui/theme/confirm-button.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Chevron } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type ConfirmOption = {
   value: string;
@@ -45,23 +46,25 @@ export type ConfirmButtonProps = {
   className?: string;
 };
 
-export function ConfirmButton({
-  label,
-  options,
-  value,
-  defaultValue,
-  onValueChange,
-  choiceLabel,
-  confirmLabel,
-  busyLabel = "Working",
-  doneLabel = "Done",
-  failedLabel = "Failed",
-  action,
-  onError,
-  align,
-  disabled,
-  className,
-}: ConfirmButtonProps) {
+export function ConfirmButton(props: ConfirmButtonProps) {
+  const words = useWords();
+  const {
+    label,
+    options,
+    value,
+    defaultValue,
+    onValueChange,
+    choiceLabel,
+    confirmLabel,
+    busyLabel = words.working,
+    doneLabel = words.done,
+    failedLabel = words.failed,
+    action,
+    onError,
+    align,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const [picked, setPicked] = useState(defaultValue);
   const chosen = value ?? picked ?? options[0]?.value ?? "";

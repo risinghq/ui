@@ -18,6 +18,8 @@ import {
 
 import "@risinghq/ui/theme/split-actions.css";
 
+import { useWords } from "./words.ts";
+
 export type SplitActionsOption = {
   value: string;
   label: string;
@@ -49,6 +51,7 @@ export const SplitActions = part<SplitActionsProps>(
   "SplitActions",
   { props: ["label", "actions", "onSelect", "backLabel"], booleans: [] },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const work = createMemo(() => ({ onSelect: props.onSelect }));
     createEffect(root, (el) => (el ? splitActions(el, work) : undefined));
@@ -59,7 +62,7 @@ export const SplitActions = part<SplitActionsProps>(
         {
           type: "button",
           "data-slot": "split-actions-back",
-          "aria-label": props.backLabel ?? "Back",
+          "aria-label": props.backLabel ?? words.back,
         },
         [h(Cross)],
       );

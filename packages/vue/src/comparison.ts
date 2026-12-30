@@ -14,6 +14,7 @@ import { Close } from "./icons.ts";
 import { SectionHeader } from "./layout.ts";
 import { createSignal, h, omit, part } from "./part.ts";
 import { Select } from "./select.ts";
+import { useWords } from "./words.ts";
 
 /** true is included, false is not, and text is included with that limit. */
 export type ComparisonCell = boolean | Child;
@@ -67,6 +68,7 @@ export const Comparison = part<ComparisonProps>(
     booleans: [],
   },
   (props) => {
+    const words = useWords();
     const rest = () =>
       omit(
         props,
@@ -82,20 +84,20 @@ export const Comparison = part<ComparisonProps>(
       );
     const [picked, setPicked] = createSignal(0);
     const shown = (i: number) => (i === picked() ? "" : undefined);
-    const label = () => props.label ?? "Features";
+    const label = () => props.label ?? words.features;
 
     const cell = (value: ComparisonCell) => {
       if (value === false)
         return h("span", { "data-slot": "comparison-no" }, [
           h(Close),
           h("span", { class: "ui-visually-hidden" }, [
-            props.excluded ?? "Not included",
+            props.excluded ?? words.notIncluded,
           ]),
         ]);
       return h("span", { "data-slot": "comparison-yes" }, [
         value === true
           ? h("span", { class: "ui-visually-hidden" }, [
-              props.included ?? "Included",
+              props.included ?? words.included,
             ])
           : h("span", null, [value]),
       ]);
@@ -120,7 +122,7 @@ export const Comparison = part<ComparisonProps>(
                     h("span", { "data-slot": "comparison-label" }, [label()]),
                     h("div", { "data-slot": "comparison-pick" }, [
                       h(Select, {
-                        "aria-label": props.pick ?? "Plan",
+                        "aria-label": props.pick ?? words.plan,
                         options: props.plans,
                         value: props.plans[picked()],
                         onValueChange: (v) =>

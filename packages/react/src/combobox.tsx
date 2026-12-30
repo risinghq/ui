@@ -23,6 +23,7 @@ import { useState, type ReactNode } from "react";
 import { FormField, type FrameProps } from "./field.tsx";
 import { Check } from "./icons.tsx";
 import { entryKeys } from "./list-keys.ts";
+import { useWords } from "./words.tsx";
 
 export type ComboboxProps = FrameProps & {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
@@ -91,6 +92,7 @@ export function Combobox({
   "aria-label": ariaLabel,
   ...frame
 }: ComboboxProps) {
+  const words = useWords();
   const [group, setGroup] = useState<HTMLDivElement | null>(null);
   const keys = entryKeys(options);
   return (
@@ -105,10 +107,10 @@ export function Combobox({
       >
         <div ref={setGroup} data-slot="input-group">
           <ComboboxInput placeholder={placeholder} aria-label={ariaLabel} />
-          <ComboboxTrigger aria-label="Show options" />
+          <ComboboxTrigger aria-label={words.showOptions} />
         </div>
         <ComboboxContent anchor={group ?? undefined}>
-          <ComboboxEmpty>{empty ?? "No option matches."}</ComboboxEmpty>
+          <ComboboxEmpty>{empty ?? words.noOption}</ComboboxEmpty>
           <ComboboxList>
             {options.map((entry, index) => (
               <Row key={keys[index]} entry={entry} />

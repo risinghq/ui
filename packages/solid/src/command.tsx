@@ -18,6 +18,8 @@ import {
 } from "@ui-sdk/solid/command";
 import { For, Show } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 /** Rows for commands, groups and separators, each command with its shortcut. */
 export function CommandRows(props: { items: CommandData }) {
   return (
@@ -68,6 +70,7 @@ export type CommandProps = {
 };
 
 export function Command(props: CommandProps) {
+  const words = useWords();
   return (
     <Base
       items={props.items}
@@ -78,7 +81,7 @@ export function Command(props: CommandProps) {
         aria-label={props.label}
         placeholder={props.placeholder ?? props.label}
       />
-      <CommandEmpty>{props.empty ?? "No command matches."}</CommandEmpty>
+      <CommandEmpty>{props.empty ?? words.noCommand}</CommandEmpty>
       <CommandList>
         {(state) => <CommandRows items={state.items} />}
       </CommandList>

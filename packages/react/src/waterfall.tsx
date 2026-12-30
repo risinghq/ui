@@ -27,6 +27,7 @@ import {
 } from "react";
 
 import { Chevron } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 /** A span: `value`, `label`, `start`, `duration` and `children`. */
 export type Span = WaterfallDataItem;
@@ -58,20 +59,22 @@ type Own = {
 export type WaterfallProps = Own &
   Omit<ComponentProps<typeof WaterfallRoot>, keyof Own | "children">;
 
-export function Waterfall({
-  items,
-  label,
-  heading = "Name",
-  columns,
-  marks,
-  color,
-  maxTicks,
-  ticks,
-  expanded: controlled,
-  defaultExpanded,
-  onExpandedChange,
-  ...rest
-}: WaterfallProps) {
+export function Waterfall(props: WaterfallProps) {
+  const words = useWords();
+  const {
+    items,
+    label,
+    heading = words.name,
+    columns,
+    marks,
+    color,
+    maxTicks,
+    ticks,
+    expanded: controlled,
+    defaultExpanded,
+    onExpandedChange,
+    ...rest
+  } = props;
   const [own, setOwn] = useState(defaultExpanded ?? []);
   const expanded = controlled ?? own;
 

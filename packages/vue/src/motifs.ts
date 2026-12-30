@@ -19,6 +19,7 @@ import { h, type StyleValue } from "vue";
 
 import { attacher, changeCount } from "./attach.ts";
 import { component, stateful, type Child } from "./component.ts";
+import { useWords } from "./words.ts";
 
 /** The text assistive tech reads in place of the moving copy. */
 const spoken = (text: string) =>
@@ -146,6 +147,7 @@ const restackIcon = () =>
 export const PolaroidStack = stateful<PolaroidStackProps>(
   "PolaroidStack",
   (props) => {
+    const words = useWords();
     const attach = attacher(polaroidStack);
 
     return () => {
@@ -176,7 +178,7 @@ export const PolaroidStack = stateful<PolaroidStackProps>(
             {
               type: "button",
               "data-slot": "polaroid-restack",
-              "aria-label": "Put the photos back",
+              "aria-label": words.putPhotosBack,
               hidden: true,
             },
             [restackIcon()],

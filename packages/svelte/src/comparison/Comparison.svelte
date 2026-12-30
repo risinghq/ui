@@ -14,6 +14,7 @@ Plans in columns and features in rows, grouped under headings.
   import { SectionHeader } from "../layout.ts";
   import { omit, createSignal } from "../part.ts";
   import { Select } from "../select.ts";
+  import { useWords } from "../words.ts";
   import {
     type ComparisonCell,
     cellsOf,
@@ -24,6 +25,7 @@ Plans in columns and features in rows, grouped under headings.
 
   const props: ComparisonProps = $props();
 
+  const words = useWords();
   const rest = omit(
     props,
     "class",
@@ -38,17 +40,17 @@ Plans in columns and features in rows, grouped under headings.
   );
   const [picked, setPicked] = createSignal(0);
   const shown = (i: number) => (i === picked() ? "" : undefined);
-  const label = () => props.label ?? "Features";
+  const label = () => props.label ?? words.features;
 </script>
 
 {#snippet cell(value: ComparisonCell)}{#if value === false}<span
       data-slot="comparison-no"
       ><Close></Close><span class="ui-visually-hidden"
-        >{props.excluded ?? "Not included"}</span
+        >{props.excluded ?? words.notIncluded}</span
       ></span
     >{:else}<span data-slot="comparison-yes"
       >{#if value === true}<span class="ui-visually-hidden"
-          >{props.included ?? "Included"}</span
+          >{props.included ?? words.included}</span
         >{:else}<span>{@render draw(value)}</span>{/if}</span
     >{/if}{/snippet}
 <section {...omit(rest, "children")} data-slot="comparison" class={props.class}>
@@ -64,7 +66,7 @@ Plans in columns and features in rows, grouped under headings.
             ><span data-slot="comparison-label">{label()}</span>
             <div data-slot="comparison-pick">
               <Select
-                aria-label={props.pick ?? "Plan"}
+                aria-label={props.pick ?? words.plan}
                 options={props.plans}
                 value={props.plans[picked()]}
                 onValueChange={(v) =>

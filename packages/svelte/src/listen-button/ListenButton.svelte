@@ -2,6 +2,7 @@
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Cross from "./Cross.svelte";
   import Microphone from "./Microphone.svelte";
   import { DASHES, type ListenButtonProps } from "./shared.ts";
@@ -21,7 +22,8 @@
     },
   });
 
-  const label = () => partProps.label ?? "Listen";
+  const words = useWords();
+  const label = () => partProps.label ?? words.listen;
 </script>
 
 <button

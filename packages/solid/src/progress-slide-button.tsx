@@ -8,6 +8,8 @@ import "@risinghq/ui/theme/progress-slide-button.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type ProgressSlideButtonProps = {
   /** What the button does, such as "Back up". */
   label: string;
@@ -33,13 +35,14 @@ export type ProgressSlideButtonProps = {
 export function ProgressSlideButton(
   props: ProgressSlideButtonProps,
 ): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     action: props.action,
     onError: props.onError,
     busyLabel: props.busyLabel,
-    doneLabel: props.doneLabel ?? "Done",
-    failedLabel: props.failedLabel ?? "Failed",
+    doneLabel: props.doneLabel ?? words.done,
+    failedLabel: props.failedLabel ?? words.failed,
     indeterminate: props.indeterminate,
   }));
   createEffect(root, (el) => (el ? progressSlideButton(el, work) : undefined));
@@ -60,7 +63,7 @@ export function ProgressSlideButton(
             </svg>
           </span>
           <span data-slot="progress-slide-button-word">
-            {props.doneLabel ?? "Done"}
+            {props.doneLabel ?? words.done}
           </span>
         </span>
       </button>

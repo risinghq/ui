@@ -10,6 +10,8 @@ import {
 } from "@ui-sdk/solid/resizable";
 import { For, Show, createMemo, omit } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 type PanelProps = ComponentProps<typeof ResizablePanel>;
 
 export type Panel = {
@@ -36,6 +38,7 @@ export type ResizableProps = Own &
   Omit<ComponentProps<typeof ResizableRoot>, keyof Own | "children">;
 
 export function Resizable(props: ResizableProps) {
+  const words = useWords();
   const rest = omit(props, "panels", "handleLabel");
   // Reading props.panels builds the elements in it, so it is read once.
   const panels = createMemo(() => props.panels);
@@ -59,7 +62,7 @@ export function Resizable(props: ResizableProps) {
             <Show when={index() < panels().length - 1}>
               <ResizableHandle
                 aria-label={
-                  props.handleLabel?.(panel) ?? `Resize ${panel.label}`
+                  props.handleLabel?.(panel) ?? words.resize(panel.label)
                 }
               />
             </Show>

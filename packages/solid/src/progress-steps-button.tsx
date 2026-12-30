@@ -11,6 +11,8 @@ import "@risinghq/ui/theme/progress-steps-button.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type { ProgressStep };
 
 export type ProgressStepsButtonProps = {
@@ -29,10 +31,11 @@ export type ProgressStepsButtonProps = {
 export function ProgressStepsButton(
   props: ProgressStepsButtonProps,
 ): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     steps: props.steps,
-    failedLabel: props.failedLabel ?? "Failed",
+    failedLabel: props.failedLabel ?? words.failed,
     onError: props.onError,
     onStep: props.onStep,
   }));

@@ -6,15 +6,18 @@ Opens the sidebar or the site links as a sheet, below 48rem.
   import type { HTMLButtonAttributes } from "svelte/elements";
 
   import { omit } from "../part.ts";
+  import { useWords } from "../words.ts";
   import MenuIcon from "./MenuIcon.svelte";
 
   const props: HTMLButtonAttributes = $props();
+
+  const words = useWords();
 </script>
 
 <button
   type="button"
   aria-expanded="false"
-  aria-label="Menu"
+  aria-label={words.menu}
   {...omit(props, "children")}
   data-nav-toggle=""><MenuIcon></MenuIcon></button
 >

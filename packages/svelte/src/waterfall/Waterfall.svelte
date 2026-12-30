@@ -17,6 +17,7 @@
 
   import { Chevron } from "../icons.ts";
   import { omit, createSignal, createMemo, css, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { WaterfallProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
@@ -42,6 +43,7 @@
     },
   });
 
+  const words = useWords();
   const rest = omit(
     partProps,
     "items",
@@ -73,7 +75,8 @@
     if (!details.canceled) setOwn(next);
   }}
   ><WaterfallHeaderRow
-    ><WaterfallColumnHeader>{partProps.heading ?? "Name"}</WaterfallColumnHeader
+    ><WaterfallColumnHeader
+      >{partProps.heading ?? words.name}</WaterfallColumnHeader
     >{#each partProps.columns as column (column)}<WaterfallColumnHeader
         >{column.label}</WaterfallColumnHeader
       >{/each}<WaterfallColumnHeader

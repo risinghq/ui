@@ -26,6 +26,7 @@ import "@risinghq/ui/theme/components.css";
 import "@risinghq/ui/theme/waterfall.css";
 import { Chevron } from "./icons.ts";
 import { createMemo, createSignal, given, h, omit, part } from "./part.ts";
+import { useWords } from "./words.ts";
 
 /** A span: `value`, `label`, `start`, `duration` and `children`. */
 export type Span = WaterfallDataItem;
@@ -76,6 +77,7 @@ export const Waterfall = part<WaterfallProps>(
     booleans: [],
   },
   (props) => {
+    const words = useWords();
     const rest = () =>
       omit(
         props,
@@ -112,7 +114,7 @@ export const Waterfall = part<WaterfallProps>(
         },
         () => [
           h(WaterfallHeaderRow, null, () => [
-            h(WaterfallColumnHeader, null, () => [props.heading ?? "Name"]),
+            h(WaterfallColumnHeader, null, () => [props.heading ?? words.name]),
             props.columns?.map((column) =>
               h(WaterfallColumnHeader, null, () => [column.label]),
             ),

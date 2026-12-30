@@ -18,6 +18,8 @@ import {
 
 import "@risinghq/ui/theme/notebook.css";
 
+import { useWords } from "./words.ts";
+
 export type NotebookProps = {
   /** Names the book, such as "Diary". */
   label: string;
@@ -38,9 +40,6 @@ export type NotebookProps = {
 
 type Page = () => Child;
 
-const pagesOpen = (left: number, count: number) =>
-  `Pages ${left} and ${left + 1} of ${count}`;
-
 export const Notebook = part<NotebookProps>(
   "Notebook",
   {
@@ -57,6 +56,7 @@ export const Notebook = part<NotebookProps>(
     booleans: [],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     let handle: Handle | undefined;
     const pages = createMemo<(Page | undefined)[]>(() =>
@@ -76,7 +76,7 @@ export const Notebook = part<NotebookProps>(
       ([el]) => {
         if (!el) return;
         handle = notebook(el, () => ({
-          status: props.status ?? pagesOpen,
+          status: props.status ?? words.openPages,
           onSpreadChange: (spread) => props.onSpreadChange?.(spread),
         }));
         return () => handle?.stop();
@@ -126,7 +126,7 @@ export const Notebook = part<NotebookProps>(
               type: "button",
               "data-slot": "notebook-turn",
               "data-by": "-1",
-              "aria-label": props.previousLabel ?? "Previous pages",
+              "aria-label": props.previousLabel ?? words.previousPages,
             },
             [h(Chevron, { d: "m15 5-7 7 7 7" })],
           ),
@@ -136,7 +136,7 @@ export const Notebook = part<NotebookProps>(
               type: "button",
               "data-slot": "notebook-turn",
               "data-by": "1",
-              "aria-label": props.nextLabel ?? "Next pages",
+              "aria-label": props.nextLabel ?? words.nextPages,
             },
             [h(Chevron, { d: "m9 5 7 7-7 7" })],
           ),

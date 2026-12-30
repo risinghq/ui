@@ -19,6 +19,7 @@ import { Dynamic, type JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 
 import { MarqueeRow, type MarqueeProps } from "./marquee/row.tsx";
+import { useWords } from "./words.tsx";
 
 export type WordRotatorProps = {
   words: string[];
@@ -117,6 +118,7 @@ export type PolaroidStackProps = {
 
 /** A fanned pile of polaroids that a pointer can drag apart and restack. */
 export function PolaroidStack(props: PolaroidStackProps): JSX.Element {
+  const words = useWords();
   const photos = createMemo(() => props.photos);
   const [root, setRoot] = createSignal<HTMLElement>();
   // polaroidStack() reads the photos once, so a new list re-attaches it.
@@ -146,7 +148,7 @@ export function PolaroidStack(props: PolaroidStackProps): JSX.Element {
       <button
         type="button"
         data-slot="polaroid-restack"
-        aria-label="Put the photos back"
+        aria-label={words.putPhotosBack}
         hidden
       >
         <RestackIcon />

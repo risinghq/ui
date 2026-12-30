@@ -3,20 +3,22 @@
   import { labelParts, progressButton } from "@risinghq/ui/progress-button";
 
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ProgressButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/progress-button.css";
 
   const props: ProgressButtonProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const parts = createMemo(() => labelParts(props.label, props.busyLabel));
   const work = createMemo(() => ({
     action: props.action,
     onError: props.onError,
     busyLabel: props.busyLabel,
-    doneLabel: props.doneLabel ?? "Done",
-    failedLabel: props.failedLabel ?? "Failed",
+    doneLabel: props.doneLabel ?? words.done,
+    failedLabel: props.failedLabel ?? words.failed,
     indeterminate: props.indeterminate,
   }));
   createEffect(root, (el) => (el ? progressButton(el, work) : undefined));

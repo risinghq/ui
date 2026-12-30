@@ -8,6 +8,7 @@
 
   import { draw } from "../Draw.svelte";
   import { omit, createMemo, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ResizableProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
@@ -25,6 +26,7 @@
     },
   });
 
+  const words = useWords();
   const rest = omit(partProps, "panels", "handleLabel");
   // Reading props.panels builds the elements in it, so it is read once.
   const panels = createMemo(() => partProps.panels);
@@ -42,6 +44,6 @@
       collapsedSize={panel.collapsedSize}
       >{@render draw(panel.content)}</ResizablePanel
     >{#if index < panels().length - 1}<ResizableHandle
-        aria-label={partProps.handleLabel?.(panel) ?? `Resize ${panel.label}`}
+        aria-label={partProps.handleLabel?.(panel) ?? words.resize(panel.label)}
       ></ResizableHandle>{/if}{/each}</ResizableRoot
 >

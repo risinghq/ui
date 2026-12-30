@@ -12,6 +12,8 @@ import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/step-nav.css";
 
+import { useWords } from "./words.ts";
+
 export type StepNavProps = {
   /** How many steps there are. */
   count: number;
@@ -37,8 +39,6 @@ export type StepNavProps = {
 const LEFT = "M14.5 5 8 12l6.5 7";
 const RIGHT = "M9.5 5 16 12l-6.5 7";
 
-const stepOf = (step: number, count: number) => `Step ${step} of ${count}`;
-
 export const StepNav = part<StepNavProps>(
   "StepNav",
   {
@@ -56,13 +56,14 @@ export const StepNav = part<StepNavProps>(
     booleans: [],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     createEffect(root, (el) => (el ? stepNav(el) : undefined));
-    const startLabel = () => props.startLabel ?? "Start";
-    const nextLabel = () => props.nextLabel ?? "Next";
-    const finishLabel = () => props.finishLabel ?? "Finish";
-    const backLabel = () => props.backLabel ?? "Back";
-    const stepLabel = () => props.stepLabel ?? stepOf;
+    const startLabel = () => props.startLabel ?? words.start;
+    const nextLabel = () => props.nextLabel ?? words.next;
+    const finishLabel = () => props.finishLabel ?? words.finish;
+    const backLabel = () => props.backLabel ?? words.back;
+    const stepLabel = () => props.stepLabel ?? words.step;
     const isLast = () => props.step === props.count - 1;
     const current = () =>
       props.step === null

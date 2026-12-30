@@ -3,6 +3,8 @@ import { clock, player } from "@risinghq/ui/audio";
 import "@risinghq/ui/theme/audio.css";
 import { useCallback, type CSSProperties, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type AudioProps = {
   src: string;
   /** Names the recording for the play button and the seek bar. */
@@ -38,6 +40,7 @@ export function Audio({
   className,
   style,
 }: AudioProps) {
+  const words = useWords();
   const attach = useCallback(
     (el: HTMLDivElement | null) => (el ? player(el) : undefined),
     [],
@@ -50,7 +53,7 @@ export function Audio({
           type="button"
           data-slot="audio-play"
           aria-pressed="false"
-          aria-label={`Play ${title}`}
+          aria-label={words.play(title)}
         >
           <Play />
           <Pause />
@@ -63,10 +66,10 @@ export function Audio({
           max={seconds}
           step={1}
           defaultValue={0}
-          aria-label={`Seek ${title}`}
+          aria-label={words.seek(title)}
         />
         <span data-slot="audio-length">{clock(seconds)}</span>
-        <button type="button" data-slot="audio-rate" aria-label="Speed">
+        <button type="button" data-slot="audio-rate" aria-label={words.speed}>
           1×
         </button>
       </div>
@@ -115,11 +118,12 @@ export type Turn = { at: number; who: string; text: string };
 
 /** What was said, turn by turn. Each turn's time plays from there. */
 export function AudioTranscript({ turns }: { turns: Turn[] }) {
+  const words = useWords();
   return (
     <div data-slot="audio-transcript" data-cues="">
       {turns.map((t) => (
         <div data-slot="audio-turn" key={t.at}>
-          <AudioJump at={t.at} label={`Play from ${clock(t.at)}`}>
+          <AudioJump at={t.at} label={words.playFrom(clock(t.at))}>
             {clock(t.at)}
           </AudioJump>
           <p>

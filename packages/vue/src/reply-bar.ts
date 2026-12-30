@@ -18,6 +18,8 @@ import {
 
 import "@risinghq/ui/theme/reply-bar.css";
 
+import { useWords } from "./words.ts";
+
 export type ReplyBarProps = {
   /** Names the first tool and the field, such as "Write a reply". */
   label: string;
@@ -61,15 +63,16 @@ export const ReplyBar = part<ReplyBarProps>(
     booleans: ["disabled"],
   },
   (props, { slots }) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const tools = () => drawn(slots, "default");
     const end = () => props.end;
     const work = createMemo(() => ({
       action: props.action,
       onError: props.onError,
-      busyLabel: props.busyLabel ?? "Sending",
-      doneLabel: props.doneLabel ?? "Sent",
-      failedLabel: props.failedLabel ?? "Not sent",
+      busyLabel: props.busyLabel ?? words.sending,
+      doneLabel: props.doneLabel ?? words.sent,
+      failedLabel: props.failedLabel ?? words.notSent,
     }));
     createEffect(root, (el) => (el ? replyBar(el, work) : undefined));
 
@@ -111,7 +114,7 @@ export const ReplyBar = part<ReplyBarProps>(
                 {
                   type: "submit",
                   "data-slot": "reply-bar-send",
-                  "aria-label": props.sendLabel ?? "Send",
+                  "aria-label": props.sendLabel ?? words.send,
                 },
                 [h(Plane)],
               ),

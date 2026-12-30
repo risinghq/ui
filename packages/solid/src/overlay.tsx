@@ -50,6 +50,8 @@ import {
 } from "@ui-sdk/solid/tooltip";
 import { Show, omit, type ComponentProps } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export { DialogClose, DrawerClose, toast };
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -83,6 +85,7 @@ export type DialogProps = Omit<ComponentProps<typeof BaseDialog>, "children"> &
 
 /** A modal window with a title, a body, actions and a close button. */
 export function Dialog(props: DialogProps) {
+  const words = useWords();
   const options = omit(props, ...FRAMED);
   return (
     <BaseDialog {...options}>
@@ -101,7 +104,7 @@ export function Dialog(props: DialogProps) {
         <Show when={props.actions}>
           <footer data-slot="overlay-actions">{props.actions}</footer>
         </Show>
-        <DialogClose aria-label="Close" />
+        <DialogClose aria-label={words.close} />
       </DialogContent>
     </BaseDialog>
   );
@@ -225,8 +228,9 @@ export function HoverCard(props: HoverCardProps) {
 
 /** Shows the toasts `toast()` adds. Place it once per page. */
 export function Toaster() {
+  const words = useWords();
   return (
-    <ToastRegion toaster={toast}>
+    <ToastRegion toaster={toast} aria-label={words.notifications}>
       {() => (
         <Toast>
           <div data-slot="toast-labels">
@@ -234,7 +238,7 @@ export function Toaster() {
             <ToastDescription />
           </div>
           <ToastAction />
-          <ToastClose aria-label="Dismiss" />
+          <ToastClose aria-label={words.dismiss} />
         </Toast>
       )}
     </ToastRegion>

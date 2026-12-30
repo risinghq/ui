@@ -175,7 +175,10 @@ function speed({ clip, part, on }: Player) {
   on(clip, "ratechange", () => {
     if (!button) return;
     button.textContent = `${clip.playbackRate}×`;
-    button.setAttribute("aria-label", `Speed ${button.textContent}`);
+    button.setAttribute(
+      "aria-label",
+      `${button.dataset.label ?? "Speed"} ${button.textContent}`,
+    );
   });
 }
 

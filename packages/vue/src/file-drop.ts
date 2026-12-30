@@ -18,6 +18,7 @@ import { component, type Child, type PropsOf } from "./component.ts";
 import { splitFrame, type FrameProps } from "./field.ts";
 import { Upload } from "./icons.ts";
 import { sdkFrame } from "./sdk-frame.ts";
+import { useWords } from "./words.ts";
 
 export type FileDropProps = FrameProps &
   Omit<PropsOf<typeof FileInput>, "name" | "disabled" | "class" | "title"> & {
@@ -38,16 +39,18 @@ export const FileDrop = component<FileDropProps>(
       h(FileInput, { ...input, name: f.name, disabled: f.disabled }, () => [
         h(FileInputDropzone, () => [
           h(Upload),
-          h("p", [title ?? "Drop files here"]),
+          h("p", [title ?? useWords().dropFiles]),
           hint ? h("p", [hint]) : null,
-          h(FileInputTrigger, () => [trigger ?? "Browse files"]),
+          h(FileInputTrigger, () => [trigger ?? useWords().browseFiles]),
         ]),
         h(FileInputList, () => [
           h(FileInputItem, null, {
             default: ({ state }: { state: { file: File } }) => [
               h("span", state.file.name),
               h("span", formatFileSize(state.file.size)),
-              h(FileInputItemRemove),
+              h(FileInputItemRemove, {
+                "aria-label": useWords().removeFile(state.file.name),
+              }),
             ],
           }),
         ]),

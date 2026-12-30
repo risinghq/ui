@@ -27,10 +27,11 @@ import {
 } from "solid-js";
 
 import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+import { useWords } from "./words.tsx";
 
-/** Names a screen reader speaks. Pass them on a page that is not in English. */
+/** Names a screen reader speaks, in place of the WordsProvider's. */
 export type DateLabels = {
-  /** The calendar button. "Choose date" by default. */
+  /** The calendar button. */
   open?: string;
   previous?: string;
   next?: string;
@@ -67,6 +68,7 @@ export type DateFieldProps = SharedProps & {
 };
 
 export function DateField(props: DateFieldProps) {
+  const words = useWords();
   const rest = omit(props, ...FRAME_KEYS, ...PART_KEYS);
   return (
     <FormField {...props}>
@@ -76,8 +78,10 @@ export function DateField(props: DateFieldProps) {
         disabled={props.disabled}
       >
         <DatePickerInput placeholder={props.placeholder} />
-        <DatePickerTrigger {...named(props.labels?.open)} />
-        <DatePickerContent>
+        <DatePickerTrigger
+          aria-label={props.labels?.open ?? words.chooseDate}
+        />
+        <DatePickerContent aria-label={words.chooseDate}>
           <Months
             count={props.months ?? 1}
             labels={props.labels}
@@ -104,12 +108,13 @@ export type DateRangeFieldProps = SharedProps & {
   labels?: DateLabels & {
     /** The first input. The field's label by default. */
     start?: string;
-    /** The second input. "End date" by default. */
+    /** The second input. */
     end?: string;
   };
 };
 
 export function DateRangeField(props: DateRangeFieldProps) {
+  const words = useWords();
   const rest = omit(props, ...FRAME_KEYS, ...PART_KEYS, "months");
   const [narrow, setNarrow] = createSignal(false);
   onSettled(() => {
@@ -137,11 +142,13 @@ export function DateRangeField(props: DateRangeFieldProps) {
           <DatePickerInput
             end
             placeholder={props.placeholder?.end}
-            aria-label={props.labels?.end ?? "End date"}
+            aria-label={props.labels?.end ?? words.endDate}
           />
-          <DatePickerTrigger {...named(props.labels?.open)} />
+          <DatePickerTrigger
+            aria-label={props.labels?.open ?? words.chooseDates}
+          />
         </div>
-        <DatePickerContent anchor={row()}>
+        <DatePickerContent anchor={row()} aria-label={words.chooseDates}>
           <Months
             count={months()}
             labels={props.labels}
@@ -158,12 +165,15 @@ function Months(props: {
   labels?: DateLabels;
   presets?: { label: string; value: DatePickerValue }[];
 }) {
+  const words = useWords();
   return (
     <>
       <div>
-        <CalendarPrevious {...named(props.labels?.previous)} />
+        <CalendarPrevious
+          aria-label={props.labels?.previous ?? words.previousMonth}
+        />
         <CalendarHeading />
-        <CalendarNext {...named(props.labels?.next)} />
+        <CalendarNext aria-label={props.labels?.next ?? words.nextMonth} />
       </div>
       <div data-slot="date-months">
         <Repeat count={props.count}>

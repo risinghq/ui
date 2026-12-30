@@ -12,6 +12,8 @@ import {
   PaginationPrevious,
 } from "@ui-sdk/react/pagination";
 
+import { useWords } from "./words.tsx";
+
 export type PaginationProps = {
   pageCount: number;
   page?: number;
@@ -24,11 +26,9 @@ export type PaginationProps = {
   className?: string;
 };
 
-export function Pagination({
-  label = "Pages",
-  onPageChange,
-  ...options
-}: PaginationProps) {
+export function Pagination(props: PaginationProps) {
+  const words = useWords();
+  const { label = words.pages, onPageChange, ...options } = props;
   return (
     <Base
       aria-label={label}
@@ -39,7 +39,7 @@ export function Pagination({
         {(state) => (
           <>
             <PaginationItem>
-              <PaginationPrevious aria-label="Previous page" />
+              <PaginationPrevious aria-label={words.previousPage} />
             </PaginationItem>
             {state.items.map((item, i) => (
               <PaginationItem
@@ -53,7 +53,7 @@ export function Pagination({
               </PaginationItem>
             ))}
             <PaginationItem>
-              <PaginationNext aria-label="Next page" />
+              <PaginationNext aria-label={words.nextPage} />
             </PaginationItem>
           </>
         )}

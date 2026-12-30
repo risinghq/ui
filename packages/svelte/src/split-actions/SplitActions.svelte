@@ -3,6 +3,7 @@
   import { splitActions } from "@risinghq/ui/split-actions";
 
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Cross from "./Cross.svelte";
   import type { SplitAction, SplitActionsProps } from "./shared.ts";
 
@@ -10,6 +11,7 @@
 
   const props: SplitActionsProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({ onSelect: props.onSelect }));
   createEffect(root, (el) => (el ? splitActions(el, work) : undefined));
@@ -18,7 +20,7 @@
 {#snippet Back()}<button
     type="button"
     data-slot="split-actions-back"
-    aria-label={props.backLabel ?? "Back"}><Cross></Cross></button
+    aria-label={props.backLabel ?? words.back}><Cross></Cross></button
   >{/snippet}{#snippet Options(row: {
   of: SplitAction;
 })}{#each row.of.options as option (option.value)}<button

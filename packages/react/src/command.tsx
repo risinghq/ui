@@ -18,6 +18,7 @@ import {
 import type { ReactNode } from "react";
 
 import { entryKeys } from "./list-keys.ts";
+import { useWords } from "./words.tsx";
 
 /** Rows for commands, groups and separators, each command with its shortcut. */
 export function CommandRows({ items }: { items: CommandData }) {
@@ -73,6 +74,7 @@ export function Command({
   onAction,
   className,
 }: CommandProps) {
+  const words = useWords();
   return (
     <Base
       items={items}
@@ -80,7 +82,7 @@ export function Command({
       className={className}
     >
       <CommandInput aria-label={label} placeholder={placeholder ?? label} />
-      <CommandEmpty>{empty ?? "No command matches."}</CommandEmpty>
+      <CommandEmpty>{empty ?? words.noCommand}</CommandEmpty>
       <CommandList>
         {(state) => <CommandRows items={state.items} />}
       </CommandList>

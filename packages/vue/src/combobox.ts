@@ -25,6 +25,7 @@ import { splitFrame, type FrameProps } from "./field.ts";
 import { Check } from "./icons.ts";
 import { entryKeys } from "./list-keys.ts";
 import { sdkFrame } from "./sdk-frame.ts";
+import { useWords } from "./words.ts";
 
 export type ComboboxProps = FrameProps & {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
@@ -76,6 +77,7 @@ function row(entry: Entry, key: string) {
 export const Combobox = stateful<ComboboxProps>(
   "Combobox",
   (props) => {
+    const words = useWords();
     const inputGroup = ref<HTMLDivElement>();
     return () => {
       const { frame: f, control } = splitFrame(props());
@@ -92,10 +94,10 @@ export const Combobox = stateful<ComboboxProps>(
         h(Base, { ...combobox, items: options, disabled: f.disabled }, () => [
           h("div", { ref: inputGroup, "data-slot": "input-group" }, [
             h(ComboboxInput, { placeholder, "aria-label": ariaLabel }),
-            h(ComboboxTrigger, { "aria-label": "Show options" }),
+            h(ComboboxTrigger, { "aria-label": words.showOptions }),
           ]),
           h(ComboboxContent, { anchor: inputGroup.value }, () => [
-            h(ComboboxEmpty, () => [empty ?? "No option matches."]),
+            h(ComboboxEmpty, () => [empty ?? words.noOption]),
             h(ComboboxList, () =>
               options.map((entry, i) => row(entry, keys[i]!)),
             ),

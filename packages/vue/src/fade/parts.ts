@@ -24,6 +24,7 @@ import {
   provideContext,
   useContext,
 } from "../part.ts";
+import { useWords } from "../words.ts";
 
 export type FadeCarouselOptions = {
   /** How many slides there are. */
@@ -220,6 +221,7 @@ export const FadeCarouselItem = part<{ page: number } & DivProps>(
   "FadeCarouselItem",
   { props: ["page"], booleans: [] },
   (props, { slots }) => {
+    const words = useWords();
     const fade = useContext(FadeContext);
     const active = () => props.page === fade.page();
     return () =>
@@ -230,7 +232,7 @@ export const FadeCarouselItem = part<{ page: number } & DivProps>(
           "data-slot": "carousel-item",
           role: "group",
           "aria-roledescription": "slide",
-          "aria-label": `${props.page} of ${fade.count()}`,
+          "aria-label": words.place(props.page, fade.count()),
           "aria-hidden": active() ? undefined : "true",
           inert: !active(),
           "data-active": on(active()),

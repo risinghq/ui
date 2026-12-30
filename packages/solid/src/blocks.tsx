@@ -27,6 +27,7 @@ import {
   Media,
   Pair,
 } from "./section.tsx";
+import { useWords } from "./words.tsx";
 
 type Attrs<E> = JSX.HTMLAttributes<E>;
 
@@ -86,12 +87,13 @@ export type SettingsPageProps = Omit<Attrs<HTMLDivElement>, "title"> &
 
 /** A page header over a column of SettingsSection cards. */
 export function SettingsPage(props: SettingsPageProps) {
+  const words = useWords();
   const rest = omit(props, "class", "title", "description", "nav", "children");
   return (
     <div {...rest} data-slot="settings" class={props.class}>
       <PageHeader title={props.title} description={props.description} />
       <Show when={props.nav?.length}>
-        <nav data-slot="settings-nav" aria-label="Settings">
+        <nav data-slot="settings-nav" aria-label={words.settings}>
           <For each={props.nav}>
             {(link) => <a href={link.href}>{link.label}</a>}
           </For>
@@ -184,6 +186,7 @@ export type ListDetailProps<T> = Omit<Attrs<HTMLDivElement>, "children"> & {
 
 /** A list beside the item it selects; one pane at a time when narrow. */
 export function ListDetail<T>(props: ListDetailProps<T>) {
+  const words = useWords();
   const rest = omit(
     props,
     "class",
@@ -243,7 +246,7 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
           when={current()}
           fallback={
             <div data-slot="list-detail-empty">
-              {props.empty ?? "Nothing selected"}
+              {props.empty ?? words.nothingSelected}
             </div>
           }
         >
@@ -255,7 +258,7 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
                 size="sm"
                 onClick={() => select(undefined)}
               >
-                {props.backLabel ?? "Back"}
+                {props.backLabel ?? words.back}
               </Button>
               {props.detail(entry())}
             </>

@@ -6,6 +6,8 @@ import { replyBar } from "@risinghq/ui/reply-bar";
 import "@risinghq/ui/theme/reply-bar.css";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type ReplyBarProps = {
   /** Names the first tool and the field, such as "Write a reply". */
   label: string;
@@ -32,20 +34,22 @@ export type ReplyBarProps = {
   className?: string;
 };
 
-export function ReplyBar({
-  label,
-  icon,
-  children,
-  end,
-  action,
-  onError,
-  sendLabel = "Send",
-  busyLabel = "Sending",
-  doneLabel = "Sent",
-  failedLabel = "Not sent",
-  disabled,
-  className,
-}: ReplyBarProps) {
+export function ReplyBar(props: ReplyBarProps) {
+  const words = useWords();
+  const {
+    label,
+    icon,
+    children,
+    end,
+    action,
+    onError,
+    sendLabel = words.send,
+    busyLabel = words.sending,
+    doneLabel = words.sent,
+    failedLabel = words.notSent,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = { action, onError, busyLabel, doneLabel, failedLabel };
   const work = useRef(now);

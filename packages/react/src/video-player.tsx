@@ -4,6 +4,8 @@ import { videoPlayer } from "@risinghq/ui/video-player";
 import "@risinghq/ui/theme/video-player.css";
 import { useCallback, type CSSProperties, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type VideoPlayerProps = {
   src: string;
   /** Names the video for the play button and the seek bar. */
@@ -59,6 +61,7 @@ export function VideoPlayer({
   className,
   style,
 }: VideoPlayerProps) {
+  const words = useWords();
   const attach = useCallback(
     (el: HTMLDivElement | null) => (el ? videoPlayer(el) : undefined),
     [],
@@ -84,7 +87,7 @@ export function VideoPlayer({
       <button
         type="button"
         data-slot="video-start"
-        aria-label={`Play ${title}`}
+        aria-label={words.play(title)}
       >
         <Icon>
           <Triangle />
@@ -101,7 +104,7 @@ export function VideoPlayer({
             max={seconds}
             step="0.1"
             defaultValue="0"
-            aria-label={`Seek ${title}`}
+            aria-label={words.seek(title)}
           />
           <span data-slot="video-hover" aria-hidden="true" />
         </div>
@@ -110,7 +113,7 @@ export function VideoPlayer({
             type="button"
             data-slot="video-play"
             aria-pressed="false"
-            aria-label={`Play ${title}`}
+            aria-label={words.play(title)}
           >
             <Icon state="off">
               <Triangle />
@@ -127,7 +130,7 @@ export function VideoPlayer({
             type="button"
             data-slot="video-mute"
             aria-pressed="false"
-            aria-label="Mute"
+            aria-label={words.mute}
           >
             <Icon state="off">
               <Speaker />
@@ -145,14 +148,19 @@ export function VideoPlayer({
             max="1"
             step="0.05"
             defaultValue="1"
-            aria-label="Volume"
+            aria-label={words.volume}
           />
           <span data-slot="video-clock">
             <span data-slot="video-time">0:00</span>
             {" / "}
             <span data-slot="video-length">{clock(seconds)}</span>
           </span>
-          <button type="button" data-slot="video-speed" aria-label="Speed 1×">
+          <button
+            type="button"
+            data-slot="video-speed"
+            aria-label={`${words.speed} 1×`}
+            data-label={words.speed}
+          >
             1×
           </button>
           {captions && (
@@ -160,7 +168,7 @@ export function VideoPlayer({
               type="button"
               data-slot="video-captions"
               aria-pressed="true"
-              aria-label="Captions"
+              aria-label={words.captions}
             >
               <Icon state="off">
                 <path d="M3 5h18v14H3zM7 14h4M14 14h3M3 3l18 18" />
@@ -174,7 +182,7 @@ export function VideoPlayer({
             type="button"
             data-slot="video-fullscreen"
             aria-pressed="false"
-            aria-label="Full screen"
+            aria-label={words.fullScreen}
           >
             <Icon state="off">
               <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
@@ -186,9 +194,9 @@ export function VideoPlayer({
         </div>
       </div>
       <div data-slot="video-problem" role="alert">
-        <p>The video did not load.</p>
+        <p>{words.videoFailed}</p>
         <button type="button" data-slot="video-retry">
-          Try again
+          {words.retry}
         </button>
       </div>
     </div>

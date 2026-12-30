@@ -15,6 +15,7 @@ import {
 import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
 import { Checkbox } from "./checkbox.tsx";
+import { useWords } from "./words.tsx";
 
 export type Column<Row> = {
   key: keyof Row & string;
@@ -98,6 +99,7 @@ function Opener<Row>(props: {
 }
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
+  const words = useWords();
   const [query, setQuery] = createSignal("");
   const [sort, setSort] = createSignal<SortState | undefined>(
     props.defaultSort,
@@ -160,9 +162,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const clear = () => setSelected(new Set<string>());
   const range = () => {
     const total = matches().length;
-    if (total === 0) return `0 ${props.label.toLowerCase()}`;
+    if (total === 0) return words.noRows(props.label);
     const first = (current() - 1) * size() + 1;
-    return `${first}–${Math.min(current() * size(), total)} of ${total}`;
+    return words.range(first, Math.min(current() * size(), total), total);
   };
 
   return (
@@ -172,8 +174,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           <Show when={props.search}>
             <Input
               type="search"
-              placeholder={props.searchPlaceholder ?? "Search"}
-              aria-label={props.searchPlaceholder ?? `Search ${props.label}`}
+              placeholder={props.searchPlaceholder ?? words.search}
+              aria-label={
+                props.searchPlaceholder ?? words.searchIn(props.label)
+              }
               value={query()}
               onValueChange={(value: string) => {
                 setQuery(value);
@@ -184,7 +188,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           {props.filters}
           <div class="ui-toolbar-end">
             <Show when={selected().size > 0}>
-              <span data-slot="table-count">{selected().size} selected</span>
+              <span data-slot="table-count">
+                {words.selected(selected().size)}
+              </span>
               {props.actions?.([...selected()], clear)}
             </Show>
           </div>
@@ -204,7 +210,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               <Show when={props.selectable}>
                 <th data-slot="table-select">
                   <Checkbox
-                    aria-label="Select this page"
+                    aria-label={words.selectPage}
                     checked={allChecked()}
                     disabled={visible().length === 0}
                     onCheckedChange={(on) =>
@@ -245,7 +251,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               fallback={
                 <tr>
                   <td colspan={span()} data-slot="table-empty">
-                    {props.empty?.(query()) ?? "Nothing to show."}
+                    {props.empty?.(query()) ?? words.nothingToShow}
                   </td>
                 </tr>
               }
@@ -257,7 +263,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     <Show when={props.selectable}>
                       <td data-slot="table-select">
                         <Checkbox
-                          aria-label={`Select ${id}`}
+                          aria-label={words.selectRow(id)}
                           checked={selected().has(id)}
                           onCheckedChange={(on) => toggle([id], on === true)}
                         />
@@ -306,7 +312,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         <Show when={pageCount() > 1}>
           <div class="ui-toolbar-end">
             <Pagination
-              aria-label={`${props.label} pages`}
+              aria-label={words.pagesOf(props.label)}
               pageCount={pageCount()}
               page={current()}
               onPageChange={setPage}
@@ -315,7 +321,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 {(state) => (
                   <>
                     <PaginationItem>
-                      <PaginationPrevious aria-label="Previous page" />
+                      <PaginationPrevious aria-label={words.previousPage} />
                     </PaginationItem>
                     <For each={state.items}>
                       {(item) => (
@@ -329,7 +335,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       )}
                     </For>
                     <PaginationItem>
-                      <PaginationNext aria-label="Next page" />
+                      <PaginationNext aria-label={words.nextPage} />
                     </PaginationItem>
                   </>
                 )}

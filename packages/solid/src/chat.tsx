@@ -12,6 +12,7 @@ import { For, Show, createEffect, createSignal } from "solid-js";
 import { Shimmer, Swap, SwapItem } from "./feedback.tsx";
 import { ArrowUp, Check, Chevron, Close, SmilePlus, Stop } from "./icons.tsx";
 import { NumberRoll } from "./motifs.tsx";
+import { useWords } from "./words.tsx";
 
 export type ChatProps = {
   /** Names the conversation for assistive tech. */
@@ -73,9 +74,10 @@ export type TypingIndicatorProps = {
 
 /** Three dots that pulse while the other side writes. */
 export function TypingIndicator(props: TypingIndicatorProps): JSX.Element {
+  const words = useWords();
   return (
     <span data-slot="typing" role="status" class={props.class}>
-      <span data-slot="visually-hidden">{props.label ?? "Typing"}</span>
+      <span data-slot="visually-hidden">{props.label ?? words.typing}</span>
       <For each={[0, 1, 2]}>
         {(i) => <span data-slot="typing-dot" style={{ "--i": i }} />}
       </For>
@@ -97,11 +99,12 @@ export type ReasoningProps = {
 
 /** An agent's reasoning, folded under a one-line summary. */
 export function Reasoning(props: ReasoningProps): JSX.Element {
+  const words = useWords();
   return (
     <details data-slot="reasoning" class={props.class}>
       <summary data-slot="reasoning-summary">
         <Show when={props.busy} fallback={props.label}>
-          <Shimmer>{props.busyLabel ?? "Thinking…"}</Shimmer>
+          <Shimmer>{props.busyLabel ?? words.thinking}</Shimmer>
         </Show>
         <span data-slot="chat-chevron">
           <Chevron />
@@ -173,6 +176,7 @@ export type ComposerProps = {
  * new line, and Enter that ends an input method's composition does not send.
  */
 export function Composer(props: ComposerProps): JSX.Element {
+  const words = useWords();
   const empty = () => props.value.trim() === "";
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
@@ -205,8 +209,8 @@ export function Composer(props: ComposerProps): JSX.Element {
           type="submit"
           aria-label={
             props.busy
-              ? (props.stopLabel ?? "Stop")
-              : (props.sendLabel ?? "Send")
+              ? (props.stopLabel ?? words.stop)
+              : (props.sendLabel ?? words.send)
           }
           disabled={props.disabled || (!props.busy && empty())}
         >
@@ -249,6 +253,7 @@ export type ReactionsProps = {
  * after another. Chips enter, leave and slide as the reactions change.
  */
 export function Reactions(props: ReactionsProps): JSX.Element {
+  const words = useWords();
   const [el, setEl] = createSignal<HTMLElement>();
   const [open, setOpen] = createSignal(false);
   createEffect(el, (node) => (node ? listMotion(node) : undefined));
@@ -283,7 +288,7 @@ export function Reactions(props: ReactionsProps): JSX.Element {
       <Popover open={open()} onOpenChange={setOpen}>
         <PopoverTrigger
           data-bare=""
-          aria-label={props.addLabel ?? "Add reaction"}
+          aria-label={props.addLabel ?? words.addReaction}
         >
           <SmilePlus />
         </PopoverTrigger>

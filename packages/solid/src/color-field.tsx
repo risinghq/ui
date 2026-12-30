@@ -24,10 +24,11 @@ import { For, Show, omit } from "solid-js";
 
 import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
 import { Pipette } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
-/** Names a screen reader speaks. Pass them on a page that is not in English. */
+/** Names a screen reader speaks. In place of the WordsProvider's. */
 export type ColorLabels = {
-  /** The button that opens the panel. "Choose color" by default. */
+  /** The button that opens the panel. */
   open?: string;
   eyeDropper?: string;
   swatches?: string;
@@ -50,8 +51,9 @@ export type ColorFieldProps = FrameProps &
   };
 
 export function ColorField(props: ColorFieldProps) {
+  const words = useWords();
   const rest = omit(props, ...FRAME_KEYS, ...PART_KEYS);
-  const open = () => props.labels?.open ?? "Choose color";
+  const open = () => props.labels?.open ?? words.chooseColor;
   return (
     <ColorPicker
       {...(rest as Picker)}
@@ -87,9 +89,7 @@ export function ColorField(props: ColorFieldProps) {
               </ColorPickerArea>
               <div data-slot="color-field-sliders">
                 <ColorPickerEyeDropper
-                  aria-label={
-                    props.labels?.eyeDropper ?? "Pick from the screen"
-                  }
+                  aria-label={props.labels?.eyeDropper ?? words.pickFromScreen}
                 >
                   <Pipette />
                 </ColorPickerEyeDropper>
@@ -106,7 +106,7 @@ export function ColorField(props: ColorFieldProps) {
               </div>
               <Show when={props.swatches}>
                 <ColorPickerSwatches
-                  aria-label={props.labels?.swatches ?? "Swatches"}
+                  aria-label={props.labels?.swatches ?? words.swatches}
                 >
                   <For each={props.swatches}>
                     {(swatch) => (

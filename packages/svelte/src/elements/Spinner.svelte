@@ -2,16 +2,18 @@
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { omit } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { Attrs } from "./shared.ts";
 
   const props: Attrs<HTMLSpanElement> & { label?: string } = $props();
 
+  const words = useWords();
   const rest = omit(props, "label");
 </script>
 
 <span
   role="status"
-  aria-label={props.label ?? "Loading"}
+  aria-label={props.label ?? words.loading}
   {...omit(rest, "children")}
   data-slot="spinner">{@render draw(rest.children)}</span
 >

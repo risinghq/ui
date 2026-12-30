@@ -9,8 +9,10 @@
 
   import { createSignal, onSettled } from "../part.ts";
   import { Select } from "../select.ts";
+  import { useWords } from "../words.ts";
   import { capital } from "./shared.ts";
 
+  const words = useWords();
   const [context, set] = createSignal<Context>("app");
   onSettled(() => {
     set(getContext());
@@ -19,7 +21,7 @@
 
 <Select
   class="ui-prefs-select ui-prefs-context"
-  aria-label="Size context"
+  aria-label={words.sizeContext}
   options={CONTEXTS.map((c) => ({ value: c, label: capital(c) }))}
   value={context()}
   onValueChange={(value) => {

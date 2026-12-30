@@ -9,6 +9,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 
 import { Chevron } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type ConfirmOption = {
   value: string;
@@ -47,6 +48,7 @@ export type ConfirmButtonProps = {
 };
 
 export function ConfirmButton(props: ConfirmButtonProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const options = createMemo(() => props.options);
   const [picked, setPicked] = createSignal<string>();
@@ -58,16 +60,16 @@ export function ConfirmButton(props: ConfirmButtonProps): JSX.Element {
       options()[0]?.value ??
       "",
   );
-  const doneLabel = () => props.doneLabel ?? "Done";
+  const doneLabel = () => props.doneLabel ?? words.done;
   const work = createMemo(() => {
     const { action } = props;
     const value = chosen();
     return {
       action: () => action(value),
       onError: props.onError,
-      busyLabel: props.busyLabel ?? "Working",
+      busyLabel: props.busyLabel ?? words.working,
       doneLabel: doneLabel(),
-      failedLabel: props.failedLabel ?? "Failed",
+      failedLabel: props.failedLabel ?? words.failed,
     };
   });
   createEffect(root, (el) => (el ? confirmButton(el, work) : undefined));

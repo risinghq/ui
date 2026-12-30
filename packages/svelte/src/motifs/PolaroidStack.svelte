@@ -6,6 +6,7 @@ A fanned pile of polaroids that a pointer can drag apart and restack.
   import { polaroidStack, fanned } from "@risinghq/ui/polaroids";
 
   import { createMemo, createSignal, createEffect, ref, css } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Polaroid from "./Polaroid.svelte";
   import RestackIcon from "./RestackIcon.svelte";
   import type { PolaroidStackProps } from "./shared.ts";
@@ -14,6 +15,7 @@ A fanned pile of polaroids that a pointer can drag apart and restack.
 
   const props: PolaroidStackProps = $props();
 
+  const words = useWords();
   const photos = createMemo(() => props.photos);
   const [root, setRoot] = createSignal<HTMLElement>();
   // polaroidStack() reads the photos once, so a new list re-attaches it.
@@ -38,7 +40,7 @@ A fanned pile of polaroids that a pointer can drag apart and restack.
     ></Polaroid>{/each}<button
     type="button"
     data-slot="polaroid-restack"
-    aria-label="Put the photos back"
+    aria-label={words.putPhotosBack}
     hidden><RestackIcon></RestackIcon></button
   >
 </div>

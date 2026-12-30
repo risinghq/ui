@@ -10,6 +10,7 @@ import {
 import type { ComponentProps } from "react";
 
 import { FormField, type FrameProps } from "./field.tsx";
+import { useWords } from "./words.tsx";
 
 export type PasswordFieldProps = FrameProps &
   Omit<
@@ -30,13 +31,14 @@ export function PasswordField({
   placeholder,
   ...input
 }: PasswordFieldProps) {
+  const words = useWords();
   return (
     <FormField
       {...{ label, description, error, messages, name, disabled, className }}
     >
       <PasswordInput {...input} name={name} disabled={disabled}>
         <PasswordInputControl placeholder={placeholder} />
-        <PasswordInputToggle />
+        <PasswordInputToggle aria-label={words.showPassword} />
       </PasswordInput>
     </FormField>
   );

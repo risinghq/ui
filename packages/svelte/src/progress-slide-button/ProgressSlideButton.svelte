@@ -3,19 +3,21 @@
   import { progressSlideButton } from "@risinghq/ui/progress-slide-button";
 
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ProgressSlideButtonProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/progress-slide-button.css";
 
   const props: ProgressSlideButtonProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     action: props.action,
     onError: props.onError,
     busyLabel: props.busyLabel,
-    doneLabel: props.doneLabel ?? "Done",
-    failedLabel: props.failedLabel ?? "Failed",
+    doneLabel: props.doneLabel ?? words.done,
+    failedLabel: props.failedLabel ?? words.failed,
     indeterminate: props.indeterminate,
   }));
   createEffect(root, (el) => (el ? progressSlideButton(el, work) : undefined));
@@ -37,7 +39,7 @@
         ><svg viewBox="0 0 24 24"><path d="m8 12.4 2.9 3.2 5-7.1"></path></svg
         ></span
       ><span data-slot="progress-slide-button-word"
-        >{props.doneLabel ?? "Done"}</span
+        >{props.doneLabel ?? words.done}</span
       ></span
     ></button
   ><span data-slot="progress-slide-button-bar" aria-hidden="true"

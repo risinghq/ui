@@ -15,6 +15,8 @@ import {
 } from "@ui-sdk/react/carousel";
 import type { ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export {
   CarouselContent,
   CarouselIndicator,
@@ -68,6 +70,7 @@ export function Carousel({
   indicators = true,
   ...options
 }: CarouselProps) {
+  const words = useWords();
   return (
     <CarouselRoot
       aria-label={label}
@@ -75,7 +78,7 @@ export function Carousel({
       onPlayingChange={(playing) => onPlayingChange?.(playing)}
       {...options}
     >
-      <CarouselPrevious aria-label="Previous slide">
+      <CarouselPrevious aria-label={words.previousSlide}>
         {previous}
       </CarouselPrevious>
       <CarouselViewport>
@@ -85,9 +88,9 @@ export function Carousel({
           ))}
         </CarouselContent>
       </CarouselViewport>
-      <CarouselNext aria-label="Next slide">{next}</CarouselNext>
+      <CarouselNext aria-label={words.nextSlide}>{next}</CarouselNext>
       {indicators && (
-        <CarouselIndicatorGroup aria-label={`Choose a slide in ${label}`}>
+        <CarouselIndicatorGroup aria-label={words.chooseSlide(label)}>
           {slides.map((slide, i) => (
             <CarouselIndicator
               key={slide.label}

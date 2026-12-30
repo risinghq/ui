@@ -9,13 +9,9 @@
 
   import { FRAME_KEYS, FormField } from "../field.ts";
   import { omit, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Months from "./Months.svelte";
-  import {
-    PART_KEYS,
-    type Picker,
-    named,
-    type DateFieldProps,
-  } from "./shared.ts";
+  import { PART_KEYS, type Picker, type DateFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
 
@@ -46,6 +42,7 @@
     },
   });
 
+  const words = useWords();
   const rest = omit(partProps, ...FRAME_KEYS, ...PART_KEYS);
 </script>
 
@@ -55,8 +52,9 @@
     name={partProps.name}
     disabled={partProps.disabled}
     ><DatePickerInput placeholder={partProps.placeholder}
-    ></DatePickerInput><DatePickerTrigger {...named(partProps.labels?.open)}
-    ></DatePickerTrigger><DatePickerContent
+    ></DatePickerInput><DatePickerTrigger
+      aria-label={partProps.labels?.open ?? words.chooseDate}
+    ></DatePickerTrigger><DatePickerContent aria-label={words.chooseDate}
       ><Months
         count={partProps.months ?? 1}
         labels={partProps.labels}
