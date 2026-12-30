@@ -20,6 +20,7 @@
     "packages/solid/src",
     "packages/svelte/src",
     "packages/theme/src",
+    "packages/theme/web-types.json",
     "packages/ui/src",
     "packages/vapor/src",
     "packages/vue/src",
@@ -337,5 +338,6 @@
   },
   "patchedDependencies": {
     "@ui-sdk/solid@0.1.0-beta.26": "patches/@ui-sdk%2Fsolid@0.1.0-beta.26.patch"
-  }
+  },
+  "web-types": "./packages/theme/web-types.json"
 }
