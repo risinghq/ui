@@ -5,9 +5,6 @@
     "jsx": "preserve",
     "types": ["svelte", "vite/client"]
   },
-  "include": [
-    "packages/svelte",
-    "apps/site/src/svelte"
-  ],
+  "include": ["packages/svelte", "apps/site/src/svelte"],
   "exclude": []
 }

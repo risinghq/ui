@@ -119,4 +119,3 @@ if (import.meta.main) {
   if (process.argv.includes("--json")) console.log(JSON.stringify(costs));
   else console.table(costs);
 }
-
