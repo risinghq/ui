@@ -9,62 +9,11 @@
 
 @layer rising-sdk {
   @layer ui-sdk {
-    :is([data-slot="dialog-content"]) {
+    [data-slot="dialog-content"] {
       line-height: var(--ui-line-height);
-    }
-
-    :is([data-slot="dialog-backdrop"]) {
-      border: 0;
-      width: auto;
-      height: auto;
-      margin: 0;
-      padding: 0;
-    }
-
-    :is([data-slot="dialog-content"]) {
       overscroll-behavior: contain;
       color: var(--ui-foreground);
       font-size: var(--ui-font-size);
-
-      &[data-presentation="sheet"] {
-        margin-block: 0;
-      }
-    }
-
-    [data-slot="dialog-viewport"][data-presentation="dialog"] {
-      z-index: 50;
-      overscroll-behavior: contain;
-      background: none;
-      border: 0;
-      width: auto;
-      max-width: none;
-      height: auto;
-      max-height: none;
-      margin: 0;
-      padding: 1rem;
-      display: flex;
-      position: fixed;
-      inset: 0;
-      overflow-y: auto;
-
-      & [data-slot="dialog-content"][data-viewport] {
-        flex: none;
-        max-height: none;
-        position: static;
-        overflow-y: visible;
-      }
-    }
-
-    :is([data-slot="dialog-content"])[data-presentation="sheet"]:not(
-        [data-nested]
-      ) {
-      box-shadow:
-        0 1.5rem 0 var(--ui-background),
-        0 3rem 0 var(--ui-background),
-        0 4.5rem 0 var(--ui-background),
-        0 6rem 0 var(--ui-background),
-        var(--ui-shadow);
-      border-bottom: 0;
     }
 
     :is([data-slot="dialog-title"]) {
@@ -78,41 +27,6 @@
 }
 
 @layer rising-components {
-  /* Popups: dialog, popover, menu, select and tooltip */
-
-  :is([data-slot="dialog-backdrop"], [data-slot="dialog-content"]) {
-    transition:
-      opacity var(--duration) var(--ease-out),
-      scale var(--duration) var(--ease-out),
-      translate var(--duration) var(--ease-out),
-      filter var(--duration) var(--ease-out);
-
-    &:is([data-starting-style], [data-ending-style]) {
-      opacity: 0;
-    }
-
-    /* A popup leaves faster than it came. */
-    &[data-ending-style] {
-      transition-duration: var(--duration-fast);
-      transition-timing-function: var(--ease-out);
-    }
-  }
-
-  /* A surface comes into focus as it opens: a 2px blur clears with the scale. */
-  :is([data-slot="dialog-content"]):is(
-    [data-starting-style],
-    [data-ending-style]
-  ) {
-    filter: blur(2px);
-  }
-
-  [data-slot="dialog-backdrop"] {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-overlay);
-    background: var(--overlay);
-  }
-
   [data-slot="dialog-content"] {
     position: fixed;
     inset: 0;
@@ -131,10 +45,6 @@
     background: var(--modal-bg);
     box-shadow: var(--modal-shadow);
     outline: none;
-
-    &:is([data-starting-style], [data-ending-style]) {
-      scale: 0.96;
-    }
   }
 
   :is([data-slot="dialog-title"]) {
@@ -150,13 +60,6 @@
     font-size: var(--text-sm);
   }
 
-  /* The Solid overlays' row of buttons, at the end of the panel. */
-  [data-slot="overlay-actions"] {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-2);
-  }
   [data-slot="dialog-close"][aria-label] {
     position: absolute;
     top: var(--space-3);

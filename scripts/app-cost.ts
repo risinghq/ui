@@ -51,7 +51,8 @@ const APPS: Record<string, Record<string, string[]>> = {
     elements: ["Badge", "Card", "EmptyState", "Stat"],
     field: ["TextField"],
     menu: ["Menu"],
-    overlay: ["Dialog", "Toaster"],
+    dialog: ["Dialog"],
+    toast: ["Toaster"],
     select: ["Select"],
   },
 };

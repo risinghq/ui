@@ -3,52 +3,6 @@
 
 @layer rising-sdk {
   @layer ui-sdk {
-    [data-slot="drawer-backdrop"][data-hidden] {
-      display: none;
-    }
-
-    :is([data-slot="drawer-backdrop"]) {
-      z-index: 50;
-      background: var(--ui-overlay);
-      border: 0;
-      width: auto;
-      height: auto;
-      margin: 0;
-      padding: 0;
-      position: fixed;
-      inset: 0;
-    }
-
-    [data-slot="drawer-viewport"] {
-      z-index: 50;
-      pointer-events: none;
-      flex-direction: column;
-      justify-content: flex-end;
-      display: flex;
-      position: fixed;
-      inset: 0;
-
-      &[data-side="top"] {
-        justify-content: flex-start;
-      }
-
-      &:is([data-side="left"], [data-side="right"]) {
-        flex-direction: row;
-      }
-
-      &[data-side="left"] > * {
-        margin-right: auto;
-      }
-
-      &[data-side="right"] > * {
-        margin-left: auto;
-      }
-
-      & > * {
-        pointer-events: auto;
-      }
-    }
-
     [data-slot="drawer-content"] {
       gap: calc(var(--ui-spacing) * 4);
       width: 100%;
@@ -139,5 +93,59 @@
     border-color: var(--modal-edge);
     background: var(--modal-bg);
     box-shadow: var(--modal-shadow);
+  }
+
+  dialog[data-slot="drawer-content"] {
+    --away: 0 100%;
+
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transition:
+      translate var(--duration-slow) var(--ease-out),
+      transform var(--duration-slow) var(--ease-out),
+      display var(--duration-slow) allow-discrete,
+      overlay var(--duration-slow) allow-discrete;
+
+    &[data-side="top"] {
+      --away: 0 -100%;
+
+      inset: 0 0 auto;
+    }
+
+    &:is([data-side="left"], [data-side="right"]) {
+      height: 100dvh;
+      margin: 0;
+    }
+
+    &[data-side="left"] {
+      --away: -100% 0;
+
+      inset: 0 auto 0 0;
+    }
+
+    &[data-side="right"] {
+      --away: 100% 0;
+
+      inset: 0 0 0 auto;
+    }
+
+    &:not([open], :popover-open) {
+      opacity: 1;
+      translate: var(--away);
+      transition-duration: var(--duration);
+    }
+
+    &[data-swiping] {
+      transition: none;
+    }
+
+    @starting-style {
+      &:is([open], :popover-open) {
+        translate: var(--away);
+      }
+    }
   }
 }

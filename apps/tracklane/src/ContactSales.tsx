@@ -1,7 +1,7 @@
 import { Button } from "@risinghq/ui/solid/button";
+import { Dialog } from "@risinghq/ui/solid/dialog";
 import { TextField, TextareaField } from "@risinghq/ui/solid/field";
 import { Form } from "@risinghq/ui/solid/layout";
-import { Dialog } from "@risinghq/ui/solid/overlay";
 import { Select } from "@risinghq/ui/solid/select";
 import { Show, createSignal } from "solid-js";
 

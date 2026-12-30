@@ -115,6 +115,7 @@ export function modal(
     const isTouch = matchMedia("(pointer: coarse)").matches;
     if (isModal() && !isTouch) return;
     if (dialog.querySelector("[autofocus]")) return;
+    dialog.tabIndex = -1;
     dialog.focus({ preventScroll: true });
   }
 
@@ -193,8 +194,13 @@ export function modal(
       const button = target.closest(
         '[data-slot="dialog-close"], [data-slot="drawer-close"]',
       );
-      if (button?.closest("dialog") === dialog)
-        return read().onDismiss("close-press");
+      if (button?.closest("dialog") === dialog) {
+        // React and Solid run a click handler at the root, after this one.
+        setTimeout(() => {
+          if (!event.defaultPrevented) read().onDismiss("close-press");
+        });
+        return;
+      }
 
       const { closeOnOutsidePress = true } = read();
       if (closeOnOutsidePress && isPressOutside && isOutside(dialog, event))
@@ -211,5 +217,37 @@ export function modal(
       stopSwipe?.();
       close();
     },
+  };
+}
+
+export type PresentModal = {
+  sync: (isOpen: boolean) => void;
+  stop: () => void;
+};
+
+/** A modal for an owner that keeps the dialog on the page only while it is
+ * open or on its way out, which `onPresent` reports. */
+export function presentModal(
+  dialog: HTMLDialogElement,
+  read: () => ModalOptions,
+  onPresent: (isPresent: boolean) => void,
+): PresentModal {
+  const { show, hide, stop } = modal(dialog, read);
+  let isWanted = false;
+
+  async function leave() {
+    await hide();
+    if (!isWanted) onPresent(false);
+  }
+
+  return {
+    sync(isOpen) {
+      if (isOpen === isWanted) return;
+      isWanted = isOpen;
+      if (!isOpen) return void leave();
+      onPresent(true);
+      show();
+    },
+    stop,
   };
 }

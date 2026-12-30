@@ -1,9 +1,9 @@
 import { Button } from "@risinghq/ui/solid/button";
 import { DateRangeField } from "@risinghq/ui/solid/date-field";
+import { Dialog } from "@risinghq/ui/solid/dialog";
 import { Badge } from "@risinghq/ui/solid/elements";
 import { Icon } from "@risinghq/ui/solid/icon";
 import { PageHeader } from "@risinghq/ui/solid/layout";
-import { Dialog } from "@risinghq/ui/solid/overlay";
 import { Progress } from "@risinghq/ui/solid/range";
 import { addDays, daysBetween, formatDateRange } from "@ui-sdk/solid/date";
 import { Box, IterationCw } from "lucide";

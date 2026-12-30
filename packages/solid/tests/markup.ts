@@ -8,7 +8,10 @@ import { renderToString as renderVue } from "vue/server-renderer";
 
 /** Attributes whose value is an id each framework makes up. */
 const GENERATED =
-  /^(id|for|aria-(controls|describedby|labelledby|activedescendant))$/;
+  /^(id|for|popovertarget|aria-(controls|describedby|labelledby|activedescendant))$/;
+
+/** The name that ties a panel to its button, made from such an id. */
+const ANCHOR = /((?:position-anchor|anchor-name)):--[^;]+/g;
 
 /** What `@ui-sdk` writes for itself: no part that shows it needs it. */
 const UNREAD = /^data-(activation-direction|loading-status|progressing)$/;
@@ -25,6 +28,7 @@ function attribute(name: string, value = ""): string {
     return `style="${value
       .replaceAll(/\s*([:;])\s*/g, "$1")
       .replace(UNREAD_PROPERTY, "")
+      .replaceAll(ANCHOR, "$1:--#")
       .split(";")
       .filter(Boolean)
       .toSorted()

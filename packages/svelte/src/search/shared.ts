@@ -12,7 +12,3 @@ export type SearchProps = {
   /** "field" shows the label and shortcut; "icon" a magnifier named by the label. */
   trigger?: "field" | "icon";
 };
-
-export const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  !!target.closest("input, textarea, select, [contenteditable]");

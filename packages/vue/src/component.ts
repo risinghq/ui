@@ -34,8 +34,15 @@ type Slottable<P> = {
 type ValueKey = "value" | "onValueChange";
 type ModelKey = "modelValue" | "onUpdate:modelValue" | "onUpdate:value";
 
-/** `P` for a caller who may bind its value with `v-model` instead. */
-export type Modelled<P> = "onValueChange" extends keyof P
+/** `P` for a caller who may bind its state with `v-model:open`. */
+type OpenModelled<P> = "onOpenChange" extends keyof P
+  ? P & { "onUpdate:open"?: (open: boolean) => void }
+  : P;
+
+/** `P` for a caller who may bind its value or its state with `v-model`. */
+export type Modelled<P> = OpenModelled<ValueModelled<P>>;
+
+type ValueModelled<P> = "onValueChange" extends keyof P
   ? P extends { value?: infer T }
     ? Omit<P, ValueKey | ModelKey> &
         Partial<Pick<P, ValueKey & keyof P>> & {

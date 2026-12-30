@@ -10,12 +10,12 @@ import * as bareVideo from "../src/bare/video.tsx";
 import { Button, LinkButton, TextButton } from "../src/button.tsx";
 import { Carousel } from "../src/carousel.tsx";
 import { DataTable } from "../src/data-table.tsx";
+import { Dialog } from "../src/dialog.tsx";
 import { DocsPage } from "../src/docs.tsx";
 import { Badge, Breadcrumbs, PointList, Stat } from "../src/elements.tsx";
 import { TextField } from "../src/field.tsx";
 import { NavigationMenu } from "../src/navigation-menu.tsx";
 import { OtpField } from "../src/otp-field.tsx";
-import { Dialog } from "../src/overlay.tsx";
 import { Pagination } from "../src/pagination.tsx";
 
 type Row = { id: string; amount: number };

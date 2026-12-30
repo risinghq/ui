@@ -10,12 +10,12 @@ import * as VueBlocks from "../../vue/src/blocks.ts";
 import * as VueButton from "../../vue/src/button.ts";
 import * as VueCarousel from "../../vue/src/carousel.ts";
 import * as VueTable from "../../vue/src/data-table.ts";
+import * as VueDialog from "../../vue/src/dialog.ts";
 import * as VueDisclosure from "../../vue/src/disclosure.ts";
 import * as VueElements from "../../vue/src/elements.ts";
 import * as VueField from "../../vue/src/field.ts";
 import * as VueLayout from "../../vue/src/layout.ts";
 import * as VueMotifs from "../../vue/src/motifs.ts";
-import * as VueOverlay from "../../vue/src/overlay.ts";
 import * as VueRange from "../../vue/src/range.ts";
 import * as VueSearch from "../../vue/src/search.ts";
 import * as VueSection from "../../vue/src/section.ts";
@@ -26,12 +26,12 @@ import * as SolidBlocks from "../src/blocks.tsx";
 import * as SolidButton from "../src/button.tsx";
 import * as SolidCarousel from "../src/carousel.tsx";
 import * as SolidTable from "../src/data-table.tsx";
+import * as SolidDialog from "../src/dialog.tsx";
 import * as SolidDisclosure from "../src/disclosure.tsx";
 import * as SolidElements from "../src/elements.tsx";
 import * as SolidField from "../src/field.tsx";
 import * as SolidLayout from "../src/layout.tsx";
 import * as SolidMotifs from "../src/motifs.tsx";
-import * as SolidOverlay from "../src/overlay.tsx";
 import * as SolidRange from "../src/range.tsx";
 import * as SolidSearch from "../src/search.tsx";
 import * as SolidSection from "../src/section.tsx";
@@ -225,8 +225,8 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
   ],
   [
     "Dialog",
-    () => <SolidOverlay.Dialog trigger="Open" title="Title" />,
-    () => h(VueOverlay.Dialog, { trigger: "Open", title: "Title" }),
+    () => <SolidDialog.Dialog trigger="Open" title="Title" />,
+    () => h(VueDialog.Dialog, { trigger: "Open", title: "Title" }),
   ],
   [
     "Progress",

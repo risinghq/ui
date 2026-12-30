@@ -66,6 +66,7 @@
     "./popup": "./packages/ui/src/popup.ts",
     "./press": "./packages/ui/src/press.ts",
     "./roving": "./packages/ui/src/roving.ts",
+    "./shortcut": "./packages/ui/src/shortcut.ts",
     "./swipe": "./packages/ui/src/swipe.ts",
     "./toast": "./packages/ui/src/toast.ts",
     "./map": "./packages/ui/src/map/index.ts",

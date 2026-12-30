@@ -7,7 +7,7 @@ import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/command.css";
 import "@risinghq/ui/theme/dialog.css";
 import "@risinghq/ui/theme/search.css";
-import "@risinghq/ui/theme/overlay.css";
+import { CONTROL_K, onSearchKey, searchKey } from "@risinghq/ui/shortcut";
 import {
   Command,
   CommandEmpty,
@@ -21,7 +21,7 @@ import { listRows } from "./command.ts";
 import { stateful, type Child } from "./component.ts";
 import { Magnifier } from "./icons.ts";
 import { openState } from "./state.ts";
-import { useWindow } from "./window.ts";
+import { Window } from "./window.ts";
 import { useWords } from "./words.ts";
 
 export type SearchProps = {
@@ -36,45 +36,21 @@ export type SearchProps = {
   trigger?: "field" | "icon";
 };
 
-const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  !!target.closest("input, textarea, select, [contenteditable]");
-
-function isShortcut(event: KeyboardEvent) {
-  const { key, ctrlKey, metaKey, shiftKey, altKey, target } = event;
-  const isModified = ctrlKey || metaKey;
-  if (altKey || (ctrlKey && metaKey)) return false;
-  if (isModified) return !shiftKey && key.toLowerCase() === "k";
-  // Some keyboards type "/" with Shift.
-  return key === "/" && !typing(target);
-}
-
-/** The key this system uses. The server cannot know, and says Ctrl. */
-function useModifier() {
-  const isApple = shallowRef(false);
-  onMounted(() => {
-    isApple.value = /Mac|iPhone|iPad/.test(navigator.platform);
-  });
-  return isApple;
-}
-
 export const Search = stateful<SearchProps>("Search", (props) => {
   const words = useWords();
   const open = shallowRef(false);
-  const isApple = useModifier();
-  const renderWindow = useWindow(open, () => ({
-    onDismiss: () => {
-      open.value = false;
-    },
-  }));
+  const shortcut = shallowRef(CONTROL_K);
+  let stop: (() => void) | undefined;
 
-  function onKey(event: KeyboardEvent) {
-    if (event.defaultPrevented || !isShortcut(event)) return;
-    event.preventDefault();
-    open.value = true;
+  function setOpen(next: boolean) {
+    open.value = next;
   }
-  onMounted(() => document.addEventListener("keydown", onKey));
-  onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
+
+  onMounted(() => {
+    shortcut.value = searchKey();
+    stop = onSearchKey(() => setOpen(true));
+  });
+  onBeforeUnmount(() => stop?.());
 
   const renderTrigger = (attributes: object, content: Child[]) =>
     h(
@@ -85,11 +61,9 @@ export const Search = stateful<SearchProps>("Search", (props) => {
         "data-slot": "dialog-trigger",
         "aria-haspopup": "dialog",
         ...openState(open.value),
-        "aria-keyshortcuts": isApple.value ? "Meta+K" : "Control+K",
+        "aria-keyshortcuts": shortcut.value.aria,
         ...attributes,
-        onClick: () => {
-          open.value = true;
-        },
+        onClick: () => setOpen(true),
       },
       content,
     );
@@ -102,7 +76,7 @@ export const Search = stateful<SearchProps>("Search", (props) => {
         items,
         emptyItems,
         onAction: (value: string) => {
-          open.value = false;
+          setOpen(false);
           location.assign(value);
         },
       },
@@ -130,14 +104,17 @@ export const Search = stateful<SearchProps>("Search", (props) => {
             h(
               "span",
               { "data-slot": "dialog-shortcut", "aria-hidden": "true" },
-              isApple.value ? "⌘K" : "Ctrl+K",
+              shortcut.value.label,
             ),
           ]);
 
     return [
       button,
-      renderWindow(
+      h(
+        Window,
         {
+          isOpen: open.value,
+          behaviour: { onDismiss: () => setOpen(false) },
           class: "ui-search",
           "data-slot": "dialog-content",
           "aria-label": label,

@@ -1,6 +1,6 @@
 import { Button } from "@risinghq/ui/solid/button";
 import { Toolbar } from "@risinghq/ui/solid/layout";
-import { Toaster, toast } from "@risinghq/ui/solid/overlay";
+import { Toaster, toast } from "@risinghq/ui/solid/toast";
 
 export default function Basic() {
   return (

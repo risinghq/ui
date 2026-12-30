@@ -47,11 +47,11 @@ Takes the props of Carousel, and fades where that one slides.
 <FadeCarouselRoot
   aria-label={partProps.label}
   count={partProps.slides.length}
-  page={partProps.page}
+  bind:page={() => partProps.page, () => {}}
   defaultPage={partProps.defaultPage}
   onPageChange={(page) => partProps.onPageChange?.(page)}
   loop={partProps.loop}
-  playing={partProps.playing}
+  bind:playing={() => partProps.playing, () => {}}
   defaultPlaying={partProps.defaultPlaying}
   onPlayingChange={(playing) => partProps.onPlayingChange?.(playing)}
   interval={partProps.interval}

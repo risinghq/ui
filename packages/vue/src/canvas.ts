@@ -173,7 +173,7 @@ export const CanvasTools = part<Div>(
 export const CanvasToolList = part<object>(
   "CanvasToolList",
   { props: [], booleans: [] },
-  (props) => {
+  () => {
     const state = useContext(BarContext)!;
     return () => [
       (state.tools ?? []).map((tool: any) =>
@@ -227,7 +227,7 @@ export const CanvasActions = part<Div>(
 export const CanvasActionList = part<object>(
   "CanvasActionList",
   { props: [], booleans: [] },
-  (props) => {
+  () => {
     const state = useContext(BarContext)!;
     return () => [
       !state.readonly ? [h(CanvasUndo), h(CanvasRedo)] : null,

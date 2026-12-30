@@ -1,5 +1,5 @@
 import { Toolbar } from "@risinghq/ui/solid/layout";
-import { Tooltip } from "@risinghq/ui/solid/overlay";
+import { Tooltip } from "@risinghq/ui/solid/tooltip";
 
 export default function Basic() {
   return (

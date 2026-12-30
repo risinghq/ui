@@ -27,7 +27,7 @@
   class="ui-prefs-select"
   aria-label={words.theme}
   options={THEMES.map((t) => ({ value: t, label: capital(t) }))}
-  value={theme()}
+  bind:value={() => theme(), () => {}}
   onValueChange={(value) => {
     const next = THEMES.find((t) => t === value);
     if (!next) return;

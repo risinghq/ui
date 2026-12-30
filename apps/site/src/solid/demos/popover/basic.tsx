@@ -1,4 +1,4 @@
-import { Popover } from "@risinghq/ui/solid/overlay";
+import { Popover } from "@risinghq/ui/solid/popover";
 
 export default function Basic() {
   return (

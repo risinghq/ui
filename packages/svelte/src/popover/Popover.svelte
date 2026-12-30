@@ -1,0 +1,121 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/popover.tsx. Change that file and run `bun run svelte`. -->
+<!-- @component
+A panel anchored to its trigger; focus leaving it closes it.
+-->
+<script lang="ts">
+  import { type PressPopup, pressPopup } from "@risinghq/ui/popup";
+
+  import { draw } from "../Draw.svelte";
+  import {
+    omit,
+    createSignal,
+    untrack,
+    createEffect,
+    ref,
+    css,
+    withBound,
+  } from "../part.ts";
+  import type { PopoverProps } from "./shared.ts";
+
+  import "@risinghq/ui/theme/part.css";
+  import "@risinghq/ui/theme/button.css";
+  import "@risinghq/ui/theme/popover.css";
+  import "@risinghq/ui/theme/overlay.css";
+
+  let {
+    open: boundOpen = $bindable(),
+    onOpenChange: tellOpen,
+    ...given
+  }: PopoverProps = $props();
+  const partProps = withBound<PopoverProps>(given, {
+    open: {
+      get: () => boundOpen,
+      set: (next) => (boundOpen = next),
+      tell: () => tellOpen,
+    },
+  });
+
+  const rest = omit(
+    partProps,
+    "open",
+    "defaultOpen",
+    "onOpenChange",
+    "trigger",
+    "variant",
+    "title",
+    "description",
+    "children",
+    "actions",
+    "side",
+    "style",
+  );
+  const id = $props.id();
+  const [own, setOwn] = createSignal(
+    untrack(() => partProps.defaultOpen ?? false),
+  );
+  const isOpen = () => partProps.open ?? own();
+  const [button, setButton] = createSignal<HTMLElement>();
+  const [panel, setPanel] = createSignal<HTMLElement>();
+  let popup: PressPopup | undefined;
+
+  // The browser has opened or closed it already. Each report runs the sync
+  // again, so an owner who refuses is followed.
+  const [reports, setReports] = createSignal(0);
+  function report(next: boolean) {
+    if (next === isOpen()) return;
+    setOwn(next);
+    partProps.onOpenChange?.(next);
+    setReports((count) => count + 1);
+  }
+
+  createEffect(
+    () => ({ trigger: button(), popover: panel() }),
+    ({ trigger, popover }) => {
+      if (!trigger || !popover) return;
+      popup = pressPopup(trigger, popover, report);
+      return popup.stop;
+    },
+  );
+  createEffect(
+    () => ({ el: panel(), open: isOpen(), reports: reports() }),
+    ({ open }) => popup?.sync(open),
+  );
+</script>
+
+<button
+  type="button"
+  popovertarget={id}
+  style:anchor-name={`--${id}`}
+  data-slot="popover-trigger"
+  data-variant={partProps.variant === "secondary"
+    ? undefined
+    : partProps.variant}
+  aria-haspopup="dialog"
+  data-open={isOpen() ? "" : undefined}
+  data-closed={isOpen() ? undefined : ""}
+  {@attach ref(setButton)}>{@render draw(partProps.trigger)}</button
+>
+<div
+  {...rest}
+  {id}
+  style={css(partProps.style)}
+  style:position-anchor={`--${id}`}
+  popover="auto"
+  role="dialog"
+  tabindex={-1}
+  data-slot="popover-content"
+  data-anchored=""
+  data-side={partProps.side ?? "bottom"}
+  aria-labelledby={partProps.title ? `${id}-title` : undefined}
+  {@attach ref(setPanel)}
+>
+  {#if partProps.title}<h2 id={`${id}-title`} data-slot="popover-title">
+      {@render draw(partProps.title)}
+    </h2>{/if}{#if partProps.description}<p data-slot="popover-description">
+      {@render draw(partProps.description)}
+    </p>{/if}{@render draw(partProps.children)}{#if partProps.actions}<footer
+      data-slot="overlay-actions"
+    >
+      {@render draw(partProps.actions)}
+    </footer>{/if}
+</div>

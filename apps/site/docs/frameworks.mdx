@@ -68,7 +68,7 @@ value, and `v-model:open` a dialog's state:
 ```vue
 <script setup>
 import { Button } from "@risinghq/ui/vue/button";
-import { Dialog } from "@risinghq/ui/vue/overlay";
+import { Dialog } from "@risinghq/ui/vue/dialog";
 import { ref } from "vue";
 
 const open = ref(false);
@@ -135,7 +135,7 @@ can be bound: `value` with `onValueChange`, `open` with `onOpenChange`:
 ```svelte
 <script>
   import { Button } from "@risinghq/ui/svelte/button";
-  import { Dialog } from "@risinghq/ui/svelte/overlay";
+  import { Dialog } from "@risinghq/ui/svelte/dialog";
 
   let open = $state(false);
 </script>
@@ -174,5 +174,6 @@ change with `details.cancel()`.
 />
 ```
 
-The fields and overlays run on `@ui-sdk/svelte`. A page with a dialog loads
-about 64 KB of script, and one with a form about 75 KB, with Svelte included.
+Buttons and overlays run on the browser's own `<button>`, `<dialog>` and
+popover. The fields and the other parts that hold state still run on
+`@ui-sdk/svelte`.

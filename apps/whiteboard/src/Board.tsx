@@ -5,8 +5,9 @@ import {
   CanvasBoard,
   CanvasTools,
 } from "@risinghq/ui/solid/canvas";
+import { Dialog } from "@risinghq/ui/solid/dialog";
 import { Menu } from "@risinghq/ui/solid/menu";
-import { Dialog, Toaster, toast } from "@risinghq/ui/solid/overlay";
+import { Toaster, toast } from "@risinghq/ui/solid/toast";
 import { createSignal, For, onSettled, Show } from "solid-js";
 
 import { KEYS } from "./keys.ts";

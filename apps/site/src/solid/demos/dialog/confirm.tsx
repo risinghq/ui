@@ -1,4 +1,4 @@
-import { Dialog, DialogClose } from "@risinghq/ui/solid/overlay";
+import { Dialog, DialogClose } from "@risinghq/ui/solid/dialog";
 
 export default function Confirm() {
   return (
