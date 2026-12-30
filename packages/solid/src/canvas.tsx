@@ -15,7 +15,15 @@ import "@risinghq/ui/theme/components.css";
 import "@risinghq/ui/theme/canvas.css";
 import type { ComponentProps, JSX } from "@solidjs/web";
 import { createParts } from "@ui-sdk/solid/primitive";
-import { For, Show, createContext, omit, useContext } from "solid-js";
+import {
+  For,
+  Show,
+  createContext,
+  omit,
+  untrack,
+  useContext,
+  type Component,
+} from "solid-js";
 
 import {
   Arrow,
@@ -151,17 +159,17 @@ export function CanvasBoard(props: Omit<Div, "children">) {
   );
 }
 
-const TOOLS: [CanvasTool, () => JSX.Element][] = [
-  ["select", Pointer],
-  ["hand", Hand],
-  ["rect", Square],
-  ["ellipse", Circle],
-  ["diamond", Diamond],
-  ["arrow", Arrow],
-  ["line", Line],
-  ["draw", Pen],
-  ["text", Type],
-];
+const TOOL_ICONS: Record<CanvasTool, Component> = {
+  select: Pointer,
+  hand: Hand,
+  rect: Square,
+  ellipse: Circle,
+  diamond: Diamond,
+  arrow: Arrow,
+  line: Line,
+  draw: Pen,
+  text: Type,
+};
 
 type BarState = { readonly: boolean; tools?: readonly CanvasTool[] };
 
@@ -195,12 +203,15 @@ export function CanvasToolList() {
   );
 }
 
-export type CanvasToolButtonProps = Button & { value: CanvasTool };
+export type CanvasToolButtonProps = Omit<Button, "value"> & {
+  value: CanvasTool;
+};
 
 export function CanvasToolButton(props: CanvasToolButtonProps) {
+  const Icon = untrack(() => TOOL_ICONS[props.value]);
   return (
     <parts.Tool {...(omit(props, "children") as { value: CanvasTool })}>
-      {props.children ?? TOOLS.find(([tool]) => tool === props.value)?.[1]()}
+      {props.children ?? <Icon />}
     </parts.Tool>
   );
 }
@@ -256,24 +267,53 @@ export function CanvasActionList() {
   );
 }
 
-const action =
-  (value: CanvasAction, Icon: () => JSX.Element) => (props: Button) => (
-    <parts.Action value={value} {...(omit(props, "children") as object)}>
-      {props.children ?? <Icon />}
+/** A button for one action. It shows `icon` unless it has children. */
+function CanvasButton(
+  props: Button & { action: CanvasAction; icon: JSX.Element },
+) {
+  return (
+    <parts.Action
+      value={props.action}
+      {...(omit(props, "action", "icon", "children") as object)}
+    >
+      {props.children ?? props.icon}
     </parts.Action>
   );
+}
 
-export const CanvasUndo = /* @__PURE__ */ action("undo", Undo);
-export const CanvasRedo = /* @__PURE__ */ action("redo", Redo);
-export const CanvasZoomOut = /* @__PURE__ */ action("zoomOut", Minus);
-export const CanvasZoomIn = /* @__PURE__ */ action("zoomIn", Plus);
-export const CanvasFit = /* @__PURE__ */ action("fit", Fit);
-export const CanvasFill = /* @__PURE__ */ action("fill", Fill);
-export const CanvasFront = /* @__PURE__ */ action("front", Front);
-export const CanvasBack = /* @__PURE__ */ action("back", Back);
-export const CanvasDuplicate = /* @__PURE__ */ action("duplicate", Copy);
-export const CanvasRemove = /* @__PURE__ */ action("remove", Trash);
-export const CanvasExport = /* @__PURE__ */ action("export", Download);
+export const CanvasUndo = (props: Button) => (
+  <CanvasButton {...props} action="undo" icon={<Undo />} />
+);
+export const CanvasRedo = (props: Button) => (
+  <CanvasButton {...props} action="redo" icon={<Redo />} />
+);
+export const CanvasZoomOut = (props: Button) => (
+  <CanvasButton {...props} action="zoomOut" icon={<Minus />} />
+);
+export const CanvasZoomIn = (props: Button) => (
+  <CanvasButton {...props} action="zoomIn" icon={<Plus />} />
+);
+export const CanvasFit = (props: Button) => (
+  <CanvasButton {...props} action="fit" icon={<Fit />} />
+);
+export const CanvasFill = (props: Button) => (
+  <CanvasButton {...props} action="fill" icon={<Fill />} />
+);
+export const CanvasFront = (props: Button) => (
+  <CanvasButton {...props} action="front" icon={<Front />} />
+);
+export const CanvasBack = (props: Button) => (
+  <CanvasButton {...props} action="back" icon={<Back />} />
+);
+export const CanvasDuplicate = (props: Button) => (
+  <CanvasButton {...props} action="duplicate" icon={<Copy />} />
+);
+export const CanvasRemove = (props: Button) => (
+  <CanvasButton {...props} action="remove" icon={<Trash />} />
+);
+export const CanvasExport = (props: Button) => (
+  <CanvasButton {...props} action="export" icon={<Download />} />
+);
 
 /** The zoom, as a percentage. */
 export function CanvasZoom(props: ComponentProps<"span">) {

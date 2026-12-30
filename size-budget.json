@@ -57,6 +57,8 @@
   "modal": 2412,
   "popup": 1071,
   "toast": 3968,
-  "vue-dialog": 21535,
+  "svelte-dialog": 64195,
+  "svelte-form": 75462,
+  "vue-dialog": 21536,
   "vue-form": 25418
 }

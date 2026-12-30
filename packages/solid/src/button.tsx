@@ -1,14 +1,11 @@
 // A styled @ui-sdk button, painted by the theme's components.css.
 
 import "@risinghq/ui/theme/components.css";
-import type { JSX } from "@solidjs/web";
-import {
-  Button as Base,
-  type ButtonProps as BaseProps,
-} from "@ui-sdk/solid/button";
+import type { ComponentProps, JSX } from "@solidjs/web";
+import { Button as Base } from "@ui-sdk/solid/button";
 import { omit } from "solid-js";
 
-export type ButtonProps = BaseProps & {
+export type ButtonProps = ComponentProps<typeof Base> & {
   /** secondary is the outlined default. */
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
@@ -29,7 +26,7 @@ export function Button(props: ButtonProps) {
   );
 }
 
-export type TextButtonProps = BaseProps;
+export type TextButtonProps = ComponentProps<typeof Base>;
 
 /**
  * A button that looks like a link in the text around it, for an action such

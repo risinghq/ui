@@ -77,8 +77,12 @@ export default function Basic() {
             icon: () => <Line d="M5 19 19 5M8 5h11v11" />,
             color: "oklch(0.8 0.22 148)",
             options: [
-              { value: "pay-contact", label: "Contact", icon: Person },
-              { value: "pay-scan", label: "Scan QR", icon: Code },
+              {
+                value: "pay-contact",
+                label: "Contact",
+                icon: () => <Person />,
+              },
+              { value: "pay-scan", label: "Scan QR", icon: () => <Code /> },
             ],
           },
           {
@@ -86,8 +90,12 @@ export default function Basic() {
             icon: () => <Line d="M19 5 5 19M5 8v11h11" />,
             color: "oklch(0.72 0.15 248)",
             options: [
-              { value: "request-contact", label: "Contact", icon: Person },
-              { value: "request-code", label: "My QR", icon: Code },
+              {
+                value: "request-contact",
+                label: "Contact",
+                icon: () => <Person />,
+              },
+              { value: "request-code", label: "My QR", icon: () => <Code /> },
             ],
           },
         ]}

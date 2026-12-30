@@ -124,8 +124,9 @@ export function FadeCarouselRoot(
       }),
   );
 
+  const id = createUniqueId();
   const fade: Fade = {
-    id: createUniqueId(),
+    id,
     page,
     count: () => props.count,
     loop: () => props.loop ?? false,

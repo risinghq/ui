@@ -1,0 +1,29 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/elements.tsx. Change that file and run `bun run svelte`. -->
+<!-- @component
+The trail to the current page; the last crumb is the current one.
+-->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import { omit } from "../part.svelte.ts";
+  import type { Attrs, Crumb } from "./shared.ts";
+
+  const props: Attrs<HTMLElement> & { items: readonly Crumb[] } = $props();
+
+  const rest = omit(props, "items");
+</script>
+
+<nav
+  aria-label="Breadcrumb"
+  {...omit(rest, "children")}
+  data-slot="breadcrumbs"
+>
+  <ol>
+    {#each props.items as item, i (item)}<li>
+        <a
+          href={item.href}
+          aria-current={i === props.items.length - 1 ? "page" : undefined}
+          >{@render draw(item.label)}</a
+        >
+      </li>{/each}
+  </ol>
+</nav>

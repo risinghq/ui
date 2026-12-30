@@ -1,6 +1,7 @@
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import solid from "@astrojs/solid-js";
+import svelte from "@astrojs/svelte";
 import vue from "@astrojs/vue";
 import { defineConfig } from "astro/config";
 
@@ -100,12 +101,14 @@ export default defineConfig({
     "/react/": "/frameworks/#react",
     "/solid/": "/frameworks/#solid",
     "/vue/": "/frameworks/#vue",
+    "/svelte/": "/frameworks/#svelte",
   },
   integrations: [
     mdx(),
     react({ include: REACT }),
     solid({ include: SOLID }),
     vue(),
+    svelte(),
     pageStyles(),
   ],
   // Code blocks take the theme's colours, not a highlighter's.

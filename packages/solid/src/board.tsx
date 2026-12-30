@@ -52,7 +52,7 @@ export function Board<Card extends BoardCard>(props: BoardProps<Card>) {
         <>
           <For
             each={state.view as BoardView<Card>[]}
-            keyed={({ column }) => column.value}
+            keyed={(lane) => lane.column.value}
           >
             {(lane) => (
               <div data-slot="board-lane">

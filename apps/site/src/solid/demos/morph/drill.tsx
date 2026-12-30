@@ -39,7 +39,7 @@ export default function Drill() {
     setAt(name);
   }
 
-  const draw = (name: string) => () => (
+  const level = (name: string) => () => (
     <div data-group>
       <For each={wayTo(name)}>
         {(parent, depth) => (
@@ -104,7 +104,7 @@ export default function Drill() {
           "--morph-overflow": "visible",
         }}
         views={Object.fromEntries(
-          Object.keys(inside).map((name) => [name, draw(name)]),
+          Object.keys(inside).map((name) => [name, level(name)]),
         )}
       />
     </nav>

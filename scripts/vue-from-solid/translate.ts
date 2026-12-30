@@ -897,6 +897,7 @@ export function translate(
     if (name === "Accessor" && isSlotType) return write(argument!);
     if (name === "Accessor") return `(() => ${write(argument!)})`;
     if (name === "ComponentProps") return propsType(argument!);
+    if (name === "Component" && !argument) return vue("Component");
     return copy(node);
   }
 

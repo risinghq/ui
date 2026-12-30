@@ -1,0 +1,49 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/shell.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import { omit, onSettled } from "../part.svelte.ts";
+  import type { PanelProps } from "./shared.ts";
+
+  const props: PanelProps = $props();
+
+  const rest = omit(props, "class", "children", "onClose", "foldable");
+  onSettled(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) props.onClose?.();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+</script>
+
+<div
+  class="app-panel-handle"
+  role="separator"
+  tabindex="0"
+  aria-orientation="vertical"
+  aria-label="Resize panel"
+></div>
+<aside
+  aria-label="Details"
+  {...rest}
+  class={["app-panel", props.class]}
+  data-foldable={props.foldable ? "" : undefined}
+>
+  {#if props.onClose || props.foldable}<button
+      type="button"
+      class="app-panel-close"
+      data-slot="button"
+      data-variant="ghost"
+      data-size="sm"
+      data-panel-toggle={props.foldable ? "" : undefined}
+      aria-label="Close panel"
+      onclick={() => props.onClose?.()}
+      ><svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg
+      ></button
+    >{/if}{@render draw(props.children)}
+</aside>

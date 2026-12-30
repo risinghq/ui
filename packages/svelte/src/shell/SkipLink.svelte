@@ -1,0 +1,21 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/shell.tsx. Change that file and run `bun run svelte`. -->
+<!-- @component
+The first element of a page: a link past the header to `<main id="main">`.
+It shows only while it holds focus. Children replace its English label.
+-->
+<script lang="ts">
+  import type { HTMLAnchorAttributes } from "svelte/elements";
+
+  import { draw } from "../Draw.svelte";
+  import { omit } from "../part.svelte.ts";
+
+  const props: HTMLAnchorAttributes = $props();
+
+  const rest = omit(props, "class", "children");
+</script>
+
+<a href="#main" {...rest} class={["skip-link", props.class]}
+  >{#if props.children != null}{@render draw(
+      props.children,
+    )}{:else}{"Skip to content"}{/if}</a
+>

@@ -4,6 +4,7 @@ lead: own
 
 import ReactFluid from "../src/react/FluidDemo.tsx";
 import { FluidDemo as SolidFluid } from "../src/solid/FluidDemo.tsx";
+import SvelteFluid from "../src/svelte/FluidDemo.svelte";
 import VueFluid from "../src/vue/FluidDemo.ts";
 
 <div class="lead">
@@ -110,3 +111,68 @@ Vue has every component that Solid and React have. The ones that run on
 `@ui-sdk/vue` add more to a page: a menu, a select or a date field about 80 to
 90 KB, and a tree, a canvas or a stepper 20 to 40 KB. Load those with the page
 that shows them.
+
+## Svelte
+
+<div class="demo-slot">
+  <SvelteFluid client:visible />
+</div>
+
+```svelte
+<script>
+  import { Fluid } from "@risinghq/ui/svelte/fluid";
+
+  let phrase = $state("Hello");
+</script>
+
+<Fluid {phrase} wave={0.41} aria-label="A fluid gradient" />
+```
+
+Svelte 5 has every component that Solid and React have, with the same props. A
+prop that takes markup is a snippet. Each prop whose change a component reports
+can be bound: `value` with `onValueChange`, `open` with `onOpenChange`:
+
+```svelte
+<script>
+  import { Button } from "@risinghq/ui/svelte/button";
+  import { Dialog } from "@risinghq/ui/svelte/overlay";
+
+  let open = $state(false);
+</script>
+
+<Dialog bind:open trigger="Delete" title="Delete the invoice?">
+  <p>The customer keeps their copy.</p>
+  {#snippet actions()}
+    <Button variant="danger" onclick={() => (open = false)}>Delete</Button>
+  {/snippet}
+</Dialog>
+```
+
+`onOpenChange` hears of a change before the variable does. It can stop the
+change with `details.cancel()`.
+
+`fill` gives a snippet its values, for a list that is made from data:
+
+```svelte
+<script>
+  import { CardStack } from "@risinghq/ui/svelte/card-stack";
+  import { fill } from "@risinghq/ui/svelte/fill";
+
+  let { notices } = $props();
+</script>
+
+{#snippet card(notice)}
+  <p>{notice.text}</p>
+{/snippet}
+
+<CardStack
+  label="Notices"
+  cards={notices.map((notice) => ({
+    value: notice.id,
+    content: fill(card, notice),
+  }))}
+/>
+```
+
+The fields and overlays run on `@ui-sdk/svelte`. A page with a dialog loads
+about 64 KB of script, and one with a form about 75 KB, with Svelte included.

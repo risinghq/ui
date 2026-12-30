@@ -1,0 +1,37 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/date-field.tsx. Change that file and run `bun run svelte`. -->
+<script lang="ts">
+  import {
+    CalendarPrevious,
+    CalendarHeading,
+    CalendarNext,
+    CalendarGrid,
+    DatePickerPreset,
+    type DatePickerValue,
+  } from "@ui-sdk/svelte/date-picker";
+
+  import { named, type DateLabels } from "./shared.ts";
+
+  import "@risinghq/ui/theme/components.css";
+
+  const props: {
+    count: number;
+    labels?: DateLabels;
+    presets?: { label: string; value: DatePickerValue }[];
+  } = $props();
+</script>
+
+<div>
+  <CalendarPrevious {...named(props.labels?.previous)}
+  ></CalendarPrevious><CalendarHeading></CalendarHeading><CalendarNext
+    {...named(props.labels?.next)}
+  ></CalendarNext>
+</div>
+<div data-slot="date-months">
+  {#each { length: props.count }, offset}<CalendarGrid {offset}
+    ></CalendarGrid>{/each}
+</div>
+{#if props.presets?.length}<div data-slot="date-presets">
+    {#each props.presets as preset (preset)}<DatePickerPreset
+        value={preset.value}>{preset.label}</DatePickerPreset
+      >{/each}
+  </div>{/if}

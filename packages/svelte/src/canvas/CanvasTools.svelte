@@ -1,0 +1,24 @@
+<!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/canvas.tsx. Change that file and run `bun run svelte`. -->
+<!-- @component
+Picks what a press on the board does: CanvasToolList by default.
+-->
+<script lang="ts">
+  import { draw } from "../Draw.svelte";
+  import { omit } from "../part.svelte.ts";
+  import Provided from "../Provided.svelte";
+  import CanvasToolList from "./CanvasToolList.svelte";
+  import { parts, BarContext, type Div } from "./shared.ts";
+
+  import "@risinghq/ui/theme/components.css";
+  import "@risinghq/ui/theme/canvas.css";
+
+  const props: Div = $props();
+</script>
+
+<parts.Tools {...omit(props, "children") as object}
+  >{#snippet children(state)}<Provided context={BarContext} value={state}
+      >{#if props.children != null}{@render draw(
+          props.children,
+        )}{:else}<CanvasToolList></CanvasToolList>{/if}</Provided
+    >{/snippet}</parts.Tools
+>

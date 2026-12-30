@@ -59,14 +59,14 @@ export const Notebook = part<NotebookProps>(
   (props) => {
     const [root, setRoot] = createSignal<HTMLElement>();
     let handle: Handle | undefined;
-    const pages = createMemo<Page[]>(() =>
-      props.pages.length % 2 ? [...props.pages, () => null] : props.pages,
+    const pages = createMemo<(Page | undefined)[]>(() =>
+      props.pages.length % 2 ? [...props.pages, undefined] : props.pages,
     );
     const leaves = createMemo(() =>
       Array.from({ length: pages().length / 2 - 1 }, (_, index) => ({
         index,
-        front: pages()[index * 2 + 1]!,
-        back: pages()[index * 2 + 2]!,
+        front: pages()[index * 2 + 1],
+        back: pages()[index * 2 + 2],
       })),
     );
     const first = (() => props.spread ?? props.defaultSpread ?? 0)();
@@ -113,8 +113,8 @@ export const Notebook = part<NotebookProps>(
                   style: { "--index": leaf.index, "--count": leaves().length },
                 },
                 [
-                  h("div", { "data-slot": "notebook-page" }, [leaf.front()]),
-                  h("div", { "data-slot": "notebook-page" }, [leaf.back()]),
+                  h("div", { "data-slot": "notebook-page" }, [leaf.front?.()]),
+                  h("div", { "data-slot": "notebook-page" }, [leaf.back?.()]),
                 ],
               ),
             ),

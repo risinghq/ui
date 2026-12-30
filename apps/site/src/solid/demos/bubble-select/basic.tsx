@@ -27,8 +27,8 @@ const Globe = () => (
 );
 
 const AUDIENCES = [
-  { value: "private", label: "Private", icon: Lock },
-  { value: "public", label: "Public", icon: Globe },
+  { value: "private", label: "Private", icon: () => <Lock /> },
+  { value: "public", label: "Public", icon: () => <Globe /> },
 ];
 
 export default function Basic() {

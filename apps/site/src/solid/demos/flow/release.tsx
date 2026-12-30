@@ -8,8 +8,9 @@ import {
   FlowTools,
   FlowUndo,
   type FlowGraph,
+  type FlowNode,
 } from "@risinghq/ui/solid/flow";
-import { createSignal } from "solid-js";
+import { createSignal, type Accessor } from "solid-js";
 
 type Step = { run: string };
 
@@ -50,8 +51,8 @@ export default function Release() {
   return (
     <>
       <Flow label="Release workflow" value={graph()} onValueChange={setGraph}>
-        <FlowCanvas<Step>>
-          {(node) => (
+        <FlowCanvas>
+          {(node: Accessor<FlowNode<Step>>) => (
             <>
               <strong>{node().label}</strong>
               <code>{node().data?.run}</code>
