@@ -9,6 +9,7 @@ import {
   Group,
   HemisphereLight,
   InstancedMesh,
+  Light,
   LineBasicMaterial,
   LineSegments,
   MeshLambertMaterial,
@@ -38,8 +39,15 @@ export { surface } from "./surface.ts";
 
 export { clip, slide, turn } from "./clip.ts";
 export { glb } from "./glb.ts";
-export { box, drag, label, model, place } from "./model.ts";
-export { hull, plate, type Point, type Station } from "./shape.ts";
+export { box, drag, label, model, part, place } from "./model.ts";
+export {
+  curve,
+  hull,
+  lathe,
+  plate,
+  type Point,
+  type Station,
+} from "./shape.ts";
 export { RibbonGeometry, sweep, type Section } from "./sweep.ts";
 
 export type Position = [number, number, number];
@@ -141,7 +149,8 @@ export function cloud(items: Mark[], size: number, opacity = 1) {
 function release(root: Group) {
   const materials = new Set<Material>();
   root.traverse((object) => {
-    if (object instanceof InstancedMesh) object.dispose();
+    if (object instanceof InstancedMesh || object instanceof Light)
+      object.dispose();
     if (!("geometry" in object)) return;
     const { geometry, material } = object as Mesh;
     geometry.dispose();
@@ -206,8 +215,11 @@ export function space(
 
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(width, height, false);
-    render();
+    // Sizing clears the canvas, so waiting for the next frame would show it blank.
+    cancelAnimationFrame(pending);
+    paint();
   }
+
   /** Fit extent world units along the shorter canvas side. Direction points from target to eye. */
   function frame(extent: number, target: Position, direction: Position) {
     if (!(extent > 0 && Number.isFinite(extent)) || !Math.hypot(...direction))

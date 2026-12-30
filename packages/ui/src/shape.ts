@@ -2,7 +2,9 @@ import {
   BufferGeometry,
   ExtrudeGeometry,
   Float32BufferAttribute,
+  LatheGeometry,
   Shape,
+  SplineCurve,
   Vector2,
 } from "three";
 
@@ -82,6 +84,39 @@ export function hull(stations: Station[], section = chamfered) {
   geometry.setAttribute("uv", new Float32BufferAttribute(uv, 2));
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/** A smooth line through a few points, for a lathe profile or a plate outline. */
+export function curve(through: Point[], steps = 24) {
+  const spline = new SplineCurve(through.map(([x, y]) => new Vector2(x, y)));
+  return spline.getPoints(steps).map(({ x, y }): Point => [x, y]);
+}
+
+const crease = Math.PI / 6;
+
+function sharp(before: Vector2, corner: Vector2, after: Vector2) {
+  const arriving = corner.clone().sub(before);
+  const leaving = after.clone().sub(corner);
+  return Math.abs(arriving.angleTo(leaving)) > crease;
+}
+
+/**
+ * A round body turned about y from a profile of [radius, y] points.
+ * The outside lies to the right of the profile's direction, so draw it upwards.
+ * Corners over 30 degrees stay crisp.
+ */
+export function lathe(profile: Point[], sides = 48) {
+  if (profile.length < 2 || profile.some(([radius]) => !(radius >= 0)))
+    throw new RangeError("A profile needs two points and no negative radius");
+  const points = profile.map(([radius, y]) => new Vector2(radius, y));
+  // Three averages the normals of neighbouring edges, unless the point repeats.
+  const creased = points.flatMap((point, i) => {
+    const inside = i > 0 && i < points.length - 1;
+    return inside && sharp(points[i - 1], point, points[i + 1])
+      ? [point, point.clone()]
+      : [point];
+  });
+  return new LatheGeometry(creased, sides);
 }
 
 /** A flat sheet lying in x and z, centred on y = 0. The bevel adds to every side. */
