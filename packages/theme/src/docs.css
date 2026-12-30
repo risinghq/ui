@@ -22,7 +22,7 @@
   }
 
   /* The narrowest phones have no room for the theme either; ?theme= sets it. */
-  @media (width < 24rem) {
+  @media (width < 26rem) {
     .ui-app-actions > .ui-prefs-select {
       display: none;
     }

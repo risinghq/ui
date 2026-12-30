@@ -583,6 +583,15 @@ export const NAV: Group[] = [
     ],
   },
   {
+    title: "3D models",
+    pages: [
+      overview(
+        "space",
+        "Shapes, finishes, moving parts and GLB export, with models to edit on the page.",
+      ),
+    ],
+  },
+  {
     title: "Effects",
     pages: [
       overview(

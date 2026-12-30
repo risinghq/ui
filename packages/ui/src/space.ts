@@ -1,4 +1,5 @@
 import {
+  Box3,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
@@ -21,6 +22,7 @@ import {
   PointsMaterial,
   Raycaster,
   Scene,
+  Sphere,
   SphereGeometry,
   Vector2,
   Vector3,
@@ -191,13 +193,14 @@ export function space(
   let halt = () => {};
 
   let pending = 0;
+  let onScreen = true;
   function paint() {
     pending = 0;
     renderer.render(scene, camera);
   }
 
   function render() {
-    if (!pending) pending = requestAnimationFrame(paint);
+    if (onScreen && !pending) pending = requestAnimationFrame(paint);
   }
 
   function resize() {
@@ -246,6 +249,22 @@ export function space(
     resize();
   }
 
+  /** Frame the shown model so it stays inside the canvas as it turns. The direction defaults to the current one. */
+  function fit(
+    direction: Position = camera.position
+      .clone()
+      .sub(controls.target)
+      .toArray(),
+  ) {
+    const bounds = new Box3().setFromObject(content);
+    const { center, radius } = bounds.getBoundingSphere(new Sphere());
+    const lens =
+      camera instanceof PerspectiveCamera
+        ? Math.cos((camera.fov * Math.PI) / 360)
+        : 1;
+    frame((2 * radius) / lens, center.toArray(), direction);
+  }
+
   function refreshShadows() {
     renderer.shadowMap.needsUpdate = true;
     render();
@@ -284,6 +303,7 @@ export function space(
     halt();
     cancelAnimationFrame(pending);
     observer.disconnect();
+    visibility.disconnect();
     controls.removeEventListener("change", render);
     controls.dispose();
     release(content);
@@ -294,6 +314,11 @@ export function space(
   frame(2, [0, 0, 0], [0, 0, 1]);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  const visibility = new IntersectionObserver((entries) => {
+    onScreen = entries[entries.length - 1].isIntersecting;
+    render();
+  });
+  visibility.observe(canvas);
   controls.addEventListener("change", render);
 
   return {
@@ -301,6 +326,7 @@ export function space(
     play,
     refreshShadows,
     frame,
+    fit,
     pick,
     render,
     destroy,

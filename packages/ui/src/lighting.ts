@@ -14,8 +14,12 @@ import {
 
 export type Lighting = (scene: Scene, renderer: WebGLRenderer) => () => void;
 
-/** Bake the light panels once. The environment stays invisible behind the model. */
-export const studio: Lighting = (scene, renderer) => {
+/** Soft light panels around the model. The panels stay invisible behind it. */
+export function studio(strength = 0.45): Lighting {
+  return (scene, renderer) => lightStudio(scene, renderer, strength);
+}
+
+function lightStudio(scene: Scene, renderer: WebGLRenderer, strength: number) {
   const room = new Scene();
   const panel = new PlaneGeometry();
   function strip(
@@ -48,18 +52,19 @@ export const studio: Lighting = (scene, renderer) => {
   for (const light of room.children)
     (light as Mesh<PlaneGeometry, MeshBasicMaterial>).material.dispose();
 
-  const key = new DirectionalLight(0xfff8ed, 2.6);
+  const key = new DirectionalLight(0xfff8ed, 2.6 * strength);
   key.position.set(-5, 6, 4);
-  const fill = new AmbientLight(0xe4efff, 2.55);
+  const fill = new AmbientLight(0xe4efff, 2.55 * strength);
   scene.add(key, fill);
   scene.environment = lighting.texture;
+  scene.environmentIntensity = strength;
   renderer.toneMapping = ACESFilmicToneMapping;
   return () => {
     scene.remove(key, fill);
     scene.environment = null;
     lighting.dispose();
   };
-};
+}
 
 /**
  * Fit shadows to a static subject standing at the origin. Refresh after alpha maps load.

@@ -1,0 +1,102 @@
+/* A 3D model over the code that builds it, which the reader can edit. */
+@layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
+
+@layer rising-components {
+  .ui-model-editor {
+    margin-block: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: clip;
+
+    & > canvas {
+      display: block;
+      width: 100%;
+      height: 22rem;
+      background: var(--surface-sunken);
+      cursor: grab;
+    }
+
+    & > canvas:active {
+      cursor: grabbing;
+    }
+  }
+
+  .ui-model-editor-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-4);
+    border-block: 1px solid var(--border);
+
+    & > span {
+      margin-inline-end: auto;
+      color: var(--fg-muted);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+    }
+  }
+
+  .ui-model-editor-problem {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--danger-soft);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  /* The coloured copy sizes the grid, and the clear text field lies over it, so
+     the two scroll as one. */
+  .ui-model-editor-code {
+    max-height: 24rem;
+    background: var(--surface);
+    overflow: auto;
+
+    & > div {
+      display: grid;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    & pre,
+    & textarea {
+      grid-area: 1 / 1;
+      box-sizing: border-box;
+      margin: 0;
+      padding: var(--space-4) var(--space-5);
+      border: 0;
+      background: none;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-variant-ligatures: none;
+      line-height: 1.6;
+      letter-spacing: normal;
+      white-space: pre;
+      tab-size: 2;
+
+      /* iOS zooms the page into a field with smaller text. */
+      @media (pointer: coarse) {
+        font-size: 1rem;
+      }
+    }
+
+    & textarea {
+      width: 100%;
+      color: transparent;
+      caret-color: var(--fg);
+      resize: none;
+      overflow: hidden;
+      outline: none;
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+  }
+}

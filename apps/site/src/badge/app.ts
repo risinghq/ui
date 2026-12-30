@@ -55,7 +55,7 @@ function editWith(update: () => void) {
 }
 
 async function start() {
-  const view = space(canvas, { fov: 25, lighting: studio });
+  const view = space(canvas, { fov: 25, lighting: studio(1) });
   if (!view) {
     status.textContent = "Open this page in a browser with WebGL 2 enabled.";
     root.querySelector("nav")!.hidden = true;
