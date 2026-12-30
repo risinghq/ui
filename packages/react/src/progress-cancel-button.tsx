@@ -121,7 +121,7 @@ export function ProgressCancelButton({
       <span
         data-slot="progress-cancel-button-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

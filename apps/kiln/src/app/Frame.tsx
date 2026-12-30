@@ -109,7 +109,7 @@ export function Frame(props: {
       <Main class={props.fill ? "console-fill" : undefined}>
         <Topbar>
           <Breadcrumbs items={props.crumbs} />
-          <span class="app-actions">{props.actions}</span>
+          <span class="ui-app-actions">{props.actions}</span>
         </Topbar>
         <header class="console-head">
           <h1>{props.title}</h1>

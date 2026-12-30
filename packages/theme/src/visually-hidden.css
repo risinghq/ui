@@ -3,12 +3,12 @@
    the kit's components render the slot. Every sheet whose markup hides text
    imports this one, so a component loaded on its own still hides it.
 
-   <span class="visually-hidden">Included</span>
+   <span class="ui-visually-hidden">Included</span>
    <span data-slot="visually-hidden">12,400</span> */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
 
 @layer rising-base {
-  .visually-hidden,
+  .ui-visually-hidden,
   [data-slot="visually-hidden"] {
     position: absolute;
     width: 1px;

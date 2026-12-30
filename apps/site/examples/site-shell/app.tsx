@@ -45,14 +45,17 @@ function App() {
         }
       />
       <main id="main">
-        <section class="section">
-          <div class="page stack" style={{ "--stack-gap": "var(--space-6)" }}>
+        <section class="ui-section">
+          <div
+            class="ui-page ui-stack"
+            style={{ "--stack-gap": "var(--space-6)" }}
+          >
             <h1>Invoices that send themselves</h1>
-            <p class="lead">
+            <p class="ui-lead">
               Acme drafts, sends and chases every invoice, so the month closes
               on time.
             </p>
-            <div class="cluster">
+            <div class="ui-cluster">
               <LinkButton variant="primary" size="lg" href="#">
                 Start free
               </LinkButton>
@@ -62,30 +65,30 @@ function App() {
             </div>
           </div>
         </section>
-        <section class="section">
-          <div class="page">
+        <section class="ui-section">
+          <div class="ui-page">
             <SectionHeader title="Everything in one place" />
             <Bento>
-              <BentoTile span={4} rows={2} class="tile">
+              <BentoTile span={4} rows={2} class="ui-tile">
                 span 4, 2 rows
               </BentoTile>
-              <BentoTile class="tile">2</BentoTile>
-              <BentoTile class="tile">2</BentoTile>
-              <BentoTile span={3} class="tile">
+              <BentoTile class="ui-tile">2</BentoTile>
+              <BentoTile class="ui-tile">2</BentoTile>
+              <BentoTile span={3} class="ui-tile">
                 span 3
               </BentoTile>
-              <BentoTile span={3} class="tile">
+              <BentoTile span={3} class="ui-tile">
                 span 3
               </BentoTile>
             </Bento>
           </div>
         </section>
-        <section class="section">
-          <div class="page">
+        <section class="ui-section">
+          <div class="ui-page">
             <Columns count={3}>
-              <div class="tile">Quote</div>
-              <div class="tile">Quote</div>
-              <div class="tile">Quote</div>
+              <div class="ui-tile">Quote</div>
+              <div class="ui-tile">Quote</div>
+              <div class="ui-tile">Quote</div>
             </Columns>
           </div>
         </section>

@@ -12,6 +12,6 @@ Cards whose title, body and footer rows line up across each grid row.
   const rest = omit(props, "class");
 </script>
 
-<div {...omit(rest, "children")} class={["card-grid", props.class]}>
+<div {...omit(rest, "children")} class={["ui-card-grid", props.class]}>
   {@render draw(rest.children)}
 </div>

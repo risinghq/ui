@@ -14,7 +14,7 @@ A heading over numbered steps, in order across or down the page.
 </script>
 
 <section {...omit(rest, "children")} data-slot="steps" class={props.class}>
-  <div class="page">
+  <div class="ui-page">
     <SectionHeader title={props.title} description={props.description}
     ></SectionHeader>
     <ol data-slot="steps-list">

@@ -26,7 +26,7 @@ export function PageHeader(props: HeaderProps & { divided?: boolean }) {
   return (
     <header
       {...rest}
-      class={["page-header", props.class]}
+      class={["ui-page-header", props.class]}
       data-divided={props.divided ? "" : undefined}
     >
       <div>
@@ -46,7 +46,7 @@ export function PageHeader(props: HeaderProps & { divided?: boolean }) {
 export function SectionHeader(props: HeaderProps) {
   const rest = omit(props, "class", "title", "description", "actions");
   return (
-    <header {...rest} class={["section-header", props.class]}>
+    <header {...rest} class={["ui-section-header", props.class]}>
       <div>
         <h2>{props.title}</h2>
         <Show when={props.description}>
@@ -68,10 +68,10 @@ export type ToolbarProps = Attrs<HTMLDivElement> & {
 export function Toolbar(props: ToolbarProps) {
   const rest = omit(props, "class", "end", "children");
   return (
-    <div {...rest} class={["toolbar", props.class]}>
+    <div {...rest} class={["ui-toolbar", props.class]}>
       {props.children}
       <Show when={props.end}>
-        <div class="toolbar-end">{props.end}</div>
+        <div class="ui-toolbar-end">{props.end}</div>
       </Show>
     </div>
   );
@@ -86,10 +86,10 @@ export type FormProps = JSX.FormHTMLAttributes<HTMLFormElement> & {
 export function Form(props: FormProps) {
   const rest = omit(props, "class", "actions", "children");
   return (
-    <form {...rest} class={["form", props.class]}>
+    <form {...rest} class={["ui-form", props.class]}>
       {props.children}
       <Show when={props.actions}>
-        <div class="form-actions">{props.actions}</div>
+        <div class="ui-form-actions">{props.actions}</div>
       </Show>
     </form>
   );
@@ -106,7 +106,7 @@ export function Columns(props: ColumnsProps) {
   return (
     <div
       {...rest}
-      class={["columns", props.class]}
+      class={["ui-columns", props.class]}
       data-columns={props.count === 2 ? undefined : props.count}
     />
   );
@@ -116,12 +116,12 @@ export function Columns(props: ColumnsProps) {
  * main column runs short. */
 export function Split(props: Attrs<HTMLDivElement>) {
   const rest = omit(props, "class");
-  return <div {...rest} class={["split", props.class]} />;
+  return <div {...rest} class={["ui-split", props.class]} />;
 }
 
 export function Bento(props: Attrs<HTMLDivElement>) {
   const rest = omit(props, "class");
-  return <div {...rest} class={["bento", props.class]} />;
+  return <div {...rest} class={["ui-bento", props.class]} />;
 }
 
 export type BentoTileProps = Attrs<HTMLDivElement> & {
@@ -143,5 +143,5 @@ export function BentoTile(props: BentoTileProps) {
 /** Cards whose title, body and footer rows line up across each grid row. */
 export function CardGrid(props: Attrs<HTMLDivElement>) {
   const rest = omit(props, "class");
-  return <div {...rest} class={["card-grid", props.class]} />;
+  return <div {...rest} class={["ui-card-grid", props.class]} />;
 }

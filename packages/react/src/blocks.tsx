@@ -311,7 +311,7 @@ export function Hero({
       data-align={align === "center" ? "center" : undefined}
       data-layout={layout && layout !== "stack" ? layout : undefined}
     >
-      <div className="page">
+      <div className="ui-page">
         {split ? (
           <Pair>
             {copy}
@@ -360,7 +360,7 @@ export function Features({
       className={className}
       data-layout={rows ? "rows" : undefined}
     >
-      <div className="page">
+      <div className="ui-page">
         <SectionHeader title={title} description={description} />
         <ul data-slot="features-grid">
           {items.map((item, i) => (
@@ -402,7 +402,7 @@ export function Steps({
 }: StepsProps) {
   return (
     <section {...rest} data-slot="steps" className={className}>
-      <div className="page">
+      <div className="ui-page">
         <SectionHeader title={title} description={description} />
         <ol data-slot="steps-list">
           {items.map((item, i) => (
@@ -440,7 +440,7 @@ export function Testimonials({
 }: TestimonialsProps) {
   return (
     <section {...rest} data-slot="testimonials" className={className}>
-      <div className="page">
+      <div className="ui-page">
         {title ? (
           <SectionHeader title={title} description={description} />
         ) : null}
@@ -482,7 +482,7 @@ export function CallToAction({
 }: CallToActionProps) {
   return (
     <section {...rest} data-slot="cta" className={className}>
-      <div className="page">
+      <div className="ui-page">
         <div data-slot="cta-panel">
           <Heading>{title}</Heading>
           {lead ? <Lead>{lead}</Lead> : null}
@@ -513,7 +513,7 @@ export function LogoRow({
 }: LogoRowProps) {
   return (
     <section {...rest} data-slot="logo-row" className={className}>
-      <div className="page">
+      <div className="ui-page">
         {label ? <p data-slot="logo-row-label">{label}</p> : null}
         <ul data-slot="logo-row-items">
           {logos?.map((logo) => (
@@ -570,7 +570,7 @@ export function Pricing({
       data-layout={layout === "columns" ? "columns" : undefined}
       className={className}
     >
-      <div className="page">
+      <div className="ui-page">
         {title ? (
           <SectionHeader title={title} description={description} />
         ) : null}
@@ -625,7 +625,7 @@ export function FAQ({
 }: FAQProps) {
   return (
     <section {...rest} data-slot="faq" className={className}>
-      <div className="page">
+      <div className="ui-page">
         <SectionHeader title={title} description={description} />
         <Accordion
           items={items.map((item, i) => ({

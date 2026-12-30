@@ -40,14 +40,14 @@
 
 <Dialog open={open()} onOpenChange={(next) => setOpen(next)}
   >{#if props.trigger === "icon"}<DialogTrigger
-      class="search-open"
+      class="ui-search-open"
       data-trigger="icon"
       shortcut="mod+k"
       aria-label={label()}><Magnifier></Magnifier></DialogTrigger
-    >{:else}<DialogTrigger class="search-open" shortcut="mod+k"
+    >{:else}<DialogTrigger class="ui-search-open" shortcut="mod+k"
       >{label()}<DialogShortcut></DialogShortcut></DialogTrigger
-    >{/if}<DialogBackdrop></DialogBackdrop><DialogContent class="search"
-    ><DialogTitle class="visually-hidden">{label()}</DialogTitle><Command
+    >{/if}<DialogBackdrop></DialogBackdrop><DialogContent class="ui-search"
+    ><DialogTitle class="ui-visually-hidden">{label()}</DialogTitle><Command
       items={props.items}
       emptyItems={props.emptyItems}
       onAction={(value) => {

@@ -90,7 +90,7 @@
         >{:else}<WaterfallAxis maxTicks={partProps.maxTicks}
         ></WaterfallAxis>{/if}{#each partProps.marks as mark (mark)}<WaterfallMark
           time={mark.time}
-          ><span class="visually-hidden">{mark.label}</span></WaterfallMark
+          ><span class="ui-visually-hidden">{mark.label}</span></WaterfallMark
         >{/each}</WaterfallColumnHeader
     ></WaterfallHeaderRow
   >{#each rows() as row (row.item.value)}<WaterfallRow

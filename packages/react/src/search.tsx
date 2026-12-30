@@ -62,7 +62,7 @@ export function Search({
     <Dialog open={open} onOpenChange={(next) => setOpen(next)}>
       {trigger === "icon" ? (
         <DialogTrigger
-          className="search-open"
+          className="ui-search-open"
           data-trigger="icon"
           shortcut="mod+k"
           aria-label={label}
@@ -70,14 +70,14 @@ export function Search({
           <Magnifier />
         </DialogTrigger>
       ) : (
-        <DialogTrigger className="search-open" shortcut="mod+k">
+        <DialogTrigger className="ui-search-open" shortcut="mod+k">
           {label}
           <DialogShortcut />
         </DialogTrigger>
       )}
       <DialogBackdrop />
-      <DialogContent className="search">
-        <DialogTitle className="visually-hidden">{label}</DialogTitle>
+      <DialogContent className="ui-search">
+        <DialogTitle className="ui-visually-hidden">{label}</DialogTitle>
         <Command
           items={items}
           emptyItems={emptyItems}

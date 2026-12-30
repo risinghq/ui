@@ -22,7 +22,7 @@ const facts = customers.slice(2, 5).map((c) => ({ name: c.name, ...c.stats[0] })
   lit="the code first?"
   action={{ label: "See the API", href: developersHref }}
 >
-  <section class="page talk" data-slot="pair">
+  <section class="ui-page talk" data-slot="pair">
     <div data-slot="copy">
       <span class="tag mark">Contact</span>
       <h1 data-slot="heading" data-size="display">See your own charges, cleaned</h1>
@@ -33,7 +33,7 @@ const facts = customers.slice(2, 5).map((c) => ({ name: c.name, ...c.stats[0] })
     <div class="wash cut sheet"><Contact client:load /></div>
   </section>
 
-  <section class="page">
+  <section class="ui-page">
     <div data-slot="copy" data-align="center">
       <h2 data-slot="heading" data-size="section">Teams that made the same call</h2>
       <More href={customersHref}>See all stories</More>

@@ -55,7 +55,7 @@ const ProductShot = () => (
       "pointer-events": "none",
     }}
   >
-    <div class="columns" data-columns="2">
+    <div class="ui-columns" data-columns="2">
       <div data-slot="stat">
         <p data-slot="stat-label">Collected</p>
         <p data-slot="stat-value">$48,210</p>

@@ -1,14 +1,14 @@
 /* Blocks: whole sections of a page, composed from the layout classes and the
    elements. App blocks (dashboard, settings, list-detail) fill a Main; site blocks
    (hero, features, steps, testimonials, logo-row, pricing, faq, cta) each stand
-   as one section of a marketing page and carry their own .page width. A block
+   as one section of a marketing page and carry their own .ui-page width. A block
    names its parts by data-slot, so its names never meet a site's own classes.
 
    Site blocks are built from the section parts (copy, eyebrow, heading, lead,
    actions, media, pair), which a site also uses to write its own sections:
 
    <section data-slot="hero">
-     <div class="page"> <div data-slot="copy">
+     <div class="ui-page"> <div data-slot="copy">
        <p data-slot="eyebrow">..</p> <h1 data-slot="heading">..</h1>
        <p data-slot="lead">..</p> <div data-slot="actions">..</div> </div>
        <div data-slot="media">..</div> </div>
@@ -26,7 +26,7 @@
     flex-direction: column;
     gap: var(--space-6);
 
-    & > .page-header {
+    & > .ui-page-header {
       margin-block-end: 0;
     }
   }
@@ -60,7 +60,7 @@
       grid-template-columns: 12rem minmax(0, 1fr);
     }
 
-    & > .page-header {
+    & > .ui-page-header {
       grid-column: 1 / -1;
       margin-block-end: 0;
     }
@@ -429,18 +429,18 @@
   [data-slot="hero"] {
     padding-block: var(--section-gap);
 
-    & > .page {
+    & > .ui-page {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: var(--space-5);
     }
 
-    & > .page > :is([data-slot="copy"], [data-slot="pair"]) {
+    & > .ui-page > :is([data-slot="copy"], [data-slot="pair"]) {
       align-self: stretch;
     }
 
-    & > .page > [data-slot="media"] {
+    & > .ui-page > [data-slot="media"] {
       width: 100%;
       margin-block-start: var(--space-8);
     }
@@ -465,7 +465,7 @@
     align-content: center;
     min-block-size: min(80svh, 48rem);
 
-    & > .page > [data-slot="media"] {
+    & > .ui-page > [data-slot="media"] {
       position: absolute;
       inset: 0;
       z-index: -1;
@@ -1036,7 +1036,7 @@
       center / contain no-repeat;
   }
 
-  [data-slot="comparison-yes"] > span:not(.visually-hidden) {
+  [data-slot="comparison-yes"] > span:not(.ui-visually-hidden) {
     color: var(--fg);
   }
 
@@ -1076,7 +1076,7 @@
     }
   }
 
-  [data-slot="faq"] > .page {
+  [data-slot="faq"] > .ui-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6) var(--space-12);
@@ -1084,7 +1084,7 @@
   }
 
   @media (width >= 56rem) {
-    [data-slot="faq"] > .page {
+    [data-slot="faq"] > .ui-page {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     }
   }

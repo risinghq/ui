@@ -319,7 +319,7 @@ export function Hero(props: HeroProps) {
         props.layout && props.layout !== "stack" ? props.layout : undefined
       }
     >
-      <div class="page">
+      <div class="ui-page">
         <Show
           when={split()}
           fallback={
@@ -366,7 +366,7 @@ export function Features(props: FeaturesProps) {
       class={props.class}
       data-layout={props.layout === "rows" ? "rows" : undefined}
     >
-      <div class="page">
+      <div class="ui-page">
         <SectionHeader title={props.title} description={props.description} />
         <ul data-slot="features-grid">
           <For each={props.items}>
@@ -405,7 +405,7 @@ export function Steps(props: StepsProps) {
   const rest = omit(props, "class", "title", "description", "items");
   return (
     <section {...rest} data-slot="steps" class={props.class}>
-      <div class="page">
+      <div class="ui-page">
         <SectionHeader title={props.title} description={props.description} />
         <ol data-slot="steps-list">
           <For each={props.items}>
@@ -440,7 +440,7 @@ export function Testimonials(props: TestimonialsProps) {
   const rest = omit(props, "class", "title", "description", "items");
   return (
     <section {...rest} data-slot="testimonials" class={props.class}>
-      <div class="page">
+      <div class="ui-page">
         <Show when={props.title}>
           <SectionHeader title={props.title} description={props.description} />
         </Show>
@@ -481,7 +481,7 @@ export function CallToAction(props: CallToActionProps) {
   const rest = omit(props, "class", "title", "lead", "actions");
   return (
     <section {...rest} data-slot="cta" class={props.class}>
-      <div class="page">
+      <div class="ui-page">
         <div data-slot="cta-panel">
           <Heading>{props.title}</Heading>
           <Show when={props.lead}>
@@ -509,7 +509,7 @@ export function LogoRow(props: LogoRowProps) {
   const rest = omit(props, "class", "label", "logos", "children");
   return (
     <section {...rest} data-slot="logo-row" class={props.class}>
-      <div class="page">
+      <div class="ui-page">
         <Show when={props.label}>
           <p data-slot="logo-row-label">{props.label}</p>
         </Show>
@@ -564,7 +564,7 @@ export function Pricing(props: PricingProps) {
       data-layout={props.layout === "columns" ? "columns" : undefined}
       class={props.class}
     >
-      <div class="page">
+      <div class="ui-page">
         <Show when={props.title}>
           <SectionHeader title={props.title} description={props.description} />
         </Show>
@@ -624,7 +624,7 @@ export function FAQ(props: FAQProps) {
   );
   return (
     <section {...rest} data-slot="faq" class={props.class}>
-      <div class="page">
+      <div class="ui-page">
         <SectionHeader title={props.title} description={props.description} />
         <Accordion items={items()} />
       </div>

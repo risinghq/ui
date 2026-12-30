@@ -19,7 +19,7 @@ const others = episodes.filter((e) => e !== episode).slice(0, 3);
 
 <Base title={`${episode.title} | The Long Answer`} description={episode.summary}>
   <section class="head">
-    <div class="page episode-head">
+    <div class="ui-page episode-head">
       <div data-slot="copy">
         <p data-slot="eyebrow">The Long Answer · Episode {episode.number}</p>
         <h1 data-slot="heading" data-size="section">{episode.title}</h1>
@@ -29,7 +29,7 @@ const others = episodes.filter((e) => e !== episode).slice(0, 3);
     </div>
   </section>
   <section class="listen">
-    <div class="page">
+    <div class="ui-page">
       <div class="episode">
         <Audio
           src={recording.src}
@@ -37,7 +37,7 @@ const others = episodes.filter((e) => e !== episode).slice(0, 3);
           seconds={recording.seconds}
           client:idle
         >
-          <div class="essay prose">
+          <div class="essay ui-prose">
           <p>{episode.summary}</p>
           <h2>Chapters</h2>
           <AudioChapters chapters={recording.chapters} />
@@ -53,7 +53,7 @@ const others = episodes.filter((e) => e !== episode).slice(0, 3);
     </div>
   </section>
   <section class="others" data-ground="paper">
-    <div class="page">
+    <div class="ui-page">
       <h2>More episodes:</h2>
       <EpisodeCards episodes={others} />
       <p><LinkButton href={href.podcast}>All episodes</LinkButton></p>
@@ -93,7 +93,7 @@ const others = episodes.filter((e) => e !== episode).slice(0, 3);
   .others {
     padding-block: clamp(3rem, 6vw, 5rem);
 
-    & .page {
+    & .ui-page {
       display: grid;
       gap: 1.5rem;
     }

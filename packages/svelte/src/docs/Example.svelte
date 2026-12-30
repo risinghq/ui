@@ -13,22 +13,22 @@ A live preview over the source that draws it.
   const open = () => props.code.split("\n").length <= OPEN_LINES;
 </script>
 
-<div class="example">
+<div class="ui-example">
   {#if props.html}{@const html = props.html!}
-    <div class="example-preview">{@html html}</div>{:else}<div
-      class="example-bar"
+    <div class="ui-example-preview">{@html html}</div>{:else}<div
+      class="ui-example-bar"
     >
       <span>{props.src}</span><a href={props.src}>Open full page</a>
     </div>
-    <div class="example-viewport">
+    <div class="ui-example-viewport">
       <iframe
-        class="example-frame"
+        class="ui-example-frame"
         src={props.src}
         title={props.title}
         loading="lazy"
       ></iframe>
     </div>{/if}
-  <details class="example-code" open={open()}>
+  <details class="ui-example-code" open={open()}>
     <summary><span>{props.file ?? "Code"}</span></summary>
     <pre tabindex="0"><code>{props.code}</code></pre>
   </details>

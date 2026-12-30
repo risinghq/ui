@@ -24,7 +24,7 @@ export default function Tuned() {
   });
 
   return (
-    <div class="stack" style={{ width: "100%", "--stack-gap": "2rem" }}>
+    <div class="ui-stack" style={{ width: "100%", "--stack-gap": "2rem" }}>
       <div
         style={{
           width: "min(100%, 22rem)",
@@ -35,7 +35,7 @@ export default function Tuned() {
         <Accordion variant="cards" items={questions().slice(0, 3)} />
       </div>
 
-      <div class="auto-grid" style={{ "--grid-min": "13rem" }}>
+      <div class="ui-auto-grid" style={{ "--grid-min": "13rem" }}>
         <Slider
           label="Duration"
           min={150}

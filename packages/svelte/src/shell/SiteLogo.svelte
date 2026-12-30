@@ -10,6 +10,6 @@
   const rest = omit(props, "class");
 </script>
 
-<a {...omit(rest, "children")} class={["site-logo", props.class]}
+<a {...omit(rest, "children")} class={["ui-site-logo", props.class]}
   >{@render draw(rest.children)}</a
 >

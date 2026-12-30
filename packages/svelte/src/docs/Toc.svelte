@@ -10,7 +10,7 @@
 </script>
 
 <Contents
-  class="doc-toc"
+  class="ui-doc-toc"
   items={props.headings.map((heading) => ({
     href: `#${heading.slug}`,
     label: heading.text,

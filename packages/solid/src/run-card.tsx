@@ -379,7 +379,7 @@ export function RunCard(props: RunCardProps) {
           </div>
         </div>
 
-        <ol class="visually-hidden">
+        <ol class="ui-visually-hidden">
           <For each={steps()} keyed={(step) => step.value}>
             {(step) => (
               <li>

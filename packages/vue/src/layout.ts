@@ -32,13 +32,13 @@ const header = (
 
 /** The title block that opens a page, with its actions. */
 export const PageHeader = component<HeaderProps & { divided?: boolean }>(
-  ({ divided, ...props }) => header("page-header", "h1", props, divided),
+  ({ divided, ...props }) => header("ui-page-header", "h1", props, divided),
   ["divided"],
 );
 
 /** The same shape one level down, with an h2. */
 export const SectionHeader = component<HeaderProps>((props) =>
-  header("section-header", "h2", props),
+  header("ui-section-header", "h2", props),
 );
 
 export type ToolbarProps = Attrs & {
@@ -48,9 +48,9 @@ export type ToolbarProps = Attrs & {
 
 export const Toolbar = component<ToolbarProps>(
   ({ end, class: extra, ...rest }, { slots }) =>
-    h("div", { ...rest, class: ["toolbar", extra] }, [
+    h("div", { ...rest, class: ["ui-toolbar", extra] }, [
       slots.default?.(),
-      end ? h("div", { class: "toolbar-end" }, [end]) : null,
+      end ? h("div", { class: "ui-toolbar-end" }, [end]) : null,
     ]),
 );
 
@@ -62,9 +62,9 @@ export type FormProps = Attrs & {
 /** A column of fields with its buttons in a row at the end. */
 export const Form = component<FormProps>(
   ({ actions, class: extra, ...rest }, { slots }) =>
-    h("form", { ...rest, class: ["form", extra] }, [
+    h("form", { ...rest, class: ["ui-form", extra] }, [
       slots.default?.(),
-      actions ? h("div", { class: "form-actions" }, [actions]) : null,
+      actions ? h("div", { class: "ui-form-actions" }, [actions]) : null,
     ]),
 );
 
@@ -86,7 +86,7 @@ export const Columns = component<ColumnsProps>(
       "div",
       {
         ...rest,
-        class: ["columns", extra],
+        class: ["ui-columns", extra],
         "data-columns": count === 2 ? undefined : count,
       },
       slots.default?.(),
@@ -95,9 +95,9 @@ export const Columns = component<ColumnsProps>(
 
 /** Main content beside its last child, an <aside>; the pair stacks when the
  * main column runs short. */
-export const Split = classed("split");
+export const Split = classed("ui-split");
 
-export const Bento = classed("bento");
+export const Bento = classed("ui-bento");
 
 export type BentoTileProps = Attrs & {
   span?: 2 | 3 | 4 | 6;
@@ -118,4 +118,4 @@ export const BentoTile = component<BentoTileProps>(
 );
 
 /** Cards whose title, body and footer rows line up across each grid row. */
-export const CardGrid = classed("card-grid");
+export const CardGrid = classed("ui-card-grid");

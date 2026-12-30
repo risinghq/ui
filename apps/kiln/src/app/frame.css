@@ -17,7 +17,7 @@
 /* The page's own title is right under the bar, so a phone keeps only the way
    back. */
 @media (max-width: 47.99rem) {
-  .app-topbar [data-slot="breadcrumbs"] li:last-child:not(:first-child) {
+  .ui-app-topbar [data-slot="breadcrumbs"] li:last-child:not(:first-child) {
     display: none;
   }
 }
@@ -34,7 +34,7 @@
     padding-block-end: var(--space-4);
   }
 
-  & > .app-topbar {
+  & > .ui-app-topbar {
     flex: none;
     margin-block-end: var(--space-4);
   }

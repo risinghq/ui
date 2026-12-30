@@ -89,7 +89,7 @@ export function ReplyBar({
       <span
         data-slot="reply-bar-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

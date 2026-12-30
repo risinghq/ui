@@ -91,7 +91,7 @@ export function SendButton(props: SendButtonProps): JSX.Element {
       <span
         data-slot="send-button-status"
         role="status"
-        class="visually-hidden"
+        class="ui-visually-hidden"
       />
     </span>
   );

@@ -38,7 +38,7 @@ export function AppShell(props: AppShellProps) {
   return (
     <div
       {...rest}
-      class={["app", props.class]}
+      class={["ui-app", props.class]}
       data-frame={props.frame === "viewport" ? "viewport" : undefined}
     />
   );
@@ -49,7 +49,7 @@ export function AppShell(props: AppShellProps) {
 export function SkipLink(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
   const rest = omit(props, "class", "children");
   return (
-    <a href="#main" {...rest} class={["skip-link", props.class]}>
+    <a href="#main" {...rest} class={["ui-skip-link", props.class]}>
       {props.children ?? "Skip to content"}
     </a>
   );
@@ -60,8 +60,8 @@ export function SkipLink(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
 export function AppHeader(props: Attrs<HTMLElement>) {
   const rest = omit(props, "class", "children");
   return (
-    <header {...rest} class={["app-header", props.class]}>
-      <MenuButton class="app-menu" />
+    <header {...rest} class={["ui-app-header", props.class]}>
+      <MenuButton class="ui-app-menu" />
       {props.children}
     </header>
   );
@@ -69,7 +69,7 @@ export function AppHeader(props: Attrs<HTMLElement>) {
 
 export function Logo(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
   const rest = omit(props, "class");
-  return <a {...rest} class={["app-logo", props.class]} />;
+  return <a {...rest} class={["ui-app-logo", props.class]} />;
 }
 
 export type SidebarProps = Attrs<HTMLElement> & {
@@ -82,10 +82,14 @@ export function Sidebar(props: SidebarProps) {
   const rest = omit(props, "class", "resizable");
   return (
     <>
-      <nav aria-label="Main" {...rest} class={["app-sidebar", props.class]} />
+      <nav
+        aria-label="Main"
+        {...rest}
+        class={["ui-app-sidebar", props.class]}
+      />
       <Show when={props.resizable}>
         <div
-          class="app-sidebar-handle"
+          class="ui-app-sidebar-handle"
           role="separator"
           tabindex="0"
           aria-orientation="vertical"
@@ -140,7 +144,7 @@ export function SidebarLink(props: SidebarLinkProps) {
 export function TabBar(props: Attrs<HTMLElement>) {
   const rest = omit(props, "class");
   return (
-    <nav aria-label="Tabs" {...rest} class={["app-tabbar", props.class]} />
+    <nav aria-label="Tabs" {...rest} class={["ui-app-tabbar", props.class]} />
   );
 }
 
@@ -204,7 +208,7 @@ export function MenuButton(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
 
 export function Main(props: Attrs<HTMLElement>) {
   const rest = omit(props, "class");
-  return <main id="main" {...rest} class={["app-main", props.class]} />;
+  return <main id="main" {...rest} class={["ui-app-main", props.class]} />;
 }
 
 /** The bar pinned to the top of Main. It leads with the menu button, which
@@ -212,8 +216,8 @@ export function Main(props: Attrs<HTMLElement>) {
 export function Topbar(props: Attrs<HTMLDivElement>) {
   const rest = omit(props, "class", "children");
   return (
-    <div {...rest} class={["app-topbar", props.class]}>
-      <MenuButton class="app-menu" />
+    <div {...rest} class={["ui-app-topbar", props.class]}>
+      <MenuButton class="ui-app-menu" />
       {props.children}
     </div>
   );
@@ -257,7 +261,7 @@ export function Panel(props: PanelProps) {
   return (
     <>
       <div
-        class="app-panel-handle"
+        class="ui-app-panel-handle"
         role="separator"
         tabindex="0"
         aria-orientation="vertical"
@@ -266,13 +270,13 @@ export function Panel(props: PanelProps) {
       <aside
         aria-label="Details"
         {...rest}
-        class={["app-panel", props.class]}
+        class={["ui-app-panel", props.class]}
         data-foldable={props.foldable ? "" : undefined}
       >
         <Show when={props.onClose || props.foldable}>
           <button
             type="button"
-            class="app-panel-close"
+            class="ui-app-panel-close"
             data-slot="button"
             data-variant="ghost"
             data-size="sm"
@@ -301,12 +305,12 @@ export function Panel(props: PanelProps) {
  * SiteFooter. Set data-context="site" on <html> beside it. */
 export function Site(props: Attrs<HTMLDivElement>) {
   const rest = omit(props, "class");
-  return <div {...rest} class={["site", props.class]} />;
+  return <div {...rest} class={["ui-site", props.class]} />;
 }
 
 export function SiteLogo(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
   const rest = omit(props, "class");
-  return <a {...rest} class={["site-logo", props.class]} />;
+  return <a {...rest} class={["ui-site-logo", props.class]} />;
 }
 
 export type SiteHeaderProps = Attrs<HTMLElement> & {
@@ -346,7 +350,7 @@ export function SiteHeader(props: SiteHeaderProps) {
   return (
     <header
       {...rest}
-      class={["site-header", props.class]}
+      class={["ui-site-header", props.class]}
       data-scroll={props.scroll}
       data-drawer={props.drawer}
       data-position={props.position}
@@ -354,16 +358,16 @@ export function SiteHeader(props: SiteHeaderProps) {
     >
       {props.logo}
       <Show when={props.menu}>
-        <div class="site-nav">{props.menu}</div>
+        <div class="ui-site-nav">{props.menu}</div>
       </Show>
       <Show when={props.links}>
-        <ul class="site-links">{props.links}</ul>
+        <ul class="ui-site-links">{props.links}</ul>
       </Show>
       <Show when={props.actions}>
-        <div class="site-actions">{props.actions}</div>
+        <div class="ui-site-actions">{props.actions}</div>
       </Show>
       <Show when={props.links}>
-        <MenuButton class="site-menu" />
+        <MenuButton class="ui-site-menu" />
       </Show>
     </header>
   );
@@ -380,15 +384,15 @@ export type SiteFooterProps = Attrs<HTMLElement> & {
 export function SiteFooter(props: SiteFooterProps) {
   const rest = omit(props, "class", "brand", "bottom", "children");
   return (
-    <footer {...rest} class={["site-footer", props.class]}>
-      <div class="footer-columns">
+    <footer {...rest} class={["ui-site-footer", props.class]}>
+      <div class="ui-footer-columns">
         <Show when={props.brand}>
           <div>{props.brand}</div>
         </Show>
         {props.children}
       </div>
       <Show when={props.bottom}>
-        <div class="footer-bottom">{props.bottom}</div>
+        <div class="ui-footer-bottom">{props.bottom}</div>
       </Show>
     </footer>
   );

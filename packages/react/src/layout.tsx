@@ -24,7 +24,7 @@ export function PageHeader({
   return (
     <header
       {...rest}
-      className={cx("page-header", className)}
+      className={cx("ui-page-header", className)}
       data-divided={divided ? "" : undefined}
     >
       <div>
@@ -45,7 +45,7 @@ export function SectionHeader({
   ...rest
 }: HeaderProps) {
   return (
-    <header {...rest} className={cx("section-header", className)}>
+    <header {...rest} className={cx("ui-section-header", className)}>
       <div>
         <h2>{title}</h2>
         {description ? <p>{description}</p> : null}
@@ -62,9 +62,9 @@ export type ToolbarProps = ComponentProps<"div"> & {
 
 export function Toolbar({ className, end, children, ...rest }: ToolbarProps) {
   return (
-    <div {...rest} className={cx("toolbar", className)}>
+    <div {...rest} className={cx("ui-toolbar", className)}>
       {children}
-      {end ? <div className="toolbar-end">{end}</div> : null}
+      {end ? <div className="ui-toolbar-end">{end}</div> : null}
     </div>
   );
 }
@@ -77,9 +77,9 @@ export type FormProps = ComponentProps<"form"> & {
 /** A column of fields with its buttons in a row at the end. */
 export function Form({ className, actions, children, ...rest }: FormProps) {
   return (
-    <form {...rest} className={cx("form", className)}>
+    <form {...rest} className={cx("ui-form", className)}>
       {children}
-      {actions ? <div className="form-actions">{actions}</div> : null}
+      {actions ? <div className="ui-form-actions">{actions}</div> : null}
     </form>
   );
 }
@@ -94,7 +94,7 @@ export function Columns({ className, count, ...rest }: ColumnsProps) {
   return (
     <div
       {...rest}
-      className={cx("columns", className)}
+      className={cx("ui-columns", className)}
       data-columns={count === 2 ? undefined : count}
     />
   );
@@ -103,11 +103,11 @@ export function Columns({ className, count, ...rest }: ColumnsProps) {
 /** Main content beside its last child, an <aside>; the pair stacks when the
  * main column runs short. */
 export function Split({ className, ...rest }: ComponentProps<"div">) {
-  return <div {...rest} className={cx("split", className)} />;
+  return <div {...rest} className={cx("ui-split", className)} />;
 }
 
 export function Bento({ className, ...rest }: ComponentProps<"div">) {
-  return <div {...rest} className={cx("bento", className)} />;
+  return <div {...rest} className={cx("ui-bento", className)} />;
 }
 
 export type BentoTileProps = ComponentProps<"div"> & {
@@ -127,5 +127,5 @@ export function BentoTile({ span, rows, ...rest }: BentoTileProps) {
 
 /** Cards whose title, body and footer rows line up across each grid row. */
 export function CardGrid({ className, ...rest }: ComponentProps<"div">) {
-  return <div {...rest} className={cx("card-grid", className)} />;
+  return <div {...rest} className={cx("ui-card-grid", className)} />;
 }

@@ -99,7 +99,7 @@ export function IssueBoard() {
           </span>
         )}
       </Board>
-      <p class="visually-hidden" role="status">
+      <p class="ui-visually-hidden" role="status">
         {moved()}
       </p>
     </Frame>

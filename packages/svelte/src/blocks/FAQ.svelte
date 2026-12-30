@@ -21,7 +21,7 @@ A heading beside an accordion of questions; stacked when narrow.
 </script>
 
 <section {...omit(rest, "children")} data-slot="faq" class={props.class}>
-  <div class="page">
+  <div class="ui-page">
     <SectionHeader title={props.title} description={props.description}
     ></SectionHeader><Accordion items={items()}></Accordion>
   </div>

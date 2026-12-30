@@ -21,7 +21,7 @@ Without a title the plan names are h2, under the page's own h1.
   data-layout={props.layout === "columns" ? "columns" : undefined}
   class={props.class}
 >
-  <div class="page">
+  <div class="ui-page">
     {#if props.title}<SectionHeader
         title={props.title}
         description={props.description}

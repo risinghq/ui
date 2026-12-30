@@ -18,7 +18,7 @@
 </script>
 
 <Select
-  class="prefs-select prefs-context"
+  class="ui-prefs-select ui-prefs-context"
   aria-label="Size context"
   options={CONTEXTS.map((c) => ({ value: c, label: capital(c) }))}
   value={context()}

@@ -42,7 +42,7 @@
   }
 
   /* A bleed carousel spans the full width and starts its slides at the
-     .page column, so the next ones run off the screen's edge. The edge is in
+     .ui-page column, so the next ones run off the screen's edge. The edge is in
      container units because @ui-sdk reads the computed scroll-padding with
      parseFloat to find where a slide rests: a percentage reads as 0, and the
      browser's snap then pulls the slide back each time it settles. */

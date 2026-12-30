@@ -4,7 +4,7 @@ import { atlas, type District } from "./atlas.ts";
 import { neighbourhood } from "./model.ts";
 import { nursery } from "./specimen.ts";
 
-const root = document.querySelector<HTMLElement>(".space-view")!;
+const root = document.querySelector<HTMLElement>(".ui-space-view")!;
 const canvas = root.querySelector("canvas")!;
 const select = root.querySelector("select")!;
 const details = root.querySelector("p")!;

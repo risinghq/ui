@@ -14,7 +14,7 @@ It shows only while it holds focus. Children replace its English label.
   const rest = omit(props, "class", "children");
 </script>
 
-<a href="#main" {...rest} class={["skip-link", props.class]}
+<a href="#main" {...rest} class={["ui-skip-link", props.class]}
   >{#if props.children != null}{@render draw(
       props.children,
     )}{:else}{"Skip to content"}{/if}</a

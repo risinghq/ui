@@ -89,7 +89,7 @@
 </script>
 
 <div data-slot="data-table">
-  {#if props.search || props.filters || props.actions}<div class="toolbar">
+  {#if props.search || props.filters || props.actions}<div class="ui-toolbar">
       {#if props.search}<Input
           type="search"
           placeholder={props.searchPlaceholder ?? "Search"}
@@ -100,7 +100,7 @@
             setPage(1);
           }}
         ></Input>{/if}{@render draw(props.filters)}
-      <div class="toolbar-end">
+      <div class="ui-toolbar-end">
         {#if selected().size > 0}<span data-slot="table-count"
             >{selected().size} selected</span
           >{@render props.actions?.([...selected()], clear)}{/if}
@@ -169,9 +169,9 @@
       >
     </table>
   </div>
-  <div class="toolbar">
+  <div class="ui-toolbar">
     <span data-slot="table-count">{range()}</span>{#if pageCount() > 1}<div
-        class="toolbar-end"
+        class="ui-toolbar-end"
       >
         <Pagination
           aria-label={`${props.label} pages`}

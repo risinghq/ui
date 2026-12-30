@@ -12,12 +12,12 @@
 <nav
   aria-label="Main"
   {...omit(rest, "children")}
-  class={["app-sidebar", props.class]}
+  class={["ui-app-sidebar", props.class]}
 >
   {@render draw(rest.children)}
 </nav>
 {#if props.resizable}<div
-    class="app-sidebar-handle"
+    class="ui-app-sidebar-handle"
     role="separator"
     tabindex="0"
     aria-orientation="vertical"

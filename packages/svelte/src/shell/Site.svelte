@@ -13,6 +13,6 @@ SiteFooter. Set data-context="site" on <html> beside it.
   const rest = omit(props, "class");
 </script>
 
-<div {...omit(rest, "children")} class={["site", props.class]}>
+<div {...omit(rest, "children")} class={["ui-site", props.class]}>
   {@render draw(rest.children)}
 </div>

@@ -12,7 +12,7 @@ The same shape one level down, with an h2.
   const rest = omit(props, "class", "title", "description", "actions");
 </script>
 
-<header {...omit(rest, "children")} class={["section-header", props.class]}>
+<header {...omit(rest, "children")} class={["ui-section-header", props.class]}>
   <div>
     <h2>{@render draw(props.title)}</h2>
     {#if props.description}<p>{@render draw(props.description)}</p>{/if}

@@ -16,7 +16,7 @@ They show under 48rem only.
 <nav
   aria-label="Tabs"
   {...omit(rest, "children")}
-  class={["app-tabbar", props.class]}
+  class={["ui-app-tabbar", props.class]}
 >
   {@render draw(rest.children)}
 </nav>

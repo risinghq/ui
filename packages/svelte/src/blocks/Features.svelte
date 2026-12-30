@@ -19,7 +19,7 @@ A heading over short features, in a grid or in alternating rows.
   class={props.class}
   data-layout={props.layout === "rows" ? "rows" : undefined}
 >
-  <div class="page">
+  <div class="ui-page">
     <SectionHeader title={props.title} description={props.description}
     ></SectionHeader>
     <ul data-slot="features-grid">

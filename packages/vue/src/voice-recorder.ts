@@ -155,7 +155,7 @@ export const VoiceRecorder = part<VoiceRecorderProps>(
           h("span", {
             "data-slot": "voice-recorder-status",
             role: "status",
-            class: "visually-hidden",
+            class: "ui-visually-hidden",
           }),
         ],
       );

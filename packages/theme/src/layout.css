@@ -19,46 +19,46 @@
 @layer rising-layout {
   /* The site shell, for pages in the site context. Markup:
 
-     <body class="site">
-       <header class="site-header">
-         <a class="site-logo"> <svg>..</svg> Name </a>
-         <ul class="site-links"> <li><a>..</a></li> </ul>
-         <div class="site-actions"> .. </div>
-         <button class="site-menu" data-nav-toggle aria-expanded="false" aria-label="Menu">..</button>
+     <body class="ui-site">
+       <header class="ui-site-header">
+         <a class="ui-site-logo"> <svg>..</svg> Name </a>
+         <ul class="ui-site-links"> <li><a>..</a></li> </ul>
+         <div class="ui-site-actions"> .. </div>
+         <button class="ui-site-menu" data-nav-toggle aria-expanded="false" aria-label="Menu">..</button>
        </header>
        <main> .. </main>
-       <footer class="site-footer">
-         <div class="footer-columns">
+       <footer class="ui-site-footer">
+         <div class="ui-footer-columns">
            <div> brand and a line of copy </div>
            <section> <h2>Group</h2> <ul><li><a>..</a></li></ul> </section>
          </div>
-         <div class="footer-bottom"> .. </div>
+         <div class="ui-footer-bottom"> .. </div>
        </footer>
      </body>
 
-     The header and footer line their contents up with .page. Below 48rem the
-     links fold behind the .site-menu button and open as a panel while <html>
-     carries data-nav-open. A .site-nav before the links holds a navigation
+     The header and footer line their contents up with .ui-page. Below 48rem the
+     links fold behind the .ui-site-menu button and open as a panel while <html>
+     carries data-nav-open. A .ui-site-nav before the links holds a navigation
      menu for wide screens, and the links then show only folded. */
-  .site {
+  .ui-site {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
   }
 
-  .site > main {
+  .ui-site > main {
     flex: 1;
   }
 
-  .site-header,
-  .site-footer {
+  .ui-site-header,
+  .ui-site-footer {
     --_inline: max(
       var(--page-margin),
       (100% - var(--page-width)) / 2 + var(--page-margin)
     );
   }
 
-  .site-header {
+  .ui-site-header {
     position: sticky;
     top: 0;
     z-index: var(--z-header);
@@ -77,7 +77,7 @@
      data-scroll="hide" slides it away while the reader scrolls down and back
      on the way up; startShell sets data-header-hidden. */
   @supports (animation-timeline: scroll()) {
-    .site-header[data-scroll~="lift"] {
+    .ui-site-header[data-scroll~="lift"] {
       animation-name: rising-header-lift;
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -85,22 +85,22 @@
       animation-range: 0 var(--space-8);
     }
 
-    :root[data-nav-open] .site-header[data-scroll~="lift"] {
+    :root[data-nav-open] .ui-site-header[data-scroll~="lift"] {
       animation: none;
     }
   }
 
   /* data-position="static" lets the header scroll away with the page. It stays
      positioned, so the folded panel still hangs from it. */
-  .site-header[data-position="static"] {
+  .ui-site-header[data-position="static"] {
     position: relative;
   }
 
-  .site-header[data-scroll~="hide"] {
+  .ui-site-header[data-scroll~="hide"] {
     transition: translate var(--duration) var(--ease-out);
   }
 
-  :root[data-header-hidden] .site-header[data-scroll~="hide"] {
+  :root[data-header-hidden] .ui-site-header[data-scroll~="hide"] {
     translate: 0 -100%;
   }
 
@@ -111,7 +111,7 @@
     }
   }
 
-  .site-logo {
+  .ui-site-logo {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -127,7 +127,7 @@
     }
   }
 
-  .site-links {
+  .ui-site-links {
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -151,7 +151,7 @@
     }
   }
 
-  .site-actions {
+  .ui-site-actions {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -162,33 +162,33 @@
      data-fold="hide" an action hidden once the links fold: a site moves its
      header buttons into the panel by marking both copies. */
   @media (min-width: 48rem) {
-    .site-nav + .site-links,
-    .site-links > [data-fold="only"] {
+    .ui-site-nav + .ui-site-links,
+    .ui-site-links > [data-fold="only"] {
       display: none;
     }
 
     /* Just above the fold the bar is at its tightest, so it closes up. */
     @media (max-width: 55.99rem) {
-      .site-header {
+      .ui-site-header {
         gap: var(--space-4);
       }
     }
 
     /* data-align="end" sets the links at the end of the bar, before the
        actions. */
-    .site-header[data-align="end"] {
-      & > .site-links {
+    .ui-site-header[data-align="end"] {
+      & > .ui-site-links {
         margin-inline-start: auto;
       }
 
-      & > .site-links + .site-actions {
+      & > .ui-site-links + .ui-site-actions {
         margin-inline-start: 0;
       }
     }
   }
 
   /* The menu button of either shell: hidden until the links fold. */
-  :is(.site-menu, .app-menu) {
+  :is(.ui-site-menu, .ui-app-menu) {
     display: none;
     flex-shrink: 0;
     place-items: center;
@@ -245,27 +245,27 @@
     }
   }
 
-  .site-menu {
+  .ui-site-menu {
     margin-inline-end: calc(var(--space-2) * -1);
   }
 
-  .app-menu {
+  .ui-app-menu {
     margin-inline-start: calc(var(--space-2) * -1);
   }
 
   @media (max-width: 47.99rem) {
-    .site-header {
+    .ui-site-header {
       gap: var(--space-3);
     }
 
-    .site-menu {
+    .ui-site-menu {
       display: inline-grid;
     }
 
     /* The header's backdrop filter makes it the box the panel is placed in,
        so the panel takes its height from the window. --drawer-height: auto
        makes it a dropdown as tall as its links. */
-    .site-links {
+    .ui-site-links {
       position: absolute;
       inset: 100% 0 auto;
       z-index: var(--z-drawer);
@@ -319,7 +319,7 @@
     :root[data-nav-open] {
       overflow: hidden;
 
-      & .site-links {
+      & .ui-site-links {
         opacity: 1;
         visibility: visible;
         translate: 0 0;
@@ -332,7 +332,7 @@
     /* Each row of the folded links slides in from the side, a step after the
        one above it. A group starts one step after the group before it. */
     @media (prefers-reduced-motion: no-preference) {
-      :root:not([data-motion="off"]) [data-drawer="stagger"] > .site-links {
+      :root:not([data-motion="off"]) [data-drawer="stagger"] > .ui-site-links {
         translate: none;
 
         & :is(h2, a) {
@@ -360,7 +360,7 @@
 
       :root[data-nav-open]:not([data-motion="off"])
         [data-drawer="stagger"]
-        > .site-links
+        > .ui-site-links
         :is(h2, a) {
         opacity: 1;
         translate: 0 0;
@@ -374,7 +374,7 @@
     }
   }
 
-  .site-footer {
+  .ui-site-footer {
     padding: var(--space-12) var(--_inline) var(--space-8);
     border-top: 1px solid var(--border);
     color: var(--fg-muted);
@@ -391,7 +391,7 @@
   }
 
   /* The first cell holds the brand; each later cell is a group of links. */
-  .footer-columns {
+  .ui-footer-columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
     gap: var(--space-8) var(--space-6);
@@ -420,7 +420,7 @@
   }
 
   @media (min-width: 64rem) {
-    .footer-columns {
+    .ui-footer-columns {
       grid-template-columns: minmax(14rem, 2fr) repeat(
           auto-fit,
           minmax(9rem, 1fr)
@@ -432,7 +432,7 @@
     }
   }
 
-  .footer-bottom {
+  .ui-footer-bottom {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -444,33 +444,33 @@
   }
 
   /* A centred column with the page margin on both sides. */
-  .page {
+  .ui-page {
     width: 100%;
     max-width: var(--page-width);
     margin-inline: auto;
     padding-inline: var(--page-margin);
   }
 
-  .page[data-width="narrow"] {
+  .ui-page[data-width="narrow"] {
     max-width: var(--page-narrow);
   }
 
-  .page[data-width="wide"] {
+  .ui-page[data-width="wide"] {
     max-width: var(--page-wide);
   }
 
-  .section {
+  .ui-section {
     margin-block-start: var(--section-gap);
     scroll-margin-block-start: var(--space-4);
   }
 
   /* Vertical flow: each child after the first is spaced by --stack-gap. */
-  .stack > * + * {
+  .ui-stack > * + * {
     margin-block-start: var(--stack-gap, var(--space-4));
   }
 
   /* A wrapping row, for tags, buttons and facts. */
-  .cluster {
+  .ui-cluster {
     display: flex;
     flex-wrap: wrap;
     gap: var(--cluster-gap, var(--space-2) var(--space-4));
@@ -493,7 +493,7 @@
   }
 
   /* As many columns as fit at --grid-min wide each. */
-  .auto-grid {
+  .ui-auto-grid {
     display: grid;
     grid-template-columns: repeat(
       auto-fill,
@@ -504,7 +504,7 @@
 
   /* Up to --columns equal columns that drop one at a time as each would fall
      under --column-min, without a media query. */
-  .columns {
+  .ui-columns {
     --_gap: var(--grid-gap, var(--space-4));
 
     display: grid;
@@ -535,7 +535,7 @@
   /* Main content beside an <aside> of --split-side. The pair stacks when the
      main column would drop under --split-min of the row; the aside may sit
      on either side of the main in source order. */
-  .split {
+  .ui-split {
     display: flex;
     flex-wrap: wrap;
     gap: var(--split-gap, var(--space-8));
@@ -557,14 +557,14 @@
   }
 
   /* A dated post, for a changelog or a blog:
-     <article class="entry"><time/><div><header><h2><a/></h2></header><div class="prose"/></div></article>
+     <article class="ui-entry"><time/><div><header><h2><a/></h2></header><div class="ui-prose"/></div></article>
      The first child is the side cell: the date on a list, a back link on the
      post's own page. The second is the post. From 48rem the side cell sits
      in a column of --entry-side and pins under the header while its post
      scrolls; a grid item sticks only within its own area, so the post is one
      cell and the side cell's area is as tall as it. Below 48rem the side
      cell heads the post. */
-  .entry {
+  .ui-entry {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
@@ -576,7 +576,7 @@
       gap: var(--space-6);
     }
 
-    & + .entry {
+    & + .ui-entry {
       margin-block-start: var(--space-16);
       padding-block-start: var(--space-16);
       border-block-start: 1px solid var(--border);
@@ -609,7 +609,7 @@
   }
 
   @media (min-width: 48rem) {
-    .entry {
+    .ui-entry {
       grid-template-columns: var(--entry-side, 12rem) minmax(
           0,
           var(--prose-width)
@@ -626,7 +626,7 @@
   /* A six-column grid of tiles. A tile spans two columns unless data-span
      says 3, 4 or 6, and one row unless data-rows="2". Tiles stack under
      48rem. */
-  .bento {
+  .ui-bento {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-auto-rows: minmax(var(--bento-row, 12rem), auto);
@@ -655,7 +655,7 @@
   }
 
   @media (max-width: 47.99rem) {
-    .bento {
+    .ui-bento {
       grid-template-columns: minmax(0, 1fr);
 
       /* :is() takes the specificity of [data-span], so it beats the spans. */
@@ -669,7 +669,7 @@
   /* Cards in an auto-grid whose rows line up across each grid row: every card
      shares --card-rows tracks (title, body, footer by default), so a long
      title in one card pushes the bodies of its neighbours down with it. */
-  .card-grid {
+  .ui-card-grid {
     display: grid;
     grid-template-columns: repeat(
       auto-fill,
@@ -689,8 +689,8 @@
   /* A page's title block with its actions at the end. The first child holds
      the heading and an optional line of copy; any later child is an action
      row that wraps under the title when space runs out. */
-  .page-header,
-  .section-header {
+  .ui-page-header,
+  .ui-section-header {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
@@ -719,7 +719,7 @@
     }
   }
 
-  .page-header {
+  .ui-page-header {
     margin-block-end: max(var(--space-6), var(--section-gap) / 2);
 
     & h1 {
@@ -734,7 +734,7 @@
     }
   }
 
-  .section-header {
+  .ui-section-header {
     margin-block-end: var(--space-5);
 
     & h2 {
@@ -745,8 +745,8 @@
   }
 
   /* A row of controls over a table or list: filters first, and whatever sits
-     in .toolbar-end pushed to the far side. */
-  .toolbar {
+     in .ui-toolbar-end pushed to the far side. */
+  .ui-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -754,7 +754,7 @@
     min-height: var(--control);
   }
 
-  .toolbar-end {
+  .ui-toolbar-end {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -764,7 +764,7 @@
 
   /* Fades the start and end of a scrolling row, such as a logo marquee or a
      row of chips, into the background. */
-  .fade-edges {
+  .ui-fade-edges {
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -776,7 +776,7 @@
 
   /* A placeholder box that shows where a layout puts its children, for
      prototyping a layout before its content exists. */
-  .tile {
+  .ui-tile {
     display: grid;
     place-content: center;
     min-height: 4rem;
@@ -790,7 +790,7 @@
     text-align: center;
   }
 
-  button.tile {
+  button.ui-tile {
     cursor: pointer;
 
     &[aria-pressed="true"] {
@@ -799,14 +799,14 @@
     }
   }
 
-  .lead {
+  .ui-lead {
     max-width: var(--prose-width);
     color: var(--fg-muted);
     font-size: var(--text-lg);
   }
 
   /* The first link of a page, to its <main>. It shows only while focused. */
-  .skip-link {
+  .ui-skip-link {
     position: fixed;
     inset: var(--space-2) auto auto var(--space-2);
     z-index: var(--z-overlay);
@@ -825,64 +825,64 @@
 
   /* Article typography for markup a site does not class: rendered markdown,
      docs, long copy. */
-  .prose {
+  .ui-prose {
     max-width: var(--prose-width);
   }
 
-  .prose > * + * {
+  .ui-prose > * + * {
     margin-block-start: var(--space-4);
   }
 
-  .prose > :is(h2, h3, h4):not(:first-child) {
+  .ui-prose > :is(h2, h3, h4):not(:first-child) {
     margin-block-start: var(--space-10);
   }
 
-  .prose > :is(h2, h3, h4) + * {
+  .ui-prose > :is(h2, h3, h4) + * {
     margin-block-start: var(--space-3);
   }
 
-  .prose h2 {
+  .ui-prose h2 {
     font-size: var(--text-2xl);
   }
 
-  .prose h3 {
+  .ui-prose h3 {
     font-size: var(--text-xl);
   }
 
-  .prose h4 {
+  .ui-prose h4 {
     font-size: var(--text-lg);
   }
 
-  .prose a {
+  .ui-prose a {
     color: var(--accent);
     text-decoration-thickness: from-font;
     text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
     transition: text-decoration-color var(--duration-fast) var(--ease-out);
   }
 
-  .prose a:hover {
+  .ui-prose a:hover {
     text-decoration-color: currentColor;
   }
 
-  .prose :is(ul, ol) {
+  .ui-prose :is(ul, ol) {
     padding-inline-start: var(--space-6);
   }
 
-  .prose li + li {
+  .ui-prose li + li {
     margin-block-start: var(--space-2);
   }
 
-  .prose li::marker {
+  .ui-prose li::marker {
     color: var(--fg-subtle);
   }
 
-  .prose :not(pre) > code {
+  .ui-prose :not(pre) > code {
     padding: 0.1em 0.35em;
     border-radius: var(--radius-sm);
     background: var(--surface-sunken);
   }
 
-  .prose pre {
+  .ui-prose pre {
     overflow-x: auto;
     padding: var(--space-4) var(--space-5);
     border: 1px solid var(--border);
@@ -891,41 +891,41 @@
     line-height: 1.5;
   }
 
-  .prose blockquote {
+  .ui-prose blockquote {
     padding-inline-start: var(--space-4);
     border-inline-start: 2px solid var(--border-strong);
     color: var(--fg-muted);
   }
 
-  .prose hr {
+  .ui-prose hr {
     border: 0;
     border-top: 1px solid var(--border);
   }
 
-  .prose :is(img, video) {
+  .ui-prose :is(img, video) {
     border-radius: var(--radius-md);
   }
 
-  .prose figcaption {
+  .ui-prose figcaption {
     margin-block-start: var(--space-2);
     color: var(--fg-muted);
     font-size: var(--text-sm);
   }
 
-  .prose table {
+  .ui-prose table {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
   }
 
-  .prose :is(th, td) {
+  .ui-prose :is(th, td) {
     padding: var(--space-2) var(--space-3);
     border-bottom: 1px solid var(--border);
     text-align: start;
   }
 
-  .prose th {
+  .ui-prose th {
     color: var(--fg-muted);
     font-weight: var(--weight-strong);
   }
@@ -933,7 +933,7 @@
   /* A table wider than a phone scrolls in its own box rather than widen the
      page. As a block it keeps its rows in an anonymous table box. */
   @media (max-width: 47.99rem) {
-    .prose table {
+    .ui-prose table {
       display: block;
       overflow-x: auto;
     }
@@ -944,8 +944,8 @@
    sits in the layer after the components that set their own display. */
 @layer rising-components {
   @media (max-width: 47.99rem) {
-    .site-nav,
-    .site-actions > [data-fold="hide"] {
+    .ui-site-nav,
+    .ui-site-actions > [data-fold="hide"] {
       display: none;
     }
   }

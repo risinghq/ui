@@ -77,7 +77,7 @@ export default function Picker() {
   };
 
   return (
-    <div class="stack" style={{ width: "100%", "--stack-gap": "1.5rem" }}>
+    <div class="ui-stack" style={{ width: "100%", "--stack-gap": "1.5rem" }}>
       <Select
         label="What moves?"
         description={purpose().hint}
@@ -87,7 +87,7 @@ export default function Picker() {
       />
 
       <div
-        class="auto-grid"
+        class="ui-auto-grid"
         style={{ "--grid-min": "18rem", "align-items": "center" }}
       >
         <div
@@ -111,7 +111,7 @@ export default function Picker() {
         <EaseGraph easing={curve()} />
       </div>
 
-      <div class="auto-grid" style={{ "--grid-min": "18rem" }}>
+      <div class="ui-auto-grid" style={{ "--grid-min": "18rem" }}>
         <Slider
           label="Duration"
           min={50}
@@ -135,7 +135,7 @@ export default function Picker() {
         </Show>
       </div>
 
-      <div class="cluster">
+      <div class="ui-cluster">
         <Button onClick={play}>Play</Button>
         <CopyButton text={css()} />
       </div>

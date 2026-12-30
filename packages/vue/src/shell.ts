@@ -68,7 +68,7 @@ export const AppShell = stateful<AppShellProps>(
         "div",
         {
           ...rest,
-          class: ["app", extra],
+          class: ["ui-app", extra],
           "data-frame": frame === "viewport" ? "viewport" : undefined,
         },
         slots.default?.(),
@@ -82,7 +82,7 @@ export const AppShell = stateful<AppShellProps>(
  * label. */
 export const SkipLink = component<AnchorAttrs>(
   ({ class: extra, ...rest }, { slots }) =>
-    h("a", { href: "#main", ...rest, class: ["skip-link", extra] }, [
+    h("a", { href: "#main", ...rest, class: ["ui-skip-link", extra] }, [
       slots.default?.() ?? "Skip to content",
     ]),
 );
@@ -106,13 +106,13 @@ export const MenuButton = component<Attrs>((props) =>
  * menu button that opens the sidebar on narrow screens. */
 export const AppHeader = component<Attrs>(
   ({ class: extra, ...rest }, { slots }) =>
-    h("header", { ...rest, class: ["app-header", extra] }, [
-      h(MenuButton, { class: "app-menu" }),
+    h("header", { ...rest, class: ["ui-app-header", extra] }, [
+      h(MenuButton, { class: "ui-app-menu" }),
       slots.default?.(),
     ]),
 );
 
-export const Logo = classed<AnchorAttrs>("a", "app-logo");
+export const Logo = classed<AnchorAttrs>("a", "ui-app-logo");
 
 /** The bar on a column's edge that shell.ts drags to resize it. */
 const resizeHandle = (cls: string, label: string) =>
@@ -134,10 +134,10 @@ export const Sidebar = component<SidebarProps>(
   ({ class: extra, resizable, ...rest }, { slots }) => [
     h(
       "nav",
-      { "aria-label": "Main", ...rest, class: ["app-sidebar", extra] },
+      { "aria-label": "Main", ...rest, class: ["ui-app-sidebar", extra] },
       slots.default?.(),
     ),
-    resizable ? resizeHandle("app-sidebar-handle", "Resize sidebar") : null,
+    resizable ? resizeHandle("ui-app-sidebar-handle", "Resize sidebar") : null,
   ],
   ["resizable"],
 );
@@ -185,7 +185,7 @@ export const SidebarLink = component<SidebarLinkProps>(
 
 /** The phone's bottom tabs: three to five TabBarLinks, last inside AppShell.
  * They show under 48rem only. */
-export const TabBar = classed("nav", "app-tabbar", { "aria-label": "Tabs" });
+export const TabBar = classed("nav", "ui-app-tabbar", { "aria-label": "Tabs" });
 
 export type TabBarLinkProps = AnchorAttrs & {
   icon: Child;
@@ -235,13 +235,13 @@ export const CollapseButton = component<Attrs>((props) =>
   ),
 );
 
-export const Main = classed("main", "app-main", { id: "main" });
+export const Main = classed("main", "ui-app-main", { id: "main" });
 
 /** The bar pinned to the top of Main. It leads with the menu button, which
  * shows only while the sidebar is a sheet. */
 export const Topbar = component<Attrs>(({ class: extra, ...rest }, { slots }) =>
-  h("div", { ...rest, class: ["app-topbar", extra] }, [
-    h(MenuButton, { class: "app-menu" }),
+  h("div", { ...rest, class: ["ui-app-topbar", extra] }, [
+    h(MenuButton, { class: "ui-app-menu" }),
     slots.default?.(),
   ]),
 );
@@ -276,13 +276,13 @@ export const Panel = stateful<PanelProps>(
     return () => {
       const { class: extra, onClose, foldable, ...rest } = props();
       return [
-        resizeHandle("app-panel-handle", "Resize panel"),
+        resizeHandle("ui-app-panel-handle", "Resize panel"),
         h(
           "aside",
           {
             "aria-label": "Details",
             ...rest,
-            class: ["app-panel", extra],
+            class: ["ui-app-panel", extra],
             "data-foldable": foldable ? "" : undefined,
           },
           [
@@ -291,7 +291,7 @@ export const Panel = stateful<PanelProps>(
                   "button",
                   {
                     ...ghost,
-                    class: "app-panel-close",
+                    class: "ui-app-panel-close",
                     "data-panel-toggle": foldable ? "" : undefined,
                     "aria-label": "Close panel",
                     onClick: () => onClose?.(),
@@ -310,9 +310,9 @@ export const Panel = stateful<PanelProps>(
 
 /** The marketing frame: a SiteHeader, a <main> that fills the window, and a
  * SiteFooter. Set data-context="site" on <html> beside it. */
-export const Site = classed("div", "site");
+export const Site = classed("div", "ui-site");
 
-export const SiteLogo = classed<AnchorAttrs>("a", "site-logo");
+export const SiteLogo = classed<AnchorAttrs>("a", "ui-site-logo");
 
 export type SiteHeaderProps = Attrs & {
   logo: Child;
@@ -353,7 +353,7 @@ export const SiteHeader = stateful<SiteHeaderProps>("SiteHeader", (props) => {
       "header",
       {
         ...rest,
-        class: ["site-header", extra],
+        class: ["ui-site-header", extra],
         "data-scroll": scroll,
         "data-drawer": drawer,
         "data-position": position,
@@ -361,10 +361,10 @@ export const SiteHeader = stateful<SiteHeaderProps>("SiteHeader", (props) => {
       },
       [
         logo,
-        menu ? h("div", { class: "site-nav" }, [menu]) : null,
-        links ? h("ul", { class: "site-links" }, [links]) : null,
-        actions ? h("div", { class: "site-actions" }, [actions]) : null,
-        links ? h(MenuButton, { class: "site-menu" }) : null,
+        menu ? h("div", { class: "ui-site-nav" }, [menu]) : null,
+        links ? h("ul", { class: "ui-site-links" }, [links]) : null,
+        actions ? h("div", { class: "ui-site-actions" }, [actions]) : null,
+        links ? h(MenuButton, { class: "ui-site-menu" }) : null,
       ],
     );
   };
@@ -380,12 +380,12 @@ export type SiteFooterProps = Attrs & {
 /** The marketing footer. Its default slot holds FooterSections. */
 export const SiteFooter = component<SiteFooterProps>(
   ({ class: extra, brand, bottom, ...rest }, { slots }) =>
-    h("footer", { ...rest, class: ["site-footer", extra] }, [
-      h("div", { class: "footer-columns" }, [
+    h("footer", { ...rest, class: ["ui-site-footer", extra] }, [
+      h("div", { class: "ui-footer-columns" }, [
         brand ? h("div", [brand]) : null,
         slots.default?.(),
       ]),
-      bottom ? h("div", { class: "footer-bottom" }, [bottom]) : null,
+      bottom ? h("div", { class: "ui-footer-bottom" }, [bottom]) : null,
     ]),
 );
 

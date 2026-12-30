@@ -25,7 +25,7 @@ export function Stories(props: { of: string[] }) {
               </p>
               <a class="more" href={to(`/customers/${customer.slug}/`)}>
                 Read the story
-                <span class="visually-hidden"> of {customer.name}</span>
+                <span class="ui-visually-hidden"> of {customer.name}</span>
               </a>
             </div>
             <dl>

@@ -68,7 +68,7 @@ const perks = [
 >
   <section class="opening-work">
     <Ruler />
-    <div class="page" data-slot="copy" data-align="center">
+    <div class="ui-page" data-slot="copy" data-align="center">
       <span class="tag mark">Careers</span>
       <h1 data-slot="heading" data-size="display">Help money make sense</h1>
       <p data-slot="lead">Forty people look after the names behind millions of payments. There is room for a few more.</p>
@@ -77,7 +77,7 @@ const perks = [
     <Ruler flip />
   </section>
 
-  <section class="page" data-slot="pair" data-flip>
+  <section class="ui-page" data-slot="pair" data-flip>
     <div data-slot="copy">
       <h2 data-slot="heading" data-size="section">Small teams, real customers</h2>
       <p data-slot="lead">Each team owns one thing from the idea to the pager. It talks to the people who use that thing, and it decides what comes next.</p>
@@ -90,7 +90,7 @@ const perks = [
 
   <Logos text="Who you will be working for" />
 
-  <section class="page">
+  <section class="ui-page">
     <h2 data-slot="heading" data-size="section">What it is like here</h2>
     <div class="quotes">
       {
@@ -105,7 +105,7 @@ const perks = [
   </section>
 
   <section class="wash">
-    <div class="page values" data-slot="pair">
+    <div class="ui-page values" data-slot="pair">
       <div data-slot="copy">
         <h2 data-slot="heading" data-size="section">Six habits <em>we hire for</em></h2>
         <div class="figure"><Shape of={["stopwatch"]} paper="var(--surface-sunken)" client:visible /></div>
@@ -116,7 +116,7 @@ const perks = [
     </div>
   </section>
 
-  <section class="page">
+  <section class="ui-page">
     <div data-slot="copy" data-align="center"><h2 data-slot="heading" data-size="section">What you get, besides the work</h2></div>
     <ul class="perks">
       {
@@ -134,7 +134,7 @@ const perks = [
   </section>
 
   <section class="wide panel cut open-roles" data-ground="bark">
-    <div class="page" data-slot="copy" data-align="center">
+    <div class="ui-page" data-slot="copy" data-align="center">
       <h2 data-slot="heading" data-size="section">Open roles</h2>
       <Roles client:visible />
     </div>
@@ -264,7 +264,7 @@ const perks = [
   .open-roles {
     padding-block: clamp(4rem, 8vw, 7rem);
 
-    & .page {
+    & .ui-page {
       gap: 3rem;
     }
   }

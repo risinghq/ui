@@ -92,14 +92,14 @@ second colour. Colours follow `color-scheme`; a dark-only site sets
 `--surface-raised`, `--fg`, `--fg-muted`, `--border`, `--accent`,
 `--on-accent`), the `--space-*` and `--text-*` scales and `--radius-*`, not raw
 values. The base styles zero every margin, so space blocks with `gap`, a margin
-from the scale, or the layout classes:
+from the scale, or the layout classes, which all start with `ui-`:
 
-- `.site` on `<body>` with `.site-header`, `<main>` and `.site-footer`.
-- `.page`: the centred column; `data-width="narrow"` or `"wide"`.
-- `.section`: a block spaced by `--section-gap`.
-- `.stack` (`--stack-gap`), `.cluster` (`--cluster-gap`), `.auto-grid`
+- `.ui-site` on `<body>` with `.ui-site-header`, `<main>` and `.ui-site-footer`.
+- `.ui-page`: the centred column; `data-width="narrow"` or `"wide"`.
+- `.ui-section`: a block spaced by `--section-gap`.
+- `.ui-stack` (`--stack-gap`), `.ui-cluster` (`--cluster-gap`), `.ui-auto-grid`
   (`--grid-min`, `--grid-gap`).
-- `.lead` for a summary paragraph and `.prose` around rendered markdown.
+- `.ui-lead` for a summary paragraph and `.ui-prose` around rendered markdown.
 - `data-nest` on a rounded box with boxes near its edge: it pads by
   `--nest-inset`, rounds by `--nest-radius` and gives its children the corners
   that match. Set `--nest-edge` to the width of a border it draws. Inside a
@@ -216,7 +216,7 @@ a page at `https://ui.rising.sh/components/<name>/`.
 | A spoken video with captions                 | `video-player`                                | `VideoPlayer` from `/video-player`                                                                                                               |
 | A recording, its chapters and transcript     | `audio`                                       | `Audio`, `AudioChapters`, `AudioTranscript`, `AudioJump` from `/audio`                                                                           |
 | A voice note to record and send              | `voice-recorder`                              | `VoiceRecorder` from `/voice-recorder`                                                                                                           |
-| A dated post and its feed                    | `entry`                                       | Plain HTML with `class="entry"`; `rss` from `@risinghq/ui/feed`                                                                                  |
+| A dated post and its feed                    | `entry`                                       | Plain HTML with `class="ui-entry"`; `rss` from `@risinghq/ui/feed`                                                                               |
 | A price or count that rolls to a new value   | `number-roll`                                 | `NumberRoll` from `/motifs`                                                                                                                      |
 | An icon or label that turns into another     | `swap`                                        | `Swap`, `SwapItem` from `/feedback`                                                                                                              |
 | A success or a refusal answered with motion  | `burst`, `success-check`                      | `Burst`, `shake`, `SuccessCheck` from `/feedback`                                                                                                |
@@ -298,8 +298,8 @@ app's main column, and `Hero`, `LogoRow`, `Features`, `Steps`, `Testimonials`,
 `SiteFooter` from `/shell`. Each block takes data and copy as props. `Hero`
 takes `layout` (`stack`, `split`, `cover`) and `Features` takes `layout="rows"`,
 so pages of one brand can take different shapes. A landing block is a whole
-section with its own `.page` column and section padding: place it at the top
-level of `<main>`, not inside another `.page` or section.
+section with its own `.ui-page` column and section padding: place it at the top
+level of `<main>`, not inside another `.ui-page` or section.
 
 ```tsx
 import { Dashboard } from "@risinghq/ui/solid/blocks";
@@ -363,7 +363,7 @@ scrolls, or its nearest scroller with `data-scroll="nearest"`. For a bounded
 region with fading edges use the `@ui-sdk` `ScrollArea`, sized by
 `--scroll-area-height`; for slides use `Carousel`, or `FadeCarousel` to
 crossfade. `components.css` paints them. `data-bleed` on `CarouselRoot` runs the
-slides to the screen edge from the `.page` column. For a row that slides in a
+slides to the screen edge from the `.ui-page` column. For a row that slides in a
 loop use `Marquee`, or `MeasuredMarquee` when the items may not fill the row or
 the speed must be in pixels per second.
 

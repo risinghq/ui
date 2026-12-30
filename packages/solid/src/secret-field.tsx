@@ -116,7 +116,7 @@ export function SecretField(props: SecretFieldProps): JSX.Element {
       <span
         data-slot="secret-field-status"
         role="status"
-        class="visually-hidden"
+        class="ui-visually-hidden"
       />
     </span>
   );

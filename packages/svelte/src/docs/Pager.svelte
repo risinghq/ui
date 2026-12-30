@@ -8,7 +8,7 @@
   const props: { prev?: DocsLink; next?: DocsLink } = $props();
 </script>
 
-<nav class="doc-pager" aria-label="Previous and next page">
+<nav class="ui-doc-pager" aria-label="Previous and next page">
   {#if props.prev}{@const page = props.prev!}<a href={page.href} rel="prev"
       ><small>Previous</small>{page.title}</a
     >{:else}<span></span>{/if}{#if props.next}{@const page = props.next!}<a

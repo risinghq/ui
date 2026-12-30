@@ -21,7 +21,7 @@ The title block that opens a page, with its actions.
 
 <header
   {...omit(rest, "children")}
-  class={["page-header", props.class]}
+  class={["ui-page-header", props.class]}
   data-divided={props.divided ? "" : undefined}
 >
   <div>

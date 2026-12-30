@@ -64,7 +64,7 @@ export function ProgressStepsButton({
       <span
         data-slot="progress-steps-button-status"
         role="status"
-        className="visually-hidden"
+        className="ui-visually-hidden"
       />
     </span>
   );

@@ -13,7 +13,7 @@ A page section: vertical rhythm outside, the page column inside.
 </script>
 
 <section {...rest} data-slot="section">
-  <div class="page" data-width={props.width}>
+  <div class="ui-page" data-width={props.width}>
     {@render draw(props.children)}
   </div>
 </section>

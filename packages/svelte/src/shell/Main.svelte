@@ -9,6 +9,10 @@
   const rest = omit(props, "class");
 </script>
 
-<main id="main" {...omit(rest, "children")} class={["app-main", props.class]}>
+<main
+  id="main"
+  {...omit(rest, "children")}
+  class={["ui-app-main", props.class]}
+>
   {@render draw(rest.children)}
 </main>

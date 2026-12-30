@@ -1,30 +1,30 @@
 /* The application shell: a sidebar, a main column and an optional side panel.
    Set data-context="app" on <html> beside it. Markup:
 
-   <header class="app-header">
-     <button class="app-menu" data-nav-toggle aria-expanded="false" aria-label="Contents">..</button>
-     <a class="app-logo"> <svg>..</svg> Name </a>
-     <div class="app-actions"> .. </div>
+   <header class="ui-app-header">
+     <button class="ui-app-menu" data-nav-toggle aria-expanded="false" aria-label="Contents">..</button>
+     <a class="ui-app-logo"> <svg>..</svg> Name </a>
+     <div class="ui-app-actions"> .. </div>
    </header>
-   <div class="app">
-     <nav class="app-sidebar">
+   <div class="ui-app">
+     <nav class="ui-app-sidebar">
        <header> logo, in the viewport frame </header>
        <section> <h2>Group</h2> <ul><li><a> <svg>..</svg> Label </a>
          <ul><li><a> Child </a></li></ul> </li></ul> </section>
        <footer> <button data-nav-collapse>..</button> </footer>
      </nav>
-     <div class="app-sidebar-handle" role="separator" tabindex="0" aria-label="Resize sidebar"></div>
-     <main class="app-main">
-       <div class="app-topbar"> breadcrumbs, actions </div>
+     <div class="ui-app-sidebar-handle" role="separator" tabindex="0" aria-label="Resize sidebar"></div>
+     <main class="ui-app-main">
+       <div class="ui-app-topbar"> breadcrumbs, actions </div>
        ..
      </main>
-     <div class="app-panel-handle" role="separator" tabindex="0" aria-label="Resize panel"></div>
-     <aside class="app-panel"> .. </aside>
-     <nav class="app-tabbar"> <a> <svg>..</svg> Label </a> .. </nav>
+     <div class="ui-app-panel-handle" role="separator" tabindex="0" aria-label="Resize panel"></div>
+     <aside class="ui-app-panel"> .. </aside>
+     <nav class="ui-app-tabbar"> <a> <svg>..</svg> Label </a> .. </nav>
    </div>
 
-   Two frames share the markup. By default a page-wide .app-header sits above
-   the shell and the page scrolls. With data-frame="viewport" on .app there is
+   Two frames share the markup. By default a page-wide .ui-app-header sits above
+   the shell and the page scrolls. With data-frame="viewport" on .ui-app there is
    no header: the shell fills the window, the logo goes in the sidebar's
    header, and the main column scrolls on its own, as in a dashboard.
 
@@ -35,14 +35,14 @@
      Each link needs an icon then; its text hides.
    - --panel-width: the side panel's width, clamped to --panel-min and
      --panel-max. Under 64rem the panel overlays the main column.
-   - data-open on .app-panel[data-foldable]: whether the reader opened the
+   - data-open on .ui-app-panel[data-foldable]: whether the reader opened the
      panel. Until they choose, it shows from 64rem and hides under it, and
      crossing 64rem drops the choice. A [data-panel-toggle] button opens and
      closes it.
    - --sidebar-width: the sidebar's width, clamped to --sidebar-min and
      --sidebar-max. The handle after the sidebar is optional.
 
-   data-nav="row" on .app replaces the phone sheet with a row of pills under
+   data-nav="row" on .ui-app replaces the phone sheet with a row of pills under
    the header, for a page with no script.
 
    The sidebar marks the open page with aria-current="page". A site sets
@@ -62,11 +62,11 @@
 
   /* An anchor jump stops below the sticky header that covers the viewport's
      top; a page without one keeps the browser's default. */
-  :root:has(.site-header, .app-header) {
+  :root:has(.ui-site-header, .ui-app-header) {
     scroll-padding-block-start: calc(var(--header-height) + var(--space-4));
   }
 
-  .app-header {
+  .ui-app-header {
     position: sticky;
     top: 0;
     z-index: var(--z-header);
@@ -80,7 +80,7 @@
     backdrop-filter: blur(12px);
   }
 
-  .app-logo {
+  .ui-app-logo {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -97,7 +97,7 @@
     }
   }
 
-  .app-actions {
+  .ui-app-actions {
     display: flex;
     min-width: 0;
     align-items: center;
@@ -105,7 +105,7 @@
     margin-inline-start: auto;
   }
 
-  .app {
+  .ui-app {
     --_top: var(--header-height);
     --_sidebar: clamp(
       var(--sidebar-min),
@@ -121,21 +121,21 @@
     background: var(--shell-ground);
   }
 
-  .app[data-frame="viewport"] {
+  .ui-app[data-frame="viewport"] {
     --_top: 0px;
 
     height: 100dvh;
     min-height: 0;
     overflow: hidden;
 
-    & > .app-main {
+    & > .ui-app-main {
       overflow-y: auto;
       overscroll-behavior: contain;
       scroll-padding-block-start: calc(var(--topbar-height) + var(--space-4));
     }
   }
 
-  .app-sidebar {
+  .ui-app-sidebar {
     position: sticky;
     top: var(--_top);
     display: flex;
@@ -170,7 +170,7 @@
       margin-block-start: var(--space-6);
     }
 
-    & > .search-open + section {
+    & > .ui-search-open + section {
       margin-block-start: var(--space-4);
     }
 
@@ -287,13 +287,13 @@
   }
 
   /* The phone's bottom tabs: three to five destinations pinned to the
-     bottom edge under 48rem, after Main inside .app. The sidebar keeps the
+     bottom edge under 48rem, after Main inside .ui-app. The sidebar keeps the
      full nav behind the menu button. */
-  .app-tabbar {
+  .ui-app-tabbar {
     display: none;
   }
 
-  .app-main {
+  .ui-app-main {
     flex: 1;
     min-width: 0;
     margin: var(--shell-inset);
@@ -305,7 +305,7 @@
 
   /* A bar pinned to the top of the main column, for breadcrumbs and page
      actions. It spans the column's padding. */
-  .app-topbar {
+  .ui-app-topbar {
     position: sticky;
     top: var(--_top);
     z-index: var(--z-sticky);
@@ -321,11 +321,11 @@
     font-size: var(--text-sm);
   }
 
-  .app-main:has(> .app-topbar:first-child) {
+  .ui-app-main:has(> .ui-app-topbar:first-child) {
     padding-block-start: 0;
   }
 
-  .app-panel {
+  .ui-app-panel {
     position: sticky;
     top: var(--_top);
     flex: none;
@@ -338,28 +338,30 @@
     background: var(--shell-ground);
   }
 
-  .app-panel-close {
+  .ui-app-panel-close {
     float: inline-end;
     margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 var(--space-2);
   }
 
   /* Each handle sits on its pane's border; its hit area is wider than the
      line. */
-  .app-sidebar-handle {
+  .ui-app-sidebar-handle {
     margin-inline-start: -1px;
   }
 
-  .app-panel-handle {
+  .ui-app-panel-handle {
     margin-inline-end: -1px;
   }
 
   /* The sidebar eases its width only for a collapse, so a drag tracks the
      pointer and a key press shows its step at once. */
-  .app-sidebar:has(+ .app-sidebar-handle:is(:focus-visible, [data-dragging])) {
+  .ui-app-sidebar:has(
+    + .ui-app-sidebar-handle:is(:focus-visible, [data-dragging])
+  ) {
     transition: none;
   }
 
-  :is(.app-panel-handle, .app-sidebar-handle) {
+  :is(.ui-app-panel-handle, .ui-app-sidebar-handle) {
     position: sticky;
     top: var(--_top);
     z-index: var(--z-sticky);
@@ -390,10 +392,10 @@
   }
 
   @media (min-width: 48rem) {
-    :root[data-nav-collapsed] .app {
+    :root[data-nav-collapsed] .ui-app {
       --_sidebar: var(--sidebar-rail);
 
-      & .app-sidebar {
+      & .ui-app-sidebar {
         padding-inline: var(--space-2);
 
         & > header {
@@ -432,7 +434,7 @@
   }
 
   @media (max-width: 63.99rem) {
-    .app-panel {
+    .ui-app-panel {
       position: fixed;
       inset: var(--_top) 0 0 auto;
       z-index: var(--z-drawer);
@@ -444,46 +446,46 @@
       box-shadow: var(--shadow-3);
     }
 
-    .app-panel-handle,
-    .app-panel[data-foldable]:not([data-open="true"]) {
+    .ui-app-panel-handle,
+    .ui-app-panel[data-foldable]:not([data-open="true"]) {
       display: none;
     }
   }
 
-  .app-panel[data-foldable][data-open="false"],
-  .app-panel-handle:has(+ .app-panel[data-foldable][data-open="false"]) {
+  .ui-app-panel[data-foldable][data-open="false"],
+  .ui-app-panel-handle:has(+ .ui-app-panel[data-foldable][data-open="false"]) {
     display: none;
   }
 
   @media (max-width: 47.99rem) {
-    .app-sidebar-handle {
+    .ui-app-sidebar-handle {
       display: none;
     }
   }
 
-  :root[data-nav-collapsed] .app-sidebar-handle {
+  :root[data-nav-collapsed] .ui-app-sidebar-handle {
     display: none;
   }
 
   /* Under 48rem the sidebar is a sheet from the start edge over a backdrop.
-     A click on the backdrop lands on .app itself. */
+     A click on the backdrop lands on .ui-app itself. */
   @media (max-width: 47.99rem) {
-    .app-menu {
+    .ui-app-menu {
       display: inline-grid;
     }
 
-    .app-main {
+    .ui-app-main {
       margin: 0;
       border-radius: 0;
     }
 
-    .app:has(> .app-tabbar) > .app-main {
+    .ui-app:has(> .ui-app-tabbar) > .ui-app-main {
       padding-block-end: calc(
         var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-8)
       );
     }
 
-    .app-tabbar {
+    .ui-app-tabbar {
       position: fixed;
       inset: auto 0 0;
       z-index: var(--z-header);
@@ -530,7 +532,7 @@
       }
     }
 
-    .app-sidebar {
+    .ui-app-sidebar {
       position: fixed;
       inset: var(--_top) auto 0 0;
       z-index: var(--z-drawer);
@@ -544,7 +546,7 @@
         visibility 0s var(--duration);
     }
 
-    .app::after {
+    .ui-app::after {
       content: "";
       position: fixed;
       inset: var(--_top) 0 0 0;
@@ -560,29 +562,29 @@
     :root[data-nav-open] {
       overflow: hidden;
 
-      & .app-sidebar {
+      & .ui-app-sidebar {
         visibility: visible;
         translate: 0 0;
         transition: translate var(--duration) var(--ease-out);
       }
 
-      & .app::after {
+      & .ui-app::after {
         opacity: 1;
         visibility: visible;
         transition: opacity var(--duration) var(--ease-out);
       }
     }
 
-    /* data-nav="row" on .app keeps the sidebar in the page as a row of
+    /* data-nav="row" on .ui-app keeps the sidebar in the page as a row of
        pills that scrolls sideways under the header, with no script. */
-    .app[data-nav="row"] {
+    .ui-app[data-nav="row"] {
       flex-direction: column;
 
       &::after {
         content: none;
       }
 
-      & > .app-sidebar {
+      & > .ui-app-sidebar {
         position: sticky;
         inset: var(--_top) auto auto;
         z-index: var(--z-header);
@@ -623,7 +625,7 @@
       }
     }
 
-    :root:has(.app[data-nav="row"]) .app-menu {
+    :root:has(.ui-app[data-nav="row"]) .ui-app-menu {
       display: none;
     }
   }

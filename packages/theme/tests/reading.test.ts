@@ -46,7 +46,7 @@ async function onPhone<T>(
 describe("prose on a phone", () => {
   it("keeps its line height around subscripts and superscripts", async () => {
     const heights = await onPhone(
-      `<div class="prose"><p>H2 and note 1</p><p>H<sub>2</sub> and note<sup>1</sup></p></div>`,
+      `<div class="ui-prose"><p>H2 and note 1</p><p>H<sub>2</sub> and note<sup>1</sup></p></div>`,
       (page) =>
         page
           .locator("p")
@@ -60,7 +60,7 @@ describe("prose on a phone", () => {
   it("scrolls a wide table in its own box", async () => {
     const cells = "<td>Concentration</td>".repeat(8);
     const widths = await onPhone(
-      `<div class="prose"><table><tr>${cells}</tr></table></div>`,
+      `<div class="ui-prose"><table><tr>${cells}</tr></table></div>`,
       (page) =>
         page.evaluate(() => {
           const { scrollWidth, clientWidth } = document.documentElement;

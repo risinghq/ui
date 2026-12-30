@@ -9,7 +9,7 @@ Colour roles as swatches, each painted from its custom property.
   const props: { roles: string[] } = $props();
 </script>
 
-<ul class="swatches">
+<ul class="ui-swatches">
   {#each props.roles as role}<li style:--swatch={`var(--${role})`}>
       <code>{role}</code>
     </li>{/each}

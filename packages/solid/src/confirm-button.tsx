@@ -154,7 +154,7 @@ export function ConfirmButton(props: ConfirmButtonProps): JSX.Element {
       <span
         data-slot="confirm-button-status"
         role="status"
-        class="visually-hidden"
+        class="ui-visually-hidden"
       />
     </span>
   );

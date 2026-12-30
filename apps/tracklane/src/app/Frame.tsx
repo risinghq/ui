@@ -180,7 +180,7 @@ export function Frame(props: {
       <Main>
         <Topbar>
           <Breadcrumbs items={props.crumbs} />
-          <span class="app-actions">{props.actions}</span>
+          <span class="ui-app-actions">{props.actions}</span>
         </Topbar>
         {props.children}
       </Main>

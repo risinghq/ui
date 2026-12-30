@@ -43,16 +43,16 @@ Plans in columns and features in rows, grouped under headings.
 
 {#snippet cell(value: ComparisonCell)}{#if value === false}<span
       data-slot="comparison-no"
-      ><Close></Close><span class="visually-hidden"
+      ><Close></Close><span class="ui-visually-hidden"
         >{props.excluded ?? "Not included"}</span
       ></span
     >{:else}<span data-slot="comparison-yes"
-      >{#if value === true}<span class="visually-hidden"
+      >{#if value === true}<span class="ui-visually-hidden"
           >{props.included ?? "Included"}</span
         >{:else}<span>{@render draw(value)}</span>{/if}</span
     >{/if}{/snippet}
 <section {...omit(rest, "children")} data-slot="comparison" class={props.class}>
-  <div class="page">
+  <div class="ui-page">
     {#if props.title}<SectionHeader
         title={props.title}
         description={props.description}

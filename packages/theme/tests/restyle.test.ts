@@ -50,7 +50,7 @@ it("restyles a small part of the page when an element comes or goes", async () =
     });
     const text = "<p>text</p>".repeat(ELEMENTS);
     await page.setContent(
-      `${css}<div class="app"><main class="app-main">${text}<div id="part"></div></main></div>`,
+      `${css}<div class="ui-app"><main class="ui-app-main">${text}<div id="part"></div></main></div>`,
     );
     await page.evaluate(() => document.body.offsetWidth);
 

@@ -88,13 +88,13 @@ export const Comparison = part<ComparisonProps>(
       if (value === false)
         return h("span", { "data-slot": "comparison-no" }, [
           h(Close),
-          h("span", { class: "visually-hidden" }, [
+          h("span", { class: "ui-visually-hidden" }, [
             props.excluded ?? "Not included",
           ]),
         ]);
       return h("span", { "data-slot": "comparison-yes" }, [
         value === true
-          ? h("span", { class: "visually-hidden" }, [
+          ? h("span", { class: "ui-visually-hidden" }, [
               props.included ?? "Included",
             ])
           : h("span", null, [value]),
@@ -106,7 +106,7 @@ export const Comparison = part<ComparisonProps>(
         "section",
         { ...rest(), "data-slot": "comparison", class: props.class },
         [
-          h("div", { class: "page" }, [
+          h("div", { class: "ui-page" }, [
             props.title
               ? h(SectionHeader, {
                   title: props.title,

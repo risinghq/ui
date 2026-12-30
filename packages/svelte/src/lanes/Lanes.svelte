@@ -70,7 +70,7 @@
                 data-slot="lane-free"
                 style={css(place(gap))}
               >
-                <span>{props.free}</span><span class="visually-hidden"
+                <span>{props.free}</span><span class="ui-visually-hidden"
                   >{`${print(gap.start)}–${print(gap.end)}`}</span
                 >
               </li>{/each}{#each lane.items as item (item.value)}<li

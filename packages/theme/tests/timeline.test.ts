@@ -5,14 +5,14 @@ import { chromium } from "playwright";
 import { describe, expect, it } from "vitest";
 
 const MARKUP = `
-  <header class="site-header" data-scroll="lift"></header>
+  <header class="ui-site-header" data-scroll="lift"></header>
   <div data-slot="scroll-progress"></div>
   <p id="reveal" data-reveal>One</p>
   <p data-reveal="words"><span id="word" data-word>One</span></p>
   <p id="scrub" data-scrub>One</p>`;
 
 const TIMELINES = {
-  ".site-header": "rising-header-lift",
+  ".ui-site-header": "rising-header-lift",
   '[data-slot="scroll-progress"]': "scroll-progress",
   "#reveal": "rising-reveal",
   "#word": "rising-reveal",

@@ -180,7 +180,7 @@ const Table = defineComponent({
       const filters = props.filters ?? slots.filters?.();
       const toolbar =
         props.search || filters || props.actions
-          ? h("div", { class: "toolbar" }, [
+          ? h("div", { class: "ui-toolbar" }, [
               props.search
                 ? h(Input, {
                     type: "search",
@@ -196,7 +196,7 @@ const Table = defineComponent({
               filters,
               h(
                 "div",
-                { class: "toolbar-end" },
+                { class: "ui-toolbar-end" },
                 selected.value.size > 0
                   ? [
                       h(
@@ -324,10 +324,10 @@ const Table = defineComponent({
             ),
           ],
         ),
-        h("div", { class: "toolbar" }, [
+        h("div", { class: "ui-toolbar" }, [
           h("span", { "data-slot": "table-count" }, range),
           pageCount > 1
-            ? h("div", { class: "toolbar-end" }, [
+            ? h("div", { class: "ui-toolbar-end" }, [
                 h(Pagination, {
                   label: `${label} pages`,
                   pageCount,

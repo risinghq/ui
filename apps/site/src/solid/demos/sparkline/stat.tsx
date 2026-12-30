@@ -3,7 +3,7 @@ import { Stat } from "@risinghq/ui/solid/elements";
 
 export default function InStat() {
   return (
-    <div class="columns" data-columns="3">
+    <div class="ui-columns" data-columns="3">
       <Stat
         label="Revenue"
         value="$48,210"

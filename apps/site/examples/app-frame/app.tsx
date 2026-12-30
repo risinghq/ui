@@ -115,14 +115,14 @@ function App() {
             </>
           }
         />
-        <div class="stack" style={{ "--stack-gap": "var(--space-8)" }}>
+        <div class="ui-stack" style={{ "--stack-gap": "var(--space-8)" }}>
           <Columns count={4} style={{ "--column-min": "9rem" }}>
-            <div class="tile">Issued</div>
-            <div class="tile">Paid</div>
-            <div class="tile">Overdue</div>
-            <div class="tile">Draft</div>
+            <div class="ui-tile">Issued</div>
+            <div class="ui-tile">Paid</div>
+            <div class="ui-tile">Overdue</div>
+            <div class="ui-tile">Draft</div>
           </Columns>
-          <section class="stack" style={{ "--stack-gap": "var(--space-3)" }}>
+          <section class="ui-stack" style={{ "--stack-gap": "var(--space-3)" }}>
             <Toolbar
               end={
                 <button data-slot="button" data-variant="ghost">
@@ -141,13 +141,13 @@ function App() {
                 Status
               </button>
             </Toolbar>
-            <ul class="stack" style={{ "--stack-gap": "var(--space-2)" }}>
+            <ul class="ui-stack" style={{ "--stack-gap": "var(--space-2)" }}>
               <For each={INVOICES}>
                 {(id) => (
                   <li>
                     <button
                       type="button"
-                      class="tile"
+                      class="ui-tile"
                       style={{ width: "100%" }}
                       aria-pressed={open() === id ? "true" : "false"}
                       onClick={() => void setOpen(id)}
@@ -166,11 +166,11 @@ function App() {
         {(id) => (
           <Panel onClose={() => setOpen(undefined)}>
             <SectionHeader title={id()} description="Due in 14 days" />
-            <div class="stack">
-              <div class="tile" style={{ "min-height": "8rem" }}>
+            <div class="ui-stack">
+              <div class="ui-tile" style={{ "min-height": "8rem" }}>
                 details
               </div>
-              <div class="tile" style={{ "min-height": "16rem" }}>
+              <div class="ui-tile" style={{ "min-height": "16rem" }}>
                 line items
               </div>
             </div>

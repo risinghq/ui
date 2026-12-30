@@ -7,15 +7,15 @@
   /* A phone has no room for the size context, which ?context= still sets,
      or the repository link. */
   @media (width < 40rem) {
-    .prefs-context,
-    .docs-repository {
+    .ui-prefs-context,
+    .ui-docs-repository {
       display: none;
     }
 
-    .app-actions:has(> .prefs-select) {
+    .ui-app-actions:has(> .ui-prefs-select) {
       gap: var(--space-1);
 
-      & > .prefs-select {
+      & > .ui-prefs-select {
         flex: none;
       }
     }
@@ -23,7 +23,7 @@
 
   /* The narrowest phones have no room for the theme either; ?theme= sets it. */
   @media (width < 24rem) {
-    .app-actions > .prefs-select {
+    .ui-app-actions > .ui-prefs-select {
       display: none;
     }
   }
@@ -31,29 +31,29 @@
   /* A docs page: the article, and its contents in a sticky column beside it
      once the main column has room for both. A container query cannot style
      the container itself, so the query reads the main column. */
-  .app-main:is(:has(> .doc-page), :has(> .doc-home)) {
+  .ui-app-main:is(:has(> .ui-doc-page), :has(> .ui-doc-home)) {
     container: doc / inline-size;
     /* The app context's flat margin crowds prose against the sidebar rule; a
        docs page widens it with the viewport. */
     padding-inline: clamp(var(--page-margin), 4vw, var(--space-12));
   }
 
-  .doc-page {
+  .ui-doc-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-12);
   }
 
-  .doc-toc {
+  .ui-doc-toc {
     display: none;
   }
 
   @container doc (min-width: 68rem) {
-    .doc-page:has(> .doc-toc) {
+    .ui-doc-page:has(> .ui-doc-toc) {
       grid-template-columns: minmax(0, 52rem) 12rem;
     }
 
-    .doc-toc {
+    .ui-doc-toc {
       position: sticky;
       top: calc(var(--header-height) + var(--space-8));
       align-self: start;
@@ -63,7 +63,7 @@
     }
   }
 
-  .doc {
+  .ui-doc {
     max-width: 52rem;
 
     /* Prose stops near 78 characters: a ch is the width of a zero, wider than
@@ -77,7 +77,7 @@
       letter-spacing: var(--tracking-tight);
     }
 
-    & > .lead {
+    & > .ui-lead {
       margin-block-start: var(--space-3);
     }
 
@@ -92,19 +92,19 @@
       font-size: var(--text-lg);
     }
 
-    & > .doc-note {
+    & > .ui-doc-note {
       margin-block-start: var(--space-2);
       color: var(--fg-subtle);
       font-size: var(--text-sm);
     }
 
-    & > p:not(.lead, .doc-group, .doc-note) {
+    & > p:not(.ui-lead, .ui-doc-group, .ui-doc-note) {
       margin-block-start: var(--space-2);
       color: var(--fg-muted);
     }
 
     /* Blocks between the prose: code, demos, cards. */
-    & > :not(:where(h1, h2, h3, h4, p, .doc-pager)) {
+    & > :not(:where(h1, h2, h3, h4, p, .ui-doc-pager)) {
       margin-block-start: var(--space-6);
     }
 
@@ -114,7 +114,7 @@
   }
 
   /* A reference table in the prose: ruled rows, start-aligned heads. */
-  .doc > table {
+  .ui-doc > table {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--text-sm);
@@ -151,16 +151,16 @@
     }
   }
 
-  .doc > :is(h1, h2, h3) {
+  .ui-doc > :is(h1, h2, h3) {
     text-wrap: balance;
   }
 
   /* Small mono labels: the page's group, the hero eyebrow, the specimen
      captions and the card index. */
-  .doc-group,
-  .docs-eyebrow,
-  .specimens > figure > figcaption,
-  .link-cards a::before {
+  .ui-doc-group,
+  .ui-docs-eyebrow,
+  .ui-specimens > figure > figcaption,
+  .ui-link-cards a::before {
     color: var(--fg-subtle);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -169,13 +169,13 @@
     text-transform: var(--eyebrow-transform, uppercase);
   }
 
-  .doc-group {
+  .ui-doc-group {
     margin-block-end: var(--space-3);
   }
 
   /* The home page writes its own hero and spans the main column, which has
      no contents column beside it. */
-  .doc-home {
+  .ui-doc-home {
     max-width: 72rem;
 
     & > h2 {
@@ -190,7 +190,7 @@
     }
   }
 
-  .docs-hero {
+  .ui-docs-hero {
     padding-block: var(--space-8) var(--space-12);
 
     /* Two tones at one size: the claim, then what it holds in muted ink. */
@@ -207,14 +207,14 @@
       }
     }
 
-    & > .lead {
+    & > .ui-lead {
       max-width: 40rem;
       margin-block-start: var(--space-5);
       text-wrap: pretty;
     }
   }
 
-  .docs-hero-actions {
+  .ui-docs-hero-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -228,7 +228,7 @@
 
   /* Live kit parts on one board. The gap is the rule: each cell's background
      covers the board's border colour except a 1px line. */
-  .specimens {
+  .ui-specimens {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 1px;
@@ -284,7 +284,7 @@
 
   @container doc (max-width: 48rem) {
     /* :is() takes the specificity of [data-span], so it beats the spans. */
-    .specimens > :is(*, [data-span]) {
+    .ui-specimens > :is(*, [data-span]) {
       grid-column: 1 / -1;
       min-height: 0;
 
@@ -295,7 +295,7 @@
     }
   }
 
-  .doc-pager {
+  .ui-doc-pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-4);
@@ -332,7 +332,7 @@
 
   /* Each card draws its right and bottom rule and overlaps the container's
      edge by 1px, so the list reads as one ruled table. */
-  .link-cards {
+  .ui-link-cards {
     display: flex;
     flex-wrap: wrap;
     padding: 0;
@@ -404,7 +404,7 @@
   }
 
   /* A demo is a ruled panel: a label bar over the parts it shows. */
-  .demo {
+  .ui-demo {
     --demo-pad: var(--space-5);
 
     display: grid;
@@ -431,7 +431,7 @@
   }
 
   /* A live scene in a demo, filling a short framed stage. */
-  .demo-stage {
+  .ui-demo-stage {
     height: 14rem;
     margin-block-end: var(--space-3);
     border-radius: var(--radius-md);
@@ -445,7 +445,7 @@
     }
   }
 
-  .example {
+  .ui-example {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     overflow: hidden;
@@ -453,7 +453,7 @@
 
   /* A fragment sits on a dotted stage. Block flow keeps a table or bento at
      the full width; a part with its own max width centres. */
-  .example-preview {
+  .ui-example-preview {
     display: flow-root;
     padding: clamp(var(--space-5), 5cqi, var(--space-10));
 
@@ -463,8 +463,8 @@
   }
 
   /* The dotted stage live parts sit on. */
-  .example-preview,
-  .specimens > figure {
+  .ui-example-preview,
+  .ui-specimens > figure {
     background-color: var(--surface-sunken);
     background-image: radial-gradient(
       circle,
@@ -478,7 +478,7 @@
   /* A framed page: a browser bar over a viewport that fitExamples
      (theme/docs) sizes to the page's whole height at a desktop width. The
      fixed height holds until it runs. */
-  .example-bar {
+  .ui-example-bar {
     display: flex;
     align-items: center;
     gap: var(--space-3);
@@ -516,14 +516,14 @@
     }
   }
 
-  .example-viewport {
+  .ui-example-viewport {
     position: relative;
     height: 36rem;
     overflow: hidden;
     background: var(--surface);
   }
 
-  .example-frame {
+  .ui-example-frame {
     display: block;
     width: 100%;
     height: 36rem;
@@ -531,7 +531,7 @@
     transform-origin: 0 0;
   }
 
-  .example-code {
+  .ui-example-code {
     border-top: 1px solid var(--border);
 
     & > summary {
@@ -585,7 +585,7 @@
     }
   }
 
-  .playground {
+  .ui-playground {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 15rem;
     border: 1px solid var(--border);
@@ -597,7 +597,7 @@
     }
   }
 
-  .playground-stage {
+  .ui-playground-stage {
     position: relative;
     height: 22rem;
     overflow: hidden;
@@ -626,7 +626,7 @@
     }
   }
 
-  .playground-controls {
+  .ui-playground-controls {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -647,7 +647,7 @@
     }
   }
 
-  .playground-code {
+  .ui-playground-code {
     grid-column: 1 / -1;
     border-top: 1px solid var(--border);
 
@@ -663,7 +663,7 @@
     }
   }
 
-  .playground-bar {
+  .ui-playground-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -672,7 +672,7 @@
     padding: var(--space-2) var(--space-4);
   }
 
-  .swatches {
+  .ui-swatches {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
     gap: var(--space-3);
@@ -697,7 +697,7 @@
 
   /* The brand sheet. Every specimen reads a token, so the sheet redraws for
      whatever theme or project sheet is in force where it sits. */
-  .brand-sheet {
+  .ui-brand-sheet {
     display: grid;
     gap: var(--space-10);
     margin-block: var(--space-8);
@@ -709,7 +709,7 @@
     }
   }
 
-  .brand-row {
+  .ui-brand-row {
     display: grid;
     gap: var(--space-4);
     padding-block-start: var(--space-4);
@@ -739,7 +739,7 @@
     }
   }
 
-  .brand-scale {
+  .ui-brand-scale {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     gap: 2px;
@@ -767,7 +767,7 @@
     }
   }
 
-  .brand-type {
+  .ui-brand-type {
     display: grid;
     grid-template-columns: 6rem 1fr;
     gap: var(--space-4);
@@ -830,7 +830,7 @@
     }
   }
 
-  .brand-tiles {
+  .ui-brand-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
     gap: var(--space-4);
@@ -870,7 +870,7 @@
     }
   }
 
-  .brand-controls {
+  .ui-brand-controls {
     display: grid;
     gap: var(--space-4);
     justify-items: start;
@@ -880,7 +880,7 @@
     }
   }
 
-  .brand-nav {
+  .ui-brand-nav {
     display: grid;
     gap: 1px;
     width: 14rem;
@@ -899,7 +899,7 @@
 
   /* Each dot crosses its track on its curve while the list is hovered or
      focused, so the curves can be compared side by side. */
-  .brand-motion {
+  .ui-brand-motion {
     --label: 10.5rem;
 
     display: grid;
@@ -938,7 +938,7 @@
     }
   }
 
-  .brand-space {
+  .ui-brand-space {
     display: grid;
     gap: var(--space-2);
 

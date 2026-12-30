@@ -60,7 +60,7 @@ export const DocsHeader = part<DocsHeaderProps>(
     onSettled(() => {
       startShell();
       fitExamples();
-      const toc = document.querySelector<HTMLElement>(".doc-toc");
+      const toc = document.querySelector<HTMLElement>(".ui-doc-toc");
       return toc ? contents(toc) : undefined;
     });
     return () =>
@@ -71,7 +71,7 @@ export const DocsHeader = part<DocsHeaderProps>(
           ]),
           props.name,
         ]),
-        h("div", { class: "app-actions" }, [
+        h("div", { class: "ui-app-actions" }, [
           h(Search, {
             items: props.search,
             emptyItems: props.suggestions,
@@ -85,7 +85,7 @@ export const DocsHeader = part<DocsHeaderProps>(
             h(
               "a",
               {
-                class: "docs-repository",
+                class: "ui-docs-repository",
                 "data-slot": "button",
                 "data-size": "sm",
                 href,
@@ -130,12 +130,12 @@ export type DocsPageProps = {
 
 export const DocsPage = component<DocsPageProps>((props, { slots }) => {
   const headings = () => props.headings ?? [];
-  return h("div", { class: "doc-page" }, [
-    h("article", { class: "doc" }, [
-      h("p", { class: "doc-group" }, [props.group]),
+  return h("div", { class: "ui-doc-page" }, [
+    h("article", { class: "ui-doc" }, [
+      h("p", { class: "ui-doc-group" }, [props.group]),
       h("h1", null, [props.title]),
-      props.lead ? h("p", { class: "lead" }, [props.lead]) : null,
-      props.note ? h("p", { class: "doc-note" }, [props.note]) : null,
+      props.lead ? h("p", { class: "ui-lead" }, [props.lead]) : null,
+      props.note ? h("p", { class: "ui-doc-note" }, [props.note]) : null,
       slots.default?.(),
       h(Pager, { prev: props.prev, next: props.next }),
     ]),
@@ -146,7 +146,7 @@ export const DocsPage = component<DocsPageProps>((props, { slots }) => {
 const Pager = component<{ prev?: DocsLink; next?: DocsLink }>((props) => {
   return h(
     "nav",
-    { class: "doc-pager", "aria-label": "Previous and next page" },
+    { class: "ui-doc-pager", "aria-label": "Previous and next page" },
     [
       given(
         props.prev,
@@ -170,7 +170,7 @@ const Pager = component<{ prev?: DocsLink; next?: DocsLink }>((props) => {
 // DocsHeader marks the current heading, since the page renders static.
 const Toc = component<{ headings: DocsHeading[] }>((props) => {
   return h(Contents, {
-    class: "doc-toc",
+    class: "ui-doc-toc",
     items: props.headings.map((heading) => ({
       href: `#${heading.slug}`,
       label: heading.text,
@@ -189,7 +189,7 @@ export type LinkCard = {
 
 /** Linked cards in one ruled panel; a short last row stretches to fill. */
 export const LinkCards = component<{ items: LinkCard[] }>((props) => {
-  return h("ul", { class: "link-cards" }, [
+  return h("ul", { class: "ui-link-cards" }, [
     props.items.map((card) =>
       h("li", null, [
         h("a", { href: card.href }, [
@@ -221,18 +221,18 @@ export type ExampleProps = {
 /** A live preview over the source that draws it. */
 export const Example = component<ExampleProps>((props) => {
   const open = () => props.code.split("\n").length <= OPEN_LINES;
-  return h("div", { class: "example" }, [
+  return h("div", { class: "ui-example" }, [
     given(
       props.html,
-      (html) => h("div", { class: "example-preview", innerHTML: html }),
+      (html) => h("div", { class: "ui-example-preview", innerHTML: html }),
       () => [
-        h("div", { class: "example-bar" }, [
+        h("div", { class: "ui-example-bar" }, [
           h("span", null, [props.src]),
           h("a", { href: props.src }, "Open full page"),
         ]),
-        h("div", { class: "example-viewport" }, [
+        h("div", { class: "ui-example-viewport" }, [
           h("iframe", {
-            class: "example-frame",
+            class: "ui-example-frame",
             src: props.src,
             title: props.title,
             loading: "lazy",
@@ -240,7 +240,7 @@ export const Example = component<ExampleProps>((props) => {
         ]),
       ],
     ),
-    h("details", { class: "example-code", open: open() }, [
+    h("details", { class: "ui-example-code", open: open() }, [
       h("summary", null, [h("span", null, [props.file ?? "Code"])]),
       h("pre", { tabindex: "0" }, [h("code", null, [props.code])]),
     ]),
@@ -249,7 +249,7 @@ export const Example = component<ExampleProps>((props) => {
 
 /** Live components under a label bar that names them. */
 export const Demo = component<{ title: string }>((props, { slots }) => {
-  return h("section", { class: "demo" }, [
+  return h("section", { class: "ui-demo" }, [
     h("h3", null, [props.title]),
     slots.default?.(),
   ]);
@@ -295,12 +295,12 @@ export type PlaygroundProps = {
 
 /** A live effect beside its controls, over the code that draws it. */
 export const Playground = component<PlaygroundProps>((props) => {
-  return h("div", { class: "playground" }, [
-    h("div", { class: "playground-stage" }, [props.stage]),
+  return h("div", { class: "ui-playground" }, [
+    h("div", { class: "ui-playground-stage" }, [props.stage]),
     h(
       "form",
       {
-        class: "playground-controls",
+        class: "ui-playground-controls",
         "aria-label": props.label,
         onSubmit: (e) => e.preventDefault(),
       },
@@ -311,8 +311,8 @@ export const Playground = component<PlaygroundProps>((props) => {
         ]),
       ],
     ),
-    h("div", { class: "playground-code" }, [
-      h("div", { class: "playground-bar" }, [
+    h("div", { class: "ui-playground-code" }, [
+      h("div", { class: "ui-playground-bar" }, [
         h(SegmentedControl, {
           "aria-label": "Language",
           options: props.languages,
@@ -372,7 +372,7 @@ const BRAND_SPACE = [1, 2, 3, 4, 6, 8, 12, 16, 24];
 
 /** A section of the brand sheet: a label beside its specimens. */
 const BrandRow = component<{ title: string }>((props, { slots }) => {
-  return h("section", { class: "brand-row" }, [
+  return h("section", { class: "ui-brand-row" }, [
     h("h3", null, [props.title]),
     h("div", null, [slots.default?.()]),
   ]);
@@ -384,7 +384,7 @@ const BrandRow = component<{ title: string }>((props, { slots }) => {
  * project that mounts it shows its own tokens.
  */
 export function BrandSheet() {
-  return h("div", { class: "brand-sheet" }, [
+  return h("div", { class: "ui-brand-sheet" }, [
     h(BrandRow, { title: "Colour" }, () => [
       h(Swatches, { roles: BRAND_ROLES }),
       h(Scales),
@@ -393,8 +393,8 @@ export function BrandSheet() {
     h(BrandRow, { title: "Shape" }, () => [h(Radii)]),
     h(BrandRow, { title: "Surfaces" }, () => [h(SurfaceTiles)]),
     h(BrandRow, { title: "Controls" }, () => [
-      h("div", { class: "brand-controls", inert: true }, [
-        h("div", { class: "cluster" }, [
+      h("div", { class: "ui-brand-controls", inert: true }, [
+        h("div", { class: "ui-cluster" }, [
           h(
             "button",
             { "data-slot": "button", "data-variant": "primary" },
@@ -417,12 +417,12 @@ export function BrandSheet() {
             "Delete",
           ),
         ]),
-        h("div", { class: "cluster" }, [
+        h("div", { class: "ui-cluster" }, [
           h("button", { "data-slot": "button", "data-size": "sm" }, "Small"),
           h("button", { "data-slot": "button" }, "Default"),
           h("button", { "data-slot": "button", "data-size": "lg" }, "Large"),
         ]),
-        h("div", { class: "cluster" }, [
+        h("div", { class: "ui-cluster" }, [
           h("input", { "data-slot": "input", placeholder: "Search invoices" }),
           h("span", { "data-slot": "checkbox", "data-checked": "" }, [
             h("span", {
@@ -443,11 +443,11 @@ export function BrandSheet() {
           h("button", { "data-slot": "tabs-tab" }, "Activity"),
           h("button", { "data-slot": "tabs-tab" }, "Settings"),
         ]),
-        h("ul", { class: "brand-nav" }, [
+        h("ul", { class: "ui-brand-nav" }, [
           h("li", { "aria-current": "page" }, "Invoices"),
           h("li", null, "Customers"),
         ]),
-        h("div", { class: "cluster" }, [
+        h("div", { class: "ui-cluster" }, [
           h("span", { "data-slot": "badge" }, "Draft"),
           h("span", { "data-slot": "badge", "data-tone": "accent" }, "New"),
           h("span", { "data-slot": "badge", "data-tone": "success" }, "Paid"),
@@ -468,7 +468,7 @@ export function BrandSheet() {
 /** The accent, neutral and chart scales, one swatch per step. */
 export function Scales() {
   return BRAND_SCALES.map(([name, steps]) =>
-    h("ol", { class: "brand-scale", "aria-label": `${name} scale` }, [
+    h("ol", { class: "ui-brand-scale", "aria-label": `${name} scale` }, [
       Array.from({ length: steps }, (_, i) => i + 1).map((step) =>
         h("li", { style: { "--swatch": `var(--${name}-${step})` } }, [
           h("code", null, [step]),
@@ -480,7 +480,7 @@ export function Scales() {
 
 /** A sample line in each type role. */
 export function TypeRoles() {
-  return h("dl", { class: "brand-type" }, [
+  return h("dl", { class: "ui-brand-type" }, [
     BRAND_TYPE.map(([role, sample]) => [
       h("dt", null, [role]),
       h("dd", { "data-role": role }, [sample]),
@@ -490,7 +490,7 @@ export function TypeRoles() {
 
 /** A tile in each component radius. */
 export function Radii() {
-  return h("ul", { class: "brand-tiles" }, [
+  return h("ul", { class: "ui-brand-tiles" }, [
     BRAND_RADII.map((radius) =>
       h("li", { style: { "--tile-radius": `var(--${radius})` } }, [
         h("code", null, [radius]),
@@ -501,7 +501,7 @@ export function Radii() {
 
 /** A tile in each surface material. */
 export function SurfaceTiles() {
-  return h("ul", { class: "brand-tiles" }, [
+  return h("ul", { class: "ui-brand-tiles" }, [
     BRAND_SURFACES.map((surface) =>
       h("li", { "data-surface": surface }, [h("code", null, [surface])]),
     ),
@@ -512,7 +512,7 @@ export function SurfaceTiles() {
 export const Eases = component<{ names?: string[] }>((props) => {
   return h(
     "ul",
-    { class: "brand-motion", tabindex: "0", "aria-label": "Easing curves" },
+    { class: "ui-brand-motion", tabindex: "0", "aria-label": "Easing curves" },
     [
       (props.names ?? BRAND_EASES).map((ease) =>
         h("li", { style: { "--track-ease": `var(--${ease})` } }, [
@@ -525,7 +525,7 @@ export const Eases = component<{ names?: string[] }>((props) => {
 
 /** A bar per spacing step. */
 export function SpaceSteps() {
-  return h("ul", { class: "brand-space" }, [
+  return h("ul", { class: "ui-brand-space" }, [
     BRAND_SPACE.map((step) =>
       h("li", { style: { "--step": `var(--space-${step})` } }, [
         h("code", null, [step]),
@@ -536,7 +536,7 @@ export function SpaceSteps() {
 
 /** Colour roles as swatches, each painted from its custom property. */
 export const Swatches = component<{ roles: string[] }>((props) => {
-  return h("ul", { class: "swatches" }, [
+  return h("ul", { class: "ui-swatches" }, [
     props.roles.map((role) =>
       h("li", { style: { "--swatch": `var(--${role})` } }, [
         h("code", null, [role]),

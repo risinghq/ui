@@ -11,8 +11,8 @@ const { entry } = Astro.props as { entry: Entry };
 ---
 
 <Base title={`${entry.title} · Tracklane Changelog`} description={entry.summary}>
-  <div class="page changelog">
-    <article class="entry">
+  <div class="ui-page changelog">
+    <article class="ui-entry">
       <a href={changelogHref()}>Changelog</a>
       <div>
         <header>

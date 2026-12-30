@@ -24,7 +24,7 @@ function Decoded(props: { text: string; active: boolean; duration: number }) {
   );
   return (
     <>
-      <span class="visually-hidden">{props.text}</span>
+      <span class="ui-visually-hidden">{props.text}</span>
       <span aria-hidden="true" ref={setValue}>
         {props.text}
       </span>

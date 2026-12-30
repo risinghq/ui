@@ -117,7 +117,7 @@ export const DoneButton = part<DoneButtonProps>(
           h("span", {
             "data-slot": "done-button-status",
             role: "status",
-            class: "visually-hidden",
+            class: "ui-visually-hidden",
           }),
         ],
       );

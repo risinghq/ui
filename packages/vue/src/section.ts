@@ -15,7 +15,7 @@ export type SectionProps = Attrs & {
 export const Section = component<SectionProps>(
   ({ width, ...rest }, { slots }) =>
     h("section", { ...rest, "data-slot": "section" }, [
-      h("div", { class: "page", "data-width": width }, slots.default?.()),
+      h("div", { class: "ui-page", "data-width": width }, slots.default?.()),
     ]),
 );
 

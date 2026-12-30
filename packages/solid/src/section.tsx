@@ -17,7 +17,7 @@ export function Section(props: SectionProps) {
   const rest = omit(props, "width", "children");
   return (
     <section {...rest} data-slot="section">
-      <div class="page" data-width={props.width}>
+      <div class="ui-page" data-width={props.width}>
         {props.children}
       </div>
     </section>

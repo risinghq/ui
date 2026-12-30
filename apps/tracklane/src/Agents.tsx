@@ -101,7 +101,7 @@ export function Agents() {
 
   return (
     <>
-      <div class="page agents-hero">
+      <div class="ui-page agents-hero">
         <Copy>
           <Eyebrow>Tracklane for Agents</Eyebrow>
           <Heading level={1}>
@@ -146,7 +146,7 @@ export function Agents() {
             </For>
           </CarouselContent>
         </CarouselViewport>
-        <div class="page agent-strip-foot">
+        <div class="ui-page agent-strip-foot">
           <p class="agent-caption" aria-live="polite">
             <ScrambleText text={scene().caption} />
           </p>

@@ -10,7 +10,7 @@ The accent, neutral and chart scales, one swatch per step.
 </script>
 
 {#each BRAND_SCALES as [name, steps]}<ol
-    class="brand-scale"
+    class="ui-brand-scale"
     aria-label={`${name} scale`}
   >
     {#each Array.from({ length: steps }, (_, i) => i + 1) as step}<li

@@ -18,7 +18,7 @@
 </script>
 
 <Select
-  class="prefs-select"
+  class="ui-prefs-select"
   aria-label="Theme"
   options={THEMES.map((t) => ({ value: t, label: capital(t) }))}
   value={theme()}

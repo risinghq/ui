@@ -14,6 +14,6 @@ shows only while the sidebar is a sheet.
   const rest = omit(props, "class", "children");
 </script>
 
-<div {...rest} class={["app-topbar", props.class]}>
-  <MenuButton class="app-menu"></MenuButton>{@render draw(props.children)}
+<div {...rest} class={["ui-app-topbar", props.class]}>
+  <MenuButton class="ui-app-menu"></MenuButton>{@render draw(props.children)}
 </div>

@@ -411,7 +411,7 @@ export function RunCard({
           </div>
         </div>
 
-        <ol className="visually-hidden">
+        <ol className="ui-visually-hidden">
           {steps.map((step) => (
             <li key={step.value}>
               {`${step.label}, ${agents[laneOf(agents, step.agent)]?.label ?? ""}, ${words[stepState(step, now)]}`}

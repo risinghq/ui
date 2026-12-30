@@ -83,6 +83,9 @@
       stroke-linejoin="round"
       aria-hidden="true"><path d="m4 13 5.5 5.5L20 6"></path></svg
     ></button
-  ><span data-slot="secret-field-status" role="status" class="visually-hidden"
+  ><span
+    data-slot="secret-field-status"
+    role="status"
+    class="ui-visually-hidden"
   ></span></span
 >

@@ -29,7 +29,7 @@ export default function Parts() {
           </For>
         </CarouselContent>
       </CarouselViewport>
-      <div class="cluster">
+      <div class="ui-cluster">
         <CarouselPrevious aria-label="Previous customer" />
         <CarouselNext aria-label="Next customer" />
       </div>

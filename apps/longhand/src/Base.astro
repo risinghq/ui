@@ -60,14 +60,14 @@ const columns = [
     <Font cssVariable="--font-crimson" preload={[{ style: "normal" }]} />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23c52100'/></svg>" />
   </head>
-  <body class="site">
+  <body class="ui-site">
     <SkipLink />
     <Header path={path} client:load />
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="footer-columns">
+    <footer class="ui-site-footer">
+      <div class="ui-footer-columns">
         {
           columns.map((column) => (
             <section>
@@ -81,7 +81,7 @@ const columns = [
           ))
         }
       </div>
-      <div class="footer-bottom">
+      <div class="ui-footer-bottom">
         <span>Longhand is not a real company. Its site is a demo of @risinghq/ui.</span>
         <a href={href.about}>About this demo</a>
       </div>

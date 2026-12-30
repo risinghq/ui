@@ -12,13 +12,13 @@ The marketing footer. Its children are FooterSections.
   const rest = omit(props, "class", "brand", "bottom", "children");
 </script>
 
-<footer {...rest} class={["site-footer", props.class]}>
-  <div class="footer-columns">
+<footer {...rest} class={["ui-site-footer", props.class]}>
+  <div class="ui-footer-columns">
     {#if props.brand}<div>{@render draw(props.brand)}</div>{/if}{@render draw(
       props.children,
     )}
   </div>
-  {#if props.bottom}<div class="footer-bottom">
+  {#if props.bottom}<div class="ui-footer-bottom">
       {@render draw(props.bottom)}
     </div>{/if}
 </footer>
