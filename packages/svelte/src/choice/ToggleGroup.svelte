@@ -33,7 +33,7 @@
   onValueChange={(value) => partProps.onValueChange?.(value)}
   disabled={partProps.disabled}
   class={partProps.class}
-  >{#each partProps.items as item (item)}<BaseToggle
+  >{#each partProps.items as item (item.value)}<BaseToggle
       value={item.value}
       aria-label={item["aria-label"]}
       disabled={item.disabled}>{@render draw(item.label)}</BaseToggle

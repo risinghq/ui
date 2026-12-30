@@ -39,7 +39,7 @@
     -webkit-tap-highlight-color: transparent;
 
     &[aria-checked="true"] {
-      background: var(--chip-picker-on, var(--accent));
+      background: var(--chip-picker-on, var(--accent-fill));
       color: var(--chip-picker-on-fg, var(--on-accent));
     }
 

@@ -20,7 +20,7 @@
   class={props.class}
   {@attach ref(setRoot)}
 >
-  {#each props.items as item (item)}{#if item.href}<a
+  {#each props.items as item (item.value)}{#if item.href}<a
         data-slot="hover-preview-item"
         href={item.href}
         onclick={() => props.onSelect?.(item.value)}>{item.label}</a
@@ -30,8 +30,8 @@
         onclick={() => props.onSelect?.(item.value)}>{item.label}</button
       >{/if}{/each}<span data-slot="hover-preview-card" aria-hidden="true"
     ><span data-slot="hover-preview-face"
-      >{#each props.items as item (item)}<span data-slot="hover-preview-picture"
-          >{@render item.preview()}</span
+      >{#each props.items as item (item.value)}<span
+          data-slot="hover-preview-picture">{@render item.preview()}</span
         >{/each}</span
     ></span
   >

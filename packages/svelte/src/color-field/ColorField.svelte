@@ -87,7 +87,7 @@
           </div>
           {#if partProps.swatches}<ColorPickerSwatches
               aria-label={partProps.labels?.swatches ?? "Swatches"}
-              >{#each partProps.swatches as swatch (swatch)}<ColorPickerSwatchItem
+              >{#each partProps.swatches as swatch (swatch.value)}<ColorPickerSwatchItem
                   value={swatch.value}
                   aria-label={swatch.label}
                   title={swatch.label}

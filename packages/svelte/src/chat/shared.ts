@@ -50,7 +50,7 @@ export type ToolCallProps = {
 
 export type ComposerProps = {
   value: string;
-  onValueChange: (value: string) => void;
+  onValueChange?: (value: string) => void;
   /** Runs on Enter or the send button with text in the field. */
   onSend: (value: string) => void;
   /** Runs on the stop button while busy. */

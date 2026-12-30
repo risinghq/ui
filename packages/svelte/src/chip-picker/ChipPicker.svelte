@@ -49,7 +49,7 @@
   style={css(partProps.style)}
   {@attach ref(setRoot)}
 >
-  {#each partProps.options as option (option)}<button
+  {#each partProps.options as option (option.value)}<button
       type="button"
       role="radio"
       data-slot="chip-picker-item"

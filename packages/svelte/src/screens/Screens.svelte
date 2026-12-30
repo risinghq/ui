@@ -19,7 +19,7 @@
   style={css(props.style)}
   {@attach ref(setRoot)}
 >
-  {#each props.screens as screen (screen)}<div
+  {#each props.screens as screen (screen.value)}<div
       data-slot="screen"
       data-active={screen.value === props.value ? "" : undefined}
     >

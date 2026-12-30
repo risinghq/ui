@@ -23,7 +23,7 @@
   [data-slot="meter-card"] {
     --rising-meter-card-share: var(--meter-card-share);
     --rising-meter-card-count: var(--meter-card-count);
-    --_tone: var(--meter-card-tone, var(--accent));
+    --_tone: var(--meter-card-tone, var(--accent-fill));
     position: relative;
     box-sizing: border-box;
     min-block-size: var(--meter-card-height, 6.5rem);

@@ -27,7 +27,7 @@
   {@attach ref(setRoot)}
   style:--count={props.items.length}
   ><span data-slot="radial-menu-ring" role="menu" aria-label={props.label} inert
-    >{#each props.items as item, index (item)}<button
+    >{#each props.items as item, index (item.value)}<button
         type="button"
         role="menuitem"
         tabindex={-1}

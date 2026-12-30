@@ -42,7 +42,7 @@
 
     &[aria-current="page"] {
       flex-grow: var(--tab-bar-wide, 2);
-      background: var(--tab-bar-on, var(--accent));
+      background: var(--tab-bar-on, var(--accent-fill));
       color: var(--tab-bar-on-fg, var(--on-accent));
     }
 
@@ -69,12 +69,15 @@
       min-inline-size: 0;
       overflow: hidden;
       padding-inline-start: 0.375rem;
-      text-overflow: ellipsis;
     }
 
     [aria-current="page"] > & {
       grid-template-columns: 1fr;
       opacity: 1;
+
+      & > span {
+        text-overflow: ellipsis;
+      }
     }
   }
 
@@ -94,6 +97,11 @@
         transition:
           grid-template-columns var(--_time) var(--_ease),
           opacity var(--_time) var(--ease-easy);
+
+        /* A name is cut while it grows, and gets its dots only at rest. */
+        [aria-current="page"] > & > span {
+          transition: text-overflow 0s var(--_time) allow-discrete;
+        }
       }
 
       [data-slot="tab-bar-icon"] {

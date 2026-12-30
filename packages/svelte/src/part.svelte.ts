@@ -133,13 +133,24 @@ type Bound = {
   tell: () => ((next: any, ...details: any[]) => void) | undefined;
 };
 
+/** `P` with the `onOpenChange` of each `open` always there. */
+type Reporting<P> = P & {
+  [
+    K in keyof P as K extends `on${infer Name}Change`
+      ? Uncapitalize<Name> extends keyof P
+        ? K
+        : never
+      : never
+  ]-?: NonNullable<P[K]>;
+};
+
 /** The props with each `states` name bound to its owner's variable: the part
  * still reads `open` and calls `onOpenChange`. The owner hears of a change
  * first, so it can cancel it or set a value of its own. */
 export function withBound<P extends object>(
   given: object,
   states: Record<string, Bound>,
-): P {
+): Reporting<P> {
   const own: Record<PropertyKey, () => unknown> = {};
   for (const [name, state] of Object.entries(states)) {
     const change = (next: unknown, ...details: any[]) => {
@@ -158,7 +169,7 @@ export function withBound<P extends object>(
     Object.hasOwn(own, name)
       ? own[name]!() !== undefined
       : Reflect.has(rest, name);
-  return new Proxy(given, {
+  const reporting: object = new Proxy(given, {
     get: read,
     has,
     ownKeys: (rest) => [
@@ -169,7 +180,8 @@ export function withBound<P extends object>(
       has(rest, name)
         ? { configurable: true, enumerable: true, value: read(rest, name) }
         : undefined,
-  }) as P;
+  });
+  return reporting as Reporting<P>;
 }
 
 /** The part with `fixed` already given. What its user gives wins. */

@@ -31,7 +31,7 @@
 </script>
 
 <ResizableRoot {...rest}
-  >{#each panels() as panel, index (panel)}<ResizablePanel
+  >{#each panels() as panel, index (panel.value)}<ResizablePanel
       id={panel.value}
       role="group"
       aria-label={panel.label}

@@ -71,7 +71,7 @@
   )}
   {@attach ref(setRoot)}
   ><TabsList aria-label={partProps.label}
-    >{#each partProps.items as item (item)}<TabsTab value={item.value}
+    >{#each partProps.items as item (item.value)}<TabsTab value={item.value}
         >{#if item.icon}<span data-slot="tabs-tab-icon"
             >{@render item.icon()}</span
           ><span data-slot="tabs-tab-label">{@render draw(item.label)}</span
@@ -80,7 +80,7 @@
             >{@render draw(item.description)}</span
           >{/if}</TabsTab
       >{/each}</TabsList
-  >{#each partProps.items as item (item)}<TabsPanel value={item.value}
+  >{#each partProps.items as item (item.value)}<TabsPanel value={item.value}
       >{@render draw(item.content)}</TabsPanel
     >{/each}</BaseTabs
 >
