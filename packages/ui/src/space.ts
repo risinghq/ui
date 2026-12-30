@@ -24,17 +24,22 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
+  type AnimationClip,
   type ColorRepresentation,
   type Mesh,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+import { play as playClip } from "./clip.ts";
 import type { Lighting } from "./lighting.ts";
 
 export { studio, daylight, type Lighting } from "./lighting.ts";
 export { surface } from "./surface.ts";
 
+export { clip, slide, turn } from "./clip.ts";
+export { glb } from "./glb.ts";
 export { box, drag, label, model, place } from "./model.ts";
+export { hull, plate, type Point, type Station } from "./shape.ts";
 export { RibbonGeometry, sweep, type Section } from "./sweep.ts";
 
 export type Position = [number, number, number];
@@ -172,6 +177,7 @@ export function space(
 
   let content = new Group();
   let span = 1;
+  let halt = () => {};
 
   let pending = 0;
   function paint() {
@@ -233,12 +239,20 @@ export function space(
 
   function show(group: Group) {
     if (group !== content) {
+      halt();
       scene.remove(content);
       release(content);
       content = group;
       scene.add(content);
     }
     refreshShadows();
+  }
+
+  /** Runs a clip of the shown model. A reader who asks for less motion gets the last pose, or the first of a loop. */
+  function play(motion: AnimationClip, { loop = false } = {}) {
+    halt();
+    halt = playClip(content, motion, loop, refreshShadows);
+    return halt;
   }
 
   function pick(clientX: number, clientY: number) {
@@ -253,6 +267,7 @@ export function space(
   }
 
   function destroy() {
+    halt();
     cancelAnimationFrame(pending);
     observer.disconnect();
     controls.removeEventListener("change", render);
@@ -269,6 +284,7 @@ export function space(
 
   return {
     show,
+    play,
     refreshShadows,
     frame,
     pick,
