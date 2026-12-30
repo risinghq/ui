@@ -6,7 +6,7 @@ import type { Content } from "../content.ts";
 export type ExpandProps = {
   open: boolean;
   /** Asks to close, on Escape. A close button in the view sets `open`. */
-  onOpenChange: (open: boolean) => void;
+  onOpenChange?: (open: boolean) => void;
   /** Names the view for a screen reader. */
   label: string;
   /** What the view grows out of and goes back into. Without one it fades. */

@@ -26,7 +26,7 @@
     aria-label={props.backLabel ?? "Back"}><Cross></Cross></button
   >{/snippet}{#snippet Options(row: {
   of: SplitAction;
-})}{#each row.of.options as option (option)}<button
+})}{#each row.of.options as option (option.value)}<button
       type="button"
       data-slot="split-actions-option"
       data-value={option.value}

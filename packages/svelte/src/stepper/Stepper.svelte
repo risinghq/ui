@@ -89,7 +89,7 @@
     if (!details.canceled) setOwn(next);
   }}
   ><StepperList {@attach ref(setList)}
-    >{#each steps() as step, index (step)}<StepperItem
+    >{#each steps() as step, index (step.value)}<StepperItem
         value={step.value}
         completed={step.completed}
         disabled={step.disabled}
@@ -103,7 +103,7 @@
           >{/if}{#if index < steps().length - 1}<StepperSeparator
           ></StepperSeparator>{/if}</StepperItem
       >{/each}</StepperList
-  >{#each steps() as step (step)}{#if step.content}<StepperPanel
+  >{#each steps() as step (step.value)}{#if step.content}<StepperPanel
         value={step.value}>{@render draw(step.content)}</StepperPanel
       >{/if}{/each}
   <div data-slot="stepper-actions">

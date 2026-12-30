@@ -25,7 +25,7 @@
   class={partProps.class}
   style={css(partProps.style)}
 >
-  {#each partProps.items as item (item)}{#if item.href}<a
+  {#each partProps.items as item (item.value)}{#if item.href}<a
         data-slot="tab-bar-item"
         href={item.href}
         aria-current={item.value === partProps.value ? "page" : undefined}

@@ -5,7 +5,7 @@ export type ListenButtonProps = {
   /** Whether it listens now. */
   listening: boolean;
   /** Runs when it is pressed, with what it should do. */
-  onListeningChange: (listening: boolean) => void;
+  onListeningChange?: (listening: boolean) => void;
   /** Names the button, and stays the same. Defaults to "Listen". */
   label?: string;
   /** Replaces the microphone. */

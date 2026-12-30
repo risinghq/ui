@@ -13,6 +13,7 @@ import {
   isPropertySignatureDeclaration,
   isShorthandPropertyAssignment,
   isStringLiteral,
+  isTypeLiteralNode,
   type CallExpression,
   type Expression,
   type Identifier,
@@ -59,6 +60,20 @@ const isMember = (node: Node) =>
   isPropertySignatureDeclaration(node) ||
   isPropertyAssignment(node) ||
   isShorthandPropertyAssignment(node);
+
+/** `onOpenChange` beside `open`: whoever binds `open` hears of the change
+ * without it, so here it is never required. */
+function isBoundReport(node: Node, source: Source): boolean {
+  if (!isPropertySignatureDeclaration(node) || node.postfixToken) return false;
+  const name = textOf(node.name, source).match(/^on([A-Z]\w*)Change$/)?.[1];
+  if (!name || !isTypeLiteralNode(node.parent)) return false;
+  const state = name[0]!.toLowerCase() + name.slice(1);
+  return node.parent.members.some(
+    (member) =>
+      isPropertySignatureDeclaration(member) &&
+      textOf(member.name, source) === state,
+  );
+}
 
 const isSolidModule = (from: string) =>
   from === "solid-js" || from === "@solidjs/web";
@@ -149,6 +164,8 @@ export class Code {
   }
 
   private replace(node: Node): string | undefined {
+    if (isBoundReport(node, this.source))
+      return this.copy(node).replace(":", "?:");
     const type = svelteType(node, this);
     if (type !== undefined) return type;
     if (isMarkup(node)) return this.hoist(node as Expression);

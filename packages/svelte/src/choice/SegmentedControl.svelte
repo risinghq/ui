@@ -36,7 +36,7 @@
     disabled={partProps.disabled}
     aria-label={partProps["aria-label"]}
     ><SegmentedControlIndicator
-    ></SegmentedControlIndicator>{#each partProps.options.map(toChoice) as choice (choice)}<SegmentedControlItem
+    ></SegmentedControlIndicator>{#each partProps.options.map(toChoice) as choice (choice.value)}<SegmentedControlItem
         value={choice.value}
         disabled={choice.disabled}
         >{@render draw(choice.label)}</SegmentedControlItem

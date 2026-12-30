@@ -65,7 +65,7 @@
     aria-label={partProps.label}
     aria-orientation="horizontal"
     inert
-    >{#each partProps.options as option, index (option)}<button
+    >{#each partProps.options as option, index (option.value)}<button
         type="button"
         role="menuitemradio"
         tabindex={-1}

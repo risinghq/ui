@@ -54,7 +54,7 @@
     aria-expanded="false"
     disabled={partProps.disabled}
     ><span data-slot="bubble-select-icons" aria-hidden="true"
-      >{#each partProps.options as option (option)}<span
+      >{#each partProps.options as option (option.value)}<span
           data-current={option.value === value() ? "" : undefined}
           >{@render option.icon?.()}</span
         >{/each}</span
@@ -77,7 +77,7 @@
     aria-label={partProps.label}
     aria-orientation="horizontal"
     inert
-    >{#each partProps.options as option (option)}<button
+    >{#each partProps.options as option (option.value)}<button
         type="button"
         role="menuitemradio"
         tabindex={-1}

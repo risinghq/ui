@@ -54,7 +54,7 @@
   style:--wheel-start={place()}
   {@attach ref(setRoot)}
 >
-  {#each partProps.options as option, index (option)}<button
+  {#each partProps.options as option, index (option.value)}<button
       type="button"
       role="radio"
       data-slot="wheel-item"

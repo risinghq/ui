@@ -56,7 +56,7 @@
   {@attach ref(setRoot)}
 >
   <div data-slot="orbit-picker-ring">
-    {#each partProps.options as option, index (option)}<button
+    {#each partProps.options as option, index (option.value)}<button
         type="button"
         role="radio"
         data-slot="orbit-picker-item"

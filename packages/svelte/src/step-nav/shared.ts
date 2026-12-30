@@ -6,7 +6,7 @@ export type StepNavProps = {
   /** The step shown, from 0, or null before the start. */
   step: number | null;
   /** Runs with the step to show. Null is back before the start. */
-  onStepChange: (step: number | null) => void;
+  onStepChange?: (step: number | null) => void;
   /** Runs when the button is pressed at the last step. */
   onFinish?: () => void;
   /** Defaults to "Start". */

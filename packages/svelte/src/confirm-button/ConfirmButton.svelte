@@ -79,7 +79,7 @@
         ><span
           data-slot="confirm-button-options"
           aria-hidden={options().length > 1 ? "true" : undefined}
-          >{#each options() as option (option)}<span
+          >{#each options() as option (option.value)}<span
               data-slot="confirm-button-option"
               data-chosen={option.value === chosen() ? "" : undefined}
               >{@render draw(option.icon)}<span>{option.label}</span></span
@@ -87,7 +87,7 @@
         >{#if options().length > 1}<Chevron></Chevron><select
             aria-label={partProps.choiceLabel}
             onchange={(event) => choose(event.currentTarget.value)}
-            >{#each options() as option (option)}<option
+            >{#each options() as option (option.value)}<option
                 value={option.value}
                 selected={option.value === chosen()}>{option.label}</option
               >{/each}</select

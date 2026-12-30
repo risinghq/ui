@@ -42,7 +42,7 @@
         >{/if}</span
     >
   </div>
-  {#each props.actions as action, index (action)}<button
+  {#each props.actions as action, index (action.value)}<button
       type="button"
       data-slot="title-bar-action"
       data-value={action.value}

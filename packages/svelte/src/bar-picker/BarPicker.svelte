@@ -53,7 +53,7 @@
   style={css(partProps.style)}
   {@attach ref(setRoot)}
 >
-  {#each partProps.bars as bar (bar)}<button
+  {#each partProps.bars as bar (bar.value)}<button
       type="button"
       role="radio"
       data-slot="bar-picker-item"

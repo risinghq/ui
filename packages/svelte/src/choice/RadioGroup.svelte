@@ -35,7 +35,7 @@
     required={partProps.required}
     disabled={partProps.disabled}
     name={partProps.name}
-    >{#each partProps.options.map(toChoice) as choice (choice)}<label
+    >{#each partProps.options.map(toChoice) as choice (choice.value)}<label
         ><Radio value={choice.value} disabled={choice.disabled}
           ><RadioIndicator></RadioIndicator></Radio
         >{@render draw(choice.label)}</label

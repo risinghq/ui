@@ -34,7 +34,7 @@
   defaultValue={partProps.defaultValue}
   onValueChange={(value) => partProps.onValueChange?.(value)}
   multiple={partProps.multiple}
-  >{#each partProps.items as item (item)}<AccordionItem value={item.value}
+  >{#each partProps.items as item (item.value)}<AccordionItem value={item.value}
       ><AccordionHeader
         ><AccordionTrigger leading={item.leading} icon={partProps.icon}
           >{@render draw(item.title)}</AccordionTrigger

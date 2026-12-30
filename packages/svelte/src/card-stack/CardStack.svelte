@@ -62,7 +62,7 @@
   style={css(partProps.style)}
   {@attach ref(setRoot)}
 >
-  {#each partProps.cards as card, index (card)}<div
+  {#each partProps.cards as card, index (card.value)}<div
       data-slot="card-stack-card"
       data-top={depthOf(index) === 0 ? "" : undefined}
       inert={depthOf(index) !== 0}

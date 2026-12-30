@@ -41,7 +41,12 @@ import {
   type PropertyAssignment,
   type Statement,
 } from "typescript/ast";
-import { SignatureKind, TypeFlags } from "typescript/sync";
+import {
+  SignatureKind,
+  SymbolFlags,
+  TypeFlags,
+  type Type,
+} from "typescript/sync";
 
 import { Code } from "./code.ts";
 import {
@@ -475,7 +480,9 @@ export class Markup extends Code {
     return this.each(this.print(list), fn, this.key(fn, keyed), empty);
   }
 
-  /** Rows follow their item when it is an object, as Solid's do. */
+  /** Rows follow the `value` that names their item. A list written in the markup
+   * is made anew when what it reads changes, so its objects do not last. An
+   * object without one is followed itself, as Solid does. */
   private key(fn: Fn, keyed: Expression | undefined): string {
     const [item] = fn.parameters;
     if (!item || !isIdentifier(item.name)) return "";
@@ -486,7 +493,19 @@ export class Markup extends Code {
       return ` (${key.replaceAll(new RegExp(`\\b${own}\\b`, "g"), name)})`;
     }
     if (keyed) return "";
-    return isPrimitive(typeOf(item.name, this.source)) ? "" : ` (${name})`;
+    const type = typeOf(item.name, this.source);
+    if (isPrimitive(type)) return "";
+    return this.namedByValue(type) ? ` (${name}.value)` : ` (${name})`;
+  }
+
+  private namedByValue(type: Type): boolean {
+    const { checker } = this.source;
+    const value = checker.getPropertyOfType(type, "value");
+    return (
+      !!value &&
+      !(value.flags & SymbolFlags.Optional) &&
+      checker.typeToString(checker.getTypeOfSymbol(value)) === "string"
+    );
   }
 
   private repeat(

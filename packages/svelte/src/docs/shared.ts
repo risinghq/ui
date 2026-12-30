@@ -70,7 +70,7 @@ export type PlaygroundProps = {
   /** Languages the code can be shown in. */
   languages: Choice[];
   language: string;
-  onLanguageChange: (language: string) => void;
+  onLanguageChange?: (language: string) => void;
 };
 
 export const BRAND_ROLES = [
