@@ -10,6 +10,7 @@
     --_step: var(--card-stack-step, 0.875rem);
     --_show: var(--card-stack-show, 3);
     display: grid;
+    isolation: isolate;
     padding-block-end: calc(var(--_step) * (var(--_show) - 1));
     border-radius: var(--radius-lg, 1rem);
     touch-action: pan-y;
@@ -24,11 +25,17 @@
     grid-area: 1 / 1;
     z-index: calc(100 - var(--stack-depth));
     opacity: clamp(0, var(--_show) - var(--stack-depth), 1);
-    translate: 0 calc(var(--stack-depth) * var(--_step));
+    /* 0 on top, then 1 and -1 in turn. */
+    --_side: calc(
+      min(var(--stack-depth), 1) * cos((var(--stack-depth) - 1) * 180deg)
+    );
+    translate: calc(var(--_side) * var(--card-stack-spread, 0px))
+      calc(var(--stack-depth) * var(--_step));
     scale: pow(var(--card-stack-shrink, 0.94), var(--stack-depth));
     /* One way, then the other. */
     rotate: calc(
-      cos(var(--stack-depth) * 180deg) * -1 * var(--card-stack-tilt, 0deg)
+      cos(var(--stack-depth) * 180deg) * -1 * var(--card-stack-tilt, 0deg) +
+        var(--_side) * var(--card-stack-fan, 0deg)
     );
 
     &[data-top] {

@@ -163,6 +163,8 @@ export type ComposerProps = {
   placeholder?: string;
   /** Default "Send". */
   sendLabel?: string;
+  /** Replaces the arrow of the send button. */
+  sendIcon?: JSX.Element;
   /** Default "Stop". */
   stopLabel?: string;
   disabled?: boolean;
@@ -215,9 +217,7 @@ export function Composer(props: ComposerProps): JSX.Element {
           disabled={props.disabled || (!props.busy && empty())}
         >
           <Swap value={props.busy ? "stop" : "send"}>
-            <SwapItem value="send">
-              <ArrowUp />
-            </SwapItem>
+            <SwapItem value="send">{props.sendIcon ?? <ArrowUp />}</SwapItem>
             <SwapItem value="stop">
               <Stop />
             </SwapItem>

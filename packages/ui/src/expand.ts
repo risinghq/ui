@@ -5,11 +5,14 @@
 //
 // The markup is a <dialog>, which the modal of the kit runs:
 //   [data-slot="expand-picture"]  optional, the picture that fills the view
-//   [data-arrive]                 comes when the view is nearly open, and goes
-//                                 before the closing clip would cut it
+//   [data-arrive]                 comes when the view is nearly open, or after
+//                                 the milliseconds it names. It stays on while
+//                                 the view closes over it
 // The owner sets data-open on the dialog, and takes it off when `onDismiss`
 // asks for it. The dialog gets data-moving while it opens and closes.
 
+import { milliseconds } from "./css-time.ts";
+import { insideModal } from "./inside-modal.ts";
 import { modal, type DismissReason } from "./modal.ts";
 import { motionAllowed } from "./motion.ts";
 
@@ -17,17 +20,16 @@ export type ExpandWork = {
   /** What the view grows out of. Read again as it closes, since the page may
    * show another by then. Without one the view fades. */
   from: () => Element | null | undefined;
-  /** What the view covers. Defaults to the window. */
-  within?: () => Element | null | undefined;
+  /** Covers the box around it rather than the window. The box needs a
+   * position. */
+  inside?: boolean;
   onDismiss: (reason: DismissReason) => void;
 };
 
-const OPEN_MS = 500;
-const CLOSE_MS = 380;
+const OPEN = { duration: 600, easing: "cubic-bezier(0.17, 1, 0.19, 0.98)" };
+const CLOSE = { duration: 333, easing: "cubic-bezier(0.16, 0.87, 0.28, 1)" };
 const SWAP_MS = 120;
-const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
-const ARRIVE = { delay: 180, duration: 220 };
-const LEAVE = { duration: 100 };
+const ARRIVE = { delay: 180, duration: 180 };
 
 type Pose = { clip: string; picture: string };
 
@@ -58,25 +60,12 @@ export function expand(
   const picture = dialog.querySelector<HTMLElement>(
     '[data-slot="expand-picture"]',
   );
-  const view = modal(dialog, () => ({
+  const run = read().inside ? insideModal : modal;
+  const view = run(dialog, () => ({
     onDismiss: (reason) => read().onDismiss(reason),
   }));
   let moves: Animation[] = [];
   let fades: Animation[] = [];
-
-  /** Lays the view over what it covers. The dialog itself is in the top layer,
-   * so a box around it could not hold it. */
-  function place() {
-    const box = read().within?.()?.getBoundingClientRect();
-    const sides = box && {
-      left: `${box.left}px`,
-      top: `${box.top}px`,
-      width: `${box.width}px`,
-      height: `${box.height}px`,
-    };
-    for (const side of ["left", "top", "width", "height"] as const)
-      dialog.style[side] = sides?.[side] ?? "";
-  }
 
   /** Where the view is now, halfway through a move or at rest. */
   function current(): Pose {
@@ -89,8 +78,8 @@ export function expand(
   }
 
   /** Resolves true once at `to`, or false when another move took over. */
-  async function move(from: Pose, to: Pose, duration: number) {
-    const timing = { duration, easing: EASE, fill: "both" } as const;
+  async function move(from: Pose, to: Pose, pace: typeof OPEN) {
+    const timing = { ...pace, fill: "both" } as const;
     stopMoves();
     dialog.dataset.moving = "";
     moves = [
@@ -115,15 +104,15 @@ export function expand(
     delete dialog.dataset.moving;
   }
 
-  /** Fades what is over the picture, from `start` or from how it is now. */
-  function fadeText(start: number | undefined, end: number, timing: object) {
-    const texts = [...dialog.querySelectorAll("[data-arrive]")];
-    const starts = texts.map((text) => start ?? getComputedStyle(text).opacity);
+  /** Fades in what arrives. */
+  function fadeIn() {
+    const texts = [...dialog.querySelectorAll<HTMLElement>("[data-arrive]")];
     stopFades();
-    fades = texts.map((text, index) =>
-      text.animate([{ opacity: starts[index]! }, { opacity: end }], {
-        ...timing,
-        fill: end ? "backwards" : "both",
+    fades = texts.map((text) =>
+      text.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: ARRIVE.duration,
+        delay: Number(text.dataset.arrive) || ARRIVE.delay,
+        fill: "backwards",
       }),
     );
   }
@@ -136,7 +125,6 @@ export function expand(
   async function open() {
     const wasShown = dialog.open;
     const now = wasShown ? current() : undefined;
-    place();
     view.show();
     dialog.inert = false;
     const from = read().from();
@@ -146,7 +134,8 @@ export function expand(
       return;
     }
 
-    fadeText(wasShown ? undefined : 0, 1, ARRIVE);
+    // Turned around while it closed, it still has its words.
+    if (!wasShown) fadeIn();
     if (!now && !from) {
       dialog.animate([{ opacity: 0 }, { opacity: 1 }], ARRIVE.duration);
       return;
@@ -155,7 +144,7 @@ export function expand(
     const start = now ?? poseOver(from!, dialog.getBoundingClientRect());
     const { borderRadius } = getComputedStyle(dialog);
     const rest = { clip: `inset(0px round ${borderRadius})`, picture: "none" };
-    if (await move(start, rest, OPEN_MS)) stopMoves();
+    if (await move(start, rest, OPEN)) stopMoves();
   }
 
   async function close() {
@@ -165,11 +154,10 @@ export function expand(
 
     if (motionAllowed()) {
       const full = dialog.getBoundingClientRect();
-      if (from) fadeText(undefined, 0, LEAVE);
-      if (from && !(await move(current(), poseOver(from, full), CLOSE_MS)))
-        return;
+      if (from && !(await move(current(), poseOver(from, full), CLOSE))) return;
+      const asked = getComputedStyle(dialog).getPropertyValue("--expand-swap");
       const swap = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: SWAP_MS,
+        duration: asked ? milliseconds(asked) : SWAP_MS,
         fill: "forwards",
       });
       await swap.finished.catch(() => {});
@@ -187,12 +175,10 @@ export function expand(
     dialog.dataset.open === undefined ? void close() : void open();
   const watch = new MutationObserver(update);
   watch.observe(dialog, { attributeFilter: ["data-open"] });
-  addEventListener("resize", place);
   if (dialog.dataset.open !== undefined) update();
 
   return () => {
     watch.disconnect();
-    removeEventListener("resize", place);
     stopMoves();
     stopFades();
     view.stop();

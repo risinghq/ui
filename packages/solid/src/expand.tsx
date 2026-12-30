@@ -15,12 +15,13 @@ export type ExpandProps = {
   label: string;
   /** What the view grows out of and goes back into. Without one it fades. */
   from?: () => Element | null | undefined;
-  /** What the view covers. Defaults to the window. */
-  within?: () => Element | null | undefined;
+  /** Covers the box around it rather than the window. The box needs a
+   * position. */
+  inside?: boolean;
   /** Fills the view, and starts at the size of what it grows out of. */
   picture?: () => JSX.Element;
   /** What is over the picture. `data-arrive` on an element makes it wait until
-   * the view is nearly open. */
+   * the view is nearly open, or for the milliseconds it names. */
   children?: JSX.Element;
   class?: string;
   style?: JSX.CSSProperties;
@@ -32,7 +33,7 @@ export function Expand(props: ExpandProps): JSX.Element {
     el
       ? expand(el, () => ({
           from: () => props.from?.(),
-          within: () => props.within?.(),
+          inside: props.inside,
           onDismiss: () => props.onOpenChange(false),
         }))
       : undefined,
@@ -41,6 +42,7 @@ export function Expand(props: ExpandProps): JSX.Element {
   return (
     <dialog
       data-slot="expand"
+      data-inside={props.inside ? "" : undefined}
       data-open={props.open ? "" : undefined}
       aria-label={props.label}
       class={props.class}

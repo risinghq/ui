@@ -1,0 +1,23 @@
+---
+import { Font } from "astro:assets";
+import App from "../App.svelte";
+import "../brand.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f1f2f5" />
+    <meta name="description" content="Volley, the app of a tennis club that does not exist, built in Svelte on risinghq/ui." />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}icon.svg`} />
+    <title>Volley · A tennis club in your pocket</title>
+    <Font cssVariable="--font-dm" preload />
+    <Font cssVariable="--font-dm-italic" preload />
+  </head>
+  <body>
+    <App client:load />
+  </body>
+</html>

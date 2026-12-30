@@ -18,10 +18,12 @@ into its place when you close it.
 closes, so a view that paged on to another photo goes back into that one. The
 `picture` fills the view and starts at the size of `from`, so give it the same
 image. The rest of the view goes in as children: add `data-arrive` to what
-should wait until the view is nearly open.
+should wait until the view is nearly open, or `data-arrive="90"` to name the
+milliseconds. It all stays on the view as it closes.
 
-The view covers the window. Give `within` an element to cover only that, such as
-the frame of a phone. For something small that flies to another place on the
+The view covers the window. With `inside` it covers the box around it, such as
+the screen of a [phone](/components/phone/): give that box a position, and put
+the view directly in it. For something small that flies to another place on the
 page, use [`flight`](/effects/flight/).
 
 ## Keyboard and screen readers
@@ -32,8 +34,9 @@ motion it opens and closes at once.
 
 ## Look and motion
 
-| Token             | Default     | Sets                         |
-| ----------------- | ----------- | ---------------------------- |
-| `--expand-bg`     | `--surface` | The ground of the view       |
-| `--expand-fg`     | `--fg`      | Its text                     |
-| `--expand-radius` | `0px`       | The corners of the open view |
+| Token             | Default     | Sets                                                           |
+| ----------------- | ----------- | -------------------------------------------------------------- |
+| `--expand-bg`     | `--surface` | The ground of the view                                         |
+| `--expand-fg`     | `--fg`      | Its text                                                       |
+| `--expand-radius` | `0px`       | The corners of the open view                                   |
+| `--expand-swap`   | `120ms`     | How long the closed face takes to fade; `0ms` swaps it at once |

@@ -1,0 +1,75 @@
+@import "@risinghq/ui/theme.css";
+
+/* Volley: a cool pale ground, near-black type in DM Sans, lime for what is
+   picked or done and mint beside it. Both carry dark text. */
+@layer rising-brand {
+  :root,
+  [data-context] {
+    --lime: #c8ff4d;
+    --lime-deep: #bcec49;
+    --mint: #74e5d2;
+    --mint-deep: #6dd4c4;
+    --mint-soft: #cdf4ea;
+    --tile: #f0f4f6;
+    --lift: 0 1px 2px rgb(18 19 24 / 4%), 0 4px 10px rgb(18 19 24 / 4%);
+    --font-sans: var(--font-dm);
+    --surface: #f1f2f5;
+    --surface-sunken: #e6e8ec;
+    --surface-raised: #fff;
+    --fg: #121318;
+    --fg-muted: #5d6169;
+    --fg-subtle: #5d6169;
+    --accent: #3d6a00;
+    --accent-fill: var(--lime);
+    --on-accent: var(--fg);
+    --primary: var(--lime);
+    --primary-hover: #bff540;
+    --on-primary: var(--fg);
+    --button-radius: 99px;
+    --scrollbar-gutter: auto;
+    color-scheme: light;
+  }
+}
+
+/* Lines break where the words run out, as in the mockup. */
+:is(h1, h2, h3, p, strong) {
+  text-wrap-style: auto;
+}
+
+[data-slot="avatar"] {
+  border-radius: 99px;
+}
+
+/* The mockup's timing. What is picked takes its colour at once, and only what
+   comes fades. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="chip-picker-item"] {
+    transition: scale var(--motion-feedback);
+  }
+
+  [data-slot="level-picker-item"],
+  [data-slot="level-picker-item"] > svg {
+    transition: none;
+  }
+
+  [data-slot="tab-bar"] > [data-slot="tab-bar-item"],
+  [data-slot="tab-bar"] [data-slot="tab-bar-label"] {
+    transition: none;
+
+    &[aria-current="page"],
+    [aria-current="page"] > & {
+      transition:
+        background-color 110ms 40ms linear,
+        opacity 110ms 40ms linear;
+    }
+  }
+
+  .rooms > [data-slot="screen"] {
+    transition-delay: 50ms;
+  }
+}
+
+body {
+  margin: 0;
+  background: #d8dce0;
+}

@@ -1,7 +1,7 @@
-/* The look of TabBar: the menu at the foot of an app. The open place widens to
-   tell its name, and its neighbours give it the room.
+/* The look of TabBar: the menu at the foot of an app. The open place is as
+   wide as its icon and its name, and its neighbours share what is left.
 
-   --tab-bar-height, --tab-bar-padding, --tab-bar-radius, --tab-bar-wide,
+   --tab-bar-height, --tab-bar-padding, --tab-bar-radius, --tab-bar-pad,
    --tab-bar-bg, --tab-bar-fg, --tab-bar-on, --tab-bar-on-fg, --tab-bar-shadow,
    --tab-bar-duration and --tab-bar-ease are public. */
 @layer ui-sdk, rising-tokens, rising-brand, rising-base, rising-sdk, rising-layout, rising-components;
@@ -20,7 +20,7 @@
 
   [data-slot="tab-bar-item"] {
     display: flex;
-    flex: 1 1 0;
+    flex: 1 1 auto;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
@@ -41,7 +41,8 @@
     -webkit-tap-highlight-color: transparent;
 
     &[aria-current="page"] {
-      flex-grow: var(--tab-bar-wide, 2);
+      flex-grow: 0;
+      padding-inline: var(--tab-bar-pad, 0.9375rem);
       background: var(--tab-bar-on, var(--accent-fill));
       color: var(--tab-bar-on-fg, var(--on-accent));
     }
@@ -56,6 +57,11 @@
     display: grid;
     flex: none;
     font-size: 1.25rem;
+
+    & > svg {
+      inline-size: 1em;
+      block-size: 1em;
+    }
   }
 
   /* A column of no width, so the icon stands in the middle without the name. */
@@ -68,7 +74,7 @@
     & > span {
       min-inline-size: 0;
       overflow: hidden;
-      padding-inline-start: 0.375rem;
+      padding-inline-start: 0.5rem;
     }
 
     [aria-current="page"] > & {
@@ -89,6 +95,7 @@
       & > [data-slot="tab-bar-item"] {
         transition:
           flex-grow var(--_time) var(--_ease),
+          padding var(--_time) var(--_ease),
           background-color var(--_time) var(--ease-easy),
           color var(--_time) var(--ease-easy);
       }

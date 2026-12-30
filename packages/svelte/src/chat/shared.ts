@@ -62,6 +62,8 @@ export type ComposerProps = {
   placeholder?: string;
   /** Default "Send". */
   sendLabel?: string;
+  /** Replaces the arrow of the send button. */
+  sendIcon?: Content;
   /** Default "Stop". */
   stopLabel?: string;
   disabled?: boolean;

@@ -167,6 +167,8 @@ export type ComposerProps = {
   label: string;
   placeholder?: string;
   sendLabel?: string;
+  /** Replaces the arrow of the send button. */
+  sendIcon?: ReactNode;
   stopLabel?: string;
   disabled?: boolean;
   className?: string;
@@ -189,6 +191,7 @@ export function Composer(props: ComposerProps) {
     label,
     placeholder,
     sendLabel = words.send,
+    sendIcon,
     stopLabel = words.stop,
     disabled,
     className,
@@ -231,9 +234,7 @@ export function Composer(props: ComposerProps) {
           disabled={disabled || (!busy && empty)}
         >
           <Swap value={busy ? "stop" : "send"}>
-            <SwapItem value="send">
-              <ArrowUp />
-            </SwapItem>
+            <SwapItem value="send">{sendIcon ?? <ArrowUp />}</SwapItem>
             <SwapItem value="stop">
               <Stop />
             </SwapItem>

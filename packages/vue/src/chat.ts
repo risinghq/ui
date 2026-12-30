@@ -167,6 +167,8 @@ export type ComposerProps = {
   placeholder?: string;
   /** Default "Send". */
   sendLabel?: string;
+  /** Replaces the arrow of the send button. */
+  sendIcon?: Child;
   /** Default "Stop". */
   stopLabel?: string;
   disabled?: boolean;
@@ -190,6 +192,7 @@ export const Composer = part<ComposerProps>(
       "label",
       "placeholder",
       "sendLabel",
+      "sendIcon",
       "stopLabel",
     ],
     booleans: ["busy", "disabled"],
@@ -241,7 +244,9 @@ export const Composer = part<ComposerProps>(
               },
               [
                 h(Swap, { value: props.busy ? "stop" : "send" }, () => [
-                  h(SwapItem, { value: "send" }, () => [h(ArrowUp)]),
+                  h(SwapItem, { value: "send" }, () => [
+                    props.sendIcon ?? h(ArrowUp),
+                  ]),
                   h(SwapItem, { value: "stop" }, () => [h(Stop)]),
                 ]),
               ],

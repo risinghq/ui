@@ -1,0 +1,57 @@
+---
+parts: [Phone]
+---
+
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/phone/basic.tsx";
+
+## Example
+
+The phone is drawn in CSS, so it is sharp at any size and there is no picture to
+load.
+
+<Live name="phone/basic">
+  <Basic client:load />
+</Live>
+
+The children fill the screen, under the status bar. Over a dark screen set
+`tone="light"`, which turns the status bar and the home bar white. The frame
+follows `--phone-width`; what is on the screen keeps its own size.
+
+## Keep clear of the bars
+
+The screen gives its content two lengths: `--phone-top`, the room the status bar
+takes, and `--phone-bottom`, the room of the home bar. Outside a phone they are
+zero.
+
+```css
+.app {
+  padding-block: calc(var(--phone-top) + 1rem) var(--phone-bottom);
+}
+```
+
+## An app that is the page
+
+With `app`, the frame is only for wide windows. On a real phone it goes, the app
+fills the window, and the two lengths become the safe areas of the device.
+
+For a view that opens over the app but under its status bar, use
+[`Expand`](/components/expand/) with `inside`.
+
+## Screen readers
+
+The bars are decoration and are not read. What is on the screen is read as
+usual.
+
+## Look
+
+| Token                 | Default             | Sets                            |
+| --------------------- | ------------------- | ------------------------------- |
+| `--phone-width`       | `25.5rem`           | The whole phone, with its frame |
+| `--phone-ratio`       | `390 / 844`         | The shape of the screen         |
+| `--phone-bg`          | `--surface`         | The ground of the screen        |
+| `--phone-fg`          | `--fg`              | Its text                        |
+| `--phone-frame`       | `#101511`           | The frame                       |
+| `--phone-ring`        | `#7b817d`           | The thin edge around the frame  |
+| `--phone-shadow`      | A soft one below    | The shadow. `none` for none.    |
+| `--phone-status-size` | 14/408 of the width | The size of the time            |

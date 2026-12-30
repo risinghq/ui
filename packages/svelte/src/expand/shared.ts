@@ -11,12 +11,13 @@ export type ExpandProps = {
   label: string;
   /** What the view grows out of and goes back into. Without one it fades. */
   from?: () => Element | null | undefined;
-  /** What the view covers. Defaults to the window. */
-  within?: () => Element | null | undefined;
+  /** Covers the box around it rather than the window. The box needs a
+   * position. */
+  inside?: boolean;
   /** Fills the view, and starts at the size of what it grows out of. */
   picture?: Snippet;
   /** What is over the picture. `data-arrive` on an element makes it wait until
-   * the view is nearly open. */
+   * the view is nearly open, or for the milliseconds it names. */
   children?: Content;
   class?: string;
   style?: string;
