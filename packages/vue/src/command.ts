@@ -19,6 +19,7 @@ import { h, type VNode } from "vue";
 
 import { component, type Child } from "./component.ts";
 import { entryKeys } from "./list-keys.ts";
+import { useWords } from "./words.ts";
 
 /** Rows for commands, groups and separators, each command with its shortcut. */
 export function commandRows(items: CommandData): VNode[] {
@@ -82,7 +83,7 @@ export const Command = component<CommandProps>(
         "aria-label": label,
         placeholder: placeholder ?? label,
       }),
-      h(CommandEmpty, () => [empty ?? "No command matches."]),
+      h(CommandEmpty, () => [empty ?? useWords().noCommand]),
       h(CommandList, null, listRows),
     ]),
 );

@@ -21,6 +21,8 @@ import {
 
 import "@risinghq/ui/theme/progress-steps-button.css";
 
+import { useWords } from "./words.ts";
+
 export type { ProgressStep };
 
 export type ProgressStepsButtonProps = {
@@ -43,10 +45,11 @@ export const ProgressStepsButton = part<ProgressStepsButtonProps>(
     booleans: ["disabled"],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const work = createMemo(() => ({
       steps: props.steps,
-      failedLabel: props.failedLabel ?? "Failed",
+      failedLabel: props.failedLabel ?? words.failed,
       onError: props.onError,
       onStep: props.onStep,
     }));

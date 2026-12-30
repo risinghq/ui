@@ -5,6 +5,7 @@ import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, Show } from "solid-js";
 
 import { VideoClip, VideoRoot, VideoToggle } from "./video/parts.tsx";
+import { useWords } from "./words.tsx";
 
 export { VideoClip, VideoRoot, VideoToggle };
 
@@ -51,11 +52,12 @@ export type VideoProps = {
  * poster under reduced motion or save-data until the reader presses play.
  */
 export function Video(props: VideoProps): JSX.Element {
+  const words = useWords();
   return (
     <VideoRoot class={props.class} style={props.style}>
       <VideoClip src={props.src} poster={props.poster} />
       <Show when={props.toggle ?? true}>
-        <VideoToggle aria-label={props.label ?? "Pause video"}>
+        <VideoToggle aria-label={props.label ?? words.pauseVideo}>
           <Pause />
           <Play />
         </VideoToggle>
@@ -76,6 +78,7 @@ export type VideoEmbedProps = {
 
 /** A poster and a play button that load the third-party player on click. */
 export function VideoEmbed(props: VideoEmbedProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   // embed() reads src once, so a new source re-attaches it.
   createEffect(
@@ -95,7 +98,7 @@ export function VideoEmbed(props: VideoEmbedProps): JSX.Element {
       <button
         type="button"
         data-slot="video-embed-play"
-        aria-label={`Play ${props.title}`}
+        aria-label={words.play(props.title)}
       >
         <Play />
       </button>

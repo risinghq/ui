@@ -6,10 +6,12 @@ A page header over a column of SettingsSection cards.
   import { draw } from "../Draw.svelte";
   import { PageHeader } from "../layout.ts";
   import { omit } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { SettingsPageProps } from "./shared.ts";
 
   const props: SettingsPageProps = $props();
 
+  const words = useWords();
   const rest = omit(props, "class", "title", "description", "nav", "children");
 </script>
 
@@ -17,7 +19,7 @@ A page header over a column of SettingsSection cards.
   <PageHeader title={props.title} description={props.description}
   ></PageHeader>{#if props.nav?.length}<nav
       data-slot="settings-nav"
-      aria-label="Settings"
+      aria-label={words.settings}
     >
       {#each props.nav as link (link)}<a href={link.href}
           >{@render draw(link.label)}</a

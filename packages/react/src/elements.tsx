@@ -5,6 +5,7 @@
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 
 import { Icon, type IconNode } from "./icon.tsx";
+import { useWords } from "./words.tsx";
 
 export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
 
@@ -128,10 +129,9 @@ export function Skeleton(props: ComponentProps<"span">) {
   return <span aria-hidden="true" {...props} data-slot="skeleton" />;
 }
 
-export function Spinner({
-  label = "Loading",
-  ...rest
-}: ComponentProps<"span"> & { label?: string }) {
+export function Spinner(props: ComponentProps<"span"> & { label?: string }) {
+  const words = useWords();
+  const { label = words.loading, ...rest } = props;
   return (
     <span role="status" aria-label={label} {...rest} data-slot="spinner" />
   );
@@ -151,6 +151,7 @@ export type SnippetProps = ComponentProps<"div"> & { code: string };
 
 /** A shell command with a button that copies it. */
 export function Snippet({ code, ...rest }: SnippetProps) {
+  const words = useWords();
   const [copied, setCopied] = useState(false);
   // The time of the last copy; a reset only clears the copy that scheduled it,
   // so a second click keeps the label for its own full interval.
@@ -174,7 +175,7 @@ export function Snippet({ code, ...rest }: SnippetProps) {
         data-size="sm"
         onClick={copy}
       >
-        {copied ? "Copied" : "Copy"}
+        {copied ? words.copied : words.copy}
       </button>
     </div>
   );
@@ -201,8 +202,9 @@ export function Breadcrumbs({
   items,
   ...rest
 }: ComponentProps<"nav"> & { items: readonly Crumb[] }) {
+  const words = useWords();
   return (
-    <nav aria-label="Breadcrumb" {...rest} data-slot="breadcrumbs">
+    <nav aria-label={words.breadcrumb} {...rest} data-slot="breadcrumbs">
       <ol>
         {items.map((item, i) => (
           <li key={item.href}>

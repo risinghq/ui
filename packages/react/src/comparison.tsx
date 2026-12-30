@@ -8,6 +8,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { Close } from "./icons.tsx";
 import { SectionHeader } from "./layout.tsx";
 import { Select } from "./select.tsx";
+import { useWords } from "./words.tsx";
 
 /** true is included, false is not, and text is included with that limit. */
 export type ComparisonCell = boolean | ReactNode;
@@ -72,18 +73,20 @@ function Cell({
 }
 
 /** Plans in columns and features in rows, grouped under headings. */
-export function Comparison({
-  className,
-  title,
-  description,
-  plans,
-  groups,
-  label = "Features",
-  pick = "Plan",
-  included = "Included",
-  excluded = "Not included",
-  ...rest
-}: ComparisonProps) {
+export function Comparison(props: ComparisonProps) {
+  const words = useWords();
+  const {
+    className,
+    title,
+    description,
+    plans,
+    groups,
+    label = words.features,
+    pick = words.plan,
+    included = words.included,
+    excluded = words.notIncluded,
+    ...rest
+  } = props;
   const [picked, setPicked] = useState(0);
   const shown = (i: number) => (i === picked ? "" : undefined);
   return (

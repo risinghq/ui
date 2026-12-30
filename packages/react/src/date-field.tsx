@@ -19,10 +19,11 @@ import {
 import { useState, useSyncExternalStore, type ComponentProps } from "react";
 
 import { FormField, type FrameProps } from "./field.tsx";
+import { useWords } from "./words.tsx";
 
-/** Names a screen reader speaks. Pass them on a page that is not in English. */
+/** Names a screen reader speaks, in place of the WordsProvider's. */
 export type DateLabels = {
-  /** The calendar button. "Choose date" by default. */
+  /** The calendar button. */
   open?: string;
   previous?: string;
   next?: string;
@@ -69,14 +70,15 @@ export function DateField({
   placeholder,
   ...picker
 }: DateFieldProps) {
+  const words = useWords();
   return (
     <FormField
       {...{ label, description, error, messages, name, disabled, className }}
     >
       <DatePicker {...(picker as Picker)} name={name} disabled={disabled}>
         <DatePickerInput placeholder={placeholder} />
-        <DatePickerTrigger {...named(labels?.open)} />
-        <DatePickerContent>
+        <DatePickerTrigger aria-label={labels?.open ?? words.chooseDate} />
+        <DatePickerContent aria-label={words.chooseDate}>
           <Months
             count={picker.months ?? 1}
             labels={labels}
@@ -103,7 +105,7 @@ export type DateRangeFieldProps = SharedProps & {
   labels?: DateLabels & {
     /** The first input. The field's label by default. */
     start?: string;
-    /** The second input. "End date" by default. */
+    /** The second input. */
     end?: string;
   };
 };
@@ -122,6 +124,7 @@ export function DateRangeField({
   months: wide = 2,
   ...picker
 }: DateRangeFieldProps) {
+  const words = useWords();
   const narrow = useSyncExternalStore(onNarrowChange, isNarrow, () => false);
   const months = narrow ? 1 : wide;
   const [row, setRow] = useState<HTMLElement | null>(null);
@@ -145,11 +148,11 @@ export function DateRangeField({
           <DatePickerInput
             end
             placeholder={placeholder?.end}
-            aria-label={labels?.end ?? "End date"}
+            aria-label={labels?.end ?? words.endDate}
           />
-          <DatePickerTrigger {...named(labels?.open)} />
+          <DatePickerTrigger aria-label={labels?.open ?? words.chooseDates} />
         </div>
-        <DatePickerContent anchor={row}>
+        <DatePickerContent anchor={row} aria-label={words.chooseDates}>
           <Months count={months} labels={labels} presets={presets} />
         </DatePickerContent>
       </DatePicker>
@@ -166,12 +169,15 @@ function Months({
   labels?: DateLabels;
   presets?: { label: string; value: DatePickerValue }[];
 }) {
+  const words = useWords();
   return (
     <>
       <div>
-        <CalendarPrevious {...named(labels?.previous)} />
+        <CalendarPrevious
+          aria-label={labels?.previous ?? words.previousMonth}
+        />
         <CalendarHeading />
-        <CalendarNext {...named(labels?.next)} />
+        <CalendarNext aria-label={labels?.next ?? words.nextMonth} />
       </div>
       <div data-slot="date-months">
         {Array.from({ length: count }, (_, offset) => (

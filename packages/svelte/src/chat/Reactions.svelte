@@ -14,12 +14,14 @@ after another. Chips enter, leave and slide as the reactions change.
   import { SmilePlus } from "../icons.ts";
   import { NumberRoll } from "../motifs.ts";
   import { createSignal, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ReactionsProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/chat.css";
 
   const props: ReactionsProps = $props();
 
+  const words = useWords();
   const [el, setEl] = createSignal<HTMLElement>();
   const [open, setOpen] = createSignal(false);
   createEffect(el, (node) => (node ? listMotion(node) : undefined));
@@ -39,7 +41,9 @@ after another. Chips enter, leave and slide as the reactions change.
         >{reaction.emoji}</span
       ><NumberRoll value={reaction.count}></NumberRoll></button
     >{/each}<Popover open={open()} onOpenChange={setOpen}
-    ><PopoverTrigger data-bare="" aria-label={props.addLabel ?? "Add reaction"}
+    ><PopoverTrigger
+      data-bare=""
+      aria-label={props.addLabel ?? words.addReaction}
       ><SmilePlus></SmilePlus></PopoverTrigger
     ><PopoverContent side="top"
       ><div data-slot="reaction-options">

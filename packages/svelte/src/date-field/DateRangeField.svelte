@@ -10,6 +10,7 @@
 
   import { FRAME_KEYS, FormField } from "../field.ts";
   import { omit, createSignal, onSettled, ref, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Months from "./Months.svelte";
   import {
     PART_KEYS,
@@ -47,6 +48,7 @@
     },
   });
 
+  const words = useWords();
   const rest = omit(partProps, ...FRAME_KEYS, ...PART_KEYS, "months");
   const [narrow, setNarrow] = createSignal(false);
   onSettled(() => {
@@ -72,11 +74,12 @@
       ></DatePickerInput><span aria-hidden="true">–</span><DatePickerInput
         end
         placeholder={partProps.placeholder?.end}
-        aria-label={partProps.labels?.end ?? "End date"}
-      ></DatePickerInput><DatePickerTrigger {...named(partProps.labels?.open)}
+        aria-label={partProps.labels?.end ?? words.endDate}
+      ></DatePickerInput><DatePickerTrigger
+        aria-label={partProps.labels?.open ?? words.chooseDates}
       ></DatePickerTrigger>
     </div>
-    <DatePickerContent anchor={row()}
+    <DatePickerContent anchor={row()} aria-label={words.chooseDates}
       ><Months
         count={months()}
         labels={partProps.labels}

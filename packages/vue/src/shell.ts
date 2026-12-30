@@ -15,6 +15,7 @@ import {
 } from "vue";
 
 import { component, stateful, type Attrs, type Child } from "./component.ts";
+import { useWords } from "./words.ts";
 
 type AnchorAttrs = AnchorHTMLAttributes & Attrs;
 
@@ -78,12 +79,12 @@ export const AppShell = stateful<AppShellProps>(
 );
 
 /** The first element of a page: a link past the header to `<main id="main">`.
- * It shows only while it holds focus. The default slot replaces its English
+ * It shows only while it holds focus. The default slot replaces its
  * label. */
 export const SkipLink = component<AnchorAttrs>(
   ({ class: extra, ...rest }, { slots }) =>
     h("a", { href: "#main", ...rest, class: ["ui-skip-link", extra] }, [
-      slots.default?.() ?? "Skip to content",
+      slots.default?.() ?? useWords().skipToContent,
     ]),
 );
 
@@ -94,7 +95,7 @@ export const MenuButton = component<Attrs>((props) =>
     {
       type: "button",
       "aria-expanded": "false",
-      "aria-label": "Menu",
+      "aria-label": useWords().menu,
       ...props,
       "data-nav-toggle": "",
     },
@@ -134,10 +135,16 @@ export const Sidebar = component<SidebarProps>(
   ({ class: extra, resizable, ...rest }, { slots }) => [
     h(
       "nav",
-      { "aria-label": "Main", ...rest, class: ["ui-app-sidebar", extra] },
+      {
+        "aria-label": useWords().main,
+        ...rest,
+        class: ["ui-app-sidebar", extra],
+      },
       slots.default?.(),
     ),
-    resizable ? resizeHandle("ui-app-sidebar-handle", "Resize sidebar") : null,
+    resizable
+      ? resizeHandle("ui-app-sidebar-handle", useWords().resizeSidebar)
+      : null,
   ],
   ["resizable"],
 );
@@ -185,7 +192,17 @@ export const SidebarLink = component<SidebarLinkProps>(
 
 /** The phone's bottom tabs: three to five TabBarLinks, last inside AppShell.
  * They show under 48rem only. */
-export const TabBar = classed("nav", "ui-app-tabbar", { "aria-label": "Tabs" });
+export const TabBar = component<Attrs>(({ class: extra, ...rest }, { slots }) =>
+  h(
+    "nav",
+    {
+      "aria-label": useWords().tabs,
+      ...rest,
+      class: ["ui-app-tabbar", extra],
+    },
+    slots.default?.(),
+  ),
+);
 
 export type TabBarLinkProps = AnchorAttrs & {
   icon: Child;
@@ -222,7 +239,7 @@ export const CollapseButton = component<Attrs>((props) =>
     "button",
     {
       ...ghost,
-      "aria-label": "Collapse sidebar",
+      "aria-label": useWords().collapseSidebar,
       ...props,
       "data-nav-collapse": "",
     },
@@ -268,6 +285,7 @@ export const PanelButton = component<ButtonHTMLAttributes>((props, { slots }) =>
 export const Panel = stateful<PanelProps>(
   "Panel",
   (props, { slots }) => {
+    const words = useWords();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented) props().onClose?.();
     };
@@ -276,11 +294,11 @@ export const Panel = stateful<PanelProps>(
     return () => {
       const { class: extra, onClose, foldable, ...rest } = props();
       return [
-        resizeHandle("ui-app-panel-handle", "Resize panel"),
+        resizeHandle("ui-app-panel-handle", useWords().resizePanel),
         h(
           "aside",
           {
-            "aria-label": "Details",
+            "aria-label": words.details,
             ...rest,
             class: ["ui-app-panel", extra],
             "data-foldable": foldable ? "" : undefined,
@@ -293,7 +311,7 @@ export const Panel = stateful<PanelProps>(
                     ...ghost,
                     class: "ui-app-panel-close",
                     "data-panel-toggle": foldable ? "" : undefined,
-                    "aria-label": "Close panel",
+                    "aria-label": words.closePanel,
                     onClick: () => onClose?.(),
                   },
                   [h("svg", stroked, [h("path", { d: "M4 4l8 8M12 4l-8 8" })])],

@@ -9,7 +9,8 @@
     type DatePickerValue,
   } from "@ui-sdk/svelte/date-picker";
 
-  import { named, type DateLabels } from "./shared.ts";
+  import { useWords } from "../words.ts";
+  import type { DateLabels } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
 
@@ -18,12 +19,14 @@
     labels?: DateLabels;
     presets?: { label: string; value: DatePickerValue }[];
   } = $props();
+
+  const words = useWords();
 </script>
 
 <div>
-  <CalendarPrevious {...named(props.labels?.previous)}
+  <CalendarPrevious aria-label={props.labels?.previous ?? words.previousMonth}
   ></CalendarPrevious><CalendarHeading></CalendarHeading><CalendarNext
-    {...named(props.labels?.next)}
+    aria-label={props.labels?.next ?? words.nextMonth}
   ></CalendarNext>
 </div>
 <div data-slot="date-months">

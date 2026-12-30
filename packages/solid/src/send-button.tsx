@@ -8,6 +8,8 @@ import "@risinghq/ui/theme/send-button.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type SendButtonProps = {
   /** Defaults to "Send". */
   label?: string;
@@ -36,14 +38,15 @@ export type SendButtonProps = {
 };
 
 export function SendButton(props: SendButtonProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
-    label: props.label ?? "Send",
-    busyLabel: props.busyLabel ?? "Sending",
-    undoLabel: props.undoLabel ?? "Undo",
-    undoneLabel: props.undoneLabel ?? "Not sent",
-    doneLabel: props.doneLabel ?? "Sent",
-    failedLabel: props.failedLabel ?? "Failed",
+    label: props.label ?? words.send,
+    busyLabel: props.busyLabel ?? words.sending,
+    undoLabel: props.undoLabel ?? words.undo,
+    undoneLabel: props.undoneLabel ?? words.notSent,
+    doneLabel: props.doneLabel ?? words.sent,
+    failedLabel: props.failedLabel ?? words.failed,
     delay: props.delay ?? 5,
     onSend: props.onSend,
     onUndo: props.onUndo,

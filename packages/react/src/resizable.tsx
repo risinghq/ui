@@ -9,6 +9,8 @@ import {
 import "@risinghq/ui/theme/components.css";
 import { Fragment, type ComponentProps, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 type PanelProps = ComponentProps<typeof ResizablePanel>;
 
 export type Panel = {
@@ -35,6 +37,7 @@ export type ResizableProps = Own &
   Omit<ComponentProps<typeof ResizableRoot>, keyof Own | "children">;
 
 export function Resizable({ panels, handleLabel, ...rest }: ResizableProps) {
+  const words = useWords();
   return (
     <ResizableRoot {...rest}>
       {panels.map((panel, index) => (
@@ -53,7 +56,7 @@ export function Resizable({ panels, handleLabel, ...rest }: ResizableProps) {
           </ResizablePanel>
           {index < panels.length - 1 && (
             <ResizableHandle
-              aria-label={handleLabel?.(panel) ?? `Resize ${panel.label}`}
+              aria-label={handleLabel?.(panel) ?? words.resize(panel.label)}
             />
           )}
         </Fragment>

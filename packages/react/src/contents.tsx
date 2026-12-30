@@ -4,6 +4,8 @@
 import "@risinghq/ui/theme/components.css";
 import { contents } from "@risinghq/ui/contents";
 
+import { useWords } from "./words.tsx";
+
 export type ContentsItem = {
   /** The section's anchor, such as "#pricing". */
   href: string;
@@ -19,11 +21,9 @@ export type ContentsProps = {
   className?: string;
 };
 
-export function Contents({
-  items,
-  label = "On this page",
-  className,
-}: ContentsProps) {
+export function Contents(props: ContentsProps) {
+  const words = useWords();
+  const { items, label = words.onThisPage, className } = props;
   return (
     // contents() reads the links once, so new links remount the nav.
     <nav

@@ -13,6 +13,7 @@
   import { Checkbox } from "../checkbox.ts";
   import { draw } from "../Draw.svelte";
   import { createSignal, createMemo } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Opener from "./Opener.svelte";
   import { type SortState, compare, type DataTableProps } from "./shared.ts";
 
@@ -20,6 +21,7 @@
 
   const props: DataTableProps<Row> = $props();
 
+  const words = useWords();
   const [query, setQuery] = createSignal("");
   const [sort, setSort] = createSignal<SortState | undefined>(
     props.defaultSort,
@@ -82,9 +84,9 @@
   const clear = () => setSelected(new Set<string>());
   const range = () => {
     const total = matches().length;
-    if (total === 0) return `0 ${props.label.toLowerCase()}`;
+    if (total === 0) return words.noRows(props.label);
     const first = (current() - 1) * size() + 1;
-    return `${first}–${Math.min(current() * size(), total)} of ${total}`;
+    return words.range(first, Math.min(current() * size(), total), total);
   };
 </script>
 
@@ -92,8 +94,8 @@
   {#if props.search || props.filters || props.actions}<div class="ui-toolbar">
       {#if props.search}<Input
           type="search"
-          placeholder={props.searchPlaceholder ?? "Search"}
-          aria-label={props.searchPlaceholder ?? `Search ${props.label}`}
+          placeholder={props.searchPlaceholder ?? words.search}
+          aria-label={props.searchPlaceholder ?? words.searchIn(props.label)}
           value={query()}
           onValueChange={(value: string) => {
             setQuery(value);
@@ -102,7 +104,7 @@
         ></Input>{/if}{@render draw(props.filters)}
       <div class="ui-toolbar-end">
         {#if selected().size > 0}<span data-slot="table-count"
-            >{selected().size} selected</span
+            >{words.selected(selected().size)}</span
           >{@render props.actions?.([...selected()], clear)}{/if}
       </div>
     </div>{/if}
@@ -116,7 +118,7 @@
         ><tr
           >{#if props.selectable}<th data-slot="table-select"
               ><Checkbox
-                aria-label="Select this page"
+                aria-label={words.selectPage}
                 checked={allChecked()}
                 disabled={visible().length === 0}
                 onCheckedChange={(on) =>
@@ -142,7 +144,7 @@
             data-selected={selected().has(id) ? "" : undefined}
             >{#if props.selectable}<td data-slot="table-select"
                 ><Checkbox
-                  aria-label={`Select ${id}`}
+                  aria-label={words.selectRow(id)}
                   checked={selected().has(id)}
                   onCheckedChange={(on) => toggle([id], on === true)}
                 ></Checkbox></td
@@ -163,7 +165,7 @@
             ><td colspan={span()} data-slot="table-empty"
               >{#if props.empty != null}{@render props.empty?.(
                   query(),
-                )}{:else}{"Nothing to show."}{/if}</td
+                )}{:else}{words.nothingToShow}{/if}</td
             ></tr
           >{/each}</tbody
       >
@@ -174,19 +176,19 @@
         class="ui-toolbar-end"
       >
         <Pagination
-          aria-label={`${props.label} pages`}
+          aria-label={words.pagesOf(props.label)}
           pageCount={pageCount()}
           page={current()}
           onPageChange={setPage}
           ><PaginationList
             >{#snippet children(state)}<PaginationItem
-                ><PaginationPrevious aria-label="Previous page"
+                ><PaginationPrevious aria-label={words.previousPage}
                 ></PaginationPrevious></PaginationItem
               >{#each state.items as item}<PaginationItem
                   >{#if typeof item === "number"}<PaginationLink page={item}
                     ></PaginationLink>{:else}{"…"}{/if}</PaginationItem
                 >{/each}<PaginationItem
-                ><PaginationNext aria-label="Next page"
+                ><PaginationNext aria-label={words.nextPage}
                 ></PaginationNext></PaginationItem
               >{/snippet}</PaginationList
           ></Pagination

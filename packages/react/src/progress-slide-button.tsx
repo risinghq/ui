@@ -7,6 +7,8 @@ import { progressSlideButton } from "@risinghq/ui/progress-slide-button";
 import "@risinghq/ui/theme/progress-slide-button.css";
 import { useEffect, useRef } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type ProgressSlideButtonProps = {
   /** What the button does, such as "Back up". */
   label: string;
@@ -29,17 +31,19 @@ export type ProgressSlideButtonProps = {
   className?: string;
 };
 
-export function ProgressSlideButton({
-  label,
-  busyLabel,
-  doneLabel = "Done",
-  failedLabel = "Failed",
-  action,
-  onError,
-  indeterminate,
-  disabled,
-  className,
-}: ProgressSlideButtonProps) {
+export function ProgressSlideButton(props: ProgressSlideButtonProps) {
+  const words = useWords();
+  const {
+    label,
+    busyLabel,
+    doneLabel = words.done,
+    failedLabel = words.failed,
+    action,
+    onError,
+    indeterminate,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = {
     action,

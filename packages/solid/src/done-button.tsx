@@ -7,6 +7,8 @@ import "@risinghq/ui/theme/done-button.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, untrack } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type DoneButtonProps = {
   done?: boolean;
   /** What it is at the start. Defaults to false. */
@@ -25,11 +27,12 @@ export type DoneButtonProps = {
 };
 
 export function DoneButton(props: DoneButtonProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const [own, setOwn] = createSignal(untrack(() => props.defaultDone ?? false));
-  const label = () => props.label ?? "Mark as done";
-  const doneLabel = () => props.doneLabel ?? "Done";
-  const undoLabel = () => props.undoLabel ?? "Undo";
+  const label = () => props.label ?? words.markDone;
+  const doneLabel = () => props.doneLabel ?? words.done;
+  const undoLabel = () => props.undoLabel ?? words.undo;
   const work = createMemo(() => ({
     isDone: props.done ?? own(),
     onChange: (isDone: boolean) => {
@@ -37,7 +40,7 @@ export function DoneButton(props: DoneButtonProps): JSX.Element {
       props.onDoneChange?.(isDone);
     },
     doneLabel: doneLabel(),
-    undoneLabel: props.undoneLabel ?? "Not done",
+    undoneLabel: props.undoneLabel ?? words.notDone,
   }));
   let control: DoneButtonControl | undefined;
   createEffect(root, (el) => {

@@ -12,6 +12,7 @@
   import { draw } from "../Draw.svelte";
   import { FormField } from "../field.ts";
   import { createSignal, ref, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Row from "./Row.svelte";
   import type { ComboboxProps } from "./shared.ts";
 
@@ -30,6 +31,7 @@
     },
   });
 
+  const words = useWords();
   const [group, setGroup] = createSignal<HTMLElement>();
 </script>
 
@@ -45,14 +47,14 @@
       <ComboboxInput
         placeholder={partProps.placeholder}
         aria-label={partProps["aria-label"]}
-      ></ComboboxInput><ComboboxTrigger aria-label="Show options"
+      ></ComboboxInput><ComboboxTrigger aria-label={words.showOptions}
       ></ComboboxTrigger>
     </div>
     <ComboboxContent anchor={group()}
       ><ComboboxEmpty
         >{#if partProps.empty != null}{@render draw(
             partProps.empty,
-          )}{:else}{"No option matches."}{/if}</ComboboxEmpty
+          )}{:else}{words.noOption}{/if}</ComboboxEmpty
       ><ComboboxList
         >{#each partProps.options as entry (entry)}<Row {entry}
           ></Row>{/each}</ComboboxList

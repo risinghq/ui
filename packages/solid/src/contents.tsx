@@ -5,6 +5,8 @@ import "@risinghq/ui/theme/components.css";
 import { contents } from "@risinghq/ui/contents";
 import { For, createEffect, createSignal } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type ContentsItem = {
   /** The section's anchor, such as "#pricing". */
   href: string;
@@ -21,7 +23,8 @@ export type ContentsProps = {
 };
 
 export function Contents(props: ContentsProps) {
-  const label = () => props.label ?? "On this page";
+  const words = useWords();
+  const label = () => props.label ?? words.onThisPage;
   const [nav, setNav] = createSignal<HTMLElement>();
   // contents() reads the links once, so it starts again when they change.
   createEffect(

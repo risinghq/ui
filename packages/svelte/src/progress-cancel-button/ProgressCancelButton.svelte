@@ -4,6 +4,7 @@
 
   import { draw } from "../Draw.svelte";
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Arrow from "./Arrow.svelte";
   import Cross from "./Cross.svelte";
   import type { ProgressCancelButtonProps } from "./shared.ts";
@@ -13,13 +14,14 @@
 
   const props: ProgressCancelButtonProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     label: props.label,
-    busyLabel: props.busyLabel ?? "Working",
-    doneLabel: props.doneLabel ?? "Done",
-    cancelledLabel: props.cancelledLabel ?? "Cancelled",
-    failedLabel: props.failedLabel ?? "Failed",
+    busyLabel: props.busyLabel ?? words.working,
+    doneLabel: props.doneLabel ?? words.done,
+    cancelledLabel: props.cancelledLabel ?? words.cancelled,
+    failedLabel: props.failedLabel ?? words.failed,
     action: props.action,
     onCancel: props.onCancel,
     onError: props.onError,
@@ -28,7 +30,7 @@
   createEffect(root, (el) => (el ? progressCancelButton(el, work) : undefined));
   const busyLabel = () => work().busyLabel;
   const doneLabel = () => work().doneLabel;
-  const cancelLabel = () => props.cancelLabel ?? "Cancel";
+  const cancelLabel = () => props.cancelLabel ?? words.cancel;
 </script>
 
 <span

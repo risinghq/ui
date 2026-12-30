@@ -25,6 +25,7 @@ import {
 } from "react";
 
 import { Check } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type Step = {
   value: string;
@@ -60,6 +61,7 @@ export function Stepper({
   onValueChange,
   ...rest
 }: StepperProps) {
+  const words = useWords();
   const [own, setOwn] = useState<string | null | undefined>(
     defaultValue ?? steps[0]?.value,
   );
@@ -121,12 +123,12 @@ export function Stepper({
           ),
       )}
       <div data-slot="stepper-actions">
-        <StepperPrevious>{labels?.previous ?? "Back"}</StepperPrevious>
+        <StepperPrevious>{labels?.previous ?? words.back}</StepperPrevious>
         {last && finish ? (
           finish
         ) : (
           <StepperNext data-variant="primary">
-            {labels?.next ?? "Next"}
+            {labels?.next ?? words.next}
           </StepperNext>
         )}
       </div>

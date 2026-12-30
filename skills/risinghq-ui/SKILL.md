@@ -237,6 +237,9 @@ Facts the props do not show:
 - Dates are `YYYY-MM-DD` strings. `todayDate`, `addDays`, `daysBetween`,
   `startOfMonth` and the rest come from `@ui-sdk/<fw>/date`; write no date
   arithmetic. Fields and calendars print in the language of `<html lang>`.
+- The parts say "Close", "Next" and "1–10 of 12" in English. In another language
+  wrap the app once in `WordsProvider` from `/words`, with `SPANISH` from
+  `@risinghq/ui/words/es` or your own list. Do not pass the labels part by part.
 - `Flow` with no children draws the canvas and its tools. To let the reader add
   a node, give it `<FlowCanvas />` and `<FlowTools>` with `<FlowAdd />` inside.
   Leave `x` and `y` out of new nodes: a narrow canvas then runs the flow down.

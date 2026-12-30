@@ -15,6 +15,7 @@ A modal window with a title, a body, actions and a close button.
 
   import { draw } from "../Draw.svelte";
   import { omit, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import { FRAMED, variant, type DialogProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
@@ -32,6 +33,7 @@ A modal window with a title, a body, actions and a close button.
     },
   });
 
+  const words = useWords();
   const options = omit(partProps, ...FRAMED);
 </script>
 
@@ -47,7 +49,7 @@ A modal window with a title, a body, actions and a close button.
         data-slot="overlay-actions"
       >
         {@render draw(partProps.actions)}
-      </footer>{/if}<DialogClose aria-label="Close"
+      </footer>{/if}<DialogClose aria-label={words.close}
     ></DialogClose></DialogContent
   ></BaseDialog
 >

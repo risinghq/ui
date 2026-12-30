@@ -20,6 +20,7 @@ import {
 import { useSyncExternalStore } from "react";
 
 import { Select } from "./select.tsx";
+import { useWords } from "./words.tsx";
 
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -33,6 +34,7 @@ function onPrefsChange(notify: () => void) {
 }
 
 export function ThemeSelect() {
+  const words = useWords();
   const theme = useSyncExternalStore<Theme>(
     onPrefsChange,
     getTheme,
@@ -41,7 +43,7 @@ export function ThemeSelect() {
   return (
     <Select
       className="ui-prefs-select"
-      aria-label="Theme"
+      aria-label={words.theme}
       options={THEMES.map((t) => ({ value: t, label: capital(t) }))}
       value={theme}
       onValueChange={(value) => {
@@ -53,6 +55,7 @@ export function ThemeSelect() {
 }
 
 export function ContextSelect() {
+  const words = useWords();
   const context = useSyncExternalStore<Context>(
     onPrefsChange,
     getContext,
@@ -61,7 +64,7 @@ export function ContextSelect() {
   return (
     <Select
       className="ui-prefs-select ui-prefs-context"
-      aria-label="Size context"
+      aria-label={words.sizeContext}
       options={CONTEXTS.map((c) => ({ value: c, label: capital(c) }))}
       value={context}
       onValueChange={(value) => {
@@ -74,7 +77,9 @@ export function ContextSelect() {
 
 /** Stops and restarts everything on the page that moves by itself. The label
  * stays the same, since aria-pressed says which state it is in. */
-export function MotionToggle({ label = "Pause motion" }: { label?: string }) {
+export function MotionToggle(props: { label?: string }) {
+  const words = useWords();
+  const { label = words.pauseMotion } = props;
   const paused = useSyncExternalStore(onPrefsChange, motionPaused, () => false);
   return (
     <button
@@ -97,11 +102,9 @@ export function MotionToggle({ label = "Pause motion" }: { label?: string }) {
 }
 
 /** Switches between light and dark. The icon is the scheme it switches to. */
-export function SchemeToggle({
-  label = "Toggle colour scheme",
-}: {
-  label?: string;
-}) {
+export function SchemeToggle(props: { label?: string }) {
+  const words = useWords();
+  const { label = words.toggleScheme } = props;
   return (
     <button
       data-slot="button"

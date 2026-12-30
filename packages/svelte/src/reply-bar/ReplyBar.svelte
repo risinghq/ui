@@ -4,6 +4,7 @@
 
   import { draw } from "../Draw.svelte";
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Bubble from "./Bubble.svelte";
   import Plane from "./Plane.svelte";
   import type { ReplyBarProps } from "./shared.ts";
@@ -12,15 +13,16 @@
 
   const props: ReplyBarProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const tools = createMemo(() => props.children);
   const end = createMemo(() => props.end);
   const work = createMemo(() => ({
     action: props.action,
     onError: props.onError,
-    busyLabel: props.busyLabel ?? "Sending",
-    doneLabel: props.doneLabel ?? "Sent",
-    failedLabel: props.failedLabel ?? "Not sent",
+    busyLabel: props.busyLabel ?? words.sending,
+    doneLabel: props.doneLabel ?? words.sent,
+    failedLabel: props.failedLabel ?? words.notSent,
   }));
   createEffect(root, (el) => (el ? replyBar(el, work) : undefined));
 </script>
@@ -49,7 +51,7 @@
       /><button
         type="submit"
         data-slot="reply-bar-send"
-        aria-label={props.sendLabel ?? "Send"}><Plane></Plane></button
+        aria-label={props.sendLabel ?? words.send}><Plane></Plane></button
       >
     </form></span
   >{#if end()}<span data-slot="reply-bar-end">{@render draw(end())}</span

@@ -23,6 +23,7 @@
   import { FRAME_KEYS, FormField } from "../field.ts";
   import { Pipette } from "../icons.ts";
   import { omit, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import { PART_KEYS, type Picker, type ColorFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
@@ -41,8 +42,9 @@
     },
   });
 
+  const words = useWords();
   const rest = omit(partProps, ...FRAME_KEYS, ...PART_KEYS);
-  const open = () => partProps.labels?.open ?? "Choose color";
+  const open = () => partProps.labels?.open ?? words.chooseColor;
 </script>
 
 <ColorPicker
@@ -71,8 +73,7 @@
           >
           <div data-slot="color-field-sliders">
             <ColorPickerEyeDropper
-              aria-label={partProps.labels?.eyeDropper ??
-                "Pick from the screen"}
+              aria-label={partProps.labels?.eyeDropper ?? words.pickFromScreen}
               ><Pipette></Pipette></ColorPickerEyeDropper
             >
             <div>
@@ -86,7 +87,7 @@
             </div>
           </div>
           {#if partProps.swatches}<ColorPickerSwatches
-              aria-label={partProps.labels?.swatches ?? "Swatches"}
+              aria-label={partProps.labels?.swatches ?? words.swatches}
               >{#each partProps.swatches as swatch (swatch.value)}<ColorPickerSwatchItem
                   value={swatch.value}
                   aria-label={swatch.label}

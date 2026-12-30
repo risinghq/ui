@@ -30,6 +30,7 @@ import {
   omit,
   part,
 } from "./part.ts";
+import { useWords } from "./words.ts";
 
 export type Step = {
   value: string;
@@ -70,6 +71,7 @@ export const Stepper = part<StepperProps>(
     booleans: [],
   },
   (props) => {
+    const words = useWords();
     const rest = () =>
       omit(
         props,
@@ -107,7 +109,7 @@ export const Stepper = part<StepperProps>(
 
     const nextButton = () =>
       h(StepperNext, { "data-variant": "primary" }, () => [
-        props.labels?.next ?? "Next",
+        props.labels?.next ?? words.next,
       ]);
 
     return () =>
@@ -155,7 +157,9 @@ export const Stepper = part<StepperProps>(
               : null,
           ),
           h("div", { "data-slot": "stepper-actions" }, [
-            h(StepperPrevious, null, () => [props.labels?.previous ?? "Back"]),
+            h(StepperPrevious, null, () => [
+              props.labels?.previous ?? words.back,
+            ]),
             last() ? (props.finish ?? nextButton()) : nextButton(),
           ]),
         ],

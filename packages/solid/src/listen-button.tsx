@@ -5,6 +5,8 @@ import "@risinghq/ui/theme/listen-button.css";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type ListenButtonProps = {
   /** Whether it listens now. */
   listening: boolean;
@@ -23,7 +25,8 @@ export type ListenButtonProps = {
 const DASHES = Array.from({ length: 8 }, (_, index) => index);
 
 export function ListenButton(props: ListenButtonProps): JSX.Element {
-  const label = () => props.label ?? "Listen";
+  const words = useWords();
+  const label = () => props.label ?? words.listen;
 
   return (
     <button

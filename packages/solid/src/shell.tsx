@@ -7,6 +7,8 @@ import { startShell } from "@risinghq/ui/theme/shell";
 import type { JSX } from "@solidjs/web";
 import { Show, omit, onSettled, type ParentProps } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 type Attrs<E> = JSX.HTMLAttributes<E>;
 
 function MenuIcon() {
@@ -45,12 +47,13 @@ export function AppShell(props: AppShellProps) {
 }
 
 /** The first element of a page: a link past the header to `<main id="main">`.
- * It shows only while it holds focus. Children replace its English label. */
+ * It shows only while it holds focus. Children replace its label. */
 export function SkipLink(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const words = useWords();
   const rest = omit(props, "class", "children");
   return (
     <a href="#main" {...rest} class={["ui-skip-link", props.class]}>
-      {props.children ?? "Skip to content"}
+      {props.children ?? words.skipToContent}
     </a>
   );
 }
@@ -79,11 +82,12 @@ export type SidebarProps = Attrs<HTMLElement> & {
 };
 
 export function Sidebar(props: SidebarProps) {
+  const words = useWords();
   const rest = omit(props, "class", "resizable");
   return (
     <>
       <nav
-        aria-label="Main"
+        aria-label={words.main}
         {...rest}
         class={["ui-app-sidebar", props.class]}
       />
@@ -93,7 +97,7 @@ export function Sidebar(props: SidebarProps) {
           role="separator"
           tabindex="0"
           aria-orientation="vertical"
-          aria-label="Resize sidebar"
+          aria-label={words.resizeSidebar}
         />
       </Show>
     </>
@@ -142,9 +146,14 @@ export function SidebarLink(props: SidebarLinkProps) {
 /** The phone's bottom tabs: three to five TabBarLinks, last inside AppShell.
  * They show under 48rem only. */
 export function TabBar(props: Attrs<HTMLElement>) {
+  const words = useWords();
   const rest = omit(props, "class");
   return (
-    <nav aria-label="Tabs" {...rest} class={["ui-app-tabbar", props.class]} />
+    <nav
+      aria-label={words.tabs}
+      {...rest}
+      class={["ui-app-tabbar", props.class]}
+    />
   );
 }
 
@@ -167,13 +176,14 @@ export function TabBarLink(props: TabBarLinkProps) {
 export function CollapseButton(
   props: JSX.ButtonHTMLAttributes<HTMLButtonElement>,
 ) {
+  const words = useWords();
   return (
     <button
       data-slot="button"
       data-variant="ghost"
       data-size="sm"
       type="button"
-      aria-label="Collapse sidebar"
+      aria-label={words.collapseSidebar}
       {...props}
       data-nav-collapse
     >
@@ -193,11 +203,12 @@ export function CollapseButton(
 
 /** Opens the sidebar or the site links as a sheet, below 48rem. */
 export function MenuButton(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const words = useWords();
   return (
     <button
       type="button"
       aria-expanded="false"
-      aria-label="Menu"
+      aria-label={words.menu}
       {...props}
       data-nav-toggle
     >
@@ -250,6 +261,7 @@ export function PanelButton(
 }
 
 export function Panel(props: PanelProps) {
+  const words = useWords();
   const rest = omit(props, "class", "children", "onClose", "foldable");
   onSettled(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -265,10 +277,10 @@ export function Panel(props: PanelProps) {
         role="separator"
         tabindex="0"
         aria-orientation="vertical"
-        aria-label="Resize panel"
+        aria-label={words.resizePanel}
       />
       <aside
-        aria-label="Details"
+        aria-label={words.details}
         {...rest}
         class={["ui-app-panel", props.class]}
         data-foldable={props.foldable ? "" : undefined}
@@ -281,7 +293,7 @@ export function Panel(props: PanelProps) {
             data-variant="ghost"
             data-size="sm"
             data-panel-toggle={props.foldable ? "" : undefined}
-            aria-label="Close panel"
+            aria-label={words.closePanel}
             onClick={() => props.onClose?.()}
           >
             <svg

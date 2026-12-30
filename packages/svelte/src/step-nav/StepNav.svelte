@@ -3,8 +3,9 @@
   import { stepNav } from "@risinghq/ui/step-nav";
 
   import { createSignal, createEffect, ref, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Chevron from "./Chevron.svelte";
-  import { stepOf, LEFT, RIGHT, type StepNavProps } from "./shared.ts";
+  import { LEFT, RIGHT, type StepNavProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/step-nav.css";
 
@@ -21,13 +22,14 @@
     },
   });
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   createEffect(root, (el) => (el ? stepNav(el) : undefined));
-  const startLabel = () => partProps.startLabel ?? "Start";
-  const nextLabel = () => partProps.nextLabel ?? "Next";
-  const finishLabel = () => partProps.finishLabel ?? "Finish";
-  const backLabel = () => partProps.backLabel ?? "Back";
-  const stepLabel = () => partProps.stepLabel ?? stepOf;
+  const startLabel = () => partProps.startLabel ?? words.start;
+  const nextLabel = () => partProps.nextLabel ?? words.next;
+  const finishLabel = () => partProps.finishLabel ?? words.finish;
+  const backLabel = () => partProps.backLabel ?? words.back;
+  const stepLabel = () => partProps.stepLabel ?? words.step;
   const isLast = () => partProps.step === partProps.count - 1;
   const current = () =>
     partProps.step === null

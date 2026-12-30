@@ -10,8 +10,9 @@
     ref,
     withBound,
   } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Chevron from "./Chevron.svelte";
-  import { type Page, pagesOpen, type NotebookProps } from "./shared.ts";
+  import type { Page, NotebookProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/notebook.css";
 
@@ -28,6 +29,7 @@
     },
   });
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   let handle: Handle | undefined;
   const pages = createMemo<(Page | undefined)[]>(() =>
@@ -49,7 +51,7 @@
     ([el]) => {
       if (!el) return;
       handle = notebook(el, () => ({
-        status: partProps.status ?? pagesOpen,
+        status: partProps.status ?? words.openPages,
         onSpreadChange: (spread) => partProps.onSpreadChange?.(spread),
       }));
       return () => handle?.stop();
@@ -89,13 +91,13 @@
     type="button"
     data-slot="notebook-turn"
     data-by="-1"
-    aria-label={partProps.previousLabel ?? "Previous pages"}
+    aria-label={partProps.previousLabel ?? words.previousPages}
     ><Chevron d="m15 5-7 7 7 7"></Chevron></button
   ><button
     type="button"
     data-slot="notebook-turn"
     data-by="1"
-    aria-label={partProps.nextLabel ?? "Next pages"}
+    aria-label={partProps.nextLabel ?? words.nextPages}
     ><Chevron d="m9 5 7 7-7 7"></Chevron></button
   ><span data-slot="visually-hidden"
     ><span data-slot="notebook-status" role="status"></span></span

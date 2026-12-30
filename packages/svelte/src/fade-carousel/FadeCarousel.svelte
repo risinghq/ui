@@ -15,6 +15,7 @@ Takes the props of Carousel, and fades where that one slides.
     FadeCarouselIndicator,
   } from "../fade/parts.ts";
   import { withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
 
   import "@risinghq/ui/theme/components.css";
 
@@ -37,6 +38,8 @@ Takes the props of Carousel, and fades where that one slides.
       tell: () => tellPlaying,
     },
   });
+
+  const words = useWords();
 </script>
 
 <FadeCarouselRoot
@@ -51,16 +54,16 @@ Takes the props of Carousel, and fades where that one slides.
   onPlayingChange={(playing) => partProps.onPlayingChange?.(playing)}
   interval={partProps.interval}
   class={partProps.class}
-  ><FadeCarouselPrevious aria-label="Previous slide"
+  ><FadeCarouselPrevious aria-label={words.previousSlide}
     >{@render draw(partProps.previous)}</FadeCarouselPrevious
   ><FadeCarouselSlides
     >{#each partProps.slides as slide, i (slide)}<FadeCarouselItem page={i + 1}
         >{@render draw(slide.content)}</FadeCarouselItem
       >{/each}</FadeCarouselSlides
-  ><FadeCarouselNext aria-label="Next slide"
+  ><FadeCarouselNext aria-label={words.nextSlide}
     >{@render draw(partProps.next)}</FadeCarouselNext
   >{#if partProps.indicators ?? true}<FadeCarouselIndicatorGroup
-      aria-label={`Choose a slide in ${partProps.label}`}
+      aria-label={words.chooseSlide(partProps.label)}
       >{#each partProps.slides as slide, i (slide)}<FadeCarouselIndicator
           page={i + 1}
           aria-label={slide.label}

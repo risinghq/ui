@@ -4,12 +4,12 @@
 import { embed } from "@risinghq/ui/video";
 import { type CSSProperties } from "vue";
 
-import { component } from "./component.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/media.css";
 
 import { VideoClip, VideoRoot, VideoToggle } from "./video/parts.ts";
+import { useWords } from "./words.ts";
 
 export { VideoClip, VideoRoot, VideoToggle };
 
@@ -57,19 +57,23 @@ export type VideoProps = {
  * A muted, decorative loop. It plays only while on screen, and holds on its
  * poster under reduced motion or save-data until the reader presses play.
  */
-export const Video = component<VideoProps>(
+export const Video = part<VideoProps>(
+  "Video",
+  { props: ["src", "poster", "label"], booleans: ["toggle"] },
   (props) => {
-    return h(VideoRoot, { class: props.class, style: props.style }, () => [
-      h(VideoClip, { src: props.src, poster: props.poster }),
-      (props.toggle ?? true)
-        ? h(VideoToggle, { "aria-label": props.label ?? "Pause video" }, () => [
-            h(Pause),
-            h(Play),
-          ])
-        : null,
-    ]);
+    const words = useWords();
+    return () =>
+      h(VideoRoot, { class: props.class, style: props.style }, () => [
+        h(VideoClip, { src: props.src, poster: props.poster }),
+        (props.toggle ?? true)
+          ? h(
+              VideoToggle,
+              { "aria-label": props.label ?? words.pauseVideo },
+              () => [h(Pause), h(Play)],
+            )
+          : null,
+      ]);
   },
-  ["toggle"],
 );
 
 export type VideoEmbedProps = {
@@ -87,6 +91,7 @@ export const VideoEmbed = part<VideoEmbedProps>(
   "VideoEmbed",
   { props: ["src", "title", "poster"], booleans: [] },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     // embed() reads src once, so a new source re-attaches it.
     createEffect(
@@ -116,7 +121,7 @@ export const VideoEmbed = part<VideoEmbedProps>(
             {
               type: "button",
               "data-slot": "video-embed-play",
-              "aria-label": `Play ${props.title}`,
+              "aria-label": words.play(props.title),
             },
             [h(Play)],
           ),

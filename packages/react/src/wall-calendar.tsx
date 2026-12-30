@@ -37,6 +37,7 @@ import {
 } from "react";
 
 import { Check } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type DayMark = Mark & {
   /** Drawn on the day, filling a small rounded tile. */
@@ -125,6 +126,7 @@ export function WallCalendar({
   className,
   ...options
 }: WallCalendarProps) {
+  const words = useWords();
   const page = useRef<HTMLDivElement>(null);
   const turner = useRef<PageTurner>(null);
   const days = useMemo(() => marksByDate(marks), [marks]);
@@ -167,9 +169,9 @@ export function WallCalendar({
               )}
             </CalendarHeading>
             <CalendarPrevious
-              aria-label={labels?.previous ?? "Previous month"}
+              aria-label={labels?.previous ?? words.previousMonth}
             />
-            <CalendarNext aria-label={labels?.next ?? "Next month"} />
+            <CalendarNext aria-label={labels?.next ?? words.nextMonth} />
           </div>
           <CalendarGrid>
             <CalendarWeekdays />

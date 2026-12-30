@@ -7,6 +7,8 @@ import { sendButton } from "@risinghq/ui/send-button";
 import "@risinghq/ui/theme/send-button.css";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type SendButtonProps = {
   /** Defaults to "Send". */
   label?: string;
@@ -34,21 +36,23 @@ export type SendButtonProps = {
   className?: string;
 };
 
-export function SendButton({
-  label = "Send",
-  busyLabel = "Sending",
-  undoLabel = "Undo",
-  undoneLabel = "Not sent",
-  doneLabel = "Sent",
-  failedLabel = "Failed",
-  delay = 5,
-  icon,
-  onSend,
-  onUndo,
-  onError,
-  disabled,
-  className,
-}: SendButtonProps) {
+export function SendButton(props: SendButtonProps) {
+  const words = useWords();
+  const {
+    label = words.send,
+    busyLabel = words.sending,
+    undoLabel = words.undo,
+    undoneLabel = words.notSent,
+    doneLabel = words.sent,
+    failedLabel = words.failed,
+    delay = 5,
+    icon,
+    onSend,
+    onUndo,
+    onError,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = {
     label,

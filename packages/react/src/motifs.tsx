@@ -24,6 +24,7 @@ import {
 } from "react";
 
 import { MarqueeRow, type MarqueeProps } from "./marquee/row.tsx";
+import { useWords } from "./words.tsx";
 
 export type WordRotatorProps = {
   words: string[];
@@ -136,6 +137,7 @@ export function PolaroidStack({
   photos,
   className,
 }: PolaroidStackProps) {
+  const words = useWords();
   return (
     // polaroidStack() reads the photos once, so a new list remounts the stack.
     <div
@@ -158,7 +160,7 @@ export function PolaroidStack({
       <button
         type="button"
         data-slot="polaroid-restack"
-        aria-label="Put the photos back"
+        aria-label={words.putPhotosBack}
         hidden
       >
         <svg

@@ -60,6 +60,13 @@ export const NAV: Group[] = [
         description: "Solid, React, Vue and Svelte, and how each one is used.",
       },
       {
+        title: "Languages",
+        href: "/languages/",
+        source: "languages",
+        description:
+          "Set the words the parts say on their own, once for the whole app.",
+      },
+      {
         title: "Adopt",
         heading: "Adopt the kit",
         href: "/adopt/",

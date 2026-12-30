@@ -7,6 +7,8 @@ import { progressIconButton } from "@risinghq/ui/progress-icon-button";
 import "@risinghq/ui/theme/progress-icon-button.css";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type ProgressIconButtonProps = {
   /** Names the button, such as "Download". */
   label: string;
@@ -31,18 +33,20 @@ export type ProgressIconButtonProps = {
   className?: string;
 };
 
-export function ProgressIconButton({
-  label,
-  icon,
-  busyLabel,
-  doneLabel = "Done",
-  failedLabel = "Failed",
-  action,
-  onError,
-  indeterminate,
-  disabled,
-  className,
-}: ProgressIconButtonProps) {
+export function ProgressIconButton(props: ProgressIconButtonProps) {
+  const words = useWords();
+  const {
+    label,
+    icon,
+    busyLabel,
+    doneLabel = words.done,
+    failedLabel = words.failed,
+    action,
+    onError,
+    indeterminate,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = {
     action,

@@ -4,6 +4,7 @@
 
 import { announce, topmostHome } from "@risinghq/ui/announce";
 import { swipe, type Direction } from "@risinghq/ui/swipe";
+import { ENGLISH, type Words } from "@risinghq/ui/words";
 
 export type ToastType =
   | "default"
@@ -42,6 +43,8 @@ export type ToastOptions = {
 export type RegionOptions = {
   side?: "top" | "bottom";
   align?: "start" | "center" | "end";
+  /** What a screen reader calls the stack and the close buttons. */
+  words?: Pick<Words, "notifications" | "dismiss">;
 };
 
 type Toast = {
@@ -66,6 +69,7 @@ const SWIPE_DISTANCE = 40;
 /** Newest first. */
 let toasts: Toast[] = [];
 let region: HTMLElement | undefined;
+let closeLabel = ENGLISH.dismiss;
 let isPaused = false;
 let count = 0;
 
@@ -231,7 +235,7 @@ function fill({ id, element, options }: Toast) {
   }
   if (dismissible !== false) {
     const close = button({ "data-slot": "toast-close" }, () => dismiss(id));
-    close.ariaLabel = "Dismiss";
+    close.ariaLabel = closeLabel;
     element.append(close);
   }
 }
@@ -350,11 +354,13 @@ function jump(event: KeyboardEvent, host: HTMLElement) {
 export function toastRegion({
   side = "bottom",
   align = "end",
+  words = ENGLISH,
 }: RegionOptions = {}): () => void {
+  closeLabel = words.dismiss;
   const host = part("section", { "data-slot": "toast-region" });
   host.append(part("ol", { "data-slot": "toast-list" }));
   host.popover = "manual";
-  host.ariaLabel = "Notifications";
+  host.ariaLabel = words.notifications;
   Object.assign(host.dataset, { side, align });
   document.body.append(host);
   region = host;

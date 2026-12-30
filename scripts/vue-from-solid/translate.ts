@@ -37,7 +37,7 @@ const HELPERS = new Set([
 ]);
 
 /** A part that calls one of these keeps state between two renders. */
-const STATE = /\b(create[A-Z]\w+|useContext|onSettled)\b/;
+const STATE = /\b(create[A-Z]\w+|useContext|useWords|onSettled)\b/;
 
 /** Solid's types that Vue has under another name. */
 const VUE_TYPES: Record<string, string> = {

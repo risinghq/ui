@@ -8,6 +8,8 @@ import "@risinghq/ui/theme/secret-field.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type SecretFieldProps = {
   /** Names the secret, such as "Card number". */
   label: string;
@@ -34,15 +36,16 @@ export type SecretFieldProps = {
 };
 
 export function SecretField(props: SecretFieldProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     value: props.value,
     hideAfter: props.hideAfter ?? 4000,
-    showLabel: props.showLabel ?? "Show",
-    copyLabel: props.copyLabel ?? "Copy",
-    copiedLabel: props.copiedLabel ?? "Copied",
-    failedLabel: props.failedLabel ?? "Not copied",
-    hiddenLabel: props.hiddenLabel ?? "Hidden",
+    showLabel: props.showLabel ?? words.show,
+    copyLabel: props.copyLabel ?? words.copy,
+    copiedLabel: props.copiedLabel ?? words.copied,
+    failedLabel: props.failedLabel ?? words.notCopied,
+    hiddenLabel: props.hiddenLabel ?? words.hidden,
   }));
   createEffect(root, (el) => (el ? secretField(el, work) : undefined));
 
@@ -61,7 +64,7 @@ export function SecretField(props: SecretFieldProps): JSX.Element {
       <button
         type="button"
         data-slot="secret-field-button"
-        aria-label={props.showLabel ?? "Show"}
+        aria-label={props.showLabel ?? words.show}
       >
         <svg
           data-slot="secret-field-ring"

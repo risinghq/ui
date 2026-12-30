@@ -5,6 +5,8 @@ import "@risinghq/ui/theme/video-player.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, Show } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type VideoPlayerProps = {
   src: string;
   /** Names the video for the play button and the seek bar. */
@@ -45,6 +47,7 @@ const Speaker = () => <path d="M11 5 6 9H3v6h3l5 4z" />;
 
 /** A spoken video with its captions and controls on the picture. */
 export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   createEffect(root, (el) => (el ? videoPlayer(el) : undefined));
   return (
@@ -70,7 +73,7 @@ export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
       <button
         type="button"
         data-slot="video-start"
-        aria-label={`Play ${props.title}`}
+        aria-label={words.play(props.title)}
       >
         <Icon>
           <Triangle />
@@ -89,7 +92,7 @@ export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
             max={props.seconds}
             step="0.1"
             value="0"
-            aria-label={`Seek ${props.title}`}
+            aria-label={words.seek(props.title)}
           />
           <span data-slot="video-hover" aria-hidden="true" />
         </div>
@@ -98,7 +101,7 @@ export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
             type="button"
             data-slot="video-play"
             aria-pressed="false"
-            aria-label={`Play ${props.title}`}
+            aria-label={words.play(props.title)}
           >
             <Icon state="off">
               <Triangle />
@@ -115,7 +118,7 @@ export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
             type="button"
             data-slot="video-mute"
             aria-pressed="false"
-            aria-label="Mute"
+            aria-label={words.mute}
           >
             <Icon state="off">
               <Speaker />
@@ -133,14 +136,19 @@ export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
             max="1"
             step="0.05"
             value="1"
-            aria-label="Volume"
+            aria-label={words.volume}
           />
           <span data-slot="video-clock">
             <span data-slot="video-time">0:00</span>
             {" / "}
             <span data-slot="video-length">{clock(props.seconds)}</span>
           </span>
-          <button type="button" data-slot="video-speed" aria-label="Speed 1×">
+          <button
+            type="button"
+            data-slot="video-speed"
+            aria-label={`${words.speed} 1×`}
+            data-label={words.speed}
+          >
             1×
           </button>
           <Show when={props.captions}>
@@ -148,7 +156,7 @@ export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
               type="button"
               data-slot="video-captions"
               aria-pressed="true"
-              aria-label="Captions"
+              aria-label={words.captions}
             >
               <Icon state="off">
                 <path d="M3 5h18v14H3zM7 14h4M14 14h3M3 3l18 18" />
@@ -162,7 +170,7 @@ export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
             type="button"
             data-slot="video-fullscreen"
             aria-pressed="false"
-            aria-label="Full screen"
+            aria-label={words.fullScreen}
           >
             <Icon state="off">
               <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
@@ -174,9 +182,9 @@ export function VideoPlayer(props: VideoPlayerProps): JSX.Element {
         </div>
       </div>
       <div data-slot="video-problem" role="alert">
-        <p>The video did not load.</p>
+        <p>{words.videoFailed}</p>
         <button type="button" data-slot="video-retry">
-          Try again
+          {words.retry}
         </button>
       </div>
     </div>

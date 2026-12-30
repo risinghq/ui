@@ -5,15 +5,17 @@ The trail to the current page; the last crumb is the current one.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { omit } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { Attrs, Crumb } from "./shared.ts";
 
   const props: Attrs<HTMLElement> & { items: readonly Crumb[] } = $props();
 
+  const words = useWords();
   const rest = omit(props, "items");
 </script>
 
 <nav
-  aria-label="Breadcrumb"
+  aria-label={words.breadcrumb}
   {...omit(rest, "children")}
   data-slot="breadcrumbs"
 >

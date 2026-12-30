@@ -24,6 +24,7 @@ export type {
   Series,
   Values,
 } from "@risinghq/ui/chart";
+import { useWords } from "./words.tsx";
 
 type Attrs<E> = JSX.HTMLAttributes<E>;
 
@@ -64,6 +65,7 @@ const OWN = [
 ] as const;
 
 function Chart(props: LineChartProps & { kind: "line" | "bar" }) {
+  const words = useWords();
   const rest = omit(props, ...OWN);
   const line = createMemo(() =>
     props.kind === "line" ? lineChart(props) : undefined,
@@ -79,7 +81,8 @@ function Chart(props: LineChartProps & { kind: "line" | "bar" }) {
     );
   const ends = () => (line()?.lines ?? []).filter((l) => l.end);
   const name = () =>
-    props.label ?? (typeof props.title === "string" ? props.title : "Chart");
+    props.label ??
+    (typeof props.title === "string" ? props.title : words.chart);
 
   const [active, setActive] = createSignal<number>();
   const read = createMemo(() => {

@@ -19,6 +19,8 @@ import {
 
 import "@risinghq/ui/theme/confirm-split-button.css";
 
+import { useWords } from "./words.ts";
+
 export type ConfirmSplitButtonProps = {
   /** Names the round button, such as "Delete the draft". */
   label: string;
@@ -62,18 +64,19 @@ export const ConfirmSplitButton = part<ConfirmSplitButtonProps>(
     booleans: ["disabled"],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const work = createMemo(() => ({
       action: props.action,
       onError: props.onError,
       onCancel: props.onCancel,
-      busyLabel: props.busyLabel ?? "Working",
-      doneLabel: props.doneLabel ?? "Done",
-      failedLabel: props.failedLabel ?? "Failed",
+      busyLabel: props.busyLabel ?? words.working,
+      doneLabel: props.doneLabel ?? words.done,
+      failedLabel: props.failedLabel ?? words.failed,
     }));
     createEffect(root, (el) => (el ? confirmSplitButton(el, work) : undefined));
-    const confirmLabel = () => props.confirmLabel ?? "Confirm";
-    const cancelLabel = () => props.cancelLabel ?? "Cancel";
+    const confirmLabel = () => props.confirmLabel ?? words.confirm;
+    const cancelLabel = () => props.cancelLabel ?? words.cancel;
 
     return () =>
       h(

@@ -14,6 +14,7 @@
   import { FRAME_KEYS, FormField } from "../field.ts";
   import { Upload } from "../icons.ts";
   import { omit, withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { FileDropProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
@@ -31,6 +32,7 @@
     },
   });
 
+  const words = useWords();
   const rest = omit(partProps, ...FRAME_KEYS, "title", "hint", "trigger");
 </script>
 
@@ -41,20 +43,21 @@
       <p>
         {#if partProps.title != null}{@render draw(
             partProps.title,
-          )}{:else}{"Drop files here"}{/if}
+          )}{:else}{words.dropFiles}{/if}
       </p>
       {#if partProps.hint}<p>
           {@render draw(partProps.hint)}
         </p>{/if}<FileInputTrigger
         >{#if partProps.trigger != null}{@render draw(
             partProps.trigger,
-          )}{:else}{"Browse files"}{/if}</FileInputTrigger
+          )}{:else}{words.browseFiles}{/if}</FileInputTrigger
       ></FileInputDropzone
     ><FileInputList
       ><FileInputItem
         >{#snippet children(state)}<span>{state.file.name}</span><span
             >{formatFileSize(state.file.size)}</span
-          ><FileInputItemRemove></FileInputItemRemove>{/snippet}</FileInputItem
+          ><FileInputItemRemove aria-label={words.removeFile(state.file.name)}
+          ></FileInputItemRemove>{/snippet}</FileInputItem
       ></FileInputList
     ></FileInput
   ></FormField

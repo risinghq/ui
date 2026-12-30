@@ -7,9 +7,11 @@ stays the same, since aria-pressed says which state it is in.
   import { motionPaused, pauseMotion } from "@risinghq/ui/theme/prefs";
 
   import { createSignal, onSettled } from "../part.ts";
+  import { useWords } from "../words.ts";
 
   const props: { label?: string } = $props();
 
+  const words = useWords();
   const [paused, set] = createSignal(false);
   onSettled(() => {
     set(motionPaused());
@@ -22,7 +24,7 @@ stays the same, since aria-pressed says which state it is in.
   data-size="sm"
   data-motion-toggle=""
   type="button"
-  aria-label={props.label ?? "Pause motion"}
+  aria-label={props.label ?? words.pauseMotion}
   aria-pressed={paused() ? "true" : "false"}
   onclick={() => {
     const next = !motionPaused();

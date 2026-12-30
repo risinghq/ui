@@ -37,6 +37,7 @@ import {
   type OpenProps,
 } from "./state.ts";
 import { useWindow } from "./window.ts";
+import { useWords } from "./words.ts";
 
 export { toast, type ToastOptions };
 
@@ -179,7 +180,7 @@ const framed = <P extends DialogProps>(kind: Kind) =>
 export const Dialog = framed<DialogProps>({
   name: "Dialog",
   slot: "dialog",
-  corner: () => h(DialogClose, { "aria-label": "Close" }),
+  corner: () => h(DialogClose, { "aria-label": useWords().close }),
 });
 
 const WAY_OUT = {
@@ -452,9 +453,10 @@ export const HoverCard = stateful<HoverCardProps>(
 
 /** Shows the toasts `toast()` adds. Place it once per page. */
 export const Toaster = stateful<RegionOptions>("Toaster", (props) => {
+  const words = useWords();
   let stop: (() => void) | undefined;
   onMounted(() => {
-    stop = toastRegion(props());
+    stop = toastRegion({ words, ...props() });
   });
   onBeforeUnmount(() => stop?.());
 

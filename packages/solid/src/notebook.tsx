@@ -7,6 +7,8 @@ import "@risinghq/ui/theme/notebook.css";
 import type { JSX } from "@solidjs/web";
 import { For, createEffect, createMemo, createSignal, untrack } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type NotebookProps = {
   /** Names the book, such as "Diary". */
   label: string;
@@ -27,10 +29,8 @@ export type NotebookProps = {
 
 type Page = () => JSX.Element;
 
-const pagesOpen = (left: number, count: number) =>
-  `Pages ${left} and ${left + 1} of ${count}`;
-
 export function Notebook(props: NotebookProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   let handle: Handle | undefined;
   const pages = createMemo<(Page | undefined)[]>(() =>
@@ -50,7 +50,7 @@ export function Notebook(props: NotebookProps): JSX.Element {
     ([el]) => {
       if (!el) return;
       handle = notebook(el, () => ({
-        status: props.status ?? pagesOpen,
+        status: props.status ?? words.openPages,
         onSpreadChange: (spread) => props.onSpreadChange?.(spread),
       }));
       return () => handle?.stop();
@@ -93,7 +93,7 @@ export function Notebook(props: NotebookProps): JSX.Element {
         type="button"
         data-slot="notebook-turn"
         data-by="-1"
-        aria-label={props.previousLabel ?? "Previous pages"}
+        aria-label={props.previousLabel ?? words.previousPages}
       >
         <Chevron d="m15 5-7 7 7 7" />
       </button>
@@ -101,7 +101,7 @@ export function Notebook(props: NotebookProps): JSX.Element {
         type="button"
         data-slot="notebook-turn"
         data-by="1"
-        aria-label={props.nextLabel ?? "Next pages"}
+        aria-label={props.nextLabel ?? words.nextPages}
       >
         <Chevron d="m9 5 7 7-7 7" />
       </button>

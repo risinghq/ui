@@ -12,6 +12,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type NotebookProps = {
   /** Names the book, such as "Diary". */
   label: string;
@@ -30,20 +32,19 @@ export type NotebookProps = {
   className?: string;
 };
 
-const pagesOpen = (left: number, count: number) =>
-  `Pages ${left} and ${left + 1} of ${count}`;
-
-export function Notebook({
-  label,
-  pages,
-  spread,
-  defaultSpread = 0,
-  onSpreadChange,
-  previousLabel = "Previous pages",
-  nextLabel = "Next pages",
-  status = pagesOpen,
-  className,
-}: NotebookProps) {
+export function Notebook(props: NotebookProps) {
+  const words = useWords();
+  const {
+    label,
+    pages,
+    spread,
+    defaultSpread = 0,
+    onSpreadChange,
+    previousLabel = words.previousPages,
+    nextLabel = words.nextPages,
+    status = words.openPages,
+    className,
+  } = props;
   const root = useRef<HTMLDivElement>(null);
   const handle = useRef<Handle>(undefined);
   const options = useRef({ status, onSpreadChange });

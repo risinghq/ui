@@ -18,6 +18,8 @@ import {
 
 import "@risinghq/ui/theme/progress-slide-button.css";
 
+import { useWords } from "./words.ts";
+
 export type ProgressSlideButtonProps = {
   /** What the button does, such as "Back up". */
   label: string;
@@ -54,13 +56,14 @@ export const ProgressSlideButton = part<ProgressSlideButtonProps>(
     booleans: ["indeterminate", "disabled"],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const work = createMemo(() => ({
       action: props.action,
       onError: props.onError,
       busyLabel: props.busyLabel,
-      doneLabel: props.doneLabel ?? "Done",
-      failedLabel: props.failedLabel ?? "Failed",
+      doneLabel: props.doneLabel ?? words.done,
+      failedLabel: props.failedLabel ?? words.failed,
       indeterminate: props.indeterminate,
     }));
     createEffect(root, (el) =>
@@ -101,7 +104,7 @@ export const ProgressSlideButton = part<ProgressSlideButtonProps>(
                     ]),
                   ]),
                   h("span", { "data-slot": "progress-slide-button-word" }, [
-                    props.doneLabel ?? "Done",
+                    props.doneLabel ?? words.done,
                   ]),
                 ],
               ),

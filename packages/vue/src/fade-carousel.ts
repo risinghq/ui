@@ -6,7 +6,6 @@
 // same parts without the look.
 
 import type { CarouselProps } from "./carousel.ts";
-import { component } from "./component.ts";
 
 import "@risinghq/ui/theme/components.css";
 
@@ -19,7 +18,8 @@ import {
   FadeCarouselRoot,
   FadeCarouselSlides,
 } from "./fade/parts.ts";
-import { h } from "./part.ts";
+import { h, part } from "./part.ts";
+import { useWords } from "./words.ts";
 
 export {
   FadeCarouselIndicator,
@@ -33,46 +33,71 @@ export {
 export type { FadeCarouselOptions } from "./fade/parts.ts";
 
 /** Takes the props of Carousel, and fades where that one slides. */
-export const FadeCarousel = component<CarouselProps>((props) => {
-  return h(
-    FadeCarouselRoot,
-    {
-      "aria-label": props.label,
-      count: props.slides.length,
-      page: props.page,
-      defaultPage: props.defaultPage,
-      onPageChange: (page) => props.onPageChange?.(page),
-      loop: props.loop,
-      playing: props.playing,
-      defaultPlaying: props.defaultPlaying,
-      onPlayingChange: (playing) => props.onPlayingChange?.(playing),
-      interval: props.interval,
-      class: props.class,
-    },
-    () => [
-      h(FadeCarouselPrevious, { "aria-label": "Previous slide" }, () => [
-        props.previous,
-      ]),
-      h(FadeCarouselSlides, null, () => [
-        props.slides.map((slide, i) =>
-          h(FadeCarouselItem, { page: i + 1 }, () => [slide.content]),
-        ),
-      ]),
-      h(FadeCarouselNext, { "aria-label": "Next slide" }, () => [props.next]),
-      (props.indicators ?? true)
-        ? h(
-            FadeCarouselIndicatorGroup,
-            { "aria-label": `Choose a slide in ${props.label}` },
-            () => [
-              props.slides.map((slide, i) =>
-                h(FadeCarouselIndicator, {
-                  page: i + 1,
-                  "aria-label": slide.label,
-                }),
-              ),
-            ],
-          )
-        : null,
+export const FadeCarousel = part<CarouselProps>(
+  "FadeCarousel",
+  {
+    props: [
+      "label",
+      "slides",
+      "page",
+      "defaultPage",
+      "onPageChange",
+      "loop",
+      "playing",
+      "defaultPlaying",
+      "onPlayingChange",
+      "interval",
+      "previous",
+      "next",
+      "indicators",
     ],
-  );
-});
+    booleans: [],
+  },
+  (props) => {
+    const words = useWords();
+    return () =>
+      h(
+        FadeCarouselRoot,
+        {
+          "aria-label": props.label,
+          count: props.slides.length,
+          page: props.page,
+          defaultPage: props.defaultPage,
+          onPageChange: (page) => props.onPageChange?.(page),
+          loop: props.loop,
+          playing: props.playing,
+          defaultPlaying: props.defaultPlaying,
+          onPlayingChange: (playing) => props.onPlayingChange?.(playing),
+          interval: props.interval,
+          class: props.class,
+        },
+        () => [
+          h(FadeCarouselPrevious, { "aria-label": words.previousSlide }, () => [
+            props.previous,
+          ]),
+          h(FadeCarouselSlides, null, () => [
+            props.slides.map((slide, i) =>
+              h(FadeCarouselItem, { page: i + 1 }, () => [slide.content]),
+            ),
+          ]),
+          h(FadeCarouselNext, { "aria-label": words.nextSlide }, () => [
+            props.next,
+          ]),
+          (props.indicators ?? true)
+            ? h(
+                FadeCarouselIndicatorGroup,
+                { "aria-label": words.chooseSlide(props.label) },
+                () => [
+                  props.slides.map((slide, i) =>
+                    h(FadeCarouselIndicator, {
+                      page: i + 1,
+                      "aria-label": slide.label,
+                    }),
+                  ),
+                ],
+              )
+            : null,
+        ],
+      );
+  },
+);

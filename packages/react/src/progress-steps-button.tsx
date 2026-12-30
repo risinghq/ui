@@ -10,6 +10,8 @@ import {
 import "@risinghq/ui/theme/progress-steps-button.css";
 import { useEffect, useRef } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type { ProgressStep };
 
 export type ProgressStepsButtonProps = {
@@ -25,14 +27,16 @@ export type ProgressStepsButtonProps = {
   className?: string;
 };
 
-export function ProgressStepsButton({
-  steps,
-  failedLabel = "Failed",
-  onError,
-  onStep,
-  disabled,
-  className,
-}: ProgressStepsButtonProps) {
+export function ProgressStepsButton(props: ProgressStepsButtonProps) {
+  const words = useWords();
+  const {
+    steps,
+    failedLabel = words.failed,
+    onError,
+    onStep,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = { steps, failedLabel, onError, onStep };
   const work = useRef(now);

@@ -4,10 +4,12 @@
 // A microphone button with a ring of dashes that ripples while it
 // listens. It records nothing itself. Painted by the theme's listen-button.css.
 
-import { component, type Child } from "./component.ts";
-import { h } from "./part.ts";
+import { type Child } from "./component.ts";
+import { h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/listen-button.css";
+
+import { useWords } from "./words.ts";
 
 export type ListenButtonProps = {
   /** Whether it listens now. */
@@ -26,63 +28,69 @@ export type ListenButtonProps = {
 
 const DASHES = Array.from({ length: 8 }, (_, index) => index);
 
-export const ListenButton = component<ListenButtonProps>(
-  (props) => {
-    const label = () => props.label ?? "Listen";
-
-    return h(
-      "button",
-      {
-        type: "button",
-        "data-slot": "listen-button",
-        class: props.class,
-        "aria-label": label(),
-        "aria-pressed": props.listening ? "true" : "false",
-        disabled: props.disabled,
-        onClick: () => props.onListeningChange(!props.listening),
-      },
-      [
-        h(
-          "svg",
-          {
-            "data-slot": "listen-button-ring",
-            viewBox: "-69 -69 138 138",
-            "aria-hidden": "true",
-          },
-          [
-            DASHES.map((index) =>
-              h("path", {
-                pathLength: "45",
-                d: "M0-64.4A64.4 64.4 0 0 1 45.54-45.54",
-                transform: `rotate(${index * 45 + 90})`,
-                style: { "--index": index },
-              }),
-            ),
-          ],
-        ),
-        h("span", { "data-slot": "listen-button-disc" }),
-        h(
-          "span",
-          {
-            "data-slot": "listen-button-icon",
-            "data-of": "rest",
-            "aria-hidden": "true",
-          },
-          [props.icon ? props.icon : h(Microphone)],
-        ),
-        h(
-          "span",
-          {
-            "data-slot": "listen-button-icon",
-            "data-of": "stop",
-            "aria-hidden": "true",
-          },
-          [props.stopIcon ? props.stopIcon : h(Cross)],
-        ),
-      ],
-    );
+export const ListenButton = part<ListenButtonProps>(
+  "ListenButton",
+  {
+    props: ["onListeningChange", "label", "icon", "stopIcon"],
+    booleans: ["listening", "disabled"],
   },
-  ["listening", "disabled"],
+  (props) => {
+    const words = useWords();
+    const label = () => props.label ?? words.listen;
+
+    return () =>
+      h(
+        "button",
+        {
+          type: "button",
+          "data-slot": "listen-button",
+          class: props.class,
+          "aria-label": label(),
+          "aria-pressed": props.listening ? "true" : "false",
+          disabled: props.disabled,
+          onClick: () => props.onListeningChange(!props.listening),
+        },
+        [
+          h(
+            "svg",
+            {
+              "data-slot": "listen-button-ring",
+              viewBox: "-69 -69 138 138",
+              "aria-hidden": "true",
+            },
+            [
+              DASHES.map((index) =>
+                h("path", {
+                  pathLength: "45",
+                  d: "M0-64.4A64.4 64.4 0 0 1 45.54-45.54",
+                  transform: `rotate(${index * 45 + 90})`,
+                  style: { "--index": index },
+                }),
+              ),
+            ],
+          ),
+          h("span", { "data-slot": "listen-button-disc" }),
+          h(
+            "span",
+            {
+              "data-slot": "listen-button-icon",
+              "data-of": "rest",
+              "aria-hidden": "true",
+            },
+            [props.icon ? props.icon : h(Microphone)],
+          ),
+          h(
+            "span",
+            {
+              "data-slot": "listen-button-icon",
+              "data-of": "stop",
+              "aria-hidden": "true",
+            },
+            [props.stopIcon ? props.stopIcon : h(Cross)],
+          ),
+        ],
+      );
+  },
 );
 
 const Microphone = () =>

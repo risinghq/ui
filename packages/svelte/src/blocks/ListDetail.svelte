@@ -6,10 +6,12 @@ A list beside the item it selects; one pane at a time when narrow.
   import { Button } from "../button.ts";
   import { draw } from "../Draw.svelte";
   import { omit, createSignal, createMemo } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ListDetailProps } from "./shared.ts";
 
   const props: ListDetailProps<T> = $props();
 
+  const words = useWords();
   const rest = omit(
     props,
     "class",
@@ -60,11 +62,12 @@ A list beside the item it selects; one pane at a time when narrow.
         data-list-detail-back=""
         variant="ghost"
         size="sm"
-        onClick={() => select(undefined)}>{props.backLabel ?? "Back"}</Button
+        onClick={() => select(undefined)}
+        >{props.backLabel ?? words.back}</Button
       >{@render props.detail(entry)}{:else}<div data-slot="list-detail-empty">
         {#if props.empty != null}{@render draw(
             props.empty,
-          )}{:else}{"Nothing selected"}{/if}
+          )}{:else}{words.nothingSelected}{/if}
       </div>{/if}
   </div>
 </div>

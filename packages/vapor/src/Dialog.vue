@@ -2,6 +2,7 @@
 import "@risinghq/ui/theme/components.css";
 import "@risinghq/ui/theme/overlay.css";
 import { modal, type Modal } from "@risinghq/ui/modal";
+import { useWords } from "@risinghq/ui/vue/words";
 import {
   nextTick,
   onBeforeUnmount,
@@ -37,6 +38,7 @@ defineSlots<{
 const open = defineModel<boolean>("open", { default: false });
 
 const id = useId();
+const words = useWords();
 const element = useTemplateRef<HTMLDialogElement>("element");
 /** Also while it is on its way out. */
 const isOnPage = ref(open.value);
@@ -99,6 +101,6 @@ onBeforeUnmount(drop);
     <footer v-if="$slots.actions" data-slot="overlay-actions">
       <slot name="actions" />
     </footer>
-    <button type="button" data-slot="dialog-close" aria-label="Close" />
+    <button type="button" data-slot="dialog-close" :aria-label="words.close" />
   </dialog>
 </template>

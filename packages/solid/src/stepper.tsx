@@ -27,6 +27,7 @@ import {
 } from "solid-js";
 
 import { Check } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type Step = {
   value: string;
@@ -53,6 +54,7 @@ export type StepperProps = Own &
   Omit<ComponentProps<typeof StepperRoot>, keyof Own | "children">;
 
 export function Stepper(props: StepperProps) {
+  const words = useWords();
   const rest = omit(
     props,
     "steps",
@@ -89,7 +91,7 @@ export function Stepper(props: StepperProps) {
 
   const nextButton = () => (
     <StepperNext data-variant="primary">
-      {props.labels?.next ?? "Next"}
+      {props.labels?.next ?? words.next}
     </StepperNext>
   );
 
@@ -137,7 +139,9 @@ export function Stepper(props: StepperProps) {
         )}
       </For>
       <div data-slot="stepper-actions">
-        <StepperPrevious>{props.labels?.previous ?? "Back"}</StepperPrevious>
+        <StepperPrevious>
+          {props.labels?.previous ?? words.back}
+        </StepperPrevious>
         <Show when={last()} fallback={nextButton()}>
           {props.finish ?? nextButton()}
         </Show>

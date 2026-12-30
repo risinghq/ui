@@ -18,6 +18,7 @@ import {
 import { Shimmer, Swap, SwapItem } from "./feedback.tsx";
 import { ArrowUp, Check, Chevron, Close, SmilePlus, Stop } from "./icons.tsx";
 import { NumberRoll } from "./motifs.tsx";
+import { useWords } from "./words.tsx";
 
 export type ChatProps = {
   /** Names the conversation for assistive tech. */
@@ -73,10 +74,9 @@ export type TypingIndicatorProps = {
 };
 
 /** Three dots that pulse while the other side writes. */
-export function TypingIndicator({
-  label = "Typing",
-  className,
-}: TypingIndicatorProps) {
+export function TypingIndicator(props: TypingIndicatorProps) {
+  const words = useWords();
+  const { label = words.typing, className } = props;
   return (
     <span data-slot="typing" role="status" className={className}>
       <span data-slot="visually-hidden">{label}</span>
@@ -104,13 +104,15 @@ export type ReasoningProps = {
 };
 
 /** An agent's reasoning, folded under a one-line summary. */
-export function Reasoning({
-  busy,
-  label,
-  busyLabel = "Thinking…",
-  className,
-  children,
-}: ReasoningProps) {
+export function Reasoning(props: ReasoningProps) {
+  const words = useWords();
+  const {
+    busy,
+    label,
+    busyLabel = words.thinking,
+    className,
+    children,
+  } = props;
   return (
     <details data-slot="reasoning" className={className}>
       <summary data-slot="reasoning-summary">
@@ -176,20 +178,22 @@ export type ComposerProps = {
  * A field that grows with its text and sends on Enter; Shift+Enter starts a
  * new line, and Enter that ends an input method's composition does not send.
  */
-export function Composer({
-  value,
-  onValueChange,
-  onSend,
-  onStop,
-  busy = false,
-  label,
-  placeholder,
-  sendLabel = "Send",
-  stopLabel = "Stop",
-  disabled,
-  className,
-  children,
-}: ComposerProps) {
+export function Composer(props: ComposerProps) {
+  const words = useWords();
+  const {
+    value,
+    onValueChange,
+    onSend,
+    onStop,
+    busy = false,
+    label,
+    placeholder,
+    sendLabel = words.send,
+    stopLabel = words.stop,
+    disabled,
+    className,
+    children,
+  } = props;
   const empty = value.trim() === "";
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -264,13 +268,15 @@ export type ReactionsProps = {
  * Reaction chips with rolling counts, and a picker whose options pop in one
  * after another. Chips enter, leave and slide as the reactions change.
  */
-export function Reactions({
-  reactions,
-  options,
-  onToggle,
-  addLabel = "Add reaction",
-  className,
-}: ReactionsProps) {
+export function Reactions(props: ReactionsProps) {
+  const words = useWords();
+  const {
+    reactions,
+    options,
+    onToggle,
+    addLabel = words.addReaction,
+    className,
+  } = props;
   const [open, setOpen] = useState(false);
   const attach = useCallback(
     (el: HTMLElement | null) => (el ? listMotion(el) : undefined),

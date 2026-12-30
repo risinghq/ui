@@ -7,6 +7,8 @@ import { stepNav } from "@risinghq/ui/step-nav";
 import "@risinghq/ui/theme/step-nav.css";
 import { useEffect, useRef } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type StepNavProps = {
   /** How many steps there are. */
   count: number;
@@ -32,20 +34,20 @@ export type StepNavProps = {
 const LEFT = "M14.5 5 8 12l6.5 7";
 const RIGHT = "M9.5 5 16 12l-6.5 7";
 
-const stepOf = (step: number, count: number) => `Step ${step} of ${count}`;
-
-export function StepNav({
-  count,
-  step,
-  onStepChange,
-  onFinish,
-  startLabel = "Start",
-  nextLabel = "Next",
-  finishLabel = "Finish",
-  backLabel = "Back",
-  stepLabel = stepOf,
-  className,
-}: StepNavProps) {
+export function StepNav(props: StepNavProps) {
+  const words = useWords();
+  const {
+    count,
+    step,
+    onStepChange,
+    onFinish,
+    startLabel = words.start,
+    nextLabel = words.next,
+    finishLabel = words.finish,
+    backLabel = words.back,
+    stepLabel = words.step,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   useEffect(() => stepNav(root.current!), []);
   const isLast = step === count - 1;

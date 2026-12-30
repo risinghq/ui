@@ -6,15 +6,17 @@ They show under 48rem only.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { omit } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { Attrs } from "./shared.ts";
 
   const props: Attrs<HTMLElement> = $props();
 
+  const words = useWords();
   const rest = omit(props, "class");
 </script>
 
 <nav
-  aria-label="Tabs"
+  aria-label={words.tabs}
   {...omit(rest, "children")}
   class={["ui-app-tabbar", props.class]}
 >

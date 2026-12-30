@@ -7,6 +7,8 @@ import { coverSecret, secretField } from "@risinghq/ui/secret-field";
 import "@risinghq/ui/theme/secret-field.css";
 import { useEffect, useRef } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type SecretFieldProps = {
   /** Names the secret, such as "Card number". */
   label: string;
@@ -32,18 +34,20 @@ export type SecretFieldProps = {
   className?: string;
 };
 
-export function SecretField({
-  label,
-  value,
-  covered = coverSecret(value),
-  hideAfter = 4000,
-  showLabel = "Show",
-  copyLabel = "Copy",
-  copiedLabel = "Copied",
-  failedLabel = "Not copied",
-  hiddenLabel = "Hidden",
-  className,
-}: SecretFieldProps) {
+export function SecretField(props: SecretFieldProps) {
+  const words = useWords();
+  const {
+    label,
+    value,
+    covered = coverSecret(value),
+    hideAfter = 4000,
+    showLabel = words.show,
+    copyLabel = words.copy,
+    copiedLabel = words.copied,
+    failedLabel = words.notCopied,
+    hiddenLabel = words.hidden,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = {
     value,

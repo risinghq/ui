@@ -7,6 +7,8 @@ import { labelParts, progressButton } from "@risinghq/ui/progress-button";
 import "@risinghq/ui/theme/progress-button.css";
 import { useEffect, useRef, type CSSProperties } from "react";
 
+import { useWords } from "./words.tsx";
+
 export type ProgressButtonProps = {
   /** What the button does, such as "Update". */
   label: string;
@@ -31,18 +33,20 @@ export type ProgressButtonProps = {
   className?: string;
 };
 
-export function ProgressButton({
-  label,
-  busyLabel,
-  doneLabel = "Done",
-  failedLabel = "Failed",
-  action,
-  onError,
-  indeterminate,
-  align,
-  disabled,
-  className,
-}: ProgressButtonProps) {
+export function ProgressButton(props: ProgressButtonProps) {
+  const words = useWords();
+  const {
+    label,
+    busyLabel,
+    doneLabel = words.done,
+    failedLabel = words.failed,
+    action,
+    onError,
+    indeterminate,
+    align,
+    disabled,
+    className,
+  } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = {
     action,

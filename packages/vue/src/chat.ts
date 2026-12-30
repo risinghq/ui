@@ -16,6 +16,7 @@ import { Shimmer, Swap, SwapItem } from "./feedback.ts";
 import { ArrowUp, Check, Chevron, Close, SmilePlus, Stop } from "./icons.ts";
 import { NumberRoll } from "./motifs.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
+import { useWords } from "./words.ts";
 
 export type ChatProps = {
   /** Names the conversation for assistive tech. */
@@ -74,18 +75,22 @@ export type TypingIndicatorProps = {
 };
 
 /** Three dots that pulse while the other side writes. */
-export const TypingIndicator = component<TypingIndicatorProps>((props) => {
-  return h(
-    "span",
-    { "data-slot": "typing", role: "status", class: props.class },
-    [
-      h("span", { "data-slot": "visually-hidden" }, [props.label ?? "Typing"]),
-      [0, 1, 2].map((i) =>
-        h("span", { "data-slot": "typing-dot", style: { "--i": i } }),
-      ),
-    ],
-  );
-});
+export const TypingIndicator = part<TypingIndicatorProps>(
+  "TypingIndicator",
+  { props: ["label"], booleans: [] },
+  (props) => {
+    const words = useWords();
+    return () =>
+      h("span", { "data-slot": "typing", role: "status", class: props.class }, [
+        h("span", { "data-slot": "visually-hidden" }, [
+          props.label ?? words.typing,
+        ]),
+        [0, 1, 2].map((i) =>
+          h("span", { "data-slot": "typing-dot", style: { "--i": i } }),
+        ),
+      ]);
+  },
+);
 
 export type ReasoningProps = {
   /** True while the agent thinks: the summary shimmers. */
@@ -100,19 +105,22 @@ export type ReasoningProps = {
 };
 
 /** An agent's reasoning, folded under a one-line summary. */
-export const Reasoning = component<ReasoningProps>(
+export const Reasoning = part<ReasoningProps>(
+  "Reasoning",
+  { props: ["label", "busyLabel"], booleans: ["busy"] },
   (props, { slots }) => {
-    return h("details", { "data-slot": "reasoning", class: props.class }, [
-      h("summary", { "data-slot": "reasoning-summary" }, [
-        props.busy
-          ? h(Shimmer, null, () => [props.busyLabel ?? "Thinking…"])
-          : props.label,
-        h("span", { "data-slot": "chat-chevron" }, [h(Chevron)]),
-      ]),
-      h("div", { "data-slot": "reasoning-body" }, [slots.default?.()]),
-    ]);
+    const words = useWords();
+    return () =>
+      h("details", { "data-slot": "reasoning", class: props.class }, [
+        h("summary", { "data-slot": "reasoning-summary" }, [
+          props.busy
+            ? h(Shimmer, null, () => [props.busyLabel ?? words.thinking])
+            : props.label,
+          h("span", { "data-slot": "chat-chevron" }, [h(Chevron)]),
+        ]),
+        h("div", { "data-slot": "reasoning-body" }, [slots.default?.()]),
+      ]);
   },
-  ["busy"],
 );
 
 export type ToolCallProps = {
@@ -187,6 +195,7 @@ export const Composer = part<ComposerProps>(
     booleans: ["busy", "disabled"],
   },
   (props, { slots }) => {
+    const words = useWords();
     const empty = () => props.value.trim() === "";
     const submit = (event: SubmitEvent) => {
       event.preventDefault();
@@ -226,8 +235,8 @@ export const Composer = part<ComposerProps>(
                 "data-slot": "composer-send",
                 type: "submit",
                 "aria-label": props.busy
-                  ? (props.stopLabel ?? "Stop")
-                  : (props.sendLabel ?? "Send"),
+                  ? (props.stopLabel ?? words.stop)
+                  : (props.sendLabel ?? words.send),
                 disabled: props.disabled || (!props.busy && empty()),
               },
               [
@@ -271,6 +280,7 @@ export const Reactions = part<ReactionsProps>(
   "Reactions",
   { props: ["reactions", "options", "onToggle", "addLabel"], booleans: [] },
   (props) => {
+    const words = useWords();
     const [el, setEl] = createSignal<HTMLElement>();
     const [open, setOpen] = createSignal(false);
     createEffect(el, (node) => (node ? listMotion(node) : undefined));
@@ -318,7 +328,7 @@ export const Reactions = part<ReactionsProps>(
               PopoverTrigger,
               {
                 "data-bare": "",
-                "aria-label": props.addLabel ?? "Add reaction",
+                "aria-label": props.addLabel ?? words.addReaction,
               },
               () => [h(SmilePlus)],
             ),

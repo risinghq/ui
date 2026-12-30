@@ -8,6 +8,8 @@ import "@risinghq/ui/theme/progress-cancel-button.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type ProgressCancelButtonProps = {
   label: string;
   /** While the work runs, such as "Updating". Defaults to "Working". */
@@ -44,13 +46,14 @@ export type ProgressCancelButtonProps = {
 export function ProgressCancelButton(
   props: ProgressCancelButtonProps,
 ): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     label: props.label,
-    busyLabel: props.busyLabel ?? "Working",
-    doneLabel: props.doneLabel ?? "Done",
-    cancelledLabel: props.cancelledLabel ?? "Cancelled",
-    failedLabel: props.failedLabel ?? "Failed",
+    busyLabel: props.busyLabel ?? words.working,
+    doneLabel: props.doneLabel ?? words.done,
+    cancelledLabel: props.cancelledLabel ?? words.cancelled,
+    failedLabel: props.failedLabel ?? words.failed,
     action: props.action,
     onCancel: props.onCancel,
     onError: props.onError,
@@ -59,7 +62,7 @@ export function ProgressCancelButton(
   createEffect(root, (el) => (el ? progressCancelButton(el, work) : undefined));
   const busyLabel = () => work().busyLabel;
   const doneLabel = () => work().doneLabel;
-  const cancelLabel = () => props.cancelLabel ?? "Cancel";
+  const cancelLabel = () => props.cancelLabel ?? words.cancel;
 
   return (
     <span data-slot="progress-cancel-button" class={props.class} ref={setRoot}>

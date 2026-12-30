@@ -1,0 +1,73 @@
+---
+lead: own
+---
+
+import Live from "../src/shell/Live.astro";
+import Switch from "../src/solid/demos/languages/switch.tsx";
+
+<div class="ui-lead">
+  Some parts say words you never wrote: a dialog's "Close", a table's "1–10 of
+  12", the name of a button that shows only an icon. They are in English until
+  you set them, once, around the app.
+</div>
+
+<Live name="languages/switch">
+  <Switch client:load />
+</Live>
+
+## Set the language
+
+Wrap the app in `WordsProvider`. Spanish comes with the kit:
+
+```tsx
+import { WordsProvider } from "@risinghq/ui/solid/words";
+import { SPANISH } from "@risinghq/ui/words/es";
+
+<WordsProvider words={SPANISH}>
+  <App />
+</WordsProvider>;
+```
+
+Set `lang` on `<html>` too. Dates, numbers and month names follow it, and a
+screen reader picks its voice by it.
+
+## Another language, or other words
+
+A list holds every word the parts say. Those with a number or a name in them are
+functions, so each language can order and pluralise as it needs. Type yours as
+`Words` and TypeScript names the ones you left out:
+
+```ts
+import type { Words } from "@risinghq/ui/words";
+
+export const PORTUGUESE: Words = {
+  close: "Fechar",
+  selected: (count) =>
+    count === 1 ? "1 selecionado" : `${count} selecionados`,
+  // …
+};
+```
+
+To change a few words, pass only those. The rest come from the provider around
+this one, or are in English:
+
+```tsx
+<WordsProvider words={{ noResults: "No customer has that name" }}>
+  <CustomerSearch />
+</WordsProvider>
+```
+
+A label you give a part wins over the list. The canvas, flow, board, lanes and
+run card take their words from their own `labels` instead.
+
+## In your own parts
+
+`useWords` returns the list in force, so a part you build says the same words as
+the kit's. Read each word where you draw it, and it follows a change of
+language:
+
+```tsx
+const words = useWords();
+
+<button aria-label={words.close} />;
+```

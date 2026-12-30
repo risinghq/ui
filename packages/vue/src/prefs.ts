@@ -19,6 +19,7 @@ import { h, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 
 import { stateful } from "./component.ts";
 import { Select } from "./select.ts";
+import { useWords } from "./words.ts";
 
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -42,7 +43,7 @@ function usePref<T>(read: () => T, fallback: T): Ref<T> {
 /** A select over one pref's values. */
 function prefSelect<T extends string>(
   name: string,
-  label: string,
+  label: "theme" | "sizeContext",
   cls: string,
   values: readonly T[],
   read: () => T,
@@ -50,11 +51,12 @@ function prefSelect<T extends string>(
   fallback: T,
 ) {
   return stateful<Record<string, never>>(name, () => {
+    const words = useWords();
     const current = usePref(read, fallback);
     return () =>
       h(Select, {
         class: cls,
-        "aria-label": label,
+        "aria-label": words[label],
         options: values.map((v) => ({ value: v, label: capital(v) })),
         value: current.value,
         onValueChange: (value: string | null) => {
@@ -67,7 +69,7 @@ function prefSelect<T extends string>(
 
 export const ThemeSelect = prefSelect(
   "ThemeSelect",
-  "Theme",
+  "theme",
   "prefs-select",
   THEMES,
   getTheme,
@@ -77,7 +79,7 @@ export const ThemeSelect = prefSelect(
 
 export const ContextSelect = prefSelect(
   "ContextSelect",
-  "Size context",
+  "sizeContext",
   "prefs-select prefs-context",
   CONTEXTS,
   getContext,
@@ -90,6 +92,7 @@ export const ContextSelect = prefSelect(
 export const MotionToggle = stateful<{ label?: string }>(
   "MotionToggle",
   (props) => {
+    const words = useWords();
     const paused = usePref(motionPaused, false);
     return () =>
       h(
@@ -100,7 +103,7 @@ export const MotionToggle = stateful<{ label?: string }>(
           "data-size": "sm",
           "data-motion-toggle": "",
           type: "button",
-          "aria-label": props().label ?? "Pause motion",
+          "aria-label": props().label ?? words.pauseMotion,
           "aria-pressed": paused.value ? "true" : "false",
           onClick: () => pauseMotion(!paused.value),
         },
@@ -137,7 +140,7 @@ export const SchemeToggle = stateful<{ label?: string }>(
         "data-size": "sm",
         "data-scheme-toggle": "",
         type: "button",
-        "aria-label": props().label ?? "Toggle colour scheme",
+        "aria-label": props().label ?? useWords().toggleScheme,
         onClick: (event: MouseEvent) =>
           toggleScheme(centreOf(event.currentTarget as Element)),
       },

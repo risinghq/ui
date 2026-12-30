@@ -13,6 +13,7 @@ import {
   FadeCarouselRoot,
   FadeCarouselSlides,
 } from "./fade/parts.tsx";
+import { useWords } from "./words.tsx";
 
 export {
   FadeCarouselIndicator,
@@ -34,9 +35,10 @@ export function FadeCarousel({
   indicators = true,
   ...options
 }: CarouselProps) {
+  const words = useWords();
   return (
     <FadeCarouselRoot aria-label={label} count={slides.length} {...options}>
-      <FadeCarouselPrevious aria-label="Previous slide">
+      <FadeCarouselPrevious aria-label={words.previousSlide}>
         {previous}
       </FadeCarouselPrevious>
       <FadeCarouselSlides>
@@ -46,9 +48,9 @@ export function FadeCarousel({
           </FadeCarouselItem>
         ))}
       </FadeCarouselSlides>
-      <FadeCarouselNext aria-label="Next slide">{next}</FadeCarouselNext>
+      <FadeCarouselNext aria-label={words.nextSlide}>{next}</FadeCarouselNext>
       {indicators && (
-        <FadeCarouselIndicatorGroup aria-label={`Choose a slide in ${label}`}>
+        <FadeCarouselIndicatorGroup aria-label={words.chooseSlide(label)}>
           {slides.map((slide, i) => (
             <FadeCarouselIndicator
               key={slide.label}

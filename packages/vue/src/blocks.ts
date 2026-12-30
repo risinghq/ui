@@ -37,6 +37,7 @@ import {
   Media,
   Pair,
 } from "./section.ts";
+import { useWords } from "./words.ts";
 
 type Titled = {
   title: Child;
@@ -86,7 +87,7 @@ export const SettingsPage = component<SettingsPageProps>(
       nav?.length
         ? h(
             "nav",
-            { "data-slot": "settings-nav", "aria-label": "Settings" },
+            { "data-slot": "settings-nav", "aria-label": useWords().settings },
             nav.map((link) =>
               h("a", { key: link.href, href: link.href }, [link.label]),
             ),
@@ -182,9 +183,10 @@ const ListDetailBase = defineComponent({
     selected: String,
     onSelect: Function as PropType<(key: string | undefined) => void>,
     empty: null as unknown as PropType<Child>,
-    backLabel: { type: String, default: "Back" },
+    backLabel: String,
   },
   setup(props, { attrs, slots }) {
+    const words = useWords();
     const selected = ref(props.selected);
     watch(
       () => props.selected,
@@ -222,7 +224,7 @@ const ListDetailBase = defineComponent({
     const pane = (current: Item) => {
       if (current === undefined)
         return h("div", { "data-slot": "list-detail-empty" }, [
-          props.empty ?? slots.empty?.() ?? "Nothing selected",
+          props.empty ?? slots.empty?.() ?? words.nothingSelected,
         ]);
 
       const detail = props.detail ?? slots.detail;
@@ -235,7 +237,7 @@ const ListDetailBase = defineComponent({
             size: "sm",
             onClick: () => select(undefined),
           },
-          () => props.backLabel,
+          () => props.backLabel ?? words.back,
         ),
         detail?.(current),
       ];

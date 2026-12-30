@@ -16,6 +16,7 @@ import {
   FadeCarouselRoot,
   FadeCarouselSlides,
 } from "./fade/parts.tsx";
+import { useWords } from "./words.tsx";
 
 export {
   FadeCarouselIndicator,
@@ -30,6 +31,7 @@ export type { FadeCarouselOptions } from "./fade/parts.tsx";
 
 /** Takes the props of Carousel, and fades where that one slides. */
 export function FadeCarousel(props: CarouselProps): JSX.Element {
+  const words = useWords();
   return (
     <FadeCarouselRoot
       aria-label={props.label}
@@ -44,7 +46,7 @@ export function FadeCarousel(props: CarouselProps): JSX.Element {
       interval={props.interval}
       class={props.class}
     >
-      <FadeCarouselPrevious aria-label="Previous slide">
+      <FadeCarouselPrevious aria-label={words.previousSlide}>
         {props.previous}
       </FadeCarouselPrevious>
       <FadeCarouselSlides>
@@ -54,11 +56,11 @@ export function FadeCarousel(props: CarouselProps): JSX.Element {
           )}
         </For>
       </FadeCarouselSlides>
-      <FadeCarouselNext aria-label="Next slide">{props.next}</FadeCarouselNext>
+      <FadeCarouselNext aria-label={words.nextSlide}>
+        {props.next}
+      </FadeCarouselNext>
       <Show when={props.indicators ?? true}>
-        <FadeCarouselIndicatorGroup
-          aria-label={`Choose a slide in ${props.label}`}
-        >
+        <FadeCarouselIndicatorGroup aria-label={words.chooseSlide(props.label)}>
           <For each={props.slides}>
             {(slide, i) => (
               <FadeCarouselIndicator page={i() + 1} aria-label={slide.label} />

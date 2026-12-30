@@ -23,6 +23,7 @@ import { createSignal, For } from "solid-js";
 
 import { FormField, type FrameProps } from "./field.tsx";
 import { Check } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type ComboboxProps = FrameProps & {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
@@ -82,6 +83,7 @@ function Row(props: { entry: Entry }) {
 }
 
 export function Combobox(props: ComboboxProps) {
+  const words = useWords();
   const [group, setGroup] = createSignal<HTMLElement>();
   return (
     <FormField {...props}>
@@ -98,10 +100,10 @@ export function Combobox(props: ComboboxProps) {
             placeholder={props.placeholder}
             aria-label={props["aria-label"]}
           />
-          <ComboboxTrigger aria-label="Show options" />
+          <ComboboxTrigger aria-label={words.showOptions} />
         </div>
         <ComboboxContent anchor={group()}>
-          <ComboboxEmpty>{props.empty ?? "No option matches."}</ComboboxEmpty>
+          <ComboboxEmpty>{props.empty ?? words.noOption}</ComboboxEmpty>
           <ComboboxList>
             <For each={props.options}>{(entry) => <Row entry={entry} />}</For>
           </ComboboxList>

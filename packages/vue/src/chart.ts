@@ -28,6 +28,7 @@ export type {
   Series,
   Values,
 } from "@risinghq/ui/chart";
+import { useWords } from "./words.ts";
 
 /** A fraction as a custom property value, short enough to read in markup. */
 const f = (n: number) => String(Math.round(n * 1e4) / 1e4);
@@ -86,6 +87,7 @@ const Chart = part<LineChartProps & { kind: "line" | "bar" }>(
     booleans: ["area"],
   },
   (props) => {
+    const words = useWords();
     const rest = () => omit(props, ...OWN);
     const line = createMemo(() =>
       props.kind === "line" ? lineChart(props) : undefined,
@@ -101,7 +103,8 @@ const Chart = part<LineChartProps & { kind: "line" | "bar" }>(
       );
     const ends = () => (line()?.lines ?? []).filter((l) => l.end);
     const name = () =>
-      props.label ?? (typeof props.title === "string" ? props.title : "Chart");
+      props.label ??
+      (typeof props.title === "string" ? props.title : words.chart);
 
     const [active, setActive] = createSignal<number>();
     const read = createMemo(() => {

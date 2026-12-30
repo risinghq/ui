@@ -5,9 +5,9 @@ import type { ComponentProps } from "svelte";
 import type { Without } from "../content.ts";
 import type { FrameProps } from "../field.ts";
 
-/** Names a screen reader speaks. Pass them on a page that is not in English. */
+/** Names a screen reader speaks, in place of the WordsProvider's. */
 export type DateLabels = {
-  /** The calendar button. "Choose date" by default. */
+  /** The calendar button. */
   open?: string;
   previous?: string;
   next?: string;
@@ -58,7 +58,7 @@ export type DateRangeFieldProps = SharedProps & {
   labels?: DateLabels & {
     /** The first input. The field's label by default. */
     start?: string;
-    /** The second input. "End date" by default. */
+    /** The second input. */
     end?: string;
   };
 };

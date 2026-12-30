@@ -8,6 +8,7 @@ new line, and Enter that ends an input method's composition does not send.
   import { Swap, SwapItem } from "../feedback.ts";
   import { ArrowUp, Stop } from "../icons.ts";
   import { withBound } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { ComposerProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/chat.css";
@@ -25,6 +26,7 @@ new line, and Enter that ends an input method's composition does not send.
     },
   });
 
+  const words = useWords();
   const empty = () => partProps.value.trim() === "";
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
@@ -55,8 +57,8 @@ new line, and Enter that ends an input method's composition does not send.
       data-slot="composer-send"
       type="submit"
       aria-label={partProps.busy
-        ? (partProps.stopLabel ?? "Stop")
-        : (partProps.sendLabel ?? "Send")}
+        ? (partProps.stopLabel ?? words.stop)
+        : (partProps.sendLabel ?? words.send)}
       disabled={partProps.disabled || (!partProps.busy && empty())}
       ><Swap value={partProps.busy ? "stop" : "send"}
         ><SwapItem value="send"><ArrowUp></ArrowUp></SwapItem><SwapItem

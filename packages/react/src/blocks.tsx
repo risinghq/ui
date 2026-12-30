@@ -26,6 +26,7 @@ import {
   Media,
   Pair,
 } from "./section.tsx";
+import { useWords } from "./words.tsx";
 
 type Titled = {
   title: ReactNode;
@@ -88,11 +89,12 @@ export function SettingsPage({
   children,
   ...rest
 }: SettingsPageProps) {
+  const words = useWords();
   return (
     <div {...rest} data-slot="settings" className={className}>
       <PageHeader title={title} description={description} />
       {nav?.length ? (
-        <nav data-slot="settings-nav" aria-label="Settings">
+        <nav data-slot="settings-nav" aria-label={words.settings}>
           {nav.map((link) => (
             <a key={link.href} href={link.href}>
               {link.label}
@@ -192,19 +194,21 @@ export type ListDetailProps<T> = Omit<ComponentProps<"div">, "children"> & {
 };
 
 /** A list beside the item it selects; one pane at a time when narrow. */
-export function ListDetail<T>({
-  className,
-  items,
-  itemKey,
-  label,
-  meta,
-  detail,
-  selected: selectedProp,
-  onSelect,
-  empty = "Nothing selected",
-  backLabel = "Back",
-  ...rest
-}: ListDetailProps<T>) {
+export function ListDetail<T>(props: ListDetailProps<T>) {
+  const words = useWords();
+  const {
+    className,
+    items,
+    itemKey,
+    label,
+    meta,
+    detail,
+    selected: selectedProp,
+    onSelect,
+    empty = words.nothingSelected,
+    backLabel = words.back,
+    ...rest
+  } = props;
   const [selected, setSelected] = useState(selectedProp);
   const [seed, setSeed] = useState(selectedProp);
   if (seed !== selectedProp) {

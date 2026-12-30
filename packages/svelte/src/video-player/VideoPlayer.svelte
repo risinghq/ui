@@ -7,6 +7,7 @@ A spoken video with its captions and controls on the picture.
   import { videoPlayer } from "@risinghq/ui/video-player";
 
   import { createSignal, createEffect, css, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Icon from "./Icon.svelte";
   import type { VideoPlayerProps } from "./shared.ts";
   import Speaker from "./Speaker.svelte";
@@ -16,6 +17,7 @@ A spoken video with its captions and controls on the picture.
 
   const props: VideoPlayerProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   createEffect(root, (el) => (el ? videoPlayer(el) : undefined));
 </script>
@@ -42,7 +44,7 @@ A spoken video with its captions and controls on the picture.
   ><button
     type="button"
     data-slot="video-start"
-    aria-label={`Play ${props.title}`}
+    aria-label={words.play(props.title)}
     ><Icon><Triangle></Triangle></Icon></button
   ><span data-slot="video-wait"></span>{#if props.captions}<div
       data-slot="video-caption"
@@ -57,7 +59,7 @@ A spoken video with its captions and controls on the picture.
         max={props.seconds}
         step="0.1"
         value="0"
-        aria-label={`Seek ${props.title}`}
+        aria-label={words.seek(props.title)}
       /><span data-slot="video-hover" aria-hidden="true"></span>
     </div>
     <div data-slot="video-bar">
@@ -65,7 +67,7 @@ A spoken video with its captions and controls on the picture.
         type="button"
         data-slot="video-play"
         aria-pressed="false"
-        aria-label={`Play ${props.title}`}
+        aria-label={words.play(props.title)}
         ><Icon state="off"><Triangle></Triangle></Icon><Icon state="on"
           ><path
             d="M7 5h3v14H7zM14 5h3v14h-3z"
@@ -77,7 +79,7 @@ A spoken video with its captions and controls on the picture.
         type="button"
         data-slot="video-mute"
         aria-pressed="false"
-        aria-label="Mute"
+        aria-label={words.mute}
         ><Icon state="off"
           ><Speaker></Speaker><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"
           ></path></Icon
@@ -91,18 +93,21 @@ A spoken video with its captions and controls on the picture.
         max="1"
         step="0.05"
         value="1"
-        aria-label="Volume"
+        aria-label={words.volume}
       /><span data-slot="video-clock"
         ><span data-slot="video-time">0:00</span>{" / "}<span
           data-slot="video-length">{clock(props.seconds)}</span
         ></span
-      ><button type="button" data-slot="video-speed" aria-label="Speed 1×"
-        >1×</button
+      ><button
+        type="button"
+        data-slot="video-speed"
+        aria-label={`${words.speed} 1×`}
+        data-label={words.speed}>1×</button
       >{#if props.captions}<button
           type="button"
           data-slot="video-captions"
           aria-pressed="true"
-          aria-label="Captions"
+          aria-label={words.captions}
           ><Icon state="off"
             ><path d="M3 5h18v14H3zM7 14h4M14 14h3M3 3l18 18"></path></Icon
           ><Icon state="on"><path d="M3 5h18v14H3zM7 14h4M14 14h3"></path></Icon
@@ -111,7 +116,7 @@ A spoken video with its captions and controls on the picture.
         type="button"
         data-slot="video-fullscreen"
         aria-pressed="false"
-        aria-label="Full screen"
+        aria-label={words.fullScreen}
         ><Icon state="off"
           ><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path></Icon
         ><Icon state="on"
@@ -121,7 +126,7 @@ A spoken video with its captions and controls on the picture.
     </div>
   </div>
   <div data-slot="video-problem" role="alert">
-    <p>The video did not load.</p>
-    <button type="button" data-slot="video-retry">Try again</button>
+    <p>{words.videoFailed}</p>
+    <button type="button" data-slot="video-retry">{words.retry}</button>
   </div>
 </div>

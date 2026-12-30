@@ -17,6 +17,8 @@ import {
 
 import "@risinghq/ui/theme/done-button.css";
 
+import { useWords } from "./words.ts";
+
 export type DoneButtonProps = {
   done?: boolean;
   /** What it is at the start. Defaults to false. */
@@ -41,11 +43,12 @@ export const DoneButton = part<DoneButtonProps>(
     booleans: ["done", "defaultDone", "disabled"],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const [own, setOwn] = createSignal((() => props.defaultDone ?? false)());
-    const label = () => props.label ?? "Mark as done";
-    const doneLabel = () => props.doneLabel ?? "Done";
-    const undoLabel = () => props.undoLabel ?? "Undo";
+    const label = () => props.label ?? words.markDone;
+    const doneLabel = () => props.doneLabel ?? words.done;
+    const undoLabel = () => props.undoLabel ?? words.undo;
     const work = createMemo(() => ({
       isDone: props.done ?? own(),
       onChange: (isDone: boolean) => {
@@ -53,7 +56,7 @@ export const DoneButton = part<DoneButtonProps>(
         props.onDoneChange?.(isDone);
       },
       doneLabel: doneLabel(),
-      undoneLabel: props.undoneLabel ?? "Not done",
+      undoneLabel: props.undoneLabel ?? words.notDone,
     }));
     let control: DoneButtonControl | undefined;
     createEffect(root, (el) => {

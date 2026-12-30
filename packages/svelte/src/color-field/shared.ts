@@ -5,9 +5,9 @@ import type { ComponentProps } from "svelte";
 import type { Without } from "../content.ts";
 import type { FrameProps } from "../field.ts";
 
-/** Names a screen reader speaks. Pass them on a page that is not in English. */
+/** Names a screen reader speaks. In place of the WordsProvider's. */
 export type ColorLabels = {
-  /** The button that opens the panel. "Choose color" by default. */
+  /** The button that opens the panel. */
   open?: string;
   eyeDropper?: string;
   swatches?: string;

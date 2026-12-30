@@ -9,6 +9,7 @@ import { For, Show, createSignal, omit } from "solid-js";
 import { Close } from "./icons.tsx";
 import { SectionHeader } from "./layout.tsx";
 import { Select } from "./select.tsx";
+import { useWords } from "./words.tsx";
 
 /** true is included, false is not, and text is included with that limit. */
 export type ComparisonCell = boolean | JSX.Element;
@@ -47,6 +48,7 @@ const cellsOf = (row: ComparisonRow, count: number): ComparisonCell[] =>
 
 /** Plans in columns and features in rows, grouped under headings. */
 export function Comparison(props: ComparisonProps) {
+  const words = useWords();
   const rest = omit(
     props,
     "class",
@@ -61,7 +63,7 @@ export function Comparison(props: ComparisonProps) {
   );
   const [picked, setPicked] = createSignal(0);
   const shown = (i: number) => (i === picked() ? "" : undefined);
-  const label = () => props.label ?? "Features";
+  const label = () => props.label ?? words.features;
 
   const cell = (value: ComparisonCell) => {
     if (value === false)
@@ -69,14 +71,16 @@ export function Comparison(props: ComparisonProps) {
         <span data-slot="comparison-no">
           <Close />
           <span class="ui-visually-hidden">
-            {props.excluded ?? "Not included"}
+            {props.excluded ?? words.notIncluded}
           </span>
         </span>
       );
     return (
       <span data-slot="comparison-yes">
         {value === true ? (
-          <span class="ui-visually-hidden">{props.included ?? "Included"}</span>
+          <span class="ui-visually-hidden">
+            {props.included ?? words.included}
+          </span>
         ) : (
           <span>{value}</span>
         )}
@@ -97,7 +101,7 @@ export function Comparison(props: ComparisonProps) {
                 <span data-slot="comparison-label">{label()}</span>
                 <div data-slot="comparison-pick">
                   <Select
-                    aria-label={props.pick ?? "Plan"}
+                    aria-label={props.pick ?? words.plan}
                     options={props.plans}
                     value={props.plans[picked()]}
                     onValueChange={(v) =>

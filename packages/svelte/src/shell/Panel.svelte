@@ -2,10 +2,12 @@
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { omit, onSettled } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { PanelProps } from "./shared.ts";
 
   const props: PanelProps = $props();
 
+  const words = useWords();
   const rest = omit(props, "class", "children", "onClose", "foldable");
   onSettled(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -21,10 +23,10 @@
   role="separator"
   tabindex="0"
   aria-orientation="vertical"
-  aria-label="Resize panel"
+  aria-label={words.resizePanel}
 ></div>
 <aside
-  aria-label="Details"
+  aria-label={words.details}
   {...rest}
   class={["ui-app-panel", props.class]}
   data-foldable={props.foldable ? "" : undefined}
@@ -36,7 +38,7 @@
       data-variant="ghost"
       data-size="sm"
       data-panel-toggle={props.foldable ? "" : undefined}
-      aria-label="Close panel"
+      aria-label={words.closePanel}
       onclick={() => props.onClose?.()}
       ><svg
         viewBox="0 0 16 16"

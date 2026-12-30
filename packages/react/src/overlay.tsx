@@ -49,6 +49,8 @@ import {
 } from "@ui-sdk/react/tooltip";
 import type { ComponentProps, ReactNode } from "react";
 
+import { useWords } from "./words.tsx";
+
 export { DialogClose, DrawerClose, toast };
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -87,6 +89,7 @@ export function Dialog({
   actions,
   ...options
 }: DialogProps) {
+  const words = useWords();
   return (
     <BaseDialog {...options}>
       {trigger ? (
@@ -102,7 +105,7 @@ export function Dialog({
         ) : null}
         {children}
         <Actions actions={actions} />
-        <DialogClose aria-label="Close" />
+        <DialogClose aria-label={words.close} />
       </DialogContent>
     </BaseDialog>
   );
@@ -243,8 +246,9 @@ export function HoverCard({
 
 /** Shows the toasts `toast()` adds. Place it once per page. */
 export function Toaster() {
+  const words = useWords();
   return (
-    <ToastRegion toaster={toast}>
+    <ToastRegion toaster={toast} aria-label={words.notifications}>
       {() => (
         <Toast>
           <div data-slot="toast-labels">
@@ -252,7 +256,7 @@ export function Toaster() {
             <ToastDescription />
           </div>
           <ToastAction />
-          <ToastClose aria-label="Dismiss" />
+          <ToastClose aria-label={words.dismiss} />
         </Toast>
       )}
     </ToastRegion>

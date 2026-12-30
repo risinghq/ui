@@ -4,6 +4,8 @@ import "@risinghq/ui/theme/audio.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, For } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type AudioProps = {
   src: string;
   /** Names the recording for the play button and the seek bar. */
@@ -32,6 +34,7 @@ const Pause = () => (
 /** A recording with its controls: play, the time heard, a seek bar, the
     length and the speed. Buttons inside seek it. */
 export function Audio(props: AudioProps): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   createEffect(root, (el) => (el ? player(el) : undefined));
   return (
@@ -47,7 +50,7 @@ export function Audio(props: AudioProps): JSX.Element {
           type="button"
           data-slot="audio-play"
           aria-pressed="false"
-          aria-label={`Play ${props.title}`}
+          aria-label={words.play(props.title)}
         >
           <Play />
           <Pause />
@@ -60,10 +63,10 @@ export function Audio(props: AudioProps): JSX.Element {
           max={props.seconds}
           step="1"
           value="0"
-          aria-label={`Seek ${props.title}`}
+          aria-label={words.seek(props.title)}
         />
         <span data-slot="audio-length">{clock(props.seconds)}</span>
-        <button type="button" data-slot="audio-rate" aria-label="Speed">
+        <button type="button" data-slot="audio-rate" aria-label={words.speed}>
           1×
         </button>
       </div>
@@ -119,12 +122,13 @@ export type Turn = { at: number; who: string; text: string };
 
 /** What was said, turn by turn. Each turn's time plays from there. */
 export function AudioTranscript(props: { turns: Turn[] }): JSX.Element {
+  const words = useWords();
   return (
     <div data-slot="audio-transcript" data-cues>
       <For each={props.turns}>
         {(t) => (
           <div data-slot="audio-turn">
-            <AudioJump at={t.at} label={`Play from ${clock(t.at)}`}>
+            <AudioJump at={t.at} label={words.playFrom(clock(t.at))}>
               {clock(t.at)}
             </AudioJump>
             <p>

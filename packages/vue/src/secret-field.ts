@@ -18,6 +18,8 @@ import {
 
 import "@risinghq/ui/theme/secret-field.css";
 
+import { useWords } from "./words.ts";
+
 export type SecretFieldProps = {
   /** Names the secret, such as "Card number". */
   label: string;
@@ -60,15 +62,16 @@ export const SecretField = part<SecretFieldProps>(
     booleans: [],
   },
   (props) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const work = createMemo(() => ({
       value: props.value,
       hideAfter: props.hideAfter ?? 4000,
-      showLabel: props.showLabel ?? "Show",
-      copyLabel: props.copyLabel ?? "Copy",
-      copiedLabel: props.copiedLabel ?? "Copied",
-      failedLabel: props.failedLabel ?? "Not copied",
-      hiddenLabel: props.hiddenLabel ?? "Hidden",
+      showLabel: props.showLabel ?? words.show,
+      copyLabel: props.copyLabel ?? words.copy,
+      copiedLabel: props.copiedLabel ?? words.copied,
+      failedLabel: props.failedLabel ?? words.notCopied,
+      hiddenLabel: props.hiddenLabel ?? words.hidden,
     }));
     createEffect(root, (el) => (el ? secretField(el, work) : undefined));
 
@@ -95,7 +98,7 @@ export const SecretField = part<SecretFieldProps>(
             {
               type: "button",
               "data-slot": "secret-field-button",
-              "aria-label": props.showLabel ?? "Show",
+              "aria-label": props.showLabel ?? words.show,
             },
             [
               h(

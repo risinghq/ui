@@ -8,6 +8,7 @@ import { Checkbox } from "./checkbox.ts";
 import type { Child } from "./component.ts";
 import { Input } from "./field.ts";
 import { Pagination } from "./pagination.ts";
+import { useWords } from "./words.ts";
 
 export type Column<Row> = {
   key: keyof Row & string;
@@ -109,6 +110,7 @@ const Table = defineComponent({
     variant: String as PropType<"sheet">,
   },
   setup(props, { slots }) {
+    const words = useWords();
     const query = ref("");
     const sort = ref<SortState | undefined>(props.defaultSort);
     const page = ref(1);
@@ -174,8 +176,12 @@ const Table = defineComponent({
             : "indeterminate";
       const range =
         total === 0
-          ? `0 ${label.toLowerCase()}`
-          : `${(current - 1) * pageSize + 1}–${Math.min(current * pageSize, total)} of ${total}`;
+          ? words.noRows(label)
+          : words.range(
+              (current - 1) * pageSize + 1,
+              Math.min(current * pageSize, total),
+              total,
+            );
 
       const filters = props.filters ?? slots.filters?.();
       const toolbar =
@@ -184,8 +190,9 @@ const Table = defineComponent({
               props.search
                 ? h(Input, {
                     type: "search",
-                    placeholder: props.searchPlaceholder ?? "Search",
-                    "aria-label": props.searchPlaceholder ?? `Search ${label}`,
+                    placeholder: props.searchPlaceholder ?? words.search,
+                    "aria-label":
+                      props.searchPlaceholder ?? words.searchIn(label),
                     value: query.value,
                     onValueChange: (value: string) => {
                       query.value = value;
@@ -202,7 +209,7 @@ const Table = defineComponent({
                       h(
                         "span",
                         { "data-slot": "table-count" },
-                        `${selected.value.size} selected`,
+                        words.selected(selected.value.size),
                       ),
                       props.actions?.([...selected.value], clear),
                     ]
@@ -216,7 +223,7 @@ const Table = defineComponent({
           selectable
             ? h("th", { "data-slot": "table-select" }, [
                 h(Checkbox, {
-                  "aria-label": "Select this page",
+                  "aria-label": words.selectPage,
                   checked: allChecked,
                   disabled: visible.length === 0,
                   onCheckedChange: (on: unknown) =>
@@ -260,7 +267,7 @@ const Table = defineComponent({
           ? [
               h("tr", [
                 h("td", { colspan: span, "data-slot": "table-empty" }, [
-                  props.empty?.(query.value) ?? "Nothing to show.",
+                  props.empty?.(query.value) ?? words.nothingToShow,
                 ]),
               ]),
             ]
@@ -274,7 +281,7 @@ const Table = defineComponent({
                   selectable
                     ? h("td", { "data-slot": "table-select" }, [
                         h(Checkbox, {
-                          "aria-label": `Select ${id}`,
+                          "aria-label": words.selectRow(id),
                           checked: on,
                           onCheckedChange: (next: unknown) =>
                             toggle([id], next === true),
@@ -329,7 +336,7 @@ const Table = defineComponent({
           pageCount > 1
             ? h("div", { class: "ui-toolbar-end" }, [
                 h(Pagination, {
-                  label: `${label} pages`,
+                  label: words.pagesOf(label),
                   pageCount,
                   page: current,
                   onPageChange: (next: number) => {

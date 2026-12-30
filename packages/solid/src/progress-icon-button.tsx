@@ -8,6 +8,8 @@ import "@risinghq/ui/theme/progress-icon-button.css";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal } from "solid-js";
 
+import { useWords } from "./words.tsx";
+
 export type ProgressIconButtonProps = {
   /** Names the button, such as "Download". */
   label: string;
@@ -35,13 +37,14 @@ export type ProgressIconButtonProps = {
 export function ProgressIconButton(
   props: ProgressIconButtonProps,
 ): JSX.Element {
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     action: props.action,
     onError: props.onError,
     busyLabel: props.busyLabel,
-    doneLabel: props.doneLabel ?? "Done",
-    failedLabel: props.failedLabel ?? "Failed",
+    doneLabel: props.doneLabel ?? words.done,
+    failedLabel: props.failedLabel ?? words.failed,
     indeterminate: props.indeterminate,
   }));
   createEffect(root, (el) => (el ? progressIconButton(el, work) : undefined));

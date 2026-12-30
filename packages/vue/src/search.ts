@@ -18,6 +18,7 @@ import { stateful, type Child } from "./component.ts";
 import { Magnifier } from "./icons.ts";
 import { openState } from "./state.ts";
 import { useWindow } from "./window.ts";
+import { useWords } from "./words.ts";
 
 export type SearchProps = {
   /** Commands and groups; a command's value is the URL it opens. */
@@ -54,6 +55,7 @@ function useModifier() {
 }
 
 export const Search = stateful<SearchProps>("Search", (props) => {
+  const words = useWords();
   const open = shallowRef(false);
   const isApple = useModifier();
   const renderWindow = useWindow(open, () => ({
@@ -106,14 +108,14 @@ export const Search = stateful<SearchProps>("Search", (props) => {
           autofocus: true,
           placeholder: placeholder ?? label,
         }),
-        h(CommandEmpty, () => "No results"),
+        h(CommandEmpty, () => words.noResults),
         h(CommandList, null, listRows),
       ],
     );
   };
 
   return () => {
-    const { label = "Search", trigger } = props();
+    const { label = words.search, trigger } = props();
     const button =
       trigger === "icon"
         ? renderTrigger({ "data-trigger": "icon", "aria-label": label }, [

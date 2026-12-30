@@ -25,6 +25,7 @@
     ref,
     withBound,
   } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Day from "./Day.svelte";
   import { NO_MARKS, type WallCalendarProps } from "./shared.ts";
 
@@ -51,6 +52,7 @@
     },
   });
 
+  const words = useWords();
   const [page, setPage] = createSignal<HTMLElement>();
   const locale = () => partProps.locale ?? "en-US";
   const marks = createMemo(() => marksByDate(partProps.marks ?? NO_MARKS));
@@ -99,9 +101,9 @@
                   >{/if}{/each}</span
             >{/snippet}</CalendarHeading
         ><CalendarPrevious
-          aria-label={partProps.labels?.previous ?? "Previous month"}
+          aria-label={partProps.labels?.previous ?? words.previousMonth}
         ></CalendarPrevious><CalendarNext
-          aria-label={partProps.labels?.next ?? "Next month"}
+          aria-label={partProps.labels?.next ?? words.nextMonth}
         ></CalendarNext>
       </div>
       <CalendarGrid

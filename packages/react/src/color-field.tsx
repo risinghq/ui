@@ -23,10 +23,11 @@ import type { ComponentProps } from "react";
 
 import { FormField, type FrameProps } from "./field.tsx";
 import { Pipette } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
-/** Names a screen reader speaks. Pass them on a page that is not in English. */
+/** Names a screen reader speaks. In place of the WordsProvider's. */
 export type ColorLabels = {
-  /** The button that opens the panel. "Choose color" by default. */
+  /** The button that opens the panel. */
   open?: string;
   eyeDropper?: string;
   swatches?: string;
@@ -60,7 +61,8 @@ export function ColorField({
   labels,
   ...picker
 }: ColorFieldProps) {
-  const open = labels?.open ?? "Choose color";
+  const words = useWords();
+  const open = labels?.open ?? words.chooseColor;
   return (
     <ColorPicker {...picker} name={name} disabled={disabled} data-field="">
       <FormField
@@ -84,7 +86,7 @@ export function ColorField({
               </ColorPickerArea>
               <div data-slot="color-field-sliders">
                 <ColorPickerEyeDropper
-                  aria-label={labels?.eyeDropper ?? "Pick from the screen"}
+                  aria-label={labels?.eyeDropper ?? words.pickFromScreen}
                 >
                   <Pipette />
                 </ColorPickerEyeDropper>
@@ -101,7 +103,7 @@ export function ColorField({
               </div>
               {swatches && (
                 <ColorPickerSwatches
-                  aria-label={labels?.swatches ?? "Swatches"}
+                  aria-label={labels?.swatches ?? words.swatches}
                 >
                   {swatches.map((swatch) => (
                     <ColorPickerSwatchItem

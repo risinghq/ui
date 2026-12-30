@@ -18,14 +18,16 @@
   import { CommandRows } from "../command.ts";
   import { Magnifier } from "../icons.ts";
   import { createSignal, onSettled } from "../part.ts";
+  import { useWords } from "../words.ts";
   import { typing, type SearchProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/components.css";
 
   const props: SearchProps = $props();
 
+  const words = useWords();
   const [open, setOpen] = createSignal(false);
-  const label = () => props.label ?? "Search";
+  const label = () => props.label ?? words.search;
 
   onSettled(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -57,7 +59,7 @@
       ><CommandInput
         aria-label={label()}
         placeholder={props.placeholder ?? label()}
-      ></CommandInput><CommandEmpty>No results</CommandEmpty><CommandList
+      ></CommandInput><CommandEmpty>{words.noResults}</CommandEmpty><CommandList
         >{#snippet children(state)}<CommandRows items={state.items}
           ></CommandRows>{/snippet}</CommandList
       ></Command

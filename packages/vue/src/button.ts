@@ -12,6 +12,7 @@ import {
 } from "vue";
 
 import { component, stateful } from "./component.ts";
+import { useWords } from "./words.ts";
 
 type Look = {
   /** secondary is the outlined default. */
@@ -87,8 +88,9 @@ const pressable = <P extends BaseProps>(
   stateful<P>(
     name,
     (props, { slots }) => {
+      const words = useWords();
       const { pending, track } = usePending(
-        () => props().pendingLabel ?? "Loading",
+        () => props().pendingLabel ?? words.loading,
       );
 
       function press(event: MouseEvent) {

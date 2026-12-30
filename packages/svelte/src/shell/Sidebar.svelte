@@ -2,15 +2,17 @@
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { omit } from "../part.ts";
+  import { useWords } from "../words.ts";
   import type { SidebarProps } from "./shared.ts";
 
   const props: SidebarProps = $props();
 
+  const words = useWords();
   const rest = omit(props, "class", "resizable");
 </script>
 
 <nav
-  aria-label="Main"
+  aria-label={words.main}
   {...omit(rest, "children")}
   class={["ui-app-sidebar", props.class]}
 >
@@ -21,5 +23,5 @@
     role="separator"
     tabindex="0"
     aria-orientation="vertical"
-    aria-label="Resize sidebar"
+    aria-label={words.resizeSidebar}
   ></div>{/if}

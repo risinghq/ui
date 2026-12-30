@@ -9,6 +9,8 @@ import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/audio.css";
 
+import { useWords } from "./words.ts";
+
 export type AudioProps = {
   src: string;
   /** Names the recording for the play button and the seek bar. */
@@ -47,6 +49,7 @@ export const Audio = part<AudioProps>(
   "Audio",
   { props: ["src", "title", "seconds"], booleans: [] },
   (props, { slots }) => {
+    const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     createEffect(root, (el) => (el ? player(el) : undefined));
     return () =>
@@ -67,7 +70,7 @@ export const Audio = part<AudioProps>(
                 type: "button",
                 "data-slot": "audio-play",
                 "aria-pressed": "false",
-                "aria-label": `Play ${props.title}`,
+                "aria-label": words.play(props.title),
               },
               [h(Play), h(Pause)],
             ),
@@ -79,7 +82,7 @@ export const Audio = part<AudioProps>(
               max: props.seconds,
               step: "1",
               value: "0",
-              "aria-label": `Seek ${props.title}`,
+              "aria-label": words.seek(props.title),
             }),
             h("span", { "data-slot": "audio-length" }, [clock(props.seconds)]),
             h(
@@ -87,7 +90,7 @@ export const Audio = part<AudioProps>(
               {
                 type: "button",
                 "data-slot": "audio-rate",
-                "aria-label": "Speed",
+                "aria-label": words.speed,
               },
               "1×",
             ),
@@ -140,15 +143,23 @@ export const AudioChapters = component<{ chapters: Chapter[] }>((props) => {
 export type Turn = { at: number; who: string; text: string };
 
 /** What was said, turn by turn. Each turn's time plays from there. */
-export const AudioTranscript = component<{ turns: Turn[] }>((props) => {
-  return h("div", { "data-slot": "audio-transcript", "data-cues": "" }, [
-    props.turns.map((t) =>
-      h("div", { "data-slot": "audio-turn" }, [
-        h(AudioJump, { at: t.at, label: `Play from ${clock(t.at)}` }, () => [
-          clock(t.at),
-        ]),
-        h("p", null, [h("strong", null, [t.who]), " ", t.text]),
-      ]),
-    ),
-  ]);
-});
+export const AudioTranscript = part<{ turns: Turn[] }>(
+  "AudioTranscript",
+  { props: ["turns"], booleans: [] },
+  (props) => {
+    const words = useWords();
+    return () =>
+      h("div", { "data-slot": "audio-transcript", "data-cues": "" }, [
+        props.turns.map((t) =>
+          h("div", { "data-slot": "audio-turn" }, [
+            h(
+              AudioJump,
+              { at: t.at, label: words.playFrom(clock(t.at)) },
+              () => [clock(t.at)],
+            ),
+            h("p", null, [h("strong", null, [t.who]), " ", t.text]),
+          ]),
+        ),
+      ]);
+  },
+);

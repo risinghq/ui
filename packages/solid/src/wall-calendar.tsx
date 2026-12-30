@@ -32,6 +32,7 @@ import {
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 
 import { Check } from "./icons.tsx";
+import { useWords } from "./words.tsx";
 
 export type DayMark = Mark & {
   /** Drawn on the day, filling a small rounded tile. */
@@ -103,6 +104,7 @@ function Day(props: {
 }
 
 export function WallCalendar(props: WallCalendarProps): JSX.Element {
+  const words = useWords();
   const [page, setPage] = createSignal<HTMLElement>();
   const locale = () => props.locale ?? "en-US";
   const marks = createMemo(() => marksByDate(props.marks ?? NO_MARKS));
@@ -163,9 +165,9 @@ export function WallCalendar(props: WallCalendarProps): JSX.Element {
               )}
             </CalendarHeading>
             <CalendarPrevious
-              aria-label={props.labels?.previous ?? "Previous month"}
+              aria-label={props.labels?.previous ?? words.previousMonth}
             />
-            <CalendarNext aria-label={props.labels?.next ?? "Next month"} />
+            <CalendarNext aria-label={props.labels?.next ?? words.nextMonth} />
           </div>
           <CalendarGrid>
             <CalendarWeekdays />

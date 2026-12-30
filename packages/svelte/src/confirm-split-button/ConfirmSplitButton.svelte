@@ -4,6 +4,7 @@
 
   import { draw } from "../Draw.svelte";
   import { createSignal, createMemo, createEffect, ref } from "../part.ts";
+  import { useWords } from "../words.ts";
   import Bin from "./Bin.svelte";
   import type { ConfirmSplitButtonProps } from "./shared.ts";
 
@@ -11,18 +12,19 @@
 
   const props: ConfirmSplitButtonProps = $props();
 
+  const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
     action: props.action,
     onError: props.onError,
     onCancel: props.onCancel,
-    busyLabel: props.busyLabel ?? "Working",
-    doneLabel: props.doneLabel ?? "Done",
-    failedLabel: props.failedLabel ?? "Failed",
+    busyLabel: props.busyLabel ?? words.working,
+    doneLabel: props.doneLabel ?? words.done,
+    failedLabel: props.failedLabel ?? words.failed,
   }));
   createEffect(root, (el) => (el ? confirmSplitButton(el, work) : undefined));
-  const confirmLabel = () => props.confirmLabel ?? "Confirm";
-  const cancelLabel = () => props.cancelLabel ?? "Cancel";
+  const confirmLabel = () => props.confirmLabel ?? words.confirm;
+  const cancelLabel = () => props.cancelLabel ?? words.cancel;
 </script>
 
 <span
