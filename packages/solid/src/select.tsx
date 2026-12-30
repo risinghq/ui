@@ -44,11 +44,10 @@ type Picked = {
 };
 
 export type SelectProps = FrameProps &
-  Picked &
-  Omit<
+  Picked & { id?: string; ref?: (el: HTMLSelectElement) => void } & Omit<
     JSX.SelectHTMLAttributes<HTMLSelectElement>,
-    keyof FrameProps | keyof Picked | "ref" | "multiple" | "children"
-  > & { ref?: (el: HTMLSelectElement) => void };
+    keyof FrameProps | keyof Picked | "id" | "ref" | "multiple" | "children"
+  >;
 
 function Choice(props: { option: Option | string; first?: string | null }) {
   const option = () => toOption(props.option);

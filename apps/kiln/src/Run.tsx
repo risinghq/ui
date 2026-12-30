@@ -26,7 +26,7 @@ export function Run() {
   );
   onCleanup(() => typing?.destroy());
 
-  const pick = (value: string | null) => {
+  const pick = (value: string) => {
     const next = endpoints.find((e) => e.value === value);
     if (next) setEndpoint(next);
     setRan(undefined);

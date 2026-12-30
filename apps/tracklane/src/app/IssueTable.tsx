@@ -172,7 +172,7 @@ export function IssueTable(props: {
                 aria-label={filter.label}
                 options={filter.options}
                 value={filters()[filter.key]}
-                onValueChange={(value) => set(filter.key, value ?? "")}
+                onValueChange={(value) => set(filter.key, value)}
               />
             )}
           </For>

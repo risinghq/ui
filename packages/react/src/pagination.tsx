@@ -1,17 +1,10 @@
-// Page links with previous and next, on @ui-sdk Pagination. Long ranges
-// collapse into ellipses around the current page.
+// Page links with previous and next, painted by the theme's sheets. Long
+// ranges collapse into ellipses around the current page.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/pagination.css";
-import {
-  Pagination as Base,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationList,
-  PaginationNext,
-  PaginationPrevious,
-} from "@ui-sdk/react/pagination";
+import { isPlain, pageWithin, shownPages } from "@risinghq/ui/pagination";
+import { useState, type MouseEvent, type ReactNode } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -27,38 +20,124 @@ export type PaginationProps = {
   className?: string;
 };
 
-export function Pagination(props: PaginationProps) {
-  const words = useWords();
-  const { label = words.pages, onPageChange, ...options } = props;
+type TurnProps = {
+  slot: string;
+  page: number;
+  onTurn: (page: number) => void;
+  getHref?: (page: number) => string;
+  /** A step past either end. It stays focusable, so the focus is not lost. */
+  isOff?: boolean;
+  isCurrent?: boolean;
+  label?: string;
+  children?: ReactNode;
+};
+
+/** A button or a link to one page. */
+function Turn(props: TurnProps) {
+  const { slot, page, onTurn, getHref, isOff, isCurrent, label, children } =
+    props;
+
+  function press(event: MouseEvent) {
+    if (isOff || isCurrent) event.preventDefault();
+    else if (!getHref || isPlain(event.nativeEvent)) onTurn(page);
+  }
+
+  const shared = {
+    "data-slot": slot,
+    "aria-label": label,
+    "aria-current": isCurrent ? ("page" as const) : undefined,
+    "data-current": isCurrent ? "" : undefined,
+    "aria-disabled": isOff ? true : undefined,
+    "data-disabled": isOff ? "" : undefined,
+    onClick: press,
+  };
+  if (!getHref)
+    return (
+      <button type="button" {...shared}>
+        {children}
+      </button>
+    );
   return (
-    <Base
-      aria-label={label}
-      onPageChange={(page) => onPageChange?.(page)}
-      {...options}
+    <a
+      href={isOff ? undefined : getHref(page)}
+      role={isOff ? "link" : undefined}
+      tabIndex={isOff ? -1 : undefined}
+      {...shared}
     >
-      <PaginationList>
-        {(state) => (
-          <>
-            <PaginationItem>
-              <PaginationPrevious aria-label={words.previousPage} />
-            </PaginationItem>
-            {state.items.map((item, i) => (
-              <PaginationItem
-                key={typeof item === "number" ? item : `gap-${i}`}
+      {children}
+    </a>
+  );
+}
+
+export function Pagination({
+  pageCount,
+  page,
+  defaultPage = 1,
+  onPageChange,
+  getHref,
+  label,
+  className,
+}: PaginationProps) {
+  const words = useWords();
+  const [own, setOwn] = useState(defaultPage);
+  const current = pageWithin(page ?? own, pageCount);
+
+  function turn(next: number) {
+    setOwn(next);
+    onPageChange?.(next);
+  }
+
+  return (
+    <nav
+      data-slot="pagination"
+      aria-label={label ?? words.pages}
+      className={className}
+    >
+      {/* Safari drops the list's role along with its bullets. */}
+      <ul data-slot="pagination-list" role="list">
+        <li data-slot="pagination-item">
+          <Turn
+            slot="pagination-previous"
+            label={words.previousPage}
+            page={current - 1}
+            isOff={current <= 1}
+            getHref={getHref}
+            onTurn={turn}
+          />
+        </li>
+        {shownPages(current, pageCount).map((shown, i) => (
+          <li
+            key={shown === "gap" ? `gap-${i}` : shown}
+            data-slot="pagination-item"
+          >
+            {shown === "gap" ? (
+              <span data-slot="pagination-ellipsis" aria-hidden="true">
+                …
+              </span>
+            ) : (
+              <Turn
+                slot="pagination-link"
+                page={shown}
+                isCurrent={shown === current}
+                getHref={getHref}
+                onTurn={turn}
               >
-                {typeof item === "number" ? (
-                  <PaginationLink page={item} />
-                ) : (
-                  <PaginationEllipsis>…</PaginationEllipsis>
-                )}
-              </PaginationItem>
-            ))}
-            <PaginationItem>
-              <PaginationNext aria-label={words.nextPage} />
-            </PaginationItem>
-          </>
-        )}
-      </PaginationList>
-    </Base>
+                {shown}
+              </Turn>
+            )}
+          </li>
+        ))}
+        <li data-slot="pagination-item">
+          <Turn
+            slot="pagination-next"
+            label={words.nextPage}
+            page={current + 1}
+            isOff={current >= pageCount}
+            getHref={getHref}
+            onTurn={turn}
+          />
+        </li>
+      </ul>
+    </nav>
   );
 }

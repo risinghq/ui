@@ -32,7 +32,7 @@ export function Roles() {
           aria-label="Team"
           options={[ANY_TEAM, ...teams]}
           value={team()}
-          onValueChange={(value) => setTeam(value ?? ANY_TEAM)}
+          onValueChange={setTeam}
         />
         <Select
           aria-label="Place"

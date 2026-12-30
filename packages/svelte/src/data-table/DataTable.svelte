@@ -1,26 +1,15 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/data-table.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts" generics="Row">
-  import { Input } from "@ui-sdk/svelte/input";
-  import {
-    Pagination,
-    PaginationList,
-    PaginationItem,
-    PaginationPrevious,
-    PaginationLink,
-    PaginationNext,
-  } from "@ui-sdk/svelte/pagination";
-
   import { Checkbox } from "../checkbox.ts";
   import { draw } from "../Draw.svelte";
+  import { Input } from "../field.ts";
+  import { Pagination } from "../pagination.ts";
   import { createSignal, createMemo } from "../part.ts";
   import { useWords } from "../words.ts";
   import Opener from "./Opener.svelte";
   import { type SortState, compare, type DataTableProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/field.css";
-  import "@risinghq/ui/theme/input.css";
-  import "@risinghq/ui/theme/pagination.css";
   import "@risinghq/ui/theme/table.css";
 
   const props: DataTableProps<Row> = $props();
@@ -100,8 +89,8 @@
           type="search"
           placeholder={props.searchPlaceholder ?? words.search}
           aria-label={props.searchPlaceholder ?? words.searchIn(props.label)}
-          value={query()}
-          onValueChange={(value: string) => {
+          bind:value={() => query(), () => {}}
+          onValueChange={(value) => {
             setQuery(value);
             setPage(1);
           }}
@@ -180,23 +169,11 @@
         class="ui-toolbar-end"
       >
         <Pagination
-          aria-label={words.pagesOf(props.label)}
+          label={words.pagesOf(props.label)}
           pageCount={pageCount()}
-          page={current()}
+          bind:page={() => current(), () => {}}
           onPageChange={setPage}
-          ><PaginationList
-            >{#snippet children(state)}<PaginationItem
-                ><PaginationPrevious aria-label={words.previousPage}
-                ></PaginationPrevious></PaginationItem
-              >{#each state.items as item}<PaginationItem
-                  >{#if typeof item === "number"}<PaginationLink page={item}
-                    ></PaginationLink>{:else}{"…"}{/if}</PaginationItem
-                >{/each}<PaginationItem
-                ><PaginationNext aria-label={words.nextPage}
-                ></PaginationNext></PaginationItem
-              >{/snippet}</PaginationList
-          ></Pagination
-        >
+        ></Pagination>
       </div>{/if}
   </div>
 </div>

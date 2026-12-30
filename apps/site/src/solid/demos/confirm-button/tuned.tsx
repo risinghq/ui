@@ -87,7 +87,7 @@ export default function Tuned() {
           label="Confirm button"
           options={fills}
           value={fill()}
-          onValueChange={(value) => value && setFill(value)}
+          onValueChange={setFill}
         />
       </div>
     </div>

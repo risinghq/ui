@@ -17,10 +17,9 @@ export type Picked = {
 };
 
 export type SelectProps = FrameProps &
-  Picked &
-  Without<
+  Picked & { id?: string; ref?: (el: HTMLSelectElement) => void } & Without<
     HTMLSelectAttributes,
-    keyof FrameProps | keyof Picked | "ref" | "multiple" | "children"
-  > & { ref?: (el: HTMLSelectElement) => void };
+    keyof FrameProps | keyof Picked | "id" | "ref" | "multiple" | "children"
+  >;
 
 export type ControlOwnProps = Without<SelectProps, keyof FrameProps>;
