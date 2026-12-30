@@ -16,7 +16,8 @@ import {
 } from "@ui-sdk/react/number-input";
 import type { ComponentProps } from "react";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type NumberFieldProps = FrameProps &
   Omit<
@@ -42,7 +43,7 @@ export function NumberField({
   ...input
 }: NumberFieldProps) {
   return (
-    <FormField
+    <SdkField
       {...{ description, error, messages, name, disabled, className }}
       label={scrub ? undefined : label}
     >
@@ -58,6 +59,6 @@ export function NumberField({
           {steppers ? <NumberInputIncrement /> : null}
         </NumberInputGroup>
       </NumberInput>
-    </FormField>
+    </SdkField>
   );
 }

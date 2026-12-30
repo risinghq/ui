@@ -5,6 +5,7 @@
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/checkbox.css";
 import "@risinghq/ui/theme/segmented.css";
+import { controlState, type ControlProps } from "@risinghq/ui/field";
 import { rovingTarget } from "@risinghq/ui/roving";
 import {
   h,
@@ -17,11 +18,9 @@ import {
 
 import { component, stateful, type Child } from "./component.ts";
 import {
-  controlState,
   GroupField,
   splitFrame,
   useControl,
-  type ControlProps,
   type FrameProps,
 } from "./field.ts";
 import {

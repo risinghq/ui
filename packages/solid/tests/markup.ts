@@ -15,6 +15,9 @@ const ANCHOR = /((?:position-anchor|anchor-name)):--[^;]+/g;
 
 /** What `@ui-sdk` writes for itself: no part that shows it needs it. */
 const UNREAD = /^data-(activation-direction|loading-status|progressing)$/;
+
+/** What Svelte writes to catch a picture that fails before the page is alive. */
+const SVELTE_CATCH = / on(?:load|error)="this\.__e=event"/g;
 const UNREAD_PROPERTY = /--progress-value:[^;]*;?/;
 
 /** A closed panel, which Vue keeps in the page for the browser's search. */
@@ -53,6 +56,9 @@ const SPACE_BY_BLOCK = new RegExp(
   "g",
 );
 
+/** Radios without a name of their own get a made-up one, kept out of forms. */
+const OUT_OF_FORM = /^form(="")?$/;
+
 /** An input nobody sees, which `@ui-sdk` puts in the control or beside it. */
 const HIDDEN_INPUT = /<input[^>]* type="hidden"[^>]*>/g;
 
@@ -67,6 +73,7 @@ function markup(rendered: string): string {
     .replaceAll(/(\d\.\d{3})\d+%/g, "$1%")
     .replaceAll(/<!--[\s\S]*?-->/g, "")
     .replaceAll(CLOSED_PANEL, "")
+    .replaceAll(SVELTE_CATCH, "")
     .replaceAll(/\s+/g, " ")
     .replaceAll(SPACE_BY_BLOCK, "$1");
   const isPart = (name: string, value: string) => {
@@ -80,8 +87,11 @@ function markup(rendered: string): string {
   return [html.replaceAll(HIDDEN_INPUT, ""), ...hidden]
     .join("")
     .replaceAll(TAG, (_, tag: string, attrs: string) => {
-      const list = [...attrs.matchAll(ATTRIBUTE)]
+      const written = [...attrs.matchAll(ATTRIBUTE)];
+      const hasMadeUpName = written.some(([text]) => OUT_OF_FORM.test(text));
+      const list = written
         .filter(([, name, value]) => isPart(name!, value!))
+        .filter(([, name]) => !(hasMadeUpName && name === "name"))
         .map(([, name, value]) => attribute(name!, value))
         .filter((text) => text !== 'class=""' && text !== 'style=""')
         .toSorted();

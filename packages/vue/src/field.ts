@@ -5,7 +5,17 @@
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
-import { announce } from "@risinghq/ui/announce";
+import {
+  controlAttributes,
+  controlState,
+  describedBy,
+  focusInput,
+  NO_FIELD,
+  watchField,
+  type ControlProps,
+  type FieldState,
+  type ValidityKey,
+} from "@risinghq/ui/field";
 import {
   computed,
   h,
@@ -13,6 +23,7 @@ import {
   mergeProps,
   nextTick,
   onMounted,
+  onUnmounted,
   onUpdated,
   provide,
   shallowRef,
@@ -25,9 +36,6 @@ import {
 
 import { component, stateful, type Attrs, type Child } from "./component.ts";
 import { splitValue, VALUE_PROPS, type ValueProps } from "./state.ts";
-
-/** What the browser can find wrong with a value. */
-export type ValidityKey = Exclude<keyof ValidityState, "valid">;
 
 export type FrameProps = {
   label?: Child;
@@ -58,145 +66,48 @@ export function splitFrame<P extends FrameProps>(props: P) {
   return { frame: own, control };
 }
 
-type FieldState = {
-  id: string;
-  labelId?: string;
-  describedBy?: string;
-  name?: string;
-  isDisabled: boolean;
-  isInvalid: boolean;
-};
-
 const FIELD: InjectionKey<ComputedRef<FieldState>> = Symbol("field");
 
-export type ControlProps = {
-  id?: string;
-  name?: string;
-  disabled?: boolean;
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
-  "aria-describedby"?: string;
-  "aria-invalid"?: boolean | "true" | "false" | "grammar" | "spelling";
-};
-
-/** What the stylesheet reads on a control and on its frame. */
-export const controlState = (isDisabled: boolean, isInvalid: boolean) => ({
-  "data-disabled": isDisabled ? "" : undefined,
-  "data-invalid": isInvalid ? "" : undefined,
-});
-
-/**
- * Gives a control its name, state and descriptions from the field around it,
- * if there is one. What the control sets itself comes first.
- */
+/** Gives a control its name, state and descriptions from the field around it,
+ * if there is one. */
 export function useControl() {
   const field = inject(FIELD, undefined);
-
-  return (own: ControlProps) => {
-    const around = field?.value;
-    const isDisabled = Boolean(own.disabled || around?.isDisabled);
-    const isOwnInvalid = `${own["aria-invalid"] ?? false}` !== "false";
-    const isInvalid = isOwnInvalid || Boolean(around?.isInvalid);
-    const describedBy = [own["aria-describedby"], around?.describedBy];
-    return {
-      id: own.id ?? around?.id,
-      name: own.name ?? around?.name,
-      disabled: isDisabled || undefined,
-      "aria-labelledby":
-        own["aria-labelledby"] ??
-        (own["aria-label"] ? undefined : around?.labelId),
-      "aria-describedby": describedBy.filter(Boolean).join(" ") || undefined,
-      "aria-invalid": isInvalid ? ("true" as const) : undefined,
-      ...controlState(isDisabled, isInvalid),
-    };
-  };
+  return (own: ControlProps) =>
+    controlAttributes(own, field?.value ?? NO_FIELD);
 }
 
-type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+export type { ValidityKey };
 
-const isRefused = (element: Element) =>
-  "validity" in element &&
-  (element as NativeControl).willValidate &&
-  !(element as NativeControl).validity.valid;
-
-const firstRefused = (form: HTMLFormElement | null) =>
-  [...(form?.elements ?? [])].find(isRefused);
-
-/** Shows the message for what the browser refused in place of its bubble, and
- * takes it away as soon as the value is right. */
-function useValidity(messages: () => FrameProps["messages"]) {
-  const refused = shallowRef<ValidityKey>();
-
-  const reasonFor = ({ validity }: NativeControl) =>
-    (Object.keys(messages() ?? {}) as ValidityKey[]).find(
-      (key) => validity[key],
-    );
-
-  function onInvalid(event: Event) {
-    const control = event.target as NativeControl;
-    const reason = reasonFor(control);
-    if (!reason) return;
-
-    event.preventDefault();
-    refused.value = reason;
-    if (firstRefused(control.form) === control) control.focus();
-  }
-
-  function recheck(event: Event) {
-    if (refused.value) refused.value = reasonFor(event.target as NativeControl);
-  }
-
-  return {
-    refused,
-    listeners: {
-      onInvalidCapture: onInvalid,
-      onInput: recheck,
-      onChange: recheck,
-    },
-  };
-}
-
-/** Says an error that arrives while the field is on the page. */
-function useSpokenError() {
-  const element = shallowRef<HTMLElement>();
-  const text = () => element.value?.textContent ?? "";
-  let last = "";
-
-  onMounted(() => {
-    last = text();
-  });
-  onUpdated(() => {
-    const now = text();
-    if (now && now !== last) announce(now);
-    last = now;
-  });
-
-  return element;
-}
-
-type FieldProps = FrameProps & {
+export type FormFieldProps = FrameProps & {
   /** The id of the control, when it needs one you know. */
   id?: string;
 };
 
 /* @__NO_SIDE_EFFECTS__ */
 const framed = (componentName: string, labelTag: "label" | "span") =>
-  stateful<FieldProps & Omit<Attrs, "class">>(
+  stateful<FormFieldProps & Omit<Attrs, "class">>(
     componentName,
     (props, { slots }) => {
       const base = useId();
-      const { refused, listeners } = useValidity(() => props().messages);
-      const errorElement = useSpokenError();
+      const frame = shallowRef<HTMLElement>();
+      const refused = shallowRef<ValidityKey>();
+
+      let stop = () => {};
+      onMounted(() => {
+        stop = watchField(frame.value!, {
+          reasons: () => Object.keys(props().messages ?? {}),
+          onRefuse: (reason) => (refused.value = reason),
+        });
+      });
+      onUnmounted(() => stop());
 
       const field = computed<FieldState>(() => {
         const { id, label, description, error, name, disabled } = props();
         const lines = { description, error, message: refused.value };
-        const shown = Object.entries(lines).filter(([, content]) => content);
         return {
           id: id ?? `${base}-control`,
           labelId: label ? `${base}-label` : undefined,
-          describedBy:
-            shown.map(([part]) => `${base}-${part}`).join(" ") || undefined,
+          describedBy: describedBy(base, lines),
           name,
           isDisabled: Boolean(disabled),
           isInvalid: Boolean(error || refused.value),
@@ -227,7 +138,6 @@ const framed = (componentName: string, labelTag: "label" | "span") =>
                   key: part,
                   "data-slot": slot,
                   id: `${base}-${part}`,
-                  ref: part === "error" ? errorElement : undefined,
                   ...state,
                 },
                 [content],
@@ -239,7 +149,7 @@ const framed = (componentName: string, labelTag: "label" | "span") =>
           mergeProps(rest as never, {
             "data-slot": "field",
             ...state,
-            ...listeners,
+            ref: frame,
           }),
           [
             label
@@ -397,19 +307,10 @@ export const Textarea = stateful<TextareaProps>(
   VALUE_PROPS,
 );
 
-const PRESSABLE = "input, textarea, select, button, a, label, [tabindex]";
-
-/** A press on the text or icon beside an input goes to the input. */
-function focusInput(event: MouseEvent) {
-  if ((event.target as Element).closest(PRESSABLE)) return;
-  event.preventDefault();
-  (event.currentTarget as Element)
-    .querySelector<HTMLElement>("input, textarea")
-    ?.focus();
-}
+export type InputGroupProps = Attrs;
 
 /** A field box that holds an input with text, icons or buttons beside it. */
-export const InputGroup = component<Attrs>((props, { slots }) =>
+export const InputGroup = component<InputGroupProps>((props, { slots }) =>
   h(
     "div",
     mergeProps(props as never, {

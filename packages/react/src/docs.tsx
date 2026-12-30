@@ -484,12 +484,13 @@ export function BrandSheet() {
           </div>
           <div className="ui-cluster">
             <input data-slot="input" placeholder="Search invoices" />
-            <span data-slot="checkbox" data-checked="">
-              <span data-slot="checkbox-indicator" data-checked="" />
-            </span>
-            <span data-slot="switch" data-checked="">
-              <span data-slot="switch-thumb" data-checked="" />
-            </span>
+            <input type="checkbox" data-slot="checkbox" defaultChecked />
+            <input
+              type="checkbox"
+              role="switch"
+              data-slot="switch"
+              defaultChecked
+            />
           </div>
           <div data-slot="tabs-list">
             <button data-slot="tabs-tab" data-selected="">

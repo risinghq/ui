@@ -1,31 +1,25 @@
-// Tabs, accordion and collapsible on @ui-sdk built from data, painted by the
-// theme's sheets.
+// Tabs and a collapsible built from data, painted by the theme's sheets.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/collapsible.css";
 import "@risinghq/ui/theme/tabs.css";
 import "@risinghq/ui/theme/tabs-icons.css";
 import "@risinghq/ui/theme/tabs-steps.css";
+import { rovingTarget } from "@risinghq/ui/roving";
+import { enter, whenStill } from "@risinghq/ui/swap";
 import { cycleTabs } from "@risinghq/ui/tabs";
 import {
-  Collapsible as BaseCollapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from "@ui-sdk/react/collapsible";
-import {
-  Tabs as BaseTabs,
-  TabsList,
-  TabsPanel,
-  TabsTab,
-} from "@ui-sdk/react/tabs";
-import {
-  useCallback,
   useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
+
+import { ClosingPanel } from "./panel.tsx";
 
 /** "line" underlines the shown tab. "steps" is a column beside the panel,
  * where a line fills beside the shown step and the panels swap in a blur.
@@ -50,7 +44,7 @@ export type TabsProps = {
   label: string;
   value?: string;
   defaultValue?: string;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: (value: string) => void;
   orientation?: "horizontal" | "vertical";
   /**
    * Milliseconds each tab shows before the next is selected. Rotation holds
@@ -62,6 +56,55 @@ export type TabsProps = {
   resume?: boolean;
 };
 
+type TabPanelProps = {
+  isShown: boolean;
+  tabId: string;
+  orientation: "horizontal" | "vertical";
+  children: ReactNode;
+};
+
+/** A panel that stays on the page until its motion out has ended. */
+function TabPanel({ isShown, tabId, orientation, children }: TabPanelProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const [lingers, setLingers] = useState(isShown);
+  if (isShown && !lingers) setLingers(true);
+
+  const wasShown = useRef(isShown);
+  useLayoutEffect(() => {
+    if (isShown === wasShown.current) return;
+    wasShown.current = isShown;
+    if (isShown) {
+      enter(root.current!);
+      return;
+    }
+
+    let isBack = false;
+    void whenStill(root.current!).then(() => {
+      if (!isBack) setLingers(false);
+    });
+    return () => {
+      isBack = true;
+    };
+  }, [isShown]);
+
+  if (!isShown && !lingers) return null;
+  return (
+    <div
+      data-slot="tabs-panel"
+      role="tabpanel"
+      id={`${tabId}-panel`}
+      aria-labelledby={tabId}
+      data-orientation={orientation}
+      data-selected={isShown ? "" : undefined}
+      data-ending-style={isShown ? undefined : ""}
+      inert={!isShown}
+      ref={root}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function Tabs({
   items,
   variant,
@@ -69,52 +112,85 @@ export function Tabs({
   value,
   defaultValue,
   onValueChange,
-  orientation,
+  orientation = "horizontal",
   interval,
   resume,
 }: TabsProps) {
-  const steps = variant === "steps";
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
   const [own, setOwn] = useState(defaultValue);
-  // The tab the reader or the rotation chose, or the first when it is gone.
-  const held = items.find((item) => item.value === own) ?? items[0];
-  const change = (picked: string | null) => {
-    if (picked !== null) setOwn(picked);
-    onValueChange?.(picked);
-  };
-  const select = (index: number) => change(items[index]!.value);
 
-  const work = useRef({ select });
+  const direction = variant === "steps" ? "vertical" : orientation;
+
+  // The held tab, or the first when none is held or it is gone.
+  const held = items.find((item) => item.value === (value ?? own));
+  const shown = (held ?? items[0])?.value;
+
+  function select(picked: string) {
+    if (picked === shown) return;
+    setOwn(picked);
+    onValueChange?.(picked);
+  }
+
+  const latest = useRef((_index: number) => {});
   useEffect(() => {
-    work.current = { select };
+    latest.current = (index) => select(items[index]!.value);
   });
-  // Kept between renders, since a new one restarts the rotation.
-  const attach = useCallback(
-    (el: HTMLDivElement | null) =>
-      el
-        ? cycleTabs(el, {
+  const rotates = Boolean(interval);
+  useEffect(
+    () =>
+      rotates
+        ? cycleTabs(root.current!, {
             resume,
-            select: (index) => work.current.select(index),
+            select: (index) => latest.current(index),
           })
         : undefined,
-    [resume],
+    [rotates, resume],
   );
 
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    const tabs =
+      event.currentTarget.querySelectorAll<HTMLElement>("[role=tab]");
+    const target = rovingTarget(event.nativeEvent, tabs, direction);
+    if (!target) return;
+    event.preventDefault();
+    target.focus();
+    target.click();
+  }
+
   return (
-    <BaseTabs
-      value={value ?? held?.value}
-      onValueChange={change}
-      orientation={steps ? "vertical" : orientation}
+    <div
+      data-slot="tabs"
       data-variant={variant === "line" ? undefined : variant}
+      data-orientation={direction}
       style={
         interval
           ? ({ "--tabs-interval": `${interval}ms` } as CSSProperties)
           : undefined
       }
-      ref={interval ? attach : undefined}
+      ref={root}
     >
-      <TabsList aria-label={label}>
-        {items.map((item) => (
-          <TabsTab key={item.value} value={item.value}>
+      <div
+        data-slot="tabs-list"
+        role="tablist"
+        aria-label={label}
+        aria-orientation={direction === "vertical" ? "vertical" : undefined}
+        data-orientation={direction}
+        onKeyDown={onKeyDown}
+      >
+        {items.map((item, index) => (
+          <button
+            key={item.value}
+            data-slot="tabs-tab"
+            role="tab"
+            id={`${id}-tab-${index}`}
+            type="button"
+            tabIndex={item.value === shown ? 0 : -1}
+            aria-selected={item.value === shown}
+            data-selected={item.value === shown ? "" : undefined}
+            data-orientation={direction}
+            onClick={() => select(item.value)}
+          >
             {item.icon ? (
               <>
                 <span data-slot="tabs-tab-icon">{item.icon()}</span>
@@ -123,18 +199,23 @@ export function Tabs({
             ) : (
               item.label
             )}
-            {item.description && (
+            {item.description ? (
               <span data-slot="tabs-tab-description">{item.description}</span>
-            )}
-          </TabsTab>
+            ) : null}
+          </button>
         ))}
-      </TabsList>
-      {items.map((item) => (
-        <TabsPanel key={item.value} value={item.value}>
+      </div>
+      {items.map((item, index) => (
+        <TabPanel
+          key={item.value}
+          isShown={item.value === shown}
+          tabId={`${id}-tab-${index}`}
+          orientation={direction}
+        >
           {item.content}
-        </TabsPanel>
+        </TabPanel>
       ))}
-    </BaseTabs>
+    </div>
   );
 }
 
@@ -157,17 +238,47 @@ export function Collapsible({
   title,
   children,
   open,
-  defaultOpen,
+  defaultOpen = false,
   onOpenChange,
 }: CollapsibleProps) {
+  const id = useId();
+  const [own, setOwn] = useState(defaultOpen);
+  const isOpen = open ?? own;
+  const state = {
+    "data-open": isOpen ? "" : undefined,
+    "data-closed": isOpen ? undefined : "",
+  };
+
+  function change(next: boolean) {
+    if (next === isOpen) return;
+    setOwn(next);
+    onOpenChange?.(next);
+  }
+
   return (
-    <BaseCollapsible
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={(o) => onOpenChange?.(o)}
-    >
-      <CollapsibleTrigger>{title}</CollapsibleTrigger>
-      <CollapsiblePanel>{children}</CollapsiblePanel>
-    </BaseCollapsible>
+    <div data-slot="collapsible" {...state}>
+      <button
+        data-slot="collapsible-trigger"
+        id={`${id}-trigger`}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={id}
+        {...state}
+        onClick={() => change(!isOpen)}
+      >
+        {title}
+      </button>
+      <ClosingPanel
+        data-slot="collapsible-panel"
+        id={id}
+        aria-labelledby={`${id}-trigger`}
+        {...state}
+        isOpen={isOpen}
+        size="--collapsible-panel-height"
+        onFind={() => change(true)}
+      >
+        {children}
+      </ClosingPanel>
+    </div>
   );
 }

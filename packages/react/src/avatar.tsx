@@ -1,13 +1,9 @@
-// An avatar on @ui-sdk that falls back to the person's initials, painted by
-// the theme's sheets.
+// An avatar that falls back to the person's initials, painted by the theme's
+// sheets.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/avatar.css";
-import {
-  Avatar as Base,
-  AvatarFallback,
-  AvatarImage,
-} from "@ui-sdk/react/avatar";
+import { useCallback, useState } from "react";
 
 export type AvatarProps = {
   /** The person's name: the image's alt text and the source of the initials. */
@@ -27,13 +23,33 @@ function initials(name: string) {
 }
 
 export function Avatar({ name, src, size }: AvatarProps) {
+  const [broken, setBroken] = useState<string>();
+  const hasImage = Boolean(src) && src !== broken;
+
+  // An image in the server's HTML may have failed before this script ran.
+  const check = useCallback(
+    (el: HTMLImageElement | null) => {
+      if (el?.complete && !el.naturalWidth) setBroken(src);
+    },
+    [src],
+  );
+
+  // The image lies over the initials, which show until it is drawn.
   return (
-    <Base data-size={size}>
-      {src ? <AvatarImage src={src} alt={name} /> : null}
-      <AvatarFallback>
+    <span data-slot="avatar" data-size={size}>
+      <span data-slot="avatar-fallback">
         <span aria-hidden="true">{initials(name)}</span>
-        <span data-slot="visually-hidden">{name}</span>
-      </AvatarFallback>
-    </Base>
+        {hasImage ? null : <span data-slot="visually-hidden">{name}</span>}
+      </span>
+      {hasImage ? (
+        <img
+          data-slot="avatar-image"
+          src={src}
+          alt={name}
+          onError={() => setBroken(src)}
+          ref={check}
+        />
+      ) : null}
+    </span>
   );
 }

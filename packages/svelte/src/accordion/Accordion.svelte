@@ -1,13 +1,10 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/accordion.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
-  import {
-    AccordionItem,
-    AccordionHeader,
-    AccordionPanel,
-  } from "@ui-sdk/svelte/accordion";
-
   import { draw } from "../Draw.svelte";
   import { withBound } from "../part.ts";
+  import AccordionHeader from "./AccordionHeader.svelte";
+  import AccordionItem from "./AccordionItem.svelte";
+  import AccordionPanel from "./AccordionPanel.svelte";
   import AccordionRoot from "./AccordionRoot.svelte";
   import AccordionTrigger from "./AccordionTrigger.svelte";
   import type { AccordionProps } from "./shared.ts";

@@ -46,7 +46,7 @@ export function sdkFrame(props: FrameProps, control: Child) {
 }
 
 /** The frame as a component, around the control in its slot. */
-export const FormField = component<FrameProps>(
+export const SdkField = component<FrameProps>(
   (props, { slots }) => sdkFrame(props, slots.default?.()),
   ["disabled"],
 );

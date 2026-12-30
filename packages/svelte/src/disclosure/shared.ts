@@ -26,7 +26,7 @@ export type TabsProps = {
   label: string;
   value?: string;
   defaultValue?: string;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: (value: string) => void;
   orientation?: "horizontal" | "vertical";
   /**
    * Milliseconds each tab shows before the next is selected. Rotation holds
@@ -36,6 +36,13 @@ export type TabsProps = {
   interval?: number;
   /** Goes on rotating from the tab the reader picks. */
   resume?: boolean;
+};
+
+export type TabPanelProps = {
+  isShown: boolean;
+  tabId: string;
+  orientation: "horizontal" | "vertical";
+  children: Content;
 };
 
 export type CollapsibleProps = {

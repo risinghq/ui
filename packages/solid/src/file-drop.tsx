@@ -17,8 +17,9 @@ import {
 } from "@ui-sdk/solid/file-input";
 import { Show, omit, type ComponentProps } from "solid-js";
 
-import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+import { FRAME_KEYS, type FrameProps } from "./field.tsx";
 import { Upload } from "./icons.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
 export type FileDropProps = FrameProps &
@@ -38,7 +39,7 @@ export function FileDrop(props: FileDropProps) {
   const words = useWords();
   const rest = omit(props, ...FRAME_KEYS, "title", "hint", "trigger");
   return (
-    <FormField {...props}>
+    <SdkField {...props}>
       <FileInput {...rest} name={props.name} disabled={props.disabled}>
         <FileInputDropzone>
           <Upload />
@@ -64,6 +65,6 @@ export function FileDrop(props: FileDropProps) {
           </FileInputItem>
         </FileInputList>
       </FileInput>
-    </FormField>
+    </SdkField>
   );
 }

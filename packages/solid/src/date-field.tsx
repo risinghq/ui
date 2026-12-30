@@ -30,7 +30,8 @@ import {
   type ComponentProps,
 } from "solid-js";
 
-import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+import { FRAME_KEYS, type FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
 /** Names a screen reader speaks, in place of the WordsProvider's. */
@@ -75,7 +76,7 @@ export function DateField(props: DateFieldProps) {
   const words = useWords();
   const rest = omit(props, ...FRAME_KEYS, ...PART_KEYS);
   return (
-    <FormField {...props}>
+    <SdkField {...props}>
       <DatePicker
         {...(rest as Picker)}
         name={props.name}
@@ -93,7 +94,7 @@ export function DateField(props: DateFieldProps) {
           />
         </DatePickerContent>
       </DatePicker>
-    </FormField>
+    </SdkField>
   );
 }
 
@@ -129,7 +130,7 @@ export function DateRangeField(props: DateRangeFieldProps) {
   const months = () => (narrow() ? 1 : (props.months ?? 2));
   const [row, setRow] = createSignal<HTMLElement | null>(null);
   return (
-    <FormField {...props}>
+    <SdkField {...props}>
       <DatePicker
         {...(rest as Picker)}
         mode="range"
@@ -160,7 +161,7 @@ export function DateRangeField(props: DateRangeFieldProps) {
           />
         </DatePickerContent>
       </DatePicker>
-    </FormField>
+    </SdkField>
   );
 }
 

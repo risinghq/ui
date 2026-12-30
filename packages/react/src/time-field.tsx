@@ -8,7 +8,8 @@ import "@risinghq/ui/theme/date.css";
 import { TimeInput } from "@ui-sdk/react/time-input";
 import type { ComponentProps } from "react";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type TimeFieldProps = FrameProps &
   Omit<
@@ -27,10 +28,10 @@ export function TimeField({
   ...input
 }: TimeFieldProps) {
   return (
-    <FormField
+    <SdkField
       {...{ label, description, error, messages, name, disabled, className }}
     >
       <TimeInput {...input} name={name} disabled={disabled} />
-    </FormField>
+    </SdkField>
   );
 }

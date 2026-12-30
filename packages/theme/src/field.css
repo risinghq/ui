@@ -7,24 +7,6 @@
       line-height: var(--ui-line-height);
     }
 
-    :is(label, [data-slot="label"]):has(
-      > :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])
-    ) {
-      align-items: flex-start;
-      gap: calc(var(--ui-spacing) * 1.5);
-      font-size: var(--ui-font-size);
-      line-height: var(--ui-line-height);
-      display: inline-flex;
-
-      & > :is([data-slot="checkbox"], [data-slot="radio"]) {
-        margin-block-start: calc(0.5lh - 0.5rem);
-      }
-
-      & > [data-slot="switch"] {
-        margin-block-start: calc(0.5lh - 0.5625rem);
-      }
-    }
-
     :not([data-slot="field"]):has(
       > [data-slot="combobox-input"] + [data-slot="combobox-trigger"]
     ),
@@ -270,52 +252,6 @@
             margin-inline: 0 var(--ui-spacing);
           }
         }
-      }
-    }
-
-    @media (pointer: coarse) {
-      :where(
-        :is(label, [data-slot="label"]):has(
-          > :is(
-            [data-slot="checkbox"],
-            [data-slot="radio"],
-            [data-slot="switch"]
-          )
-        ),
-        :not(label, [data-slot="label"])
-          > :is(
-            [data-slot="checkbox"],
-            [data-slot="radio"],
-            [data-slot="switch"]
-          )
-      ) {
-        position: relative;
-      }
-
-      :is(label, [data-slot="label"]):has(
-          > :is(
-            [data-slot="checkbox"],
-            [data-slot="radio"],
-            [data-slot="switch"]
-          )
-        ):after {
-        content: "";
-        position: absolute;
-        inset-block: min(0px, 50% - 1.375rem);
-        inset-inline: 0;
-      }
-
-      :is(
-        :not(label, [data-slot="label"])
-          > :is(
-            [data-slot="checkbox"],
-            [data-slot="radio"],
-            [data-slot="switch"]
-          )
-      ):after {
-        content: "";
-        position: absolute;
-        inset: min(0px, 50% - 1.375rem);
       }
     }
   }

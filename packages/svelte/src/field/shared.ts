@@ -1,13 +1,18 @@
-import type { ValidityKey } from "@ui-sdk/svelte/field";
-import type { InputOptions } from "@ui-sdk/svelte/input";
-import type { TextareaOptions } from "@ui-sdk/svelte/textarea";
+import {
+  type ValidityKey,
+  type FieldState,
+  NO_FIELD,
+} from "@risinghq/ui/field";
+import type { Text } from "@risinghq/ui/held";
 import type {
   HTMLInputAttributes,
   HTMLTextareaAttributes,
+  HTMLAttributes,
 } from "svelte/elements";
 
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/field.tsx. Change that file and run `bun run svelte`.
 import type { Content, Without } from "../content.ts";
+import { createContext } from "../part.ts";
 
 export type FrameProps = {
   label?: Content;
@@ -32,18 +37,49 @@ export const FRAME_KEYS = [
   "class",
 ] as const;
 
-// The input primitive handles input events itself and drops a caller's
-// onInput, so edits are read through onValueChange.
-export type InputAttrs = Without<
+/** What a control reads from the field around it, if there is one. */
+export const FieldContext = createContext<() => FieldState>(() => NO_FIELD);
+
+export type FormFieldProps = FrameProps & {
+  /** The id of the control, when it needs one you know. */
+  id?: string;
+  children?: Content;
+};
+
+export type TextValue = {
+  value?: Text;
+  defaultValue?: Text;
+  onValueChange?: (value: string) => void;
+};
+
+export type InputProps = Without<
   HTMLInputAttributes,
-  "name" | "disabled" | "class" | "onInput"
->;
+  "value" | "defaultValue" | "disabled" | "ref"
+> &
+  TextValue & { disabled?: boolean; ref?: (el: HTMLInputElement) => void };
 
-export type TextFieldProps = FrameProps & InputOptions & InputAttrs;
-
-export type TextareaAttrs = Without<
+export type TextareaProps = Without<
   HTMLTextareaAttributes,
-  "name" | "disabled" | "class" | "onSubmit" | "onInput"
+  "value" | "defaultValue" | "disabled" | "ref" | "rows" | "style"
+> &
+  TextValue & {
+    /** The lines it starts with. It grows from there. */
+    rows?: number;
+    disabled?: boolean;
+    style?: string;
+    ref?: (el: HTMLTextAreaElement) => void;
+  };
+
+export type InputGroupProps = Without<
+  HTMLAttributes<HTMLDivElement>,
+  "onMouseDown"
 >;
 
-export type TextareaFieldProps = FrameProps & TextareaOptions & TextareaAttrs;
+export type Framed<P> = FrameProps & { id?: string } & Without<
+    P,
+    "id" | "name" | "disabled" | "class"
+  >;
+
+export type TextFieldProps = Framed<InputProps>;
+
+export type TextareaFieldProps = Framed<TextareaProps>;

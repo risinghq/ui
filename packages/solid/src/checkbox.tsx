@@ -1,34 +1,82 @@
-// A checkbox and a switch with their label beside them, on @ui-sdk and
-// painted by the theme's sheets, which draws the check mark.
+// A checkbox and a switch with their label beside them: native checkboxes,
+// which the theme's sheets draw.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/checkbox.css";
+import { controlAttributes, type ControlProps } from "@risinghq/ui/field";
+import { holdTick, showTick, type Ticked } from "@risinghq/ui/held";
 import type { JSX } from "@solidjs/web";
-import {
-  Checkbox as BaseCheckbox,
-  CheckboxIndicator,
-} from "@ui-sdk/solid/checkbox";
-import { Switch as BaseSwitch, SwitchThumb } from "@ui-sdk/solid/switch";
-import { Show, omit, type ComponentProps } from "solid-js";
+import { Show, createEffect, createSignal, omit, useContext } from "solid-js";
 
-type Labelled = {
+import { FieldContext } from "./field.tsx";
+
+type TickProps<State> = Omit<
+  JSX.InputHTMLAttributes<HTMLInputElement>,
+  "type" | "role" | "checked" | "defaultChecked" | "disabled" | "ref" | "class"
+> & {
+  /** Undefined leaves the state to the control. */
+  checked?: State;
+  defaultChecked?: State;
+  onCheckedChange?: (checked: boolean) => void;
+  disabled?: boolean;
   /** The label beside the control. Without it, name the control with aria-label. */
   children?: JSX.Element;
   class?: string;
 };
 
-export type CheckboxProps = Omit<
-  ComponentProps<typeof BaseCheckbox>,
-  "children"
-> &
-  Labelled;
+export type CheckboxProps = TickProps<Ticked>;
+export type SwitchProps = TickProps<boolean>;
 
-export function Checkbox(props: CheckboxProps) {
-  const rest = omit(props, "children", "class");
+function Tick(props: TickProps<Ticked> & { kind: "checkbox" | "switch" }) {
+  const rest = omit(
+    props,
+    "kind",
+    "checked",
+    "defaultChecked",
+    "onCheckedChange",
+    "children",
+    "class",
+  );
+  const around = useContext(FieldContext);
+  const [box, setBox] = createSignal<HTMLInputElement>();
+
+  // A label of its own names it, so the field's label must not.
+  const field = () =>
+    props.children
+      ? { ...around(), id: undefined, labelId: undefined }
+      : around();
+
+  createEffect(box, (el) =>
+    el
+      ? holdTick(el, {
+          held: () => props.checked,
+          report: (checked) => props.onCheckedChange?.(checked),
+        })
+      : undefined,
+  );
+  createEffect(
+    () => ({
+      el: box(),
+      held: props.checked,
+      initial: props.defaultChecked,
+    }),
+    ({ el, held, initial }) => {
+      if (el) showTick(el, held, initial);
+    },
+  );
+
+  // The attribute draws the first state, and a form's reset returns to it.
   const control = (
-    <BaseCheckbox {...rest}>
-      <CheckboxIndicator />
-    </BaseCheckbox>
+    <input
+      {...rest}
+      {...controlAttributes(rest as ControlProps, field())}
+      class={props.children ? undefined : props.class}
+      type="checkbox"
+      role={props.kind === "switch" ? "switch" : undefined}
+      data-slot={props.kind}
+      defaultChecked={(props.checked ?? props.defaultChecked) === true}
+      ref={setBox}
+    />
   );
   return (
     <Show when={props.children} fallback={control}>
@@ -40,22 +88,11 @@ export function Checkbox(props: CheckboxProps) {
   );
 }
 
-export type SwitchProps = Omit<ComponentProps<typeof BaseSwitch>, "children"> &
-  Labelled;
+export function Checkbox(props: CheckboxProps) {
+  return <Tick {...props} kind="checkbox" />;
+}
 
+/** A checkbox that reads as on or off, labelled the same way. */
 export function Switch(props: SwitchProps) {
-  const rest = omit(props, "children", "class");
-  const control = (
-    <BaseSwitch {...rest}>
-      <SwitchThumb />
-    </BaseSwitch>
-  );
-  return (
-    <Show when={props.children} fallback={control}>
-      <label class={props.class}>
-        {control}
-        {props.children}
-      </label>
-    </Show>
-  );
+  return <Tick {...props} kind="switch" />;
 }

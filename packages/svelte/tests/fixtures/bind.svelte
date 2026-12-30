@@ -19,11 +19,7 @@
 <Dialog bind:open={isOpen} title="Rename">Pick a new name.</Dialog>
 
 <!-- A field whose owner turns each change down. -->
-<TextField
-  label="Locked"
-  value="fixed"
-  onValueChange={(_, details) => details.cancel()}
-/>
+<TextField label="Locked" bind:value={() => "fixed", () => {}} />
 
 <output>{isOpen} {name} {level}</output>
 <button onclick={setAll}>Set</button>

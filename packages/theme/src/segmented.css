@@ -3,14 +3,8 @@
 
 @layer rising-sdk {
   @layer ui-sdk {
-    :is([data-slot="toggle-icon"]) {
-      flex-shrink: 0;
-      justify-content: center;
-      align-items: center;
+    [data-slot="toggle"] {
       display: inline-flex;
-    }
-
-    :is([data-slot="toggle"]) {
       justify-content: center;
       align-items: center;
       gap: calc(var(--ui-spacing) * 1.5);
@@ -22,258 +16,156 @@
       color: var(--ui-foreground);
       font: inherit;
       font-size: var(--ui-font-size);
+      font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
       user-select: none;
-      font-weight: 500;
-      display: inline-flex;
 
       &:hover:not([data-disabled]) {
         background: var(--ui-muted);
       }
 
-      &[data-variant="solid"] {
-        border-color: var(--ui-primary);
-        background: var(--ui-primary);
-        color: var(--ui-primary-foreground);
-
-        &:hover:not([data-disabled]) {
-          background: color-mix(
-            in oklab,
-            var(--ui-primary) 85%,
-            var(--ui-background)
-          );
-        }
-      }
-
-      &[data-variant="destructive"] {
-        border-color: color-mix(
-          in oklab,
-          var(--ui-destructive) 30%,
-          var(--ui-background)
-        );
-        background: color-mix(
-          in oklab,
-          var(--ui-destructive) 8%,
-          var(--ui-background)
-        );
-        color: var(--ui-destructive);
-
-        &:hover:not([data-disabled]) {
-          background: color-mix(
-            in oklab,
-            var(--ui-destructive) 14%,
-            var(--ui-background)
-          );
-        }
-      }
-
       &[data-disabled] {
         opacity: 0.5;
         cursor: not-allowed;
       }
 
-      &[aria-label]:has(> svg:only-child, > [data-slot$="-icon"]:only-child) {
+      &[aria-label]:has(> svg:only-child) {
         width: calc(var(--ui-spacing) * 8);
         padding: 0;
       }
+
+      &[data-pressed] {
+        border-color: var(--ui-foreground);
+        background: var(--ui-muted);
+      }
     }
 
-    [data-slot="toggle"][data-pressed] {
-      border-color: var(--ui-foreground);
-      background: var(--ui-muted);
-    }
-
-    :is(
-      [data-slot="toggle-group"] > [data-slot="toggle"]:first-child,
-      [data-slot="toggle-group"] > :first-child > [data-slot="toggle"]
-    ) {
-      border-start-start-radius: var(--ui-radius);
-      border-end-start-radius: var(--ui-radius);
-    }
-
-    :is(
-      [data-slot="toggle-group"] > [data-slot="toggle"]:last-child,
-      [data-slot="toggle-group"] > :last-child > [data-slot="toggle"]
-    ) {
-      border-start-end-radius: var(--ui-radius);
-      border-end-end-radius: var(--ui-radius);
-    }
-
+    /* One bar: neighbours share a border, and only the ends are round. */
     [data-slot="toggle-group"] {
-      padding-inline-start: 1px;
       display: inline-flex;
+      padding-inline-start: 1px;
 
-      & [data-slot="toggle"] {
-        border-radius: 0;
-        margin-inline-start: -1px;
+      & > [data-slot="toggle"] {
         position: relative;
+        margin-inline-start: -1px;
+        border-radius: 0;
 
         &:is([data-pressed], :focus-visible) {
           z-index: 1;
         }
+
+        &:first-child {
+          border-start-start-radius: var(--ui-radius);
+          border-end-start-radius: var(--ui-radius);
+        }
+
+        &:last-child {
+          border-start-end-radius: var(--ui-radius);
+          border-end-end-radius: var(--ui-radius);
+        }
       }
     }
 
+    /* Each item is a label over its radio. The mark under the picked item is
+       the control's own ::before, tied to it by an anchor, so it slides from
+       one to the next and follows an item that wraps. */
     [data-slot="segmented-control"] {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      max-inline-size: 100%;
+      padding: 2px;
       border: 1px solid var(--ui-border);
       border-radius: var(--ui-radius);
       background: var(--ui-muted);
-      isolation: isolate;
-      gap: 2px;
-      padding: 2px;
-      display: inline-flex;
-      position: relative;
-
-      &[data-orientation="vertical"] {
-        flex-direction: column;
-      }
+      anchor-scope: --segment;
 
       &[data-disabled] {
         opacity: 0.5;
+      }
+
+      @supports (anchor-scope: --segment) {
+        &:has(:checked)::before {
+          content: "";
+          position: absolute;
+          position-anchor: --segment;
+          inset: anchor(inside);
+          border: 1px solid var(--ui-input);
+          border-radius: max(0px, calc(var(--ui-radius) - 3px));
+          background: var(--ui-background);
+          transition: inset var(--duration) var(--ease-out);
+        }
       }
     }
 
     [data-slot="segmented-control-item"] {
+      position: relative;
       z-index: 1;
+      display: inline-flex;
+      flex: 1;
+      justify-content: center;
+      align-items: center;
       height: calc(var(--ui-spacing) * 7);
       padding-inline: calc(var(--ui-spacing) * 3);
       border-radius: max(0px, calc(var(--ui-radius) - 3px));
       color: var(--ui-muted-foreground);
-      font: inherit;
       font-size: var(--ui-font-size);
+      font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
       user-select: none;
-      background: none;
-      border: 0;
-      flex: 1;
-      justify-content: center;
-      align-items: center;
-      font-weight: 500;
-      display: inline-flex;
-      position: relative;
 
-      &:is(:hover, [data-checked]) {
+      &:is(:hover, :has(:checked)) {
         color: var(--ui-foreground);
       }
 
-      &[data-disabled] {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-    }
-
-    [data-slot="segmented-control-indicator"] {
-      top: var(--segmented-control-indicator-top);
-      left: var(--segmented-control-indicator-left);
-      width: var(--segmented-control-indicator-width);
-      height: var(--segmented-control-indicator-height);
-      border: 1px solid var(--ui-input);
-      border-radius: max(0px, calc(var(--ui-radius) - 3px));
-      background: var(--ui-background);
-      position: absolute;
-    }
-
-    @media (pointer: coarse) {
-      :where([data-slot="segmented-control-item"]) {
-        position: relative;
-      }
-
-      :is([data-slot="segmented-control-item"]):not(
-          [data-slot="select-trigger"],
-          [data-slot="combobox-trigger"],
-          [data-slot="navigation-menu-trigger"],
-          [data-slot="accordion-trigger"],
-          [data-slot="collapsible-trigger"],
-          [data-slot="menu-content"] [data-slot="menu-trigger"],
-          [data-slot="carousel-indicator"],
-          [data-slot="color-picker-eye-dropper"],
-          [data-slot="carousel-previous"],
-          [data-slot="carousel-next"],
-          [data-slot="calendar-previous"],
-          [data-slot="calendar-next"],
-          [data-slot="password-input-toggle"],
-          [data-slot="file-input-item-remove"],
-          [data-slot="token-input-token-remove"],
-          [data-slot="toast-close"],
-          [data-slot="slider-thumb"],
-          [data-slot="color-picker-area-thumb"],
-          [data-slot="color-picker-slider-thumb"],
-          :not(label, [data-slot="label"])
-            > :is(
-              [data-slot="checkbox"],
-              [data-slot="radio"],
-              [data-slot="switch"]
-            )
-        ):after {
-        content: "";
-        position: absolute;
-        inset-block: min(0px, 50% - 1.375rem);
-        inset-inline: 0;
-      }
-    }
-  }
-}
-@layer rising-components {
-  /* Each item is a label over its radio. The mark under the picked item is the
-     control's own ::before, tied to it by an anchor, so it slides from one to
-     the next and follows an item that wraps. */
-  [data-slot="segmented-control"]:has(> label) {
-    anchor-scope: --segment;
-
-    & > label {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-
       &:has(:checked) {
         anchor-name: --segment;
-        color: var(--fg);
       }
 
       &:has(:focus-visible) {
         box-shadow: var(--focus-ring);
       }
-    }
 
-    @supports (anchor-scope: --segment) {
-      &:has(:checked)::before {
-        content: "";
-        position: absolute;
-        position-anchor: --segment;
-        inset: anchor(inside);
-        border: 1px solid var(--ui-input);
-        border-radius: max(0px, calc(var(--ui-radius) - 3px));
-        background: var(--ui-background);
-        transition: inset var(--duration) var(--ease-out);
+      &[data-disabled] {
+        cursor: not-allowed;
+      }
+
+      /* The control fades as one when all of it is off. */
+      :not([data-disabled]) > &[data-disabled] {
+        opacity: 0.5;
+      }
+
+      @supports not (anchor-scope: --segment) {
+        &:has(:checked) {
+          background: var(--ui-background);
+          box-shadow: 0 0 0 1px var(--ui-input);
+        }
+      }
+
+      /* A finger gets 44px. */
+      @media (pointer: coarse) {
+        &::after {
+          content: "";
+          position: absolute;
+          inset-block: min(0px, 50% - 1.375rem);
+          inset-inline: 0;
+        }
       }
     }
 
-    @supports not (anchor-scope: --segment) {
-      & > label:has(:checked) {
-        background: var(--ui-background);
-        box-shadow: 0 0 0 1px var(--ui-input);
-      }
+    /* Over its label's whole box, so the browser scrolls to the item and not
+       to a dot in its corner. */
+    [data-slot="segmented-control-input"] {
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: inherit;
     }
-  }
-
-  /* Over its label's whole box, so the browser scrolls to the item and not to
-     a dot in its corner. */
-  [data-slot="segmented-control-input"] {
-    appearance: none;
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: inherit;
-  }
-
-  /* Items too wide for the space wrap onto a second row. The indicator
-     follows, since @ui-sdk measures each item's box. */
-  [data-slot="segmented-control"] {
-    flex-wrap: wrap;
-    max-inline-size: 100%;
   }
 }

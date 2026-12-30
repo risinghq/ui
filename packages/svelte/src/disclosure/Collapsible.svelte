@@ -1,13 +1,8 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/disclosure.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
-  import {
-    Collapsible as BaseCollapsible,
-    CollapsibleTrigger,
-    CollapsiblePanel,
-  } from "@ui-sdk/svelte/collapsible";
-
   import { draw } from "../Draw.svelte";
-  import { withBound } from "../part.ts";
+  import { ClosingPanel } from "../panel.ts";
+  import { createSignal, untrack, withBound } from "../part.ts";
   import type { CollapsibleProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -28,13 +23,40 @@
       tell: () => tellOpen,
     },
   });
+
+  const id = $props.id();
+  const [own, setOwn] = createSignal(
+    untrack(() => partProps.defaultOpen ?? false),
+  );
+  const isOpen = () => partProps.open ?? own();
+  const state = () => ({
+    "data-open": isOpen() ? "" : undefined,
+    "data-closed": isOpen() ? undefined : "",
+  });
+
+  function change(next: boolean) {
+    if (next === isOpen()) return;
+    setOwn(next);
+    partProps.onOpenChange?.(next);
+  }
 </script>
 
-<BaseCollapsible
-  open={partProps.open}
-  defaultOpen={partProps.defaultOpen}
-  onOpenChange={(open) => partProps.onOpenChange?.(open)}
-  ><CollapsibleTrigger>{@render draw(partProps.title)}</CollapsibleTrigger
-  ><CollapsiblePanel>{@render draw(partProps.children)}</CollapsiblePanel
-  ></BaseCollapsible
->
+<div data-slot="collapsible" {...state()}>
+  <button
+    data-slot="collapsible-trigger"
+    id={`${id}-trigger`}
+    type="button"
+    aria-expanded={isOpen() ? "true" : "false"}
+    aria-controls={id}
+    {...state()}
+    onclick={() => change(!isOpen())}>{@render draw(partProps.title)}</button
+  ><ClosingPanel
+    data-slot="collapsible-panel"
+    {id}
+    aria-labelledby={`${id}-trigger`}
+    {...state()}
+    isOpen={isOpen()}
+    size="--collapsible-panel-height"
+    onFind={() => change(true)}>{@render draw(partProps.children)}</ClosingPanel
+  >
+</div>

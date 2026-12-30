@@ -22,9 +22,10 @@ import {
   type ListItem,
 } from "@ui-sdk/react/select";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
 import { Check, Chevron } from "./icons.tsx";
 import { entryKeys } from "./list-keys.ts";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type SelectProps = FrameProps & {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
@@ -84,7 +85,7 @@ export function Select({
 }: SelectProps) {
   const keys = entryKeys(options);
   return (
-    <FormField {...frame}>
+    <SdkField {...frame}>
       <Base
         items={options}
         value={value}
@@ -104,6 +105,6 @@ export function Select({
           ))}
         </SelectContent>
       </Base>
-    </FormField>
+    </SdkField>
   );
 }

@@ -26,7 +26,8 @@ import "@risinghq/ui/theme/input.css";
 import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/date.css";
 import { createSignal, elementRef, h, omit, onSettled, part } from "./part.ts";
-import { FRAME_KEYS, FormField, type FrameProps } from "./sdk-frame.ts";
+import { FRAME_KEYS, type FrameProps } from "./sdk-frame.ts";
+import { SdkField } from "./sdk-frame.ts";
 import { useWords } from "./words.ts";
 
 /** Names a screen reader speaks, in place of the WordsProvider's. */
@@ -91,7 +92,7 @@ export const DateField = part<DateFieldProps>(
     const words = useWords();
     const rest = () => omit(props, ...FRAME_KEYS, ...PART_KEYS);
     return () =>
-      h(FormField, { ...omit(props) }, () => [
+      h(SdkField, { ...omit(props) }, () => [
         h(
           DatePicker,
           { ...(rest() as Picker), name: props.name, disabled: props.disabled },
@@ -165,7 +166,7 @@ export const DateRangeField = part<DateRangeFieldProps>(
     const months = () => (narrow() ? 1 : (props.months ?? 2));
     const [row, setRow] = createSignal<HTMLElement | null>(null);
     return () =>
-      h(FormField, { ...omit(props) }, () => [
+      h(SdkField, { ...omit(props) }, () => [
         h(
           DatePicker,
           {

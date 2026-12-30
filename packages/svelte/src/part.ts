@@ -143,13 +143,24 @@ export function withBound<P extends object>(
 ): Reporting<P> {
   const own: Record<PropertyKey, () => unknown> = {};
   for (const [name, bound] of Object.entries(states)) {
+    // A value the part wrote itself, with no owner holding one, still counts as
+    // not held: a form's reset must find the default, not what was typed.
+    let written: unknown;
+    const held = () => {
+      const value = bound.get();
+      return value === written ? undefined : value;
+    };
     const change = (next: unknown, ...details: any[]) => {
       const before = untrack(bound.get);
+      const isHeld = untrack(held) !== undefined;
       untrack(bound.tell)?.(next, ...details);
       const isRefused = details[0]?.canceled === true;
-      if (!isRefused && untrack(bound.get) === before) bound.set(next);
+      if (isRefused || untrack(bound.get) !== before) return;
+
+      written = isHeld ? undefined : next;
+      bound.set(next);
     };
-    own[name] = bound.get;
+    own[name] = held;
     own[`on${name[0]!.toUpperCase()}${name.slice(1)}Change`] = () => change;
   }
 
@@ -205,11 +216,16 @@ const both = (props: object, fixed: object) =>
     },
   });
 
-/** Hands `set` the element once it is on the page. */
+type SetElement = ((el: any) => unknown) | undefined;
+
+/** Hands the element to one function, or to each of several, once it is on the
+ * page. */
 export const ref =
-  (set: ((el: any) => unknown) | undefined): Attachment<any> =>
+  (set: SetElement | SetElement[]): Attachment<any> =>
   (el) =>
-    untrack(() => void set?.(el));
+    untrack(() => {
+      for (const give of [set].flat()) give?.(el);
+    });
 
 type Styles = Record<string, string | number | null | undefined | false>;
 

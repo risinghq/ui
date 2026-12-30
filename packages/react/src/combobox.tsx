@@ -23,9 +23,10 @@ import {
 } from "@ui-sdk/react/combobox";
 import { useState, type ReactNode } from "react";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
 import { Check } from "./icons.tsx";
 import { entryKeys } from "./list-keys.ts";
+import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
 export type ComboboxProps = FrameProps & {
@@ -99,7 +100,7 @@ export function Combobox({
   const [group, setGroup] = useState<HTMLDivElement | null>(null);
   const keys = entryKeys(options);
   return (
-    <FormField {...frame}>
+    <SdkField {...frame}>
       <Base
         items={options}
         value={value}
@@ -121,6 +122,6 @@ export function Combobox({
           </ComboboxList>
         </ComboboxContent>
       </Base>
-    </FormField>
+    </SdkField>
   );
 }

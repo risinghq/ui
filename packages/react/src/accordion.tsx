@@ -1,44 +1,146 @@
-// Accordion on @ui-sdk, painted by the theme's accordion.css: the parts, and
-// Accordion, which builds them from data. ./bare/accordion has the same parts
-// without the look.
+// An accordion painted by the theme's accordion.css: the parts, and Accordion,
+// which builds them from data. ./bare/accordion has parts without the look.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/accordion.css";
 import "@risinghq/ui/theme/accordion-cards.css";
 import {
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  Accordion as BaseRoot,
-  AccordionTrigger as BaseTrigger,
-} from "@ui-sdk/react/accordion";
-import type { ComponentProps, ReactNode } from "react";
+  createContext,
+  useContext,
+  useId,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
-export { AccordionHeader, AccordionItem, AccordionPanel };
+import { ClosingPanel } from "./panel.tsx";
 
 /** "ruled" draws a line between items. "cards" joins them in one card, and an
  * open item splits off into its own. */
 export type AccordionVariant = "ruled" | "cards";
 
-export type AccordionRootProps = ComponentProps<typeof BaseRoot> & {
-  /** "ruled" when absent. */
-  variant?: AccordionVariant;
+type Root = {
+  open: string[];
+  isDisabled: boolean;
+  toggle: (item: string) => void;
 };
 
-export function AccordionRoot({ variant, ...props }: AccordionRootProps) {
+type Item = {
+  id: string;
+  isOpen: boolean;
+  isDisabled: boolean;
+  toggle: () => void;
+};
+
+const RootContext = createContext<Root | null>(null);
+const ItemContext = createContext<Item | null>(null);
+
+function useItem(): Item {
+  const item = useContext(ItemContext);
+  if (!item) throw new Error("An accordion part needs an AccordionItem.");
+  return item;
+}
+
+const stateOf = ({ isOpen, isDisabled }: Item) => ({
+  "data-open": isOpen ? "" : undefined,
+  "data-closed": isOpen ? undefined : "",
+  "data-disabled": isDisabled ? "" : undefined,
+});
+
+type DivProps = Omit<ComponentProps<"div">, "ref">;
+
+export type AccordionRootProps = Omit<DivProps, "defaultValue"> & {
+  /** "ruled" when absent. */
+  variant?: AccordionVariant;
+  /** Lets more than one item stay open. */
+  multiple?: boolean;
+  disabled?: boolean;
+  /** The values of the open items. */
+  value?: string[];
+  defaultValue?: string[];
+  onValueChange?: (value: string[]) => void;
+};
+
+export function AccordionRoot({
+  variant,
+  multiple,
+  disabled = false,
+  value,
+  defaultValue,
+  onValueChange,
+  ...rest
+}: AccordionRootProps) {
+  const [own, setOwn] = useState(defaultValue ?? []);
+  const open = value ?? own;
+
+  const root = useMemo<Root>(() => {
+    function toggle(item: string) {
+      const others = open.filter((other) => other !== item);
+      const opened = multiple ? [...others, item] : [item];
+      const next = open.includes(item) ? others : opened;
+      setOwn(next);
+      onValueChange?.(next);
+    }
+    return { open, isDisabled: disabled, toggle };
+  }, [open, disabled, multiple, onValueChange]);
+
   return (
-    <BaseRoot
-      data-variant={variant === "cards" ? "cards" : undefined}
-      {...props}
-    />
+    <RootContext value={root}>
+      <div
+        {...rest}
+        data-slot="accordion"
+        data-variant={variant === "cards" ? "cards" : undefined}
+      />
+    </RootContext>
+  );
+}
+
+export type AccordionItemProps = DivProps & {
+  /** What the root's `value` lists while the item is open. */
+  value?: string;
+  disabled?: boolean;
+};
+
+export function AccordionItem({
+  value,
+  disabled = false,
+  ...rest
+}: AccordionItemProps) {
+  const root = useContext(RootContext);
+  if (!root) throw new Error("An AccordionItem needs an AccordionRoot.");
+  const id = useId();
+  const key = value ?? id;
+
+  const isOpen = root.open.includes(key);
+  const isDisabled = disabled || root.isDisabled;
+  const { toggle } = root;
+  const item = useMemo<Item>(
+    () => ({ id, isOpen, isDisabled, toggle: () => toggle(key) }),
+    [id, isOpen, isDisabled, toggle, key],
+  );
+  return (
+    <ItemContext value={item}>
+      <div {...rest} data-slot="accordion-item" {...stateOf(item)} />
+    </ItemContext>
+  );
+}
+
+export type AccordionHeaderProps = ComponentProps<"h3">;
+
+export function AccordionHeader({ children, ...rest }: AccordionHeaderProps) {
+  const item = useItem();
+  return (
+    <h3 {...rest} data-slot="accordion-header" {...stateOf(item)}>
+      {children}
+    </h3>
   );
 }
 
 export type AccordionTriggerProps = Omit<
-  ComponentProps<typeof BaseTrigger>,
-  "children"
+  ComponentProps<"button">,
+  "onClick"
 > & {
-  children?: ReactNode;
   /** Drawn before the title, such as an icon. */
   leading?: ReactNode;
   /** Replaces the chevron. `false` leaves the trigger without an icon. */
@@ -49,10 +151,22 @@ export function AccordionTrigger({
   leading,
   icon,
   children,
-  ...props
+  ...rest
 }: AccordionTriggerProps) {
+  const item = useItem();
   return (
-    <BaseTrigger data-icon={icon === false ? "none" : undefined} {...props}>
+    <button
+      data-icon={icon === false ? "none" : undefined}
+      {...rest}
+      id={`${item.id}-trigger`}
+      type="button"
+      data-slot="accordion-trigger"
+      aria-expanded={item.isOpen}
+      aria-controls={`${item.id}-panel`}
+      disabled={item.isDisabled}
+      {...stateOf(item)}
+      onClick={item.toggle}
+    >
       {leading ? (
         <span data-slot="accordion-leading" aria-hidden="true">
           {leading}
@@ -64,7 +178,28 @@ export function AccordionTrigger({
           {icon}
         </span>
       ) : null}
-    </BaseTrigger>
+    </button>
+  );
+}
+
+export type AccordionPanelProps = Omit<DivProps, "hidden">;
+
+export function AccordionPanel(props: AccordionPanelProps) {
+  const item = useItem();
+  return (
+    <ClosingPanel
+      {...props}
+      id={`${item.id}-panel`}
+      role="region"
+      data-slot="accordion-panel"
+      aria-labelledby={`${item.id}-trigger`}
+      {...stateOf(item)}
+      isOpen={item.isOpen}
+      size="--accordion-panel-height"
+      onFind={() => {
+        if (!item.isOpen) item.toggle();
+      }}
+    />
   );
 }
 
@@ -88,23 +223,9 @@ export type AccordionProps = {
   icon?: ReactNode;
 };
 
-export function Accordion({
-  items,
-  variant,
-  multiple,
-  value,
-  defaultValue,
-  onValueChange,
-  icon,
-}: AccordionProps) {
+export function Accordion({ items, icon, ...root }: AccordionProps) {
   return (
-    <AccordionRoot
-      variant={variant}
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={(v) => onValueChange?.(v)}
-      multiple={multiple}
-    >
+    <AccordionRoot {...root}>
       {items.map((item) => (
         <AccordionItem key={item.value} value={item.value}>
           <AccordionHeader>

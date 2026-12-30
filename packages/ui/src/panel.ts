@@ -25,6 +25,9 @@ export function createPanel(
 ): Panel {
   let moves = 0;
 
+  // React can only write a bare `hidden`, which search does not look into.
+  if (el.hidden) el.setAttribute("hidden", CLOSED);
+
   /** Runs `finish` when the panel comes to rest, unless it turned around. */
   async function whenStill(finish: () => void) {
     moves += 1;

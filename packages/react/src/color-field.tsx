@@ -25,8 +25,9 @@ import { FieldControl } from "@ui-sdk/react/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
 import type { ComponentProps } from "react";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
 import { Pipette } from "./icons.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
 /** Names a screen reader speaks. In place of the WordsProvider's. */
@@ -69,7 +70,7 @@ export function ColorField({
   const open = labels?.open ?? words.chooseColor;
   return (
     <ColorPicker {...picker} name={name} disabled={disabled} data-field="">
-      <FormField
+      <SdkField
         {...{ label, description, error, messages, name, disabled, className }}
       >
         <div data-slot="color-field-control">
@@ -122,7 +123,7 @@ export function ColorField({
             </PopoverContent>
           </Popover>
         </div>
-      </FormField>
+      </SdkField>
     </ColorPicker>
   );
 }

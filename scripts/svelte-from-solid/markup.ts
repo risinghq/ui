@@ -68,9 +68,11 @@ import {
 
 type Element = JsxElement | JsxSelfClosingElement;
 
+/** Holds text alone, so a snippet cannot draw inside. */
+const TEXT_ONLY = /^(textarea|title)$/;
 const VOID = /^(area|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 const BOOLEAN =
-  /^(allowfullscreen|async|autofocus|autoplay|checked|controls|default|defer|disabled|hidden|indeterminate|inert|loop|multiple|muted|novalidate|open|playsinline|readonly|required|reversed|selected)$/i;
+  /^(allowfullscreen|async|autofocus|autoplay|checked|controls|default|defaultchecked|defer|disabled|hidden|indeterminate|inert|loop|multiple|muted|novalidate|open|playsinline|readonly|required|reversed|selected)$/i;
 
 const isNothing = (node: Expression) =>
   /^(null|undefined|false|true)$/.test(
@@ -555,7 +557,8 @@ export class Markup extends Code {
     if (VOID.test(tag)) return `<${tag}${own} />`;
     const inner = html
       ? `{@html ${this.print(html)}}`
-      : this.children(children) || this.spreadChildren(attributes);
+      : this.children(children) ||
+        (TEXT_ONLY.test(tag) ? "" : this.spreadChildren(attributes));
     return `<${tag}${own}>${inner}</${tag}>`;
   }
 

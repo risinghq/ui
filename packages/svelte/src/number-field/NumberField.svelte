@@ -11,8 +11,9 @@
   } from "@ui-sdk/svelte/number-input";
 
   import { draw } from "../Draw.svelte";
-  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { FRAME_KEYS } from "../field.ts";
   import { omit, withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import type { NumberFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -37,7 +38,7 @@
   const steppers = () => partProps.steppers !== false;
 </script>
 
-<FormField {...partProps} label={partProps.scrub ? undefined : partProps.label}
+<SdkField {...partProps} label={partProps.scrub ? undefined : partProps.label}
   ><NumberInput {...rest} name={partProps.name} disabled={partProps.disabled}
     >{#if partProps.scrub && partProps.label}<NumberInputScrubArea
         ><FieldLabel>{@render draw(partProps.label)}</FieldLabel
@@ -48,5 +49,5 @@
       ></NumberInputControl>{#if steppers()}<NumberInputIncrement
         ></NumberInputIncrement>{/if}</NumberInputGroup
     ></NumberInput
-  ></FormField
+  ></SdkField
 >

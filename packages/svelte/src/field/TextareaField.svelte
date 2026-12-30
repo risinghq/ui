@@ -3,11 +3,10 @@
 A textarea that grows with its text.
 -->
 <script lang="ts">
-  import { Textarea, type TextareaOptions } from "@ui-sdk/svelte/textarea";
-
   import { omit, withBound } from "../part.ts";
   import FormField from "./FormField.svelte";
   import { FRAME_KEYS, type TextareaFieldProps } from "./shared.ts";
+  import Textarea from "./Textarea.svelte";
 
   import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/field.css";
@@ -29,6 +28,4 @@ A textarea that grows with its text.
   const rest = omit(partProps, ...FRAME_KEYS);
 </script>
 
-<FormField {...partProps}
-  ><Textarea {...rest as TextareaOptions}></Textarea></FormField
->
+<FormField {...partProps}><Textarea {...rest}></Textarea></FormField>

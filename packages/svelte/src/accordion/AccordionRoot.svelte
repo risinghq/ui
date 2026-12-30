@@ -1,9 +1,14 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/accordion.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
-  import { Accordion as BaseRoot } from "@ui-sdk/svelte/accordion";
-
-  import { omit, withBound } from "../part.ts";
-  import type { AccordionRootProps } from "./shared.ts";
+  import { draw } from "../Draw.svelte";
+  import {
+    omit,
+    createSignal,
+    untrack,
+    provideContext,
+    withBound,
+  } from "../part.ts";
+  import { type Root, RootContext, type AccordionRootProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
   import "@risinghq/ui/theme/accordion.css";
@@ -21,9 +26,42 @@
       tell: () => tellValue,
     },
   });
+
+  const rest = omit(
+    partProps,
+    "variant",
+    "multiple",
+    "disabled",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "children",
+  );
+  const [own, setOwn] = createSignal(
+    untrack(() => partProps.defaultValue ?? []),
+  );
+  const open = () => partProps.value ?? own();
+
+  function toggle(item: string) {
+    const others = open().filter((value) => value !== item);
+    const opened = partProps.multiple ? [...others, item] : [item];
+    const next = open().includes(item) ? others : opened;
+    setOwn(next);
+    partProps.onValueChange?.(next);
+  }
+
+  const root: Root = {
+    isOpen: (item) => open().includes(item),
+    isDisabled: () => Boolean(partProps.disabled),
+    toggle,
+  };
+  provideContext(RootContext, root);
 </script>
 
-<BaseRoot
+<div
+  {...rest}
+  data-slot="accordion"
   data-variant={partProps.variant === "cards" ? "cards" : undefined}
-  {...omit(partProps, "variant")}
-></BaseRoot>
+>
+  {@render draw(partProps.children)}
+</div>

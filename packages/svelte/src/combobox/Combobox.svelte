@@ -10,8 +10,8 @@
   } from "@ui-sdk/svelte/combobox";
 
   import { draw } from "../Draw.svelte";
-  import { FormField } from "../field.ts";
   import { createSignal, ref, withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import { useWords } from "../words.ts";
   import Row from "./Row.svelte";
   import type { ComboboxProps } from "./shared.ts";
@@ -38,7 +38,7 @@
   const [group, setGroup] = createSignal<HTMLElement>();
 </script>
 
-<FormField {...partProps}
+<SdkField {...partProps}
   ><Base
     items={partProps.options}
     value={partProps.value}
@@ -63,5 +63,5 @@
           ></Row>{/each}</ComboboxList
       ></ComboboxContent
     ></Base
-  ></FormField
+  ></SdkField
 >

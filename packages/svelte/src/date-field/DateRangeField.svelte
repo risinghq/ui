@@ -8,8 +8,9 @@
     DatePickerContent,
   } from "@ui-sdk/svelte/date-picker";
 
-  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { FRAME_KEYS } from "../field.ts";
   import { omit, createSignal, onSettled, ref, withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import { useWords } from "../words.ts";
   import Months from "./Months.svelte";
   import {
@@ -64,7 +65,7 @@
   const [row, setRow] = createSignal<HTMLElement | null>(null);
 </script>
 
-<FormField {...partProps}
+<SdkField {...partProps}
   ><DatePicker
     {...rest as Picker}
     mode="range"
@@ -90,5 +91,5 @@
         presets={partProps.presets}
       ></Months></DatePickerContent
     ></DatePicker
-  ></FormField
+  ></SdkField
 >

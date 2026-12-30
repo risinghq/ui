@@ -16,7 +16,8 @@ import {
 } from "@ui-sdk/solid/number-input";
 import { Show, omit, type ComponentProps } from "solid-js";
 
-import { FRAME_KEYS, FormField, type FrameProps } from "./field.tsx";
+import { FRAME_KEYS, type FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type NumberFieldProps = FrameProps &
   Omit<
@@ -33,7 +34,7 @@ export function NumberField(props: NumberFieldProps) {
   const rest = omit(props, ...FRAME_KEYS, "scrub", "steppers");
   const steppers = () => props.steppers !== false;
   return (
-    <FormField {...props} label={props.scrub ? undefined : props.label}>
+    <SdkField {...props} label={props.scrub ? undefined : props.label}>
       <NumberInput {...rest} name={props.name} disabled={props.disabled}>
         <Show when={props.scrub && props.label}>
           <NumberInputScrubArea>
@@ -50,6 +51,6 @@ export function NumberField(props: NumberFieldProps) {
           </Show>
         </NumberInputGroup>
       </NumberInput>
-    </FormField>
+    </SdkField>
   );
 }

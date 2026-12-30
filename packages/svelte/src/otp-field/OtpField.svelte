@@ -7,8 +7,9 @@
     OTPInputSlot,
   } from "@ui-sdk/svelte/otp-input";
 
-  import { FRAME_KEYS, FormField } from "../field.ts";
+  import { FRAME_KEYS } from "../field.ts";
   import { omit, withBound } from "../part.ts";
+  import { SdkField } from "../sdk-frame.ts";
   import { groups, type OtpFieldProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -32,7 +33,7 @@
   const runs = () => groups(partProps.length ?? 6, partProps.group ?? 3);
 </script>
 
-<FormField {...partProps}
+<SdkField {...partProps}
   ><OTPInput
     {...rest}
     maxLength={partProps.length ?? 6}
@@ -43,5 +44,5 @@
         >{#each run as index}<OTPInputSlot {index}
           ></OTPInputSlot>{/each}</OTPInputGroup
       >{/each}</OTPInput
-  ></FormField
+  ></SdkField
 >

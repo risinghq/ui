@@ -28,7 +28,8 @@ import {
   SliderValue,
 } from "@ui-sdk/react/slider";
 
-import { FormField, type FrameProps } from "./field.tsx";
+import type { FrameProps } from "./field.tsx";
+import { SdkField } from "./sdk-frame.tsx";
 
 export type SliderProps = FrameProps & {
   value?: number;
@@ -56,7 +57,7 @@ export function Slider({
   ...frame
 }: SliderProps) {
   return (
-    <FormField {...frame}>
+    <SdkField {...frame}>
       <BaseSlider<number>
         value={value}
         defaultValue={defaultValue}
@@ -74,7 +75,7 @@ export function Slider({
           </SliderTrack>
         </SliderControl>
       </BaseSlider>
-    </FormField>
+    </SdkField>
   );
 }
 

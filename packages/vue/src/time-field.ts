@@ -13,14 +13,15 @@ import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
 import "@risinghq/ui/theme/date.css";
 import { h, omit } from "./part.ts";
-import { FRAME_KEYS, FormField, type FrameProps } from "./sdk-frame.ts";
+import { FRAME_KEYS, type FrameProps } from "./sdk-frame.ts";
+import { SdkField } from "./sdk-frame.ts";
 
 export type TimeFieldProps = FrameProps &
   Omit<PropsOf<typeof TimeInput>, "name" | "disabled" | "class" | "children">;
 
 export const TimeField = component<TimeFieldProps>((props, { slots }) => {
   const rest = () => omit(props, ...FRAME_KEYS);
-  return h(FormField, { ...props }, () => [
+  return h(SdkField, { ...props }, () => [
     h(
       TimeInput,
       { ...rest(), name: props.name, disabled: props.disabled },

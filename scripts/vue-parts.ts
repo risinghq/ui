@@ -6,7 +6,10 @@ import { join } from "node:path";
 const PACKAGES = join(import.meta.dirname, "../packages");
 
 /** Files that no page documents as a component of their own. */
-const INTERNAL = new Set(["icons"]);
+const INTERNAL = new Set(["icons", "panel"]);
+
+/** How a framework hands state down is its own affair. */
+const isWiring = (part: string) => part.endsWith("Context");
 
 /** The names a module exports, whether declared in place or in a list. */
 function exportsOf(path: string): Set<string> {
@@ -32,8 +35,8 @@ const source = (adapter: string, name: string, extension: string) =>
 /** The parts of one file that Vue owes: those Solid and React share. */
 function owed(name: string): string[] {
   const react = exportsOf(source("react", name, "tsx"));
-  return [...exportsOf(source("solid", name, "tsx"))].filter((part) =>
-    react.has(part),
+  return [...exportsOf(source("solid", name, "tsx"))].filter(
+    (part) => react.has(part) && !isWiring(part),
   );
 }
 
