@@ -12,11 +12,6 @@
     runClock,
     runTime,
   } from "@risinghq/ui/run-card";
-  import {
-    Tooltip,
-    TooltipTrigger,
-    TooltipContent,
-  } from "@ui-sdk/svelte/tooltip";
 
   import type { Content } from "../content.ts";
   import { draw } from "../Draw.svelte";
@@ -31,12 +26,12 @@
     withBound,
   } from "../part.ts";
   import { Progress } from "../range.ts";
+  import { Tooltip } from "../tooltip.ts";
   import AgentGlyph from "./AgentGlyph.svelte";
   import Fact from "./Fact.svelte";
   import { LABELS, type RunCardProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/tooltip.css";
   import "@risinghq/ui/theme/run-card.css";
 
   let {
@@ -190,15 +185,12 @@
             style:--lane={i}
             style:color={color(agent.value)}
           >
-            <Tooltip
-              ><TooltipTrigger data-bare=""
-                ><AgentGlyph
-                  dots={agent.dots}
-                  active={busy(agent.value)}
-                  label={agent.label}
-                ></AgentGlyph></TooltipTrigger
-              ><TooltipContent side="right">{agent.label}</TooltipContent
-              ></Tooltip
+            <Tooltip data-bare="" side="right" content={agent.label}
+              ><AgentGlyph
+                dots={agent.dots}
+                active={busy(agent.value)}
+                label={agent.label}
+              ></AgentGlyph></Tooltip
             >
           </li>{/each}
       </ul>

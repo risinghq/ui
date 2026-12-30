@@ -41,15 +41,22 @@ A panel anchored to its trigger; focus leaving it closes it.
     "defaultOpen",
     "onOpenChange",
     "trigger",
+    "label",
     "variant",
+    "disabled",
     "title",
     "description",
     "children",
     "actions",
     "side",
+    "align",
     "style",
   );
   const id = $props.id();
+  const look = () =>
+    partProps.variant === "secondary" || partProps.variant === "bare"
+      ? undefined
+      : partProps.variant;
   const [own, setOwn] = createSignal(
     untrack(() => partProps.defaultOpen ?? false),
   );
@@ -87,10 +94,11 @@ A panel anchored to its trigger; focus leaving it closes it.
   popovertarget={id}
   style:anchor-name={`--${id}`}
   data-slot="popover-trigger"
-  data-variant={partProps.variant === "secondary"
-    ? undefined
-    : partProps.variant}
+  data-variant={look()}
+  data-bare={partProps.variant === "bare" ? "" : undefined}
+  aria-label={partProps.label}
   aria-haspopup="dialog"
+  disabled={partProps.disabled}
   data-open={isOpen() ? "" : undefined}
   data-closed={isOpen() ? undefined : ""}
   {@attach ref(setButton)}>{@render draw(partProps.trigger)}</button
@@ -106,6 +114,8 @@ A panel anchored to its trigger; focus leaving it closes it.
   data-slot="popover-content"
   data-anchored=""
   data-side={partProps.side ?? "bottom"}
+  data-align={partProps.align}
+  aria-label={partProps.title ? undefined : partProps.label}
   aria-labelledby={partProps.title ? `${id}-title` : undefined}
   {@attach ref(setPanel)}
 >

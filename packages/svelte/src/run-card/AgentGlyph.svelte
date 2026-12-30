@@ -8,7 +8,6 @@ An agent's mark, drawn as dots in the current text colour.
   import type { AgentGlyphProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/tooltip.css";
   import "@risinghq/ui/theme/run-card.css";
 
   const props: AgentGlyphProps = $props();

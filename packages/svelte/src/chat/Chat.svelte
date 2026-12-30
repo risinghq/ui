@@ -7,7 +7,6 @@ A conversation. New entries are announced and fade in.
   import type { ChatProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/popover.css";
   import "@risinghq/ui/theme/chat.css";
 
   const props: ChatProps = $props();

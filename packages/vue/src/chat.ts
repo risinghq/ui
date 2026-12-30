@@ -6,18 +6,17 @@
 // reactions. Streamed answers use StreamText from ./feedback.
 
 import { listMotion } from "@risinghq/ui/flip";
-import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/vue/popover";
 
 import { component, type Child } from "./component.ts";
+import { Shimmer, Swap, SwapItem } from "./feedback.ts";
 
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/chat.css";
 
-import { Shimmer, Swap, SwapItem } from "./feedback.ts";
 import { ArrowUp, Check, Chevron, Close, SmilePlus, Stop } from "./icons.ts";
 import { NumberRoll } from "./motifs.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
+import { Popover } from "./popover.ts";
 import { useWords } from "./words.ts";
 
 export type ChatProps = {
@@ -330,16 +329,17 @@ export const Reactions = part<ReactionsProps>(
                 ],
               ),
             ),
-          h(Popover, { open: open(), onOpenChange: setOpen }, () => [
-            h(
-              PopoverTrigger,
-              {
-                "data-bare": "",
-                "aria-label": props.addLabel ?? words.addReaction,
-              },
-              () => [h(SmilePlus)],
-            ),
-            h(PopoverContent, { side: "top" }, () => [
+          h(
+            Popover,
+            {
+              open: open(),
+              onOpenChange: setOpen,
+              trigger: h(SmilePlus),
+              label: props.addLabel ?? words.addReaction,
+              variant: "bare",
+              side: "top",
+            },
+            () => [
               h("div", { "data-slot": "reaction-options" }, [
                 props.options.map((option, i) =>
                   h(
@@ -355,8 +355,8 @@ export const Reactions = part<ReactionsProps>(
                   ),
                 ),
               ]),
-            ]),
-          ]),
+            ],
+          ),
         ],
       );
   },

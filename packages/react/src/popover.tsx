@@ -21,13 +21,20 @@ export type PopoverProps = Omit<ComponentProps<"div">, "ref" | "title"> & {
   onOpenChange?: (open: boolean) => void;
   /** The trigger button's label. */
   trigger: ReactNode;
-  /** The trigger button's variant; secondary is the outlined default. */
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  /** Names the trigger and the panel, when the trigger shows only an icon. */
+  label?: string;
+  /** The trigger button's variant; secondary is the outlined default, and bare
+   * leaves the look to the part around it. */
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "bare";
+  /** Keeps the trigger from opening it. */
+  disabled?: boolean;
   title?: ReactNode;
   description?: ReactNode;
   /** Buttons along the bottom. */
   actions?: ReactNode;
   side?: "top" | "right" | "bottom" | "left";
+  /** Lines the panel up with an edge of its trigger, below it. */
+  align?: "start" | "end";
 };
 
 /** A panel anchored to its trigger; focus leaving it closes it. */
@@ -36,16 +43,20 @@ export function Popover({
   defaultOpen = false,
   onOpenChange,
   trigger,
+  label,
   variant,
+  disabled,
   title,
   description,
   children,
   actions,
   side = "bottom",
+  align,
   style,
   ...rest
 }: PopoverProps) {
   const id = useId();
+  const isBare = variant === "bare";
   // The browser has opened or closed it already. Each report is a new object,
   // so the panel is matched again after an owner who refuses.
   const [reported, setReported] = useState({ open: defaultOpen });
@@ -80,8 +91,11 @@ export function Popover({
         popoverTarget={id}
         style={{ anchorName: `--${id}` } as CSSProperties}
         data-slot="popover-trigger"
-        data-variant={variant === "secondary" ? undefined : variant}
+        data-variant={isBare || variant === "secondary" ? undefined : variant}
+        data-bare={isBare ? "" : undefined}
+        aria-label={label}
         aria-haspopup="dialog"
+        disabled={disabled}
         data-open={isOpen ? "" : undefined}
         data-closed={isOpen ? undefined : ""}
         ref={button}
@@ -98,6 +112,8 @@ export function Popover({
         data-slot="popover-content"
         data-anchored=""
         data-side={side}
+        data-align={align}
+        aria-label={title ? undefined : label}
         aria-labelledby={title ? `${id}-title` : undefined}
         ref={panel}
       >

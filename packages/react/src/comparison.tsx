@@ -5,13 +5,12 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/comparison.css";
-import "@risinghq/ui/theme/tooltip.css";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { useState, type ComponentProps, type ReactNode } from "react";
 
 import { Close } from "./icons.tsx";
 import { SectionHeader } from "./layout.tsx";
 import { Select } from "./select.tsx";
+import { Tooltip } from "./tooltip.tsx";
 import { useWords } from "./words.tsx";
 
 /** true is included, false is not, and text is included with that limit. */
@@ -135,9 +134,8 @@ export function Comparison(props: ComparisonProps) {
                 <tr key={r}>
                   <th scope="row">
                     {row.about ? (
-                      <Tooltip>
-                        <TooltipTrigger data-bare>{row.label}</TooltipTrigger>
-                        <TooltipContent>{row.about}</TooltipContent>
+                      <Tooltip data-bare="" content={row.about}>
+                        {row.label}
                       </Tooltip>
                     ) : (
                       row.label

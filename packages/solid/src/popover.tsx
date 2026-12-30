@@ -24,14 +24,21 @@ export type PopoverProps = Omit<
   onOpenChange?: (open: boolean) => void;
   /** The trigger button's label. */
   trigger: JSX.Element;
-  /** The trigger button's variant; secondary is the outlined default. */
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  /** Names the trigger and the panel, when the trigger shows only an icon. */
+  label?: string;
+  /** The trigger button's variant; secondary is the outlined default, and bare
+   * leaves the look to the part around it. */
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "bare";
+  /** Keeps the trigger from opening it. */
+  disabled?: boolean;
   title?: JSX.Element;
   description?: JSX.Element;
   children?: JSX.Element;
   /** Buttons along the bottom. */
   actions?: JSX.Element;
   side?: "top" | "right" | "bottom" | "left";
+  /** Lines the panel up with an edge of its trigger, below it. */
+  align?: "start" | "end";
   style?: JSX.CSSProperties;
 };
 
@@ -43,15 +50,22 @@ export function Popover(props: PopoverProps) {
     "defaultOpen",
     "onOpenChange",
     "trigger",
+    "label",
     "variant",
+    "disabled",
     "title",
     "description",
     "children",
     "actions",
     "side",
+    "align",
     "style",
   );
   const id = createUniqueId();
+  const look = () =>
+    props.variant === "secondary" || props.variant === "bare"
+      ? undefined
+      : props.variant;
   const [own, setOwn] = createSignal(untrack(() => props.defaultOpen ?? false));
   const isOpen = () => props.open ?? own();
   const [button, setButton] = createSignal<HTMLElement>();
@@ -88,8 +102,11 @@ export function Popover(props: PopoverProps) {
         popovertarget={id}
         style={{ "anchor-name": `--${id}` }}
         data-slot="popover-trigger"
-        data-variant={props.variant === "secondary" ? undefined : props.variant}
+        data-variant={look()}
+        data-bare={props.variant === "bare" ? "" : undefined}
+        aria-label={props.label}
         aria-haspopup="dialog"
+        disabled={props.disabled}
         data-open={isOpen() ? "" : undefined}
         data-closed={isOpen() ? undefined : ""}
         ref={setButton}
@@ -106,6 +123,8 @@ export function Popover(props: PopoverProps) {
         data-slot="popover-content"
         data-anchored=""
         data-side={props.side ?? "bottom"}
+        data-align={props.align}
+        aria-label={props.title ? undefined : props.label}
         aria-labelledby={props.title ? `${id}-title` : undefined}
         ref={setPanel}
       >

@@ -9,7 +9,6 @@ One step an agent takes with a tool: a spinner, then a check or a cross.
   import type { ToolCallProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
-  import "@risinghq/ui/theme/popover.css";
   import "@risinghq/ui/theme/chat.css";
 
   const props: ToolCallProps = $props();

@@ -5,15 +5,14 @@
 import { listMotion } from "@risinghq/ui/flip";
 
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/popover.css";
 import "@risinghq/ui/theme/chat.css";
 import type { JSX } from "@solidjs/web";
-import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { For, Show, createEffect, createSignal } from "solid-js";
 
 import { Shimmer, Swap, SwapItem } from "./feedback.tsx";
 import { ArrowUp, Check, Chevron, Close, SmilePlus, Stop } from "./icons.tsx";
 import { NumberRoll } from "./motifs.tsx";
+import { Popover } from "./popover.tsx";
 import { useWords } from "./words.tsx";
 
 export type ChatProps = {
@@ -287,30 +286,29 @@ export function Reactions(props: ReactionsProps): JSX.Element {
           </button>
         )}
       </For>
-      <Popover open={open()} onOpenChange={setOpen}>
-        <PopoverTrigger
-          data-bare=""
-          aria-label={props.addLabel ?? words.addReaction}
-        >
-          <SmilePlus />
-        </PopoverTrigger>
-        <PopoverContent side="top">
-          <div data-slot="reaction-options">
-            <For each={props.options}>
-              {(option, i) => (
-                <button
-                  data-slot="reaction-option"
-                  type="button"
-                  aria-label={option.label}
-                  style={{ "--i": i() }}
-                  onClick={() => pick(option.emoji)}
-                >
-                  {option.emoji}
-                </button>
-              )}
-            </For>
-          </div>
-        </PopoverContent>
+      <Popover
+        open={open()}
+        onOpenChange={setOpen}
+        trigger={<SmilePlus />}
+        label={props.addLabel ?? words.addReaction}
+        variant="bare"
+        side="top"
+      >
+        <div data-slot="reaction-options">
+          <For each={props.options}>
+            {(option, i) => (
+              <button
+                data-slot="reaction-option"
+                type="button"
+                aria-label={option.label}
+                style={{ "--i": i() }}
+                onClick={() => pick(option.emoji)}
+              >
+                {option.emoji}
+              </button>
+            )}
+          </For>
+        </div>
       </Popover>
     </div>
   );

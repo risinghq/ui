@@ -4,20 +4,18 @@
 // A plan comparison table, styled by the theme's blocks.css. On a narrow
 // screen it shows one plan at a time, picked from a select in its header.
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/vue/tooltip";
-
 import { type Attrs, type Child } from "./component.ts";
+import { Close } from "./icons.ts";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/comparison.css";
-import "@risinghq/ui/theme/tooltip.css";
 
-import { Close } from "./icons.ts";
 import { SectionHeader } from "./layout.ts";
 import { createSignal, h, omit, part } from "./part.ts";
 import { Select } from "./select.ts";
+import { Tooltip } from "./tooltip.ts";
 import { useWords } from "./words.ts";
 
 /** true is included, false is not, and text is included with that limit. */
@@ -157,12 +155,11 @@ export const Comparison = part<ComparisonProps>(
                     h("tr", null, [
                       h("th", { scope: "row" }, [
                         row.about
-                          ? h(Tooltip, null, () => [
-                              h(TooltipTrigger, { "data-bare": "" }, () => [
-                                row.label,
-                              ]),
-                              h(TooltipContent, null, () => [row.about]),
-                            ])
+                          ? h(
+                              Tooltip,
+                              { "data-bare": "", content: row.about },
+                              () => [row.label],
+                            )
                           : row.label,
                         row.tag
                           ? h("span", { "data-slot": "badge" }, [row.tag])

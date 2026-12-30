@@ -3,17 +3,12 @@
 Plans in columns and features in rows, grouped under headings.
 -->
 <script lang="ts">
-  import {
-    Tooltip,
-    TooltipTrigger,
-    TooltipContent,
-  } from "@ui-sdk/svelte/tooltip";
-
   import { draw } from "../Draw.svelte";
   import { Close } from "../icons.ts";
   import { SectionHeader } from "../layout.ts";
   import { omit, createSignal } from "../part.ts";
   import { Select } from "../select.ts";
+  import { Tooltip } from "../tooltip.ts";
   import { useWords } from "../words.ts";
   import {
     type ComparisonCell,
@@ -25,7 +20,6 @@ Plans in columns and features in rows, grouped under headings.
   import "@risinghq/ui/theme/button.css";
   import "@risinghq/ui/theme/elements.css";
   import "@risinghq/ui/theme/comparison.css";
-  import "@risinghq/ui/theme/tooltip.css";
 
   const props: ComparisonProps = $props();
 
@@ -88,11 +82,8 @@ Plans in columns and features in rows, grouped under headings.
               ></tr
             >{/if}{#each group.rows as row (row)}<tr
               ><th scope="row"
-                >{#if row.about}<Tooltip
-                    ><TooltipTrigger data-bare=""
-                      >{@render draw(row.label)}</TooltipTrigger
-                    ><TooltipContent>{@render draw(row.about)}</TooltipContent
-                    ></Tooltip
+                >{#if row.about}<Tooltip data-bare="" content={row.about}
+                    >{@render draw(row.label)}</Tooltip
                   >{:else}{@render draw(row.label)}{/if}{#if row.tag}<span
                     data-slot="badge">{@render draw(row.tag)}</span
                   >{/if}</th

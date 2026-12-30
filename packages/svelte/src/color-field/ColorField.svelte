@@ -14,15 +14,11 @@
     ColorPickerSwatchItem,
   } from "@ui-sdk/svelte/color-picker";
   import { FieldControl } from "@ui-sdk/svelte/field";
-  import {
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
-  } from "@ui-sdk/svelte/popover";
 
   import { FRAME_KEYS } from "../field.ts";
   import { Pipette } from "../icons.ts";
   import { omit, withBound } from "../part.ts";
+  import { Popover } from "../popover.ts";
   import { SdkField } from "../sdk-frame.ts";
   import { useWords } from "../words.ts";
   import { PART_KEYS, type Picker, type ColorFieldProps } from "./shared.ts";
@@ -31,7 +27,6 @@
   import "@risinghq/ui/theme/button.css";
   import "@risinghq/ui/theme/field.css";
   import "@risinghq/ui/theme/input.css";
-  import "@risinghq/ui/theme/popover.css";
   import "@risinghq/ui/theme/color-field.css";
 
   let {
@@ -65,41 +60,40 @@
             placeholder={partProps.placeholder}
           ></ColorPickerInput>{/snippet}</FieldControl
       ><Popover
-        ><PopoverTrigger
-          data-bare=""
-          aria-label={open()}
-          disabled={partProps.disabled}
-          ><ColorPickerSwatch></ColorPickerSwatch></PopoverTrigger
-        ><PopoverContent align="end" aria-label={open()} data-color-panel=""
-          ><ColorPickerArea
-            >{#if partProps.space === "oklch"}<ColorPickerAreaCanvas
-              ></ColorPickerAreaCanvas>{/if}<ColorPickerAreaThumb
-            ></ColorPickerAreaThumb></ColorPickerArea
+        label={open()}
+        variant="bare"
+        disabled={partProps.disabled}
+        align="end"
+        data-color-panel=""
+        >{#snippet trigger()}<ColorPickerSwatch
+          ></ColorPickerSwatch>{/snippet}<ColorPickerArea
+          >{#if partProps.space === "oklch"}<ColorPickerAreaCanvas
+            ></ColorPickerAreaCanvas>{/if}<ColorPickerAreaThumb
+          ></ColorPickerAreaThumb></ColorPickerArea
+        >
+        <div data-slot="color-field-sliders">
+          <ColorPickerEyeDropper
+            aria-label={partProps.labels?.eyeDropper ?? words.pickFromScreen}
+            ><Pipette></Pipette></ColorPickerEyeDropper
           >
-          <div data-slot="color-field-sliders">
-            <ColorPickerEyeDropper
-              aria-label={partProps.labels?.eyeDropper ?? words.pickFromScreen}
-              ><Pipette></Pipette></ColorPickerEyeDropper
-            >
-            <div>
-              <ColorPickerSlider channel="hue"
+          <div>
+            <ColorPickerSlider channel="hue"
+              ><ColorPickerSliderThumb
+              ></ColorPickerSliderThumb></ColorPickerSlider
+            >{#if partProps.alpha}<ColorPickerSlider channel="alpha"
                 ><ColorPickerSliderThumb
                 ></ColorPickerSliderThumb></ColorPickerSlider
-              >{#if partProps.alpha}<ColorPickerSlider channel="alpha"
-                  ><ColorPickerSliderThumb
-                  ></ColorPickerSliderThumb></ColorPickerSlider
-                >{/if}
-            </div>
+              >{/if}
           </div>
-          {#if partProps.swatches}<ColorPickerSwatches
-              aria-label={partProps.labels?.swatches ?? words.swatches}
-              >{#each partProps.swatches as swatch (swatch.value)}<ColorPickerSwatchItem
-                  value={swatch.value}
-                  aria-label={swatch.label}
-                  title={swatch.label}
-                ></ColorPickerSwatchItem>{/each}</ColorPickerSwatches
-            >{/if}</PopoverContent
-        ></Popover
+        </div>
+        {#if partProps.swatches}<ColorPickerSwatches
+            aria-label={partProps.labels?.swatches ?? words.swatches}
+            >{#each partProps.swatches as swatch (swatch.value)}<ColorPickerSwatchItem
+                value={swatch.value}
+                aria-label={swatch.label}
+                title={swatch.label}
+              ></ColorPickerSwatchItem>{/each}</ColorPickerSwatches
+          >{/if}</Popover
       >
     </div></SdkField
   ></ColorPicker

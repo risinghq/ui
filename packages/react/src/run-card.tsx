@@ -21,9 +21,7 @@ import {
 } from "@risinghq/ui/run-card";
 
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/tooltip.css";
 import "@risinghq/ui/theme/run-card.css";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import {
   useEffect,
   useId,
@@ -37,6 +35,7 @@ import { Shimmer, Swap, SwapItem } from "./feedback.tsx";
 import { Clock, Dots, Handoff, Steps } from "./icons.tsx";
 import { Menu } from "./menu.tsx";
 import { Progress } from "./range.tsx";
+import { Tooltip } from "./tooltip.tsx";
 
 export type { RunAgent };
 
@@ -347,15 +346,12 @@ export function RunCard({
                   } as CSSProperties
                 }
               >
-                <Tooltip>
-                  <TooltipTrigger data-bare>
-                    <AgentGlyph
-                      dots={agent.dots}
-                      active={busy(agent.value)}
-                      label={agent.label}
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent side="right">{agent.label}</TooltipContent>
+                <Tooltip data-bare="" side="right" content={agent.label}>
+                  <AgentGlyph
+                    dots={agent.dots}
+                    active={busy(agent.value)}
+                    label={agent.label}
+                  />
                 </Tooltip>
               </li>
             ))}

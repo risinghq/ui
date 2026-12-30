@@ -22,16 +22,14 @@ import {
   type RunAgent,
   type RunStep as Step,
 } from "@risinghq/ui/run-card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/vue/tooltip";
 import { Fragment, useId } from "vue";
 
 import { component, type Child } from "./component.ts";
+import { Shimmer, Swap, SwapItem } from "./feedback.ts";
 
 import "@risinghq/ui/theme/part.css";
-import "@risinghq/ui/theme/tooltip.css";
 import "@risinghq/ui/theme/run-card.css";
 
-import { Shimmer, Swap, SwapItem } from "./feedback.ts";
 import { Clock, Dots, Handoff, Steps } from "./icons.ts";
 import { Menu } from "./menu.ts";
 import {
@@ -44,6 +42,7 @@ import {
   part,
 } from "./part.ts";
 import { Progress } from "./range.ts";
+import { Tooltip } from "./tooltip.ts";
 
 export type { RunAgent };
 
@@ -363,18 +362,21 @@ export const RunCard = part<RunCardProps>(
                       style: { "--lane": i, color: color(agent.value) },
                     },
                     [
-                      h(Tooltip, null, () => [
-                        h(TooltipTrigger, { "data-bare": "" }, () => [
+                      h(
+                        Tooltip,
+                        {
+                          "data-bare": "",
+                          side: "right",
+                          content: agent.label,
+                        },
+                        () => [
                           h(AgentGlyph, {
                             dots: agent.dots,
                             active: busy(agent.value),
                             label: agent.label,
                           }),
-                        ]),
-                        h(TooltipContent, { side: "right" }, () => [
-                          agent.label,
-                        ]),
-                      ]),
+                        ],
+                      ),
                     ],
                   ),
                 ),
