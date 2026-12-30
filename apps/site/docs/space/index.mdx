@@ -1,0 +1,128 @@
+import { ModelEditor } from "../../src/solid/ModelEditor.tsx";
+
+## Install
+
+The kit draws with [Three.js](https://threejs.org), so a project adds both:
+
+```sh
+bun add @risinghq/ui three
+```
+
+## Put a model on a page
+
+`space()` takes a canvas and returns a view. It draws a frame only when
+something changes, and returns `null` in a browser without WebGL 2.
+
+```ts
+import { lathe, model, part, space, studio, surface } from "@risinghq/ui/space";
+
+const view = space(canvas, { fov: 28, lighting: studio() });
+const cup = part(
+  lathe([
+    [0, 0],
+    [0.4, 0],
+    [0.5, 1],
+    [0.45, 1],
+    [0.36, 0.05],
+    [0, 0.05],
+  ]),
+  surface("laminate"),
+);
+
+view?.show(model({ cup }));
+view?.fit([0.6, 0.45, 1]);
+```
+
+`fit` takes the direction from the model to the camera. Call `view.destroy()`
+when the canvas leaves the page.
+
+Every model below is live. Drag it to turn it, and edit its code to change it.
+
+## Round shapes
+
+`lathe` turns a profile of `[radius, height]` points about the vertical axis.
+Draw the outside from the bottom up. `curve` puts a smooth line through a few
+points, and corners over 30 degrees stay crisp.
+
+<ModelEditor client:visible name="pawn" label="A red chess pawn" />
+
+## Flat shapes
+
+`plate` cuts a sheet from an outline, with a thickness, a bevel and holes.
+`rounded` makes a rectangle with round corners, and a circle when the radius is
+half the width.
+
+<ModelEditor
+  client:visible
+  name="bracket"
+  label="A steel corner bracket with four holes"
+/>
+
+## Bodies
+
+`hull` skins a faceted body over cross-sections along its length. Use it for a
+boat, a car or an aircraft.
+
+<ModelEditor client:visible name="boat" label="A blue boat with a cabin" />
+
+## Tubes
+
+`sweep` runs a tube along a list of centres, each with its own radius. One call
+takes many paths and draws them all at once, so a whole tree costs one draw. A
+radius of 0 closes an end.
+
+<ModelEditor client:visible name="spring" label="A coiled steel spring" />
+
+## Finishes
+
+`surface` gives a material by name: `laminate`, `steel`, `canvas`, `bark` or
+`foliage`. `detail` adds fine wear to it: `grain`, `brush` or `weave`. Any
+[physical material option](https://threejs.org/docs/#api/en/materials/MeshPhysicalMaterial)
+overrides the finish. `studio` lights them softly, and `daylight` adds a sun and
+its shadows.
+
+<ModelEditor
+  client:visible
+  name="finishes"
+  label="Four balls: laminate, steel, brushed brass and green canvas"
+/>
+
+## Parts that move
+
+`model` groups named parts, and a model can hold other models. `turn` and
+`slide` move a part between times in seconds, and `clip` joins them into one
+motion. Play it with `view.play(motion, { loop: true })`.
+
+A reader who asks for less motion sees the last pose, or the first pose of a
+loop.
+
+<ModelEditor client:visible name="fan" label="A desk fan with brass blades" />
+
+## Export
+
+`glb` writes a model and its clips to a file that Blender, game engines and
+phones open. Parts keep their names.
+
+```ts
+import { glb } from "@risinghq/ui/space";
+
+const file = await glb(fan, [spin]);
+```
+
+## Keep it fast
+
+- Draw repeated shapes with `solids` or `rods`. Each call is one draw, however
+  many items it holds.
+- Share one geometry and one material between equal parts, as the bracket does.
+- Lower the `sides` of a `lathe` or a `sweep` that stays small on screen.
+
+A view draws at no more than twice the CSS resolution, and stops drawing while
+its canvas is off screen.
+
+## Full examples
+
+- [Desk lamp](/examples/lamp/): an arm that follows the pointer.
+- [Event badge](/examples/badge/): a card on a lanyard, with text, artwork and
+  colour from a form.
+- [Urban forest](/examples/forest/): Toronto street trees, drawn from the city's
+  records.
