@@ -1,31 +1,24 @@
+// Written by scripts/vue-from-solid.ts from packages/solid/src/search.tsx.
+// Change that file and run `bun run vue`.
+
 // A search palette: a field-like trigger that opens a dialog over a ranked
 // command list. Each command's value is the URL it opens. It opens on the
 // trigger, Cmd/Ctrl-K, or "/" outside a text field.
 
+import { isApple, onSearchKey, showKeys } from "@risinghq/ui/shortcut";
+
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
-import "@risinghq/ui/theme/command.css";
 import "@risinghq/ui/theme/dialog.css";
 import "@risinghq/ui/theme/search.css";
-import { CONTROL_K, onSearchKey, searchKey } from "@risinghq/ui/shortcut";
-import {
-  Command,
-  CommandEmpty,
-  CommandInput,
-  CommandList,
-  type CommandData,
-} from "@ui-sdk/vue/command";
-import { h, onBeforeUnmount, onMounted, shallowRef } from "vue";
-
-import { listRows } from "./command.ts";
-import { stateful, type Child } from "./component.ts";
+import { Command, type CommandData } from "./command.ts";
 import { Magnifier } from "./icons.ts";
-import { openState } from "./state.ts";
+import { createSignal, h, onSettled, part } from "./part.ts";
 import { Window } from "./window.ts";
 import { useWords } from "./words.ts";
 
 export type SearchProps = {
-  /** Commands and groups; a command's value is the URL it opens. */
+  /** The pages to find, as in Command. The value of each is the URL it opens. */
   items: CommandData;
   /** Shown while the search is empty. Defaults to `items`. */
   emptyItems?: CommandData;
@@ -36,91 +29,75 @@ export type SearchProps = {
   trigger?: "field" | "icon";
 };
 
-export const Search = stateful<SearchProps>("Search", (props) => {
-  const words = useWords();
-  const open = shallowRef(false);
-  const shortcut = shallowRef(CONTROL_K);
-  let stop: (() => void) | undefined;
+export const Search = part<SearchProps>(
+  "Search",
+  {
+    props: ["items", "emptyItems", "label", "placeholder", "trigger"],
+    booleans: [],
+  },
+  (props) => {
+    const words = useWords();
+    const [open, setOpen] = createSignal(false);
+    const [onApple, setOnApple] = createSignal(false);
+    const shortcut = () => showKeys("mod+k", onApple());
+    const label = () => props.label ?? words.search;
+    const isIcon = () => props.trigger === "icon";
 
-  function setOpen(next: boolean) {
-    open.value = next;
-  }
+    onSettled(() => {
+      setOnApple(isApple());
+      return onSearchKey(() => setOpen(true));
+    });
 
-  onMounted(() => {
-    shortcut.value = searchKey();
-    stop = onSearchKey(() => setOpen(true));
-  });
-  onBeforeUnmount(() => stop?.());
-
-  const renderTrigger = (attributes: object, content: Child[]) =>
-    h(
-      "button",
-      {
-        type: "button",
-        class: "ui-search-open",
-        "data-slot": "dialog-trigger",
-        "aria-haspopup": "dialog",
-        ...openState(open.value),
-        "aria-keyshortcuts": shortcut.value.aria,
-        ...attributes,
-        onClick: () => setOpen(true),
-      },
-      content,
-    );
-
-  const renderCommand = (label: string) => {
-    const { items, emptyItems, placeholder } = props();
-    return h(
-      Command,
-      {
-        items,
-        emptyItems,
-        onAction: (value: string) => {
-          setOpen(false);
-          location.assign(value);
+    return () => [
+      h(
+        "button",
+        {
+          type: "button",
+          class: "ui-search-open",
+          "data-slot": "dialog-trigger",
+          "data-trigger": isIcon() ? "icon" : undefined,
+          "aria-haspopup": "dialog",
+          "aria-keyshortcuts": shortcut().aria,
+          "aria-label": isIcon() ? label() : undefined,
+          "data-open": open() ? "" : undefined,
+          "data-closed": open() ? undefined : "",
+          onClick: () => setOpen(true),
         },
-      },
-      () => [
-        h(CommandInput, {
-          "aria-label": label,
-          autofocus: true,
-          placeholder: placeholder ?? label,
-        }),
-        h(CommandEmpty, () => words.noResults),
-        h(CommandList, null, listRows),
-      ],
-    );
-  };
-
-  return () => {
-    const { label = words.search, trigger } = props();
-    const button =
-      trigger === "icon"
-        ? renderTrigger({ "data-trigger": "icon", "aria-label": label }, [
-            h(Magnifier),
-          ])
-        : renderTrigger({}, [
-            label,
-            h(
-              "span",
-              { "data-slot": "dialog-shortcut", "aria-hidden": "true" },
-              shortcut.value.label,
-            ),
-          ]);
-
-    return [
-      button,
+        [
+          isIcon() ? h(Magnifier) : label(),
+          !isIcon()
+            ? h(
+                "span",
+                { "data-slot": "dialog-shortcut", "aria-hidden": "true" },
+                [shortcut().label],
+              )
+            : null,
+        ],
+      ),
       h(
         Window,
         {
-          isOpen: open.value,
+          isOpen: open(),
           behaviour: { onDismiss: () => setOpen(false) },
           class: "ui-search",
           "data-slot": "dialog-content",
-          "aria-label": label,
+          "aria-label": label(),
         },
-        () => renderCommand(label),
+        () => [
+          h(Command, {
+            items: props.items,
+            emptyItems: props.emptyItems,
+            label: label(),
+            placeholder: props.placeholder,
+            empty: words.noResults,
+            autofocus: true,
+            onAction: (value) => {
+              setOpen(false);
+              location.assign(value);
+            },
+          }),
+        ],
       ),
     ];
-  };
-});
+  },
+);

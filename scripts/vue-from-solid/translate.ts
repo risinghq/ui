@@ -277,6 +277,11 @@ export function translate(
       fromPart.add("elementRef");
       return `ref: elementRef(${value})`;
     }
+    // `^` writes the attribute, the value a form's reset returns to.
+    if (isElement(tag) && name === "defaultValue") return `"^value": ${value}`;
+    if (isElement(tag) && name === "defaultChecked")
+      return `"^checked": ${value === "true" ? '""' : `(${value}) ? "" : undefined`}`;
+
     const written = isElement(tag) ? eventOf(name) : propOf(name);
     return written === value ? value : `${keyOf(written)}: ${value}`;
   }
@@ -617,6 +622,30 @@ export function translate(
       types.set(declared.id.name, declared.typeAnnotation);
   }
 
+  /** The tags each function of the module draws. */
+  const tagsDrawn = new Map<string, string[]>();
+  for (const item of program.body as Node[]) {
+    const declared = declarationOf(item);
+    const [name, body] =
+      declared?.type === "VariableDeclaration"
+        ? [declared.declarations[0].id.name, declared.declarations[0].init]
+        : [declared?.id?.name, declared?.body];
+    if (!name || !body) continue;
+    tagsDrawn.set(
+      name,
+      [...walk(body)]
+        .filter((node) => node.type === "JSXOpeningElement")
+        .map((node) => tagOf(node.name)),
+    );
+  }
+
+  function drawsItself(name: string): boolean {
+    const reached = new Set(tagsDrawn.get(name));
+    for (const tag of reached)
+      for (const next of tagsDrawn.get(tag) ?? []) reached.add(next);
+    return reached.has(name);
+  }
+
   const lists = listsIn(program);
   const sdkNames = new Set(
     (program.body as Node[])
@@ -843,13 +872,10 @@ export function translate(
       : "\n";
   };
 
-  /** A part that draws itself needs its type said, or it has none. */
-  const named = (fn: Node, name: string) =>
-    [...walk(fn.body)].some(
-      (node) => node.type === "JSXOpeningElement" && tagOf(node.name) === name,
-    )
-      ? `${name}: ${vue("Component")}`
-      : name;
+  /** A part that draws itself, straight away or through another part, needs
+      its type said, or it has none. */
+  const named = (name: string) =>
+    drawsItself(name) ? `${name}: ${vue("Component")}` : name;
 
   function declaration(node: Node): string {
     const [first] = node.declarations as Node[];
@@ -858,7 +884,7 @@ export function translate(
     if (node.declarations.length !== 1 || !init || !name) return copy(node);
 
     if (isPart(init) && isPartName(name))
-      return `const ${named(init, name)} = ${partCall(init, name)};`;
+      return `const ${named(name)} = ${partCall(init, name)};`;
     if (part && isOmit(init)) {
       aliases.set(name, { called: `${name}()`, read: `${name}()` });
       if (!omitted(init).includes("children")) withChildren.add(name);
@@ -974,7 +1000,7 @@ export function translate(
         return node.source ? imports(node) : copy(node);
       case "FunctionDeclaration":
         return isPart(node) && isPartName(node.id?.name)
-          ? `const ${named(node, node.id.name)} = ${partCall(node, node.id.name)};`
+          ? `const ${named(node.id.name)} = ${partCall(node, node.id.name)};`
           : copy(node);
       case "ExportDefaultDeclaration": {
         const { declaration: fn } = node;

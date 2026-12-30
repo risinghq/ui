@@ -1,12 +1,13 @@
-import type { ListData, ListItem } from "@ui-sdk/svelte/combobox";
+// Written by scripts/svelte-from-solid.ts from packages/solid/src/combobox.tsx. Change that file and run `bun run svelte`.
+import type { OptionEntry } from "@risinghq/ui/options";
 
 import type { Content } from "../content.ts";
-// Written by scripts/svelte-from-solid.ts from packages/solid/src/combobox.tsx. Change that file and run `bun run svelte`.
 import type { FrameProps } from "../field.ts";
 
-export type ComboboxProps = FrameProps & {
+export type Picked = {
   /** Strings, items, groups (`{ type: "group", label, items }`) and separators (`{ type: "separator" }`). */
-  options: ListData;
+  options: readonly OptionEntry[];
+  /** The value of the picked option, which the form sends. Null is none. */
   value?: string | null;
   defaultValue?: string | null;
   onValueChange?: (value: string | null) => void;
@@ -18,7 +19,4 @@ export type ComboboxProps = FrameProps & {
   "aria-label"?: string;
 };
 
-export type Entry = ListData[number];
-
-export const toItem = (option: ListItem | string): ListItem =>
-  typeof option === "string" ? { value: option, label: option } : option;
+export type ComboboxProps = FrameProps & Picked & { id?: string };

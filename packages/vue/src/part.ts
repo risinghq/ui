@@ -189,17 +189,22 @@ export const onSettled = (run: () => Teardown) =>
     () => run(),
   );
 
-type Context<T> = InjectionKey<T>;
+/** `fallback` is what a part outside any parent reads. */
+type Context<T> = { key: InjectionKey<T>; fallback?: T };
 
-export const createContext = <T>(): Context<T> => Symbol("context");
+export const createContext = <T>(fallback?: T): Context<T> => ({
+  key: Symbol("context"),
+  fallback,
+});
 
 export function useContext<T>(context: Context<T>): T {
-  const value = inject(context);
+  const value = inject(context.key, context.fallback);
   if (value === undefined) throw new Error("A part is outside its parent.");
   return value;
 }
 
-export const provideContext = provide;
+export const provideContext = <T>({ key }: Context<T>, value: T) =>
+  provide(key, value);
 
 /** Gives a context to what its slot draws. `value` is an object, read through
  * so that a later one is seen. */
@@ -211,7 +216,7 @@ export const Provided = part<{ context: Context<object>; value: object }>(
       {},
       { get: (_, name) => Reflect.get(props.value, name) },
     );
-    provide(props.context, current);
+    provideContext(props.context, current);
     return () => slots.default?.();
   },
 );

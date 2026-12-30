@@ -122,9 +122,8 @@
       box-shadow: none;
     }
 
-    & [data-slot="command-list"] {
+    & [data-slot="rows"] {
       max-height: min(24rem, 60dvh);
-      overflow-y: auto;
     }
   }
 }

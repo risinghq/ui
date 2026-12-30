@@ -1,8 +1,8 @@
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/search.tsx. Change that file and run `bun run svelte`.
-import type { CommandData } from "@ui-sdk/svelte/command";
+import type { CommandData } from "../command.ts";
 
 export type SearchProps = {
-  /** Commands and groups; a command's value is the URL it opens. */
+  /** The pages to find, as in Command. The value of each is the URL it opens. */
   items: CommandData;
   /** Shown while the search is empty. Defaults to `items`. */
   emptyItems?: CommandData;

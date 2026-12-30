@@ -13,13 +13,17 @@ export type OptionSeparator = { type: "separator" };
 
 export type OptionEntry = Option | string | OptionGroup | OptionSeparator;
 
-export const toOption = (option: Option | string): Option =>
+export const toOption = <O extends Option>(option: O | string): O | Option =>
   typeof option === "string" ? { value: option, label: option } : option;
 
-export const isGroup = (entry: OptionEntry): entry is OptionGroup =>
+export const isGroup = <E extends string | object>(
+  entry: E,
+): entry is Extract<E, { type: "group" }> =>
   typeof entry === "object" && "type" in entry && entry.type === "group";
 
-export const isSeparator = (entry: OptionEntry): entry is OptionSeparator =>
+export const isSeparator = <E extends string | object>(
+  entry: E,
+): entry is Extract<E, { type: "separator" }> =>
   typeof entry === "object" && "type" in entry && entry.type === "separator";
 
 /** Whether the empty value is one of the options, and so not "none picked". */

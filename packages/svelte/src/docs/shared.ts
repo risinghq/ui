@@ -1,8 +1,8 @@
-// Written by scripts/svelte-from-solid.ts from packages/solid/src/docs.tsx. Change that file and run `bun run svelte`.
-import type { CommandData } from "@ui-sdk/svelte/command";
 import type { Snippet } from "svelte";
 
 import type { Choice } from "../choice.ts";
+// Written by scripts/svelte-from-solid.ts from packages/solid/src/docs.tsx. Change that file and run `bun run svelte`.
+import type { CommandData } from "../command.ts";
 import type { Content } from "../content.ts";
 
 export type DocsLink = { title: string; href: string };

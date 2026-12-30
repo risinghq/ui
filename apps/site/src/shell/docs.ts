@@ -1,4 +1,4 @@
-import type { CommandData } from "@ui-sdk/solid/command";
+import type { ListEntry } from "@risinghq/ui/match";
 import type { MarkdownHeading } from "astro";
 
 import { ENTRIES, type Entry, heading, NAV } from "./nav.ts";
@@ -28,7 +28,7 @@ export const contents = (e: Entry) =>
     .filter((h) => h.depth === 2 || h.depth === 3);
 
 // The pages by group, which search suggests before the reader types.
-export const searchPages: CommandData = NAV.map((group) => ({
+export const searchPages: readonly ListEntry[] = NAV.map((group) => ({
   type: "group",
   label: group.title,
   items: group.pages.map((p) => ({
@@ -39,7 +39,7 @@ export const searchPages: CommandData = NAV.map((group) => ({
 
 // Every page, and each page's sections under its heading. It is small enough
 // to inline in each page, so search opens with no request.
-export const searchItems: CommandData = [
+export const searchItems: readonly ListEntry[] = [
   ...searchPages,
   ...ENTRIES.flatMap((e) => {
     const sections = contents(e).filter((h) => h.slug !== "example");
