@@ -1,7 +1,7 @@
 import type { Locator, Page } from "playwright";
 import { expect, test } from "vitest";
 
-import { eachFramework, problemsOf } from "./scenes.ts";
+import { eachFramework, takeProblems } from "./scenes.ts";
 
 const hasFocus = (button: Locator) =>
   button.evaluate((el) => el === document.activeElement);
@@ -46,11 +46,10 @@ eachFramework("button", (open) => {
 
   test("a press that fails frees the button and is not swallowed", async () => {
     const page = await open("Failing");
-    const problems = problemsOf(page);
     const button = page.getByRole("button");
 
     await button.click();
-    await expect.poll(() => problems.join()).toContain("offline");
+    await expect.poll(() => takeProblems(page).join()).toContain("offline");
     expect(await button.getAttribute("aria-busy")).toBeNull();
   });
 

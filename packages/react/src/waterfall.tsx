@@ -19,7 +19,7 @@ import {
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/waterfall.css";
-import { type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import { Chevron } from "./icons.tsx";
 import { useOwn } from "./own.ts";

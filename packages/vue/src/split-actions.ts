@@ -6,7 +6,7 @@
 
 import { splitActions } from "@risinghq/ui/split-actions";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

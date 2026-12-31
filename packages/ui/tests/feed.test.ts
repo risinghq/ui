@@ -43,7 +43,7 @@ test("an item's date is an RFC 822 date in UTC and its link is its guid", () => 
   const [first] = items(rss(feed));
   expect(first).toContain("<pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>");
   expect(first).toContain(
-    `<guid isPermaLink="true">${feed.items[0].link}</guid>`,
+    `<guid isPermaLink="true">${feed.items[0]!.link}</guid>`,
   );
 });
 
@@ -54,6 +54,6 @@ test("the self link is written only when given", () => {
 
 test("a date that does not parse throws", () => {
   expect(() =>
-    rss({ ...feed, items: [{ ...feed.items[0], date: "soon" }] }),
+    rss({ ...feed, items: [{ ...feed.items[0]!, date: "soon" }] }),
   ).toThrow("soon");
 });

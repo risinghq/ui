@@ -93,7 +93,7 @@ export function walkthrough(root: HTMLElement): () => void {
       for (let x = 0; x < WIPE_CELLS; x++) {
         const k = 0.55 * ((x + y) / (WIPE_CELLS + rows)) + 0.45 * hash(x, y);
         if (t < 0.5 ? k >= u : k < u) continue;
-        ctx.fillStyle = palette[Math.floor(hash(y, x) * palette.length)];
+        ctx.fillStyle = palette[Math.floor(hash(y, x) * palette.length)]!;
         ctx.fillRect(x * s, y * s, s + 0.5, s + 0.5);
       }
     }

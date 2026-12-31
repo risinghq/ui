@@ -5,9 +5,9 @@
 // wheel.css and run by @risinghq/ui/wheel.
 
 import { wheel } from "@risinghq/ui/wheel";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

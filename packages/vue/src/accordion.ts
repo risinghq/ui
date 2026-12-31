@@ -123,7 +123,7 @@ export const AccordionItem = stateful<AccordionItemProps>(
     const item: Item = {
       id,
       isOpen: computed(() => root.open.value.includes(value())),
-      isDisabled: () => Boolean(props().disabled || root.isDisabled()),
+      isDisabled: () => Boolean(props().disabled) || root.isDisabled(),
       toggle: () => root.toggle(value()),
     };
     provide(ITEM, item);

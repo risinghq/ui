@@ -150,7 +150,7 @@ export const dither = defineScene<DitherOptions>({
         gl.uniform1i(at("u_has"), f ? 1 : 0);
         gl.uniform1i(at("u_src"), 0);
         const cover = f ? coverScale(f, frame.width, frame.height) : [1, 1];
-        gl.uniform2f(at("u_cover"), cover[0], cover[1]);
+        gl.uniform2f(at("u_cover"), cover[0]!, cover[1]!);
         gl.uniform1i(at("u_mirror"), f?.mirror ? 1 : 0);
         gl.uniform1i(at("u_pattern"), Math.max(0, PATTERNS.indexOf(o.pattern)));
         gl.uniform1i(at("u_stage"), Math.max(0, STAGES.indexOf(o.stage)));

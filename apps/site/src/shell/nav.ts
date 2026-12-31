@@ -605,7 +605,7 @@ export const NAV: Group[] = [
           "Scroll scrub",
           "A value from 0 to 1 that follows an element through its scroller.",
         ],
-        ["ascii", "ASCII", "A video or an image redrawn in glyphs."],
+        ["ascii", "ascii", "A video or an image redrawn in glyphs."],
         [
           "glyphs",
           "Glyph fields",

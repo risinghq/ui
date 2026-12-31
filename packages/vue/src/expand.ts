@@ -5,9 +5,9 @@
 // the page. Painted by the theme's expand.css and run by @risinghq/ui/expand.
 
 import { expand } from "@risinghq/ui/expand";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/expand.css";

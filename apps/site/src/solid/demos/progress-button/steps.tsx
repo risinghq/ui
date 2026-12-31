@@ -13,7 +13,7 @@ const run =
           resolve();
           return;
         }
-        report(points[next]);
+        report(points[next]!);
         next += 1;
       }, pause);
     });

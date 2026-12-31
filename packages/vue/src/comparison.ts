@@ -4,7 +4,7 @@
 // A plan comparison table, styled by the theme's blocks.css. On a narrow
 // screen it shows one plan at a time, picked from a select in its header.
 
-import { type Attrs, type Child } from "./component.ts";
+import type { Attrs, Child } from "./component.ts";
 import { Close } from "./icons.ts";
 
 import "@risinghq/ui/theme/part.css";

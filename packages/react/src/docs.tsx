@@ -439,26 +439,30 @@ export function BrandSheet() {
       <BrandRow title="Controls">
         <div className="ui-brand-controls" inert>
           <div className="ui-cluster">
-            <button data-slot="button" data-variant="primary">
+            <button type="button" data-slot="button" data-variant="primary">
               Save
             </button>
-            <button data-slot="button">Cancel</button>
-            <button data-slot="button" data-variant="outline">
+            <button type="button" data-slot="button">
+              Cancel
+            </button>
+            <button type="button" data-slot="button" data-variant="outline">
               Export
             </button>
-            <button data-slot="button" data-variant="ghost">
+            <button type="button" data-slot="button" data-variant="ghost">
               Skip
             </button>
-            <button data-slot="button" data-variant="danger">
+            <button type="button" data-slot="button" data-variant="danger">
               Delete
             </button>
           </div>
           <div className="ui-cluster">
-            <button data-slot="button" data-size="sm">
+            <button type="button" data-slot="button" data-size="sm">
               Small
             </button>
-            <button data-slot="button">Default</button>
-            <button data-slot="button" data-size="lg">
+            <button type="button" data-slot="button">
+              Default
+            </button>
+            <button type="button" data-slot="button" data-size="lg">
               Large
             </button>
           </div>
@@ -473,11 +477,15 @@ export function BrandSheet() {
             />
           </div>
           <div data-slot="tabs-list">
-            <button data-slot="tabs-tab" data-selected="">
+            <button type="button" data-slot="tabs-tab" data-selected="">
               Overview
             </button>
-            <button data-slot="tabs-tab">Activity</button>
-            <button data-slot="tabs-tab">Settings</button>
+            <button type="button" data-slot="tabs-tab">
+              Activity
+            </button>
+            <button type="button" data-slot="tabs-tab">
+              Settings
+            </button>
           </div>
           <ul className="ui-brand-nav">
             <li aria-current="page">Invoices</li>

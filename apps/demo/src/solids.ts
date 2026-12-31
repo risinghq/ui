@@ -65,8 +65,8 @@ export const stopwatch: Solid = (x, y, z) => {
   const hand = box(hx, hy - 0.18, z - 0.14, 0.04, 0.28, 0.05);
   const stem = box(x, y - 0.74, z, 0.1, 0.12, 0.1, 0.03);
   const crown = box(x, y - 0.9, z, 0.22, 0.07, 0.15, 0.05);
-  const ux = (x - 0.6) * 0.707 + (y - 0.5) * 0.707,
-    uy = (y - 0.5) * 0.707 - (x - 0.6) * 0.707;
+  const ux = (x - 0.6) * Math.SQRT1_2 + (y - 0.5) * Math.SQRT1_2,
+    uy = (y - 0.5) * Math.SQRT1_2 - (x - 0.6) * Math.SQRT1_2;
   const side = box(ux, uy, z, 0.12, 0.08, 0.1, 0.03);
   return Math.min(Math.max(body, -face), tick, hand, stem, crown, side);
 };

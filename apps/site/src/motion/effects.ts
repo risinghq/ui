@@ -119,7 +119,7 @@ export const EFFECTS: Record<EffectName, Effect> = {
   },
   ascii: {
     name: "ascii",
-    component: "Ascii",
+    component: "ascii",
     defaults: ascii.defaults,
     base: { source: CLIP },
     controls: [
@@ -280,7 +280,7 @@ export const EFFECTS: Record<EffectName, Effect> = {
 };
 
 function at(options: Record<string, unknown>, key: string): unknown {
-  const [name, index] = key.split(".");
+  const [name, index] = key.split(".") as [string, string?];
   const value = options[name];
   return index === undefined ? value : (value as unknown[])[Number(index)];
 }
@@ -314,7 +314,7 @@ export function changed(
     const value = values[control.key];
     const shown = initial(effect, control);
     if (value === shown || value === at(effect.defaults, control.key)) continue;
-    const [name, index] = control.key.split(".");
+    const [name, index] = control.key.split(".") as [string, string?];
     if (index === undefined) {
       out[name] = value;
     } else {

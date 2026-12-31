@@ -218,7 +218,7 @@ it("moves the paper without marking it, and writes where it then lies", async ()
 it("zooms with the wheel, and shows everything again", async () => {
   const page = await start([line(100), line(700)]);
   const zoom = async () =>
-    parseInt((await page.textContent("[data-action=showAll]"))!, 10);
+    Number.parseInt((await page.textContent("[data-action=showAll]"))!, 10);
   await page.click("[data-action=showAll]");
   const whole = await zoom();
   expect(whole).toBeLessThan(50);

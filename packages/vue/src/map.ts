@@ -15,7 +15,7 @@ import {
 } from "@risinghq/ui/map";
 import { useId } from "vue";
 
-import { type Attrs, type Child } from "./component.ts";
+import type { Attrs, Child } from "./component.ts";
 import { Close, Fit, Minus, Plus } from "./icons.ts";
 
 import "@risinghq/ui/theme/part.css";

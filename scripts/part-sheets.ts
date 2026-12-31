@@ -75,7 +75,7 @@ function homes(): Map<string, Set<string>> {
   const found = new Map<string, Set<string>>();
   for (const path of globSync("packages/theme/src/*.css", { cwd: ROOT })) {
     const css = readFileSync(join(ROOT, path), "utf8");
-    const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const plain = css.replaceAll(/\/\*[\s\S]*?\*\//g, "");
 
     for (const selector of outerSelectors(plain)) {
       for (const slot of groups(subject(selector), SLOT)) {
@@ -88,7 +88,7 @@ function homes(): Map<string, Set<string>> {
 }
 
 const kebab = (name: string) =>
-  name.replace(/(?<=[a-z0-9])(?=[A-Z])/g, "-").toLowerCase();
+  name.replaceAll(/(?<=[a-z0-9])(?=[A-Z])/g, "-").toLowerCase();
 
 /** The slots a module renders: its own, and those of the headless parts. */
 function slotsOf(source: string): string[] {

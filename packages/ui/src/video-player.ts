@@ -320,7 +320,7 @@ export function videoPlayer(root: HTMLElement): () => void {
     if (held) play?.focus({ preventScroll: true });
     mark();
   };
-  const run = () => clip.play().catch(() => {});
+  const run = () => void clip.play().catch(() => {});
   const toggle = () => {
     if (clip.paused) run();
     else clip.pause();

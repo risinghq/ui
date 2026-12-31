@@ -108,7 +108,7 @@
         data-orientation={orientation()}
         onclick={() => select(item.value)}
         >{#if item.icon}<span data-slot="tabs-tab-icon"
-            >{@render item.icon()}</span
+            >{@render item.icon!()}</span
           ><span data-slot="tabs-tab-label">{@render draw(item.label)}</span
           >{:else}{@render draw(item.label)}{/if}{#if item.description}<span
             data-slot="tabs-tab-description"

@@ -10,10 +10,11 @@ function opacityAt(mask: string, at: number): number {
       at: Number(pos) / 100,
     }),
   );
-  if (at <= stops[0].at) return stops[0].on;
+  const first = stops[0]!;
+  if (at <= first.at) return first.on;
   for (let i = 1; i < stops.length; i++) {
-    const a = stops[i - 1];
-    const b = stops[i];
+    const a = stops[i - 1]!;
+    const b = stops[i]!;
     if (at <= b.at) return a.on + ((b.on - a.on) * (at - a.at)) / (b.at - a.at);
   }
   return stops.at(-1)!.on;

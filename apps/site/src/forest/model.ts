@@ -6,7 +6,7 @@ import type { District } from "./atlas.ts";
 function ground(coords: number[]) {
   const line: Position[] = [];
   for (let i = 0; i < coords.length; i += 2)
-    line.push([coords[i], 0, coords[i + 1]]);
+    line.push([coords[i]!, 0, coords[i + 1]!]);
   return line;
 }
 
@@ -44,7 +44,7 @@ export function neighbourhood(data: District) {
       return {
         at: [x, radius, z],
         size: [2 * radius, 2 * radius, 2 * radius],
-        color: [0x286650, 0x62904f, 0x3d7959][i % 3],
+        color: [0x286650, 0x62904f, 0x3d7959][i % 3]!,
       };
     }),
   );

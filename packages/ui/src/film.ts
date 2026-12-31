@@ -77,8 +77,8 @@ export function film(
 
   function runDue(until: number) {
     const now = take;
-    while (next < script.length && script[next].at <= until) {
-      script[next++].run();
+    while (next < script.length && script[next]!.at <= until) {
+      script[next++]!.run();
       if (take !== now) return;
     }
   }

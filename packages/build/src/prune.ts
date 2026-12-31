@@ -46,8 +46,8 @@ export const RAW_TEXT = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi;
  */
 export function addMarkupWords(words: Set<string>, html: string): void {
   const tags = html
-    .replace(COMMENT, "")
-    .replace(RAW_TEXT, (_, name, attributes, body) => {
+    .replaceAll(COMMENT, "")
+    .replaceAll(RAW_TEXT, (_, name, attributes, body) => {
       addWords(words, body);
       return `<${name}${attributes}>`;
     });
@@ -77,7 +77,7 @@ function compile(
   }).code.toString();
   // Minifying keeps only a `/*!` comment that opens the sheet. A bundle ships
   // no comments; notices live in the project's files.
-  return minify ? css.replace(LICENSE, "").trimStart() : css;
+  return minify ? css.replaceAll(LICENSE, "").trimStart() : css;
 }
 
 export interface Sheet {

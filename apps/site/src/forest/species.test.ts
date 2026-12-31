@@ -21,9 +21,9 @@ test("a trunk keeps its measured width against the tree's height", () => {
     const record: TreeRecord = [0, 0, 0, diameter, "", "", 7];
     const { main, metres } = growth(record, species("sugar maple", "maple"));
     const metresPerUnit = metres / main.at(-1)!.center.y;
-    expect(main[1].radius * 200 * metresPerUnit).toBeCloseTo(diameter);
+    expect(main[1]!.radius * 200 * metresPerUnit).toBeCloseTo(diameter);
     return metres;
   });
 
-  expect(heights[0]).toBeLessThan(heights[1] / 2);
+  expect(heights[0]!).toBeLessThan(heights[1]! / 2);
 });

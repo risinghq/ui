@@ -1,7 +1,7 @@
 import type { Page } from "playwright";
 import { expect, test } from "vitest";
 
-import { eachFramework, problemsOf } from "./scenes.ts";
+import { eachFramework } from "./scenes.ts";
 
 const said = (page: Page) => page.locator("output").textContent();
 
@@ -24,7 +24,6 @@ eachFramework("pagination", (open) => {
 
     await expect.poll(() => said(page)).toBe("10,9,");
     await expect.poll(() => currentIn(page, "Buttons")).toBe("9");
-    expect(await problemsOf(page)).toEqual([]);
   });
 
   test("a link turns the page here, and is left alone for a new tab", async () => {

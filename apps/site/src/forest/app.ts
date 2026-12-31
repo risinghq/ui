@@ -37,8 +37,8 @@ async function start() {
   }
 
   function draw() {
-    const record = data.trees[tree];
-    const [name, family] = city.types[record[2]];
+    const record = data.trees[tree]!;
+    const [name, family] = city.types[record[2]]!;
     if (map) {
       view.show(map.group);
       details.textContent = `${data.trees.length} street trees · Select a crown to inspect`;
@@ -80,7 +80,7 @@ async function start() {
     }
   }
 
-  select.onchange = () => void load().catch(failure);
+  select.addEventListener("change", () => void load().catch(failure));
   toggle.addEventListener("click", () => {
     map = map ? undefined : neighbourhood(data);
     draw();
@@ -93,7 +93,7 @@ async function start() {
     .addEventListener("click", () => inspect(tree + 1));
   root.querySelector("#reset")!.addEventListener("click", reset);
 
-  let down = [0, 0];
+  let down: [x: number, y: number] = [0, 0];
   canvas.addEventListener("pointerdown", (event) => {
     down = [event.clientX, event.clientY];
   });

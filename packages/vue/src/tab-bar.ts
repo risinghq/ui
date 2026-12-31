@@ -3,9 +3,9 @@
 
 // The menu at the foot of an app. Painted by the theme's tab-bar.css.
 
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import { h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/tab-bar.css";

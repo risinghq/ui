@@ -78,9 +78,9 @@ function rootTokens(css: string, scheme: Scheme): Map<string, string> {
 /** The schemes the sheet's last `:root` `color-scheme` allows. */
 function schemes(css: string): Scheme[] {
   const last =
-    definitions(css, /^color-scheme/)
-      .filter((def) => ROOT_IN_LAYERS.test(def.rule))
-      .at(-1)?.value ?? "normal";
+    definitions(css, /^color-scheme/).findLast((def) =>
+      ROOT_IN_LAYERS.test(def.rule),
+    )?.value ?? "normal";
   const allowed = (["light", "dark"] as const).filter((scheme) =>
     last.includes(scheme),
   );

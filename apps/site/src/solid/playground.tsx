@@ -146,7 +146,7 @@ export function EffectPlayground(props: { effect: EffectName; label: string }) {
       {(c) => (
         <Field
           control={c}
-          value={values()[c.key]}
+          value={values()[c.key]!}
           onChange={(v) => setValues((all) => ({ ...all, [c.key]: v }))}
         />
       )}

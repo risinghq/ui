@@ -25,7 +25,7 @@ export function clock(seconds: number): string {
 /** The index of the cue being heard at `time`: the last that starts by then. */
 export function cueAt(starts: number[], time: number): number {
   let at = -1;
-  for (let i = 0; i < starts.length; i++) if (starts[i] <= time) at = i;
+  for (let i = 0; i < starts.length; i++) if (starts[i]! <= time) at = i;
   return at;
 }
 
@@ -94,7 +94,7 @@ export function player(root: HTMLElement): () => void {
     show();
   };
   const step = () => {
-    const next = RATES[(RATES.indexOf(clip.playbackRate) + 1) % RATES.length];
+    const next = RATES[(RATES.indexOf(clip.playbackRate) + 1) % RATES.length]!;
     clip.playbackRate = next;
     rate!.textContent = `${next}×`;
   };

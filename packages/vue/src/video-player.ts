@@ -3,7 +3,7 @@
 
 import { clock } from "@risinghq/ui/audio";
 import { videoPlayer } from "@risinghq/ui/video-player";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
 import { component, type Child } from "./component.ts";
 import {

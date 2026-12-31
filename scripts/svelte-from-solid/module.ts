@@ -20,7 +20,7 @@ import {
   type Statement,
 } from "typescript/ast";
 
-import { Code, type Names, type Origin } from "./code.ts";
+import type { Code, Names, Origin } from "./code.ts";
 import { Markup } from "./markup.ts";
 import {
   bare,
@@ -167,13 +167,28 @@ function importLines(used: Map<string, Origin>, file: string): string {
   return lines.join("\n");
 }
 
+/** A value that `text` only takes the type of is imported as a type, so the
+ * browser does not load its module. */
+function withTypesMarked(used: Map<string, Origin>, text: string) {
+  const isRead = (name: string) =>
+    new RegExp(String.raw`(?<!\btypeof )(?<![\w$.])${name}(?![\w$])`).test(
+      text,
+    );
+  return new Map(
+    [...used].map(([name, origin]) => [
+      name,
+      { ...origin, isType: origin.isType || !isRead(name) },
+    ]),
+  );
+}
+
 /** The comment above a declaration, as text. */
 function remarkOf(statement: Statement, source: Source): string {
   const { text } = source.file;
   const above = text.slice(statement.pos, statement.getStart(source.file));
   const [remark] = above.match(/\/\*\*[\s\S]*?\*\/\s*$/) ?? [];
   if (!remark) return "";
-  const lines = remark.replace(/^\/\*\*|\*\/\s*$/g, "").split("\n");
+  const lines = remark.replaceAll(/^\/\*\*|\*\/\s*$/g, "").split("\n");
   return lines
     .map((line) => line.replace(/^\s*\* ?/, "").trim())
     .join("\n")
@@ -301,7 +316,8 @@ function writeShared(
   );
   for (const name of own) code.used.delete(name);
   const css = isWhole ? module.css : [];
-  const imports = [importLines(code.used, file), ...css].filter(Boolean);
+  const used = withTypesMarked(code.used, text.join("") + code.rootSnippets);
+  const imports = [importLines(used, file), ...css].filter(Boolean);
   const script = `${imports.join("\n")}\n${text.join("")}\n`;
   return file.endsWith(".svelte")
     ? `<!-- ${module.heading} -->\n<script module lang="ts">\n${script}</script>\n\n${code.rootSnippets}\n`
@@ -319,7 +335,7 @@ function writePassedOn(
 ): string[] {
   const isTypes = /^export\s+type\b/.test(textOf(statement, source));
   return textOf(statement.exportClause!, source)
-    .replace(/[{}]/g, "")
+    .replaceAll(/[{}]/g, "")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean)

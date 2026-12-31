@@ -2,7 +2,7 @@
 // Change that file and run `bun run vue`.
 
 import { embed } from "@risinghq/ui/video";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 

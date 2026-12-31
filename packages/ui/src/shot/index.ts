@@ -84,7 +84,7 @@ export function poseAt(
   frame: Size,
 ): Pose {
   const base = shots.length
-    ? shots[stage === "tilt" ? 0 : Math.floor(time / hold) % shots.length]
+    ? shots[stage === "tilt" ? 0 : Math.floor(time / hold) % shots.length]!
     : {
         at: [0.5, 0.5] as [number, number],
         tilt: [0, 0, 0] as Tilt,
@@ -179,13 +179,13 @@ export function shoot(
     if (blur !== aperture) {
       blur = aperture;
       radii(blur, LAYERS).forEach((r, i) => {
-        layers[i].style.backdropFilter = `blur(${r.toFixed(2)}px)`;
+        layers[i]!.style.backdropFilter = `blur(${r.toFixed(2)}px)`;
       });
     }
     const list = masks(slope(pose.tilt), pose.focus, blur, fw, fh, LAYERS);
     list.forEach((mask, i) => {
-      layers[i].hidden = mask === null;
-      if (mask) layers[i].style.maskImage = mask;
+      layers[i]!.hidden = mask === null;
+      if (mask) layers[i]!.style.maskImage = mask;
     });
   }
 

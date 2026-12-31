@@ -4,7 +4,7 @@
 // A phone drawn in CSS, around an app or a picture of one. Painted by the
 // theme's phone.css.
 
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
 import { component, type Child } from "./component.ts";
 import { h } from "./part.ts";

@@ -5,9 +5,9 @@
 // card-stack.css and run by @risinghq/ui/card-stack.
 
 import { cardStack, type Throw } from "@risinghq/ui/card-stack";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,
@@ -67,8 +67,8 @@ export const CardStack = part<CardStackProps>(
       (index - top() + props.cards.length) % props.cards.length;
 
     const onThrow = (direction: Throw) => {
-      const thrown = props.cards[top()];
-      const next = props.cards[(top() + 1) % props.cards.length];
+      const thrown = props.cards[top()]!;
+      const next = props.cards[(top() + 1) % props.cards.length]!;
       setOwn(next.value);
       props.onThrow?.(thrown.value, direction);
       props.onValueChange?.(next.value);

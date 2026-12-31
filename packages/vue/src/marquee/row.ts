@@ -3,7 +3,7 @@
 
 // The marquee's markup, shared by Marquee and MeasuredMarquee.
 
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
 import { component, type Child } from "../component.ts";
 import { elementRef, h } from "../part.ts";

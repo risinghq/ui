@@ -6,7 +6,7 @@
 
 import { cardFan } from "@risinghq/ui/card-fan";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/part.css";

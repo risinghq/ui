@@ -117,7 +117,7 @@ export function paths(lines: Position[][], color: ColorRepresentation) {
   const vertices: number[] = [];
   for (const line of lines) {
     for (let i = 1; i < line.length; i++)
-      vertices.push(...line[i - 1], ...line[i]);
+      vertices.push(...line[i - 1]!, ...line[i]!);
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));

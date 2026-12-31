@@ -39,7 +39,7 @@ const markup = (page: Page) =>
   page.locator("#app").evaluate((app) => {
     const ids = new Map<string, string>();
     const plain = (value: string) =>
-      value.replace(/\bv-[\w-]*?\d+(?=-|\b)/g, (id) => {
+      value.replaceAll(/\bv-[\w-]*?\d+(?=-|\b)/g, (id) => {
         if (!ids.has(id)) ids.set(id, `id${ids.size}`);
         return ids.get(id)!;
       });

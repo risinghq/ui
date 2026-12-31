@@ -13,7 +13,7 @@ export function Ways(props: { slug: string }) {
   );
   const [name, setName] = createSignal<string | null>(ways()[0]?.name ?? null);
   const way = createMemo(
-    () => ways().find((w) => w.name === name()) ?? ways()[0],
+    () => ways().find((w) => w.name === name()) ?? ways()[0]!,
   );
   return (
     <div class="ways">

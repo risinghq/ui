@@ -42,7 +42,8 @@ export function bubbleSelect(
   function place() {
     const box = root.getBoundingClientRect();
     const { offsetWidth, offsetHeight } = bubble;
-    const needed = offsetHeight + parseFloat(getComputedStyle(bubble).rowGap);
+    const needed =
+      offsetHeight + Number.parseFloat(getComputedStyle(bubble).rowGap);
     const isBelow =
       box.top < needed &&
       document.documentElement.clientHeight - box.bottom > box.top;

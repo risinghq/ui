@@ -1,6 +1,6 @@
 {
   "name": "@risinghq/ui",
-  "version": "0.0.56",
+  "version": "0.0.57",
   "description": "Opinionated components, blocks, effects and motion for risinghq sites, in Solid, React, Vue and Svelte.",
   "homepage": "https://ui.rising.sh",
   "license": "MIT",
@@ -190,10 +190,10 @@
     "ties": "bun scripts/sheet-ties.ts",
     "deploy": "bun run build && wrangler deploy",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run svelte --tests && svelte-check --tsconfig ./tsconfig.svelte.json && bun run --filter './apps/*' typecheck",
-    "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check && bun scripts/site-css.ts && bun scripts/class-names.ts && bun scripts/fixed-words.ts && bun scripts/part-sheets.ts && bun scripts/skill-parts.ts && bun scripts/vue-from-solid.ts --check && node scripts/svelte-from-solid.ts --check && bun scripts/vue-parts.ts && bun scripts/hidden-table.ts",
+    "lint": "oxlint -c oxlint.config.ts --deny-warnings && oxfmt --check && bun scripts/site-css.ts && bun scripts/class-names.ts && bun scripts/fixed-words.ts && bun scripts/part-sheets.ts && bun scripts/skill-parts.ts && bun scripts/vue-from-solid.ts --check && node scripts/svelte-from-solid.ts --check && bun scripts/vue-parts.ts && bun scripts/hidden-table.ts",
     "svelte": "node scripts/svelte-from-solid.ts",
     "vue": "bun scripts/vue-from-solid.ts",
-    "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
+    "fix": "oxlint -c oxlint.config.ts --fix && oxfmt",
     "pretest": "bun run svelte --tests",
     "test": "vitest run",
     "check": "bun run lint && bun run build:lib && bun run typecheck && bun run test && bun run build && bun run size && bun run pages && bun run ties"
@@ -202,6 +202,7 @@
     "@jridgewell/sourcemap-codec": "^1.6.0"
   },
   "devDependencies": {
+    "@cloudflare/oxlint-config": "0.4.0",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
@@ -238,6 +239,7 @@
     "svelte-check": "^4.8.2",
     "three": "^0.188.0",
     "tsdown": "^0.23.10",
+    "tsrs": "^7.1.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",

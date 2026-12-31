@@ -13,8 +13,8 @@ const at = (step: number | null) => {
     back: / inert/.test(button("back")),
     main: button("main").match(/aria-label="([^"]*)"/)![1],
     says: html
-      .match(/role="status"[^>]*>(.*?)<\/span>/)![1]
-      .replace(/<!--.*?-->/g, ""),
+      .match(/role="status"[^>]*>(.*?)<\/span>/)![1]!
+      .replaceAll(/<!--.*?-->/g, ""),
   };
 };
 

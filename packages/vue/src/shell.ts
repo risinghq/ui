@@ -170,10 +170,12 @@ export type SidebarLinkProps = AnchorAttrs & {
 };
 
 /** The slot's text when it is plain text, for the rail's tooltip. */
-const textOf = (nodes?: VNode[]) =>
-  nodes?.length === 1 && nodes[0].type === Text
-    ? String(nodes[0].children)
+const textOf = (nodes: VNode[] = []) => {
+  const [first, ...rest] = nodes;
+  return first?.type === Text && !rest.length
+    ? String(first.children)
     : undefined;
+};
 
 export const SidebarLink = component<SidebarLinkProps>(
   ({ icon, current, items, ...rest }, { slots }) => {

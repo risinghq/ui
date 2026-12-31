@@ -24,7 +24,7 @@ import { useSyncExternalStore } from "react";
 import { Select } from "./select.tsx";
 import { useWords } from "./words.tsx";
 
-const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Re-renders when a pref attribute on <html> changes. */
 function onPrefsChange(notify: () => void) {

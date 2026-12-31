@@ -75,8 +75,8 @@ export function createPipeline(draft: Omit<Pipeline, "slug">): string {
   const stem =
     draft.name
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "") || "pipeline";
+      .replaceAll(/[^a-z0-9]+/g, "-")
+      .replaceAll(/^-|-$/g, "") || "pipeline";
   const used = new Set(pipelines().map((p) => p.slug));
   let slug = stem;
   for (let n = 2; used.has(slug) || slug === "yours"; n++)

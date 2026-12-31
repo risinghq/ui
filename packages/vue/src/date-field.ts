@@ -18,7 +18,7 @@ import {
   type DatePickerValue,
 } from "@ui-sdk/vue/date-picker";
 
-import { type PropsOf } from "./component.ts";
+import type { PropsOf } from "./component.ts";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";

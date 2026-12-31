@@ -228,7 +228,7 @@ export function ink(root: HTMLElement, options: InkOptions = {}) {
     const style = getComputedStyle(root);
     // `auto`, the default, covers nothing.
     const covered = (side: "Top" | "Right" | "Bottom" | "Left") =>
-      parseFloat(style[`scrollPadding${side}`]) || 0;
+      Number.parseFloat(style[`scrollPadding${side}`]) || 0;
     const left = covered("Left");
     const top = covered("Top");
     return {

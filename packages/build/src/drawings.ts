@@ -36,7 +36,9 @@ export function findScaledLabels(): string[] {
 
   const small = labels.filter((label) => {
     const parts = [label, ...label.querySelectorAll("tspan")];
-    const sizes = parts.map((el) => parseFloat(getComputedStyle(el).fontSize));
+    const sizes = parts.map((el) =>
+      Number.parseFloat(getComputedStyle(el).fontSize),
+    );
     return Math.max(...sizes) * scaleOf(label).across < MIN_LABEL_PX;
   });
   const stretched = labels.filter((label) => {

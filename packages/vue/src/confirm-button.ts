@@ -7,7 +7,7 @@
 
 import { confirmButton } from "@risinghq/ui/confirm-button";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import { Chevron } from "./icons.ts";
 
 import "@risinghq/ui/theme/confirm-button.css";

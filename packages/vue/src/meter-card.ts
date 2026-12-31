@@ -4,7 +4,7 @@
 // A card that is filled as far as its value. Painted by the theme's
 // meter-card.css, which also counts the number up.
 
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
 import { component, type Child } from "./component.ts";
 import { h } from "./part.ts";

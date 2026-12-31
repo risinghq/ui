@@ -1,4 +1,4 @@
-import {
+import type {
   ResizablePanel,
   Resizable as ResizableRoot,
 } from "@ui-sdk/svelte/resizable";

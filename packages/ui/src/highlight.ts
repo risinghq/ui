@@ -91,7 +91,7 @@ export function highlight(code: string, lang: CodeLang): CodeToken[][] {
   const push = (text: string, kind?: TokenKind) => {
     for (const [i, part] of text.split("\n").entries()) {
       if (i > 0) lines.push([]);
-      if (part) lines[lines.length - 1].push({ text: part, kind });
+      if (part) lines.at(-1)!.push({ text: part, kind });
     }
   };
   if (lang === "text") {

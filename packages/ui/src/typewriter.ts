@@ -32,8 +32,8 @@ export function fitting(field: Field, prompts: readonly string[]): string[] {
   const style = getComputedStyle(field);
   const room =
     field.clientWidth -
-    parseFloat(style.paddingLeft) -
-    parseFloat(style.paddingRight);
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight);
   if (!ruler || room <= 0) return [...prompts];
   ruler.font = style.font;
   const fits = prompts.filter((p) => ruler!.measureText(p).width <= room);

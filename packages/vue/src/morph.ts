@@ -5,9 +5,9 @@
 // run by @risinghq/ui/morph.
 
 import { morph } from "@risinghq/ui/morph";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/morph.css";

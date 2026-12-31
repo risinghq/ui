@@ -6,7 +6,7 @@
 import { pressPopup, type PressPopup } from "@risinghq/ui/popup";
 import { type CSSProperties, useId } from "vue";
 
-import { type Attrs, type Child } from "./component.ts";
+import type { Attrs, Child } from "./component.ts";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";

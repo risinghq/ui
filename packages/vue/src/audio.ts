@@ -2,7 +2,7 @@
 // Change that file and run `bun run vue`.
 
 import { clock, player } from "@risinghq/ui/audio";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
 import { component, type Child } from "./component.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";

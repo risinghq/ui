@@ -99,7 +99,7 @@ export function moveCard(
 
 export function addCycle(start: string, end: string): Cycle {
   const all = cycles();
-  const cycle = { number: all[all.length - 1]!.number + 1, start, end };
+  const cycle = { number: all.at(-1)!.number + 1, start, end };
   setSaved((s) => {
     s.cycles.push(cycle);
   });

@@ -1,6 +1,6 @@
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/waterfall.tsx. Change that file and run `bun run svelte`.
-import {
-  type WaterfallDataItem,
+import type {
+  WaterfallDataItem,
   Waterfall as WaterfallRoot,
 } from "@ui-sdk/svelte/waterfall";
 import type { Snippet, ComponentProps } from "svelte";

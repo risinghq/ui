@@ -103,7 +103,7 @@ export function planMigration(
     const lines = text.split("\n");
     let touched = false;
     const next = lines.map((line, index) =>
-      line.replace(NAME, (name) => {
+      line.replaceAll(NAME, (name) => {
         const to = map.get(name);
         if (to === undefined) return name;
         touched = true;

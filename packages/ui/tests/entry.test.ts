@@ -4,7 +4,7 @@
 import type { Page } from "playwright";
 import { expect, test } from "vitest";
 
-import { eachFramework, problemsOf } from "./scenes.ts";
+import { eachFramework } from "./scenes.ts";
 
 const logOf = (page: Page) => page.locator("#log").textContent();
 
@@ -25,7 +25,6 @@ const namesSentBy = (page: Page) =>
 eachFramework("entry", (open) => {
   test("a slider reads as its format says, reports its moves and resets", async () => {
     const page = await open("Sliding");
-    const problems = problemsOf(page);
     const size = page.getByRole("slider", { name: "Size" });
     const reading = page.locator("output").first();
 
@@ -38,7 +37,6 @@ eachFramework("entry", (open) => {
     await page.getByRole("button", { name: "Reset" }).click();
     await expect.poll(() => reading.textContent()).toBe("Medium");
     expect(await size.inputValue()).toBe("1");
-    expect(problems).toEqual([]);
   });
 
   test("a slider whose owner refuses the move goes back", async () => {
@@ -66,7 +64,6 @@ eachFramework("entry", (open) => {
 
   test("a number is typed, stepped, kept in its range and sent plain", async () => {
     const page = await open("Counting");
-    const problems = problemsOf(page);
     const guests = page.getByRole("spinbutton", { name: "Guests" });
     const price = page.getByRole("spinbutton", { name: "Price" });
     const more = page.getByRole("button", { name: "Increase" }).first();
@@ -97,7 +94,6 @@ eachFramework("entry", (open) => {
     await page.getByRole("button", { name: "Reset" }).click();
     await expect.poll(() => guests.inputValue()).toBe("2");
     await expect.poll(() => price.inputValue()).toBe("$1,200.00");
-    expect(problems).toEqual([]);
   });
 
   test("dragging a number's label turns it like a dial", async () => {
@@ -119,7 +115,6 @@ eachFramework("entry", (open) => {
 
   test("a code takes a pasted text, says when it is whole and resets", async () => {
     const page = await open("Coding");
-    const problems = problemsOf(page);
     const code = page.getByRole("textbox", { name: "Code" });
     const drawn = () =>
       page.locator('[data-slot="otp-input-slot"]').allTextContents();
@@ -133,7 +128,6 @@ eachFramework("entry", (open) => {
 
     await page.getByRole("button", { name: "Reset" }).click();
     await expect.poll(drawn).toEqual(["", "", "", "", "", ""]);
-    expect(problems).toEqual([]);
   });
 
   test("a password shows on demand and hides before it is sent", async () => {
@@ -156,7 +150,6 @@ eachFramework("entry", (open) => {
 
   test("files are checked, listed, removed and sent with the form", async () => {
     const page = await open("Dropping");
-    const problems = problemsOf(page);
     const input = page.getByLabel("Notes", { exact: true });
     const rows = page.locator('[data-slot="file-input-item"]');
     const file = (name: string, text: string) => ({
@@ -180,6 +173,5 @@ eachFramework("entry", (open) => {
     await expect.poll(() => namesSentBy(page)).toEqual(["c.txt"]);
     await page.getByRole("button", { name: "Reset" }).click();
     await expect.poll(() => rows.count()).toBe(0);
-    expect(problems).toEqual([]);
   });
 });

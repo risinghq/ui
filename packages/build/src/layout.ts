@@ -21,7 +21,7 @@ export function findUnevenEdges(): string[] {
         !/center|right|end/.test(getComputedStyle(heading).textAlign),
     )
     .map((heading) => ({
-      words: heading.textContent.trim().replace(/\s+/g, " ").slice(0, 32),
+      words: heading.textContent.trim().replaceAll(/\s+/g, " ").slice(0, 32),
       left: Math.round(startOf(heading)),
     }))
     .filter(({ left }) => left >= 0 && left < innerWidth * LEFT_SHARE)
@@ -53,9 +53,10 @@ export function findEmptySides(): string[] {
   const FULL_WIDTH = 0.95;
 
   /** The right edge of what each horizontal band of the page shows. */
-  const reach = new Array<number>(
-    Math.ceil(document.documentElement.scrollHeight / BAND_PX),
-  ).fill(0);
+  const reach = Array.from(
+    { length: Math.ceil(document.documentElement.scrollHeight / BAND_PX) },
+    () => 0,
+  );
   const firstWords = new Map<number, string>();
 
   const bandAt = (y: number) =>
@@ -82,7 +83,7 @@ export function findEmptySides(): string[] {
     return (
       backgroundImage !== "none" ||
       !/^(transparent|rgba\(.*, 0\))$/.test(backgroundColor) ||
-      parseFloat(borderRightWidth) > 0
+      Number.parseFloat(borderRightWidth) > 0
     );
   };
 
@@ -130,7 +131,7 @@ export function findEmptySides(): string[] {
   const wordsIn = ({ from, to }: { from: number; to: number }) => {
     for (let band = from; band <= to; band++) {
       const words = firstWords.get(band);
-      if (words) return `"${words.replace(/\s+/g, " ").slice(0, 32)}"`;
+      if (words) return `"${words.replaceAll(/\s+/g, " ").slice(0, 32)}"`;
     }
     return "a picture";
   };

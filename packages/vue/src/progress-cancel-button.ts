@@ -7,7 +7,7 @@
 
 import { progressCancelButton } from "@risinghq/ui/progress-cancel-button";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

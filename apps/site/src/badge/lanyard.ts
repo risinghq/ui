@@ -7,9 +7,13 @@ const arm = 1.51;
 const reach = 3 + arm;
 
 export function lanyard(pass: Group, band: RibbonGeometry, render: () => void) {
-  const points = Array.from({ length: 5 }, () => new Vector3());
+  const anchor = new Vector3();
+  const upper = new Vector3();
+  const lower = new Vector3();
+  const clip = new Vector3();
+  const card = new Vector3();
+  const points = [anchor, upper, lower, clip, card];
   const prior = points.map(() => new Vector3());
-  const [anchor, upper, lower, clip, card] = points;
   const curve = new CatmullRomCurve3(
     [clip, lower, upper, anchor],
     false,
@@ -41,8 +45,8 @@ export function lanyard(pass: Group, band: RibbonGeometry, render: () => void) {
 
   // Strap segments can go slack. The last link is the rigid distance from clip to card center.
   function constrain(i: number) {
-    const a = points[i - 1];
-    const b = points[i];
+    const a = points[i - 1]!;
+    const b = points[i]!;
     const rigid = b === card;
     const length = delta.subVectors(b, a).length();
     if (!length || (!rigid && length <= 1)) return;
@@ -54,9 +58,9 @@ export function lanyard(pass: Group, band: RibbonGeometry, render: () => void) {
 
   function advance() {
     for (let i = 1; i < points.length; i++) {
-      const point = points[i];
-      delta.subVectors(point, prior[i]).clampLength(0, 0.3);
-      prior[i].copy(point);
+      const point = points[i]!;
+      delta.subVectors(point, prior[i]!).clampLength(0, 0.3);
+      prior[i]!.copy(point);
       point.addScaledVector(delta, 0.967);
       point.y -= 40 * step * step;
     }
@@ -66,10 +70,10 @@ export function lanyard(pass: Group, band: RibbonGeometry, render: () => void) {
     }
 
     spin = spin * 0.93 - twist * 0.021;
-    if (held) spin += (card.x - prior[4].x) * 0.09;
+    if (held) spin += (card.x - prior[4]!.x) * 0.09;
     twist = Math.max(-0.75, Math.min(0.75, twist + spin));
     const still = points.every(
-      (point, i) => point.distanceToSquared(prior[i]) < 1e-7,
+      (point, i) => point.distanceToSquared(prior[i]!) < 1e-7,
     );
     quiet = still && Math.abs(spin) + Math.abs(twist) < 0.002 ? quiet + 1 : 0;
   }
@@ -110,7 +114,7 @@ export function lanyard(pass: Group, band: RibbonGeometry, render: () => void) {
           height - (i === 4 ? arm : 0),
           i * 0.08,
         );
-      prior[i].copy(point);
+      prior[i]!.copy(point);
     });
     pose();
     if (!reduced.matches) wake();

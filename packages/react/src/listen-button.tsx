@@ -2,7 +2,7 @@
 // listens. It records nothing itself. Painted by the theme's listen-button.css.
 
 import "@risinghq/ui/theme/listen-button.css";
-import { type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { useWords } from "./words.tsx";
 

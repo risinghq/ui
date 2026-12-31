@@ -441,7 +441,7 @@ export function BarList({ items, unit, decimals, ...rest }: BarListProps) {
   return (
     <ol {...rest} data-slot="bar-list">
       {sorted.map((row, i) => (
-        <li key={row.name} style={vars({ "--share": f(share[i]) })}>
+        <li key={row.name} style={vars({ "--share": f(share[i]!) })}>
           {row.href ? (
             <a data-slot="bar-list-name" href={row.href}>
               {row.name}

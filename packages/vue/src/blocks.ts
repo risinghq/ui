@@ -169,8 +169,7 @@ export type ListDetailProps<T> = Attrs & {
   backLabel?: string;
 };
 
-type Item = unknown;
-type Draw = (item: Item) => Child;
+type Draw = (item: unknown) => Child;
 
 // Declared props, unlike the other components: the item type flows from
 // `items` to the callback props, which attributes cannot carry.
@@ -178,9 +177,9 @@ const ListDetailBase = defineComponent({
   name: "ListDetail",
   inheritAttrs: false,
   props: {
-    items: { type: Array as PropType<Item[]>, required: true },
+    items: { type: Array as PropType<unknown[]>, required: true },
     itemKey: {
-      type: Function as PropType<(item: Item) => string>,
+      type: Function as PropType<(item: unknown) => string>,
       required: true,
     },
     label: Function as PropType<Draw>,
@@ -206,7 +205,7 @@ const ListDetailBase = defineComponent({
       props.onSelect?.(key);
     };
 
-    const row = (item: Item, meta?: Draw) => {
+    const row = (item: unknown, meta?: Draw) => {
       const id = props.itemKey(item);
       const label = props.label ?? slots.label;
       return h("li", { key: id }, [
@@ -227,7 +226,7 @@ const ListDetailBase = defineComponent({
       ]);
     };
 
-    const pane = (current: Item) => {
+    const pane = (current: unknown) => {
       if (current === undefined)
         return h("div", { "data-slot": "list-detail-empty" }, [
           props.empty ?? slots.empty?.() ?? words.nothingSelected,

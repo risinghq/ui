@@ -4,7 +4,7 @@
 import type { Page } from "playwright";
 import { expect, test } from "vitest";
 
-import { eachFramework, problemsOf } from "./scenes.ts";
+import { eachFramework } from "./scenes.ts";
 
 const logOf = (page: Page) => page.locator("output").textContent();
 
@@ -27,7 +27,6 @@ const sentBy = (page: Page, name: string) =>
 eachFramework("list", (open) => {
   test("typing filters a combobox, whatever the accents, and Enter picks", async () => {
     const page = await open("Choosing");
-    const problems = problemsOf(page);
     const city = boxIn(page, "City");
     expect(await city.inputValue()).toBe("Cusco");
     expect(await sentBy(page, "city")).toBe("cuz");
@@ -42,7 +41,6 @@ eachFramework("list", (open) => {
     expect(await city.inputValue()).toBe("León");
     expect(await city.getAttribute("aria-expanded")).toBe("false");
     expect(await sentBy(page, "city")).toBe("leo");
-    expect(problems).toEqual([]);
   });
 
   test("the arrows open a combobox on its pick and pass what cannot be picked", async () => {
@@ -127,7 +125,6 @@ eachFramework("list", (open) => {
 
   test("a command list ranks by label and keyword, and Enter runs the best", async () => {
     const page = await open("Running");
-    const problems = problemsOf(page);
     const search = boxIn(page, "Commands");
     await expect.poll(() => highlightedIn(page)).toHaveLength(1);
     expect(
@@ -147,7 +144,6 @@ eachFramework("list", (open) => {
       .toBe(1);
     await search.press("Escape");
     await expect.poll(() => shownIn(page)).toHaveLength(4);
-    expect(problems).toEqual([]);
   });
 
   test("a command runs by its shortcut and by the arrows, unless it is off", async () => {

@@ -5,7 +5,7 @@ export type IconNode = [
 ][];
 
 const escape = (value: string) =>
-  value.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  value.replaceAll(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** The SVG children of `node` as markup. */
 export function iconMarkup(node: IconNode): string {

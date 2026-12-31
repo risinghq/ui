@@ -96,7 +96,7 @@ function turn(question: string, done = false): Turn {
 }
 
 export default function Basic() {
-  const [turns, setTurns] = createSignal([turn(REPLIES[0].question, true)]);
+  const [turns, setTurns] = createSignal([turn(REPLIES[0]!.question, true)]);
   const [draft, setDraft] = createSignal("");
   const [busy, setBusy] = createSignal(false);
   const steps = timeline();

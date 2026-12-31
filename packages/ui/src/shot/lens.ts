@@ -75,7 +75,7 @@ export function masks(
     if (perUnit <= 0) return null;
     const near = radius / perUnit;
     if (near > reach) return null;
-    const far = i + 1 < r.length ? r[i + 1] / perUnit : Infinity;
+    const far = i + 1 < r.length ? r[i + 1]! / perUnit : Infinity;
     const stops: [number, string][] = [];
     if (far === Infinity) stops.push([focus - reach - 1, "#000"]);
     else stops.push([focus - far * 1.3, "#0000"], [focus - far, "#000"]);

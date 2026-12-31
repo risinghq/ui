@@ -20,7 +20,7 @@ export default function Basic() {
       }}
     >
       <p style={{ "font-family": "var(--font-mono)" }} aria-live="polite">
-        <ScrambleText text={CAPTIONS[at()]} />
+        <ScrambleText text={CAPTIONS[at()]!} />
       </p>
       <Button
         variant="secondary"

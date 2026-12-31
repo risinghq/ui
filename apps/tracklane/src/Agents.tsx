@@ -74,7 +74,7 @@ export function Agents() {
   const [near, setNear] = createSignal(0);
   const [run, setRun] = createSignal(0);
   const [playing, setPlaying] = createSignal(false);
-  const scene = () => scenes[page() - 1] ?? scenes[0];
+  const scene = () => scenes[page() - 1] ?? scenes[0]!;
   onSettled(() => {
     setPlaying(motionAllowed());
   });
@@ -163,7 +163,7 @@ export function Agents() {
 function nearest(viewport: HTMLElement) {
   const edge =
     viewport.getBoundingClientRect().left +
-    parseFloat(getComputedStyle(viewport).scrollPaddingInlineStart);
+    Number.parseFloat(getComputedStyle(viewport).scrollPaddingInlineStart);
   let best = 0;
   let gap = Infinity;
   viewport.querySelectorAll<HTMLElement>(".agent-window").forEach((el, i) => {

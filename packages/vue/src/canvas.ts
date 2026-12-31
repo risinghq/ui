@@ -14,7 +14,7 @@ import {
   type CanvasTool,
 } from "@risinghq/ui/canvas";
 import { createParts } from "@ui-sdk/vue/primitive";
-import { type ButtonHTMLAttributes, type Component } from "vue";
+import type { ButtonHTMLAttributes, Component } from "vue";
 
 import { component, drawn, type Attrs, type Child } from "./component.ts";
 

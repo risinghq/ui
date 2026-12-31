@@ -24,7 +24,7 @@ import { createSignal, onSettled } from "solid-js";
 import { Select } from "./select.tsx";
 import { useWords } from "./words.tsx";
 
-const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function ThemeSelect() {
   const words = useWords();

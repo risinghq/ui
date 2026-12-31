@@ -26,7 +26,7 @@ export function findUnfinishedParts(): string[] {
   const isShown = (el: Element) =>
     el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const quote = (el: Element) =>
-    `"${el.textContent!.trim().replace(/\s+/g, " ").slice(0, 32)}"`;
+    `"${el.textContent!.trim().replaceAll(/\s+/g, " ").slice(0, 32)}"`;
   const nameOf = (drawing: Element) =>
     (
       drawing.getAttribute("aria-label") ||
@@ -47,7 +47,7 @@ export function findUnfinishedParts(): string[] {
     return (
       !isClear(stroke) &&
       Number(strokeOpacity) > 0.2 &&
-      parseFloat(strokeWidth) > 0
+      Number.parseFloat(strokeWidth) > 0
     );
   };
 
@@ -94,7 +94,7 @@ export function findUnfinishedParts(): string[] {
   const isSeenSide = (drawing: Element, side: Side) => {
     const hasBorder = [drawing, drawing.parentElement!].some(
       (el) =>
-        parseFloat(
+        Number.parseFloat(
           getComputedStyle(el).getPropertyValue(`border-${side}-width`),
         ) > 0,
     );
@@ -169,7 +169,10 @@ export function findUnfinishedParts(): string[] {
     const matrix = el.getScreenCTM();
     if (!matrix || !hasStroke(el)) return null;
     const scale = Math.hypot(matrix.a, matrix.b);
-    if (parseFloat(getComputedStyle(el).strokeWidth) * scale > MAX_LEADER_PX)
+    if (
+      Number.parseFloat(getComputedStyle(el).strokeWidth) * scale >
+      MAX_LEADER_PX
+    )
       return null;
 
     const length = el.getTotalLength();

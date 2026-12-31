@@ -5,7 +5,7 @@
 // and the toggle. This module loads no CSS.
 
 import { video } from "@risinghq/ui/video";
-import { type ButtonHTMLAttributes, type VideoHTMLAttributes } from "vue";
+import type { ButtonHTMLAttributes, VideoHTMLAttributes } from "vue";
 
 import { component, type Attrs } from "../component.ts";
 import {

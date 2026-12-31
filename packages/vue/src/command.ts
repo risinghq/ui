@@ -11,7 +11,7 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/command.css";
 import { useId } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createSignal,

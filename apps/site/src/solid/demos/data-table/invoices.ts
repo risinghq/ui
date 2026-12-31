@@ -24,8 +24,8 @@ const statuses: Invoice["status"][] = [
 
 export const invoices: Invoice[] = Array.from({ length: 18 }, (_, i) => ({
   id: `INV-${String(1040 + i)}`,
-  customer: customers[i % customers.length],
-  status: statuses[i % statuses.length],
+  customer: customers[i % customers.length]!,
+  status: statuses[i % statuses.length]!,
   amount: 120 + ((i * 373) % 2400),
 }));
 

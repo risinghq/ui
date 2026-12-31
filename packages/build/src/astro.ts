@@ -35,7 +35,7 @@ export type { UiPluginOptions } from "./pin.ts";
 
 // Vite marks a sheet while it bundles and may remove the mark afterwards.
 const VITE_MARK = /\/\*\$vite\$:\d+\*\//g;
-const sheetKey = (css: string) => css.replace(VITE_MARK, "").trim();
+const sheetKey = (css: string) => css.replaceAll(VITE_MARK, "").trim();
 
 /** The files under a folder, by their path from it with forward slashes. */
 const filesIn = (folder: string) =>

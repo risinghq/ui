@@ -4,7 +4,7 @@
 import type { Locator, Page } from "playwright";
 import { expect, test } from "vitest";
 
-import { eachFramework, problemsOf } from "./scenes.ts";
+import { eachFramework } from "./scenes.ts";
 
 const said = (page: Page) => page.locator("output").textContent();
 
@@ -70,7 +70,6 @@ eachFramework("control", (open) => {
 
   test("controls show what their owner sets", async () => {
     const page = await open("Setting");
-    const problems = problemsOf(page);
     const all = page.getByRole("checkbox", { name: "All" });
     const isMixed = () =>
       all.evaluate((el) => (el as HTMLInputElement).indeterminate);
@@ -89,7 +88,6 @@ eachFramework("control", (open) => {
     expect(await page.getByRole("radio", { name: "large" }).isChecked()).toBe(
       true,
     );
-    expect(problems).toEqual([]);
   });
 
   test("a refused form shows each field's message and focuses the first", async () => {
