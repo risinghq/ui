@@ -86,7 +86,7 @@
       {@render draw(description())}
     </p>{/if}{@render draw(
     partProps.children,
-  )}{#if partProps.actions}{@const actions = partProps.actions!}
+  )}{#if partProps.actions}{const actions = $derived(partProps.actions!)}
     <footer data-slot="overlay-actions">
       {@render draw(actions)}
     </footer>{/if}{@render draw(partProps.corner)}</Window

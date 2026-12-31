@@ -48,11 +48,10 @@
     ></Search>{#if props.contexts}<ContextSelect
       ></ContextSelect>{/if}<ThemeSelect></ThemeSelect><SchemeToggle
     ></SchemeToggle><MotionToggle
-    ></MotionToggle>{#if props.repository}{@const href = props.repository!}<a
-        class="ui-docs-repository"
-        data-slot="button"
-        data-size="sm"
-        {href}>GitHub</a
+    ></MotionToggle>{#if props.repository}{const href = $derived(
+        props.repository!,
+      )}<a class="ui-docs-repository" data-slot="button" data-size="sm" {href}
+        >GitHub</a
       >{/if}
   </div></AppHeader
 >

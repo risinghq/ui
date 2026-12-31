@@ -39,9 +39,9 @@ One setting as a form card: title, fields, then a hint and its save.
 <form {...rest} data-slot="card" data-settings-section="" class={props.class}>
   <CardHeader
     ><CardTitle level={2}>{@render draw(props.title)}</CardTitle
-    >{#if props.description}{@const description =
-        props.description!}<CardDescription
-        >{@render draw(description)}</CardDescription
+    >{#if props.description}{const description = $derived(
+        props.description!,
+      )}<CardDescription>{@render draw(description)}</CardDescription
       >{/if}</CardHeader
   ><CardContent>{@render draw(props.children)}</CardContent
   >{#if hint() || action()}<CardFooter

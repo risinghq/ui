@@ -26,7 +26,7 @@ Quotes from customers in a wall of cards.
   class={props.class}
 >
   <div class="ui-page">
-    {#if props.title}{@const title = props.title!}<SectionHeader
+    {#if props.title}{const title = $derived(props.title!)}<SectionHeader
         {title}
         description={props.description}
       ></SectionHeader>{/if}

@@ -50,7 +50,7 @@
     ><span data-slot="send-button-busy" aria-hidden="true">{busyLabel()}</span
     ><span data-slot="send-button-disc" aria-hidden="true"
       ><span data-of="send"
-        >{#if props.icon}{@const icon = props.icon!}{@render draw(
+        >{#if props.icon}{const icon = $derived(props.icon!)}{@render draw(
             icon,
           )}{:else}<Arrow></Arrow>{/if}</span
       ><span data-of="undo"><Undo></Undo></span><span data-of="sent"

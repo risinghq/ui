@@ -15,10 +15,10 @@
 </script>
 
 <nav class="ui-doc-pager" aria-label="Previous and next page">
-  {#if props.prev}{@const page = props.prev!}<a href={page.href} rel="prev"
-      ><small>Previous</small>{page.title}</a
-    >{:else}<span></span>{/if}{#if props.next}{@const page = props.next!}<a
+  {#if props.prev}{const page = $derived(props.prev!)}<a
       href={page.href}
-      rel="next"><small>Next</small>{page.title}</a
-    >{/if}
+      rel="prev"><small>Previous</small>{page.title}</a
+    >{:else}<span></span>{/if}{#if props.next}{const page = $derived(
+      props.next!,
+    )}<a href={page.href} rel="next"><small>Next</small>{page.title}</a>{/if}
 </nav>

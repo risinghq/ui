@@ -80,7 +80,9 @@
     >{#each partProps.columns as column (column)}<WaterfallColumnHeader
         >{column.label}</WaterfallColumnHeader
       >{/each}<WaterfallColumnHeader
-      >{#if partProps.ticks}{@const ticks = partProps.ticks!}<WaterfallAxis
+      >{#if partProps.ticks}{const ticks = $derived(
+          partProps.ticks!,
+        )}<WaterfallAxis
           >{#each ticks as tick (tick)}<WaterfallTick time={tick.time}
               >{tick.label}</WaterfallTick
             >{/each}</WaterfallAxis

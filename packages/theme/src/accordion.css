@@ -83,12 +83,17 @@
       height: 100%;
     }
 
-    &[data-open]::after,
-    &[data-open] > :is(svg, [data-slot="accordion-icon"]) {
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:is([data-open], [open] > summary)::after,
+    &:is([data-open], [open] > summary)
+      > :is(svg, [data-slot="accordion-icon"]) {
       rotate: var(--accordion-icon-turn, 180deg);
     }
 
-    &[data-closed] {
+    &:is([data-closed], :not([open]) > summary) {
       --accordion-turn: rotate
         var(--accordion-turn-duration, var(--accordion-exit, var(--duration)))
         var(--accordion-turn-ease, var(--accordion-ease, var(--ease-out)));
@@ -154,10 +159,37 @@
     }
   }
 
+  /* An item written as <details> needs no script: the browser opens it, and
+     where it cannot animate to a height of auto the answer shows at once. */
+  details[data-slot="accordion-item"]:where(:not([data-bare])) {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+      height: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        height var(--accordion-exit, var(--duration))
+          var(--accordion-ease, var(--ease-out)),
+        opacity var(--accordion-fade, var(--duration)) linear,
+        content-visibility var(--accordion-exit, var(--duration)) allow-discrete;
+    }
+
+    &[open]::details-content {
+      height: auto;
+      opacity: 1;
+      transition-duration:
+        var(--accordion-duration, var(--duration-slow)),
+        var(--accordion-fade, var(--duration)),
+        var(--accordion-duration, var(--duration-slow));
+    }
+  }
+
   /* Nothing moves under reduced motion or while a site pauses it; the
      height changes at once. */
   @media (prefers-reduced-motion: reduce) {
     :root:root:root [data-slot="accordion"] {
+      & [data-slot="accordion-item"]:where(:not([data-bare]))::details-content,
       & [data-slot="accordion-panel"]:where(:not([data-bare])),
       & [data-slot="accordion-icon"]:where(:not([data-bare])),
       & [data-slot="accordion-trigger"]:where(:not([data-bare])) > svg,
@@ -168,6 +200,7 @@
   }
 
   :root:root:root[data-motion="off"] [data-slot="accordion"] {
+    & [data-slot="accordion-item"]:where(:not([data-bare]))::details-content,
     & [data-slot="accordion-panel"]:where(:not([data-bare])),
     & [data-slot="accordion-icon"]:where(:not([data-bare])),
     & [data-slot="accordion-trigger"]:where(:not([data-bare])) > svg,

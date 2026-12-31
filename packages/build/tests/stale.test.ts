@@ -92,6 +92,10 @@ it("accepts the kit's names and the project's own", async () => {
       '<p class="ui-visually-hidden">Hidden</p>',
       '<p class="site">A class with a rule of its own</p>',
     ].join("\n"),
+    "src/Day.svelte": [
+      "<span style:--day={day}>{day}</span>",
+      "<style>span { grid-row: var(--day); }</style>",
+    ].join("\n"),
     "src/app.css": [
       "/* The old kit called it .ui-gone. */",
       '.site [data-slot="popover-content"] { color: var(--fg); }',

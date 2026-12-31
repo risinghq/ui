@@ -33,7 +33,7 @@ reads only the final text.
 
 <span data-slot="scramble" class={props.class}
   ><span data-slot="visually-hidden">{props.text}</span
-  >{#if props.text}{#key props.text}{@const text = props.text!}<span
+  >{#if props.text}{#key props.text}{const text = $derived(props.text!)}<span
         data-slot="scramble-value"
         aria-hidden="true"
         {@attach ref(setValue)}>{text}</span

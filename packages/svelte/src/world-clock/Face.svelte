@@ -18,7 +18,7 @@
   viewBox="-50 -50 100 100"
   aria-hidden="true"
   ><circle r="49"></circle><path d="M0-44v6M44 0h-6M0 44v-6M-44 0h6"
-  ></path>{#if angles()}{@const at = angles()!}<line
+  ></path>{#if angles()}{const at = $derived(angles()!)}<line
       data-hand="hour"
       y2="-22"
       transform={`rotate(${at.hour})`}

@@ -50,7 +50,7 @@ const isNamed = (html: string, id: string) =>
 
 /** A space beside one of these is not seen. */
 const BLOCK =
-  "address|article|aside|audio|blockquote|canvas|dd|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|legend|li|main|menu|nav|ol|option|p|path|pre|rect|circle|g|line|section|table|tbody|td|template|tfoot|th|thead|tr|ul|video";
+  "address|article|aside|audio|blockquote|canvas|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|legend|li|main|menu|nav|ol|option|p|path|pre|rect|circle|g|line|section|summary|table|tbody|td|template|tfoot|th|thead|tr|ul|video";
 const SPACE_BY_BLOCK = new RegExp(
   `\\s+(?=</?(?:${BLOCK})\\b)|(</?(?:${BLOCK})\\b(?:"[^"]*"|[^">])*>)\\s+`,
   "g",

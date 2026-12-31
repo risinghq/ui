@@ -135,8 +135,9 @@
             >{/each}</tr
         ></thead
       ><tbody
-        >{#each visible() as row (row)}{@const id = props.rowKey(row)}<tr
-            data-selected={selected().has(id) ? "" : undefined}
+        >{#each visible() as row (row)}{const id = $derived(
+            props.rowKey(row),
+          )}<tr data-selected={selected().has(id) ? "" : undefined}
             >{#if props.selectable}<td data-slot="table-select"
                 ><Checkbox
                   aria-label={words.selectRow(id)}

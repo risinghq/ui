@@ -20,7 +20,7 @@ A live preview over the source that draws it.
 </script>
 
 <div class="ui-example">
-  {#if props.html}{@const html = props.html!}
+  {#if props.html}{const html = $derived(props.html!)}
     <div class="ui-example-preview">{@html html}</div>{:else}<div
       class="ui-example-bar"
     >

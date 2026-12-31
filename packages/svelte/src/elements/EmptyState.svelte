@@ -16,12 +16,12 @@
 </script>
 
 <div {...omit(rest, "children")} data-slot="empty">
-  {#if props.icon}{@const icon = props.icon!}
+  {#if props.icon}{const icon = $derived(props.icon!)}
     <div data-slot="empty-icon">{@render draw(icon)}</div>{/if}
   <h3 data-slot="empty-title">{@render draw(props.title)}</h3>
-  {#if props.description}{@const description = props.description!}
+  {#if props.description}{const description = $derived(props.description!)}
     <p data-slot="empty-description">
       {@render draw(description)}
-    </p>{/if}{#if props.actions}{@const actions = props.actions!}
+    </p>{/if}{#if props.actions}{const actions = $derived(props.actions!)}
     <div data-slot="empty-actions">{@render draw(actions)}</div>{/if}
 </div>

@@ -58,14 +58,14 @@ A list beside the item it selects; one pane at a time when narrow.
           aria-current={props.itemKey(item) === selected() ? "true" : undefined}
           onclick={() => select(props.itemKey(item))}
           ><span data-slot="list-detail-title">{@render props.label(item)}</span
-          >{#if props.meta}{@const meta = props.meta!}<span
+          >{#if props.meta}{const meta = $derived(props.meta!)}<span
               data-slot="list-detail-meta">{@render meta(item)}</span
             >{/if}</button
         >
       </li>{/each}
   </ul>
   <div data-slot="list-detail-pane">
-    {#if current()}{@const entry = current()!}<Button
+    {#if current()}{const entry = $derived(current()!)}<Button
         data-list-detail-back=""
         variant="ghost"
         size="sm"

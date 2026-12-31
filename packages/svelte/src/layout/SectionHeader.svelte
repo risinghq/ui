@@ -18,9 +18,9 @@ The same shape one level down, with an h2.
 <header {...omit(rest, "children")} class={["ui-section-header", props.class]}>
   <div>
     <h2>{@render draw(props.title)}</h2>
-    {#if props.description}{@const description = props.description!}
+    {#if props.description}{const description = $derived(props.description!)}
       <p>{@render draw(description)}</p>{/if}
   </div>
-  {#if props.actions}{@const actions = props.actions!}
+  {#if props.actions}{const actions = $derived(props.actions!)}
     <div>{@render draw(actions)}</div>{/if}
 </header>

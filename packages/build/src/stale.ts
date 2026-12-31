@@ -31,8 +31,8 @@ const OBJECT_KEY = /([a-z]\w*)\s*:/g;
 const GLOBAL = /:global\(([^)]*)\)/g;
 const CLASS_ATTRIBUTE =
   /\bclass(?:Name|List)?=(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})/g;
-/** A declaration, or a quoted name that a script or a style object sets. */
-const TOKEN_SET = /(?<![\w-])(--[A-Za-z][\w-]*)(?:["'`]|\s*:)/g;
+/** A declaration, a quoted name in a script, or `style:--name={…}` in Svelte. */
+const TOKEN_SET = /(?<![\w-])(--[A-Za-z][\w-]*)(?:["'`=]|\s*:)/g;
 const TOKEN_READ = /var\(\s*(--[A-Za-z][\w-]*)\s*\)/g;
 
 export interface Stale {

@@ -16,7 +16,8 @@ A column of fields with its buttons in a row at the end.
 </script>
 
 <form {...rest} class={["ui-form", props.class]}>
-  {@render draw(props.children)}{#if props.actions}{@const actions =
-      props.actions!}
+  {@render draw(props.children)}{#if props.actions}{const actions = $derived(
+      props.actions!,
+    )}
     <div class="ui-form-actions">{@render draw(actions)}</div>{/if}
 </form>

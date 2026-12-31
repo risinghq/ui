@@ -186,7 +186,7 @@
         >{/each}
     </div>
   </div>
-  {#if props.source}{@const source = props.source!}
+  {#if props.source}{const source = $derived(props.source!)}
     <p data-slot="chart-source">{@render draw(source)}</p>{/if}<span
     class="ui-visually-hidden"
     aria-live="polite">{said()}</span

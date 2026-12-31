@@ -19,9 +19,9 @@ The marketing footer. Its children are FooterSections.
 
 <footer {...rest} class={["ui-site-footer", props.class]}>
   <div class="ui-footer-columns">
-    {#if props.brand}{@const brand = props.brand!}
+    {#if props.brand}{const brand = $derived(props.brand!)}
       <div>{@render draw(brand)}</div>{/if}{@render draw(props.children)}
   </div>
-  {#if props.bottom}{@const bottom = props.bottom!}
+  {#if props.bottom}{const bottom = $derived(props.bottom!)}
     <div class="ui-footer-bottom">{@render draw(bottom)}</div>{/if}
 </footer>

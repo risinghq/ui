@@ -33,7 +33,7 @@ value, which is what assistive tech and a reader with motion off get.
   );
 </script>
 
-{#if text()}{#key text()}{@const value = text()!}<span
+{#if text()}{#key text()}{const value = $derived(text()!)}<span
       data-slot="ticker"
       class={props.class}
       {@attach ref(setRoot)}

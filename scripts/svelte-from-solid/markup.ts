@@ -187,7 +187,7 @@ export class Markup extends Code {
         const type = declaration.type
           ? `: ${this.print(declaration.type)}`
           : "";
-        return `{@const ${name}${type} = ${this.print(value)}}`;
+        return `{const ${name}${type} = $derived(${this.print(value)})}`;
       })
       .join("");
   }
@@ -423,7 +423,7 @@ export class Markup extends Code {
     if (!isFn(fn) || !fn.parameters.length)
       return isFn(fn) ? this.body(fn.body) : this.children(children);
     const name = this.parameter(fn.parameters[0]!, false);
-    return `{@const ${name} = (${this.print(when)})!}${this.body(fn.body)}`;
+    return `{const ${name} = $derived((${this.print(when)})!)}${this.body(fn.body)}`;
   }
 
   private show(attributes: JsxAttributeLike[], children: readonly JsxChild[]) {

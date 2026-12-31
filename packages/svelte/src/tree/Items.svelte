@@ -25,10 +25,9 @@
 
 {#each props.items as item (item.value)}{#snippet view(
     attrs: Record<string, any>,
-  )}<a {...attrs} href={item.href}></a>{/snippet}{@const children = () =>
-    item.children?.length
-      ? item.children
-      : props.loaded[item.value]}<TreeItemRoot
+  )}<a {...attrs} href={item.href}></a>{/snippet}{const children = $derived(
+    () => (item.children?.length ? item.children : props.loaded[item.value]),
+  )}<TreeItemRoot
     value={item.value}
     branch={Boolean(item.children)}
     disabled={item.disabled}
