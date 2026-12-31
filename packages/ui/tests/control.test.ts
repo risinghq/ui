@@ -1,10 +1,16 @@
 // The fields, boxes, choices, tabs and accordions, which stand on the browser's
 // own controls in every framework.
 
+import { fileURLToPath } from "node:url";
+
 import type { Locator, Page } from "playwright";
 import { expect, test } from "vitest";
 
 import { eachFramework } from "./scenes.ts";
+
+const TOKENS = fileURLToPath(
+  new URL("../../theme/src/tokens.css", import.meta.url),
+);
 
 const said = (page: Page) => page.locator("output").textContent();
 
@@ -40,6 +46,20 @@ eachFramework("control", (open) => {
       .toBe(
         "email=ada@rising.sh&note=Hello&news=on&size=large&team=web;email=a&note=b&terms=on&team=ops;",
       );
+  });
+
+  test("a text box keeps the rows it is given, then grows with its text", async () => {
+    const page = await open("Sending");
+    await page.addStyleTag({ path: TOKENS });
+    const note = page.getByRole("textbox", { name: "Note" });
+    const heightOf = async (lines: number) => {
+      await note.fill("line\n".repeat(lines - 1));
+      return (await note.boundingBox())!.height;
+    };
+
+    const given = await heightOf(1);
+    expect(await heightOf(5)).toBe(given);
+    expect(await heightOf(8)).toBeGreaterThan(given);
   });
 
   test("a control whose owner refuses the change goes back", async () => {

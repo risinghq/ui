@@ -361,13 +361,16 @@
   textarea[data-slot="textarea"] {
     height: auto;
     border-radius: var(--radius-md);
-    min-height: 6rem;
     padding-block: var(--space-2);
-    resize: vertical;
 
-    /* A textarea that sets rows takes its height from them. */
-    &[rows] {
-      min-height: 0;
+    /* One written by hand, which a reader resizes. Its rows set its height. */
+    &:not([data-grow]) {
+      min-height: 6rem;
+      resize: vertical;
+
+      &[rows] {
+        min-height: 0;
+      }
     }
   }
 }
