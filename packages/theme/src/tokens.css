@@ -97,6 +97,11 @@
 
     --header-height: 3.5rem;
 
+    /* A button in the header is taller under a finger. */
+    @media (pointer: coarse) {
+      --header-height: 4rem;
+    }
+
     /* Stacking: one scale, so a sticky bar, the header, a drawer, an overlay
        and a toast land in the same order on every site. */
     --z-sticky: 10;
