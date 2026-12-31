@@ -1,11 +1,21 @@
-// A client-side data table: search, sortable columns, row selection and
-// pages, on elements.css's table.
+// A data table: search, sortable columns, row selection and pages. It holds
+// every row, or shows one page of the rows a server holds.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
 import "@risinghq/ui/theme/pagination.css";
 import "@risinghq/ui/theme/table.css";
+import {
+  matchingRows,
+  pageOfRows,
+  pickedOf,
+  searchedFor,
+  sortedBy,
+  withPicked,
+  type SortState,
+  type TableView,
+} from "@risinghq/ui/table-view";
 import { computed, defineComponent, h, ref, type PropType } from "vue";
 
 import { Checkbox } from "./checkbox.ts";
@@ -24,7 +34,7 @@ export type Column<Row> = {
   align?: "end";
 };
 
-export type SortState = { key: string; dir: "ascending" | "descending" };
+export type { SortState, TableView } from "@risinghq/ui/table-view";
 
 export type DataTableProps<Row> = {
   rows: readonly Row[];
@@ -33,8 +43,9 @@ export type DataTableProps<Row> = {
   rowKey: (row: Row) => string;
   /** Names the table for assistive tech, and the rows in the count. */
   label: string;
-  /** Shows a search box that keeps the rows `search` accepts. */
-  search?: (row: Row, query: string) => boolean;
+  /** Shows a search box that keeps the rows `search` accepts. `true` shows the
+   * box alone, for rows that come already searched. */
+  search?: true | ((row: Row, query: string) => boolean);
   searchPlaceholder?: string;
   /** Controls beside the search that narrow the rows, such as selects. The
    * caller filters `rows` itself. */
@@ -43,8 +54,17 @@ export type DataTableProps<Row> = {
    * wide. A column whose header is not a string shows no label. */
   stack?: boolean;
   defaultSort?: SortState;
+  /** The page, words and order on show, when the caller holds them. */
+  view?: TableView;
+  /** Runs when the reader turns a page, searches or sorts. */
+  onViewChange?: (view: TableView) => void;
   /** Rows per page. Defaults to 10. */
   pageSize?: number;
+  /** How many rows a server holds. `rows` is then the page to show, already
+   * searched and sorted. */
+  total?: number;
+  /** Rows are on their way: old ones dim, and an empty table shows bars. */
+  pending?: boolean;
   /** Shows a checkbox per row. */
   selectable?: boolean;
   /** Toolbar buttons shown while rows are selected. */
@@ -58,11 +78,6 @@ export type DataTableProps<Row> = {
   /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
   variant?: "sheet";
 };
-
-function compare(a: unknown, b: unknown): number {
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b));
-}
 
 type AnyRow = Record<string, unknown>;
 
@@ -98,12 +113,18 @@ const Table = defineComponent({
       required: true,
     },
     label: { type: String, required: true },
-    search: Function as PropType<(row: AnyRow, query: string) => boolean>,
+    search: [Boolean, Function] as PropType<
+      true | ((row: AnyRow, query: string) => boolean)
+    >,
     searchPlaceholder: String,
     filters: null as unknown as PropType<Child>,
     stack: Boolean,
     defaultSort: Object as PropType<SortState>,
+    view: Object as PropType<TableView>,
+    onViewChange: Function as PropType<(view: TableView) => void>,
     pageSize: { type: Number, default: 10 },
+    total: Number,
+    pending: Boolean,
     selectable: Boolean,
     actions: Function as PropType<
       (selected: string[], clear: () => void) => Child
@@ -115,45 +136,37 @@ const Table = defineComponent({
   },
   setup(props, { slots }) {
     const words = useWords();
-    const query = ref("");
-    const sort = ref<SortState | undefined>(props.defaultSort);
-    const page = ref(1);
+    const own = ref<TableView>({
+      page: 1,
+      query: "",
+      sort: props.defaultSort,
+    });
     const selected = ref<ReadonlySet<string>>(new Set());
 
-    const matches = computed(() => {
-      const q = query.value.trim().toLowerCase();
-      const kept =
-        q && props.search
-          ? props.rows.filter((row) => props.search!(row, q))
-          : [...props.rows];
-      const s = sort.value;
-      const column = s && props.columns.find((c) => c.key === s.key);
-      if (!s || !column?.sort) return kept;
-      const by = column.sort;
-      const sign = s.dir === "ascending" ? 1 : -1;
-      return kept.sort(
-        (a, b) =>
-          sign *
-          (by === true ? compare(a[column.key], b[column.key]) : by(a, b)),
-      );
-    });
+    const view = computed(() => props.view ?? own.value);
+    const change = (next: TableView) => {
+      own.value = next;
+      props.onViewChange?.(next);
+    };
 
-    function toggle(ids: string[], on: boolean) {
-      const next = new Set(selected.value);
-      for (const id of ids) {
-        if (on) next.add(id);
-        else next.delete(id);
-      }
-      selected.value = next;
-    }
+    // Values of their own, so that turning a page does not sort again.
+    const query = computed(() => view.value.query);
+    const sort = computed(() => view.value.sort);
+    const matches = computed(() =>
+      props.total === undefined
+        ? matchingRows({
+            rows: props.rows,
+            columns: props.columns,
+            search: props.search,
+            query: query.value,
+            sort: sort.value,
+          })
+        : props.rows,
+    );
 
-    function onSort(key: string) {
-      const s = sort.value;
-      sort.value =
-        s?.key === key
-          ? { key, dir: s.dir === "ascending" ? "descending" : "ascending" }
-          : { key, dir: "ascending" };
-    }
+    const toggle = (ids: string[], isPicked: boolean) => {
+      selected.value = withPicked(selected.value, ids, isPicked);
+    };
 
     const clear = () => {
       selected.value = new Set<string>();
@@ -161,31 +174,40 @@ const Table = defineComponent({
 
     return () => {
       const { columns, rowKey, label, pageSize, selectable } = props;
-      const total = matches.value.length;
-      const pageCount = Math.max(1, Math.ceil(total / pageSize));
-      const current = Math.min(page.value, pageCount);
-      const visible = matches.value.slice(
-        (current - 1) * pageSize,
-        current * pageSize,
+      const { first, last, page, pageCount, ...shown } = pageOfRows(
+        matches.value,
+        { page: view.value.page, size: pageSize, total: props.total },
       );
+      const visible = shown.rows;
+      const pageIds = visible.map(rowKey);
       const span = columns.length + (selectable ? 1 : 0);
-      const picked = visible.filter((row) =>
-        selected.value.has(rowKey(row)),
-      ).length;
-      const allChecked =
-        picked === 0
-          ? false
-          : picked === visible.length
-            ? true
-            : "indeterminate";
-      const range =
-        total === 0
-          ? words.noRows(label)
-          : words.range(
-              (current - 1) * pageSize + 1,
-              Math.min(current * pageSize, total),
-              total,
-            );
+      const isWaiting = props.pending && visible.length === 0;
+
+      function range() {
+        if (isWaiting) return "";
+        if (shown.total === 0) return words.noRows(label);
+        return words.range(first, last, shown.total);
+      }
+
+      function noRows() {
+        if (!isWaiting)
+          return [
+            h("tr", [
+              h("td", { colspan: span, "data-slot": "table-empty" }, [
+                props.empty?.(query.value) ?? words.nothingToShow,
+              ]),
+            ]),
+          ];
+
+        return Array.from({ length: pageSize }, () =>
+          h("tr", [
+            selectable ? h("td", { "data-slot": "table-select" }) : null,
+            ...columns.map(({ align }) =>
+              h("td", { "data-slot": "table-wait", "data-align": align }),
+            ),
+          ]),
+        );
+      }
 
       const filters = props.filters ?? slots.filters?.();
       const toolbar =
@@ -198,10 +220,8 @@ const Table = defineComponent({
                     "aria-label":
                       props.searchPlaceholder ?? words.searchIn(label),
                     value: query.value,
-                    onValueChange: (value: string) => {
-                      query.value = value;
-                      page.value = 1;
-                    },
+                    onValueChange: (typed: string) =>
+                      change(searchedFor(view.value, typed)),
                   })
                 : null,
               filters,
@@ -228,10 +248,10 @@ const Table = defineComponent({
             ? h("th", { "data-slot": "table-select" }, [
                 h(Checkbox, {
                   "aria-label": words.selectPage,
-                  checked: allChecked,
+                  checked: pickedOf(selected.value, pageIds),
                   disabled: visible.length === 0,
                   onCheckedChange: (on: unknown) =>
-                    toggle(visible.map(rowKey), on === true),
+                    toggle(pageIds, on === true),
                 }),
               ])
             : null,
@@ -254,7 +274,7 @@ const Table = defineComponent({
                       {
                         type: "button",
                         "data-slot": "table-sort",
-                        onClick: () => onSort(column.key),
+                        onClick: () => change(sortedBy(view.value, column.key)),
                       },
                       [column.header],
                     )
@@ -267,14 +287,12 @@ const Table = defineComponent({
 
       const body = h(
         "tbody",
+        {
+          "data-slot": "table-rows",
+          "data-pending": props.pending && !isWaiting ? "" : undefined,
+        },
         visible.length === 0
-          ? [
-              h("tr", [
-                h("td", { colspan: span, "data-slot": "table-empty" }, [
-                  props.empty?.(query.value) ?? words.nothingToShow,
-                ]),
-              ]),
-            ]
+          ? noRows()
           : visible.map((row) => {
               const id = rowKey(row);
               const on = selected.value.has(id);
@@ -330,22 +348,22 @@ const Table = defineComponent({
                 "data-slot": "table",
                 "data-variant": props.variant,
                 "aria-label": label,
+                "aria-busy": props.pending ? "true" : undefined,
               },
               [head, body],
             ),
           ],
         ),
         h("div", { class: "ui-toolbar" }, [
-          h("span", { "data-slot": "table-count" }, range),
+          h("span", { "data-slot": "table-count" }, range()),
           pageCount > 1
             ? h("div", { class: "ui-toolbar-end" }, [
                 h(Pagination, {
                   label: words.pagesOf(label),
                   pageCount,
-                  page: current,
-                  onPageChange: (next: number) => {
-                    page.value = next;
-                  },
+                  page,
+                  onPageChange: (next: number) =>
+                    change({ ...view.value, page: next }),
                 }),
               ])
             : null,

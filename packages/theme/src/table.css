@@ -117,6 +117,28 @@
       text-align: center;
     }
 
+    /* A cell whose text is on its way: a bar as tall as the line. */
+    & [data-slot="table-wait"] {
+      &::after {
+        content: "";
+        display: block;
+        block-size: 0.75lh;
+        inline-size: 60%;
+        min-inline-size: var(--space-8);
+        margin-block: 0.125lh;
+        border-radius: var(--radius-sm);
+        background: var(--surface-active);
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation: table-wait 1.6s var(--ease-in-out) infinite;
+        }
+      }
+
+      &[data-align="end"]::after {
+        margin-inline-start: auto;
+      }
+    }
+
     /* A row action, such as an open button, shows on row hover or focus on
        a device that hovers, and always on touch. It is an attribute, so it
        sits on a kit button. */
@@ -129,6 +151,12 @@
       & tbody tr:is(:hover, :focus-within) [data-row-action] {
         opacity: 1;
       }
+    }
+  }
+
+  @keyframes table-wait {
+    50% {
+      opacity: 0.5;
     }
   }
 

@@ -1,6 +1,6 @@
 {
   "name": "@risinghq/ui",
-  "version": "0.0.61",
+  "version": "0.0.63",
   "description": "Opinionated components, blocks, effects and motion for risinghq sites, in Solid, React, Vue and Svelte.",
   "homepage": "https://ui.rising.sh",
   "license": "MIT",
@@ -75,6 +75,7 @@
     "./match": "./packages/ui/src/match.ts",
     "./menu": "./packages/ui/src/menu.ts",
     "./pagination": "./packages/ui/src/pagination.ts",
+    "./table-view": "./packages/ui/src/table-view.ts",
     "./options": "./packages/ui/src/options.ts",
     "./panel": "./packages/ui/src/panel.ts",
     "./swap": "./packages/ui/src/swap.ts",

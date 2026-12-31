@@ -1,8 +1,18 @@
-// A client-side data table: search, sortable columns, row selection and
-// pages, on elements.css's table.
+// A data table: search, sortable columns, row selection and pages. It holds
+// every row, or shows one page of the rows a server holds.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/table.css";
+import {
+  matchingRows,
+  pageOfRows,
+  pickedOf,
+  searchedFor,
+  sortedBy,
+  withPicked,
+  type SortState,
+  type TableView,
+} from "@risinghq/ui/table-view";
 import type { JSX } from "@solidjs/web";
 import {
   For,
@@ -12,6 +22,7 @@ import {
   createMemo,
   createSignal,
   children,
+  untrack,
 } from "solid-js";
 
 import { Checkbox } from "./checkbox.tsx";
@@ -29,7 +40,7 @@ export type Column<Row> = {
   align?: "end";
 };
 
-export type SortState = { key: string; dir: "ascending" | "descending" };
+export type { SortState, TableView } from "@risinghq/ui/table-view";
 
 export type DataTableProps<Row> = {
   rows: readonly Row[];
@@ -38,8 +49,9 @@ export type DataTableProps<Row> = {
   rowKey: (row: Row) => string;
   /** Names the table for assistive tech, and the rows in the count. */
   label: string;
-  /** Shows a search box that keeps the rows `search` accepts. */
-  search?: (row: Row, query: string) => boolean;
+  /** Shows a search box that keeps the rows `search` accepts. `true` shows the
+   * box alone, for rows that come already searched. */
+  search?: true | ((row: Row, query: string) => boolean);
   searchPlaceholder?: string;
   /** Controls beside the search that narrow the rows, such as selects. The
    * caller filters `rows` itself. */
@@ -47,8 +59,17 @@ export type DataTableProps<Row> = {
   /** Stacks each row as label and value pairs when the table is under 40rem wide. A column whose header is not a string shows no label. */
   stack?: boolean;
   defaultSort?: SortState;
+  /** The page, words and order on show, when the caller holds them. */
+  view?: TableView;
+  /** Runs when the reader turns a page, searches or sorts. */
+  onViewChange?: (view: TableView) => void;
   /** Rows per page. Defaults to 10. */
   pageSize?: number;
+  /** How many rows a server holds. `rows` is then the page to show, already
+   * searched and sorted. */
+  total?: number;
+  /** Rows are on their way: old ones dim, and an empty table shows bars. */
+  pending?: boolean;
   /** Shows a checkbox per row. */
   selectable?: boolean;
   /** Toolbar buttons shown while rows are selected. */
@@ -62,11 +83,6 @@ export type DataTableProps<Row> = {
   /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
   variant?: "sheet";
 };
-
-function compare(a: unknown, b: unknown): number {
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b));
-}
 
 /** A row's first cell: a link or a button when the row opens something. */
 function Opener<Row>(props: {
@@ -103,73 +119,62 @@ function Opener<Row>(props: {
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const words = useWords();
-  const [query, setQuery] = createSignal("");
-  const [sort, setSort] = createSignal<SortState | undefined>(
-    props.defaultSort,
-  );
-  const [page, setPage] = createSignal(1);
+  const [own, setOwn] = createSignal<TableView>({
+    page: 1,
+    query: "",
+    sort: untrack(() => props.defaultSort),
+  });
   const [selected, setSelected] = createSignal<ReadonlySet<string>>(new Set());
+
+  const view = () => props.view ?? own();
+  const change = (next: TableView) => {
+    setOwn(next);
+    props.onViewChange?.(next);
+  };
 
   const size = () => props.pageSize ?? 10;
   const columns = createMemo(() => props.columns);
   const filters = children(() => props.filters);
 
-  const matches = createMemo(() => {
-    const q = query().trim().toLowerCase();
-    const keep = props.search;
-    const rows =
-      q && keep ? props.rows.filter((row) => keep(row, q)) : [...props.rows];
-    const order = sort();
-    const column = order && columns().find((c) => c.key === order.key);
-    if (!order || !column?.sort) return rows;
-    const by = column.sort;
-    const sign = order.dir === "ascending" ? 1 : -1;
-    return rows.sort(
-      (a, b) =>
-        sign * (by === true ? compare(a[column.key], b[column.key]) : by(a, b)),
-    );
-  });
-
-  const pageCount = () => Math.max(1, Math.ceil(matches().length / size()));
-  const current = () => Math.min(page(), pageCount());
-  const visible = createMemo(() =>
-    matches().slice((current() - 1) * size(), current() * size()),
+  // Memos of their own, so that turning a page does not sort again.
+  const query = createMemo(() => view().query);
+  const sort = createMemo(() => view().sort);
+  const matches = createMemo(() =>
+    props.total === undefined
+      ? matchingRows({
+          rows: props.rows,
+          columns: columns(),
+          search: props.search,
+          query: query(),
+          sort: sort(),
+        })
+      : props.rows,
   );
+
+  const shown = createMemo(() =>
+    pageOfRows(matches(), {
+      page: view().page,
+      size: size(),
+      total: props.total,
+    }),
+  );
+  const visible = createMemo(() => shown().rows);
   const span = () => columns().length + (props.selectable ? 1 : 0);
 
-  const allChecked = () => {
-    const picked = visible().filter((row) =>
-      selected().has(props.rowKey(row)),
-    ).length;
-    if (picked === 0) return false;
-    return picked === visible().length ? true : "indeterminate";
-  };
+  const isWaiting = () => props.pending === true && visible().length === 0;
+  const waitingRows = () => Array.from({ length: size() }, (_, i) => i);
 
-  function toggle(ids: string[], on: boolean) {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      for (const id of ids) {
-        if (on) next.add(id);
-        else next.delete(id);
-      }
-      return next;
-    });
-  }
-
-  function onSort(key: string) {
-    setSort((s) =>
-      s?.key === key
-        ? { key, dir: s.dir === "ascending" ? "descending" : "ascending" }
-        : { key, dir: "ascending" },
-    );
-  }
-
+  const pageIds = () => visible().map(props.rowKey);
+  const toggle = (ids: string[], isPicked: boolean) =>
+    setSelected((before) => withPicked(before, ids, isPicked));
   const clear = () => setSelected(new Set<string>());
+
   const range = () => {
-    const total = matches().length;
-    if (total === 0) return words.noRows(props.label);
-    const first = (current() - 1) * size() + 1;
-    return words.range(first, Math.min(current() * size(), total), total);
+    if (isWaiting()) return "";
+    const { first, last, total } = shown();
+    return total === 0
+      ? words.noRows(props.label)
+      : words.range(first, last, total);
   };
 
   return (
@@ -184,10 +189,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 props.searchPlaceholder ?? words.searchIn(props.label)
               }
               value={query()}
-              onValueChange={(value) => {
-                setQuery(value);
-                setPage(1);
-              }}
+              onValueChange={(typed) => change(searchedFor(view(), typed))}
             />
           </Show>
           {filters()}
@@ -209,6 +211,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           data-slot="table"
           data-variant={props.variant}
           aria-label={props.label}
+          aria-busy={props.pending ? "true" : undefined}
         >
           <thead>
             <tr>
@@ -216,11 +219,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 <th data-slot="table-select">
                   <Checkbox
                     aria-label={words.selectPage}
-                    checked={allChecked()}
+                    checked={pickedOf(selected(), pageIds())}
                     disabled={visible().length === 0}
-                    onCheckedChange={(on) =>
-                      toggle(visible().map(props.rowKey), on)
-                    }
+                    onCheckedChange={(on) => toggle(pageIds(), on)}
                   />
                 </th>
               </Show>
@@ -240,7 +241,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       <button
                         type="button"
                         data-slot="table-sort"
-                        onClick={() => onSort(column.key)}
+                        onClick={() => change(sortedBy(view(), column.key))}
                       >
                         {column.header}
                       </button>
@@ -250,15 +251,41 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               </For>
             </tr>
           </thead>
-          <tbody>
+          <tbody
+            data-slot="table-rows"
+            data-pending={props.pending && !isWaiting() ? "" : undefined}
+          >
             <For
               each={visible()}
               fallback={
-                <tr>
-                  <td colspan={span()} data-slot="table-empty">
-                    {props.empty?.(query()) ?? words.nothingToShow}
-                  </td>
-                </tr>
+                <Show
+                  when={isWaiting()}
+                  fallback={
+                    <tr>
+                      <td colspan={span()} data-slot="table-empty">
+                        {props.empty?.(query()) ?? words.nothingToShow}
+                      </td>
+                    </tr>
+                  }
+                >
+                  <For each={waitingRows()}>
+                    {() => (
+                      <tr>
+                        <Show when={props.selectable}>
+                          <td data-slot="table-select" />
+                        </Show>
+                        <For each={columns()}>
+                          {(column) => (
+                            <td
+                              data-slot="table-wait"
+                              data-align={column.align}
+                            />
+                          )}
+                        </For>
+                      </tr>
+                    )}
+                  </For>
+                </Show>
               }
             >
               {(row) => {
@@ -314,13 +341,13 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       </div>
       <div class="ui-toolbar">
         <span data-slot="table-count">{range()}</span>
-        <Show when={pageCount() > 1}>
+        <Show when={shown().pageCount > 1}>
           <div class="ui-toolbar-end">
             <Pagination
               label={words.pagesOf(props.label)}
-              pageCount={pageCount()}
-              page={current()}
-              onPageChange={setPage}
+              pageCount={shown().pageCount}
+              page={shown().page}
+              onPageChange={(page) => change({ ...view(), page })}
             />
           </div>
         </Show>

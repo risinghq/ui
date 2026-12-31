@@ -58,7 +58,7 @@
    </ul>
      data-frame is card, rule or absent; an <ol> numbers its points.
 
-   data-tone is neutral (the default), accent, success, warning or danger. It
+   data-tone is neutral (the default), accent, info, success, warning or danger. It
    sets --tone, which each element mixes into its text, fill and border. */
 @layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
@@ -75,6 +75,7 @@
     /* A status colour is picked to fill a dot or a bar. Text in it leans
        toward the ink, so small type clears 4.5:1 on its own tint. */
     &:is(
+      [data-tone="info"],
       [data-tone="success"],
       [data-tone="warning"],
       [data-tone="danger"],
@@ -86,6 +87,9 @@
 
     &[data-tone="accent"] {
       --tone: var(--accent);
+    }
+    &[data-tone="info"] {
+      --tone: var(--info);
     }
     &[data-tone="success"] {
       --tone: var(--success);

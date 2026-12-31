@@ -19,7 +19,13 @@ import {
 import { Icon, type IconNode } from "./icon.ts";
 import { useWords } from "./words.ts";
 
-export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
+export type Tone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger";
 
 const tone = (t?: Tone) => (t === "neutral" ? undefined : t);
 

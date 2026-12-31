@@ -1,12 +1,23 @@
-// A client-side data table: search, sortable columns, row selection and
-// pages, on elements.css's table.
+// A data table: search, sortable columns, row selection and pages. It holds
+// every row, or shows one page of the rows a server holds.
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/table.css";
+import {
+  matchingRows,
+  pageOfRows,
+  pickedOf,
+  searchedFor,
+  sortedBy,
+  withPicked,
+  type SortState,
+  type TableView,
+} from "@risinghq/ui/table-view";
 import { useMemo, useReducer, type ReactNode } from "react";
 
 import { Checkbox } from "./checkbox.tsx";
 import { Input } from "./field.tsx";
+import { useOwn } from "./own.ts";
 import { Pagination } from "./pagination.tsx";
 import { useWords } from "./words.tsx";
 
@@ -20,7 +31,7 @@ export type Column<Row> = {
   align?: "end";
 };
 
-export type SortState = { key: string; dir: "ascending" | "descending" };
+export type { SortState, TableView } from "@risinghq/ui/table-view";
 
 export type DataTableProps<Row> = {
   rows: readonly Row[];
@@ -29,8 +40,9 @@ export type DataTableProps<Row> = {
   rowKey: (row: Row) => string;
   /** Names the table for assistive tech, and the rows in the count. */
   label: string;
-  /** Shows a search box that keeps the rows `search` accepts. */
-  search?: (row: Row, query: string) => boolean;
+  /** Shows a search box that keeps the rows `search` accepts. `true` shows the
+   * box alone, for rows that come already searched. */
+  search?: true | ((row: Row, query: string) => boolean);
   searchPlaceholder?: string;
   /** Controls beside the search that narrow the rows, such as selects. The
    * caller filters `rows` itself. */
@@ -38,8 +50,17 @@ export type DataTableProps<Row> = {
   /** Stacks each row as label and value pairs when the table is under 40rem wide. A column whose header is not a string shows no label. */
   stack?: boolean;
   defaultSort?: SortState;
+  /** The page, words and order on show, when the caller holds them. */
+  view?: TableView;
+  /** Runs when the reader turns a page, searches or sorts. */
+  onViewChange?: (view: TableView) => void;
   /** Rows per page. Defaults to 10. */
   pageSize?: number;
+  /** How many rows a server holds. `rows` is then the page to show, already
+   * searched and sorted. */
+  total?: number;
+  /** Rows are on their way: old ones dim, and an empty table shows bars. */
+  pending?: boolean;
   /** Shows a checkbox per row. */
   selectable?: boolean;
   /** Toolbar buttons shown while rows are selected. */
@@ -54,60 +75,14 @@ export type DataTableProps<Row> = {
   variant?: "sheet";
 };
 
-function compare(a: unknown, b: unknown): number {
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b));
-}
+type Pick = { ids: string[]; isPicked: boolean } | "clear";
 
-/** What the reader has asked of the table. */
-type View = {
-  query: string;
-  sort?: SortState;
-  page: number;
-  selected: ReadonlySet<string>;
-};
+const noneSelected: ReadonlySet<string> = new Set();
 
-type ViewAction =
-  | { does: "search"; query: string }
-  | { does: "sort"; key: string }
-  | { does: "turn"; page: number }
-  | { does: "select"; ids: string[]; isOn: boolean }
-  | { does: "clear" };
-
-const noRows: ReadonlySet<string> = new Set();
-
-function nextView(view: View, action: ViewAction): View {
-  switch (action.does) {
-    case "search":
-      return { ...view, query: action.query, page: 1 };
-    case "sort":
-      return { ...view, sort: nextSort(view.sort, action.key) };
-    case "turn":
-      return { ...view, page: action.page };
-    case "select":
-      return { ...view, selected: withRows(view.selected, action) };
-    case "clear":
-      return { ...view, selected: noRows };
-  }
-}
-
-/** A second press on the same column turns the order round. */
-function nextSort(sort: SortState | undefined, key: string): SortState {
-  const isTurned = sort?.key === key && sort.dir === "ascending";
-  return { key, dir: isTurned ? "descending" : "ascending" };
-}
-
-function withRows(
-  selected: ReadonlySet<string>,
-  { ids, isOn }: { ids: string[]; isOn: boolean },
-) {
-  const next = new Set(selected);
-  for (const id of ids) {
-    if (isOn) next.add(id);
-    else next.delete(id);
-  }
-  return next;
-}
+const nextSelected = (selected: ReadonlySet<string>, pick: Pick) =>
+  pick === "clear"
+    ? noneSelected
+    : withPicked(selected, pick.ids, pick.isPicked);
 
 export function DataTable<Row>({
   rows,
@@ -119,7 +94,11 @@ export function DataTable<Row>({
   filters,
   stack,
   defaultSort,
+  view: held,
+  onViewChange,
   pageSize = 10,
+  total,
+  pending = false,
   selectable,
   actions,
   rowHref,
@@ -128,38 +107,28 @@ export function DataTable<Row>({
   variant,
 }: DataTableProps<Row>) {
   const words = useWords();
-  const [{ query, sort, page, selected }, act] = useReducer(nextView, {
-    query: "",
-    sort: defaultSort,
-    page: 1,
-    selected: noRows,
-  });
+  const [view, change] = useOwn<TableView>(
+    held,
+    { page: 1, query: "", sort: defaultSort },
+    onViewChange,
+  );
+  const [selected, pick] = useReducer(nextSelected, noneSelected);
 
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const kept = q && search ? rows.filter((row) => search(row, q)) : [...rows];
-    const column = sort && columns.find((c) => c.key === sort.key);
-    if (!sort || !column?.sort) return kept;
-    const by = column.sort;
-    const sign = sort.dir === "ascending" ? 1 : -1;
-    return kept.sort(
-      (a, b) =>
-        sign * (by === true ? compare(a[column.key], b[column.key]) : by(a, b)),
-    );
-  }, [rows, columns, search, query, sort]);
-
-  const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
-  const current = Math.min(page, pageCount);
-  const visible = matches.slice((current - 1) * pageSize, current * pageSize);
+  const { query, sort } = view;
+  const isPaged = total !== undefined;
+  const matches = useMemo(
+    () =>
+      isPaged ? rows : matchingRows({ rows, columns, search, query, sort }),
+    [isPaged, rows, columns, search, query, sort],
+  );
+  const shown = pageOfRows(matches, { page: view.page, size: pageSize, total });
+  const visible = shown.rows;
   const span = columns.length + (selectable ? 1 : 0);
+  const isWaiting = pending && visible.length === 0;
 
-  const picked = visible.filter((row) => selected.has(rowKey(row))).length;
-  const allChecked =
-    picked === 0 ? false : picked === visible.length ? true : "indeterminate";
-
-  const toggle = (ids: string[], isOn: boolean) =>
-    act({ does: "select", ids, isOn });
-  const clear = () => act({ does: "clear" });
+  const pageIds = visible.map(rowKey);
+  const toggle = (ids: string[], isPicked: boolean) => pick({ ids, isPicked });
+  const clear = () => pick("clear");
 
   function opener(row: Row, content: ReactNode) {
     if (rowHref)
@@ -182,15 +151,35 @@ export function DataTable<Row>({
     return content;
   }
 
-  const total = matches.length;
-  const range =
-    total === 0
-      ? words.noRows(label)
-      : words.range(
-          (current - 1) * pageSize + 1,
-          Math.min(current * pageSize, total),
-          total,
-        );
+  function range() {
+    if (isWaiting) return "";
+    if (shown.total === 0) return words.noRows(label);
+    return words.range(shown.first, shown.last, shown.total);
+  }
+
+  function noRows() {
+    if (!isWaiting)
+      return (
+        <tr>
+          <td colSpan={span} data-slot="table-empty">
+            {empty?.(query) ?? words.nothingToShow}
+          </td>
+        </tr>
+      );
+
+    return Array.from({ length: pageSize }, (_, i) => (
+      <tr key={i}>
+        {selectable ? <td data-slot="table-select" /> : null}
+        {columns.map((column) => (
+          <td
+            key={column.key}
+            data-slot="table-wait"
+            data-align={column.align}
+          />
+        ))}
+      </tr>
+    ));
+  }
 
   return (
     <div data-slot="data-table">
@@ -202,7 +191,7 @@ export function DataTable<Row>({
               placeholder={searchPlaceholder ?? words.search}
               aria-label={searchPlaceholder ?? words.searchIn(label)}
               value={query}
-              onValueChange={(typed) => act({ does: "search", query: typed })}
+              onValueChange={(typed) => change(searchedFor(view, typed))}
             />
           ) : null}
           {filters}
@@ -219,16 +208,21 @@ export function DataTable<Row>({
         </div>
       ) : null}
       <div data-slot="table-container" data-stack={stack ? "" : undefined}>
-        <table data-slot="table" data-variant={variant} aria-label={label}>
+        <table
+          data-slot="table"
+          data-variant={variant}
+          aria-label={label}
+          aria-busy={pending || undefined}
+        >
           <thead>
             <tr>
               {selectable ? (
                 <th data-slot="table-select">
                   <Checkbox
                     aria-label={words.selectPage}
-                    checked={allChecked}
+                    checked={pickedOf(selected, pageIds)}
                     disabled={visible.length === 0}
-                    onCheckedChange={(on) => toggle(visible.map(rowKey), on)}
+                    onCheckedChange={(on) => toggle(pageIds, on)}
                   />
                 </th>
               ) : null}
@@ -248,7 +242,7 @@ export function DataTable<Row>({
                     <button
                       type="button"
                       data-slot="table-sort"
-                      onClick={() => act({ does: "sort", key: column.key })}
+                      onClick={() => change(sortedBy(view, column.key))}
                     >
                       {column.header}
                     </button>
@@ -259,64 +253,61 @@ export function DataTable<Row>({
               ))}
             </tr>
           </thead>
-          <tbody>
-            {visible.length === 0 ? (
-              <tr>
-                <td colSpan={span} data-slot="table-empty">
-                  {empty?.(query) ?? words.nothingToShow}
-                </td>
-              </tr>
-            ) : (
-              visible.map((row) => {
-                const id = rowKey(row);
-                return (
-                  <tr
-                    key={id}
-                    data-selected={selected.has(id) ? "" : undefined}
-                  >
-                    {selectable ? (
-                      <td data-slot="table-select">
-                        <Checkbox
-                          aria-label={words.selectRow(id)}
-                          checked={selected.has(id)}
-                          onCheckedChange={(on) => toggle([id], on)}
-                        />
-                      </td>
-                    ) : null}
-                    {columns.map((column, i) => {
-                      const content = column.cell
-                        ? column.cell(row)
-                        : String(row[column.key]);
-                      return (
-                        <td
-                          key={column.key}
-                          data-align={column.align}
-                          data-label={
-                            stack && typeof column.header === "string"
-                              ? column.header
-                              : undefined
-                          }
-                        >
-                          {i === 0 ? opener(row, content) : content}
+          <tbody
+            data-slot="table-rows"
+            data-pending={pending && !isWaiting ? "" : undefined}
+          >
+            {visible.length === 0
+              ? noRows()
+              : visible.map((row) => {
+                  const id = rowKey(row);
+                  return (
+                    <tr
+                      key={id}
+                      data-selected={selected.has(id) ? "" : undefined}
+                    >
+                      {selectable ? (
+                        <td data-slot="table-select">
+                          <Checkbox
+                            aria-label={words.selectRow(id)}
+                            checked={selected.has(id)}
+                            onCheckedChange={(on) => toggle([id], on)}
+                          />
                         </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })
-            )}
+                      ) : null}
+                      {columns.map((column, i) => {
+                        const content = column.cell
+                          ? column.cell(row)
+                          : String(row[column.key]);
+                        return (
+                          <td
+                            key={column.key}
+                            data-align={column.align}
+                            data-label={
+                              stack && typeof column.header === "string"
+                                ? column.header
+                                : undefined
+                            }
+                          >
+                            {i === 0 ? opener(row, content) : content}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
           </tbody>
         </table>
       </div>
       <div className="ui-toolbar">
-        <span data-slot="table-count">{range}</span>
-        {pageCount > 1 ? (
+        <span data-slot="table-count">{range()}</span>
+        {shown.pageCount > 1 ? (
           <div className="ui-toolbar-end">
             <Pagination
               label={words.pagesOf(label)}
-              pageCount={pageCount}
-              page={current}
-              onPageChange={(next) => act({ does: "turn", page: next })}
+              pageCount={shown.pageCount}
+              page={shown.page}
+              onPageChange={(page) => change({ ...view, page })}
             />
           </div>
         ) : null}

@@ -192,6 +192,10 @@
       --tone: var(--fg-muted);
     }
 
+    &[data-tone="info"] {
+      --tone: var(--info);
+    }
+
     &[data-tone="success"] {
       --tone: var(--success);
     }

@@ -6,7 +6,13 @@ import type { IconNode } from "../icon.ts";
 
 export type Attrs<E> = HTMLAttributes<E & EventTarget>;
 
-export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
+export type Tone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger";
 
 export const tone = (t?: Tone) => (t === "neutral" ? undefined : t);
 

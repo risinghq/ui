@@ -1,6 +1,7 @@
 import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/data-table/basic.tsx";
 import Open from "../../src/solid/demos/data-table/open.tsx";
+import Server from "../../src/solid/demos/data-table/server.tsx";
 import Sheet from "../../src/solid/demos/data-table/sheet.tsx";
 
 ## Sort, search and select
@@ -14,6 +15,30 @@ and value pairs when the table is under 40rem wide.
 <Live name="data-table/basic">
   <Basic client:load />
 </Live>
+
+## Rows from a server
+
+A table with too many rows to send takes one page at a time. Give it the page as
+`rows` and the full count as `total`, and it no longer searches, sorts or cuts
+the rows itself. `onViewChange` runs with the page, query and order the reader
+asks for; keep that in `view` and send it to the server. A new query or order
+asks for page 1. Set `search` to `true` for the search box.
+
+While `pending` is set, the old rows stay and dim, so the page keeps its height.
+A table that has no rows yet shows bars in their place.
+
+<Live name="data-table/server">
+  <Server client:load />
+</Live>
+
+The table reports every letter typed. Wait a moment before you ask the server,
+and ignore an answer to a question that is no longer the last one. A selected
+row stays selected when the reader turns the page, so `actions` can receive the
+ids of rows that are not on show.
+
+`matchingRows` and `pageOfRows` in `@risinghq/ui/table-view` are the search,
+sort and paging the table does for itself, for a server that holds its rows in
+memory.
 
 ## Open a row
 

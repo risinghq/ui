@@ -1,3 +1,4 @@
+import type { SortState, TableView } from "@risinghq/ui/table-view";
 import type { Snippet } from "svelte";
 
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/data-table.tsx. Change that file and run `bun run svelte`.
@@ -13,8 +14,6 @@ export type Column<Row> = {
   align?: "end";
 };
 
-export type SortState = { key: string; dir: "ascending" | "descending" };
-
 export type DataTableProps<Row> = {
   rows: readonly Row[];
   columns: Column<Row>[];
@@ -22,8 +21,9 @@ export type DataTableProps<Row> = {
   rowKey: (row: Row) => string;
   /** Names the table for assistive tech, and the rows in the count. */
   label: string;
-  /** Shows a search box that keeps the rows `search` accepts. */
-  search?: (row: Row, query: string) => boolean;
+  /** Shows a search box that keeps the rows `search` accepts. `true` shows the
+   * box alone, for rows that come already searched. */
+  search?: true | ((row: Row, query: string) => boolean);
   searchPlaceholder?: string;
   /** Controls beside the search that narrow the rows, such as selects. The
    * caller filters `rows` itself. */
@@ -31,8 +31,17 @@ export type DataTableProps<Row> = {
   /** Stacks each row as label and value pairs when the table is under 40rem wide. A column whose header is not a string shows no label. */
   stack?: boolean;
   defaultSort?: SortState;
+  /** The page, words and order on show, when the caller holds them. */
+  view?: TableView;
+  /** Runs when the reader turns a page, searches or sorts. */
+  onViewChange?: (view: TableView) => void;
   /** Rows per page. Defaults to 10. */
   pageSize?: number;
+  /** How many rows a server holds. `rows` is then the page to show, already
+   * searched and sorted. */
+  total?: number;
+  /** Rows are on their way: old ones dim, and an empty table shows bars. */
+  pending?: boolean;
   /** Shows a checkbox per row. */
   selectable?: boolean;
   /** Toolbar buttons shown while rows are selected. */
@@ -46,8 +55,3 @@ export type DataTableProps<Row> = {
   /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
   variant?: "sheet";
 };
-
-export function compare(a: unknown, b: unknown): number {
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b));
-}
