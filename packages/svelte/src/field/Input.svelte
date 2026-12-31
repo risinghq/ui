@@ -58,5 +58,5 @@ A native input that takes its label and errors from the field around it.
   {...omit(rest, "children")}
   {...controlAttributes(rest as ControlProps, field())}
   defaultValue={partProps.value ?? partProps.defaultValue ?? undefined}
-  {@attach ref([setInput, (el) => partProps.ref?.(el)])}
+  {@attach ref([setInput, partProps.ref])}
 />

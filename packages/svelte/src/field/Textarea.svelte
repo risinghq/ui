@@ -74,4 +74,4 @@ A textarea that grows with its text, from `rows` lines up.
   style={css(partProps.style)}
   style:--rows={partProps.rows}
   defaultValue={partProps.value ?? partProps.defaultValue ?? undefined}
-  {@attach ref([setArea, (el) => partProps.ref?.(el)])}></textarea>
+  {@attach ref([setArea, partProps.ref])}></textarea>

@@ -68,7 +68,7 @@
     data-slot="input"
     {...rest}
     {...controlAttributes(rest as ControlProps, field())}
-    {@attach ref([setSelect, (el) => partProps.ref?.(el)])}
+    {@attach ref([setSelect, partProps.ref])}
     >{#if !hasEmptyOption(partProps.options)}<option value="" hidden
         >{partProps.placeholder}</option
       >{/if}{#each partProps.options as entry (entry)}<Entry
