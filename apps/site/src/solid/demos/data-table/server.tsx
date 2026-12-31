@@ -14,11 +14,12 @@ const SIZE = 5;
 const tone = { Paid: "success", Due: "info", Overdue: "danger" } as const;
 
 const columns: Column<Invoice>[] = [
-  { key: "id", header: "Invoice", sort: true },
-  { key: "customer", header: "Customer", sort: true },
+  { key: "id", header: "Invoice", sort: true, line: 1 },
+  { key: "customer", header: "Customer", sort: true, line: 1 },
   {
     key: "status",
     header: "Status",
+    line: 2,
     cell: (row) => <Badge tone={tone[row.status]}>{row.status}</Badge>,
   },
   {
@@ -26,6 +27,7 @@ const columns: Column<Invoice>[] = [
     header: "Amount",
     sort: true,
     align: "end",
+    line: 1,
     cell: (row) => money(row.amount),
   },
 ];
@@ -79,6 +81,7 @@ export default function Server() {
       rowKey={(row) => row.id}
       columns={columns}
       pageSize={SIZE}
+      stack
       search
       searchPlaceholder="Search customers"
       total={answer()?.total}

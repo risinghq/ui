@@ -304,7 +304,7 @@
       & h2 {
         margin: var(--space-6) 0 var(--space-1);
         color: var(--fg-muted);
-        font-family: var(--font-mono);
+        font-family: var(--eyebrow-font, var(--font-mono));
         font-size: var(--text-xs);
         font-weight: var(--weight-regular);
         letter-spacing: var(--eyebrow-tracking, var(--tracking-caps));

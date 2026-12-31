@@ -241,6 +241,10 @@
      rising-layout rule loses to the component's own rule. */
   .ui-toolbar > [data-slot="input"][type="search"] {
     width: min(100%, 16rem);
+
+    @media (max-width: 47.99rem) {
+      width: 100%;
+    }
   }
 
   :is([data-slot="field-label"]) {

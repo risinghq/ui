@@ -32,6 +32,9 @@ export type Column<Row> = {
   /** `true` compares the values at `key`; a function compares rows. */
   sort?: true | ((a: Row, b: Row) => number);
   align?: "end";
+  /** Which of two lines the cell stands on when `stack` folds a narrow table.
+   * Once a column has one, a column without it does not show there. */
+  line?: 1 | 2;
 };
 
 export type { SortState, TableView } from "@risinghq/ui/table-view";
@@ -316,6 +319,7 @@ const Table = defineComponent({
                       {
                         key: column.key,
                         "data-align": column.align,
+                        "data-line": props.stack ? column.line : undefined,
                         "data-label":
                           props.stack && typeof column.header === "string"
                             ? column.header
