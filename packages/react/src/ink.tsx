@@ -28,6 +28,8 @@ export type InkProps = {
   labels?: Partial<InkLabels>;
   /** Lets the sheet's keys work from anywhere on the page, for its main sheet. */
   pageKeys?: boolean;
+  /** The caller's own buttons, after the sheet's. Give each `data-slot="ink-action"`. */
+  actions?: ReactNode;
   /** Printed on the paper: ink goes over it, and nothing moves or erases it. */
   children?: ReactNode;
   className?: string;
@@ -57,6 +59,7 @@ export function Ink({
   onValueChange,
   labels,
   pageKeys,
+  actions,
   children,
   className,
 }: InkProps) {
@@ -114,6 +117,7 @@ export function Ink({
             <Icon path={path} />
           </button>
         ))}
+        {actions}
       </div>
       <div data-slot="ink-view">
         {children && <div data-slot="ink-print">{children}</div>}

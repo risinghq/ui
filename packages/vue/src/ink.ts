@@ -33,6 +33,8 @@ export type InkProps = {
   labels?: Partial<InkLabels>;
   /** Lets the sheet's keys work from anywhere on the page, for its main sheet. */
   pageKeys?: boolean;
+  /** The caller's own buttons, after the sheet's. Give each `data-slot="ink-action"`. */
+  actions?: Child;
   /** Printed on the paper: ink goes over it, and nothing moves or erases it. */
   children?: Child;
   class?: string;
@@ -59,7 +61,7 @@ const Icon = component<{ path: string }>((props) => {
 export const Ink = part<InkProps>(
   "Ink",
   {
-    props: ["label", "defaultValue", "onValueChange", "labels"],
+    props: ["label", "defaultValue", "onValueChange", "labels", "actions"],
     booleans: ["pageKeys"],
   },
   (props, { slots }) => {
@@ -116,6 +118,7 @@ export const Ink = part<InkProps>(
                 [h(Icon, { path })],
               ),
             ),
+            props.actions,
           ]),
           h("div", { "data-slot": "ink-view" }, [
             print() ? h("div", { "data-slot": "ink-print" }, [print()]) : null,

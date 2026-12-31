@@ -23,6 +23,10 @@ To draw a saved stroke somewhere else, such as in a PDF, call `inkLine(stroke)`
 from `@risinghq/ui/ink`. It returns the smoothed line as `[x, y, radius]` spots,
 in sheet units. Join them with round ends to get the line the sheet shows.
 
+`actions` puts your own buttons in the bar, after the sheet's, such as one that
+downloads the drawing. Give each `data-slot="ink-action"` to get the same look.
+With `aria-disabled` it dims like the others.
+
 Use a [Canvas](/components/canvas/) for shapes, arrows and notes that a person
 moves around.
 
