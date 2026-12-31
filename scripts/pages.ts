@@ -2,7 +2,8 @@
 // width, a desktop width and just above the 48rem fold. Fails on a page that
 // scrolls sideways, on text below WCAG AA contrast, on a link to a page or an
 // anchor that does not exist, on an error the page throws, on a Tab stop that
-// is hidden or shows no focus ring, and on a menu the keyboard cannot use.
+// is hidden or shows no focus ring, on a menu the keyboard cannot use, and on a
+// field a phone would zoom into.
 // `bun scripts/pages.ts REGEX` checks only the paths that match.
 
 import { globSync, readFileSync } from "node:fs";
@@ -147,6 +148,27 @@ function wideElement(): string | undefined {
   if (!widest) return `the page is wider than ${edge}px`;
   const name = widest.getAttribute("class") ?? "";
   return `<${widest.localName}> "${name}" ends at ${Math.round(right)}px of ${edge}px`;
+}
+
+/** The fields a touch screen draws below 16px, which iOS zooms the page into. */
+async function smallFields(page: Page): Promise<string[]> {
+  const session = await page.context().newCDPSession(page);
+  const touch = (enabled: boolean) =>
+    session.send("Emulation.setTouchEmulationEnabled", { enabled });
+  await touch(true);
+  const found = await page.evaluate(() => {
+    const fields = document.querySelectorAll<HTMLElement>(
+      "input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=hidden]), textarea, select, [contenteditable=true]",
+    );
+    return [...fields].flatMap((field) => {
+      const size = Number.parseFloat(getComputedStyle(field).fontSize);
+      const name = field.dataset.slot ?? field.className;
+      return size < 16 ? [`<${field.localName}> "${name}" is ${size}px`] : [];
+    });
+  });
+  await touch(false);
+  await session.detach();
+  return found.map((field) => `touch: ${field}`);
 }
 
 const idsByFile = new Map<string, Set<string>>();
@@ -327,7 +349,10 @@ async function checkPage(
   await page.goto("about:blank");
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ colorScheme: "light" });
-  page.on("pageerror", (error) => failures.add(`error: ${error.message}`));
+  page.on("pageerror", (error) => {
+    const [first = error.message, ...frames] = (error.stack ?? "").split("\n");
+    failures.add(["error: " + first, ...frames.slice(0, 12)].join("\n  "));
+  });
   await page.goto(origin + path, { waitUntil: "load" });
   for (const failure of await checkKeyboard(page)) failures.add(failure);
   // A scheme switch would otherwise be measured halfway through a transition.
@@ -347,6 +372,7 @@ async function checkPage(
         failures.add(`${failure} (${colorScheme}, ${width}px)`);
     }
   }
+  for (const failure of await smallFields(page)) failures.add(failure);
   // A component's example links to "#name" to stay on the page.
   const links = await page.$$eval("a[href]", (anchors) =>
     anchors

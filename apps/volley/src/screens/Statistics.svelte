@@ -131,6 +131,10 @@
     font-size: 0.875rem;
     cursor: pointer;
 
+    @media (pointer: coarse) {
+      font-size: 1rem;
+    }
+
     &:focus-visible {
       outline: none;
       box-shadow: var(--focus-ring);

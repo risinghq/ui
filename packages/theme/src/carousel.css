@@ -90,7 +90,9 @@
 
   [data-slot="carousel-content"]:where(:not([data-bare])) {
     display: flex;
-    gap: var(--carousel-gap, calc(var(--control) / 2));
+    /* A fixed gap: @ui-sdk measures again only when a slide changes size, and
+       --control also grows on a touch screen. */
+    gap: var(--carousel-gap, 0.875rem);
 
     &[data-orientation="vertical"] {
       flex-direction: column;

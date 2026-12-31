@@ -237,6 +237,12 @@ regular expression over custom property names. Each name is looked up in the map
 once, so renames never chain. It refuses a target that a file declares and the
 map does not rename away.
 
+[`packages/build/src/stale.ts`](../packages/build/src/stale.ts) reads the names
+the kit has from its own shipped source, so there is no list to keep. A class
+without the `ui-` prefix counts only when the project has no rule for it. A slot
+counts as known when any quoted word in the kit matches it, since a part may
+hand its slot on as a plain string.
+
 [`packages/build/src/look.ts`](../packages/build/src/look.ts) opens a built page
 on a phone and a desk and lists the defects a script can see. It shares
 [`browser.ts`](../packages/build/src/browser.ts) with `ui diff`.

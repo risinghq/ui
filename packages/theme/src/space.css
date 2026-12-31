@@ -204,6 +204,12 @@ body:has(> .ui-space-view[data-tone="dusk"]) {
       font-size: 12px;
     }
   }
+
+  @media (pointer: coarse) {
+    select {
+      font-size: 16px;
+    }
+  }
 }
 
 /* With a form, the model has the whole view and the form lies over its empty side. */
