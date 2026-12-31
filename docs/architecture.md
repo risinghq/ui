@@ -397,13 +397,17 @@ import { Fluid } from "@risinghq/ui/solid/fluid";
 
 ### Type checking
 
-`bun run typecheck` runs three checks, because each framework types its markup
-differently:
+`bun run typecheck` runs four checks. Each framework types its markup
+differently, and a server on Cloudflare types the page differently:
 
 - `tsc` on [`tsconfig.json`](../tsconfig.json): the core, React, Vue and the
   site.
 - `tsc -p` [`tsconfig.solid.json`](../tsconfig.solid.json): Solid, whose JSX
   compiles against `@solidjs/web`.
+- `tsc -p` [`tsconfig.worker.json`](../tsconfig.worker.json): the core and Solid
+  beside the types of a Cloudflare Worker. Those redeclare `Element.append` and
+  `prepend` for its HTML rewriter, so the core uses `appendChild`,
+  `insertBefore` and `replaceChildren`.
 - `svelte-check` on [`tsconfig.svelte.json`](../tsconfig.svelte.json): Svelte.
 
 [`vitest.config.ts`](../vitest.config.ts) compiles Solid for the tests. It sets

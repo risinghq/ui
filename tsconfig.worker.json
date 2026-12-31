@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.solid.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types", "vite/client"]
+  },
+  "include": ["packages/solid/src", "packages/ui/src"]
+}

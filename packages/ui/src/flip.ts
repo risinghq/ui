@@ -177,7 +177,7 @@ export function listMotion(
       margin: "0",
       pointerEvents: "none",
     });
-    list.append(child);
+    list.appendChild(child);
     const exit = child.animate([{}, t.away], { ...t.leave, fill: "forwards" });
     // Without its box, the observer takes this removal for one already done.
     const done = () => {
