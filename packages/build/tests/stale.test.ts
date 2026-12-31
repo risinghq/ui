@@ -91,6 +91,8 @@ it("accepts the kit's names and the project's own", async () => {
       '<select data-slot="select" style={{ "--columns": 3 }} />',
       '<p class="ui-visually-hidden">Hidden</p>',
       '<p class="site">A class with a rule of its own</p>',
+      "// The old kit set var(--gone).",
+      "const none = 0; // so did var(--gone-too)",
     ].join("\n"),
     "src/Day.svelte": [
       "<span style:--day={day}>{day}</span>",

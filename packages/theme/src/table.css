@@ -257,7 +257,10 @@
   }
 
   @container table (width < 40rem) {
+    /* Fixed, so a long line is cut instead of widening every row. */
     [data-stack] > [data-slot="table"] {
+      table-layout: fixed;
+
       & thead {
         display: none;
       }
