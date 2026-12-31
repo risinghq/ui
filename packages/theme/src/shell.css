@@ -253,6 +253,10 @@
         background: var(--nav-chip-current-bg);
         color: var(--nav-chip-current-fg);
       }
+
+      & > [data-slot="nav-count"] {
+        margin-inline-start: auto;
+      }
     }
 
     /* A list inside a link's <li> is its subtree. Each child hangs from a
@@ -296,6 +300,23 @@
         border-color: var(--fg-subtle);
       }
     }
+  }
+
+  /* A count sits after a name in the sidebar, and on the icon where only the
+     icon shows or the name is under it. */
+  [data-slot="nav-count"] {
+    box-sizing: border-box;
+    flex: none;
+    min-inline-size: 1.125rem;
+    padding-inline: 0.3125rem;
+    border-radius: var(--radius-full);
+    background: var(--accent-fill);
+    color: var(--on-accent);
+    font-size: 0.6875rem;
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.125rem;
+    text-align: center;
   }
 
   /* The phone's bottom tabs: three to five destinations pinned to the
@@ -432,9 +453,16 @@
         }
 
         & a {
+          position: relative;
           justify-content: center;
           gap: 0;
           font-size: 0;
+        }
+
+        & [data-slot="nav-count"] {
+          position: absolute;
+          inset-block-start: 0;
+          inset-inline-end: 0;
         }
 
         & li > ul,
@@ -520,6 +548,7 @@
       backdrop-filter: blur(12px);
 
       & a {
+        position: relative;
         display: flex;
         flex: 1;
         flex-direction: column;
@@ -537,6 +566,12 @@
         &[aria-current="page"] {
           color: var(--selected-fg);
         }
+      }
+
+      & [data-slot="nav-count"] {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: calc(50% + 0.25rem);
       }
 
       /* The icon sits in a pill that fills under the open tab. */

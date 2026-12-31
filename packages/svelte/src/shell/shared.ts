@@ -30,6 +30,8 @@ export type SidebarLinkProps = HTMLAnchorAttributes & {
   /** Shown alone when the sidebar collapses to a rail. */
   icon?: Content;
   current?: boolean;
+  /** How many things wait there, such as unread chats. */
+  count?: number;
   /** Child SidebarLinks, drawn as a subtree under this link. */
   items?: Content;
 };
@@ -37,6 +39,8 @@ export type SidebarLinkProps = HTMLAnchorAttributes & {
 export type TabBarLinkProps = HTMLAnchorAttributes & {
   icon: Content;
   current?: boolean;
+  /** How many things wait there, such as unread chats. */
+  count?: number;
 };
 
 /** The side panel after Main, with the handle that resizes it. */

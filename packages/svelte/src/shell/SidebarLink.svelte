@@ -2,6 +2,7 @@
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { omit } from "../part.ts";
+  import NavCount from "./NavCount.svelte";
   import type { SidebarLinkProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -11,7 +12,7 @@
 
   const props: SidebarLinkProps = $props();
 
-  const rest = omit(props, "icon", "current", "items", "children");
+  const rest = omit(props, "icon", "current", "count", "items", "children");
   const label = () => props.children;
   const title = () => {
     const text = label();
@@ -21,7 +22,9 @@
 
 <li>
   <a aria-current={props.current ? "page" : undefined} title={title()} {...rest}
-    >{@render draw(props.icon)}{@render draw(label())}</a
+    >{@render draw(props.icon)}{@render draw(label())}<NavCount
+      count={props.count}
+    ></NavCount></a
   >{#if props.items}{const items = $derived(props.items!)}
     <ul>{@render draw(items)}</ul>{/if}
 </li>

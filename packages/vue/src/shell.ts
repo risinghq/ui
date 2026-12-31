@@ -155,6 +155,13 @@ export const Sidebar = component<SidebarProps>(
 
 export type SidebarSectionProps = { title?: string };
 
+/** How many things wait behind a link. Nothing shows for none. The space
+ * keeps the name and the number apart when they are read aloud. */
+const navCount = (count = 0) =>
+  count > 0
+    ? [" ", h("span", { "data-slot": "nav-count" }, count > 99 ? "99+" : count)]
+    : null;
+
 /** A titled group of SidebarLinks. */
 export const SidebarSection = component<SidebarSectionProps>(
   ({ title }, { slots }) =>
@@ -165,6 +172,8 @@ export type SidebarLinkProps = AnchorAttrs & {
   /** Shown alone when the sidebar collapses to a rail. */
   icon?: Child;
   current?: boolean;
+  /** How many things wait there, such as unread chats. */
+  count?: number;
   /** Child SidebarLinks, drawn as a subtree under this link. */
   items?: Child;
 };
@@ -178,7 +187,7 @@ const textOf = (nodes: VNode[] = []) => {
 };
 
 export const SidebarLink = component<SidebarLinkProps>(
-  ({ icon, current, items, ...rest }, { slots }) => {
+  ({ icon, current, count, items, ...rest }, { slots }) => {
     const label = slots.default?.();
     return h("li", [
       h(
@@ -188,7 +197,7 @@ export const SidebarLink = component<SidebarLinkProps>(
           title: textOf(label),
           ...rest,
         },
-        [icon, label],
+        [icon, label, navCount(count)],
       ),
       items ? h("ul", [items]) : null,
     ]);
@@ -213,13 +222,16 @@ export const TabBar = component<Attrs>(({ class: extra, ...rest }, { slots }) =>
 export type TabBarLinkProps = AnchorAttrs & {
   icon: Child;
   current?: boolean;
+  /** How many things wait there, such as unread chats. */
+  count?: number;
 };
 
 export const TabBarLink = component<TabBarLinkProps>(
-  ({ icon, current, ...rest }, { slots }) =>
+  ({ icon, current, count, ...rest }, { slots }) =>
     h("a", { "aria-current": current ? "page" : undefined, ...rest }, [
       icon,
       slots.default?.(),
+      navCount(count),
     ]),
   ["current"],
 );
