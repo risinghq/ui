@@ -1,5 +1,6 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/elements.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
+  import { draw } from "../Draw.svelte";
   import { omit } from "../part.ts";
   import type { CardTitleProps } from "./shared.ts";
 
@@ -17,5 +18,5 @@
 <svelte:element
   this={`h${props.level ?? 3}`}
   {...omit(rest, "children")}
-  data-slot="card-title"
-></svelte:element>
+  data-slot="card-title">{@render draw(rest.children)}</svelte:element
+>

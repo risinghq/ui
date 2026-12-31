@@ -543,7 +543,8 @@ export class Markup extends Code {
       (item) => !isJsxAttribute(item) || this.text(item.name) !== "component",
     );
     const own = rest.map((item) => this.domAttribute(item)).join("");
-    return `<svelte:element this={${this.print(tag)}}${own}>${this.children(children)}</svelte:element>`;
+    const inner = this.children(children) || this.spreadChildren(attributes);
+    return `<svelte:element this={${this.print(tag)}}${own}>${inner}</svelte:element>`;
   }
 
   // Attributes
