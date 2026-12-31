@@ -40,18 +40,20 @@ export function Button({
   size,
   disabled,
   focusableWhenDisabled,
+  pending,
   pendingLabel,
   onClick,
   ...rest
 }: ButtonProps) {
   const words = useWords();
-  const [isPending, setPending] = useReducer(replace<boolean>, false);
-  const { press, stop } = useFirst(() => pressable(setPending));
+  const [isWorking, setWorking] = useReducer(replace<boolean>, false);
+  const { press, stop } = useFirst(() => pressable(setWorking));
   useEffect(() => stop, [stop]);
 
   function onPress(event: MouseEvent<HTMLButtonElement>) {
     void press(event.nativeEvent, {
       disabled,
+      pending,
       pendingLabel: pendingLabel ?? words.loading,
       run: () => [onClick?.(event)],
     });
@@ -65,7 +67,10 @@ export function Button({
       data-variant={variant === "secondary" ? undefined : variant}
       data-size={size === "md" ? undefined : size}
       {...rest}
-      {...restingAttributes({ disabled, focusableWhenDisabled }, isPending)}
+      {...restingAttributes(
+        { disabled, focusableWhenDisabled, pending },
+        isWorking,
+      )}
       data-slot="button"
       onClick={onPress}
     />

@@ -15,6 +15,8 @@ const props = defineProps<{
   /** Keeps a disabled button in the tab order, for one whose reason a tooltip
    * gives. */
   focusableWhenDisabled?: boolean;
+  /** Work no promise tells the button of, such as the action of its form. */
+  pending?: boolean;
   /** What a screen reader hears when the work takes longer than a second. */
   pendingLabel?: string;
   onClick?: Press | Press[];
@@ -24,6 +26,7 @@ defineSlots<{ default?: (state: { pending: boolean }) => unknown }>();
 const { isPending, press } = usePress(() => ({
   onClick: props.onClick,
   disabled: props.disabled,
+  pending: props.pending,
   label: props.pendingLabel ?? "Loading",
 }));
 

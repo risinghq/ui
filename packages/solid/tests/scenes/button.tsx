@@ -51,6 +51,7 @@ export function Resting() {
       <Button disabled focusableWhenDisabled onClick={press}>
         Focusable
       </Button>
+      <Button pending>Sending</Button>
       <output>{presses()}</output>
     </div>
   );
