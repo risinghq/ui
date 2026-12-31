@@ -7,7 +7,7 @@
 
 import { sendButton } from "@risinghq/ui/send-button";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

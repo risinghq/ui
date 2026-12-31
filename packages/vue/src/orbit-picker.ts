@@ -5,9 +5,9 @@
 // run by @risinghq/ui/orbit-picker.
 
 import { orbitPicker } from "@risinghq/ui/orbit-picker";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

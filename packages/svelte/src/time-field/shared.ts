@@ -1,4 +1,4 @@
-import { TimeInput } from "@ui-sdk/svelte/time-input";
+import type { TimeInput } from "@ui-sdk/svelte/time-input";
 import type { ComponentProps } from "svelte";
 
 import type { Without } from "../content.ts";

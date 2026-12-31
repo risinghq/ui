@@ -119,7 +119,7 @@ export const EFFECTS: Record<EffectName, Effect> = {
   },
   ascii: {
     name: "ascii",
-    component: "Ascii",
+    component: "ascii",
     defaults: ascii.defaults,
     base: { source: CLIP },
     controls: [

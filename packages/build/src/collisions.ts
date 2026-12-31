@@ -124,13 +124,13 @@ export function findCollisions(): string[] {
       const { overflowX, overflowY, textOverflow, letterSpacing } =
         getComputedStyle(el);
       // Tracking also follows the last letter, where nothing is drawn.
-      const tracking = Math.max(parseFloat(letterSpacing) || 0, 0);
+      const tracking = Math.max(Number.parseFloat(letterSpacing) || 0, 0);
       const clip = clipOf(el);
       const sight =
         clip && /hidden|clip/.test(overflowY) ? intersection(clip, own) : clip;
 
       for (const node of nodes) {
-        const words = node.textContent!.trim().replace(/\s+/g, " ");
+        const words = node.textContent!.trim().replaceAll(/\s+/g, " ");
         const range = document.createRange();
         range.selectNodeContents(node);
 
@@ -219,17 +219,18 @@ export function findCollisions(): string[] {
       if (!isPlaced) return [];
 
       const owner = boxOf(el);
-      const left = owner.left + el.clientLeft + parseFloat(style.left);
-      const top = owner.top + el.clientTop + parseFloat(style.top);
+      const left = owner.left + el.clientLeft + Number.parseFloat(style.left);
+      const top = owner.top + el.clientTop + Number.parseFloat(style.top);
       const extra = (sides: string[]) =>
         style.boxSizing === "border-box"
           ? 0
           : sides.reduce(
-              (sum, side) => sum + parseFloat(style.getPropertyValue(side)),
+              (sum, side) =>
+                sum + Number.parseFloat(style.getPropertyValue(side)),
               0,
             );
       const width =
-        parseFloat(style.width) +
+        Number.parseFloat(style.width) +
         extra([
           "padding-left",
           "padding-right",
@@ -237,7 +238,7 @@ export function findCollisions(): string[] {
           "border-right-width",
         ]);
       const height =
-        parseFloat(style.height) +
+        Number.parseFloat(style.height) +
         extra([
           "padding-top",
           "padding-bottom",
@@ -272,7 +273,7 @@ export function findCollisions(): string[] {
       const painted =
         alpha(style.backgroundColor) > 0.25 ||
         [style.borderLeftWidth, style.borderTopWidth].some(
-          (side) => parseFloat(side) > 0,
+          (side) => Number.parseFloat(side) > 0,
         );
       if (!painted) return [];
       const points =
@@ -291,8 +292,8 @@ export function findCollisions(): string[] {
     return sides
       .filter(
         ([side]) =>
-          parseFloat(style[`border${side}Width`]) > 0 &&
-          parseFloat(style[`border${side}Width`]) <= MAX_LINE_PX &&
+          Number.parseFloat(style[`border${side}Width`]) > 0 &&
+          Number.parseFloat(style[`border${side}Width`]) <= MAX_LINE_PX &&
           style[`border${side}Style`] !== "none" &&
           alpha(style[`border${side}Color`]) > 0.25,
       )
@@ -328,7 +329,7 @@ export function findCollisions(): string[] {
     if (!paintOrder.startsWith("stroke") || alpha(stroke) < 0.9) return 0;
     const matrix = el.getScreenCTM();
     const scale = matrix ? Math.hypot(matrix.a, matrix.b) : 1;
-    return parseFloat(strokeWidth) * scale;
+    return Number.parseFloat(strokeWidth) * scale;
   };
 
   /** Whether a line shows through or over the text at a point they share. */
@@ -383,7 +384,8 @@ export function findCollisions(): string[] {
   reachable.textContent = "* { pointer-events: auto !important; }";
   document.head.append(reachable);
 
-  const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+  const fontSize = (el: Element) =>
+    Number.parseFloat(getComputedStyle(el).fontSize);
   /** Turned text has a box taller than its line, which says nothing of gaps. */
   const isTurned = (el: Element) => {
     if (el instanceof SVGGraphicsElement && el.getScreenCTM()?.b) return true;
@@ -535,11 +537,12 @@ export function findCollisions(): string[] {
   for (const control of shownElements.filter((el) => el.matches(CONTROL))) {
     const style = getComputedStyle(control);
     const isDrawn =
-      alpha(style.backgroundColor) > 0.25 || parseFloat(style.borderTopWidth);
+      alpha(style.backgroundColor) > 0.25 ||
+      Number.parseFloat(style.borderTopWidth);
     if (!isDrawn || isPinned(control)) continue;
     const box = boxOf(control);
     const name = quote(
-      control.textContent?.trim().replace(/\s+/g, " ") ||
+      control.textContent?.trim().replaceAll(/\s+/g, " ") ||
         control.getAttribute("aria-label") ||
         control.tagName.toLowerCase(),
     );

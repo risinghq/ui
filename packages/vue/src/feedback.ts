@@ -7,7 +7,7 @@
 
 import { burst } from "@risinghq/ui/feedback";
 import { listMotion, type ListMovement } from "@risinghq/ui/flip";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
 import { component, type Child } from "./component.ts";
 import {

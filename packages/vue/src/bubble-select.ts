@@ -7,7 +7,7 @@
 
 import { bubbleSelect } from "@risinghq/ui/bubble-select";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

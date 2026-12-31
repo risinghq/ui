@@ -264,10 +264,12 @@ export function mountMap(
   function draw() {
     if (!map?.getSource(AREAS)) return;
     const { areas = [], lines = [], selected } = options;
-    map
+    void map
       .getSource<GeoJSONSource>(AREAS)
       ?.setData(areaFeatures(areas, selected, color));
-    map.getSource<GeoJSONSource>(LINES)?.setData(lineFeatures(lines, color));
+    void map
+      .getSource<GeoJSONSource>(LINES)
+      ?.setData(lineFeatures(lines, color));
     if (map.getLayer("rising-ground")) {
       map.setPaintProperty(
         "rising-ground",

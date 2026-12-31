@@ -6,7 +6,7 @@
 import { restPopup } from "@risinghq/ui/popup";
 import { type ButtonHTMLAttributes, type CSSProperties, useId } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";

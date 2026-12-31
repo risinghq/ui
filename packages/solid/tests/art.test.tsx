@@ -58,6 +58,6 @@ test("code keeps its text and marks its lines", () => {
   const html = renderToString(() => (
     <Code lang="ts" code={code} marks={{ 2: "add" }} />
   ));
-  expect(html.replace(/<[^>]+>/g, "")).toContain("const a = 1;");
+  expect(html.replaceAll(/<[^>]+>/g, "")).toContain("const a = 1;");
   expect(html.match(/data-mark="add"/g)).toHaveLength(1);
 });

@@ -36,7 +36,7 @@ export function compileMapped(
   source: string,
   visitor: Visitor<CustomAtRules>,
 ): Mapped {
-  const blanked = source.replace(LINE_BREAK, " ");
+  const blanked = source.replaceAll(LINE_BREAK, " ");
   const blankedLines = lineStarts(blanked);
   const sourceLines = lineStarts(source);
   const inSource = ({ line, column }: Position) =>

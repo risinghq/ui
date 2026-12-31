@@ -5,7 +5,7 @@
 // @risinghq/ui/radio-items.
 
 import { radioItems } from "@risinghq/ui/radio-items";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
 import {
   createEffect,

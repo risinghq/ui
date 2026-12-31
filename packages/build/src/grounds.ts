@@ -124,7 +124,7 @@ function readTextLines(): TextLine[] {
   const sizeOf = (el: Element) => {
     const matrix = el instanceof SVGGraphicsElement ? el.getScreenCTM() : null;
     const scale = matrix ? Math.hypot(matrix.c, matrix.d) : 1;
-    return parseFloat(getComputedStyle(el).fontSize) * scale;
+    return Number.parseFloat(getComputedStyle(el).fontSize) * scale;
   };
 
   /** Text a box clips or a layer covers is not on the ground in the picture. */
@@ -132,9 +132,9 @@ function readTextLines(): TextLine[] {
     scrollTo({ top: rect.top - innerHeight / 2, behavior: "instant" });
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2 - scrollY;
-    const [first] = document
+    const first = document
       .elementsFromPoint(x, y)
-      .filter((at) => at === el || !at.contains(el));
+      .find((at) => at === el || !at.contains(el));
     return first === el || Boolean(first && el.contains(first));
   };
 
@@ -180,7 +180,7 @@ function readTextLines(): TextLine[] {
   scrollTo({ top: 0, behavior: "instant" });
 
   return inSight.map(({ el, node, rect, colour }) => ({
-    words: node.textContent!.trim().replace(/\s+/g, " "),
+    words: node.textContent!.trim().replaceAll(/\s+/g, " "),
     colour,
     isLarge: sizeOf(el) >= LARGE_TEXT_PX,
     isTurned: isTurned(el),

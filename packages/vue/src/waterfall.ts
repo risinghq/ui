@@ -20,7 +20,7 @@ import {
   type WaterfallDataItem,
 } from "@ui-sdk/vue/waterfall";
 
-import { type Child, type PropsOf } from "./component.ts";
+import type { Child, PropsOf } from "./component.ts";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/waterfall.css";

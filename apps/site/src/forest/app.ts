@@ -80,7 +80,7 @@ async function start() {
     }
   }
 
-  select.onchange = () => void load().catch(failure);
+  select.addEventListener("change", () => void load().catch(failure));
   toggle.addEventListener("click", () => {
     map = map ? undefined : neighbourhood(data);
     draw();

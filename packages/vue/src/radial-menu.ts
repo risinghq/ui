@@ -6,7 +6,7 @@
 
 import { radialMenu } from "@risinghq/ui/radial-menu";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

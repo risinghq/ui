@@ -7,7 +7,7 @@
 
 import { confirmSplitButton } from "@risinghq/ui/confirm-split-button";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

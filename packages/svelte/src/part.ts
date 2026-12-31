@@ -246,7 +246,7 @@ export function css(
 
   for (const each of styles) {
     if (typeof each !== "string") {
-      named = { ...named, ...each };
+      Object.assign(named, each);
       continue;
     }
     texts.push(...written(named), each);

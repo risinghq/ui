@@ -18,7 +18,7 @@ import {
 import { onForm } from "@risinghq/ui/held";
 import { useId } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import { FormField, Input, type FrameProps } from "./field.ts";
 
 import "@risinghq/ui/theme/part.css";

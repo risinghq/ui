@@ -116,7 +116,7 @@ describe("uiVisitor", () => {
       .sm\\:hover\\:mt-4 { margin: 1px }
     `;
     expect(compile(css, {}, `<p class="sm:hover:mt-2 bg-fg/90">`)).toBe(
-      ".sm\\:hover\\:mt-2{margin:0}.bg-fg\\/90{color:red}",
+      String.raw`.sm\:hover\:mt-2{margin:0}.bg-fg\/90{color:red}`,
     );
   });
 

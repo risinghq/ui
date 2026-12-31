@@ -217,7 +217,7 @@ function save(
 ) {
   mkdirSync(out, { recursive: true });
   const slug =
-    shot.path.replace(/[^\w-]+/g, "_").replace(/^_|_$/g, "") || "index";
+    shot.path.replaceAll(/[^\w-]+/g, "_").replaceAll(/^_|_$/g, "") || "index";
   const stem = join(out, `${slug}-${shot.viewport}-${shot.scheme}`);
   writeFileSync(`${stem}-before.png`, before);
   writeFileSync(`${stem}-after.png`, after);

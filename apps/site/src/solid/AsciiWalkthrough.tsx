@@ -46,9 +46,9 @@ export function AsciiWalkthrough() {
     setInput(next);
     setStatus(loading);
     const opened = await open();
-    await opened.ready.catch((err: unknown) => {
+    await opened.ready.catch((error: unknown) => {
       opened.stop();
-      throw err;
+      throw error;
     });
     if (!current()) {
       opened.stop();
@@ -63,17 +63,17 @@ export function AsciiWalkthrough() {
     setStatus(err instanceof Error ? err.message : String(err));
 
   const playClip = () =>
-    switchTo("Clip", async () => videoSource(CLIP)).catch(fail);
+    void switchTo("Clip", async () => videoSource(CLIP)).catch(fail);
 
   function pick(value: string | null) {
     if (value === "Clip") playClip();
     if (value !== "Camera") return;
-    switchTo("Camera", openCamera, CAMERA_LOADING).catch((err: unknown) => {
+    switchTo("Camera", openCamera, CAMERA_LOADING).catch((error: unknown) => {
       // A later choice has already moved on from the camera.
       if (input() !== "Camera") return;
       playClip();
       setStatus(
-        `Camera unavailable: ${err instanceof Error ? err.message : String(err)}`,
+        `Camera unavailable: ${error instanceof Error ? error.message : String(error)}`,
       );
     });
   }

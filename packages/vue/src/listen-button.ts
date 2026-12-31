@@ -4,7 +4,7 @@
 // A microphone button with a ring of dashes that ripples while it
 // listens. It records nothing itself. Painted by the theme's listen-button.css.
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import { h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/listen-button.css";

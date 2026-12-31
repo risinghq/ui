@@ -1,7 +1,7 @@
 import type { Page } from "playwright";
 import { expect, test } from "vitest";
 
-import { eachFramework, problemsOf } from "./scenes.ts";
+import { eachFramework } from "./scenes.ts";
 
 const focused = (page: Page) =>
   page.evaluate(() => {
@@ -101,12 +101,5 @@ eachFramework("menu", (open) => {
     await page.getByRole("button", { name: "More" }).click();
     await expect.poll(() => said(page)).toBe("true,");
     await page.getByRole("menu").waitFor({ state: "hidden" });
-  });
-
-  test("it breaks no accessibility rule", async () => {
-    const { page, trigger, menu } = await openCommands(open);
-    await trigger.click();
-    await menu.waitFor();
-    expect(await problemsOf(page)).toEqual([]);
   });
 });

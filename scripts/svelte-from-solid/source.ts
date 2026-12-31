@@ -64,7 +64,7 @@ export const textOf = (node: Node, { file }: Source) => node.getText(file);
 export function refuse(node: Node, source: Source, why: string): never {
   const start = node.getStart(source.file);
   const line = source.file.text.slice(0, start).split("\n").length;
-  const text = textOf(node, source).replace(/\s+/g, " ").slice(0, 90);
+  const text = textOf(node, source).replaceAll(/\s+/g, " ").slice(0, 90);
   throw new Error(`${source.path}:${line}: ${why}: ${text}`);
 }
 
@@ -176,6 +176,7 @@ export const isPlain = (node: Node, source: Source) =>
   every(typeOf(node, source), PLAIN);
 
 export const isPrimitive = (type: Type) =>
+  // oxlint-disable-next-line oxc/bad-bitwise-operator -- These are flags.
   every(type, PLAIN | TypeFlags.BooleanLike);
 
 /** Whether the value can be `true` or `false`. */

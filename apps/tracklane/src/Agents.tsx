@@ -163,7 +163,7 @@ export function Agents() {
 function nearest(viewport: HTMLElement) {
   const edge =
     viewport.getBoundingClientRect().left +
-    parseFloat(getComputedStyle(viewport).scrollPaddingInlineStart);
+    Number.parseFloat(getComputedStyle(viewport).scrollPaddingInlineStart);
   let best = 0;
   let gap = Infinity;
   viewport.querySelectorAll<HTMLElement>(".agent-window").forEach((el, i) => {

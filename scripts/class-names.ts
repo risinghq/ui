@@ -17,7 +17,7 @@ const PARTIAL = /@(?:import|layer)[^;{]*;/g;
 const faults: string[] = [];
 for (const sheet of globSync(SHEETS, { cwd: ROOT }).toSorted()) {
   const css = readFileSync(join(ROOT, sheet), "utf8");
-  const selectors = css.replace(NOT_SELECTORS, "").replace(PARTIAL, "");
+  const selectors = css.replaceAll(NOT_SELECTORS, "").replaceAll(PARTIAL, "");
 
   const names = new Set(
     [...selectors.matchAll(CLASS)].map(([, name]) => name!),

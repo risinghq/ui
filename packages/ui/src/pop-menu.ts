@@ -74,7 +74,7 @@ export function popMenu(root: HTMLElement, parts: PopMenuParts): () => void {
 
   function moveFocus(event: KeyboardEvent) {
     const all = items();
-    const at = all.findIndex((el) => el === document.activeElement);
+    const at = all.indexOf(document.activeElement as HTMLElement);
     const isRtl = getComputedStyle(root).direction === "rtl";
     const to = {
       ArrowRight: at + (isRtl ? -1 : 1),

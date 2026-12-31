@@ -4,7 +4,7 @@
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/pagination.css";
 import { isPlain, pageWithin, shownPages } from "@risinghq/ui/pagination";
-import { type MouseEvent, type ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { useOwn } from "./own.ts";
 import { useWords } from "./words.tsx";

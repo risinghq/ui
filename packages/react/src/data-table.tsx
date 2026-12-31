@@ -228,9 +228,7 @@ export function DataTable<Row>({
                     aria-label={words.selectPage}
                     checked={allChecked}
                     disabled={visible.length === 0}
-                    onCheckedChange={(on) =>
-                      toggle(visible.map(rowKey), on === true)
-                    }
+                    onCheckedChange={(on) => toggle(visible.map(rowKey), on)}
                   />
                 </th>
               ) : null}
@@ -281,7 +279,7 @@ export function DataTable<Row>({
                         <Checkbox
                           aria-label={words.selectRow(id)}
                           checked={selected.has(id)}
-                          onCheckedChange={(on) => toggle([id], on === true)}
+                          onCheckedChange={(on) => toggle([id], on)}
                         />
                       </td>
                     ) : null}

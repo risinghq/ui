@@ -9,7 +9,7 @@ import {
   Resizable as ResizableRoot,
 } from "@ui-sdk/vue/resizable";
 
-import { type Child, type PropsOf } from "./component.ts";
+import type { Child, PropsOf } from "./component.ts";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/resizable.css";

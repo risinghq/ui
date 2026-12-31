@@ -22,14 +22,14 @@ function* files(dir: string): Generator<string> {
 /** The top-level statements of a stylesheet that are not allowed. */
 function stylesheetFaults(css: string): string[] {
   const faults: string[] = [];
-  const body = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const body = css.replaceAll(/\/\*[\s\S]*?\*\//g, "");
   for (const match of body.matchAll(/@import\s+([^;]+);/g)) {
     const target = match[1]!.trim();
     if (!/^["']@risinghq\/ui\//.test(target)) {
       faults.push(`@import ${target}`);
     }
   }
-  const rules = body.replace(/@import[^;]+;/g, "");
+  const rules = body.replaceAll(/@import[^;]+;/g, "");
   let depth = 0;
   let selector = "";
   for (const char of rules) {

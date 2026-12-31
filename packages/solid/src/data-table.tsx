@@ -208,7 +208,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     checked={allChecked()}
                     disabled={visible().length === 0}
                     onCheckedChange={(on) =>
-                      toggle(visible().map(props.rowKey), on === true)
+                      toggle(visible().map(props.rowKey), on)
                     }
                   />
                 </th>
@@ -259,7 +259,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         <Checkbox
                           aria-label={words.selectRow(id)}
                           checked={selected().has(id)}
-                          onCheckedChange={(on) => toggle([id], on === true)}
+                          onCheckedChange={(on) => toggle([id], on)}
                         />
                       </td>
                     </Show>

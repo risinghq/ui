@@ -1,4 +1,4 @@
-import {
+import type {
   NavigationMenuTrigger as BaseTrigger,
   NavigationMenuLink as BaseLink,
   NavigationMenu as NavigationMenuRoot,

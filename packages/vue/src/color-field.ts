@@ -24,7 +24,7 @@ import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
 import "@risinghq/ui/theme/color-field.css";
-import { type PropsOf } from "./component.ts";
+import type { PropsOf } from "./component.ts";
 import { FRAME_KEYS, type FrameProps } from "./field.ts";
 import { Pipette } from "./icons.ts";
 import { h, omit, part } from "./part.ts";

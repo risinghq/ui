@@ -5,9 +5,9 @@
 // and run by @risinghq/ui/screens.
 
 import { screens } from "@risinghq/ui/screens";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/screens.css";

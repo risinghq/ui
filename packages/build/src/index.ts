@@ -122,7 +122,7 @@ export function addWords(words: Set<string>, text: string): void {
   for (const [, prefix] of text.matchAll(PREFIX)) words.add(`"${prefix}`);
   for (const [, end] of text.matchAll(PROPERTY_END)) words.add(ANY_START + end);
   for (const [, key = ""] of text.matchAll(DATASET))
-    words.add(`data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
+    words.add(`data-${key.replaceAll(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
 }
 
 /**

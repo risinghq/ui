@@ -30,7 +30,7 @@ const ENTITIES: Record<string, string> = {
 };
 
 function escape(text: string) {
-  return text.replace(/[&<>"']/g, (char) => ENTITIES[char]!);
+  return text.replaceAll(/[&<>"']/g, (char) => ENTITIES[char]!);
 }
 
 function element(name: string, text: string | undefined) {

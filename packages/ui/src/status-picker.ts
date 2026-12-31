@@ -58,7 +58,8 @@ export function statusPicker(
   /** Sizes at rest in the open state, which CSS alone knows. */
   function measure() {
     const style = getComputedStyle(row);
-    const px = (token: string) => parseFloat(style.getPropertyValue(token));
+    const px = (token: string) =>
+      Number.parseFloat(style.getPropertyValue(token));
     return {
       width: px("--rising-status-row"),
       start: px("--rising-status-start"),
@@ -89,7 +90,7 @@ export function statusPicker(
     const { width, end, pitch } = measure();
     const middle = end + choices().indexOf(choice) * pitch;
     // It keeps some room to the round ends of the row.
-    const padding = parseFloat(getComputedStyle(tip).paddingInlineStart);
+    const padding = Number.parseFloat(getComputedStyle(tip).paddingInlineStart);
     const own = name.offsetWidth + 2 * padding;
     const start = tipStart(middle, own, width, padding * 0.75);
     root.style.setProperty("--tip-at", `${start}px`);

@@ -1,5 +1,6 @@
 import type { Section } from "@risinghq/ui/space";
-import { Color, Matrix4, Object3D, Vector3 } from "three";
+import type { Matrix4 } from "three";
+import { Color, Object3D, Vector3 } from "three";
 
 import type { TreeRecord } from "./atlas.ts";
 import { randomSource } from "./random.ts";

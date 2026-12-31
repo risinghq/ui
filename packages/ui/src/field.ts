@@ -47,7 +47,7 @@ export const describedBy = (base: string, lines: Record<string, unknown>) =>
 
 /** A control's attributes. What it sets itself comes before the field's. */
 export function controlAttributes(own: ControlProps, field: FieldState) {
-  const isDisabled = Boolean(own.disabled || field.isDisabled);
+  const isDisabled = (own.disabled ?? false) || field.isDisabled;
   const isOwnInvalid = `${own["aria-invalid"] ?? false}` !== "false";
   const isInvalid = isOwnInvalid || field.isInvalid;
   const descriptions = [own["aria-describedby"], field.describedBy];

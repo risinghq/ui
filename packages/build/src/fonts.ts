@@ -9,7 +9,7 @@ export function findFallbackText(): string[] {
   const SYSTEM_FAMILY = /^(system-ui|-apple-system|ui-[a-z-]+|monospace)$/;
 
   const unquoted = (family: string) =>
-    family.trim().replace(/^["']|["']$/g, "");
+    family.trim().replaceAll(/^["']|["']$/g, "");
   const loaded = new Set(
     [...document.fonts]
       .filter((face) => face.status === "loaded")

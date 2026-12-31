@@ -7,7 +7,7 @@
 
 import { hoverPreview } from "@risinghq/ui/hover-preview";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import { createEffect, createSignal, elementRef, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/hover-preview.css";

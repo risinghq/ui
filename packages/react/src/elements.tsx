@@ -7,7 +7,7 @@ import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/code.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/table.css";
-import { type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { CopyButton } from "./copy-button.tsx";
 import { Icon, type IconNode } from "./icon.tsx";

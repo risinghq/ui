@@ -1,4 +1,4 @@
-import { Tree as TreeRoot } from "@ui-sdk/svelte/tree";
+import type { Tree as TreeRoot } from "@ui-sdk/svelte/tree";
 import type { ComponentProps } from "svelte";
 
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/tree.tsx. Change that file and run `bun run svelte`.

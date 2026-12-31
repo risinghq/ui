@@ -64,7 +64,7 @@ function layers() {
       sheets: sheets.length,
       text: [
         ...new Set(
-          sheets.flatMap((el) => el.textContent!.match(/(old|new) \w+/g)),
+          sheets.flatMap((el) => el.textContent!.match(/(old|new) \w+/g) ?? []),
         ),
       ].sort(),
       hidden: all.every((el) => el.inert && el.ariaHidden === "true"),

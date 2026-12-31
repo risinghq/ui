@@ -7,7 +7,7 @@
 
 import { progressIconButton } from "@risinghq/ui/progress-icon-button";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

@@ -6,12 +6,9 @@ const INSTALL =
 
 /** Opens Playwright's Chromium, or the Chrome the machine already has. */
 export async function launch(command: string): Promise<Browser> {
-  let playwright: typeof import("playwright");
-  try {
-    playwright = await import("playwright");
-  } catch {
+  const playwright = await import("playwright").catch(() => {
     throw new Error(`${command} needs Playwright: ${INSTALL}`);
-  }
+  });
 
   try {
     return await playwright.chromium.launch();

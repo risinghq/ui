@@ -4,7 +4,7 @@
 // A window over the page with a title, a body and actions, on the browser's
 // own <dialog>.
 
-import { type ButtonHTMLAttributes } from "vue";
+import type { ButtonHTMLAttributes } from "vue";
 
 import { component } from "./component.ts";
 import { h, omit, part } from "./part.ts";

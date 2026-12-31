@@ -28,7 +28,7 @@ export function findUnmatchedCorners(): string[] {
       style.backgroundImage !== "none" || !CLEAR.test(style.backgroundColor);
     const hasEdge = (["Top", "Bottom"] as const).some(
       (side) =>
-        parseFloat(style[`border${side}Width`]) > 0 &&
+        Number.parseFloat(style[`border${side}Width`]) > 0 &&
         !CLEAR.test(style[`border${side}Color`]),
     );
     return hasFill || hasEdge;
@@ -39,8 +39,8 @@ export function findUnmatchedCorners(): string[] {
     const box = el.getBoundingClientRect();
     const shortSide = Math.min(box.width, box.height);
     const px = value.includes("%")
-      ? (parseFloat(value) / 100) * shortSide
-      : parseFloat(value);
+      ? (Number.parseFloat(value) / 100) * shortSide
+      : Number.parseFloat(value);
     return {
       px: Math.min(px, shortSide / 2),
       isRound: px >= shortSide / 2 - 0.5,

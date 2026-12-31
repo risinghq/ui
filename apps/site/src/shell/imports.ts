@@ -53,7 +53,9 @@ const SVELTE = modules(
 const DOCUMENTED = /^(?:components|patterns|effects)\/(?!index$)(.+)$/;
 
 const pascal = (slug: string) =>
-  slug.replace(/(?:^|-)([a-z])/g, (_, letter: string) => letter.toUpperCase());
+  slug.replaceAll(/(?:^|-)([a-z])/g, (_, letter: string) =>
+    letter.toUpperCase(),
+  );
 
 function statement(names: string[], from: string) {
   const line = `import { ${names.join(", ")} } from "${from}";`;

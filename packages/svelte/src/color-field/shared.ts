@@ -1,4 +1,4 @@
-import { ColorPicker } from "@ui-sdk/svelte/color-picker";
+import type { ColorPicker } from "@ui-sdk/svelte/color-picker";
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/color-field.tsx. Change that file and run `bun run svelte`.
 import type { ComponentProps } from "svelte";
 

@@ -1,4 +1,4 @@
-import { Stepper as StepperRoot } from "@ui-sdk/svelte/stepper";
+import type { Stepper as StepperRoot } from "@ui-sdk/svelte/stepper";
 import type { ComponentProps } from "svelte";
 
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/stepper.tsx. Change that file and run `bun run svelte`.

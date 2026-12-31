@@ -141,9 +141,11 @@ export function joinedPills(
   const isOnFlatTwin = corner.twin > b.start && !isPastTwin;
   const around = isPastTwin
     ? arc(b.radius, bx, by)
-    : `${isOnFlatTwin ? "" : arc(b.radius, b.start, -b.radius)}` +
+    : (isOnFlatTwin ? "" : arc(b.radius, b.start, -b.radius)) +
       `L${at(b.end, -b.radius)}${arc(b.radius, b.end, b.radius)}` +
-      `${isOnFlatTwin ? `L${at(bx, by)}` : `L${at(b.start, b.radius)}${arc(b.radius, bx, by)}`}`;
+      (isOnFlatTwin
+        ? `L${at(bx, by)}`
+        : `L${at(b.start, b.radius)}${arc(b.radius, bx, by)}`);
   return (
     `M${at(a.start, -a.radius)}${toCorner}${arc(reach, bx, -by, true)}` +
     `${around}${arc(reach, ax, ay, true)}${fromCorner}` +

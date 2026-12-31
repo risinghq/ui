@@ -94,7 +94,7 @@ function address(target: string): string {
 }
 
 function slug(target: string): string {
-  return target.replace(/[^\w-]+/g, "_").replace(/^_|_$/g, "") || "index";
+  return target.replaceAll(/[^\w-]+/g, "_").replaceAll(/^_|_$/g, "") || "index";
 }
 
 async function lookOnce(
@@ -207,7 +207,8 @@ function findDefects(): string[] {
     [...new Set(els.map((el) => `"${ownText(el).slice(0, 32)}"`))]
       .slice(0, 4)
       .join(", ");
-  const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+  const fontSize = (el: Element) =>
+    Number.parseFloat(getComputedStyle(el).fontSize);
 
   const isCapitalLabel = (el: Element) => {
     const text = ownText(el);
@@ -336,7 +337,8 @@ function findShortButtons(): string[] {
     const hasFill =
       backgroundImage !== "none" ||
       !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(backgroundColor);
-    const hasEdge = parseFloat(borderTopWidth) > 0 && borderTopStyle !== "none";
+    const hasEdge =
+      Number.parseFloat(borderTopWidth) > 0 && borderTopStyle !== "none";
     return hasFill || hasEdge;
   };
   const short = [

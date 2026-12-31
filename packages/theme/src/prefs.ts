@@ -86,7 +86,7 @@ function spread(apply: () => void, from?: Point) {
   r.style.setProperty("--scheme-y", `${from.y}px`);
   r.style.setProperty("--scheme-r", `${radius}px`);
   r.dataset.schemeSwitch = "";
-  document.startViewTransition(apply).finished.finally(() => {
+  void document.startViewTransition(apply).finished.finally(() => {
     delete r.dataset.schemeSwitch;
   });
 }

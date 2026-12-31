@@ -11,7 +11,7 @@ import {
   TreeItemLabel,
   Tree as TreeRoot,
 } from "@ui-sdk/vue/tree";
-import { type Component } from "vue";
+import type { Component } from "vue";
 
 import { component, type Child, type PropsOf } from "./component.ts";
 

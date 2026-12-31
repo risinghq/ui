@@ -15,7 +15,7 @@ import { showKeys } from "@risinghq/ui/shortcut";
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/rows.css";
-import { type Component } from "vue";
+import type { Component } from "vue";
 
 import { component, type Child } from "./component.ts";
 import { Check } from "./icons.ts";

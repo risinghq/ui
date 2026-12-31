@@ -236,7 +236,7 @@ export function translate(
   /** The expression an attribute holds. */
   function valueOf(attribute: Node): string {
     const { name, value } = attribute;
-    if (!value) return /^data-/.test(name.name) ? '""' : "true";
+    if (!value) return name.name.startsWith("data-") ? '""' : "true";
     if (value.type === "JSXExpressionContainer") return write(value.expression);
     if (value.type === "Literal") return quote(value.value);
     return write(value);
@@ -439,7 +439,7 @@ export function translate(
     const tag = tagOf(node.openingElement.name);
     if (tag === "For") return loop(node);
     if (tag === "Show") return condition(node);
-    if (/Context$/.test(tag)) return provider(node, tag);
+    if (tag.endsWith("Context")) return provider(node, tag);
     if (tag === "Repeat") {
       const fn = functionChild(node)!;
       const [index] = fn.params as Node[];
@@ -758,13 +758,15 @@ export function translate(
   /** Whether a part handles its value itself, so `v-model` has to reach what it
    * reads. One that hands its value on leaves that to the part it draws. */
   const ownsValue = (body: Node): boolean => {
-    const read = [...walk(body)]
-      .filter(
-        (node) =>
-          node.type === "MemberExpression" && node.object.name === "props",
-      )
-      .map((node) => node.property.name);
-    return read.includes("value") && read.includes("onValueChange");
+    const read = new Set(
+      [...walk(body)]
+        .filter(
+          (node) =>
+            node.type === "MemberExpression" && node.object.name === "props",
+        )
+        .map((node) => node.property.name),
+    );
+    return read.has("value") && read.has("onValueChange");
   };
 
   /** Vue has to be told the name of every prop a part reads. When some of them
@@ -793,7 +795,8 @@ export function translate(
       fn.body.type === "BlockStatement" ? fn.body.body : [];
     const givesContext = [...walk(fn.body)].some(
       (node) =>
-        node.type === "JSXOpeningElement" && /Context$/.test(tagOf(node.name)),
+        node.type === "JSXOpeningElement" &&
+        tagOf(node.name).endsWith("Context"),
     );
     const holdsState =
       givesContext ||
@@ -1059,10 +1062,12 @@ export function translate(
   }
 
   const body = copy(program);
-  const line = (names: Set<string>, from: string) =>
-    names.size
-      ? `import { ${[...names].map(importName).sort().join(", ")} } from ${quote(from)};\n`
-      : "";
+  const line = (names: Set<string>, from: string) => {
+    if (!names.size) return "";
+    const isTypeOnly = [...names].every((name) => TYPE_NAMES.has(name));
+    const list = [...names].map(isTypeOnly ? String : importName).sort();
+    return `import ${isTypeOnly ? "type " : ""}{ ${list.join(", ")} } from ${quote(from)};\n`;
+  };
   const top =
     line(fromVue, "vue") +
     line(fromComponent, `${helpers}/component.ts`) +

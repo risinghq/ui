@@ -28,7 +28,7 @@ const ACCENTS = /\p{Diacritic}/gu;
 const WORD_EDGE = /[\s\-_/.:,()[\]@#]/;
 
 export const fold = (text: string) =>
-  text.normalize("NFD").replace(ACCENTS, "").toLowerCase().trim();
+  text.normalize("NFD").replaceAll(ACCENTS, "").toLowerCase().trim();
 
 const startsWord = (text: string, index: number) =>
   index === 0 || WORD_EDGE.test(text[index - 1]!);
@@ -43,7 +43,7 @@ function hasWordFrom(text: string, needle: string) {
 /** From 0.1 to 0.5 for text that has the letters in order, with gaps: more
  * for letters that start a word or follow each other. */
 function scoreLetters(text: string, needle: string) {
-  const letters = needle.replace(/\s/g, "");
+  const letters = needle.replaceAll(/\s/g, "");
   let previous = -1;
   let points = 0;
 

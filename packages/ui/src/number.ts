@@ -50,7 +50,7 @@ export function parseNumber(
   const plain = words
     .reduce((rest, { value }) => rest.replace(value, ""), text)
     .replace("−", "-")
-    .replace(/[^\d.-]/g, "");
+    .replaceAll(/[^\d.-]/g, "");
 
   const number = Number.parseFloat(plain);
   if (Number.isNaN(number)) return undefined;

@@ -14,7 +14,7 @@ const at = (step: number | null) => {
     main: button("main").match(/aria-label="([^"]*)"/)![1],
     says: html
       .match(/role="status"[^>]*>(.*?)<\/span>/)![1]!
-      .replace(/<!--.*?-->/g, ""),
+      .replaceAll(/<!--.*?-->/g, ""),
   };
 };
 

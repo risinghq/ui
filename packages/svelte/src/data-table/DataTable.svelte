@@ -115,7 +115,7 @@
                 bind:checked={() => allChecked(), () => {}}
                 disabled={visible().length === 0}
                 onCheckedChange={(on) =>
-                  toggle(visible().map(props.rowKey), on === true)}
+                  toggle(visible().map(props.rowKey), on)}
               ></Checkbox></th
             >{/if}{#each props.columns as column (column)}<th
               data-align={column.align}
@@ -139,7 +139,7 @@
                 ><Checkbox
                   aria-label={words.selectRow(id)}
                   bind:checked={() => selected().has(id), () => {}}
-                  onCheckedChange={(on) => toggle([id], on === true)}
+                  onCheckedChange={(on) => toggle([id], on)}
                 ></Checkbox></td
               >{/if}{#each props.columns as column, i (column)}{#snippet content()}{#if column.cell}{@render column.cell(
                     row,

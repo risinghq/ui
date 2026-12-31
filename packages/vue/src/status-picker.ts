@@ -7,7 +7,7 @@
 
 import { statusPicker } from "@risinghq/ui/status-picker";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,

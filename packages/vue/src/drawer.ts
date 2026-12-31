@@ -3,7 +3,7 @@
 
 // A sheet that slides in from an edge, on the browser's own <dialog>.
 
-import { type ButtonHTMLAttributes } from "vue";
+import type { ButtonHTMLAttributes } from "vue";
 
 import { component } from "./component.ts";
 import { h, omit } from "./part.ts";

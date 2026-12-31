@@ -1,5 +1,5 @@
 import { formatDate, type ISODate } from "@ui-sdk/svelte/date";
-import { Timeline as TimelineRoot } from "@ui-sdk/svelte/timeline";
+import type { Timeline as TimelineRoot } from "@ui-sdk/svelte/timeline";
 import type { ComponentProps } from "svelte";
 
 // Written by scripts/svelte-from-solid.ts from packages/solid/src/timeline.tsx. Change that file and run `bun run svelte`.

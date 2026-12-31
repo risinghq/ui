@@ -5,9 +5,9 @@
 // card-stack.css and run by @risinghq/ui/card-stack.
 
 import { cardStack, type Throw } from "@risinghq/ui/card-stack";
-import { type CSSProperties } from "vue";
+import type { CSSProperties } from "vue";
 
-import { type Child } from "./component.ts";
+import type { Child } from "./component.ts";
 import {
   createEffect,
   createMemo,
