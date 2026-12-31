@@ -11,6 +11,10 @@ Toasts stack in one region at the corner of the window. Place one `Toaster` on
 the page, then call `toast()` from anywhere. It takes a title, an optional
 `description` and an `action`.
 
+The stack stays above a [`TabBar`](/components/tab-bar/). When a page fixes
+another bar to the bottom of the window, set `--toast-lift` on `:root` to the
+height the stack has to clear.
+
 <Live name="toast/basic">
   <Basic client:load />
 </Live>

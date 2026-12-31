@@ -131,6 +131,8 @@
     max-width: calc(100vw - 2 * var(--space-4));
     height: var(--toast-front-height);
     margin: var(--space-4);
+    /* A bar fixed to the bottom of the window sets the lift to its height. */
+    margin-block-end: calc(var(--space-4) + var(--toast-lift, 0px));
     padding: 0;
     list-style: none;
     outline: none;
