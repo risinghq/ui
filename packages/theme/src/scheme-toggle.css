@@ -1,14 +1,51 @@
-/* The switch between a light and a dark page. */
+/* The switch between a light and a dark page. The moon and the sun share one
+   place, and one shrinks away as the other grows. */
 @layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 @layer rising-components {
   [data-scheme-toggle] {
+    --_dark: 0;
+
+    & path {
+      stroke: currentColor;
+      opacity: var(--_shown);
+      transform: rotate(calc((1 - var(--_shown)) * var(--_turn)))
+        scale(calc(0.25 + 0.75 * var(--_shown)));
+      transform-origin: center;
+      transform-box: view-box;
+      transition:
+        opacity 250ms var(--ease-in-out),
+        transform 250ms var(--ease-in-out);
+    }
+
     & [data-moon] {
-      stroke: light-dark(currentColor, transparent);
+      --_shown: calc(1 - var(--_dark));
+      --_turn: 60deg;
     }
 
     & [data-sun] {
-      stroke: light-dark(transparent, currentColor);
+      --_shown: var(--_dark);
+      --_turn: -60deg;
     }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme="light"]) [data-scheme-toggle] {
+      --_dark: 1;
+    }
+  }
+
+  :root[data-scheme="dark"] [data-scheme-toggle] {
+    --_dark: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-scheme-toggle] path {
+      transition: none;
+    }
+  }
+
+  :root[data-motion="off"] [data-scheme-toggle] path {
+    transition: none;
   }
 }
