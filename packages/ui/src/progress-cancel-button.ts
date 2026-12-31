@@ -17,10 +17,6 @@ import { drawWhileMoving, joinedPills } from "./joined-pills.ts";
 import { letters } from "./letters.ts";
 import { progressWork, type ProgressWork } from "./progress-work.ts";
 
-export type ProgressCancelWork = ProgressWork & {
-  label: string;
-};
-
 const NAME = "progress-cancel-button";
 
 // Parts of the button's height.
@@ -37,7 +33,7 @@ const NECK = 0.05;
 /** Starts the button in `root`. Returns the teardown. */
 export function progressCancelButton(
   root: HTMLElement,
-  read: () => ProgressCancelWork,
+  read: () => ProgressWork,
 ): () => void {
   const slot = <T extends Element = HTMLElement>(name: string) =>
     root.querySelector<T>(`[data-slot="${NAME}-${name}"]`)!;
@@ -48,7 +44,10 @@ export function progressCancelButton(
   const text = letters(
     root.querySelector<HTMLElement>('[data-slot="letters"]')!,
   );
+  const labels = [...room.querySelectorAll<HTMLElement>("[data-label]")];
   let shown: "label" | "busy" | "done" = "label";
+
+  const shownLabel = () => labels.find((one) => one.dataset.label === shown)!;
 
   function draw() {
     const style = getComputedStyle(root);
@@ -82,9 +81,8 @@ export function progressCancelButton(
 
   /** The button keeps the room of its widest label; the rest is around it. */
   function measure() {
-    const labels = [...room.querySelectorAll<HTMLElement>("[data-label]")];
     const widest = Math.max(...labels.map((one) => one.offsetWidth));
-    const own = labels.find((one) => one.dataset.label === shown)!.offsetWidth;
+    const own = shownLabel().offsetWidth;
     const rest = root.offsetWidth - GROWTH * cancel.offsetHeight - widest + own;
     root.style.setProperty("--rest", String(rest));
     draw();
@@ -92,17 +90,18 @@ export function progressCancelButton(
 
   function say(label: typeof shown) {
     shown = label;
-    const work = read();
-    const words = {
-      label: work.label,
-      busy: work.busyLabel,
-      done: work.doneLabel,
-    };
-    text.set(words[label]);
+    text.set(shownLabel().textContent);
     measure();
   }
 
-  text.write(read().label);
+  text.write(shownLabel().textContent);
+  // Other words, as when the page changes its language.
+  const rewording = new MutationObserver(() => say(shown));
+  rewording.observe(room, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
   const measuring = new ResizeObserver(() => {
     measure();
     // The first width is not a change to animate.
@@ -136,5 +135,6 @@ export function progressCancelButton(
     stopWork();
     stopDrawing();
     measuring.disconnect();
+    rewording.disconnect();
   };
 }

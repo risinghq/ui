@@ -13,7 +13,6 @@
 </script>
 
 <div {...rest} class={["ui-toolbar", props.class]}>
-  {@render draw(props.children)}{#if props.end}<div class="ui-toolbar-end">
-      {@render draw(props.end)}
-    </div>{/if}
+  {@render draw(props.children)}{#if props.end}{@const end = props.end!}
+    <div class="ui-toolbar-end">{@render draw(end)}</div>{/if}
 </div>

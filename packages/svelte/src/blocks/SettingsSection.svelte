@@ -32,17 +32,20 @@ One setting as a form card: title, fields, then a hint and its save.
     "action",
     "children",
   );
+  const hint = () => props.hint;
+  const action = () => props.action;
 </script>
 
 <form {...rest} data-slot="card" data-settings-section="" class={props.class}>
   <CardHeader
     ><CardTitle level={2}>{@render draw(props.title)}</CardTitle
-    >{#if props.description}<CardDescription
-        >{@render draw(props.description)}</CardDescription
+    >{#if props.description}{@const description =
+        props.description!}<CardDescription
+        >{@render draw(description)}</CardDescription
       >{/if}</CardHeader
   ><CardContent>{@render draw(props.children)}</CardContent
-  >{#if props.hint || props.action}<CardFooter
-      ><p data-slot="settings-hint">{@render draw(props.hint)}</p>
-      {@render draw(props.action)}</CardFooter
+  >{#if hint() || action()}<CardFooter
+      ><p data-slot="settings-hint">{@render draw(hint())}</p>
+      {@render draw(action())}</CardFooter
     >{/if}
 </form>

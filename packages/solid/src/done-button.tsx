@@ -44,7 +44,8 @@ export function DoneButton(props: DoneButtonProps): JSX.Element {
   }));
   let control: DoneButtonControl | undefined;
   createEffect(root, (el) => {
-    control = el && doneButton(el, work);
+    // The effect below brings each later change.
+    control = el && untrack(() => doneButton(el, work));
     return () => control?.stop();
   });
   createEffect(work, () => control?.update());

@@ -10,16 +10,16 @@
   const props: AppWindowProps = $props();
 
   const rest = omit(props, "title", "actions", "dots", "children");
+  const title = () => props.title;
+  const actions = () => props.actions;
 </script>
 
 <div {...rest} data-slot="app-window">
-  {#if props.title || props.actions || props.dots}<div
-      data-slot="app-window-bar"
-    >
+  {#if title() || actions() || props.dots}<div data-slot="app-window-bar">
       {#if props.dots}<span data-slot="app-window-dots"></span>{/if}<span
-        data-slot="app-window-title">{@render draw(props.title)}</span
-      >{#if props.actions}<span data-slot="app-window-actions"
-          >{@render draw(props.actions)}</span
+        data-slot="app-window-title">{@render draw(title())}</span
+      >{#if actions()}<span data-slot="app-window-actions"
+          >{@render draw(actions())}</span
         >{/if}
     </div>{/if}{@render draw(props.children)}
 </div>

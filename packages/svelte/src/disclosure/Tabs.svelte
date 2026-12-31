@@ -7,6 +7,7 @@
   import {
     createSignal,
     untrack,
+    createMemo,
     createEffect,
     ref,
     withBound,
@@ -42,11 +43,12 @@
       ? "vertical"
       : (partProps.orientation ?? "horizontal");
 
+  const items = createMemo(() => partProps.items);
   /** The held tab, or the first when none is held or it is gone. */
   const shown = () => {
     const held = partProps.value ?? own();
-    const item = partProps.items.find(({ value }) => value === held);
-    return (item ?? partProps.items[0])?.value;
+    const item = items().find(({ value }) => value === held);
+    return (item ?? items()[0])?.value;
   };
 
   function select(value: string) {
@@ -64,7 +66,7 @@
       el
         ? cycleTabs(el, {
             resume,
-            select: (index) => select(partProps.items[index]!.value),
+            select: (index) => select(items()[index]!.value),
           })
         : undefined,
   );
@@ -97,7 +99,7 @@
     data-orientation={orientation()}
     onkeydown={onKeyDown}
   >
-    {#each partProps.items as item, index (item.value)}<button
+    {#each items() as item, index (item.value)}<button
         data-slot="tabs-tab"
         role="tab"
         id={`${id}-tab-${index}`}
@@ -116,7 +118,7 @@
           >{/if}</button
       >{/each}
   </div>
-  {#each partProps.items as item, index (item.value)}<TabPanel
+  {#each items() as item, index (item.value)}<TabPanel
       isShown={item.value === shown()}
       tabId={`${id}-tab-${index}`}
       orientation={orientation()}>{@render draw(item.content)}</TabPanel

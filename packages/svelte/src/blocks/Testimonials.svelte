@@ -26,8 +26,8 @@ Quotes from customers in a wall of cards.
   class={props.class}
 >
   <div class="ui-page">
-    {#if props.title}<SectionHeader
-        title={props.title}
+    {#if props.title}{@const title = props.title!}<SectionHeader
+        {title}
         description={props.description}
       ></SectionHeader>{/if}
     <ul data-slot="testimonials-list">

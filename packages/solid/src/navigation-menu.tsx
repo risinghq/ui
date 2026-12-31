@@ -57,10 +57,11 @@ export type NavigationMenuTriggerProps = Omit<
 
 export function NavigationMenuTrigger(props: NavigationMenuTriggerProps) {
   const rest = omit(props, "icon", "children");
+  const icon = children(() => props.icon);
   return (
     <BaseTrigger {...rest}>
       {props.children}
-      <Icon icon={props.icon === undefined ? <Chevron /> : props.icon} />
+      <Icon icon={icon() === undefined ? <Chevron /> : icon()} />
     </BaseTrigger>
   );
 }

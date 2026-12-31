@@ -86,6 +86,7 @@ export const FileDrop = part<FileDropProps>(
     const [own, setOwn] = createSignal<File[]>(first);
     const [zone, setZone] = createSignal<HTMLElement>();
     const [input, setInput] = createSignal<HTMLInputElement>();
+    const hint = () => props.hint;
     const files = () => props.value ?? own();
 
     function change(next: File[]) {
@@ -139,7 +140,7 @@ export const FileDrop = part<FileDropProps>(
             [
               h(Upload),
               h("p", null, [props.title ?? words.dropFiles]),
-              props.hint ? h("p", { id: `${base}-hint` }, [props.hint]) : null,
+              hint() ? h("p", { id: `${base}-hint` }, [hint()]) : null,
               h(Input, {
                 "data-slot": "file-input-control",
                 type: "file",
@@ -147,7 +148,7 @@ export const FileDrop = part<FileDropProps>(
                 multiple: props.multiple,
                 capture: props.capture,
                 required: props.required,
-                "aria-describedby": props.hint ? `${base}-hint` : undefined,
+                "aria-describedby": hint() ? `${base}-hint` : undefined,
                 ref: elementRef(setInput),
               }),
               h("label", { "data-slot": "file-input-trigger", for: id() }, [

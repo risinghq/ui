@@ -16,6 +16,7 @@ import {
   createEffect,
   createSignal,
   elementRef,
+  given,
   h,
   omit,
   part,
@@ -82,6 +83,7 @@ export const Popover = part<PopoverProps>(
         "style",
       );
     const id = useId();
+    const title = () => props.title;
     const look = () =>
       props.variant === "secondary" || props.variant === "bare"
         ? undefined
@@ -147,25 +149,23 @@ export const Popover = part<PopoverProps>(
           "data-anchored": "",
           "data-side": props.side ?? "bottom",
           "data-align": props.align,
-          "aria-label": props.title ? undefined : props.label,
-          "aria-labelledby": props.title ? `${id}-title` : undefined,
+          "aria-label": title() ? undefined : props.label,
+          "aria-labelledby": title() ? `${id}-title` : undefined,
           ref: elementRef(setPanel),
         },
         [
-          props.title
+          title()
             ? h("h2", { id: `${id}-title`, "data-slot": "popover-title" }, [
-                props.title,
+                title(),
               ])
             : null,
-          props.description
-            ? h("p", { "data-slot": "popover-description" }, [
-                props.description,
-              ])
-            : null,
+          given(props.description, (description) =>
+            h("p", { "data-slot": "popover-description" }, [description]),
+          ),
           slots.default?.(),
-          props.actions
-            ? h("footer", { "data-slot": "overlay-actions" }, [props.actions])
-            : null,
+          given(props.actions, (actions) =>
+            h("footer", { "data-slot": "overlay-actions" }, [actions]),
+          ),
         ],
       ),
     ];

@@ -27,7 +27,8 @@ export type Step = {
   value: string;
   title: ReactNode;
   description?: ReactNode;
-  /** What the step shows while it is open. */
+  /** What the step shows while it is open. It stays in the page, hidden, so
+   * what someone typed in it is kept. */
   content?: ReactNode;
   /** Steps before the open one count as complete by default. */
   completed?: boolean;
@@ -113,7 +114,7 @@ export function Stepper({
       {steps.map(
         (step) =>
           step.content && (
-            <StepperPanel key={step.value} value={step.value}>
+            <StepperPanel key={step.value} value={step.value} keepMounted>
               {step.content}
             </StepperPanel>
           ),

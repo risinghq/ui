@@ -13,7 +13,7 @@ import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/comparison.css";
 
 import { SectionHeader } from "./layout.ts";
-import { createSignal, h, omit, part } from "./part.ts";
+import { createSignal, given, h, omit, part } from "./part.ts";
 import { Select } from "./select.ts";
 import { Tooltip } from "./tooltip.ts";
 import { useWords } from "./words.ts";
@@ -111,12 +111,9 @@ export const Comparison = part<ComparisonProps>(
         { ...rest(), "data-slot": "comparison", class: props.class },
         [
           h("div", { class: "ui-page" }, [
-            props.title
-              ? h(SectionHeader, {
-                  title: props.title,
-                  description: props.description,
-                })
-              : null,
+            given(props.title, (title) =>
+              h(SectionHeader, { title, description: props.description }),
+            ),
             h("table", { "data-slot": "comparison-table" }, [
               h("thead", null, [
                 h("tr", null, [

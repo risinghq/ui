@@ -16,13 +16,12 @@
 </script>
 
 <div {...omit(rest, "children")} data-slot="empty">
-  {#if props.icon}<div data-slot="empty-icon">
-      {@render draw(props.icon)}
-    </div>{/if}
+  {#if props.icon}{@const icon = props.icon!}
+    <div data-slot="empty-icon">{@render draw(icon)}</div>{/if}
   <h3 data-slot="empty-title">{@render draw(props.title)}</h3>
-  {#if props.description}<p data-slot="empty-description">
-      {@render draw(props.description)}
-    </p>{/if}{#if props.actions}<div data-slot="empty-actions">
-      {@render draw(props.actions)}
-    </div>{/if}
+  {#if props.description}{@const description = props.description!}
+    <p data-slot="empty-description">
+      {@render draw(description)}
+    </p>{/if}{#if props.actions}{@const actions = props.actions!}
+    <div data-slot="empty-actions">{@render draw(actions)}</div>{/if}
 </div>

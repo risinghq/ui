@@ -27,7 +27,6 @@ A photo on white paper with a handwritten-style caption.
     alt={props.alt}
     draggable="false"
     decoding="async"
-  />{#if props.caption}<figcaption>
-      {@render draw(props.caption)}
-    </figcaption>{/if}
+  />{#if props.caption}{@const caption = props.caption!}
+    <figcaption>{@render draw(caption)}</figcaption>{/if}
 </figure>

@@ -9,7 +9,7 @@ import "@risinghq/ui/theme/blocks.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/table.css";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { For, Show, createMemo, createSignal, omit } from "solid-js";
+import { For, Show, createMemo, createSignal, omit, children } from "solid-js";
 
 import { Button } from "./button.tsx";
 import { Accordion } from "./disclosure.tsx";
@@ -60,6 +60,7 @@ export function Dashboard(props: DashboardProps) {
     "stats",
     "children",
   );
+  const stats = createMemo(() => props.stats ?? []);
   return (
     <div {...rest} data-slot="dashboard" class={props.class}>
       <PageHeader
@@ -67,8 +68,8 @@ export function Dashboard(props: DashboardProps) {
         description={props.description}
         actions={props.actions}
       />
-      <Show when={props.stats?.length}>
-        <StatRow stats={props.stats ?? []} />
+      <Show when={stats().length}>
+        <StatRow stats={stats()} />
       </Show>
       {props.children}
     </div>
@@ -95,12 +96,13 @@ export type SettingsPageProps = Omit<Attrs<HTMLDivElement>, "title"> &
 export function SettingsPage(props: SettingsPageProps) {
   const words = useWords();
   const rest = omit(props, "class", "title", "description", "nav", "children");
+  const nav = createMemo(() => props.nav ?? []);
   return (
     <div {...rest} data-slot="settings" class={props.class}>
       <PageHeader title={props.title} description={props.description} />
-      <Show when={props.nav?.length}>
+      <Show when={nav().length}>
         <nav data-slot="settings-nav" aria-label={words.settings}>
-          <For each={props.nav}>
+          <For each={nav()}>
             {(link) => <a href={link.href}>{link.label}</a>}
           </For>
         </nav>
@@ -132,19 +134,21 @@ export function SettingsSection(props: SettingsSectionProps) {
     "action",
     "children",
   );
+  const hint = children(() => props.hint);
+  const action = children(() => props.action);
   return (
     <form {...rest} data-slot="card" data-settings-section class={props.class}>
       <CardHeader>
         <CardTitle level={2}>{props.title}</CardTitle>
         <Show when={props.description}>
-          <CardDescription>{props.description}</CardDescription>
+          {(description) => <CardDescription>{description()}</CardDescription>}
         </Show>
       </CardHeader>
       <CardContent>{props.children}</CardContent>
-      <Show when={props.hint || props.action}>
+      <Show when={hint() || action()}>
         <CardFooter>
-          <p data-slot="settings-hint">{props.hint}</p>
-          {props.action}
+          <p data-slot="settings-hint">{hint()}</p>
+          {action()}
         </CardFooter>
       </Show>
     </form>
@@ -166,7 +170,7 @@ export function SettingsRow(props: SettingsRowProps) {
       <div data-slot="settings-row-text">
         <label for={props.for}>{props.label}</label>
         <Show when={props.description}>
-          <p>{props.description}</p>
+          {(description) => <p>{description()}</p>}
         </Show>
       </div>
       <div data-slot="settings-row-control">{props.children}</div>
@@ -303,18 +307,17 @@ export function Hero(props: HeroProps) {
     "align",
     "layout",
   );
-  const split = () => props.layout === "split" && !!props.media;
+  const media = children(() => props.media);
+  const split = () => props.layout === "split" && !!media();
   const copy = () => (
     <Copy align={props.align === "center" && !split() ? "center" : "start"}>
       <Show when={props.eyebrow}>
-        <Eyebrow>{props.eyebrow}</Eyebrow>
+        {(eyebrow) => <Eyebrow>{eyebrow()}</Eyebrow>}
       </Show>
       <Heading level={1}>{props.title}</Heading>
-      <Show when={props.lead}>
-        <Lead>{props.lead}</Lead>
-      </Show>
+      <Show when={props.lead}>{(lead) => <Lead>{lead()}</Lead>}</Show>
       <Show when={props.actions}>
-        <Actions>{props.actions}</Actions>
+        {(actions) => <Actions>{actions()}</Actions>}
       </Show>
     </Copy>
   );
@@ -334,15 +337,15 @@ export function Hero(props: HeroProps) {
           fallback={
             <>
               {copy()}
-              <Show when={props.media}>
-                <Media>{props.media}</Media>
+              <Show when={media()}>
+                <Media>{media()}</Media>
               </Show>
             </>
           }
         >
           <Pair>
             {copy()}
-            <Media>{props.media}</Media>
+            <Media>{media()}</Media>
           </Pair>
         </Show>
       </div>
@@ -451,7 +454,9 @@ export function Testimonials(props: TestimonialsProps) {
     <section {...rest} data-slot="testimonials" class={props.class}>
       <div class="ui-page">
         <Show when={props.title}>
-          <SectionHeader title={props.title} description={props.description} />
+          {(title) => (
+            <SectionHeader title={title()} description={props.description} />
+          )}
         </Show>
         <ul data-slot="testimonials-list">
           <For each={props.items}>
@@ -493,9 +498,7 @@ export function CallToAction(props: CallToActionProps) {
       <div class="ui-page">
         <div data-slot="cta-panel">
           <Heading>{props.title}</Heading>
-          <Show when={props.lead}>
-            <Lead>{props.lead}</Lead>
-          </Show>
+          <Show when={props.lead}>{(lead) => <Lead>{lead()}</Lead>}</Show>
           <Actions>{props.actions}</Actions>
         </div>
       </div>
@@ -520,7 +523,7 @@ export function LogoRow(props: LogoRowProps) {
     <section {...rest} data-slot="logo-row" class={props.class}>
       <div class="ui-page">
         <Show when={props.label}>
-          <p data-slot="logo-row-label">{props.label}</p>
+          {(label) => <p data-slot="logo-row-label">{label()}</p>}
         </Show>
         <ul data-slot="logo-row-items">
           <For each={props.logos}>
@@ -565,7 +568,8 @@ export type PricingProps = Omit<Attrs<HTMLElement>, "title"> &
  * Without a title the plan names are h2, under the page's own h1. */
 export function Pricing(props: PricingProps) {
   const rest = omit(props, "class", "title", "description", "plans", "layout");
-  const level = () => (props.title ? "h3" : "h2");
+  const title = children(() => props.title);
+  const level = () => (title() ? "h3" : "h2");
   return (
     <section
       {...rest}
@@ -574,8 +578,8 @@ export function Pricing(props: PricingProps) {
       class={props.class}
     >
       <div class="ui-page">
-        <Show when={props.title}>
-          <SectionHeader title={props.title} description={props.description} />
+        <Show when={title()}>
+          <SectionHeader title={title()} description={props.description} />
         </Show>
         <ul data-slot="pricing-plans">
           <For each={props.plans}>

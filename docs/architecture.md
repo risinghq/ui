@@ -434,6 +434,14 @@ the same exports and props. `LogoRow` takes one `<li>` for each logo, and
 `SidebarLink` takes a `label` string, which is also its tooltip on the collapsed
 rail.
 
+In Solid, a prop that holds markup builds it again at each read. When a server
+and a browser read it a different number of times, the page loses that markup. A
+part therefore reads such a prop once: in a `<Show>` that hands the value to its
+child, or in `children()` or `createMemo()`.
+[`markup-reads.ts`](../scripts/markup-reads.ts) fails the lint on a second read,
+and [`demos.test.ts`](../packages/solid/tests/demos.test.ts) hydrates each demo
+of the site.
+
 The Vue files are render functions in plain `.ts`, so `tsc` checks them with no
 `.vue` compiler. [`component.ts`](../packages/vue/src/component.ts) gives each
 one its props, takes children from the default slot, and lets a named slot fill

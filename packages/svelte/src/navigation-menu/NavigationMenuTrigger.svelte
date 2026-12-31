@@ -14,10 +14,11 @@
   const props: NavigationMenuTriggerProps = $props();
 
   const rest = omit(props, "icon", "children");
+  const icon = () => props.icon;
 </script>
 
 {#snippet view()}<Chevron></Chevron>{/snippet}<BaseTrigger {...rest}
   >{@render draw(props.children)}<Icon
-    icon={props.icon === undefined ? view : props.icon}
+    icon={icon() === undefined ? view : icon()}
   ></Icon></BaseTrigger
 >

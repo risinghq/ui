@@ -39,12 +39,12 @@ A picture with a title and one sentence. The children are the picture.
   data-art={below() ? "below" : undefined}
   data-align={props.align === "center" ? "center" : undefined}
 >
-  {#if props.badge}<span data-slot="feature-badge"
-      >{@render draw(props.badge)}</span
+  {#if props.badge}{@const badge = props.badge!}<span data-slot="feature-badge"
+      >{@render draw(badge)}</span
     >{/if}{#if !below()}{@render picture()}{/if}
   <div data-slot="feature-caption">
-    {#if props.eyebrow}<span data-slot="feature-eyebrow"
-        >{@render draw(props.eyebrow)}</span
+    {#if props.eyebrow}{@const eyebrow = props.eyebrow!}<span
+        data-slot="feature-eyebrow">{@render draw(eyebrow)}</span
       >{/if}<svelte:element this={`h${props.level ?? 3}`}
       >{props.title}</svelte:element
     >{" "}

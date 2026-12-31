@@ -12,29 +12,30 @@ import {
   FieldError,
   FieldLabel,
 } from "@ui-sdk/solid/field";
-import { For, Show } from "solid-js";
+import { For, Show, children } from "solid-js";
 
 import type { FrameProps, ValidityKey } from "./field.tsx";
 
 export function SdkField(props: FrameProps & { children: JSX.Element }) {
+  const error = children(() => props.error);
   const messages = () =>
     Object.entries(props.messages ?? {}) as [ValidityKey, JSX.Element][];
   return (
     <Field
       name={props.name}
       disabled={props.disabled}
-      invalid={props.error ? true : undefined}
+      invalid={error() ? true : undefined}
       class={props.class}
     >
       <Show when={props.label}>
-        <FieldLabel>{props.label}</FieldLabel>
+        {(label) => <FieldLabel>{label()}</FieldLabel>}
       </Show>
       {props.children}
       <Show when={props.description}>
-        <FieldDescription>{props.description}</FieldDescription>
+        {(text) => <FieldDescription>{text()}</FieldDescription>}
       </Show>
-      <Show when={props.error}>
-        <FieldError match>{props.error}</FieldError>
+      <Show when={error()}>
+        <FieldError match>{error()}</FieldError>
       </Show>
       <For each={messages()}>
         {([key, message]) => <FieldError match={key}>{message}</FieldError>}

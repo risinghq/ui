@@ -18,7 +18,6 @@
   const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
-    label: props.label,
     busyLabel: props.busyLabel ?? words.working,
     doneLabel: props.doneLabel ?? words.done,
     cancelledLabel: props.cancelledLabel ?? words.cancelled,
@@ -55,8 +54,9 @@
       ></span
     ><span data-slot="progress-cancel-button-disc" aria-hidden="true"
       ><span data-of="icon"
-        >{#if props.icon}{@render draw(props.icon)}{:else}<Arrow
-          ></Arrow>{/if}</span
+        >{#if props.icon}{@const icon = props.icon!}{@render draw(
+            icon,
+          )}{:else}<Arrow></Arrow>{/if}</span
       ><span data-of="tick"><Tick></Tick></span></span
     ><span data-slot="letters" dir="auto" aria-hidden="true"></span><span
       data-slot="progress-cancel-button-cross"

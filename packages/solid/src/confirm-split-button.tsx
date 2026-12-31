@@ -63,7 +63,7 @@ export function ConfirmSplitButton(
         <i data-slot="confirm-split-button-tint" data-of="cancel" />
         <span data-slot="confirm-split-button-icon">
           <Show when={props.icon} fallback={<Bin />}>
-            {props.icon}
+            {(icon) => icon()}
           </Show>
         </span>
         <span data-slot="confirm-split-button-go-label">{confirmLabel()}</span>

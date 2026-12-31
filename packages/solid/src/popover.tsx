@@ -13,6 +13,7 @@ import {
   createUniqueId,
   omit,
   untrack,
+  children,
 } from "solid-js";
 
 export type PopoverProps = Omit<
@@ -62,6 +63,7 @@ export function Popover(props: PopoverProps) {
     "style",
   );
   const id = createUniqueId();
+  const title = children(() => props.title);
   const look = () =>
     props.variant === "secondary" || props.variant === "bare"
       ? undefined
@@ -124,21 +126,25 @@ export function Popover(props: PopoverProps) {
         data-anchored=""
         data-side={props.side ?? "bottom"}
         data-align={props.align}
-        aria-label={props.title ? undefined : props.label}
-        aria-labelledby={props.title ? `${id}-title` : undefined}
+        aria-label={title() ? undefined : props.label}
+        aria-labelledby={title() ? `${id}-title` : undefined}
         ref={setPanel}
       >
-        <Show when={props.title}>
+        <Show when={title()}>
           <h2 id={`${id}-title`} data-slot="popover-title">
-            {props.title}
+            {title()}
           </h2>
         </Show>
         <Show when={props.description}>
-          <p data-slot="popover-description">{props.description}</p>
+          {(description) => (
+            <p data-slot="popover-description">{description()}</p>
+          )}
         </Show>
         {props.children}
         <Show when={props.actions}>
-          <footer data-slot="overlay-actions">{props.actions}</footer>
+          {(actions) => (
+            <footer data-slot="overlay-actions">{actions()}</footer>
+          )}
         </Show>
       </div>
     </>

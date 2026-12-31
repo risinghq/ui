@@ -5,7 +5,7 @@ A page header, a strip of figures, then the page's own content.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { PageHeader } from "../layout.ts";
-  import { omit } from "../part.ts";
+  import { omit, createMemo } from "../part.ts";
   import type { DashboardProps } from "./shared.ts";
   import StatRow from "./StatRow.svelte";
 
@@ -27,6 +27,7 @@ A page header, a strip of figures, then the page's own content.
     "stats",
     "children",
   );
+  const stats = createMemo(() => props.stats ?? []);
 </script>
 
 <div {...rest} data-slot="dashboard" class={props.class}>
@@ -34,6 +35,6 @@ A page header, a strip of figures, then the page's own content.
     title={props.title}
     description={props.description}
     actions={props.actions}
-  ></PageHeader>{#if props.stats?.length}<StatRow stats={props.stats ?? []}
+  ></PageHeader>{#if stats().length}<StatRow stats={stats()}
     ></StatRow>{/if}{@render draw(props.children)}
 </div>

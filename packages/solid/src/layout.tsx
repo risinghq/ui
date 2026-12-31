@@ -34,12 +34,10 @@ export function PageHeader(props: HeaderProps & { divided?: boolean }) {
       <div>
         <h1>{props.title}</h1>
         <Show when={props.description}>
-          <p>{props.description}</p>
+          {(description) => <p>{description()}</p>}
         </Show>
       </div>
-      <Show when={props.actions}>
-        <div>{props.actions}</div>
-      </Show>
+      <Show when={props.actions}>{(actions) => <div>{actions()}</div>}</Show>
     </header>
   );
 }
@@ -52,12 +50,10 @@ export function SectionHeader(props: HeaderProps) {
       <div>
         <h2>{props.title}</h2>
         <Show when={props.description}>
-          <p>{props.description}</p>
+          {(description) => <p>{description()}</p>}
         </Show>
       </div>
-      <Show when={props.actions}>
-        <div>{props.actions}</div>
-      </Show>
+      <Show when={props.actions}>{(actions) => <div>{actions()}</div>}</Show>
     </header>
   );
 }
@@ -73,7 +69,7 @@ export function Toolbar(props: ToolbarProps) {
     <div {...rest} class={["ui-toolbar", props.class]}>
       {props.children}
       <Show when={props.end}>
-        <div class="ui-toolbar-end">{props.end}</div>
+        {(end) => <div class="ui-toolbar-end">{end()}</div>}
       </Show>
     </div>
   );
@@ -91,7 +87,7 @@ export function Form(props: FormProps) {
     <form {...rest} class={["ui-form", props.class]}>
       {props.children}
       <Show when={props.actions}>
-        <div class="ui-form-actions">{props.actions}</div>
+        {(actions) => <div class="ui-form-actions">{actions()}</div>}
       </Show>
     </form>
   );

@@ -48,6 +48,7 @@
   const [own, setOwn] = createSignal<File[]>(first);
   const [zone, setZone] = createSignal<HTMLElement>();
   const [input, setInput] = createSignal<HTMLInputElement>();
+  const hint = () => partProps.hint;
   const files = () => partProps.value ?? own();
 
   function change(next: File[]) {
@@ -102,16 +103,14 @@
             partProps.title,
           )}{:else}{words.dropFiles}{/if}
       </p>
-      {#if partProps.hint}<p id={`${base}-hint`}>
-          {@render draw(partProps.hint)}
-        </p>{/if}<Input
+      {#if hint()}<p id={`${base}-hint`}>{@render draw(hint())}</p>{/if}<Input
         data-slot="file-input-control"
         type="file"
         accept={acceptText(partProps.accept)}
         multiple={partProps.multiple}
         capture={partProps.capture}
         required={partProps.required}
-        aria-describedby={partProps.hint ? `${base}-hint` : undefined}
+        aria-describedby={hint() ? `${base}-hint` : undefined}
         {@attach ref(setInput)}
       ></Input><label data-slot="file-input-trigger" for={id()}
         >{#if partProps.trigger != null}{@render draw(

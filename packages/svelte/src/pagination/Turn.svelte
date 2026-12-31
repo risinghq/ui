@@ -13,6 +13,8 @@ A button or a link to one page.
 
   const props: TurnProps = $props();
 
+  const face = () => props.children;
+
   function press(event: MouseEvent) {
     if (props.isOff || props.isCurrent) event.preventDefault();
     else if (!props.getHref || isPlain(event)) props.onTurn(props.page);
@@ -29,7 +31,7 @@ A button or a link to one page.
     data-current={props.isCurrent ? "" : undefined}
     aria-disabled={props.isOff ? "true" : undefined}
     data-disabled={props.isOff ? "" : undefined}
-    onclick={press}>{@render draw(props.children)}</a
+    onclick={press}>{@render draw(face())}</a
   >{:else}<button
     type="button"
     data-slot={props.slot}
@@ -38,5 +40,5 @@ A button or a link to one page.
     data-current={props.isCurrent ? "" : undefined}
     aria-disabled={props.isOff ? "true" : undefined}
     data-disabled={props.isOff ? "" : undefined}
-    onclick={press}>{@render draw(props.children)}</button
+    onclick={press}>{@render draw(face())}</button
   >{/if}

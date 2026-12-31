@@ -53,6 +53,7 @@ A panel anchored to its trigger; focus leaving it closes it.
     "style",
   );
   const id = $props.id();
+  const title = () => partProps.title;
   const look = () =>
     partProps.variant === "secondary" || partProps.variant === "bare"
       ? undefined
@@ -115,17 +116,18 @@ A panel anchored to its trigger; focus leaving it closes it.
   data-anchored=""
   data-side={partProps.side ?? "bottom"}
   data-align={partProps.align}
-  aria-label={partProps.title ? undefined : partProps.label}
-  aria-labelledby={partProps.title ? `${id}-title` : undefined}
+  aria-label={title() ? undefined : partProps.label}
+  aria-labelledby={title() ? `${id}-title` : undefined}
   {@attach ref(setPanel)}
 >
-  {#if partProps.title}<h2 id={`${id}-title`} data-slot="popover-title">
-      {@render draw(partProps.title)}
-    </h2>{/if}{#if partProps.description}<p data-slot="popover-description">
-      {@render draw(partProps.description)}
-    </p>{/if}{@render draw(partProps.children)}{#if partProps.actions}<footer
-      data-slot="overlay-actions"
-    >
-      {@render draw(partProps.actions)}
-    </footer>{/if}
+  {#if title()}<h2 id={`${id}-title`} data-slot="popover-title">
+      {@render draw(title())}
+    </h2>{/if}{#if partProps.description}{@const description =
+      partProps.description!}
+    <p data-slot="popover-description">
+      {@render draw(description)}
+    </p>{/if}{@render draw(
+    partProps.children,
+  )}{#if partProps.actions}{@const actions = partProps.actions!}
+    <footer data-slot="overlay-actions">{@render draw(actions)}</footer>{/if}
 </div>

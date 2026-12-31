@@ -32,7 +32,7 @@ export default function Tuned() {
           ...tokens(),
         }}
       >
-        <Accordion variant="cards" items={questions().slice(0, 3)} />
+        <Accordion variant="cards" items={questions()} />
       </div>
 
       <div class="ui-auto-grid" style={{ "--grid-min": "13rem" }}>

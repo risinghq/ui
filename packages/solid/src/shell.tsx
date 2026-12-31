@@ -9,7 +9,7 @@ import "@risinghq/ui/theme/layout.css";
 import "@risinghq/ui/theme/shell.css";
 import { startShell } from "@risinghq/ui/theme/shell";
 import type { JSX } from "@solidjs/web";
-import { Show, omit, onSettled, type ParentProps } from "solid-js";
+import { Show, omit, onSettled, type ParentProps, children } from "solid-js";
 
 import { useWords } from "./words.tsx";
 
@@ -130,19 +130,22 @@ export type SidebarLinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
 
 export function SidebarLink(props: SidebarLinkProps) {
   const rest = omit(props, "icon", "current", "items", "children");
+  const label = children(() => props.children);
+  const title = () => {
+    const text = label();
+    return typeof text === "string" ? text : undefined;
+  };
   return (
     <li>
       <a
         aria-current={props.current ? "page" : undefined}
-        title={typeof props.children === "string" ? props.children : undefined}
+        title={title()}
         {...rest}
       >
         {props.icon}
-        {props.children}
+        {label()}
       </a>
-      <Show when={props.items}>
-        <ul>{props.items}</ul>
-      </Show>
+      <Show when={props.items}>{(items) => <ul>{items()}</ul>}</Show>
     </li>
   );
 }
@@ -363,6 +366,7 @@ export function SiteHeader(props: SiteHeaderProps) {
     "position",
     "align",
   );
+  const links = children(() => props.links);
   return (
     <header
       {...rest}
@@ -374,15 +378,15 @@ export function SiteHeader(props: SiteHeaderProps) {
     >
       {props.logo}
       <Show when={props.menu}>
-        <div class="ui-site-nav">{props.menu}</div>
+        {(menu) => <div class="ui-site-nav">{menu()}</div>}
       </Show>
-      <Show when={props.links}>
-        <ul class="ui-site-links">{props.links}</ul>
+      <Show when={links()}>
+        <ul class="ui-site-links">{links()}</ul>
       </Show>
       <Show when={props.actions}>
-        <div class="ui-site-actions">{props.actions}</div>
+        {(actions) => <div class="ui-site-actions">{actions()}</div>}
       </Show>
-      <Show when={props.links}>
+      <Show when={links()}>
         <MenuButton class="ui-site-menu" />
       </Show>
     </header>
@@ -402,13 +406,11 @@ export function SiteFooter(props: SiteFooterProps) {
   return (
     <footer {...rest} class={["ui-site-footer", props.class]}>
       <div class="ui-footer-columns">
-        <Show when={props.brand}>
-          <div>{props.brand}</div>
-        </Show>
+        <Show when={props.brand}>{(brand) => <div>{brand()}</div>}</Show>
         {props.children}
       </div>
       <Show when={props.bottom}>
-        <div class="ui-footer-bottom">{props.bottom}</div>
+        {(bottom) => <div class="ui-footer-bottom">{bottom()}</div>}
       </Show>
     </footer>
   );

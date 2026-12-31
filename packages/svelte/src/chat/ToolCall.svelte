@@ -12,6 +12,8 @@ One step an agent takes with a tool: a spinner, then a check or a cross.
   import "@risinghq/ui/theme/chat.css";
 
   const props: ToolCallProps = $props();
+
+  const label = () => props.label;
 </script>
 
 <details data-slot="tool-call" data-state={props.state} class={props.class}>
@@ -19,9 +21,8 @@ One step an agent takes with a tool: a spinner, then a check or a cross.
     ><span data-slot="tool-call-icon"
       >{#if props.state === "done"}<Check
         ></Check>{/if}{#if props.state === "error"}<Close></Close>{/if}</span
-    >{#if props.state === "running"}<Shimmer
-        >{@render draw(props.label)}</Shimmer
-      >{:else}{@render draw(props.label)}{/if}<span data-slot="chat-chevron"
+    >{#if props.state === "running"}<Shimmer>{@render draw(label())}</Shimmer
+      >{:else}{@render draw(label())}{/if}<span data-slot="chat-chevron"
       ><Chevron></Chevron></span
     ></summary
   >

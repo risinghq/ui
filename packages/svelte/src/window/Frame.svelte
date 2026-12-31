@@ -40,6 +40,8 @@
     "corner",
   );
   const id = $props.id();
+  const trigger = () => partProps.trigger;
+  const description = () => partProps.description;
   const [own, setOwn] = createSignal(
     untrack(() => partProps.defaultOpen ?? false),
   );
@@ -52,7 +54,7 @@
   }
 </script>
 
-{#if partProps.trigger}<button
+{#if trigger()}<button
     type="button"
     data-slot={partProps.slots.trigger}
     data-variant={partProps.variant === "secondary"
@@ -61,7 +63,7 @@
     aria-haspopup="dialog"
     data-open={isOpen() ? "" : undefined}
     data-closed={isOpen() ? undefined : ""}
-    onclick={() => change(true)}>{@render draw(partProps.trigger)}</button
+    onclick={() => change(true)}>{@render draw(trigger())}</button
   >{/if}<Window
   {...rest}
   isOpen={isOpen()}
@@ -73,18 +75,19 @@
   }}
   data-slot={partProps.slots.content}
   aria-labelledby={`${id}-title`}
-  aria-describedby={partProps.description ? `${id}-description` : undefined}
+  aria-describedby={description() ? `${id}-description` : undefined}
   ><h2 id={`${id}-title`} data-slot={partProps.slots.title}>
     {@render draw(partProps.title)}
   </h2>
-  {#if partProps.description}<p
+  {#if description()}<p
       id={`${id}-description`}
       data-slot={partProps.slots.description}
     >
-      {@render draw(partProps.description)}
-    </p>{/if}{@render draw(partProps.children)}{#if partProps.actions}<footer
-      data-slot="overlay-actions"
-    >
-      {@render draw(partProps.actions)}
+      {@render draw(description())}
+    </p>{/if}{@render draw(
+    partProps.children,
+  )}{#if partProps.actions}{@const actions = partProps.actions!}
+    <footer data-slot="overlay-actions">
+      {@render draw(actions)}
     </footer>{/if}{@render draw(partProps.corner)}</Window
 >

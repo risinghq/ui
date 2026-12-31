@@ -5,7 +5,7 @@
 // listens. It records nothing itself. Painted by the theme's listen-button.css.
 
 import type { Child } from "./component.ts";
-import { h, part } from "./part.ts";
+import { given, h, part } from "./part.ts";
 
 import "@risinghq/ui/theme/listen-button.css";
 
@@ -77,7 +77,13 @@ export const ListenButton = part<ListenButtonProps>(
               "data-of": "rest",
               "aria-hidden": "true",
             },
-            [props.icon ? props.icon : h(Microphone)],
+            [
+              given(
+                props.icon,
+                (icon) => icon,
+                () => h(Microphone),
+              ),
+            ],
           ),
           h(
             "span",
@@ -86,7 +92,13 @@ export const ListenButton = part<ListenButtonProps>(
               "data-of": "stop",
               "aria-hidden": "true",
             },
-            [props.stopIcon ? props.stopIcon : h(Cross)],
+            [
+              given(
+                props.stopIcon,
+                (stopIcon) => stopIcon,
+                () => h(Cross),
+              ),
+            ],
           ),
         ],
       );
