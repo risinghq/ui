@@ -2,6 +2,7 @@
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { omit } from "../part.ts";
+  import NavCount from "./NavCount.svelte";
   import type { TabBarLinkProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -11,9 +12,11 @@
 
   const props: TabBarLinkProps = $props();
 
-  const rest = omit(props, "icon", "current", "children");
+  const rest = omit(props, "icon", "current", "count", "children");
 </script>
 
 <a aria-current={props.current ? "page" : undefined} {...rest}
-  >{@render draw(props.icon)}{@render draw(props.children)}</a
+  >{@render draw(props.icon)}{@render draw(props.children)}<NavCount
+    count={props.count}
+  ></NavCount></a
 >

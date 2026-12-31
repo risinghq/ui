@@ -111,6 +111,18 @@ export function Sidebar({ className, resizable, ...rest }: SidebarProps) {
 
 export type SidebarSectionProps = { title?: string; children?: ReactNode };
 
+/** How many things wait behind a link. Nothing shows for none. The space
+ * keeps the name and the number apart when they are read aloud. */
+function NavCount({ count = 0 }: { count?: number }) {
+  if (count <= 0) return null;
+  return (
+    <>
+      {" "}
+      <span data-slot="nav-count">{count > 99 ? "99+" : count}</span>
+    </>
+  );
+}
+
 /** A titled group of SidebarLinks. */
 export function SidebarSection({ title, children }: SidebarSectionProps) {
   return (
@@ -125,6 +137,8 @@ export type SidebarLinkProps = ComponentProps<"a"> & {
   /** Shown alone when the sidebar collapses to a rail. */
   icon?: ReactNode;
   current?: boolean;
+  /** How many things wait there, such as unread chats. */
+  count?: number;
   /** Child SidebarLinks, drawn as a subtree under this link. */
   items?: ReactNode;
 };
@@ -132,6 +146,7 @@ export type SidebarLinkProps = ComponentProps<"a"> & {
 export function SidebarLink({
   icon,
   current,
+  count,
   items,
   children,
   ...rest
@@ -145,6 +160,7 @@ export function SidebarLink({
       >
         {icon}
         {children}
+        <NavCount count={count} />
       </a>
       {items ? <ul>{items}</ul> : null}
     </li>
@@ -167,11 +183,14 @@ export function TabBar({ className, ...rest }: ComponentProps<"nav">) {
 export type TabBarLinkProps = ComponentProps<"a"> & {
   icon: ReactNode;
   current?: boolean;
+  /** How many things wait there, such as unread chats. */
+  count?: number;
 };
 
 export function TabBarLink({
   icon,
   current,
+  count,
   children,
   ...rest
 }: TabBarLinkProps) {
@@ -179,6 +198,7 @@ export function TabBarLink({
     <a aria-current={current ? "page" : undefined} {...rest}>
       {icon}
       {children}
+      <NavCount count={count} />
     </a>
   );
 }

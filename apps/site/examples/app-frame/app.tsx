@@ -58,6 +58,7 @@ function App() {
           </SidebarLink>
           <SidebarLink
             href="#"
+            count={3}
             icon={
               <Icon d="M3.5 1.5h9v13l-2.25-1.5-2.25 1.5-2.25-1.5-2.25 1.5zM6 5.5h4M6 8.5h4" />
             }
@@ -189,6 +190,7 @@ function App() {
         </TabBarLink>
         <TabBarLink
           href="#"
+          count={3}
           current
           icon={
             <Icon d="M3.5 1.5h9v13l-2.25-1.5-2.25 1.5-2.25-1.5-2.25 1.5zM6 5.5h4M6 8.5h4" />

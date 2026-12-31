@@ -110,6 +110,19 @@ export function Sidebar(props: SidebarProps) {
 
 export type SidebarSectionProps = ParentProps<{ title?: string }>;
 
+/** How many things wait behind a link. Nothing shows for none. The space
+ * keeps the name and the number apart when they are read aloud. */
+function NavCount(props: { count?: number }) {
+  return (
+    <Show when={(props.count ?? 0) > 0}>
+      {" "}
+      <span data-slot="nav-count">
+        {(props.count ?? 0) > 99 ? "99+" : props.count}
+      </span>
+    </Show>
+  );
+}
+
 /** A titled group of SidebarLinks. */
 export function SidebarSection(props: SidebarSectionProps) {
   return (
@@ -124,12 +137,14 @@ export type SidebarLinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
   /** Shown alone when the sidebar collapses to a rail. */
   icon?: JSX.Element;
   current?: boolean;
+  /** How many things wait there, such as unread chats. */
+  count?: number;
   /** Child SidebarLinks, drawn as a subtree under this link. */
   items?: JSX.Element;
 };
 
 export function SidebarLink(props: SidebarLinkProps) {
-  const rest = omit(props, "icon", "current", "items", "children");
+  const rest = omit(props, "icon", "current", "count", "items", "children");
   const label = children(() => props.children);
   const title = () => {
     const text = label();
@@ -144,6 +159,7 @@ export function SidebarLink(props: SidebarLinkProps) {
       >
         {props.icon}
         {label()}
+        <NavCount count={props.count} />
       </a>
       <Show when={props.items}>{(items) => <ul>{items()}</ul>}</Show>
     </li>
@@ -167,14 +183,17 @@ export function TabBar(props: Attrs<HTMLElement>) {
 export type TabBarLinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
   icon: JSX.Element;
   current?: boolean;
+  /** How many things wait there, such as unread chats. */
+  count?: number;
 };
 
 export function TabBarLink(props: TabBarLinkProps) {
-  const rest = omit(props, "icon", "current", "children");
+  const rest = omit(props, "icon", "current", "count", "children");
   return (
     <a aria-current={props.current ? "page" : undefined} {...rest}>
       {props.icon}
       {props.children}
+      <NavCount count={props.count} />
     </a>
   );
 }

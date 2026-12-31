@@ -333,14 +333,14 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
       <SolidShell.AppShell>
         <SolidShell.SkipLink />
         <SolidShell.Sidebar resizable>
-          <SolidShell.SidebarLink href="/" current>
+          <SolidShell.SidebarLink href="/" count={3} current>
             Home
           </SolidShell.SidebarLink>
         </SolidShell.Sidebar>
         <SolidShell.Main>Page</SolidShell.Main>
         <SolidShell.Panel foldable>Details</SolidShell.Panel>
         <SolidShell.TabBar>
-          <SolidShell.TabBarLink href="/" icon="i" current>
+          <SolidShell.TabBarLink href="/" icon="i" count={120} current>
             Home
           </SolidShell.TabBarLink>
         </SolidShell.TabBar>
@@ -350,14 +350,18 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
       h(VueShell.AppShell, () => [
         h(VueShell.SkipLink),
         h(VueShell.Sidebar, { resizable: true }, () =>
-          h(VueShell.SidebarLink, { href: "/", current: true }, () => "Home"),
+          h(
+            VueShell.SidebarLink,
+            { href: "/", count: 3, current: true },
+            () => "Home",
+          ),
         ),
         h(VueShell.Main, () => "Page"),
         h(VueShell.Panel, { foldable: true }, () => "Details"),
         h(VueShell.TabBar, () =>
           h(
             VueShell.TabBarLink,
-            { href: "/", icon: "i", current: true },
+            { href: "/", icon: "i", count: 120, current: true },
             () => "Home",
           ),
         ),
