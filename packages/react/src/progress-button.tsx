@@ -6,7 +6,7 @@ import { labelParts, progressButton } from "@risinghq/ui/progress-button";
 
 import "@risinghq/ui/theme/burst.css";
 import "@risinghq/ui/theme/progress-button.css";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useRef, type CSSProperties } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -57,11 +57,8 @@ export function ProgressButton(props: ProgressButtonProps) {
     failedLabel,
     indeterminate,
   };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => progressButton(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => progressButton(root.current!, latest), []);
 
   const { stem, from, to } = labelParts(label, busyLabel);
   return (

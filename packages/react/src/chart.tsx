@@ -18,13 +18,15 @@ import {
 import {
   Fragment,
   useMemo,
-  useState,
+  useReducer,
   type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
+
+import { replace } from "./own.ts";
 
 export type {
   Band,
@@ -106,7 +108,10 @@ function Chart({
       ? (bar?.bars ?? []).filter((b) => b.index === 0)
       : [];
 
-  const [active, setActive] = useState<number>();
+  const [active, setActive] = useReducer(
+    replace<number | undefined>,
+    undefined,
+  );
   const read = active === undefined ? undefined : reading(input, plot, active);
   const said = read
     ? `${read.label}: ${read.values.map((v) => `${v.name} ${v.text}`).join(", ")}`
@@ -115,7 +120,8 @@ function Chart({
   const last = labels.length - 1;
   const move = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    setActive(indexAt(plot.xs, (event.clientX - box.left) / box.width));
+    const under = indexAt(plot.xs, (event.clientX - box.left) / box.width);
+    if (under !== active) setActive(under);
   };
   const key = (event: KeyboardEvent<HTMLDivElement>) => {
     const now = active ?? last;

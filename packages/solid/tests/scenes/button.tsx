@@ -1,6 +1,9 @@
 import { Show, createSignal } from "solid-js";
 
 import { Button, LinkButton, TextButton } from "../../src/button.tsx";
+import { CopyButton } from "../../src/copy-button.tsx";
+
+export const Copying = () => <CopyButton text="bun add" />;
 
 /** A form whose submit button works until "Finish" is pressed. */
 export function Working() {

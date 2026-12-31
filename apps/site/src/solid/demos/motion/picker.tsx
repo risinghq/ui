@@ -1,6 +1,6 @@
 import { motionAllowed } from "@risinghq/ui";
 import { Button } from "@risinghq/ui/solid/button";
-import { CopyButton } from "@risinghq/ui/solid/docs";
+import { CopyButton } from "@risinghq/ui/solid/copy-button";
 import { Slider } from "@risinghq/ui/solid/range";
 import { Select } from "@risinghq/ui/solid/select";
 import { spring } from "@risinghq/ui/spring";

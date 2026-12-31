@@ -15,9 +15,10 @@ import { isGroup, isSeparator } from "@risinghq/ui/options";
 import type { PressPopup } from "@risinghq/ui/popup";
 import {
   useEffect,
+  useEffectEvent,
   useId,
+  useReducer,
   useRef,
-  useState,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
@@ -25,6 +26,7 @@ import {
 
 import { Chevron } from "./icons.tsx";
 import { entryKeys } from "./list-keys.ts";
+import { replace } from "./own.ts";
 
 type OwnProps = {
   /** The trigger button's label. An icon alone needs an `aria-label` too. */
@@ -98,27 +100,26 @@ export function Menu({
   const id = useId();
   // The browser has opened or closed it already. Each report is a new object,
   // so the panel is matched again after an owner who refuses.
-  const [reported, setReported] = useState({ open: defaultOpen });
+  const [reported, setReported] = useReducer(replace<{ open: boolean }>, {
+    open: defaultOpen,
+  });
   const isOpen = open ?? reported.open;
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const popup = useRef<PressPopup>(null);
   const keys = entryKeys(items);
 
-  function change(next: boolean) {
+  const change = useEffectEvent((next: boolean) => {
     if (next === isOpen) return;
     setReported({ open: next });
     onOpenChange?.(next);
-  }
-  const latest = useRef({ change, onAction });
+  });
+  const pick = useEffectEvent((value: string) => onAction?.(value));
 
   useEffect(() => {
-    latest.current = { change, onAction };
-  });
-  useEffect(() => {
     const running = pressMenu(button.current!, panel.current!, {
-      change: (next) => latest.current.change(next),
-      pick: (value) => latest.current.onAction?.(value),
+      change,
+      pick,
     });
     popup.current = running;
     return running.stop;

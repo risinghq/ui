@@ -25,7 +25,8 @@ import { SegmentedControl, type Choice } from "./choice.ts";
 import type { CommandData } from "./command.ts";
 import { component, type Child } from "./component.ts";
 import { Contents } from "./contents.ts";
-import { createSignal, given, h, onSettled, part } from "./part.ts";
+import { CopyButton } from "./copy-button.ts";
+import { given, h, onSettled, part } from "./part.ts";
 import {
   ContextSelect,
   MotionToggle,
@@ -260,27 +261,6 @@ export const Demo = component<{ title: string }>((props, { slots }) => {
     slots.default?.(),
   ]);
 });
-
-/** Copies `text` to the clipboard and says so for a moment. */
-export const CopyButton = part<{ text: string }>(
-  "CopyButton",
-  { props: ["text"], booleans: [] },
-  (props) => {
-    // The time of the last copy; a reset only clears the copy that scheduled it,
-    // so a second click keeps the label for its own full interval.
-    const [copied, setCopied] = createSignal(0);
-    const copy = async () => {
-      await navigator.clipboard.writeText(props.text);
-      const at = performance.now();
-      setCopied(at);
-      setTimeout(() => setCopied((c) => (c === at ? 0 : c)), 1500);
-    };
-    return () =>
-      h(Button, { variant: "ghost", size: "sm", onClick: copy }, () => [
-        copied() ? "Copied" : "Copy",
-      ]);
-  },
-);
 
 export type PlaygroundProps = {
   /** The live effect. */

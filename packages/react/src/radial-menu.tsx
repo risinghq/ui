@@ -4,7 +4,13 @@
 import { radialMenu } from "@risinghq/ui/radial-menu";
 
 import "@risinghq/ui/theme/radial-menu.css";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 export type RadialMenuItem = {
   value: string;
@@ -37,12 +43,8 @@ export function RadialMenu({
   className,
 }: RadialMenuProps) {
   const root = useRef<HTMLSpanElement>(null);
-  const work = useRef({ onSelect });
-
-  useEffect(() => {
-    work.current = { onSelect };
-  });
-  useEffect(() => radialMenu(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => ({ onSelect }));
+  useEffect(() => radialMenu(root.current!, latest), []);
 
   return (
     <span

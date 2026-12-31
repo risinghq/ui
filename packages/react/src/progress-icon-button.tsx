@@ -6,7 +6,7 @@ import { progressIconButton } from "@risinghq/ui/progress-icon-button";
 
 import "@risinghq/ui/theme/burst.css";
 import "@risinghq/ui/theme/progress-icon-button.css";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -57,11 +57,8 @@ export function ProgressIconButton(props: ProgressIconButtonProps) {
     failedLabel,
     indeterminate,
   };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => progressIconButton(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => progressIconButton(root.current!, latest), []);
 
   return (
     <span data-slot="progress-icon-button" className={className} ref={root}>

@@ -24,9 +24,10 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/run-card.css";
 import {
   useEffect,
+  useEffectEvent,
   useId,
+  useReducer,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -34,6 +35,7 @@ import {
 import { Shimmer, Swap, SwapItem } from "./feedback.tsx";
 import { Clock, Dots, Handoff, Steps } from "./icons.tsx";
 import { Menu } from "./menu.tsx";
+import { replace, useOwn } from "./own.ts";
 import { Progress } from "./range.tsx";
 import { Tooltip } from "./tooltip.tsx";
 
@@ -156,6 +158,9 @@ function Strip({ now, tick, children }: Moment & { children: ReactNode }) {
   );
 }
 
+/** A time counted from an older `elapsed` is stale, so it carries its origin. */
+type Counted = { from: number; now: number };
+
 type LayerProps = Moment & {
   part: "past" | "ahead";
   agents: RunAgent[];
@@ -229,12 +234,13 @@ export function RunCard({
 }: RunCardProps) {
   const id = useId();
   const root = useRef<HTMLElement>(null);
-  const latestSteps = useRef(steps);
-  const [inner, setInner] = useState(defaultOpen);
-  // A time counted from an older `elapsed` is stale, so it carries its origin.
-  const [clock, setClock] = useState({ from: elapsed, now: elapsed });
+  const latestSteps = useEffectEvent(() => steps);
+  const [open, change] = useOwn(controlled, defaultOpen, onOpenChange);
+  const [clock, setClock] = useReducer(replace<Counted>, {
+    from: elapsed,
+    now: elapsed,
+  });
 
-  const open = controlled ?? inner;
   const now = clock.from === elapsed ? clock.now : elapsed;
   const words = { ...LABELS, ...labels };
   const counts = runCounts(steps, now);
@@ -244,15 +250,6 @@ export function RunCard({
     steps.some(
       (step) => step.agent === agent && stepState(step, now) === "active",
     );
-
-  function toggle() {
-    if (controlled === undefined) setInner(!open);
-    onOpenChange?.(!open);
-  }
-
-  useEffect(() => {
-    latestSteps.current = steps;
-  }, [steps]);
 
   useEffect(
     () =>
@@ -273,7 +270,7 @@ export function RunCard({
     return runMotion(root.current!, {
       elapsed,
       tick,
-      steps: () => latestSteps.current,
+      steps: latestSteps,
       onTime: (time) => setClock({ from: elapsed, now: time }),
     });
   }, [running, elapsed, tick]);
@@ -296,7 +293,7 @@ export function RunCard({
           data-bare
           aria-expanded={open}
           aria-controls={id}
-          onClick={toggle}
+          onClick={() => change(!open)}
         >
           {title}
         </button>

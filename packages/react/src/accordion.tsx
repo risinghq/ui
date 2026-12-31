@@ -9,11 +9,11 @@ import {
   useContext,
   useId,
   useMemo,
-  useState,
   type ComponentProps,
   type ReactNode,
 } from "react";
 
+import { useOwn } from "./own.ts";
 import { ClosingPanel } from "./panel.tsx";
 
 /** "ruled" draws a line between items. "cards" joins them in one card, and an
@@ -71,19 +71,18 @@ export function AccordionRoot({
   onValueChange,
   ...rest
 }: AccordionRootProps) {
-  const [own, setOwn] = useState(defaultValue ?? []);
-  const open = value ?? own;
+  const [open, , keep] = useOwn(value, defaultValue ?? []);
 
   const root = useMemo<Root>(() => {
     function toggle(item: string) {
       const others = open.filter((other) => other !== item);
       const opened = multiple ? [...others, item] : [item];
       const next = open.includes(item) ? others : opened;
-      setOwn(next);
+      keep(next);
       onValueChange?.(next);
     }
     return { open, isDisabled: disabled, toggle };
-  }, [open, disabled, multiple, onValueChange]);
+  }, [open, disabled, multiple, onValueChange, keep]);
 
   return (
     <RootContext value={root}>

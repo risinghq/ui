@@ -6,7 +6,9 @@ import { bubbleSelect } from "@risinghq/ui/bubble-select";
 
 import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/bubble-select.css";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
+
+import { useOwn } from "./own.ts";
 
 export type BubbleOption = {
   value: string;
@@ -38,19 +40,14 @@ export function BubbleSelect({
   className,
 }: BubbleSelectProps) {
   const root = useRef<HTMLSpanElement>(null);
-  const [own, setOwn] = useState(defaultValue ?? options[0]?.value);
-  const shown = value ?? own;
+  const [shown, onPick] = useOwn(
+    value,
+    defaultValue ?? options[0]?.value,
+    onValueChange,
+  );
   const current = options.find((option) => option.value === shown)?.label ?? "";
-  const onPick = (picked: string) => {
-    setOwn(picked);
-    onValueChange?.(picked);
-  };
-  const work = useRef({ onPick });
-
-  useEffect(() => {
-    work.current = { onPick };
-  });
-  useEffect(() => bubbleSelect(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => ({ onPick }));
+  useEffect(() => bubbleSelect(root.current!, latest), []);
 
   return (
     <span data-slot="bubble-select" className={className} ref={root}>

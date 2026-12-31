@@ -4,9 +4,10 @@
 import { marquee } from "@risinghq/ui/marquee";
 
 import "@risinghq/ui/theme/marquee.css";
-import { useCallback, useState } from "react";
+import { useCallback, useReducer } from "react";
 
 import { MarqueeRow, type MarqueeProps } from "./marquee/row.tsx";
+import { replace } from "./own.ts";
 
 export type MeasuredMarqueeProps = MarqueeProps & {
   /** Pixels per second, whatever the items add up to. */
@@ -18,7 +19,7 @@ export type MeasuredMarqueeProps = MarqueeProps & {
  * row, so a short list leaves no gap on a wide screen.
  */
 export function MeasuredMarquee({ speed, ...row }: MeasuredMarqueeProps) {
-  const [copies, setCopies] = useState(2);
+  const [copies, setCopies] = useReducer(replace<number>, 2);
   const attach = useCallback(
     (el: HTMLDivElement) => marquee(el, { speed, onCopies: setCopies }),
     [speed],

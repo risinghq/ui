@@ -4,8 +4,9 @@
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/pagination.css";
 import { isPlain, pageWithin, shownPages } from "@risinghq/ui/pagination";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { type MouseEvent, type ReactNode } from "react";
 
+import { useOwn } from "./own.ts";
 import { useWords } from "./words.tsx";
 
 export type PaginationProps = {
@@ -79,13 +80,8 @@ export function Pagination({
   className,
 }: PaginationProps) {
   const words = useWords();
-  const [own, setOwn] = useState(defaultPage);
-  const current = pageWithin(page ?? own, pageCount);
-
-  function turn(next: number) {
-    setOwn(next);
-    onPageChange?.(next);
-  }
+  const [held, turn] = useOwn(page, defaultPage, onPageChange);
+  const current = pageWithin(held, pageCount);
 
   return (
     <nav

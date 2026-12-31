@@ -6,7 +6,6 @@ export { default as DocsPage } from "./docs/DocsPage.svelte";
 export { default as LinkCards } from "./docs/LinkCards.svelte";
 export { default as Example } from "./docs/Example.svelte";
 export { default as Demo } from "./docs/Demo.svelte";
-export { default as CopyButton } from "./docs/CopyButton.svelte";
 export { default as Playground } from "./docs/Playground.svelte";
 export { default as BrandSheet } from "./docs/BrandSheet.svelte";
 export { default as Scales } from "./docs/Scales.svelte";

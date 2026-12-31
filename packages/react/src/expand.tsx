@@ -4,7 +4,13 @@
 import { expand } from "@risinghq/ui/expand";
 
 import "@risinghq/ui/theme/expand.css";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 export type ExpandProps = {
   open: boolean;
@@ -38,17 +44,12 @@ export function Expand({
   style,
 }: ExpandProps) {
   const root = useRef<HTMLDialogElement>(null);
-  const read = () => ({
+  const latest = useEffectEvent(() => ({
     from: () => from?.(),
     inside,
     onDismiss: () => onOpenChange(false),
-  });
-  const work = useRef(read());
-
-  useEffect(() => {
-    work.current = read();
-  });
-  useEffect(() => expand(root.current!, () => work.current), []);
+  }));
+  useEffect(() => expand(root.current!, latest), []);
 
   return (
     <dialog

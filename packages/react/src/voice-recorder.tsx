@@ -11,7 +11,7 @@ import {
 
 import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/voice-recorder.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 export type { VoiceNote, VoiceRecorderLabels };
 
@@ -52,11 +52,8 @@ export function VoiceRecorder({
   const root = useRef<HTMLSpanElement>(null);
   const names = { ...VOICE_RECORDER_LABELS, ...labels };
   const now = { onSend, onError, source, limit, labels: names };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => voiceRecorder(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => voiceRecorder(root.current!, latest), []);
 
   return (
     <span data-slot="voice-recorder" className={className} ref={root}>

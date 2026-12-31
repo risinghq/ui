@@ -20,15 +20,18 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
+  useReducer,
   useRef,
-  useState,
   type ChangeEvent,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
 } from "react";
+
+import { replace } from "./own.ts";
 
 export type { ValidityKey } from "@risinghq/ui/field";
 
@@ -67,7 +70,10 @@ function Frame({
 }: FormFieldProps & { isGroup: boolean }) {
   const base = useId();
   const frame = useRef<HTMLDivElement>(null);
-  const [refused, setRefused] = useState<ValidityKey>();
+  const [refused, setRefused] = useReducer(
+    replace<ValidityKey | undefined>,
+    undefined,
+  );
 
   const message = refused && messages?.[refused];
   const controlId = id ?? `${base}-control`;
@@ -88,14 +94,11 @@ function Frame({
   );
   const state = controlState(field.isDisabled, field.isInvalid);
 
-  const latest = useRef(messages);
-  useEffect(() => {
-    latest.current = messages;
-  });
+  const reasons = useEffectEvent(() => Object.keys(messages ?? {}));
   useEffect(
     () =>
       watchField(frame.current!, {
-        reasons: () => Object.keys(latest.current ?? {}),
+        reasons,
         onRefuse: setRefused,
       }),
     [],

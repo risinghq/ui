@@ -6,11 +6,13 @@ import { wheel } from "@risinghq/ui/wheel";
 import "@risinghq/ui/theme/wheel.css";
 import {
   useEffect,
+  useEffectEvent,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+
+import { useOwn } from "./own.ts";
 
 export type WheelOption = {
   value: string;
@@ -45,22 +47,13 @@ export function Wheel({
   style,
 }: WheelProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(defaultValue);
-  const chosen = value ?? own;
+  const [chosen, onPick] = useOwn(value, defaultValue, onValueChange);
   const place = Math.max(
     options.findIndex((option) => option.value === chosen),
     0,
   );
-  const onPick = (picked: string) => {
-    setOwn(picked);
-    onValueChange?.(picked);
-  };
-  const work = useRef({ onPick });
-
-  useEffect(() => {
-    work.current = { onPick };
-  });
-  useEffect(() => wheel(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => ({ onPick }));
+  useEffect(() => wheel(root.current!, latest), []);
 
   return (
     <div

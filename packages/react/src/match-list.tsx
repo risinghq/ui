@@ -7,11 +7,13 @@ import "@risinghq/ui/theme/match-list.css";
 import {
   useEffect,
   useId,
+  useReducer,
   useRef,
-  useState,
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
+
+import { replace } from "./own.ts";
 
 export type MatchOption = {
   value: string;
@@ -38,6 +40,11 @@ export type MatchListProps = {
 const countOf = (count: number) =>
   `${count} ${count === 1 ? "match" : "matches"}`;
 
+/** What is typed, and the row the arrow keys or the pointer are on. */
+type Look = { query: string; active: number };
+
+const startingLook: Look = { query: "", active: 0 };
+
 export function MatchList({
   label,
   options,
@@ -50,21 +57,20 @@ export function MatchList({
 }: MatchListProps) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
+  const [{ query, active }, look] = useReducer(replace<Look>, startingLook);
   const matches = findMatches(options, query);
   const shown = matches.slice(0, limit);
   const current = shown[active]?.option.value;
-  const search = (next: string) => {
-    setQuery(next);
-    setActive(0);
+  const search = (next: string) => look({ query: next, active: 0 });
+  const point = (next: number) => {
+    if (next !== active) look({ query, active: next });
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
     const last = shown.length - 1;
 
-    if (event.key === "ArrowDown") setActive(Math.min(active + 1, last));
-    else if (event.key === "ArrowUp") setActive(Math.max(active - 1, 0));
+    if (event.key === "ArrowDown") point(Math.min(active + 1, last));
+    else if (event.key === "ArrowUp") point(Math.max(active - 1, 0));
     else if (event.key === "Enter" && current) onPick?.(current);
     else if (event.key === "Escape" && query) search("");
     else return;
@@ -128,7 +134,7 @@ export function MatchList({
             data-slot="match-list-row"
             aria-selected={index === active}
             // Not on hover: rows slide past a pointer that lies still.
-            onPointerMove={() => setActive(index)}
+            onPointerMove={() => point(index)}
             onClick={() => onPick?.(option.value)}
           >
             <span data-slot="match-list-label">

@@ -19,14 +19,10 @@ import {
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/waterfall.css";
-import {
-  useState,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { type ComponentProps, type CSSProperties, type ReactNode } from "react";
 
 import { Chevron } from "./icons.tsx";
+import { useOwn } from "./own.ts";
 import { useWords } from "./words.tsx";
 
 /** A span: `value`, `label`, `start`, `duration` and `children`. */
@@ -75,8 +71,7 @@ export function Waterfall(props: WaterfallProps) {
     onExpandedChange,
     ...rest
   } = props;
-  const [own, setOwn] = useState(defaultExpanded ?? []);
-  const expanded = controlled ?? own;
+  const [expanded, , keep] = useOwn(controlled, defaultExpanded ?? []);
 
   return (
     <WaterfallRoot
@@ -86,7 +81,7 @@ export function Waterfall(props: WaterfallProps) {
       expanded={expanded}
       onExpandedChange={(next, details) => {
         onExpandedChange?.(next, details);
-        if (!details.canceled) setOwn(next);
+        if (!details.canceled) keep(next);
       }}
     >
       <WaterfallHeaderRow>

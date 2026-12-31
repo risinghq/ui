@@ -6,11 +6,12 @@ import "@risinghq/ui/theme/button.css";
 import { pressable, restingAttributes, type Resting } from "@risinghq/ui/press";
 import {
   useEffect,
-  useState,
+  useReducer,
   type ComponentProps,
   type MouseEvent,
 } from "react";
 
+import { replace, useFirst } from "./own.ts";
 import { useWords } from "./words.tsx";
 
 type Look = {
@@ -44,8 +45,8 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const words = useWords();
-  const [isPending, setPending] = useState(false);
-  const [{ press, stop }] = useState(() => pressable(setPending));
+  const [isPending, setPending] = useReducer(replace<boolean>, false);
+  const { press, stop } = useFirst(() => pressable(setPending));
   useEffect(() => stop, [stop]);
 
   function onPress(event: MouseEvent<HTMLButtonElement>) {

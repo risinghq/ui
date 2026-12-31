@@ -8,7 +8,7 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/chat.css";
 import {
   useCallback,
-  useState,
+  useReducer,
   type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
@@ -18,6 +18,7 @@ import {
 import { Shimmer, Swap, SwapItem } from "./feedback.tsx";
 import { ArrowUp, Check, Chevron, Close, SmilePlus, Stop } from "./icons.tsx";
 import { NumberRoll } from "./motifs.tsx";
+import { replace } from "./own.ts";
 import { Popover } from "./popover.tsx";
 import { useWords } from "./words.tsx";
 
@@ -279,7 +280,7 @@ export function Reactions(props: ReactionsProps) {
     addLabel = words.addReaction,
     className,
   } = props;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useReducer(replace<boolean>, false);
   const attach = useCallback(
     (el: HTMLElement | null) => (el ? listMotion(el) : undefined),
     [],

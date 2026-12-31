@@ -8,7 +8,7 @@ import "@risinghq/ui/theme/layout.css";
 import "@risinghq/ui/theme/blocks.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/table.css";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useReducer, type ComponentProps, type ReactNode } from "react";
 
 import { Button } from "./button.tsx";
 import { Accordion } from "./disclosure.tsx";
@@ -23,6 +23,7 @@ import {
 } from "./elements.tsx";
 import { Icon, type IconNode } from "./icon.tsx";
 import { PageHeader, SectionHeader } from "./layout.tsx";
+import { replace } from "./own.ts";
 import {
   Actions,
   Copy,
@@ -215,18 +216,19 @@ export function ListDetail<T>(props: ListDetailProps<T>) {
     backLabel = words.back,
     ...rest
   } = props;
-  const [selected, setSelected] = useState(selectedProp);
-  const [seed, setSeed] = useState(selectedProp);
-  if (seed !== selectedProp) {
-    setSeed(selectedProp);
-    setSelected(selectedProp);
-  }
+  // The prop moves the selection when it changes, and does not hold it.
+  const [{ selected, seed }, setSelection] = useReducer(
+    replace<{ selected?: string; seed?: string }>,
+    { selected: selectedProp, seed: selectedProp },
+  );
+  if (seed !== selectedProp)
+    setSelection({ selected: selectedProp, seed: selectedProp });
   const current =
     selected === undefined
       ? undefined
       : items.find((item) => itemKey(item) === selected);
   const select = (key: string | undefined) => {
-    setSelected(key);
+    setSelection({ selected: key, seed });
     onSelect?.(key);
   };
 

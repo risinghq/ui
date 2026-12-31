@@ -8,8 +8,9 @@ import "@risinghq/ui/theme/code.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/table.css";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { For, Show, createSignal, omit } from "solid-js";
+import { For, Show, omit } from "solid-js";
 
+import { CopyButton } from "./copy-button.tsx";
 import { Icon, type IconNode } from "./icon.tsx";
 import { useWords } from "./words.tsx";
 
@@ -167,29 +168,11 @@ export type SnippetProps = Attrs<HTMLDivElement> & { code: string };
 
 /** A shell command with a button that copies it. */
 export function Snippet(props: SnippetProps) {
-  const words = useWords();
   const rest = omit(props, "code");
-  // The time of the last copy; a reset only clears the copy that scheduled it,
-  // so a second click keeps the label for its own full interval.
-  const [copied, setCopied] = createSignal(0);
-  const copy = async () => {
-    await navigator.clipboard.writeText(props.code);
-    const at = performance.now();
-    setCopied(at);
-    setTimeout(() => setCopied((c) => (c === at ? 0 : c)), 1500);
-  };
   return (
     <div {...rest} data-slot="snippet">
       <code>{props.code}</code>
-      <button
-        type="button"
-        data-slot="button"
-        data-variant="ghost"
-        data-size="sm"
-        onClick={copy}
-      >
-        {copied() ? words.copied : words.copy}
-      </button>
+      <CopyButton text={props.code} />
     </div>
   );
 }

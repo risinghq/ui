@@ -15,18 +15,13 @@ import "@risinghq/ui/theme/docs.css";
 import { contents } from "@risinghq/ui/contents";
 import { fitExamples } from "@risinghq/ui/theme/docs";
 import { startShell } from "@risinghq/ui/theme/shell";
-import {
-  Fragment,
-  useEffect,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { Fragment, useEffect, type CSSProperties, type ReactNode } from "react";
 
 import { Button } from "./button.tsx";
 import { SegmentedControl, type Choice } from "./choice.tsx";
 import type { CommandData } from "./command.tsx";
 import { Contents } from "./contents.tsx";
+import { CopyButton } from "./copy-button.tsx";
 import {
   ContextSelect,
   MotionToggle,
@@ -302,21 +297,6 @@ export function Demo({
       <h3>{title}</h3>
       {children}
     </section>
-  );
-}
-
-/** Copies `text` to the clipboard and says so for a moment. */
-export function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
-  return (
-    <Button variant="ghost" size="sm" onClick={copy}>
-      {copied ? "Copied" : "Copy"}
-    </Button>
   );
 }
 

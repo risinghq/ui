@@ -6,11 +6,13 @@ import { radioItems } from "@risinghq/ui/radio-items";
 import "@risinghq/ui/theme/chip-picker.css";
 import {
   useEffect,
+  useEffectEvent,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+
+import { useOwn } from "./own.ts";
 
 export type ChipPickerOption = {
   value: string;
@@ -44,18 +46,9 @@ export function ChipPicker({
   style,
 }: ChipPickerProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(defaultValue);
-  const chosen = value ?? own;
-  const onPick = (picked: string) => {
-    setOwn(picked);
-    onValueChange?.(picked);
-  };
-  const work = useRef({ onPick });
-
-  useEffect(() => {
-    work.current = { onPick };
-  });
-  useEffect(() => radioItems(root.current!, () => work.current), []);
+  const [chosen, onPick] = useOwn(value, defaultValue, onValueChange);
+  const latest = useEffectEvent(() => ({ onPick }));
+  useEffect(() => radioItems(root.current!, latest), []);
 
   return (
     <div

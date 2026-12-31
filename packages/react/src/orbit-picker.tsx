@@ -6,11 +6,13 @@ import { orbitPicker } from "@risinghq/ui/orbit-picker";
 import "@risinghq/ui/theme/orbit-picker.css";
 import {
   useEffect,
+  useEffectEvent,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+
+import { useFirst, useOwn } from "./own.ts";
 
 export type OrbitPickerOption = {
   value: string;
@@ -43,22 +45,17 @@ export function OrbitPicker({
   style,
 }: OrbitPickerProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(defaultValue ?? options[0]?.value);
-  const chosen = value ?? own;
+  const [chosen, onPick] = useOwn(
+    value,
+    defaultValue ?? options[0]?.value,
+    onValueChange,
+  );
   /** Where the middle was at the start. The script trades seats from there. */
-  const [first] = useState(() =>
+  const first = useFirst(() =>
     options.findIndex((option) => option.value === chosen),
   );
-  const onPick = (picked: string) => {
-    setOwn(picked);
-    onValueChange?.(picked);
-  };
-  const work = useRef({ onPick });
-
-  useEffect(() => {
-    work.current = { onPick };
-  });
-  useEffect(() => orbitPicker(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => ({ onPick }));
+  useEffect(() => orbitPicker(root.current!, latest), []);
 
   return (
     <div

@@ -12,7 +12,9 @@ import {
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/world-clock.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef } from "react";
+
+import { replace } from "./own.ts";
 
 export type ClockZone = {
   /** An IANA zone such as "America/Lima". */
@@ -20,6 +22,8 @@ export type ClockZone = {
   /** The zone's city by default. */
   label?: string;
 };
+
+type Tick = { now: number; language?: string };
 
 export type WorldClockProps = {
   zones: ClockZone[];
@@ -44,7 +48,7 @@ export function WorldClock({
   face = true,
 }: WorldClockProps) {
   const root = useRef<HTMLUListElement>(null);
-  const [tick, setTick] = useState<{ now: number; language?: string }>();
+  const [tick, setTick] = useReducer(replace<Tick | undefined>, undefined);
   useEffect(
     () =>
       onTick(seconds ? "second" : "minute", (now) =>

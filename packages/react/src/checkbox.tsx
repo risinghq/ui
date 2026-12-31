@@ -8,8 +8,8 @@ import type { Ticked } from "@risinghq/ui/held";
 import {
   useContext,
   useEffect,
+  useReducer,
   useRef,
-  useState,
   type ChangeEvent,
   type ComponentProps,
   type ReactNode,
@@ -44,7 +44,7 @@ function Tick({
 }: TickProps<Ticked> & { kind: "checkbox" | "switch" }) {
   const around = useContext(FieldContext);
   const box = useRef<HTMLInputElement>(null);
-  const [presses, setPresses] = useState(0);
+  const [presses, countPress] = useReducer((count: number) => count + 1, 0);
 
   // A label of its own names it, so the field's label must not.
   const field = children
@@ -60,7 +60,7 @@ function Tick({
   });
 
   function change(event: ChangeEvent<HTMLInputElement>) {
-    setPresses((count) => count + 1);
+    countPress();
     onChange?.(event);
     onCheckedChange?.(event.target.checked);
   }

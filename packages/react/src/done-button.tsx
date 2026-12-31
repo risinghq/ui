@@ -4,8 +4,9 @@
 import { doneButton, type DoneButtonControl } from "@risinghq/ui/done-button";
 
 import "@risinghq/ui/theme/done-button.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
+import { useOwn } from "./own.ts";
 import { useWords } from "./words.tsx";
 
 export type DoneButtonProps = {
@@ -40,20 +41,17 @@ export function DoneButton(props: DoneButtonProps) {
   } = props;
   const root = useRef<HTMLSpanElement>(null);
   const control = useRef<DoneButtonControl>(null);
-  const [own, setOwn] = useState(defaultDone);
-  const isDone = done ?? own;
-  const onChange = (next: boolean) => {
-    setOwn(next);
-    onDoneChange?.(next);
-  };
-  const work = useRef({ isDone, onChange, doneLabel, undoneLabel });
+  const [isDone, onChange] = useOwn(done, defaultDone, onDoneChange);
+  const latest = useEffectEvent(() => ({
+    isDone,
+    onChange,
+    doneLabel,
+    undoneLabel,
+  }));
 
+  useEffect(() => control.current?.update());
   useEffect(() => {
-    work.current = { isDone, onChange, doneLabel, undoneLabel };
-    control.current?.update();
-  });
-  useEffect(() => {
-    control.current = doneButton(root.current!, () => work.current);
+    control.current = doneButton(root.current!, latest);
     return () => control.current?.stop();
   }, []);
 

@@ -7,13 +7,16 @@ import "@risinghq/ui/theme/overlay.css";
 import { pressPopup, type PressPopup } from "@risinghq/ui/popup";
 import {
   useEffect,
+  useEffectEvent,
   useId,
+  useReducer,
   useRef,
-  useState,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
 } from "react";
+
+import { replace } from "./own.ts";
 
 export type PopoverProps = Omit<ComponentProps<"div">, "ref" | "title"> & {
   open?: boolean;
@@ -59,26 +62,22 @@ export function Popover({
   const isBare = variant === "bare";
   // The browser has opened or closed it already. Each report is a new object,
   // so the panel is matched again after an owner who refuses.
-  const [reported, setReported] = useState({ open: defaultOpen });
+  const [reported, setReported] = useReducer(replace<{ open: boolean }>, {
+    open: defaultOpen,
+  });
   const isOpen = open ?? reported.open;
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const popup = useRef<PressPopup>(null);
 
-  function report(next: boolean) {
+  const report = useEffectEvent((next: boolean) => {
     if (next === isOpen) return;
     setReported({ open: next });
     onOpenChange?.(next);
-  }
-  const latest = useRef(report);
+  });
 
   useEffect(() => {
-    latest.current = report;
-  });
-  useEffect(() => {
-    const running = pressPopup(button.current!, panel.current!, (next) =>
-      latest.current(next),
-    );
+    const running = pressPopup(button.current!, panel.current!, report);
     popup.current = running;
     return running.stop;
   }, []);

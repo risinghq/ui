@@ -5,7 +5,7 @@
 import { progressSlideButton } from "@risinghq/ui/progress-slide-button";
 
 import "@risinghq/ui/theme/progress-slide-button.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -53,11 +53,8 @@ export function ProgressSlideButton(props: ProgressSlideButtonProps) {
     failedLabel,
     indeterminate,
   };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => progressSlideButton(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => progressSlideButton(root.current!, latest), []);
 
   return (
     <span data-slot="progress-slide-button" className={className} ref={root}>

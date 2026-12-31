@@ -9,7 +9,9 @@ import {
 
 import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/tick-slider.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
+
+import { useFirst } from "./own.ts";
 
 export type TickSliderProps = {
   /** Names the slider, such as "Servings". */
@@ -48,17 +50,18 @@ export function TickSlider({
 }: TickSliderProps) {
   const root = useRef<HTMLSpanElement>(null);
   const handle = useRef<Handle>(undefined);
-  const options = useRef({ format, onValueChange, onValueCommit });
-  const [first] = useState(() =>
+  const latest = useEffectEvent(() => ({
+    format,
+    onValueChange,
+    onValueCommit,
+  }));
+  const first = useFirst(() =>
     nearestStep(value ?? defaultValue, { min, max, step }),
   );
-  const [text] = useState(() => format(first));
+  const text = useFirst(() => format(first));
 
   useEffect(() => {
-    options.current = { format, onValueChange, onValueCommit };
-  });
-  useEffect(() => {
-    handle.current = tickSlider(root.current!, () => options.current);
+    handle.current = tickSlider(root.current!, latest);
     return () => handle.current?.stop();
   }, []);
   useEffect(() => {

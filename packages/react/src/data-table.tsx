@@ -3,7 +3,7 @@
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/table.css";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useReducer, type ReactNode } from "react";
 
 import { Checkbox } from "./checkbox.tsx";
 import { Input } from "./field.tsx";
@@ -59,6 +59,56 @@ function compare(a: unknown, b: unknown): number {
   return String(a).localeCompare(String(b));
 }
 
+/** What the reader has asked of the table. */
+type View = {
+  query: string;
+  sort?: SortState;
+  page: number;
+  selected: ReadonlySet<string>;
+};
+
+type ViewAction =
+  | { does: "search"; query: string }
+  | { does: "sort"; key: string }
+  | { does: "turn"; page: number }
+  | { does: "select"; ids: string[]; isOn: boolean }
+  | { does: "clear" };
+
+const noRows: ReadonlySet<string> = new Set();
+
+function nextView(view: View, action: ViewAction): View {
+  switch (action.does) {
+    case "search":
+      return { ...view, query: action.query, page: 1 };
+    case "sort":
+      return { ...view, sort: nextSort(view.sort, action.key) };
+    case "turn":
+      return { ...view, page: action.page };
+    case "select":
+      return { ...view, selected: withRows(view.selected, action) };
+    case "clear":
+      return { ...view, selected: noRows };
+  }
+}
+
+/** A second press on the same column turns the order round. */
+function nextSort(sort: SortState | undefined, key: string): SortState {
+  const isTurned = sort?.key === key && sort.dir === "ascending";
+  return { key, dir: isTurned ? "descending" : "ascending" };
+}
+
+function withRows(
+  selected: ReadonlySet<string>,
+  { ids, isOn }: { ids: string[]; isOn: boolean },
+) {
+  const next = new Set(selected);
+  for (const id of ids) {
+    if (isOn) next.add(id);
+    else next.delete(id);
+  }
+  return next;
+}
+
 export function DataTable<Row>({
   rows,
   columns,
@@ -78,10 +128,12 @@ export function DataTable<Row>({
   variant,
 }: DataTableProps<Row>) {
   const words = useWords();
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortState | undefined>(defaultSort);
-  const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [{ query, sort, page, selected }, act] = useReducer(nextView, {
+    query: "",
+    sort: defaultSort,
+    page: 1,
+    selected: noRows,
+  });
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -105,26 +157,9 @@ export function DataTable<Row>({
   const allChecked =
     picked === 0 ? false : picked === visible.length ? true : "indeterminate";
 
-  function toggle(ids: string[], on: boolean) {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      for (const id of ids) {
-        if (on) next.add(id);
-        else next.delete(id);
-      }
-      return next;
-    });
-  }
-
-  function onSort(key: string) {
-    setSort((s) =>
-      s?.key === key
-        ? { key, dir: s.dir === "ascending" ? "descending" : "ascending" }
-        : { key, dir: "ascending" },
-    );
-  }
-
-  const clear = () => setSelected(new Set<string>());
+  const toggle = (ids: string[], isOn: boolean) =>
+    act({ does: "select", ids, isOn });
+  const clear = () => act({ does: "clear" });
 
   function opener(row: Row, content: ReactNode) {
     if (rowHref)
@@ -167,10 +202,7 @@ export function DataTable<Row>({
               placeholder={searchPlaceholder ?? words.search}
               aria-label={searchPlaceholder ?? words.searchIn(label)}
               value={query}
-              onValueChange={(value) => {
-                setQuery(value);
-                setPage(1);
-              }}
+              onValueChange={(typed) => act({ does: "search", query: typed })}
             />
           ) : null}
           {filters}
@@ -218,7 +250,7 @@ export function DataTable<Row>({
                     <button
                       type="button"
                       data-slot="table-sort"
-                      onClick={() => onSort(column.key)}
+                      onClick={() => act({ does: "sort", key: column.key })}
                     >
                       {column.header}
                     </button>
@@ -286,7 +318,7 @@ export function DataTable<Row>({
               label={words.pagesOf(label)}
               pageCount={pageCount}
               page={current}
-              onPageChange={setPage}
+              onPageChange={(next) => act({ does: "turn", page: next })}
             />
           </div>
         ) : null}

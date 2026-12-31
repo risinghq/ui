@@ -12,12 +12,15 @@ import {
 } from "@risinghq/ui/modal";
 import {
   useEffect,
+  useEffectEvent,
   useId,
+  useReducer,
   useRef,
-  useState,
   type ComponentProps,
   type ReactNode,
 } from "react";
+
+import { replace, useOwn } from "./own.ts";
 
 export type Variant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -42,17 +45,9 @@ function PresentWindow({
 }: PresentProps) {
   const root = useRef<HTMLDialogElement>(null);
   const present = useRef<PresentModal>(null);
-  const latest = useRef(behaviour);
-
+  const latest = useEffectEvent(() => behaviour);
   useEffect(() => {
-    latest.current = behaviour;
-  });
-  useEffect(() => {
-    const running = presentModal(
-      root.current!,
-      () => latest.current,
-      onPresent,
-    );
+    const running = presentModal(root.current!, latest, onPresent);
     present.current = running;
     return running.stop;
   }, [onPresent]);
@@ -62,7 +57,7 @@ function PresentWindow({
 }
 
 export function Window(props: WindowProps) {
-  const [isPresent, setPresent] = useState(false);
+  const [isPresent, setPresent] = useReducer(replace<boolean>, false);
   if (!props.isOpen && !isPresent) return null;
   return <PresentWindow {...props} onPresent={setPresent} />;
 }
@@ -111,13 +106,10 @@ export function Frame({
   ...rest
 }: FrameProps) {
   const id = useId();
-  const [own, setOwn] = useState(defaultOpen);
-  const isOpen = open ?? own;
+  const [isOpen, report] = useOwn(open, defaultOpen, onOpenChange);
 
   function change(next: boolean) {
-    if (next === isOpen) return;
-    setOwn(next);
-    onOpenChange?.(next);
+    if (next !== isOpen) report(next);
   }
 
   return (

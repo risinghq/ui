@@ -6,7 +6,7 @@ import { progressCancelButton } from "@risinghq/ui/progress-cancel-button";
 
 import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/progress-cancel-button.css";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -72,11 +72,8 @@ export function ProgressCancelButton(props: ProgressCancelButtonProps) {
     onError,
     indeterminate,
   };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => progressCancelButton(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => progressCancelButton(root.current!, latest), []);
 
   return (
     <span data-slot="progress-cancel-button" className={className} ref={root}>

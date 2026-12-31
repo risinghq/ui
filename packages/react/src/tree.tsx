@@ -11,7 +11,12 @@ import {
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/tree.css";
-import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useMemo,
+  useReducer,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
 import { Check, Chevron, Minus } from "./icons.tsx";
 
@@ -101,8 +106,13 @@ function Items({
   ));
 }
 
+const addChildren = (loaded: Loaded, added: Loaded): Loaded => ({
+  ...loaded,
+  ...added,
+});
+
 export function Tree({ items, label, load, checkable, ...rest }: TreeProps) {
-  const [loaded, setLoaded] = useState<Loaded>({});
+  const [loaded, addLoaded] = useReducer(addChildren, {});
   const shown = useMemo(() => withLoaded(items, loaded), [items, loaded]);
 
   return (
@@ -114,8 +124,7 @@ export function Tree({ items, label, load, checkable, ...rest }: TreeProps) {
       loadChildren={
         load &&
         (async (value, details) => {
-          const children = await load(value, details);
-          setLoaded((before) => ({ ...before, [value]: children }));
+          addLoaded({ [value]: await load(value, details) });
         })
       }
     >

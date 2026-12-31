@@ -7,8 +7,9 @@ import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/code.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/table.css";
-import { useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 
+import { CopyButton } from "./copy-button.tsx";
 import { Icon, type IconNode } from "./icon.tsx";
 import { useWords } from "./words.tsx";
 
@@ -156,32 +157,10 @@ export type SnippetProps = ComponentProps<"div"> & { code: string };
 
 /** A shell command with a button that copies it. */
 export function Snippet({ code, ...rest }: SnippetProps) {
-  const words = useWords();
-  const [copied, setCopied] = useState(false);
-  // The time of the last copy; a reset only clears the copy that scheduled it,
-  // so a second click keeps the label for its own full interval.
-  const last = useRef(0);
-  const copy = async () => {
-    await navigator.clipboard.writeText(code);
-    const at = performance.now();
-    last.current = at;
-    setCopied(true);
-    setTimeout(() => {
-      if (last.current === at) setCopied(false);
-    }, 1500);
-  };
   return (
     <div {...rest} data-slot="snippet">
       <code>{code}</code>
-      <button
-        type="button"
-        data-slot="button"
-        data-variant="ghost"
-        data-size="sm"
-        onClick={copy}
-      >
-        {copied ? words.copied : words.copy}
-      </button>
+      <CopyButton text={code} />
     </div>
   );
 }

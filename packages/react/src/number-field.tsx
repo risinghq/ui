@@ -14,9 +14,10 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/input.css";
 import "@risinghq/ui/theme/number-field.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import { FormField, Input, type FrameProps } from "./field.tsx";
+import { useFirst, useOwn } from "./own.ts";
 import { useWords } from "./words.tsx";
 
 export type NumberFieldProps = FrameProps &
@@ -59,44 +60,30 @@ export function NumberField({
 }: NumberFieldProps) {
   const words = useWords();
   const input = useRef<HTMLInputElement>(null);
-  const [first] = useState(value ?? defaultValue);
-  const [firstText] = useState(() => writeNumber(first, format));
-  const [own, setOwn] = useState(first);
-  const now = value === undefined ? own : value;
+  const first = useFirst(() => value ?? defaultValue);
+  const firstText = useFirst(() => writeNumber(first, format));
+  const [now, change, keep] = useOwn(value, first, onValueChange);
 
-  function change(next: number | null) {
-    setOwn(next);
-    onValueChange?.(next);
-  }
-
-  const latest = useRef({
+  const latest = useEffectEvent(() => ({
     now,
     rules: { min, max, step, format },
     change,
     onValueCommit,
-  });
-  useEffect(() => {
-    latest.current = {
-      now,
-      rules: { min, max, step, format },
-      change,
-      onValueCommit,
-    };
-    showNumber(input.current!, now, format);
-  });
+  }));
+  useEffect(() => showNumber(input.current!, now, format));
   useEffect(
     () =>
       watchNumber(input.current!, {
-        value: () => latest.current.now,
-        rules: () => latest.current.rules,
-        onChange: (next) => latest.current.change(next),
-        onCommit: (next) => latest.current.onValueCommit?.(next),
+        value: () => latest().now,
+        rules: () => latest().rules,
+        onChange: (next) => latest().change(next),
+        onCommit: (next) => latest().onValueCommit?.(next),
       }),
     [],
   );
   useEffect(
-    () => onForm(input.current!, ["reset"], () => setOwn(first)),
-    [first],
+    () => onForm(input.current!, ["reset"], () => keep(first)),
+    [first, keep],
   );
 
   // The form gets the plain number from the hidden input, so the text the

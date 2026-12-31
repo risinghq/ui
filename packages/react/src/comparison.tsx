@@ -5,10 +5,11 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/comparison.css";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useReducer, type ComponentProps, type ReactNode } from "react";
 
 import { Close } from "./icons.tsx";
 import { SectionHeader } from "./layout.tsx";
+import { replace } from "./own.ts";
 import { Select } from "./select.tsx";
 import { Tooltip } from "./tooltip.tsx";
 import { useWords } from "./words.tsx";
@@ -90,7 +91,7 @@ export function Comparison(props: ComparisonProps) {
     excluded = words.notIncluded,
     ...rest
   } = props;
-  const [picked, setPicked] = useState(0);
+  const [picked, setPicked] = useReducer(replace<number>, 0);
   const shown = (i: number) => (i === picked ? "" : undefined);
   return (
     <section {...rest} data-slot="comparison" className={className}>

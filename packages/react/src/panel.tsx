@@ -1,8 +1,10 @@
 // The panel that an accordion's item and a collapsible open and close.
 
 import { createPanel, type Panel } from "@risinghq/ui/panel";
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useEffectEvent, useRef, type ComponentProps } from "react";
 import { flushSync } from "react-dom";
+
+import { useFirst } from "./own.ts";
 
 export type ClosingPanelProps = Omit<
   ComponentProps<"div">,
@@ -24,15 +26,12 @@ export function ClosingPanel({
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<Panel>(null);
 
-  const latest = useRef({ isOpen, onFind });
-  useEffect(() => {
-    latest.current = { isOpen, onFind };
-  });
+  const latest = useEffectEvent(() => ({ isOpen, onFind }));
   useEffect(() => {
     const running = createPanel(root.current!, size, () => {
-      flushSync(() => latest.current.onFind());
+      flushSync(() => latest().onFind());
       // The browser is showing it, also to an owner who refused.
-      if (!latest.current.isOpen) queueMicrotask(running.close);
+      if (!latest().isOpen) queueMicrotask(running.close);
     });
     panel.current = running;
     return running.stop;
@@ -47,6 +46,6 @@ export function ClosingPanel({
   }, [isOpen]);
 
   // From the first state on, the attribute belongs to the panel.
-  const [isClosed] = useState(!isOpen);
+  const isClosed = useFirst(() => !isOpen);
   return <div {...rest} hidden={isClosed} ref={root} />;
 }

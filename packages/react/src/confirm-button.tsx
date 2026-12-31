@@ -5,9 +5,10 @@
 import { confirmButton } from "@risinghq/ui/confirm-button";
 
 import "@risinghq/ui/theme/confirm-button.css";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 
 import { Chevron } from "./icons.tsx";
+import { useOwn } from "./own.ts";
 import { useWords } from "./words.tsx";
 
 export type ConfirmOption = {
@@ -66,8 +67,8 @@ export function ConfirmButton(props: ConfirmButtonProps) {
     className,
   } = props;
   const root = useRef<HTMLSpanElement>(null);
-  const [picked, setPicked] = useState(defaultValue);
-  const chosen = value ?? picked ?? options[0]?.value ?? "";
+  const [picked, choose] = useOwn(value, defaultValue, onValueChange);
+  const chosen = picked ?? options[0]?.value ?? "";
   const hasList = options.length > 1;
 
   const now = {
@@ -77,16 +78,8 @@ export function ConfirmButton(props: ConfirmButtonProps) {
     doneLabel,
     failedLabel,
   };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => confirmButton(root.current!, () => work.current), []);
-
-  function choose(next: string) {
-    setPicked(next);
-    onValueChange?.(next);
-  }
+  const latest = useEffectEvent(() => now);
+  useEffect(() => confirmButton(root.current!, latest), []);
 
   return (
     <span
