@@ -319,6 +319,7 @@
 
         & > :is([data-line], [data-slot="table-select"]) {
           display: block;
+          justify-items: normal;
           order: 1;
         }
 
@@ -343,6 +344,14 @@
           text-align: start;
           text-overflow: ellipsis;
           white-space: nowrap;
+
+          /* A button is a box, so it has to cut its own text. */
+          & > [data-slot="table-row-action"] {
+            display: block;
+            max-inline-size: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
         }
       }
 
