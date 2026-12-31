@@ -29,11 +29,35 @@
   }
 
   [data-slot="ink-bar"] {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex: none;
     gap: var(--space-1);
     padding: var(--space-1);
     border-bottom: 1px solid var(--border);
+    anchor-scope: --ink-tool;
+  }
+
+  /* The mark under the tool in hand is one box, tied to it by an anchor, so it
+     slides from the last tool to the next. */
+  @supports (anchor-scope: --ink-tool) {
+    [data-slot="ink-bar"]:has([aria-pressed="true"])::before {
+      content: "";
+      position: absolute;
+      position-anchor: --ink-tool;
+      inset: anchor(inside);
+      z-index: -1;
+      border-radius: var(--radius-inner);
+      background: var(--surface-active);
+      transition: inset var(--duration-slow) var(--ease-out);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="ink-bar"]::before {
+      transition: none;
+    }
   }
 
   [data-slot="ink-bar"] [data-action="undo"] {
@@ -54,9 +78,26 @@
     cursor: pointer;
   }
 
-  [data-slot="ink-tool"]:hover,
-  [data-slot="ink-action"]:hover {
-    background: var(--surface-hover);
+  /* Half of the button, with a line as heavy as the text beside it. */
+  [data-slot="ink-tool"] svg,
+  [data-slot="ink-action"] svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    stroke-width: 1.2;
+    transition: scale var(--duration-slow) var(--ease-out);
+  }
+
+  [data-slot="ink-tool"]:active svg,
+  [data-slot="ink-action"]:not([aria-disabled="true"]):active svg {
+    scale: 0.88;
+    transition-duration: var(--duration-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="ink-tool"]:not([aria-pressed="true"]):hover,
+    [data-slot="ink-action"]:not([aria-disabled="true"]):hover {
+      background: var(--surface-hover);
+    }
   }
 
   [data-slot="ink-tool"]:focus-visible,
@@ -67,7 +108,11 @@
   }
 
   [data-slot="ink-tool"][aria-pressed="true"] {
-    background: var(--surface-active);
+    anchor-name: --ink-tool;
+
+    @supports not (anchor-scope: --ink-tool) {
+      background: var(--surface-active);
+    }
   }
 
   [data-slot="ink-tool"][data-tool="ink"] {

@@ -47,54 +47,35 @@ export function getScheme(): Scheme {
   return set === "light" || set === "dark" ? set : deviceScheme();
 }
 
-type Point = { x: number; y: number };
-
 const deviceScheme = (): Scheme =>
   matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
-/** Sets the scheme. Given the point the reader clicked, the new scheme
- * spreads from it in a view transition; motion.css draws the circle. */
-export function setScheme(scheme: Scheme, from?: Point) {
-  spread(() => {
+export function setScheme(scheme: Scheme) {
+  atOnce(() => {
     root().dataset.scheme = scheme;
-    save("scheme", scheme);
-  }, from);
+  });
+  save("scheme", scheme);
 }
 
 /** Switches to the other scheme. When that is the device's own, the saved
  * choice goes, so the page follows the device again. */
-export function toggleScheme(from?: Point) {
+export function toggleScheme() {
   const next = getScheme() === "dark" ? "light" : "dark";
-  if (next !== deviceScheme()) return setScheme(next, from);
-  spread(() => {
+  if (next !== deviceScheme()) return setScheme(next);
+  atOnce(() => {
     delete root().dataset.scheme;
-    forget("scheme");
-  }, from);
-}
-
-function spread(apply: () => void, from?: Point) {
-  const still =
-    root().dataset.motion === "off" ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!from || still || !document.startViewTransition) return apply();
-  const r = root();
-  const radius = Math.hypot(
-    Math.max(from.x, innerWidth - from.x),
-    Math.max(from.y, innerHeight - from.y),
-  );
-  r.style.setProperty("--scheme-x", `${from.x}px`);
-  r.style.setProperty("--scheme-y", `${from.y}px`);
-  r.style.setProperty("--scheme-r", `${radius}px`);
-  r.dataset.schemeSwitch = "";
-  document.startViewTransition(apply).finished.finally(() => {
-    delete r.dataset.schemeSwitch;
   });
+  forget("scheme");
 }
 
-/** The centre of an element, for setScheme's origin. */
-export function centreOf(el: Element) {
-  const box = el.getBoundingClientRect();
-  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+/** Changes every colour in one frame. Otherwise each control with a transition
+ * fades at its own pace, and the page flickers. */
+function atOnce(apply: () => void) {
+  root().dataset.schemeSwitch = "";
+  apply();
+  // Reading a size settles every style while scheme.css holds the page still.
+  void root().offsetHeight;
+  delete root().dataset.schemeSwitch;
 }
 
 export function getContext(): Context {

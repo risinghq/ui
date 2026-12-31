@@ -1,6 +1,5 @@
 /* Light and dark, and the page's own transitions: a scheme set on any element,
-   the look of a ground, and the circle setScheme in prefs.ts draws as the
-   reader switches. */
+   the look of a ground, and the stillness of the page as the scheme changes. */
 @layer theme, ui-sdk, rising-tokens, rising-brand, base, rising-base, rising-sdk, rising-layout, rising-components, components, utilities;
 
 /* A scheme set on an element flips its subtree, and on <html> it is the scheme
@@ -29,24 +28,15 @@
       animation-duration: var(--duration-slow);
       animation-timing-function: var(--ease-out);
     }
-
-    /* setScheme draws the new scheme as a circle growing from the control
-       the reader pressed, over the old one held still. */
-    :root[data-scheme-switch]::view-transition-old(root) {
-      animation: none;
-    }
-
-    :root[data-scheme-switch]::view-transition-new(root) {
-      animation: rising-scheme 500ms var(--ease-in-out);
-    }
   }
 
-  @keyframes rising-scheme {
-    from {
-      clip-path: circle(0 at var(--scheme-x) var(--scheme-y));
-    }
-    to {
-      clip-path: circle(var(--scheme-r) at var(--scheme-x) var(--scheme-y));
+  /* prefs.ts sets this while the scheme changes. Only the icon of the switch
+     moves. */
+  :root[data-scheme-switch] {
+    & :not([data-scheme-toggle] path),
+    & ::before,
+    & ::after {
+      transition: none !important;
     }
   }
 
