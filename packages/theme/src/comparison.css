@@ -125,11 +125,18 @@
      replaces the label column's header. */
   @media (width < 48rem) {
     [data-slot="comparison-table"] {
-      table-layout: fixed;
-
       & td:not([data-shown]),
       & thead th:not(:first-child) {
         display: none;
+      }
+
+      /* The one header cell left does not reach the plan's column. */
+      & thead th {
+        border-block-end: 0;
+      }
+
+      & thead {
+        border-block-end: var(--edge-width) solid var(--border);
       }
 
       & tbody td {
