@@ -111,10 +111,18 @@
       }
     }
 
+    /* Cells keep to one line; a message for the whole table wraps, and the
+       table is already its box. */
     & [data-slot="table-empty"] {
       padding-block: var(--space-12);
       color: var(--fg-muted);
       text-align: center;
+      white-space: normal;
+
+      & > [data-slot="empty"] {
+        padding: 0;
+        border: 0;
+      }
     }
 
     /* A cell whose text is on its way: a bar as tall as the line. */
