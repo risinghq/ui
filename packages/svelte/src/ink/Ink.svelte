@@ -55,7 +55,7 @@
         data-action={action}
         aria-label={name(action)}
         title={name(action)}><Icon {path}></Icon></button
-      >{/each}
+      >{/each}{@render draw(props.actions)}
   </div>
   <div data-slot="ink-view">
     {#if print()}<div data-slot="ink-print">

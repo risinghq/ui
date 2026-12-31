@@ -36,6 +36,8 @@ export type InkProps = {
   labels?: Partial<InkLabels>;
   /** Lets the sheet's keys work from anywhere on the page, for its main sheet. */
   pageKeys?: boolean;
+  /** The caller's own buttons, after the sheet's. Give each `data-slot="ink-action"`. */
+  actions?: JSX.Element;
   /** Printed on the paper: ink goes over it, and nothing moves or erases it. */
   children?: JSX.Element;
   class?: string;
@@ -110,6 +112,7 @@ export function Ink(props: InkProps): JSX.Element {
             </button>
           )}
         </For>
+        {props.actions}
       </div>
       <div data-slot="ink-view">
         <Show when={print()}>
