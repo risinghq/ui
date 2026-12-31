@@ -9,8 +9,15 @@ import Sheet from "../../src/solid/demos/data-table/sheet.tsx";
 A data table sorts by a column header, filters with `search`, and pages with
 `pageSize`. `selectable` adds a checkbox to each row, and `actions` renders the
 buttons for the selected rows. `filters` puts controls such as selects beside
-the search; the caller narrows `rows` itself. `stack` turns each row into label
-and value pairs when the table is under 40rem wide.
+the search; the caller narrows `rows` itself.
+
+## On a phone
+
+`stack` folds each row when the table is under 40rem wide. By default a row
+becomes label and value pairs, one line per column, which suits a few rows of
+many figures. For a list people scan, give each column that matters a `line` of
+1 or 2: the row then takes two lines without labels, and columns with no `line`
+do not show. Give the first column one, since its cell opens the row.
 
 <Live name="data-table/basic">
   <Basic client:load />

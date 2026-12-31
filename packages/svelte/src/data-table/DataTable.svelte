@@ -163,6 +163,7 @@
                     row,
                   )}{:else}{String(row[column.key])}{/if}{/snippet}<td
                 data-align={column.align}
+                data-line={partProps.stack ? column.line : undefined}
                 data-label={partProps.stack && typeof column.header === "string"
                   ? column.header
                   : undefined}

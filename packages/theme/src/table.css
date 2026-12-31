@@ -293,6 +293,56 @@
         grid-template-columns: 1fr;
       }
 
+      /* Cells with a line make a row of two, without labels. The last cell
+         from the start takes the space left and cuts its text, so a long name
+         never pushes the amount beside it to another line. */
+      & tr:has(> [data-line]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-1) var(--space-2);
+        padding: var(--space-3) var(--space-4);
+
+        &::before {
+          content: "";
+          order: 2;
+          flex-basis: 100%;
+        }
+
+        & > :is(th, td) {
+          display: none;
+          padding: 0;
+        }
+
+        & > :is([data-line], [data-slot="table-select"]) {
+          display: block;
+          order: 1;
+        }
+
+        & > [data-line]::before {
+          content: none;
+        }
+
+        & > [data-line="2"] {
+          order: 3;
+          color: var(--fg-muted);
+        }
+
+        & > [data-align="end"] {
+          margin-inline-start: auto;
+        }
+
+        & > :nth-last-child(1 of [data-line="1"]:not([data-align])),
+        & > :nth-last-child(1 of [data-line="2"]:not([data-align])) {
+          flex: 1 1 0;
+          min-inline-size: 0;
+          overflow: hidden;
+          text-align: start;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+
       /* A cell of several pieces keeps them all under its value. */
       & [data-label] > * {
         grid-column: 2;
