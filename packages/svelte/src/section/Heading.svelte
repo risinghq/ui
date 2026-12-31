@@ -1,5 +1,6 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/section.tsx. Change that file and run `bun run svelte`. -->
 <script lang="ts">
+  import { draw } from "../Draw.svelte";
   import { omit } from "../part.ts";
   import { sizes, type HeadingProps } from "./shared.ts";
 
@@ -16,4 +17,5 @@
   {...omit(rest, "children")}
   data-slot="heading"
   data-size={props.size ?? sizes[props.level ?? 2]}
-></svelte:element>
+  >{@render draw(rest.children)}</svelte:element
+>
