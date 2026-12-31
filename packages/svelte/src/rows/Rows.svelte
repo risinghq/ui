@@ -3,7 +3,7 @@
   import { itemsOf } from "@risinghq/ui/match";
 
   import { draw } from "../Draw.svelte";
-  import { ref } from "../part.ts";
+  import { ref, rowKey } from "../part.ts";
   import Entry from "./Entry.svelte";
   import type { RowsProps } from "./shared.ts";
 
@@ -27,7 +27,7 @@
   hidden={isEmpty()}
   {@attach ref((el) => props.listRef(el))}
 >
-  {#each props.entries as entry (entry)}<Entry
+  {#each props.entries as entry, place (rowKey(entry, place))}<Entry
       {entry}
       picked={props.picked}
       isApple={props.isApple}

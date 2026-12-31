@@ -53,6 +53,7 @@ import { Code } from "./code.ts";
 import {
   bare,
   canBeBoolean,
+  canBePrimitive,
   hasMarkup,
   isDomProp,
   isFn,
@@ -78,6 +79,9 @@ const BOOLEAN =
 /** Attributes Svelte writes under another name. Its `selected` on an option is
  * the attribute, which Solid calls `defaultSelected`. */
 const RENAMED: Record<string, string> = { defaultSelected: "selected" };
+
+/** Names a row's place where its part does not. */
+const PLACE = "place";
 
 const isNothing = (node: Expression) =>
   /^(null|undefined|false|true)$/.test(
@@ -461,11 +465,17 @@ export class Markup extends Code {
   }
 
   private each(list: string, fn: Fn, key: string, fallback = ""): string {
-    const [item, index] = fn.parameters;
+    const [item] = fn.parameters;
     const name = item ? this.parameter(item, false) : "_";
-    const count = index ? `, ${this.parameter(index, false)}` : "";
+    const index = this.indexOf(fn, key.includes(PLACE) ? PLACE : "");
+    const count = index && `, ${index}`;
     const body = this.block(() => this.body(fn.body));
     return `{#each ${list} as ${name}${count}${key}}${body}${fallback}{/each}`;
+  }
+
+  private indexOf(fn: Fn, otherwise: string): string {
+    const [, index] = fn.parameters;
+    return index ? this.parameter(index, false) : otherwise;
   }
 
   private for(
@@ -490,7 +500,9 @@ export class Markup extends Code {
 
   /** Rows follow the `value` that names their item. A list written in the markup
    * is made anew when what it reads changes, so its objects do not last. An
-   * object without one is followed itself, as Solid does. */
+   * object without one is followed itself, as Solid does. An item that can also
+   * be text or `true` may be in the list twice, and Svelte refuses a key it has
+   * seen, so its place is part of its key. */
   private key(fn: Fn, keyed: Expression | undefined): string {
     const [item] = fn.parameters;
     if (!item || !isIdentifier(item.name)) return "";
@@ -503,6 +515,8 @@ export class Markup extends Code {
     if (keyed) return "";
     const type = typeOf(item.name, this.source);
     if (isPrimitive(type)) return "";
+    if (canBePrimitive(type))
+      return ` (${this.runtime("rowKey")}(${name}, ${this.indexOf(fn, PLACE)}))`;
     return this.namedByValue(type) ? ` (${name}.value)` : ` (${name})`;
   }
 

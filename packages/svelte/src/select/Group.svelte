@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { OptionGroup } from "@risinghq/ui/options";
 
+  import { rowKey } from "../part.ts";
   import Choice from "./Choice.svelte";
 
   import "@risinghq/ui/theme/part.css";
@@ -13,7 +14,7 @@
 </script>
 
 <optgroup label={props.group.label}
-  >{#each props.group.items as option (option)}<Choice
+  >{#each props.group.items as option, place (rowKey(option, place))}<Choice
       {option}
       first={props.first}
     ></Choice>{/each}</optgroup

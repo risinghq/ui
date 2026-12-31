@@ -373,6 +373,14 @@
       width: 100%;
       height: auto;
     }
+
+    /* A child that draws its own edge, such as a phone. */
+    &:has(> [data-bare]) {
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
   }
 
   /* Two children in a row that stack when the row is narrower than

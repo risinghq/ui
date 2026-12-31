@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { ListGroup } from "@risinghq/ui/match";
 
+  import { rowKey } from "../part.ts";
   import Entry from "./Entry.svelte";
   import type { Look } from "./shared.ts";
 
@@ -14,7 +15,7 @@
 <div role="group" data-slot="row-group" aria-label={props.group.label}>
   {#if props.group.label}<div data-slot="row-group-label" aria-hidden="true">
       {props.group.label}
-    </div>{/if}{#each props.group.items as entry (entry)}<Entry
+    </div>{/if}{#each props.group.items as entry, place (rowKey(entry, place))}<Entry
       {entry}
       picked={props.picked}
       isApple={props.isApple}

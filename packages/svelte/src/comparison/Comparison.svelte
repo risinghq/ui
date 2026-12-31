@@ -6,7 +6,7 @@ Plans in columns and features in rows, grouped under headings.
   import { draw } from "../Draw.svelte";
   import { Close } from "../icons.ts";
   import { SectionHeader } from "../layout.ts";
-  import { omit, createSignal } from "../part.ts";
+  import { omit, createSignal, rowKey } from "../part.ts";
   import { Select } from "../select.ts";
   import { Tooltip } from "../tooltip.ts";
   import { useWords } from "../words.ts";
@@ -87,7 +87,7 @@ Plans in columns and features in rows, grouped under headings.
                   >{:else}{@render draw(row.label)}{/if}{#if row.tag}<span
                     data-slot="badge">{@render draw(row.tag)}</span
                   >{/if}</th
-              >{#each cellsOf(row, props.plans.length) as value, i (value)}<td
+              >{#each cellsOf(row, props.plans.length) as value, i (rowKey(value, i))}<td
                   data-shown={shown(i)}>{@render cell(value)}</td
                 >{/each}</tr
             >{/each}</tbody
