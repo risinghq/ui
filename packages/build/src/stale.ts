@@ -17,6 +17,11 @@ const SLOT = /data-slot[~|^$*]?["']?\s*[=:]\s*\{?\s*["']?([a-z][\w-]*)/g;
 const QUOTED = /["'`]([a-z][\w-]*)["'`]/g;
 const KIT_CLASS = /(?<![\w-])ui-[a-z][\w-]*/g;
 const CLASS_RULE = /\.([a-z][\w-]*)/g;
+/**
+ * A rule for the class alone. `.section > h2` or `.masthead .page` only adds to
+ * what the kit gave the class, so it does not show that the project styles it.
+ */
+const OWN_RULE = /(?:^|[{},])\s*\.([a-z][\w-]*)\s*(?=[,{])/gm;
 /** A word a script holds on its own, except as the value of another attribute. */
 const LONE_WORD = /(?<![=:]\s*)["'`]([a-z][\w-]*)["'`]/g;
 /** `class:open` in Svelte, or a key of an object given to `class`. */
@@ -60,7 +65,9 @@ export function findStale(
 ): Stale[] {
   const kit = readKit(kitRoot);
   const sources = files.map((file) => readSource(root, file));
-  const styled = namesIn(sources.flatMap(({ rules }) => rules));
+  const styled = new Set(
+    sources.flatMap(({ rules }) => found(OWN_RULE, rules.join("\n"))),
+  );
   const worn = classesWorn(sources.map(({ markup }) => markup.join("\n")));
   const tokens = new Set(sources.flatMap(({ text }) => found(TOKEN_SET, text)));
 
@@ -81,7 +88,9 @@ export function findStale(
         if (!kit.classes.has(name)) say(`class ${name} is not in the kit`);
       for (const name of classesIn(markup[index] ?? ""))
         if (kit.classes.has(`ui-${name}`) && !styled.has(name))
-          say(`class ${name} has no rule here; the kit calls it ui-${name}`);
+          say(
+            `class ${name} has no rule of its own here; the kit calls it ui-${name}`,
+          );
 
       const reaching = isScoped(file) ? found(GLOBAL, rule).join(" ") : rule;
       for (const name of namesIn([reaching]))

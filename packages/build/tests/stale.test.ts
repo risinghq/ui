@@ -36,7 +36,7 @@ it("names each import, slot, class and token the kit no longer has", async () =>
   expect(lines).toEqual([
     "src/App.tsx:1 @risinghq/ui/solid/overlay is not in the kit",
     'src/App.tsx:2 data-slot "native-select" is not in the kit',
-    "src/App.tsx:3 class visually-hidden has no rule here; the kit calls it ui-visually-hidden",
+    "src/App.tsx:3 class visually-hidden has no rule of its own here; the kit calls it ui-visually-hidden",
     "src/App.tsx:4 class ui-gone is not in the kit",
     "src/Page.svelte:3 --available-width is not set by the kit or the project",
     "FAIL 5 stale names",
@@ -54,6 +54,31 @@ it("names a rule that aims at a class the kit has renamed", async () => {
   expect(lines).toEqual([
     "src/Note.module.css:2 rule .lead matches nothing here; the kit calls it ui-lead",
     "src/app.css:1 rule .site matches nothing here; the kit calls it ui-site",
+    "FAIL 2 stale names",
+  ]);
+});
+
+it("names a class the project only adds to", async () => {
+  const { lines } = await staleIn({
+    "src/App.tsx": [
+      `<main class="page">`,
+      `<section class="section" />`,
+      `<p class="lead" />`,
+      `</main>`,
+    ].join("\n"),
+    "src/app.css": [
+      ".shell .page { margin: 0; }",
+      ":where(.section, .block) > p { margin: 0; }",
+      ".intro,",
+      ".lead {",
+      "  margin: 0;",
+      "}",
+    ].join("\n"),
+  });
+
+  expect(lines).toEqual([
+    "src/App.tsx:1 class page has no rule of its own here; the kit calls it ui-page",
+    "src/App.tsx:2 class section has no rule of its own here; the kit calls it ui-section",
     "FAIL 2 stale names",
   ]);
 });
