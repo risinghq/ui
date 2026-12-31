@@ -206,7 +206,7 @@
     }
 
     /* A tree's rows keep the SDK's padding, which indents each level. */
-    & a:not([data-slot="tree-label"]) {
+    & a:where(:not(.ui-app-logo)):not([data-slot="tree-label"]) {
       padding: var(--space-1) var(--space-2);
     }
 
@@ -214,7 +214,7 @@
       max-width: none;
     }
 
-    & :is(a, [data-slot="tree-label"]) {
+    & :is(a:where(:not(.ui-app-logo)), [data-slot="tree-label"]) {
       display: flex;
       align-items: center;
       gap: var(--space-2);
