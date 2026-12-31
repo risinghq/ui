@@ -47,6 +47,8 @@ export type DataTableProps<Row> = {
    * box alone, for rows that come already searched. */
   search?: true | ((row: Row, query: string) => boolean);
   searchPlaceholder?: string;
+  /** Links or tabs to the lists a reader goes back to, before the search. */
+  views?: ReactNode;
   /** Controls beside the search that narrow the rows, such as selects. The
    * caller filters `rows` itself. */
   filters?: ReactNode;
@@ -74,8 +76,9 @@ export type DataTableProps<Row> = {
   onRowOpen?: (row: Row) => void;
   /** Shown in place of rows when none match. */
   empty?: (query: string) => ReactNode;
-  /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
-  variant?: "sheet";
+  /** `sheet` renders a dense spreadsheet grid with a pinned first column.
+   * `flush` has no box: rows run to the edges of a page that is the list. */
+  variant?: "sheet" | "flush";
 };
 
 type Pick = { ids: string[]; isPicked: boolean } | "clear";
@@ -94,6 +97,7 @@ export function DataTable<Row>({
   label,
   search,
   searchPlaceholder,
+  views,
   filters,
   stack,
   defaultSort,
@@ -185,9 +189,10 @@ export function DataTable<Row>({
   }
 
   return (
-    <div data-slot="data-table">
-      {search || filters || actions ? (
+    <div data-slot="data-table" data-variant={variant}>
+      {views || search || filters || actions ? (
         <div className="ui-toolbar">
+          {views}
           {search ? (
             <Input
               type="search"

@@ -137,10 +137,14 @@ export class Code {
   /** A name no other snippet or variable of the file has. */
   fresh(wish: string): string {
     const text = this.source.file.text;
+    const isDeclared = (name: string) =>
+      new RegExp(
+        `(const|let|function|as) [{[]?\\s*(\\w+,\\s*)*${name}\\b`,
+      ).test(text);
+
     let name = wish;
-    for (let n = 2; this.taken.has(name); n += 1) name = `${wish}${n}`;
-    while (new RegExp(`(const|let|function|as) \\{?\\s*${name}\\b`).test(text))
-      name = `${name}View`;
+    for (let n = 2; this.taken.has(name) || isDeclared(name); n += 1)
+      name = `${wish}${n}`;
     this.taken.add(name);
     return name;
   }

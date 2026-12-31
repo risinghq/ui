@@ -36,6 +36,78 @@
     font-size: 0.5625rem;
   }
 
+  /* The head of a record. */
+  [data-slot="avatar"][data-size="lg"] {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1rem;
+  }
+
+  /* Each name keeps one tint, so a person is found by colour in a long list. */
+  [data-slot="avatar"][data-tint] {
+    --_hue: 25;
+    border-radius: var(--avatar-radius, 50%);
+    background: light-dark(
+      oklch(0.92 0.05 var(--_hue)),
+      oklch(0.34 0.06 var(--_hue))
+    );
+    color: light-dark(
+      oklch(0.42 0.1 var(--_hue)),
+      oklch(0.88 0.07 var(--_hue))
+    );
+
+    &[data-shape="square"] {
+      border-radius: 22%;
+    }
+
+    &[data-tint="1"] {
+      --_hue: 55;
+    }
+
+    &[data-tint="2"] {
+      --_hue: 90;
+    }
+
+    &[data-tint="3"] {
+      --_hue: 140;
+    }
+
+    &[data-tint="4"] {
+      --_hue: 185;
+    }
+
+    &[data-tint="5"] {
+      --_hue: 235;
+    }
+
+    &[data-tint="6"] {
+      --_hue: 290;
+    }
+
+    &[data-tint="7"] {
+      --_hue: 345;
+    }
+  }
+
+  [data-slot="person"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-inline-size: 100%;
+    vertical-align: middle;
+
+    & > [aria-hidden] {
+      display: flex;
+    }
+  }
+
+  [data-slot="person-name"] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* Over the initials, where both are in the page. */
   [data-slot="avatar-image"] {
     position: absolute;

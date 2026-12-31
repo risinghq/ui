@@ -28,6 +28,8 @@ export type DataTableProps<Row> = {
    * box alone, for rows that come already searched. */
   search?: true | ((row: Row, query: string) => boolean);
   searchPlaceholder?: string;
+  /** Links or tabs to the lists a reader goes back to, before the search. */
+  views?: Content;
   /** Controls beside the search that narrow the rows, such as selects. The
    * caller filters `rows` itself. */
   filters?: Content;
@@ -55,6 +57,7 @@ export type DataTableProps<Row> = {
   onRowOpen?: (row: Row) => void;
   /** Shown in place of rows when none match. */
   empty?: Snippet<[query: string]>;
-  /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
-  variant?: "sheet";
+  /** `sheet` renders a dense spreadsheet grid with a pinned first column.
+   * `flush` has no box: rows run to the edges of a page that is the list. */
+  variant?: "sheet" | "flush";
 };

@@ -2,6 +2,7 @@ import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/data-table/basic.tsx";
 import Open from "../../src/solid/demos/data-table/open.tsx";
 import Server from "../../src/solid/demos/data-table/server.tsx";
+import Flush from "../../src/solid/demos/data-table/flush.tsx";
 import Sheet from "../../src/solid/demos/data-table/sheet.tsx";
 
 ## Sort, search and select
@@ -57,6 +58,17 @@ controls in the row keep their own clicks.
 
 <Live name="data-table/open">
   <Open client:load />
+</Live>
+
+## A page that is the list
+
+`variant="flush"` takes the box away. Rows run to the edges of the page, the
+heads are quiet and the controls sit in a bar on top. `views` goes first in that
+bar: links or tabs to the lists a reader goes back to. `--table-edge` sets the
+space at both sides and `--table-row` the height of a row.
+
+<Live name="data-table/flush">
+  <Flush client:load />
 </Live>
 
 ## Sheet

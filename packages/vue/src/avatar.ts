@@ -3,27 +3,22 @@
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/avatar.css";
+import { initials, tintOf } from "@risinghq/ui/avatar";
 import { h, shallowRef } from "vue";
 
 import { attacher } from "./attach.ts";
-import { stateful } from "./component.ts";
+import { component, stateful } from "./component.ts";
 
 export type AvatarProps = {
   /** The person's name: the image's alt text and the source of the initials. */
   name: string;
   src?: string;
-  /** sm fits a table row or a card; the default fits a list or a header. */
-  size?: "sm";
+  /** sm fits a table row or a card, lg the head of a record; the default fits
+   * a list. */
+  size?: "sm" | "lg";
+  /** A business or a product is a square; a person is round. */
+  shape?: "square";
 };
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]!.toUpperCase())
-    .join("");
-}
 
 export const Avatar = stateful<AvatarProps>("Avatar", (props) => {
   const broken = shallowRef<string>();
@@ -39,7 +34,7 @@ export const Avatar = stateful<AvatarProps>("Avatar", (props) => {
   });
 
   return () => {
-    const { name, src, size } = props();
+    const { name, src, size, shape } = props();
     const image =
       src && src !== broken.value
         ? h("img", {
@@ -53,7 +48,14 @@ export const Avatar = stateful<AvatarProps>("Avatar", (props) => {
         : null;
 
     // The image lies over the initials, which show until it is drawn.
-    return h("span", { "data-slot": "avatar", "data-size": size }, [
+    const attrs = {
+      "data-slot": "avatar",
+      "data-size": size,
+      "data-shape": shape,
+      "data-tint": tintOf(name),
+    };
+
+    return h("span", attrs, [
       h("span", { "data-slot": "avatar-fallback" }, [
         h("span", { "aria-hidden": "true" }, initials(name)),
         image ? null : h("span", { "data-slot": "visually-hidden" }, name),
@@ -62,3 +64,13 @@ export const Avatar = stateful<AvatarProps>("Avatar", (props) => {
     ]);
   };
 });
+
+export type PersonProps = Pick<AvatarProps, "name" | "src" | "shape">;
+
+/** A small avatar with the name beside it, for a cell or a line of text. */
+export const Person = component<PersonProps>((props) =>
+  h("span", { "data-slot": "person" }, [
+    h("span", { "aria-hidden": "true" }, h(Avatar, { ...props, size: "sm" })),
+    h("span", { "data-slot": "person-name" }, props.name),
+  ]),
+);

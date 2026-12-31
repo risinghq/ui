@@ -317,6 +317,14 @@
     font-variant-numeric: tabular-nums;
     line-height: 1.125rem;
     text-align: center;
+
+    /* Beside its name a number is plain text; only one on an icon needs a
+       ground of its own. */
+    :root:not([data-nav-collapsed]) .ui-app-sidebar & {
+      background: none;
+      color: var(--fg-subtle);
+      font-size: var(--text-xs);
+    }
   }
 
   /* The phone's bottom tabs: three to five destinations pinned to the

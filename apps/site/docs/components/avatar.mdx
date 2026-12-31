@@ -1,5 +1,5 @@
 ---
-parts: [Avatar, StatusPicker]
+parts: [Avatar, Person, StatusPicker]
 ---
 
 import Live from "../../src/shell/Live.astro";
@@ -10,11 +10,15 @@ import Basic from "../../src/solid/demos/avatar/basic.tsx";
 
 An avatar takes a `name` and an optional image in `src`. With no image, or one
 that fails to load, it falls back to initials. `size="sm"` fits a table row or a
-card beside a line of text.
+card beside a line of text, and `size="lg"` the head of a record. Each name
+keeps one of eight tints, so a person is found by colour in a long list.
+`shape="square"` tells a business or a product from a person.
 
 <Live name="avatar/basic">
   <Basic client:load />
 </Live>
+
+`Person` puts a small avatar beside the name, for a cell or a line of text.
 
 ## With a status to pick
 
