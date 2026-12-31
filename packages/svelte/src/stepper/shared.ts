@@ -8,7 +8,8 @@ export type Step = {
   value: string;
   title: Content;
   description?: Content;
-  /** What the step shows while it is open. */
+  /** What the step shows while it is open. It stays in the page, hidden, so
+   * what someone typed in it is kept. */
   content?: Content;
   /** Steps before the open one count as complete by default. */
   completed?: boolean;

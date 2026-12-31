@@ -13,6 +13,7 @@ import {
   createMemo,
   createSignal,
   elementRef,
+  given,
   h,
   part,
 } from "./part.ts";
@@ -132,7 +133,11 @@ export const SendButton = part<SendButtonProps>(
                 { "data-slot": "send-button-disc", "aria-hidden": "true" },
                 [
                   h("span", { "data-of": "send" }, [
-                    props.icon ? props.icon : h(Arrow),
+                    given(
+                      props.icon,
+                      (icon) => icon,
+                      () => h(Arrow),
+                    ),
                   ]),
                   h("span", { "data-of": "undo" }, [h(Undo)]),
                   h("span", { "data-of": "sent" }, [h(Tick)]),

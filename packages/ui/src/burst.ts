@@ -31,7 +31,10 @@ export function burst(disc: HTMLElement, count: string): void {
   if (!motionAllowed()) return;
   const wanted = Number.parseInt(count, 10);
   const length = Number.isNaN(wanted) ? 48 : wanted;
-  disc.prepend(...Array.from({ length }, (_, i) => dot(i)));
+
+  const dots = document.createDocumentFragment();
+  dots.append(...Array.from({ length }, (_, i) => dot(i)));
+  disc.insertBefore(dots, disc.firstChild);
 }
 
 export function clearBurst(disc: HTMLElement): void {

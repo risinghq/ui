@@ -20,6 +20,7 @@
     omit,
     createMemo,
     createSignal,
+    untrack,
     createEffect,
     ref,
     withBound,
@@ -58,7 +59,7 @@
   // Reading props.steps builds the elements in it, so it is read once.
   const steps = createMemo(() => partProps.steps);
   const [own, setOwn] = createSignal<string | null | undefined>(
-    partProps.defaultValue ?? steps()[0]?.value,
+    untrack(() => partProps.defaultValue ?? steps()[0]?.value),
   );
   const value = () => partProps.value ?? own();
   const last = () => value() === steps().at(-1)?.value;
@@ -107,7 +108,8 @@
           ></StepperSeparator>{/if}</StepperItem
       >{/each}</StepperList
   >{#each steps() as step (step.value)}{#if step.content}<StepperPanel
-        value={step.value}>{@render draw(step.content)}</StepperPanel
+        value={step.value}
+        keepMounted>{@render draw(step.content)}</StepperPanel
       >{/if}{/each}
   <div data-slot="stepper-actions">
     <StepperPrevious>{partProps.labels?.previous ?? words.back}</StepperPrevious

@@ -135,6 +135,7 @@ export type ToolCallProps = {
 
 /** One step an agent takes with a tool: a spinner, then a check or a cross. */
 export const ToolCall = component<ToolCallProps>((props, { slots }) => {
+  const label = () => props.label;
   return h(
     "details",
     { "data-slot": "tool-call", "data-state": props.state, class: props.class },
@@ -144,9 +145,7 @@ export const ToolCall = component<ToolCallProps>((props, { slots }) => {
           props.state === "done" ? h(Check) : null,
           props.state === "error" ? h(Close) : null,
         ]),
-        props.state === "running"
-          ? h(Shimmer, null, () => [props.label])
-          : props.label,
+        props.state === "running" ? h(Shimmer, null, () => [label()]) : label(),
         h("span", { "data-slot": "chat-chevron" }, [h(Chevron)]),
       ]),
       h("div", { "data-slot": "tool-call-body" }, [slots.default?.()]),

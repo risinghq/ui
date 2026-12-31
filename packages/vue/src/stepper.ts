@@ -37,7 +37,8 @@ export type Step = {
   value: string;
   title: Child;
   description?: Child;
-  /** What the step shows while it is open. */
+  /** What the step shows while it is open. It stays in the page, hidden, so
+   * what someone typed in it is kept. */
   content?: Child;
   /** Steps before the open one count as complete by default. */
   completed?: boolean;
@@ -87,7 +88,7 @@ export const Stepper = part<StepperProps>(
     // Reading props.steps builds the elements in it, so it is read once.
     const steps = () => props.steps;
     const [own, setOwn] = createSignal<string | null | undefined>(
-      props.defaultValue ?? steps()[0]?.value,
+      (() => props.defaultValue ?? steps()[0]?.value)(),
     );
     const value = () => props.value ?? own();
     const last = () => value() === steps().at(-1)?.value;
@@ -154,7 +155,11 @@ export const Stepper = part<StepperProps>(
           ]),
           steps().map((step) =>
             step.content
-              ? h(StepperPanel, { value: step.value }, () => [step.content])
+              ? h(
+                  StepperPanel,
+                  { value: step.value, keepMounted: true },
+                  () => [step.content],
+                )
               : null,
           ),
           h("div", { "data-slot": "stepper-actions" }, [

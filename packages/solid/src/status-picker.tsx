@@ -35,12 +35,13 @@ export type StatusPickerProps = {
 
 export function StatusPicker(props: StatusPickerProps): JSX.Element {
   const [root, setRoot] = createSignal<HTMLElement>();
+  const options = createMemo(() => props.options);
   const [own, setOwn] = createSignal(
-    untrack(() => props.defaultValue ?? props.options[0]?.value),
+    untrack(() => props.defaultValue ?? options()[0]?.value),
   );
   const value = createMemo(() => props.value ?? own());
   const current = createMemo(() =>
-    props.options.find((option) => option.value === value()),
+    options().find((option) => option.value === value()),
   );
   const onPick = (picked: string) => {
     setOwn(picked);
@@ -55,7 +56,7 @@ export function StatusPicker(props: StatusPickerProps): JSX.Element {
       data-slot="status-picker"
       class={props.class}
       ref={setRoot}
-      style={{ "--count": props.options.length }}
+      style={{ "--count": options().length }}
     >
       <span data-slot="status-picker-picture">{props.children}</span>
       <button
@@ -73,7 +74,7 @@ export function StatusPicker(props: StatusPickerProps): JSX.Element {
         aria-orientation="horizontal"
         inert
       >
-        <For each={props.options}>
+        <For each={options()}>
           {(option, index) => (
             <button
               type="button"

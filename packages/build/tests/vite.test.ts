@@ -103,6 +103,12 @@ describe("ui vite plugin", () => {
     expect(plain.css).not.toContain("[data-intro-seen]");
   });
 
+  it("fails a build whose theme no sheet defines", async () => {
+    await expect(builtCss(app(SHEET), { theme: "ledger" })).rejects.toThrow(
+      "brands/ledger.css",
+    );
+  });
+
   it("builds the sheet for the pinned theme with only what the app uses", async () => {
     const root = app(SHEET, `document.body.className = "late";`);
     expect(await builtCss(root, { theme: "console" })).toBe(

@@ -68,7 +68,7 @@ function copyOf(from: Element, box: DOMRect): HTMLElement {
   holder.dataset.slot = "flight";
   // The top layer, so that it also leaves an open dialog.
   holder.popover = "manual";
-  holder.append(copy);
+  holder.appendChild(copy);
   return holder;
 }
 
@@ -109,7 +109,7 @@ export async function flight(
   const target = typeof to === "function" ? to() : to;
   if (!target) return;
 
-  document.body.append(copy);
+  document.body.appendChild(copy);
   copy.showPopover();
   const whole = { duration: duration + delay, fill: "backwards" } as const;
   const hidden = hide

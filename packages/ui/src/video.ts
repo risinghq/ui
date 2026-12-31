@@ -77,7 +77,7 @@ export function embed(root: HTMLElement): () => void {
     frame.title = root.dataset.title ?? "";
     frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     frame.allowFullscreen = true;
-    root.append(frame);
+    root.appendChild(frame);
     root.toggleAttribute("data-playing", true);
     frame.focus();
   };

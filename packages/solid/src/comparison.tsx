@@ -95,7 +95,9 @@ export function Comparison(props: ComparisonProps) {
     <section {...rest} data-slot="comparison" class={props.class}>
       <div class="ui-page">
         <Show when={props.title}>
-          <SectionHeader title={props.title} description={props.description} />
+          {(title) => (
+            <SectionHeader title={title()} description={props.description} />
+          )}
         </Show>
         <table data-slot="comparison-table">
           <thead>

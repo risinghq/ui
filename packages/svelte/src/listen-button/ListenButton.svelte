@@ -48,10 +48,12 @@
     data-slot="listen-button-icon"
     data-of="rest"
     aria-hidden="true"
-    >{#if partProps.icon}{@render draw(partProps.icon)}{:else}<Microphone
-      ></Microphone>{/if}</span
+    >{#if partProps.icon}{@const icon = partProps.icon!}{@render draw(
+        icon,
+      )}{:else}<Microphone></Microphone>{/if}</span
   ><span data-slot="listen-button-icon" data-of="stop" aria-hidden="true"
-    >{#if partProps.stopIcon}{@render draw(partProps.stopIcon)}{:else}<Cross
+    >{#if partProps.stopIcon}{@const stopIcon =
+        partProps.stopIcon!}{@render draw(stopIcon)}{:else}<Cross
       ></Cross>{/if}</span
   ></button
 >

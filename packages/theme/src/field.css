@@ -284,12 +284,6 @@
       display: none;
     }
   }
-  @media (pointer: coarse) {
-    :is([data-slot="input"], [data-slot="textarea"]) {
-      font-size: max(1rem, var(--text-sm));
-    }
-  }
-
   /* An input group draws the field box; the input inside it goes bare. */
   [data-slot="input-group"] {
     display: flex;

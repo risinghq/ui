@@ -12,12 +12,16 @@
   const props: SidebarLinkProps = $props();
 
   const rest = omit(props, "icon", "current", "items", "children");
+  const label = () => props.children;
+  const title = () => {
+    const text = label();
+    return typeof text === "string" ? text : undefined;
+  };
 </script>
 
 <li>
-  <a
-    aria-current={props.current ? "page" : undefined}
-    title={typeof props.children === "string" ? props.children : undefined}
-    {...rest}>{@render draw(props.icon)}{@render draw(props.children)}</a
-  >{#if props.items}<ul>{@render draw(props.items)}</ul>{/if}
+  <a aria-current={props.current ? "page" : undefined} title={title()} {...rest}
+    >{@render draw(props.icon)}{@render draw(label())}</a
+  >{#if props.items}{@const items = props.items!}
+    <ul>{@render draw(items)}</ul>{/if}
 </li>

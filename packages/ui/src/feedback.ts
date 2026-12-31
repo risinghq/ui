@@ -29,7 +29,7 @@ export function burst(el: HTMLElement, options: BurstOptions = {}): void {
     particle.addEventListener("animationend", () => particle.remove(), {
       once: true,
     });
-    el.append(particle);
+    el.appendChild(particle);
   }
 }
 

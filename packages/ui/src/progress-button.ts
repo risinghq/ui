@@ -80,7 +80,7 @@ function counter(el: HTMLElement) {
       }
       const arriving = face(next[i]!);
       arriving.setAttribute("data-new", "");
-      digit.append(arriving);
+      digit.appendChild(arriving);
     });
     shown = next;
 

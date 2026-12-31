@@ -66,24 +66,6 @@
     }
 
     @media (pointer: coarse) {
-      /* iOS zooms the page into a field whose text is under 16px. */
-      :is(
-        input:not(
-          [type="checkbox"],
-          [type="radio"],
-          [type="range"],
-          [type="file"]
-        ),
-        textarea,
-        select,
-        [contenteditable="true"]
-      ):is(
-        [data-slot]:where(:not([data-bare])),
-        [data-slot]:where(:not([data-bare])) *
-      ) {
-        font-size: max(1rem, var(--ui-font-size));
-      }
-
       :where(button[data-slot]:where(:not([data-bare]))) {
         position: relative;
       }
@@ -151,5 +133,28 @@
     --ui-line-height: var(--leading-body);
     --ui-font-sans: var(--font-body);
     --ui-font-mono: var(--font-mono);
+  }
+}
+
+@layer rising-components {
+  /* iOS zooms the page into a field whose text is under 16px. The rule sits in
+     the last layer the parts use, where it outweighs the size a part sets. */
+  @media (pointer: coarse) {
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"]
+      ),
+      textarea,
+      select,
+      [contenteditable="true"]
+    ):is(
+      [data-slot]:where(:not([data-bare])),
+      [data-slot]:where(:not([data-bare])) *
+    ) {
+      font-size: max(1rem, var(--ui-font-size));
+    }
   }
 }

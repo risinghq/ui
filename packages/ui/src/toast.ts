@@ -168,7 +168,7 @@ function layOut(host: HTMLElement) {
 /** Puts the region where it can be used and seen: in the topmost modal. */
 function settle(host: HTMLElement) {
   const home = topmostHome();
-  if (host.parentElement !== home) home.append(host);
+  if (host.parentElement !== home) home.appendChild(host);
   if (toasts.length && !host.matches(":popover-open")) host.showPopover();
   // The dialog may leave the page, and the region with it.
   if (home !== document.body)
@@ -179,7 +179,8 @@ function settle(host: HTMLElement) {
 
 function enter(toast: Toast, host: HTMLElement) {
   toast.element.dataset.startingStyle = "";
-  listOf(host).prepend(toast.element);
+  const list = listOf(host);
+  list.insertBefore(toast.element, list.firstChild);
   settle(host);
   measure(toast);
   layOut(host);
@@ -217,11 +218,11 @@ function fill({ id, element, options }: Toast) {
   if (title)
     labels
       .appendChild(part("div", { "data-slot": "toast-title" }))
-      .append(title);
+      .replaceChildren(title);
   if (description)
     labels
       .appendChild(part("div", { "data-slot": "toast-description" }))
-      .append(description);
+      .replaceChildren(description);
   element.dataset.type = type ?? "default";
   element.replaceChildren(labels);
 
@@ -230,13 +231,13 @@ function fill({ id, element, options }: Toast) {
     const control: HTMLElement = action.href
       ? link({ "data-slot": "toast-action" }, action.href, press)
       : button({ "data-slot": "toast-action" }, press);
-    control.append(action.label);
-    element.append(control);
+    control.replaceChildren(action.label);
+    element.appendChild(control);
   }
   if (dismissible !== false) {
     const close = button({ "data-slot": "toast-close" }, () => dismiss(id));
     close.ariaLabel = closeLabel;
-    element.append(close);
+    element.appendChild(close);
   }
 }
 
@@ -358,11 +359,11 @@ export function toastRegion({
 }: RegionOptions = {}): () => void {
   closeLabel = words.dismiss;
   const host = part("section", { "data-slot": "toast-region" });
-  host.append(part("ol", { "data-slot": "toast-list" }));
+  host.appendChild(part("ol", { "data-slot": "toast-list" }));
   host.popover = "manual";
   host.ariaLabel = words.notifications;
   Object.assign(host.dataset, { side, align });
-  document.body.append(host);
+  document.body.appendChild(host);
   region = host;
 
   const events = new AbortController();

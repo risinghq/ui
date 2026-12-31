@@ -60,7 +60,8 @@ export const DoneButton = part<DoneButtonProps>(
     }));
     let control: DoneButtonControl | undefined;
     createEffect(root, (el) => {
-      control = el && doneButton(el, work);
+      // The effect below brings each later change.
+      control = el && (() => doneButton(el, work))();
       return () => control?.stop();
     });
     createEffect(work, () => control?.update());

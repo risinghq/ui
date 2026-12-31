@@ -237,6 +237,12 @@ regular expression over custom property names. Each name is looked up in the map
 once, so renames never chain. It refuses a target that a file declares and the
 map does not rename away.
 
+[`packages/build/src/stale.ts`](../packages/build/src/stale.ts) reads the names
+the kit has from its own shipped source, so there is no list to keep. A class
+without the `ui-` prefix counts only when the project has no rule for it. A slot
+counts as known when any quoted word in the kit matches it, since a part may
+hand its slot on as a plain string.
+
 [`packages/build/src/look.ts`](../packages/build/src/look.ts) opens a built page
 on a phone and a desk and lists the defects a script can see. It shares
 [`browser.ts`](../packages/build/src/browser.ts) with `ui diff`.
@@ -391,13 +397,17 @@ import { Fluid } from "@risinghq/ui/solid/fluid";
 
 ### Type checking
 
-`bun run typecheck` runs three checks, because each framework types its markup
-differently:
+`bun run typecheck` runs four checks. Each framework types its markup
+differently, and a server on Cloudflare types the page differently:
 
 - `tsc` on [`tsconfig.json`](../tsconfig.json): the core, React, Vue and the
   site.
 - `tsc -p` [`tsconfig.solid.json`](../tsconfig.solid.json): Solid, whose JSX
   compiles against `@solidjs/web`.
+- `tsc -p` [`tsconfig.worker.json`](../tsconfig.worker.json): the core and Solid
+  beside the types of a Cloudflare Worker. Those redeclare `Element.append` and
+  `prepend` for its HTML rewriter, so the core uses `appendChild`,
+  `insertBefore` and `replaceChildren`.
 - `svelte-check` on [`tsconfig.svelte.json`](../tsconfig.svelte.json): Svelte.
 
 [`vitest.config.ts`](../vitest.config.ts) compiles Solid for the tests. It sets
@@ -423,6 +433,14 @@ lint on one that does not. The table links the Solid files;
 the same exports and props. `LogoRow` takes one `<li>` for each logo, and
 `SidebarLink` takes a `label` string, which is also its tooltip on the collapsed
 rail.
+
+In Solid, a prop that holds markup builds it again at each read. When a server
+and a browser read it a different number of times, the page loses that markup. A
+part therefore reads such a prop once: in a `<Show>` that hands the value to its
+child, or in `children()` or `createMemo()`.
+[`markup-reads.ts`](../scripts/markup-reads.ts) fails the lint on a second read,
+and [`demos.test.ts`](../packages/solid/tests/demos.test.ts) hydrates each demo
+of the site.
 
 The Vue files are render functions in plain `.ts`, so `tsc` checks them with no
 `.vue` compiler. [`component.ts`](../packages/vue/src/component.ts) gives each

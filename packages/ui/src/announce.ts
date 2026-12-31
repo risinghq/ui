@@ -30,7 +30,7 @@ export const topmostHome = (): HTMLElement =>
 export function announce(text: string, urgency: Urgency = "status"): void {
   const { element, lines } = regionOf(urgency);
   const home = topmostHome();
-  if (element.parentElement !== home) home.append(element);
+  if (element.parentElement !== home) home.appendChild(element);
 
   lines.push(text);
   if (lines.length > 1) return;

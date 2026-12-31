@@ -32,9 +32,12 @@
       (a, b) => Number(b.context) - Number(a.context),
     );
   const ends = () => (line()?.lines ?? []).filter((l) => l.end);
-  const name = () =>
-    props.label ??
-    (typeof props.title === "string" ? props.title : words.chart);
+  const title = () => props.title;
+  const description = () => props.description;
+  const name = () => {
+    const text = title();
+    return props.label ?? (typeof text === "string" ? text : words.chart);
+  };
 
   const [active, setActive] = createSignal<number>();
   const read = createMemo(() => {
@@ -82,13 +85,13 @@
 </script>
 
 <figure {...omit(rest, "children")} data-slot="chart">
-  {#if props.title || props.description || (props.kind === "bar" && props.series.length > 1)}<figcaption
+  {#if title() || description() || (props.kind === "bar" && props.series.length > 1)}<figcaption
       data-slot="chart-header"
     >
-      {#if props.title}<p data-slot="chart-title">
-          {@render draw(props.title)}
-        </p>{/if}{#if props.description}<p data-slot="chart-description">
-          {@render draw(props.description)}
+      {#if title()}<p data-slot="chart-title">
+          {@render draw(title())}
+        </p>{/if}{#if description()}<p data-slot="chart-description">
+          {@render draw(description())}
         </p>{/if}{#if props.kind === "bar" && props.series.length > 1}<p
           data-slot="chart-legend"
           aria-hidden="true"
@@ -183,9 +186,11 @@
         >{/each}
     </div>
   </div>
-  {#if props.source}<p data-slot="chart-source">
-      {@render draw(props.source)}
-    </p>{/if}<span class="ui-visually-hidden" aria-live="polite">{said()}</span>
+  {#if props.source}{@const source = props.source!}
+    <p data-slot="chart-source">{@render draw(source)}</p>{/if}<span
+    class="ui-visually-hidden"
+    aria-live="polite">{said()}</span
+  >
   <div class="ui-visually-hidden">
     <table>
       <caption>{name()}</caption><thead

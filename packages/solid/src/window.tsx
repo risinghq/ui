@@ -18,6 +18,7 @@ import {
   createUniqueId,
   omit,
   untrack,
+  children,
 } from "solid-js";
 
 export type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -109,6 +110,8 @@ export function Frame(props: FrameProps) {
     "corner",
   );
   const id = createUniqueId();
+  const trigger = children(() => props.trigger);
+  const description = children(() => props.description);
   const [own, setOwn] = createSignal(untrack(() => props.defaultOpen ?? false));
   const isOpen = () => props.open ?? own();
 
@@ -120,7 +123,7 @@ export function Frame(props: FrameProps) {
 
   return (
     <>
-      <Show when={props.trigger}>
+      <Show when={trigger()}>
         <button
           type="button"
           data-slot={props.slots.trigger}
@@ -132,7 +135,7 @@ export function Frame(props: FrameProps) {
           data-closed={isOpen() ? undefined : ""}
           onClick={() => change(true)}
         >
-          {props.trigger}
+          {trigger()}
         </button>
       </Show>
       <Window
@@ -146,19 +149,21 @@ export function Frame(props: FrameProps) {
         }}
         data-slot={props.slots.content}
         aria-labelledby={`${id}-title`}
-        aria-describedby={props.description ? `${id}-description` : undefined}
+        aria-describedby={description() ? `${id}-description` : undefined}
       >
         <h2 id={`${id}-title`} data-slot={props.slots.title}>
           {props.title}
         </h2>
-        <Show when={props.description}>
+        <Show when={description()}>
           <p id={`${id}-description`} data-slot={props.slots.description}>
-            {props.description}
+            {description()}
           </p>
         </Show>
         {props.children}
         <Show when={props.actions}>
-          <footer data-slot="overlay-actions">{props.actions}</footer>
+          {(actions) => (
+            <footer data-slot="overlay-actions">{actions()}</footer>
+          )}
         </Show>
         {props.corner}
       </Window>

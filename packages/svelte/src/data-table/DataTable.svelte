@@ -23,6 +23,8 @@
   const [selected, setSelected] = createSignal<ReadonlySet<string>>(new Set());
 
   const size = () => props.pageSize ?? 10;
+  const columns = createMemo(() => props.columns);
+  const filters = () => props.filters;
 
   const matches = createMemo(() => {
     const q = query().trim().toLowerCase();
@@ -30,7 +32,7 @@
     const rows =
       q && keep ? props.rows.filter((row) => keep(row, q)) : [...props.rows];
     const order = sort();
-    const column = order && props.columns.find((c) => c.key === order.key);
+    const column = order && columns().find((c) => c.key === order.key);
     if (!order || !column?.sort) return rows;
     const by = column.sort;
     const sign = order.dir === "ascending" ? 1 : -1;
@@ -45,7 +47,7 @@
   const visible = createMemo(() =>
     matches().slice((current() - 1) * size(), current() * size()),
   );
-  const span = () => props.columns.length + (props.selectable ? 1 : 0);
+  const span = () => columns().length + (props.selectable ? 1 : 0);
 
   const allChecked = () => {
     const picked = visible().filter((row) =>
@@ -84,7 +86,7 @@
 </script>
 
 <div data-slot="data-table">
-  {#if props.search || props.filters || props.actions}<div class="ui-toolbar">
+  {#if props.search || filters() || props.actions}<div class="ui-toolbar">
       {#if props.search}<Input
           type="search"
           placeholder={props.searchPlaceholder ?? words.search}
@@ -94,7 +96,7 @@
             setQuery(value);
             setPage(1);
           }}
-        ></Input>{/if}{@render draw(props.filters)}
+        ></Input>{/if}{@render draw(filters())}
       <div class="ui-toolbar-end">
         {#if selected().size > 0}<span data-slot="table-count"
             >{words.selected(selected().size)}</span
@@ -117,7 +119,7 @@
                 onCheckedChange={(on) =>
                   toggle(visible().map(props.rowKey), on)}
               ></Checkbox></th
-            >{/if}{#each props.columns as column (column)}<th
+            >{/if}{#each columns() as column (column)}<th
               data-align={column.align}
               aria-sort={column.sort
                 ? sort()?.key === column.key
@@ -141,7 +143,7 @@
                   bind:checked={() => selected().has(id), () => {}}
                   onCheckedChange={(on) => toggle([id], on)}
                 ></Checkbox></td
-              >{/if}{#each props.columns as column, i (column)}{#snippet content()}{#if column.cell}{@render column.cell(
+              >{/if}{#each columns() as column, i (column)}{#snippet content()}{#if column.cell}{@render column.cell(
                     row,
                   )}{:else}{String(row[column.key])}{/if}{/snippet}<td
                 data-align={column.align}

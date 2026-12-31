@@ -189,8 +189,8 @@
     "pages": "bun scripts/pages.ts",
     "ties": "bun scripts/sheet-ties.ts",
     "deploy": "bun run build && wrangler deploy",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && bun run svelte --tests && svelte-check --tsconfig ./tsconfig.svelte.json && bun run --filter './apps/*' typecheck",
-    "lint": "oxlint -c oxlint.config.ts --deny-warnings && oxfmt --check && bun scripts/site-css.ts && bun scripts/class-names.ts && bun scripts/fixed-words.ts && bun scripts/part-sheets.ts && bun scripts/skill-parts.ts && bun scripts/vue-from-solid.ts --check && node scripts/svelte-from-solid.ts --check && bun scripts/vue-parts.ts && bun scripts/hidden-table.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && tsc --noEmit -p tsconfig.worker.json && bun run svelte --tests && svelte-check --tsconfig ./tsconfig.svelte.json && bun run --filter './apps/*' typecheck",
+    "lint": "oxlint -c oxlint.config.ts --deny-warnings && oxfmt --check && bun scripts/site-css.ts && bun scripts/class-names.ts && bun scripts/fixed-words.ts && bun scripts/part-sheets.ts && bun scripts/skill-parts.ts && bun scripts/vue-from-solid.ts --check && node scripts/svelte-from-solid.ts --check && bun scripts/vue-parts.ts && bun scripts/hidden-table.ts && bun scripts/markup-reads.ts",
     "svelte": "node scripts/svelte-from-solid.ts",
     "vue": "bun scripts/vue-from-solid.ts",
     "fix": "oxlint -c oxlint.config.ts --fix && oxfmt",
@@ -203,6 +203,7 @@
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "0.4.0",
+    "@cloudflare/workers-types": "^5.20261225.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",

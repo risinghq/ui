@@ -12,7 +12,7 @@
   } from "@ui-sdk/svelte/carousel";
 
   import { draw } from "../Draw.svelte";
-  import { withBound } from "../part.ts";
+  import { createMemo, withBound } from "../part.ts";
   import { useWords } from "../words.ts";
   import type { CarouselProps } from "./shared.ts";
 
@@ -41,6 +41,7 @@
   });
 
   const words = useWords();
+  const slides = createMemo(() => partProps.slides);
 </script>
 
 <CarouselRoot
@@ -58,7 +59,7 @@
     >{@render draw(partProps.previous)}</CarouselPrevious
   ><CarouselViewport
     ><CarouselContent
-      >{#each partProps.slides as slide (slide)}<CarouselItem
+      >{#each slides() as slide (slide)}<CarouselItem
           >{@render draw(slide.content)}</CarouselItem
         >{/each}</CarouselContent
     ></CarouselViewport
@@ -66,7 +67,7 @@
     >{@render draw(partProps.next)}</CarouselNext
   >{#if partProps.indicators ?? true}<CarouselIndicatorGroup
       aria-label={words.chooseSlide(partProps.label)}
-      >{#each partProps.slides as slide, i (slide)}<CarouselIndicator
+      >{#each slides() as slide, i (slide)}<CarouselIndicator
           page={i + 1}
           aria-label={slide.label}
         ></CarouselIndicator>{/each}</CarouselIndicatorGroup

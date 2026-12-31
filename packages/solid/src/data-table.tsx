@@ -4,7 +4,15 @@
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/table.css";
 import type { JSX } from "@solidjs/web";
-import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
+import {
+  For,
+  Match,
+  Show,
+  Switch,
+  createMemo,
+  createSignal,
+  children,
+} from "solid-js";
 
 import { Checkbox } from "./checkbox.tsx";
 import { Input } from "./field.tsx";
@@ -67,15 +75,16 @@ function Opener<Row>(props: {
   open?: (row: Row) => void;
   children: JSX.Element;
 }) {
+  const cell = children(() => props.children);
   return (
-    <Switch fallback={props.children}>
+    <Switch fallback={cell()}>
       <Match when={props.href}>
         <a
           data-slot="table-row-action"
           data-bare
           href={props.href?.(props.row)}
         >
-          {props.children}
+          {cell()}
         </a>
       </Match>
       <Match when={props.open}>
@@ -85,7 +94,7 @@ function Opener<Row>(props: {
           data-bare
           onClick={() => props.open?.(props.row)}
         >
-          {props.children}
+          {cell()}
         </button>
       </Match>
     </Switch>
@@ -102,6 +111,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const [selected, setSelected] = createSignal<ReadonlySet<string>>(new Set());
 
   const size = () => props.pageSize ?? 10;
+  const columns = createMemo(() => props.columns);
+  const filters = children(() => props.filters);
 
   const matches = createMemo(() => {
     const q = query().trim().toLowerCase();
@@ -109,7 +120,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     const rows =
       q && keep ? props.rows.filter((row) => keep(row, q)) : [...props.rows];
     const order = sort();
-    const column = order && props.columns.find((c) => c.key === order.key);
+    const column = order && columns().find((c) => c.key === order.key);
     if (!order || !column?.sort) return rows;
     const by = column.sort;
     const sign = order.dir === "ascending" ? 1 : -1;
@@ -124,7 +135,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const visible = createMemo(() =>
     matches().slice((current() - 1) * size(), current() * size()),
   );
-  const span = () => props.columns.length + (props.selectable ? 1 : 0);
+  const span = () => columns().length + (props.selectable ? 1 : 0);
 
   const allChecked = () => {
     const picked = visible().filter((row) =>
@@ -163,7 +174,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
   return (
     <div data-slot="data-table">
-      <Show when={props.search || props.filters || props.actions}>
+      <Show when={props.search || filters() || props.actions}>
         <div class="ui-toolbar">
           <Show when={props.search}>
             <Input
@@ -179,7 +190,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               }}
             />
           </Show>
-          {props.filters}
+          {filters()}
           <div class="ui-toolbar-end">
             <Show when={selected().size > 0}>
               <span data-slot="table-count">
@@ -213,7 +224,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   />
                 </th>
               </Show>
-              <For each={props.columns}>
+              <For each={columns()}>
                 {(column) => (
                   <th
                     data-align={column.align}
@@ -263,7 +274,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         />
                       </td>
                     </Show>
-                    <For each={props.columns}>
+                    <For each={columns()}>
                       {(column, i) => {
                         const content = () => (
                           <>

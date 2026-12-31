@@ -5,7 +5,7 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/pagination.css";
 import { isPlain, pageWithin, shownPages } from "@risinghq/ui/pagination";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createSignal, untrack } from "solid-js";
+import { For, Show, createSignal, untrack, children } from "solid-js";
 
 import { useWords } from "./words.tsx";
 
@@ -35,6 +35,8 @@ type TurnProps = {
 
 /** A button or a link to one page. */
 function Turn(props: TurnProps) {
+  const face = children(() => props.children);
+
   function press(event: MouseEvent) {
     if (props.isOff || props.isCurrent) event.preventDefault();
     else if (!props.getHref || isPlain(event)) props.onTurn(props.page);
@@ -54,7 +56,7 @@ function Turn(props: TurnProps) {
           data-disabled={props.isOff ? "" : undefined}
           onClick={press}
         >
-          {props.children}
+          {face()}
         </button>
       }
     >
@@ -70,7 +72,7 @@ function Turn(props: TurnProps) {
         data-disabled={props.isOff ? "" : undefined}
         onClick={press}
       >
-        {props.children}
+        {face()}
       </a>
     </Show>
   );

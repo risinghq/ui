@@ -42,14 +42,13 @@
     "children",
     "class",
   );
+  const label = () => partProps.children;
   const around = useContext(FieldContext);
   const [box, setBox] = createSignal<HTMLInputElement>();
 
   // A label of its own names it, so the field's label must not.
   const field = () =>
-    partProps.children
-      ? { ...around(), id: undefined, labelId: undefined }
-      : around();
+    label() ? { ...around(), id: undefined, labelId: undefined } : around();
 
   createEffect(box, (el) =>
     el
@@ -74,12 +73,12 @@
 {#snippet control()}<input
     {...rest}
     {...controlAttributes(rest as ControlProps, field())}
-    class={partProps.children ? undefined : partProps.class}
+    class={label() ? undefined : partProps.class}
     type="checkbox"
     role={partProps.kind === "switch" ? "switch" : undefined}
     data-slot={partProps.kind}
     defaultChecked={(partProps.checked ?? partProps.defaultChecked) === true}
     {@attach ref(setBox)}
-  />{/snippet}{#if partProps.children}<label class={partProps.class}
-    >{@render control()}{@render draw(partProps.children)}</label
+  />{/snippet}{#if label()}<label class={partProps.class}
+    >{@render control()}{@render draw(label())}</label
   >{:else}{@render control()}{/if}

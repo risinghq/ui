@@ -7,7 +7,7 @@ import { listMotion } from "@risinghq/ui/flip";
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/chat.css";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createEffect, createSignal } from "solid-js";
+import { For, Show, createEffect, createSignal, children } from "solid-js";
 
 import { Shimmer, Swap, SwapItem } from "./feedback.tsx";
 import { ArrowUp, Check, Chevron, Close, SmilePlus, Stop } from "./icons.tsx";
@@ -127,6 +127,7 @@ export type ToolCallProps = {
 
 /** One step an agent takes with a tool: a spinner, then a check or a cross. */
 export function ToolCall(props: ToolCallProps): JSX.Element {
+  const label = children(() => props.label);
   return (
     <details data-slot="tool-call" data-state={props.state} class={props.class}>
       <summary data-slot="tool-call-summary">
@@ -138,8 +139,8 @@ export function ToolCall(props: ToolCallProps): JSX.Element {
             <Close />
           </Show>
         </span>
-        <Show when={props.state === "running"} fallback={props.label}>
-          <Shimmer>{props.label}</Shimmer>
+        <Show when={props.state === "running"} fallback={label()}>
+          <Shimmer>{label()}</Shimmer>
         </Show>
         <span data-slot="chat-chevron">
           <Chevron />

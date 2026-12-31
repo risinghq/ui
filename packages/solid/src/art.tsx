@@ -4,7 +4,7 @@
 import "@risinghq/ui/theme/motion.css";
 import "@risinghq/ui/theme/art.css";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { For, Show, omit } from "solid-js";
+import { For, Show, omit, children } from "solid-js";
 
 import { Icon, type IconNode } from "./icon.tsx";
 
@@ -79,16 +79,18 @@ export type AppWindowProps = Omit<Attrs<HTMLDivElement>, "title"> & {
 
 export function AppWindow(props: AppWindowProps) {
   const rest = omit(props, "title", "actions", "dots", "children");
+  const title = children(() => props.title);
+  const actions = children(() => props.actions);
   return (
     <div {...rest} data-slot="app-window">
-      <Show when={props.title || props.actions || props.dots}>
+      <Show when={title() || actions() || props.dots}>
         <div data-slot="app-window-bar">
           <Show when={props.dots}>
             <span data-slot="app-window-dots" />
           </Show>
-          <span data-slot="app-window-title">{props.title}</span>
-          <Show when={props.actions}>
-            <span data-slot="app-window-actions">{props.actions}</span>
+          <span data-slot="app-window-title">{title()}</span>
+          <Show when={actions()}>
+            <span data-slot="app-window-actions">{actions()}</span>
           </Show>
         </div>
       </Show>
@@ -157,12 +159,12 @@ export function FeatureTile(props: FeatureTileProps) {
       data-align={props.align === "center" ? "center" : undefined}
     >
       <Show when={props.badge}>
-        <span data-slot="feature-badge">{props.badge}</span>
+        {(badge) => <span data-slot="feature-badge">{badge()}</span>}
       </Show>
       <Show when={!below()}>{picture()}</Show>
       <div data-slot="feature-caption">
         <Show when={props.eyebrow}>
-          <span data-slot="feature-eyebrow">{props.eyebrow}</span>
+          {(eyebrow) => <span data-slot="feature-eyebrow">{eyebrow()}</span>}
         </Show>
         <Dynamic component={`h${props.level ?? 3}`}>{props.title}</Dynamic>{" "}
         <p>{props.text}</p>
@@ -306,7 +308,7 @@ export function IconWall(props: IconWallProps) {
         )}
       </For>
       <Show when={props.center}>
-        <span data-slot="icon-wall-center">{props.center}</span>
+        {(center) => <span data-slot="icon-wall-center">{center()}</span>}
       </Show>
     </div>
   );
