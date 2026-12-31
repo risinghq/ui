@@ -61,6 +61,7 @@ export const CSS =
 // Queries that hand a sheet to a script as a URL or a string. Such a sheet
 // skips the HTML Vite links and keeps rules the kit cannot see used.
 const SIDE_DOOR = /[?&](?:url|raw|inline)(?=&|=|$)/;
+const THEME_RULE = /\[data-theme=["']?([\w-]+)/g;
 const PINNED = /data-(?:theme|context)/;
 
 // Pinning is a pure function of the options and the sheet. Astro's client and
@@ -86,6 +87,29 @@ function pin(
   );
   pinnedSheets.set(key, { source, pinned });
   return pinned;
+}
+
+/**
+ * Fails a build whose `theme` no compiled sheet defines. Without its sheet the
+ * page would keep the default look and nothing would say why.
+ */
+export function themeCheck({ theme }: UiPluginOptions) {
+  let defined = theme === undefined;
+  return {
+    read(css: string) {
+      defined ||= [...css.matchAll(THEME_RULE)].some(
+        ([, name]) => name === theme,
+      );
+    },
+    assert() {
+      if (defined) return;
+      throw new Error(
+        `The ui plugin has theme: "${theme}", and no style sheet defines it. ` +
+          `For a brand of the kit, add ` +
+          `@import "@risinghq/ui/theme/brands/${theme}.css" after the theme.`,
+      );
+    },
+  };
 }
 
 export function pinning(options: UiPluginOptions) {

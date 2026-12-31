@@ -22,7 +22,13 @@ import type { AstroIntegration } from "astro";
 import type { Plugin } from "vite";
 
 import { addWords, contentWords } from "./index.ts";
-import { pinning, prePaintScripts, type UiPluginOptions } from "./pin.ts";
+import {
+  CSS,
+  pinning,
+  prePaintScripts,
+  themeCheck,
+  type UiPluginOptions,
+} from "./pin.ts";
 import {
   addMarkupWords,
   digest,
@@ -82,6 +88,7 @@ function renameSheets(
 }
 
 export function ui(options: UiPluginOptions = {}): AstroIntegration {
+  const theme = themeCheck(options);
   const words = new Set<string>();
   // What Vite emits, by file name and by text. Any other .css file or <style>
   // came from public/ or `is:inline`, and stays as it is.
@@ -100,6 +107,10 @@ export function ui(options: UiPluginOptions = {}): AstroIntegration {
     configResolved(config) {
       minify = config.build.cssMinify !== false;
       root = config.root;
+    },
+    transform(code, id) {
+      if (CSS.test(id)) theme.read(code);
+      return null;
     },
     // Pages rendered on demand leave no HTML behind, only their server code.
     renderChunk(code) {
@@ -128,7 +139,8 @@ export function ui(options: UiPluginOptions = {}): AstroIntegration {
     name: "@risinghq/ui",
     hooks: {
       "astro:config:setup": ({ injectScript, updateConfig }) => {
-        updateConfig({ vite: { plugins: [pinning(options), collect] } });
+        // Pinning takes the theme out of a sheet, so collect reads it first.
+        updateConfig({ vite: { plugins: [collect, pinning(options)] } });
         for (const script of prePaintScripts(options)) {
           addWords(words, script);
           injectScript("head-inline", script);
@@ -140,6 +152,7 @@ export function ui(options: UiPluginOptions = {}): AstroIntegration {
         server = fileURLToPath(config.build.server);
       },
       "astro:build:done": ({ dir, logger }) => {
+        theme.assert();
         for (const word of contentWords(options.content ?? [], root))
           words.add(word);
         const site = fileURLToPath(dir);

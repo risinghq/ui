@@ -1,6 +1,7 @@
 /**
- * The `ui` command line: `ui look`, `ui diff` and `ui migrate`. `main` returns
- * the exit code so the commands run in tests without a child process.
+ * The `ui` command line: `ui look`, `ui diff`, `ui migrate` and `ui stale`.
+ * `main` returns the exit code so the commands run in tests without a child
+ * process.
  */
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,12 +16,14 @@ import {
   sourceFiles,
   writeMigration,
 } from "./migrate.ts";
+import { findStale } from "./stale.ts";
 
 const USAGE = `usage:
   ui look <file.html|url>... [--site] [--before file.html|url] [--out dir]
   ui diff <before-url> <after-url> [path...] [--pages file.json]
           [--cookie name=value]... [--out dir]
-  ui migrate --map map.json [dir...] [--root dir] [--write]`;
+  ui migrate --map map.json [dir...] [--root dir] [--write]
+  ui stale [dir...] [--root dir]`;
 
 export async function main(argv: string[], log = console.log): Promise<number> {
   const [command, ...rest] = argv;
@@ -28,6 +31,7 @@ export async function main(argv: string[], log = console.log): Promise<number> {
     if (command === "look") return await look(rest, log);
     if (command === "diff") return await diff(rest, log);
     if (command === "migrate") return migrate(rest, log);
+    if (command === "stale") return stale(rest, log);
   } catch (error) {
     log(
       `ui ${command}: ${error instanceof Error ? error.message : String(error)}`,
@@ -151,4 +155,19 @@ function migrate(argv: string[], log: (line: string) => void): number {
   const verb = values.write ? "renamed" : "would rename";
   log(`${verb} ${result.renames.length} names in ${result.files.size} files`);
   return 0;
+}
+
+function stale(argv: string[], log: (line: string) => void): number {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: { root: { type: "string" } },
+  });
+  const root = resolve(values.root ?? ".");
+  const files = sourceFiles(root, positionals.length ? positionals : ["src"]);
+  const names = findStale(root, files);
+
+  for (const { file, line, text } of names) log(`${file}:${line} ${text}`);
+  log(names.length ? `FAIL ${names.length} stale names` : "PASS");
+  return names.length ? 1 : 0;
 }

@@ -14,13 +14,20 @@
 import type { Plugin } from "vite";
 
 import { addWords, contentWords } from "./index.ts";
-import { CSS, pinning, prePaintScripts, type UiPluginOptions } from "./pin.ts";
+import {
+  CSS,
+  pinning,
+  prePaintScripts,
+  themeCheck,
+  type UiPluginOptions,
+} from "./pin.ts";
 import { addMarkupWords, digest, pruneSheets, sheetText } from "./prune.ts";
 
 export type { UiPluginOptions } from "./pin.ts";
 
 export function ui(options: UiPluginOptions = {}): Plugin {
   const pins = pinning(options);
+  const theme = themeCheck(options);
   const words = new Set<string>();
   const compiled = new Map<string, string>();
   // The digest of the rules this build keeps.
@@ -47,6 +54,7 @@ export function ui(options: UiPluginOptions = {}): Plugin {
       }
     },
     transform(code, id) {
+      if (CSS.test(id)) theme.read(code);
       const pinned = pins.transform.call(this, code, id);
       if (CSS.test(id)) compiled.set(id, pinned?.code ?? code);
       return pinned;
@@ -112,6 +120,8 @@ export function ui(options: UiPluginOptions = {}): Plugin {
     generateBundle: {
       order: "post",
       handler(_, bundle) {
+        // A server bundle may leave the sheets to the browser bundle.
+        if (this.environment.config.consumer === "client") theme.assert();
         const sheets = Object.values(bundle).filter(
           (file) => file.type === "asset",
         );

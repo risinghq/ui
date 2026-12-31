@@ -54,6 +54,28 @@ declares and does not rename away, since that would merge two tokens.
 It reads `.css`, `.ts`, `.tsx`, `.js`, `.jsx`, `.astro`, `.html`, `.mdx`,
 `.svelte` and `.vue` files, and skips `node_modules`, `dist` and `.git`.
 
+## Find old names after an upgrade
+
+A part that is gone fails to compile. A rule for a slot that is gone, or a class
+that was renamed, fails without a word. After you raise the kit's version, list
+them:
+
+```sh
+bunx ui stale src
+```
+
+```
+src/account.css:18 --available-width is not set by the kit or the project
+src/account.tsx:5 @risinghq/ui/solid/overlay is not in the kit
+src/chart.tsx:9 class visually-hidden has no rule here; the kit calls it ui-visually-hidden
+FAIL 3 stale names
+```
+
+It checks imports, `data-slot` names, classes and tokens against the installed
+version, and exits 1 when it finds any. It takes folders and `--root` as
+`ui migrate` does. A token set outside those folders is listed too, so read each
+line before you change it.
+
 ## Prove the pages did not change
 
 Serve the project before and after the change, then compare them:
