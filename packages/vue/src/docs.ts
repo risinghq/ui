@@ -325,6 +325,7 @@ const BRAND_ROLES = [
   "accent",
   "accent-fill",
   "accent-soft",
+  "info",
   "success",
   "warning",
   "danger",

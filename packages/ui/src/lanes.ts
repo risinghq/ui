@@ -1,7 +1,13 @@
 // Where things sit on a shared clock: hours along the top, one lane for each
 // place or person. Times are minutes after midnight, so 9:30 is 570.
 
-export type LaneTone = "neutral" | "accent" | "success" | "warning" | "danger";
+export type LaneTone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger";
 
 export type LaneItem = {
   value: string;

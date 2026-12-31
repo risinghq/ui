@@ -13,7 +13,13 @@ import { CopyButton } from "./copy-button.tsx";
 import { Icon, type IconNode } from "./icon.tsx";
 import { useWords } from "./words.tsx";
 
-export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
+export type Tone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger";
 
 const tone = (t?: Tone) => (t === "neutral" ? undefined : t);
 

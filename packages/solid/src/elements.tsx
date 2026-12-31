@@ -16,7 +16,13 @@ import { useWords } from "./words.tsx";
 
 type Attrs<E> = JSX.HTMLAttributes<E>;
 
-export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
+export type Tone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger";
 
 const tone = (t?: Tone) => (t === "neutral" ? undefined : t);
 
