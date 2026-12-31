@@ -28,7 +28,7 @@ export interface Band {
 }
 
 export interface Format {
-  /** `%`, `$`, or a word such as `ms`; empty for a bare number. */
+  /** `%`, a currency symbol such as `$` or `S/`, or a word such as `ms`. */
   unit?: string;
   decimals?: number;
 }
@@ -127,9 +127,19 @@ export function ticks(low: number, high: number, count = 4): number[] {
   return values.length > 1 ? values : [values[0]!, values[0]! + step];
 }
 
+/** Symbols written before the amount, those with letters a space apart. */
+const CURRENCIES = new Map([
+  ["$", "$"],
+  ["€", "€"],
+  ["£", "£"],
+  ["US$", "US$ "],
+  ["S/", "S/ "],
+]);
+
 function withUnit(unit: string, sign: string, digits: string): string {
+  const currency = CURRENCIES.get(unit);
+  if (currency) return `${sign}${currency}${digits}`;
   if (unit === "%") return `${sign}${digits}%`;
-  if (unit === "$") return `${sign}$${digits}`;
   if (unit === "") return `${sign}${digits}`;
   return `${sign}${digits} ${unit}`;
 }
@@ -166,11 +176,10 @@ const cents = new Intl.NumberFormat("en", {
 export function formatTick(value: number, unit = ""): string {
   const sign = value < 0 ? MINUS : "";
   const size = Math.abs(value);
-  const money = unit === "$" && size < 1000 && !Number.isInteger(size);
-  const digits = (money ? cents : compact).format(size);
-  return unit === "%" || unit === "$"
-    ? withUnit(unit, sign, digits)
-    : sign + digits;
+  const isMoney = CURRENCIES.has(unit);
+  const hasCents = isMoney && size < 1000 && !Number.isInteger(size);
+  const digits = (hasCents ? cents : compact).format(size);
+  return unit === "%" || isMoney ? withUnit(unit, sign, digits) : sign + digits;
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;

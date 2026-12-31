@@ -21,6 +21,9 @@ test("numbers carry a true minus, their unit, and a sign when asked", () => {
   expect(formatNumber(-1234.5, { decimals: 1 })).toBe("−1,234.5");
   expect(formatNumber(12, { unit: "%" }, true)).toBe("+12%");
   expect(formatNumber(-0.001, { unit: "$", decimals: 2 })).toBe("$0.00");
+  expect(formatNumber(-1234.5, { unit: "S/", decimals: 2 })).toBe(
+    "−S/ 1,234.50",
+  );
   expect(formatNumber(340, { unit: "ms" })).toBe("340 ms");
 });
 
