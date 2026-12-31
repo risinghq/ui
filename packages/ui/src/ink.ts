@@ -33,6 +33,7 @@ import {
 } from "./ink-strokes.ts";
 import { palette } from "./paint.ts";
 
+export { centreLine as inkLine, type InkSpot } from "./ink-shape.ts";
 export type { InkColor, InkPoint, InkStroke } from "./ink-strokes.ts";
 export * from "./ink-parts.ts";
 

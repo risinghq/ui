@@ -19,6 +19,10 @@ exercise. The paper has no edges and no scrollbars: move it to find more room.
 data: save them as JSON and pass them back as `defaultValue`. To show another
 drawing, mount another sheet.
 
+To draw a saved stroke somewhere else, such as in a PDF, call `inkLine(stroke)`
+from `@risinghq/ui/ink`. It returns the smoothed line as `[x, y, radius]` spots,
+in sheet units. Join them with round ends to get the line the sheet shows.
+
 Use a [Canvas](/components/canvas/) for shapes, arrows and notes that a person
 moves around.
 
