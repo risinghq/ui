@@ -2,7 +2,7 @@
 <script lang="ts">
   import { controlAttributes, type ControlProps } from "@risinghq/ui/field";
   import { holdText, showText } from "@risinghq/ui/held";
-  import { hasEmptyOption } from "@risinghq/ui/options";
+  import { needsEmptyRow } from "@risinghq/ui/options";
 
   import { FieldContext } from "../field.ts";
   import {
@@ -69,8 +69,9 @@
     {...rest}
     {...controlAttributes(rest as ControlProps, field())}
     {@attach ref([setSelect, partProps.ref])}
-    >{#if !hasEmptyOption(partProps.options)}<option value="" hidden
-        >{partProps.placeholder}</option
+    >{#if needsEmptyRow(partProps.options, partProps.placeholder, first())}<option
+        value=""
+        hidden>{partProps.placeholder}</option
       >{/if}{#each partProps.options as entry (entry)}<Entry
         {entry}
         first={first()}
