@@ -46,7 +46,7 @@ export function createScene<O extends object>(
 export type SceneProps<O extends object> = Partial<O> &
   Omit<JSX.CanvasHTMLAttributes<HTMLCanvasElement>, keyof O | "ref"> & {
     maxWidth?: number;
-    ref?: (el: HTMLCanvasElement) => void;
+    ref?: JSX.Ref<HTMLCanvasElement>;
   };
 
 /**
@@ -70,11 +70,7 @@ export function sceneComponent<O extends object>(scene: Scene<O>) {
       () => props.maxWidth,
     );
     return (
-      <canvas
-        {...attrs}
-        data-scene={scene.name}
-        ref={[setCanvas, (el) => props.ref?.(el)]}
-      />
+      <canvas {...attrs} data-scene={scene.name} ref={[setCanvas, props.ref]} />
     );
   };
 }

@@ -966,6 +966,9 @@ export function translate(
       fromComponent.add("Child");
       return "Child";
     }
+    if (name === "JSX.Ref")
+      return `((el: ${write(node.typeArguments.params[0])}) => void)`;
+
     const type = VUE_TYPES[name];
     return type ? vue(type) : fail(node, `the type ${name}`);
   }

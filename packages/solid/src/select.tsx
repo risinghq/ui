@@ -44,7 +44,7 @@ type Picked = {
 };
 
 export type SelectProps = FrameProps &
-  Picked & { id?: string; ref?: (el: HTMLSelectElement) => void } & Omit<
+  Picked & { id?: string; ref?: JSX.Ref<HTMLSelectElement> } & Omit<
     JSX.SelectHTMLAttributes<HTMLSelectElement>,
     keyof FrameProps | keyof Picked | "id" | "ref" | "multiple" | "children"
   >;
@@ -116,7 +116,7 @@ function Control(props: ControlOwnProps) {
         data-slot="input"
         {...rest}
         {...controlAttributes(rest as ControlProps, field())}
-        ref={[setSelect, (el) => props.ref?.(el)]}
+        ref={[setSelect, props.ref]}
       >
         <Show when={!hasEmptyOption(props.options)}>
           <option value="" hidden>

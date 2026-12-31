@@ -165,7 +165,7 @@ export type InputProps = Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,
   "value" | "defaultValue" | "disabled" | "ref"
 > &
-  TextValue & { disabled?: boolean; ref?: (el: HTMLInputElement) => void };
+  TextValue & { disabled?: boolean; ref?: JSX.Ref<HTMLInputElement> };
 
 /** A native input that takes its label and errors from the field around it. */
 export function Input(props: InputProps) {
@@ -195,7 +195,7 @@ export function Input(props: InputProps) {
       {...rest}
       {...controlAttributes(rest as ControlProps, field())}
       defaultValue={props.value ?? props.defaultValue ?? undefined}
-      ref={[setInput, (el) => props.ref?.(el)]}
+      ref={[setInput, props.ref]}
     />
   );
 }
@@ -209,7 +209,7 @@ export type TextareaProps = Omit<
     rows?: number;
     disabled?: boolean;
     style?: JSX.CSSProperties;
-    ref?: (el: HTMLTextAreaElement) => void;
+    ref?: JSX.Ref<HTMLTextAreaElement>;
   };
 
 /** A textarea that grows with its text, from `rows` lines up. */
@@ -253,7 +253,7 @@ export function Textarea(props: TextareaProps) {
       data-grow=""
       style={{ ...props.style, "--rows": props.rows }}
       defaultValue={props.value ?? props.defaultValue ?? undefined}
-      ref={[setArea, (el) => props.ref?.(el)]}
+      ref={[setArea, props.ref]}
     />
   );
 }

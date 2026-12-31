@@ -91,6 +91,7 @@ function referenceType(
     return `${need(GENERIC_ELEMENTS[name], "svelte/elements")}<${element}>`;
   }
   if (name === "JSX.CSSProperties") return "string";
+  if (name === "JSX.Ref") return `((el: ${print(first!)}) => void)`;
   if (name === "ParentProps") {
     const children = `{ children?: ${need("Snippet", "svelte")} }`;
     return first ? `${print(first)} & ${children}` : children;
