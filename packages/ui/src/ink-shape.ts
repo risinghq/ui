@@ -169,10 +169,21 @@ function average(line: InkPoint[], weights: number[]): InkPoint[] {
   });
 }
 
+/** The diagonal of the smallest box around the line. */
+function sizeOf(line: InkPoint[]): number {
+  const across = (axis: 0 | 1) => {
+    const places = line.map((point) => point[axis]);
+    return Math.max(...places) - Math.min(...places);
+  };
+  return Math.hypot(across(0), across(1));
+}
+
 /** Takes out the shake. An average alone would also shrink every small loop, so
- * what it takes away is averaged too and given back. */
-function steady(line: InkPoint[]): InkPoint[] {
-  const smoothing = Math.min(SMOOTHING, ((line.length - 1) * STEP) / 8);
+ * what it takes away is averaged too and given back. A small letter is smoothed
+ * less than a large one, or an ε loses its middle. */
+function steady(line: InkPoint[], gap: number): InkPoint[] {
+  const size = (sizeOf(line) / gap) * STEP;
+  const smoothing = Math.min(SMOOTHING, size / 8);
   if (smoothing < STEP / 2) return line;
 
   const weights = Array.from(
@@ -211,12 +222,12 @@ function straighten(line: InkPoint[]): InkPoint[] {
 }
 
 /** Steadies each piece between two corners by itself, so corners stay sharp. */
-function smooth(line: InkPoint[]): InkPoint[] {
+function smooth(line: InkPoint[], gap: number): InkPoint[] {
   const ends = [...cornersOf(line), line.length - 1];
   let start = 0;
 
   const pieces = ends.map((end) => {
-    const piece = straighten(steady(line.slice(start, end + 1)));
+    const piece = straighten(steady(line.slice(start, end + 1), gap));
     start = end;
     return piece;
   });
@@ -236,7 +247,7 @@ export function centreLine({ points, zoom = 1 }: InkStroke): InkSpot[] {
   }
 
   const taper = Math.min(TAPER, (last * gap) / 6);
-  return smooth(even).map(([x, y, pressure], i) => {
+  return smooth(even, gap).map(([x, y, pressure], i) => {
     const toTip = Math.min(1, (Math.min(i, last - i) * gap) / taper);
     const share = TIP + (1 - TIP) * toTip * (2 - toTip);
     return [x, y, radiusAt(pressure) * share];

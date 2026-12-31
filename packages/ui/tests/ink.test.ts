@@ -416,6 +416,28 @@ it("keeps the corner of a 1 sharp", () => {
   expect(nearest).toBeLessThan(1.5);
 });
 
+it("keeps the two bowls of a small epsilon", () => {
+  const points: InkPoint[] = [
+    [10, 2],
+    [6, 0],
+    [2, 2],
+    [2, 5],
+    [7, 8],
+    [2, 10],
+    [1, 14],
+    [6, 16],
+    [11, 14],
+  ].map(([x, y]) => [x!, y!, 0.5]);
+  const middle = centreLine({ color: "ink", points });
+
+  const inside = middle.slice(middle.length / 4, (-1 * middle.length) / 4);
+  const waist = Math.max(...inside.map(([x]) => x));
+  const upper = Math.min(...middle.filter(([, y]) => y < 8).map(([x]) => x));
+  const lower = Math.min(...middle.filter(([, y]) => y > 8).map(([x]) => x));
+  expect(waist - upper).toBeGreaterThan(4.2);
+  expect(waist - lower).toBeGreaterThan(5);
+});
+
 it("gives a line written closer the same weight", () => {
   const widest = (zoom: number) => {
     const points = shakyLine([0, 0], [80, 0]);
