@@ -34,6 +34,9 @@ const CLASS_ATTRIBUTE =
 /** A declaration, a quoted name in a script, or `style:--name={…}` in Svelte. */
 const TOKEN_SET = /(?<![\w-])(--[A-Za-z][\w-]*)(?:["'`=]|\s*:)/g;
 const TOKEN_READ = /var\(\s*(--[A-Za-z][\w-]*)\s*\)/g;
+const BLOCK_COMMENT = /\/\*[\s\S]*?\*\//g;
+/** A line comment starts the line or follows a space, unlike `https://`. */
+const SCRIPT_COMMENT = /\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/.*/gm;
 
 export interface Stale {
   file: string;
@@ -151,7 +154,10 @@ function isExported(root: string, exports: string[], path: string): boolean {
 
 /** Splits a file into its rules and its markup, each keeping line numbers. */
 function readSource(root: string, path: string): Source {
-  const text = withoutComments(readFileSync(path, "utf8"));
+  const text = withoutComments(
+    readFileSync(path, "utf8"),
+    path.endsWith(".css"),
+  );
   const file = relative(root, path);
   const blank = (part: string) => part.replaceAll(/[^\n]/g, " ");
   if (path.endsWith(".css"))
@@ -169,8 +175,11 @@ function readSource(root: string, path: string): Source {
   return { file, text, rules: rules.split("\n"), markup: markup.split("\n") };
 }
 
-function withoutComments(text: string): string {
-  return text.replaceAll(/\/\*[\s\S]*?\*\//g, (comment) =>
+/** A sheet has no line comments, and there `//` is part of an address. */
+function withoutComments(text: string, isSheet: boolean): string {
+  const comments = isSheet ? BLOCK_COMMENT : SCRIPT_COMMENT;
+
+  return text.replaceAll(comments, (comment) =>
     comment.replaceAll(/[^\n]/g, " "),
   );
 }
