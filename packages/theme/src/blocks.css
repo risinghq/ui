@@ -509,6 +509,19 @@
     padding-block: var(--section-padding, calc(var(--section-gap) / 2));
   }
 
+  /* One step over the largest title a block holds, the h3 of a feature row. */
+  :is(
+      [data-slot="features"],
+      [data-slot="pricing"],
+      [data-slot="faq"],
+      [data-slot="steps"],
+      [data-slot="testimonials"]
+    )
+    .ui-section-header
+    h2 {
+    font-size: var(--text-2xl);
+  }
+
   [data-slot="features-grid"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
@@ -577,6 +590,10 @@
   }
 
   [data-slot="features"][data-layout="rows"] {
+    & .ui-section-header {
+      margin-block-end: var(--space-10);
+    }
+
     & [data-slot="features-grid"] {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-16);
@@ -595,7 +612,7 @@
 
     & [data-slot="feature"] h3 {
       font-family: var(--font-display);
-      font-size: var(--text-2xl);
+      font-size: var(--text-xl);
       font-weight: var(--display-weight);
       letter-spacing: var(--display-tracking);
     }
