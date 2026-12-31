@@ -50,6 +50,8 @@ export type DataTableProps<Row> = {
    * box alone, for rows that come already searched. */
   search?: true | ((row: Row, query: string) => boolean);
   searchPlaceholder?: string;
+  /** Links or tabs to the lists a reader goes back to, before the search. */
+  views?: Child;
   /** Controls beside the search that narrow the rows, such as selects. The
    * caller filters `rows` itself. */
   filters?: Child;
@@ -78,8 +80,9 @@ export type DataTableProps<Row> = {
   onRowOpen?: (row: Row) => void;
   /** Shown in place of rows when none match. */
   empty?: (query: string) => Child;
-  /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
-  variant?: "sheet";
+  /** `sheet` renders a dense spreadsheet grid with a pinned first column.
+   * `flush` has no box: rows run to the edges of a page that is the list. */
+  variant?: "sheet" | "flush";
 };
 
 type AnyRow = Record<string, unknown>;
@@ -120,6 +123,7 @@ const Table = defineComponent({
       true | ((row: AnyRow, query: string) => boolean)
     >,
     searchPlaceholder: String,
+    views: null as unknown as PropType<Child>,
     filters: null as unknown as PropType<Child>,
     stack: Boolean,
     defaultSort: Object as PropType<SortState>,
@@ -135,7 +139,7 @@ const Table = defineComponent({
     rowHref: Function as PropType<(row: AnyRow) => string>,
     onRowOpen: Function as PropType<(row: AnyRow) => void>,
     empty: Function as PropType<(query: string) => Child>,
-    variant: String as PropType<"sheet">,
+    variant: String as PropType<"sheet" | "flush">,
   },
   setup(props, { slots }) {
     const words = useWords();
@@ -212,10 +216,12 @@ const Table = defineComponent({
         );
       }
 
+      const views = props.views ?? slots.views?.();
       const filters = props.filters ?? slots.filters?.();
       const toolbar =
-        props.search || filters || props.actions
+        views || props.search || filters || props.actions
           ? h("div", { class: "ui-toolbar" }, [
+              views,
               props.search
                 ? h(Input, {
                     type: "search",
@@ -337,42 +343,46 @@ const Table = defineComponent({
             }),
       );
 
-      return h("div", { "data-slot": "data-table" }, [
-        toolbar,
-        h(
-          "div",
-          {
-            "data-slot": "table-container",
-            "data-stack": props.stack ? "" : undefined,
-          },
-          [
-            h(
-              "table",
-              {
-                "data-slot": "table",
-                "data-variant": props.variant,
-                "aria-label": label,
-                "aria-busy": props.pending ? "true" : undefined,
-              },
-              [head, body],
-            ),
-          ],
-        ),
-        h("div", { class: "ui-toolbar" }, [
-          h("span", { "data-slot": "table-count" }, range()),
-          pageCount > 1
-            ? h("div", { class: "ui-toolbar-end" }, [
-                h(Pagination, {
-                  label: words.pagesOf(label),
-                  pageCount,
-                  page,
-                  onPageChange: (next: number) =>
-                    change({ ...view.value, page: next }),
-                }),
-              ])
-            : null,
-        ]),
-      ]);
+      return h(
+        "div",
+        { "data-slot": "data-table", "data-variant": props.variant },
+        [
+          toolbar,
+          h(
+            "div",
+            {
+              "data-slot": "table-container",
+              "data-stack": props.stack ? "" : undefined,
+            },
+            [
+              h(
+                "table",
+                {
+                  "data-slot": "table",
+                  "data-variant": props.variant,
+                  "aria-label": label,
+                  "aria-busy": props.pending ? "true" : undefined,
+                },
+                [head, body],
+              ),
+            ],
+          ),
+          h("div", { class: "ui-toolbar" }, [
+            h("span", { "data-slot": "table-count" }, range()),
+            pageCount > 1
+              ? h("div", { class: "ui-toolbar-end" }, [
+                  h(Pagination, {
+                    label: words.pagesOf(label),
+                    pageCount,
+                    page,
+                    onPageChange: (next: number) =>
+                      change({ ...view.value, page: next }),
+                  }),
+                ])
+              : null,
+          ]),
+        ],
+      );
     };
   },
 });
@@ -380,5 +390,5 @@ const Table = defineComponent({
 /** The table, typed by its row: `rows` sets `Row` for the other props. */
 export const DataTable = Table as unknown as new <Row>() => {
   $props: DataTableProps<Row>;
-  $slots: { filters?: () => unknown };
+  $slots: { views?: () => unknown; filters?: () => unknown };
 };

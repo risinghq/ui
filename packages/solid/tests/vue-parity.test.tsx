@@ -92,6 +92,11 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
     () => h(VueAvatar.Avatar, { name: "Ada Lovelace", size: "sm" }),
   ],
   [
+    "Person",
+    () => <SolidAvatar.Person name="Acme" shape="square" />,
+    () => h(VueAvatar.Person, { name: "Acme", shape: "square" }),
+  ],
+  [
     "Stat",
     () => (
       <SolidElements.Stat

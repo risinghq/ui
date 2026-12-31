@@ -114,7 +114,7 @@
     data-slot="run-card-layer"
     data-part={layer.part}
   >
-    {#snippet inner()}{#each steps() as step (step.value)}<div
+    {#snippet inner2()}{#each steps() as step (step.value)}<div
           data-slot="run-card-bar"
           data-state={stepState(step, now())}
           style:--lane={lane(step.agent)}
@@ -133,7 +133,7 @@
               r="3.25"
             ></circle></g
           >{/each}</svg
-      >{/snippet}{@render Strip({ children: inner })}
+      >{/snippet}{@render Strip({ children: inner2 })}
   </div>{/snippet}
 <section
   {@attach ref(setRoot)}
@@ -195,10 +195,10 @@
           </li>{/each}
       </ul>
       <div data-slot="run-card-track" aria-hidden="true">
-        {#snippet inner2()}{#each runTicks(now(), tick()) as at}<span
+        {#snippet inner3()}{#each runTicks(now(), tick()) as at}<span
               data-slot="run-card-tick"
               style:left={runLength(at, tick())}>{runClock(at)}</span
-            >{/each}{/snippet}{@render Strip({ children: inner2 })}<span
+            >{/each}{/snippet}{@render Strip({ children: inner3 })}<span
           data-slot="run-card-present"
         ></span>{@render Layer({ part: "ahead" })}{@render Layer({
           part: "past",

@@ -235,6 +235,67 @@
     }
   }
 
+  /* A flush table is the page: no box, quiet heads and low rows, with its
+     controls in a bar on top and its pages at the foot. */
+  [data-slot="data-table"][data-variant="flush"] {
+    --_edge: var(--table-edge, var(--space-4));
+    gap: 0;
+
+    & > .ui-toolbar {
+      min-block-size: 2.75rem;
+      padding: var(--space-1) var(--_edge);
+
+      &:first-child:not(:last-child) {
+        border-block-end: 1px solid var(--border);
+      }
+
+      & > [type="search"] {
+        margin-inline-start: auto;
+      }
+
+      & > [type="search"] ~ .ui-toolbar-end {
+        margin-inline-start: 0;
+
+        &:empty {
+          display: none;
+        }
+      }
+    }
+
+    & > [data-slot="table-container"] {
+      border: 0;
+      border-block-end: 1px solid var(--border);
+      border-radius: 0;
+      background: none;
+    }
+  }
+
+  [data-slot="table"][data-variant="flush"] {
+    & :is(th, td) {
+      block-size: var(--table-row, 2.25rem);
+      padding: 0 var(--space-3);
+
+      &:first-child {
+        padding-inline-start: var(--_edge);
+      }
+
+      &:last-child {
+        padding-inline-end: var(--_edge);
+      }
+    }
+
+    & thead th {
+      block-size: 2rem;
+      background: none;
+      color: var(--fg-subtle);
+      font-size: var(--text-xs);
+    }
+
+    & [data-slot="table-empty"] {
+      padding-block: var(--space-12);
+    }
+  }
+
   /* The pinned column casts a shadow once the sheet scrolls sideways. */
   [data-slot="table-container"]:has(> [data-variant="sheet"]) {
     container-type: scroll-state;
@@ -274,6 +335,7 @@
       }
 
       & :is(th, td) {
+        block-size: auto;
         display: grid;
         grid-template-columns: auto 1fr;
         align-items: first baseline;

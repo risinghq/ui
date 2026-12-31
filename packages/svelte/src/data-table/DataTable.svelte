@@ -51,6 +51,7 @@
 
   const size = () => partProps.pageSize ?? 10;
   const columns = createMemo(() => partProps.columns);
+  const views = () => partProps.views;
   const filters = () => partProps.filters;
 
   // Memos of their own, so that turning a page does not sort again.
@@ -95,11 +96,11 @@
   };
 </script>
 
-<div data-slot="data-table">
-  {#if partProps.search || filters() || partProps.actions}<div
+<div data-slot="data-table" data-variant={partProps.variant}>
+  {#if views() || partProps.search || filters() || partProps.actions}<div
       class="ui-toolbar"
     >
-      {#if partProps.search}<Input
+      {@render draw(views())}{#if partProps.search}<Input
           type="search"
           placeholder={partProps.searchPlaceholder ?? words.search}
           aria-label={partProps.searchPlaceholder ??

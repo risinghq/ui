@@ -56,6 +56,8 @@ export type DataTableProps<Row> = {
    * box alone, for rows that come already searched. */
   search?: true | ((row: Row, query: string) => boolean);
   searchPlaceholder?: string;
+  /** Links or tabs to the lists a reader goes back to, before the search. */
+  views?: JSX.Element;
   /** Controls beside the search that narrow the rows, such as selects. The
    * caller filters `rows` itself. */
   filters?: JSX.Element;
@@ -83,8 +85,9 @@ export type DataTableProps<Row> = {
   onRowOpen?: (row: Row) => void;
   /** Shown in place of rows when none match. */
   empty?: (query: string) => JSX.Element;
-  /** `sheet` renders a dense spreadsheet grid with a pinned first column. */
-  variant?: "sheet";
+  /** `sheet` renders a dense spreadsheet grid with a pinned first column.
+   * `flush` has no box: rows run to the edges of a page that is the list. */
+  variant?: "sheet" | "flush";
 };
 
 /** A row's first cell: a link or a button when the row opens something. */
@@ -137,6 +140,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
   const size = () => props.pageSize ?? 10;
   const columns = createMemo(() => props.columns);
+  const views = children(() => props.views);
   const filters = children(() => props.filters);
 
   // Memos of their own, so that turning a page does not sort again.
@@ -181,9 +185,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   };
 
   return (
-    <div data-slot="data-table">
-      <Show when={props.search || filters() || props.actions}>
+    <div data-slot="data-table" data-variant={props.variant}>
+      <Show when={views() || props.search || filters() || props.actions}>
         <div class="ui-toolbar">
+          {views()}
           <Show when={props.search}>
             <Input
               type="search"
