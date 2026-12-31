@@ -44,7 +44,7 @@ export function Sending() {
       }}
     >
       <TextField label="Email" name="email" defaultValue="a" />
-      <TextareaField label="Note" name="note" defaultValue="b" />
+      <TextareaField label="Note" name="note" defaultValue="b" rows={5} />
       <Checkbox name="terms" defaultChecked>
         Terms
       </Checkbox>
