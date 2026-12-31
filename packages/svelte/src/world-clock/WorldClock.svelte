@@ -24,16 +24,18 @@
 </script>
 
 <ul data-slot="world-clock" aria-label={props.label} {@attach ref(setRoot)}>
-  {#each props.zones as entry (entry)}{@const time = createMemo(() => {
-      const at = now();
-      return at === undefined
-        ? undefined
-        : zoneTime(at, entry.zone, {
-            language: language(),
-            seconds: props.seconds,
-            hour12: props.hour12,
-          });
-    })}
+  {#each props.zones as entry (entry)}{const time = $derived(
+      createMemo(() => {
+        const at = now();
+        return at === undefined
+          ? undefined
+          : zoneTime(at, entry.zone, {
+              language: language(),
+              seconds: props.seconds,
+              hour12: props.hour12,
+            });
+      }),
+    )}
     <li data-slot="world-clock-zone">
       {#if props.face !== false}<Face time={time()} seconds={props.seconds}
         ></Face>{/if}<span data-slot="world-clock-label"

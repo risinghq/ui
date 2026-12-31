@@ -22,6 +22,6 @@
 <li>
   <a aria-current={props.current ? "page" : undefined} title={title()} {...rest}
     >{@render draw(props.icon)}{@render draw(label())}</a
-  >{#if props.items}{@const items = props.items!}
+  >{#if props.items}{const items = $derived(props.items!)}
     <ul>{@render draw(items)}</ul>{/if}
 </li>

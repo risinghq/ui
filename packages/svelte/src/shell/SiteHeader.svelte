@@ -39,12 +39,12 @@ The marketing header, first inside Site.
   data-position={props.position}
   data-align={props.align}
 >
-  {@render draw(props.logo)}{#if props.menu}{@const menu = props.menu!}
+  {@render draw(props.logo)}{#if props.menu}{const menu = $derived(props.menu!)}
     <div class="ui-site-nav">{@render draw(menu)}</div>{/if}{#if links()}<ul
       class="ui-site-links"
     >
       {@render draw(links())}
-    </ul>{/if}{#if props.actions}{@const actions = props.actions!}
+    </ul>{/if}{#if props.actions}{const actions = $derived(props.actions!)}
     <div class="ui-site-actions">
       {@render draw(actions)}
     </div>{/if}{#if links()}<MenuButton class="ui-site-menu"></MenuButton>{/if}

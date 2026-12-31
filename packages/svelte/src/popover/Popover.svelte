@@ -122,12 +122,13 @@ A panel anchored to its trigger; focus leaving it closes it.
 >
   {#if title()}<h2 id={`${id}-title`} data-slot="popover-title">
       {@render draw(title())}
-    </h2>{/if}{#if partProps.description}{@const description =
-      partProps.description!}
+    </h2>{/if}{#if partProps.description}{const description = $derived(
+      partProps.description!,
+    )}
     <p data-slot="popover-description">
       {@render draw(description)}
     </p>{/if}{@render draw(
     partProps.children,
-  )}{#if partProps.actions}{@const actions = partProps.actions!}
+  )}{#if partProps.actions}{const actions = $derived(partProps.actions!)}
     <footer data-slot="overlay-actions">{@render draw(actions)}</footer>{/if}
 </div>

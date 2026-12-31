@@ -19,7 +19,7 @@
 >
   {#each props.steps as step (step)}<li>
       <span data-slot="pipeline-step"
-        >{#if step.icon}{@const icon = step.icon!}<Icon {icon}
+        >{#if step.icon}{const icon = $derived(step.icon!)}<Icon {icon}
           ></Icon>{/if}{step.label}</span
       ><span data-slot="pipeline-arrow"></span><span data-slot="pipeline-riser"
       ></span>

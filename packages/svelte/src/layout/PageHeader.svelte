@@ -29,9 +29,9 @@ The title block that opens a page, with its actions.
 >
   <div>
     <h1>{@render draw(props.title)}</h1>
-    {#if props.description}{@const description = props.description!}
+    {#if props.description}{const description = $derived(props.description!)}
       <p>{@render draw(description)}</p>{/if}
   </div>
-  {#if props.actions}{@const actions = props.actions!}
+  {#if props.actions}{const actions = $derived(props.actions!)}
     <div>{@render draw(actions)}</div>{/if}
 </header>

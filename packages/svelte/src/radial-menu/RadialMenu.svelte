@@ -40,7 +40,8 @@
     aria-haspopup="menu"
     aria-expanded="false"
     disabled={props.disabled}
-    >{#if props.icon}{@const icon = props.icon!}{@render draw(icon)}{:else}<Plus
-      ></Plus>{/if}</button
+    >{#if props.icon}{const icon = $derived(props.icon!)}{@render draw(
+        icon,
+      )}{:else}<Plus></Plus>{/if}</button
   ></span
 >

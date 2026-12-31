@@ -15,7 +15,7 @@ A titled group of SidebarLinks.
 </script>
 
 <section>
-  {#if props.title}{@const title = props.title!}
+  {#if props.title}{const title = $derived(props.title!)}
     <h2>{title}</h2>{/if}
   <ul>{@render draw(props.children)}</ul>
 </section>

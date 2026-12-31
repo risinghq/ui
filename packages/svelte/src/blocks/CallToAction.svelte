@@ -24,7 +24,7 @@ The closing band of a landing page: one line and its actions.
   <div class="ui-page">
     <div data-slot="cta-panel">
       <Heading>{@render draw(props.title)}</Heading
-      >{#if props.lead}{@const lead = props.lead!}<Lead
+      >{#if props.lead}{const lead = $derived(props.lead!)}<Lead
           >{@render draw(lead)}</Lead
         >{/if}<Actions>{@render draw(props.actions)}</Actions>
     </div>

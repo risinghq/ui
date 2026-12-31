@@ -145,7 +145,7 @@
   style:--lanes={agents().length}
 >
   <div data-slot="run-card-header">
-    {#if partProps.icon}{@const icon = partProps.icon!}<span
+    {#if partProps.icon}{const icon = $derived(partProps.icon!)}<span
         data-slot="run-card-icon">{@render draw(icon)}</span
       >{/if}<button
       type="button"
@@ -157,7 +157,7 @@
     ><Progress label={words().progress} value={partProps.progress} hideLabel
     ></Progress><span data-slot="run-card-percent" aria-hidden="true"
       >{Math.round(partProps.progress)}%</span
-    >{#if partProps.actions}{@const actions = partProps.actions!}<Menu
+    >{#if partProps.actions}{const actions = $derived(partProps.actions!)}<Menu
         variant="bare"
         aria-label={words().menu}
         items={actions}

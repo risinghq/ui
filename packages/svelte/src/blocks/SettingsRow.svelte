@@ -22,7 +22,7 @@ One setting that applies at once: its label and description, then its control.
 <div {...rest} data-slot="settings-row" class={props.class}>
   <div data-slot="settings-row-text">
     <label for={props.for}>{@render draw(props.label)}</label
-    >{#if props.description}{@const description = props.description!}
+    >{#if props.description}{const description = $derived(props.description!)}
       <p>{@render draw(description)}</p>{/if}
   </div>
   <div data-slot="settings-row-control">{@render draw(props.children)}</div>

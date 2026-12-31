@@ -39,7 +39,7 @@
       data-of="go"
     ></i><i data-slot="confirm-split-button-tint" data-of="cancel"></i><span
       data-slot="confirm-split-button-icon"
-      >{#if props.icon}{@const icon = props.icon!}{@render draw(
+      >{#if props.icon}{const icon = $derived(props.icon!)}{@render draw(
           icon,
         )}{:else}<Bin></Bin>{/if}</span
     ><span data-slot="confirm-split-button-go-label">{confirmLabel()}</span

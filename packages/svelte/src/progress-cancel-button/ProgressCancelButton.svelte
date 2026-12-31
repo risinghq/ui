@@ -54,7 +54,7 @@
       ></span
     ><span data-slot="progress-cancel-button-disc" aria-hidden="true"
       ><span data-of="icon"
-        >{#if props.icon}{@const icon = props.icon!}{@render draw(
+        >{#if props.icon}{const icon = $derived(props.icon!)}{@render draw(
             icon,
           )}{:else}<Arrow></Arrow>{/if}</span
       ><span data-of="tick"><Tick></Tick></span></span

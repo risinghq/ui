@@ -22,11 +22,11 @@ Customer or partner logos, muted, in one wrapping row. Its children are `<li>`s 
 
 <section {...rest} data-slot="logo-row" class={props.class}>
   <div class="ui-page">
-    {#if props.label}{@const label = props.label!}
+    {#if props.label}{const label = $derived(props.label!)}
       <p data-slot="logo-row-label">{@render draw(label)}</p>{/if}
     <ul data-slot="logo-row-items">
       {#each props.logos as logo (logo)}<li data-slot="logo">
-          {#if logo.icon}{@const icon = logo.icon!}<Icon {icon}
+          {#if logo.icon}{const icon = $derived(logo.icon!)}<Icon {icon}
             ></Icon>{/if}{logo.name}
         </li>{/each}{@render draw(props.children)}
     </ul>

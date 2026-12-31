@@ -36,7 +36,7 @@ A spoken video with its captions and controls on the picture.
     poster={props.poster}
     autoplay={props.autoplay}
     aria-label={props.title}
-    >{#if props.captions}{@const file = props.captions!}<track
+    >{#if props.captions}{const file = $derived(props.captions!)}<track
         kind="captions"
         src={file}
         default

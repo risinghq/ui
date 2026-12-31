@@ -26,7 +26,7 @@ Rows of app tiles that fade out around one large tile.
       {#each row as icon (icon)}<span data-slot="icon-wall-tile"
           ><Drawn glyph={icon}></Drawn></span
         >{/each}
-    </div>{/each}{#if props.center}{@const center = props.center!}<span
+    </div>{/each}{#if props.center}{const center = $derived(props.center!)}<span
       data-slot="icon-wall-center">{@render draw(center)}</span
     >{/if}
 </div>

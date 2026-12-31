@@ -42,13 +42,14 @@ The section that opens a landing page.
 
 {#snippet copy()}<Copy
     align={props.align === "center" && !split() ? "center" : "start"}
-    >{#if props.eyebrow}{@const eyebrow = props.eyebrow!}<Eyebrow
+    >{#if props.eyebrow}{const eyebrow = $derived(props.eyebrow!)}<Eyebrow
         >{@render draw(eyebrow)}</Eyebrow
       >{/if}<Heading level={1}>{@render draw(props.title)}</Heading
-    >{#if props.lead}{@const lead = props.lead!}<Lead>{@render draw(lead)}</Lead
-      >{/if}{#if props.actions}{@const actions = props.actions!}<Actions
-        >{@render draw(actions)}</Actions
-      >{/if}</Copy
+    >{#if props.lead}{const lead = $derived(props.lead!)}<Lead
+        >{@render draw(lead)}</Lead
+      >{/if}{#if props.actions}{const actions = $derived(
+        props.actions!,
+      )}<Actions>{@render draw(actions)}</Actions>{/if}</Copy
   >{/snippet}
 <section
   {...omit(rest, "children")}

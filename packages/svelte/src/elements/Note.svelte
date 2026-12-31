@@ -16,7 +16,7 @@
 </script>
 
 <div role="note" {...rest} data-slot="note" data-tone={tone(props.tone)}>
-  {#if props.title}{@const title = props.title!}<strong
+  {#if props.title}{const title = $derived(props.title!)}<strong
       >{@render draw(title)}</strong
     >{/if}
   <p>{@render draw(props.children)}</p>

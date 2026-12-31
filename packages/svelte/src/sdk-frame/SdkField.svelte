@@ -27,10 +27,10 @@
   disabled={props.disabled}
   invalid={error() ? true : undefined}
   class={props.class}
-  >{#if props.label}{@const label = props.label!}<FieldLabel
+  >{#if props.label}{const label = $derived(props.label!)}<FieldLabel
       >{@render draw(label)}</FieldLabel
-    >{/if}{@render draw(props.children)}{#if props.description}{@const text =
-      props.description!}<FieldDescription
+    >{/if}{@render draw(props.children)}{#if props.description}{const text =
+      $derived(props.description!)}<FieldDescription
       >{@render draw(text)}</FieldDescription
     >{/if}{#if error()}<FieldError match>{@render draw(error())}</FieldError
     >{/if}{#each messages() as [key, message]}<FieldError match={key}

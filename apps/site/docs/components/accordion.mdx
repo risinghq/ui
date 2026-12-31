@@ -2,6 +2,7 @@ import Live from "../../src/shell/Live.astro";
 import Basic from "../../src/solid/demos/accordion/basic.tsx";
 import Cards from "../../src/solid/demos/accordion/cards.tsx";
 import Multiple from "../../src/solid/demos/accordion/multiple.tsx";
+import Native from "../../src/solid/demos/accordion/native.tsx";
 import Parts from "../../src/solid/demos/accordion/parts.tsx";
 import Tuned from "../../src/solid/demos/accordion/tuned.tsx";
 
@@ -48,6 +49,17 @@ item.
 
 <Live name="accordion/parts">
   <Parts client:load />
+</Live>
+
+## Without a script
+
+On a page that ships no JavaScript, write the items as `<details>` and import
+`@risinghq/ui/theme/accordion.css`. The browser opens and closes them, and items
+with the same `name` open one at a time. The tokens below work here too. The
+cards look needs the component.
+
+<Live name="accordion/native">
+  <Native />
 </Live>
 
 ## Tokens

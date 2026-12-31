@@ -53,7 +53,7 @@ Plans in columns and features in rows, grouped under headings.
     >{/if}{/snippet}
 <section {...omit(rest, "children")} data-slot="comparison" class={props.class}>
   <div class="ui-page">
-    {#if props.title}{@const title = props.title!}<SectionHeader
+    {#if props.title}{const title = $derived(props.title!)}<SectionHeader
         {title}
         description={props.description}
       ></SectionHeader>{/if}
