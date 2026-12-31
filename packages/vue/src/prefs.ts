@@ -7,7 +7,6 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/scheme-toggle.css";
 import {
-  centreOf,
   CONTEXTS,
   getContext,
   getTheme,
@@ -144,8 +143,7 @@ export const SchemeToggle = stateful<{ label?: string }>(
         "data-scheme-toggle": "",
         type: "button",
         "aria-label": props().label ?? useWords().toggleScheme,
-        onClick: (event: MouseEvent) =>
-          toggleScheme(centreOf(event.currentTarget as Element)),
+        onClick: () => toggleScheme(),
       },
       [
         h(

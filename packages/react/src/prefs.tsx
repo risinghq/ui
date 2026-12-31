@@ -7,7 +7,6 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/scheme-toggle.css";
 import {
-  centreOf,
   CONTEXTS,
   getContext,
   getTheme,
@@ -116,7 +115,7 @@ export function SchemeToggle(props: { label?: string }) {
       data-scheme-toggle=""
       type="button"
       aria-label={label}
-      onClick={(event) => toggleScheme(centreOf(event.currentTarget))}
+      onClick={() => toggleScheme()}
     >
       <svg
         viewBox="0 0 16 16"
