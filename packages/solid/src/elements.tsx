@@ -8,7 +8,7 @@ import "@risinghq/ui/theme/code.css";
 import "@risinghq/ui/theme/elements.css";
 import "@risinghq/ui/theme/table.css";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { For, Show, omit } from "solid-js";
+import { For, Show, omit, createMemo } from "solid-js";
 
 import { CopyButton } from "./copy-button.tsx";
 import { Icon, type IconNode } from "./icon.tsx";
@@ -87,12 +87,14 @@ export function Stat(props: StatProps) {
       <p data-slot="stat-label">{props.label}</p>
       <p data-slot="stat-value">{props.value}</p>
       <Show when={props.delta}>
-        <p data-slot="stat-delta" data-trend={props.trend}>
-          {props.delta}
-        </p>
+        {(delta) => (
+          <p data-slot="stat-delta" data-trend={props.trend}>
+            {delta()}
+          </p>
+        )}
       </Show>
       <Show when={props.chart}>
-        <div data-slot="stat-chart">{props.chart}</div>
+        {(chart) => <div data-slot="stat-chart">{chart()}</div>}
       </Show>
     </div>
   );
@@ -123,14 +125,14 @@ export function EmptyState(props: EmptyStateProps) {
   return (
     <div {...rest} data-slot="empty">
       <Show when={props.icon}>
-        <div data-slot="empty-icon">{props.icon}</div>
+        {(icon) => <div data-slot="empty-icon">{icon()}</div>}
       </Show>
       <h3 data-slot="empty-title">{props.title}</h3>
       <Show when={props.description}>
-        <p data-slot="empty-description">{props.description}</p>
+        {(description) => <p data-slot="empty-description">{description()}</p>}
       </Show>
       <Show when={props.actions}>
-        <div data-slot="empty-actions">{props.actions}</div>
+        {(actions) => <div data-slot="empty-actions">{actions()}</div>}
       </Show>
     </div>
   );
@@ -186,9 +188,7 @@ export function Note(props: NoteProps) {
   const rest = omit(props, "tone", "title", "children");
   return (
     <div role="note" {...rest} data-slot="note" data-tone={tone(props.tone)}>
-      <Show when={props.title}>
-        <strong>{props.title}</strong>
-      </Show>
+      <Show when={props.title}>{(title) => <strong>{title()}</strong>}</Show>
       <p>{props.children}</p>
     </div>
   );
@@ -202,17 +202,16 @@ export function Breadcrumbs(
 ) {
   const words = useWords();
   const rest = omit(props, "items");
+  const items = createMemo(() => props.items);
   return (
     <nav aria-label={words.breadcrumb} {...rest} data-slot="breadcrumbs">
       <ol>
-        <For each={props.items}>
+        <For each={items()}>
           {(item, i) => (
             <li>
               <a
                 href={item.href}
-                aria-current={
-                  i() === props.items.length - 1 ? "page" : undefined
-                }
+                aria-current={i() === items().length - 1 ? "page" : undefined}
               >
                 {item.label}
               </a>

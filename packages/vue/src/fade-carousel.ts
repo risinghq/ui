@@ -39,8 +39,8 @@ export const FadeCarousel = part<CarouselProps>(
   "FadeCarousel",
   {
     props: [
-      "label",
       "slides",
+      "label",
       "page",
       "defaultPage",
       "onPageChange",
@@ -57,12 +57,13 @@ export const FadeCarousel = part<CarouselProps>(
   },
   (props) => {
     const words = useWords();
+    const slides = () => props.slides;
     return () =>
       h(
         FadeCarouselRoot,
         {
           "aria-label": props.label,
-          count: props.slides.length,
+          count: slides().length,
           page: props.page,
           defaultPage: props.defaultPage,
           onPageChange: (page) => props.onPageChange?.(page),
@@ -78,7 +79,7 @@ export const FadeCarousel = part<CarouselProps>(
             props.previous,
           ]),
           h(FadeCarouselSlides, null, () => [
-            props.slides.map((slide, i) =>
+            slides().map((slide, i) =>
               h(FadeCarouselItem, { page: i + 1 }, () => [slide.content]),
             ),
           ]),
@@ -90,7 +91,7 @@ export const FadeCarousel = part<CarouselProps>(
                 FadeCarouselIndicatorGroup,
                 { "aria-label": words.chooseSlide(props.label) },
                 () => [
-                  props.slides.map((slide, i) =>
+                  slides().map((slide, i) =>
                     h(FadeCarouselIndicator, {
                       page: i + 1,
                       "aria-label": slide.label,

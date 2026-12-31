@@ -4,7 +4,7 @@ The trail to the current page; the last crumb is the current one.
 -->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
-  import { omit } from "../part.ts";
+  import { omit, createMemo } from "../part.ts";
   import { useWords } from "../words.ts";
   import type { Attrs, Crumb } from "./shared.ts";
 
@@ -18,6 +18,7 @@ The trail to the current page; the last crumb is the current one.
 
   const words = useWords();
   const rest = omit(props, "items");
+  const items = createMemo(() => props.items);
 </script>
 
 <nav
@@ -26,10 +27,10 @@ The trail to the current page; the last crumb is the current one.
   data-slot="breadcrumbs"
 >
   <ol>
-    {#each props.items as item, i (item)}<li>
+    {#each items() as item, i (item)}<li>
         <a
           href={item.href}
-          aria-current={i === props.items.length - 1 ? "page" : undefined}
+          aria-current={i === items().length - 1 ? "page" : undefined}
           >{@render draw(item.label)}</a
         >
       </li>{/each}

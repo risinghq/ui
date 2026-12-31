@@ -15,7 +15,7 @@ export type Held<T, Reported> = {
 type TextElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 function onEdit(
-  el: HTMLElement,
+  el: EventTarget,
   type: "input" | "change",
   report: (target: EventTarget) => void,
   restore: () => void,

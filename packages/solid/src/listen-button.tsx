@@ -57,12 +57,12 @@ export function ListenButton(props: ListenButtonProps): JSX.Element {
       <span data-slot="listen-button-disc" />
       <span data-slot="listen-button-icon" data-of="rest" aria-hidden="true">
         <Show when={props.icon} fallback={<Microphone />}>
-          {props.icon}
+          {(icon) => icon()}
         </Show>
       </span>
       <span data-slot="listen-button-icon" data-of="stop" aria-hidden="true">
         <Show when={props.stopIcon} fallback={<Cross />}>
-          {props.stopIcon}
+          {(stopIcon) => stopIcon()}
         </Show>
       </span>
     </button>

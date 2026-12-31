@@ -21,6 +21,7 @@ import {
   createEffect,
   createSignal,
   elementRef,
+  given,
   h,
   omit,
   part,
@@ -139,6 +140,8 @@ export const Frame = part<FrameProps>(
         "corner",
       );
     const id = useId();
+    const trigger = () => props.trigger;
+    const description = () => props.description;
     const [own, setOwn] = createSignal((() => props.defaultOpen ?? false)());
     const isOpen = () => props.open ?? own();
 
@@ -149,7 +152,7 @@ export const Frame = part<FrameProps>(
     }
 
     return () => [
-      props.trigger
+      trigger()
         ? h(
             "button",
             {
@@ -162,7 +165,7 @@ export const Frame = part<FrameProps>(
               "data-closed": isOpen() ? undefined : "",
               onClick: () => change(true),
             },
-            [props.trigger],
+            [trigger()],
           )
         : null,
       h(
@@ -178,28 +181,26 @@ export const Frame = part<FrameProps>(
           },
           "data-slot": props.slots.content,
           "aria-labelledby": `${id}-title`,
-          "aria-describedby": props.description
-            ? `${id}-description`
-            : undefined,
+          "aria-describedby": description() ? `${id}-description` : undefined,
         },
         () => [
           h("h2", { id: `${id}-title`, "data-slot": props.slots.title }, [
             props.title,
           ]),
-          props.description
+          description()
             ? h(
                 "p",
                 {
                   id: `${id}-description`,
                   "data-slot": props.slots.description,
                 },
-                [props.description],
+                [description()],
               )
             : null,
           slots.default?.(),
-          props.actions
-            ? h("footer", { "data-slot": "overlay-actions" }, [props.actions])
-            : null,
+          given(props.actions, (actions) =>
+            h("footer", { "data-slot": "overlay-actions" }, [actions]),
+          ),
           props.corner,
         ],
       ),

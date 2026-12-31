@@ -73,15 +73,15 @@ export type AppWindowProps = Omit<Attrs, "title"> & {
 export const AppWindow = component<AppWindowProps>(
   (props, { slots }) => {
     const rest = () => omit(props, "title", "actions", "dots", "children");
+    const title = () => props.title;
+    const actions = () => props.actions;
     return h("div", { ...rest(), "data-slot": "app-window" }, [
-      props.title || props.actions || props.dots
+      title() || actions() || props.dots
         ? h("div", { "data-slot": "app-window-bar" }, [
             props.dots ? h("span", { "data-slot": "app-window-dots" }) : null,
-            h("span", { "data-slot": "app-window-title" }, [props.title]),
-            props.actions
-              ? h("span", { "data-slot": "app-window-actions" }, [
-                  props.actions,
-                ])
+            h("span", { "data-slot": "app-window-title" }, [title()]),
+            actions()
+              ? h("span", { "data-slot": "app-window-actions" }, [actions()])
               : null,
           ])
         : null,
@@ -158,14 +158,14 @@ export const FeatureTile = component<FeatureTileProps>((props, { slots }) => {
       "data-align": props.align === "center" ? "center" : undefined,
     },
     [
-      props.badge
-        ? h("span", { "data-slot": "feature-badge" }, [props.badge])
-        : null,
+      given(props.badge, (badge) =>
+        h("span", { "data-slot": "feature-badge" }, [badge]),
+      ),
       !below() ? picture() : null,
       h("div", { "data-slot": "feature-caption" }, [
-        props.eyebrow
-          ? h("span", { "data-slot": "feature-eyebrow" }, [props.eyebrow])
-          : null,
+        given(props.eyebrow, (eyebrow) =>
+          h("span", { "data-slot": "feature-eyebrow" }, [eyebrow]),
+        ),
         h(`h${props.level ?? 3}`, null, [props.title]),
         " ",
         h("p", null, [props.text]),
@@ -321,9 +321,9 @@ export const IconWall = component<IconWallProps>((props) => {
           ),
         ]),
       ),
-      props.center
-        ? h("span", { "data-slot": "icon-wall-center" }, [props.center])
-        : null,
+      given(props.center, (center) =>
+        h("span", { "data-slot": "icon-wall-center" }, [center]),
+      ),
     ],
   );
 });

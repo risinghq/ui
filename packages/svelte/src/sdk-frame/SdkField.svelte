@@ -17,6 +17,7 @@
 
   const props: FrameProps & { children: Content } = $props();
 
+  const error = () => props.error;
   const messages = () =>
     Object.entries(props.messages ?? {}) as [ValidityKey, Content][];
 </script>
@@ -24,13 +25,14 @@
 <Field
   name={props.name}
   disabled={props.disabled}
-  invalid={props.error ? true : undefined}
+  invalid={error() ? true : undefined}
   class={props.class}
-  >{#if props.label}<FieldLabel>{@render draw(props.label)}</FieldLabel
-    >{/if}{@render draw(props.children)}{#if props.description}<FieldDescription
-      >{@render draw(props.description)}</FieldDescription
-    >{/if}{#if props.error}<FieldError match
-      >{@render draw(props.error)}</FieldError
+  >{#if props.label}{@const label = props.label!}<FieldLabel
+      >{@render draw(label)}</FieldLabel
+    >{/if}{@render draw(props.children)}{#if props.description}{@const text =
+      props.description!}<FieldDescription
+      >{@render draw(text)}</FieldDescription
+    >{/if}{#if error()}<FieldError match>{@render draw(error())}</FieldError
     >{/if}{#each messages() as [key, message]}<FieldError match={key}
       >{@render draw(message)}</FieldError
     >{/each}</Field

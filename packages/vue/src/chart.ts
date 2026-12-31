@@ -21,7 +21,7 @@ import {
 import { component, type Attrs, type Child } from "./component.ts";
 
 import "@risinghq/ui/theme/charts.css";
-import { createMemo, createSignal, h, omit, part } from "./part.ts";
+import { createMemo, createSignal, given, h, omit, part } from "./part.ts";
 
 export type {
   Band,
@@ -104,9 +104,12 @@ const Chart = part<LineChartProps & { kind: "line" | "bar" }>(
         (a, b) => Number(b.context) - Number(a.context),
       );
     const ends = () => (line()?.lines ?? []).filter((l) => l.end);
-    const name = () =>
-      props.label ??
-      (typeof props.title === "string" ? props.title : words.chart);
+    const title = () => props.title;
+    const description = () => props.description;
+    const name = () => {
+      const text = title();
+      return props.label ?? (typeof text === "string" ? text : words.chart);
+    };
 
     const [active, setActive] = createSignal<number>();
     const read = createMemo(() => {
@@ -154,17 +157,15 @@ const Chart = part<LineChartProps & { kind: "line" | "bar" }>(
 
     return () =>
       h("figure", { ...rest(), "data-slot": "chart" }, [
-        props.title ||
-        props.description ||
+        title() ||
+        description() ||
         (props.kind === "bar" && props.series.length > 1)
           ? h("figcaption", { "data-slot": "chart-header" }, [
-              props.title
-                ? h("p", { "data-slot": "chart-title" }, [props.title])
+              title()
+                ? h("p", { "data-slot": "chart-title" }, [title()])
                 : null,
-              props.description
-                ? h("p", { "data-slot": "chart-description" }, [
-                    props.description,
-                  ])
+              description()
+                ? h("p", { "data-slot": "chart-description" }, [description()])
                 : null,
               props.kind === "bar" && props.series.length > 1
                 ? h(
@@ -334,9 +335,9 @@ const Chart = part<LineChartProps & { kind: "line" | "bar" }>(
             ),
           ]),
         ]),
-        props.source
-          ? h("p", { "data-slot": "chart-source" }, [props.source])
-          : null,
+        given(props.source, (source) =>
+          h("p", { "data-slot": "chart-source" }, [source]),
+        ),
         h("span", { class: "ui-visually-hidden", "aria-live": "polite" }, [
           said(),
         ]),

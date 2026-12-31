@@ -16,7 +16,7 @@ import {
   type Values,
 } from "@risinghq/ui/chart";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createMemo, createSignal, omit } from "solid-js";
+import { For, Show, createMemo, createSignal, omit, children } from "solid-js";
 
 export type {
   Band,
@@ -81,9 +81,12 @@ function Chart(props: LineChartProps & { kind: "line" | "bar" }) {
       (a, b) => Number(b.context) - Number(a.context),
     );
   const ends = () => (line()?.lines ?? []).filter((l) => l.end);
-  const name = () =>
-    props.label ??
-    (typeof props.title === "string" ? props.title : words.chart);
+  const title = children(() => props.title);
+  const description = children(() => props.description);
+  const name = () => {
+    const text = title();
+    return props.label ?? (typeof text === "string" ? text : words.chart);
+  };
 
   const [active, setActive] = createSignal<number>();
   const read = createMemo(() => {
@@ -133,17 +136,17 @@ function Chart(props: LineChartProps & { kind: "line" | "bar" }) {
     <figure {...rest} data-slot="chart">
       <Show
         when={
-          props.title ||
-          props.description ||
+          title() ||
+          description() ||
           (props.kind === "bar" && props.series.length > 1)
         }
       >
         <figcaption data-slot="chart-header">
-          <Show when={props.title}>
-            <p data-slot="chart-title">{props.title}</p>
+          <Show when={title()}>
+            <p data-slot="chart-title">{title()}</p>
           </Show>
-          <Show when={props.description}>
-            <p data-slot="chart-description">{props.description}</p>
+          <Show when={description()}>
+            <p data-slot="chart-description">{description()}</p>
           </Show>
           <Show when={props.kind === "bar" && props.series.length > 1}>
             <p data-slot="chart-legend" aria-hidden="true">
@@ -295,7 +298,7 @@ function Chart(props: LineChartProps & { kind: "line" | "bar" }) {
         </div>
       </div>
       <Show when={props.source}>
-        <p data-slot="chart-source">{props.source}</p>
+        {(source) => <p data-slot="chart-source">{source()}</p>}
       </Show>
       <span class="ui-visually-hidden" aria-live="polite">
         {said()}

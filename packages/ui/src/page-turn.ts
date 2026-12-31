@@ -238,7 +238,7 @@ function cover(page: HTMLElement, layer: HTMLElement) {
   layer.setAttribute("aria-hidden", "true");
   layer.style.left = `${page.offsetLeft}px`;
   layer.style.top = `${page.offsetTop}px`;
-  page.parentElement?.append(layer);
+  page.parentElement?.appendChild(layer);
 }
 
 /** Lifts the right side of a layer as wide as the sheet by `rise`. */
@@ -301,7 +301,7 @@ function rollUp(page: HTMLElement, options: KeyframeAnimationOptions) {
   const shadow = box({ "data-slot": "page-turn-shadow" }, width, height);
   shadow.style.borderRadius = getComputedStyle(page).borderRadius;
   const cast = box({ "data-slot": "page-turn-cast" }, width, height * 0.23);
-  shadow.append(cast);
+  shadow.appendChild(cast);
   animate(cast, castFrames(poses, sheet));
 
   const stage = box({ "data-slot": "page-turn" }, width, height);
@@ -335,9 +335,10 @@ function rollUp(page: HTMLElement, options: KeyframeAnimationOptions) {
       SHADE_RADIUS * Math.PI * 4,
     );
     const copy = print.cloneNode(true) as HTMLElement;
-    paper.append(keepBand(copy, spans, start, start + STRIP), back, dusk);
-    strip.append(paper);
-    stage.append(strip);
+    const band = keepBand(copy, spans, start, start + STRIP);
+    paper.replaceChildren(band, back, dusk);
+    strip.appendChild(paper);
+    stage.appendChild(strip);
 
     const [moves, turns] = stripFrames(start, poses, sheet);
     animate(strip, moves!);
@@ -388,7 +389,7 @@ export function pageTurner(page: HTMLElement): PageTurner {
 
     const frame = requestAnimationFrame(() => {
       end();
-      page.parentElement?.append(under);
+      page.parentElement?.appendChild(under);
       play(-1, under);
     });
     const end = () => {

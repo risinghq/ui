@@ -81,7 +81,7 @@ export function SendButton(props: SendButtonProps): JSX.Element {
         <span data-slot="send-button-disc" aria-hidden="true">
           <span data-of="send">
             <Show when={props.icon} fallback={<Arrow />}>
-              {props.icon}
+              {(icon) => icon()}
             </Show>
           </span>
           <span data-of="undo">

@@ -36,15 +36,18 @@ The section that opens a landing page.
     "align",
     "layout",
   );
-  const split = () => props.layout === "split" && !!props.media;
+  const media = () => props.media;
+  const split = () => props.layout === "split" && !!media();
 </script>
 
 {#snippet copy()}<Copy
     align={props.align === "center" && !split() ? "center" : "start"}
-    >{#if props.eyebrow}<Eyebrow>{@render draw(props.eyebrow)}</Eyebrow
+    >{#if props.eyebrow}{@const eyebrow = props.eyebrow!}<Eyebrow
+        >{@render draw(eyebrow)}</Eyebrow
       >{/if}<Heading level={1}>{@render draw(props.title)}</Heading
-    >{#if props.lead}<Lead>{@render draw(props.lead)}</Lead
-      >{/if}{#if props.actions}<Actions>{@render draw(props.actions)}</Actions
+    >{#if props.lead}{@const lead = props.lead!}<Lead>{@render draw(lead)}</Lead
+      >{/if}{#if props.actions}{@const actions = props.actions!}<Actions
+        >{@render draw(actions)}</Actions
       >{/if}</Copy
   >{/snippet}
 <section
@@ -58,9 +61,8 @@ The section that opens a landing page.
 >
   <div class="ui-page">
     {#if split()}<Pair
-        >{@render copy()}<Media>{@render draw(props.media)}</Media></Pair
-      >{:else}{@render copy()}{#if props.media}<Media
-          >{@render draw(props.media)}</Media
+        >{@render copy()}<Media>{@render draw(media())}</Media></Pair
+      >{:else}{@render copy()}{#if media()}<Media>{@render draw(media())}</Media
         >{/if}{/if}
   </div>
 </section>

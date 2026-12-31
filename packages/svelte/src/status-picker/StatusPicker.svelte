@@ -5,8 +5,8 @@
   import { draw } from "../Draw.svelte";
   import {
     createSignal,
-    untrack,
     createMemo,
+    untrack,
     createEffect,
     ref,
     withBound,
@@ -30,12 +30,13 @@
   });
 
   const [root, setRoot] = createSignal<HTMLElement>();
+  const options = createMemo(() => partProps.options);
   const [own, setOwn] = createSignal(
-    untrack(() => partProps.defaultValue ?? partProps.options[0]?.value),
+    untrack(() => partProps.defaultValue ?? options()[0]?.value),
   );
   const value = createMemo(() => partProps.value ?? own());
   const current = createMemo(() =>
-    partProps.options.find((option) => option.value === value()),
+    options().find((option) => option.value === value()),
   );
   const onPick = (picked: string) => {
     setOwn(picked);
@@ -50,7 +51,7 @@
   data-slot="status-picker"
   class={partProps.class}
   {@attach ref(setRoot)}
-  style:--count={partProps.options.length}
+  style:--count={options().length}
   ><span data-slot="status-picker-picture"
     >{@render draw(partProps.children)}</span
   ><button
@@ -66,7 +67,7 @@
     aria-label={partProps.label}
     aria-orientation="horizontal"
     inert
-    >{#each partProps.options as option, index (option.value)}<button
+    >{#each options() as option, index (option.value)}<button
         type="button"
         role="menuitemradio"
         tabindex={-1}

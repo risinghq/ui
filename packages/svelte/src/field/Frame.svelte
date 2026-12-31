@@ -22,21 +22,24 @@
   const [frame, setFrame] = createSignal<HTMLElement>();
   const [refused, setRefused] = createSignal<ValidityKey>();
 
+  const label = () => props.label;
+  const description = () => props.description;
+  const error = () => props.error;
   const message = () => {
     const reason = refused();
     return reason && props.messages?.[reason];
   };
   const field = (): FieldState => ({
     id: props.id ?? `${base}-control`,
-    labelId: props.label ? `${base}-label` : undefined,
+    labelId: label() ? `${base}-label` : undefined,
     describedBy: describedBy(base, {
-      description: props.description,
-      error: props.error,
+      description: description(),
+      error: error(),
       message: message(),
     }),
     name: props.name,
     isDisabled: Boolean(props.disabled),
-    isInvalid: Boolean(props.error || message()),
+    isInvalid: Boolean(error() || message()),
   });
   const state = () => controlState(field().isDisabled, field().isInvalid);
 
@@ -52,27 +55,27 @@
 </script>
 
 <div data-slot="field" class={props.class} {...state()} {@attach ref(setFrame)}>
-  {#if props.label}{#if props.isGroup}<span
+  {#if label()}{#if props.isGroup}<span
         data-slot="field-label"
         id={`${base}-label`}
-        {...state()}>{@render draw(props.label)}</span
+        {...state()}>{@render draw(label())}</span
       >{:else}<label
         data-slot="field-label"
         id={`${base}-label`}
         for={field().id}
-        {...state()}>{@render draw(props.label)}</label
-      >{/if}{/if}{@render draw(props.children)}{#if props.description}<p
+        {...state()}>{@render draw(label())}</label
+      >{/if}{/if}{@render draw(props.children)}{#if description()}<p
       data-slot="field-description"
       id={`${base}-description`}
       {...state()}
     >
-      {@render draw(props.description)}
-    </p>{/if}{#if props.error}<div
+      {@render draw(description())}
+    </p>{/if}{#if error()}<div
       data-slot="field-error"
       id={`${base}-error`}
       {...state()}
     >
-      {@render draw(props.error)}
+      {@render draw(error())}
     </div>{/if}{#if message()}<div
       data-slot="field-error"
       id={`${base}-message`}

@@ -155,7 +155,6 @@ export function secretField(
     subtree: true,
   });
   build();
-  name();
   root.setAttribute("data-ready", "");
   button.addEventListener("click", press, { signal: listening.signal });
 

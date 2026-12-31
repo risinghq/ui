@@ -13,6 +13,7 @@ import {
   createMemo,
   createSignal,
   elementRef,
+  given,
   h,
   part,
 } from "./part.ts";
@@ -76,7 +77,6 @@ export const ProgressCancelButton = part<ProgressCancelButtonProps>(
     const words = useWords();
     const [root, setRoot] = createSignal<HTMLElement>();
     const work = createMemo(() => ({
-      label: props.label,
       busyLabel: props.busyLabel ?? words.working,
       doneLabel: props.doneLabel ?? words.done,
       cancelledLabel: props.cancelledLabel ?? words.cancelled,
@@ -155,7 +155,11 @@ export const ProgressCancelButton = part<ProgressCancelButtonProps>(
               },
               [
                 h("span", { "data-of": "icon" }, [
-                  props.icon ? props.icon : h(Arrow),
+                  given(
+                    props.icon,
+                    (icon) => icon,
+                    () => h(Arrow),
+                  ),
                 ]),
                 h("span", { "data-of": "tick" }, [h(Tick)]),
               ],

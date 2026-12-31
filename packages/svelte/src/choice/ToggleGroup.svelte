@@ -3,7 +3,7 @@
   import { rovingTarget } from "@risinghq/ui/roving";
 
   import { draw } from "../Draw.svelte";
-  import { createSignal, untrack, withBound } from "../part.ts";
+  import { createSignal, untrack, createMemo, withBound } from "../part.ts";
   import type { ToggleGroupProps } from "./shared.ts";
   import Toggle from "./Toggle.svelte";
 
@@ -39,9 +39,10 @@
     partProps.onValueChange?.(next);
   }
 
+  const items = createMemo(() => partProps.items);
   /** The one toggle the Tab key reaches; arrows move among the rest. */
   const tabStop = () => {
-    const open = partProps.items.filter((item) => !item.disabled);
+    const open = items().filter((item) => !item.disabled);
     const stop =
       open.find((item) => item.value === lastFocused()) ??
       open.find((item) => pressed().includes(item.value)) ??
@@ -67,7 +68,7 @@
   class={partProps.class}
   onkeydown={onKeyDown}
 >
-  {#each partProps.items as item (item.value)}<Toggle
+  {#each items() as item (item.value)}<Toggle
       aria-label={item["aria-label"]}
       disabled={partProps.disabled || item.disabled}
       tabindex={item.value === tabStop() ? 0 : -1}

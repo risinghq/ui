@@ -16,6 +16,7 @@ import {
   createSignal,
   createUniqueId,
   untrack,
+  createMemo,
 } from "solid-js";
 
 import { ClosingPanel } from "./panel.tsx";
@@ -116,11 +117,12 @@ export function Tabs(props: TabsProps) {
       ? "vertical"
       : (props.orientation ?? "horizontal");
 
+  const items = createMemo(() => props.items);
   /** The held tab, or the first when none is held or it is gone. */
   const shown = () => {
     const held = props.value ?? own();
-    const item = props.items.find(({ value }) => value === held);
-    return (item ?? props.items[0])?.value;
+    const item = items().find(({ value }) => value === held);
+    return (item ?? items()[0])?.value;
   };
 
   function select(value: string) {
@@ -138,7 +140,7 @@ export function Tabs(props: TabsProps) {
       el
         ? cycleTabs(el, {
             resume,
-            select: (index) => select(props.items[index]!.value),
+            select: (index) => select(items()[index]!.value),
           })
         : undefined,
   );
@@ -173,7 +175,7 @@ export function Tabs(props: TabsProps) {
         data-orientation={orientation()}
         onKeyDown={onKeyDown}
       >
-        <For each={props.items}>
+        <For each={items()}>
           {(item, index) => (
             <button
               data-slot="tabs-tab"
@@ -197,7 +199,7 @@ export function Tabs(props: TabsProps) {
           )}
         </For>
       </div>
-      <For each={props.items}>
+      <For each={items()}>
         {(item, index) => (
           <TabPanel
             isShown={item.value === shown()}

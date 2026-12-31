@@ -50,7 +50,6 @@ export function ProgressCancelButton(
   const words = useWords();
   const [root, setRoot] = createSignal<HTMLElement>();
   const work = createMemo(() => ({
-    label: props.label,
     busyLabel: props.busyLabel ?? words.working,
     doneLabel: props.doneLabel ?? words.done,
     cancelledLabel: props.cancelledLabel ?? words.cancelled,
@@ -90,7 +89,7 @@ export function ProgressCancelButton(
         <span data-slot="progress-cancel-button-disc" aria-hidden="true">
           <span data-of="icon">
             <Show when={props.icon} fallback={<Arrow />}>
-              {props.icon}
+              {(icon) => icon()}
             </Show>
           </span>
           <span data-of="tick">

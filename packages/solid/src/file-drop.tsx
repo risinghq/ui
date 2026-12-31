@@ -25,6 +25,7 @@ import {
   createSignal,
   createUniqueId,
   untrack,
+  children,
 } from "solid-js";
 
 import { FormField, Input, type FrameProps } from "./field.tsx";
@@ -60,6 +61,7 @@ export function FileDrop(props: FileDropProps) {
   const [own, setOwn] = createSignal<File[]>(first);
   const [zone, setZone] = createSignal<HTMLElement>();
   const [input, setInput] = createSignal<HTMLInputElement>();
+  const hint = children(() => props.hint);
   const files = () => props.value ?? own();
 
   function change(next: File[]) {
@@ -110,8 +112,8 @@ export function FileDrop(props: FileDropProps) {
         <div data-slot="file-input-dropzone" ref={setZone}>
           <Upload />
           <p>{props.title ?? words.dropFiles}</p>
-          <Show when={props.hint}>
-            <p id={`${base}-hint`}>{props.hint}</p>
+          <Show when={hint()}>
+            <p id={`${base}-hint`}>{hint()}</p>
           </Show>
           <Input
             data-slot="file-input-control"
@@ -120,7 +122,7 @@ export function FileDrop(props: FileDropProps) {
             multiple={props.multiple}
             capture={props.capture}
             required={props.required}
-            aria-describedby={props.hint ? `${base}-hint` : undefined}
+            aria-describedby={hint() ? `${base}-hint` : undefined}
             ref={setInput}
           />
           <label data-slot="file-input-trigger" for={id()}>

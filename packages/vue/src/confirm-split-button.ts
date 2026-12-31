@@ -13,6 +13,7 @@ import {
   createMemo,
   createSignal,
   elementRef,
+  given,
   h,
   part,
 } from "./part.ts";
@@ -112,7 +113,11 @@ export const ConfirmSplitButton = part<ConfirmSplitButtonProps>(
                 "data-of": "cancel",
               }),
               h("span", { "data-slot": "confirm-split-button-icon" }, [
-                props.icon ? props.icon : h(Bin),
+                given(
+                  props.icon,
+                  (icon) => icon,
+                  () => h(Bin),
+                ),
               ]),
               h("span", { "data-slot": "confirm-split-button-go-label" }, [
                 confirmLabel(),

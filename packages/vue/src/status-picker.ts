@@ -52,12 +52,13 @@ export const StatusPicker = part<StatusPickerProps>(
   },
   (props, { slots }) => {
     const [root, setRoot] = createSignal<HTMLElement>();
+    const options = () => props.options;
     const [own, setOwn] = createSignal(
-      (() => props.defaultValue ?? props.options[0]?.value)(),
+      (() => props.defaultValue ?? options()[0]?.value)(),
     );
     const value = createMemo(() => props.value ?? own());
     const current = createMemo(() =>
-      props.options.find((option) => option.value === value()),
+      options().find((option) => option.value === value()),
     );
     const onPick = (picked: string) => {
       setOwn(picked);
@@ -74,7 +75,7 @@ export const StatusPicker = part<StatusPickerProps>(
           "data-slot": "status-picker",
           class: props.class,
           ref: elementRef(setRoot),
-          style: { "--count": props.options.length },
+          style: { "--count": options().length },
         },
         [
           h("span", { "data-slot": "status-picker-picture" }, [
@@ -98,7 +99,7 @@ export const StatusPicker = part<StatusPickerProps>(
               inert: true,
             },
             [
-              props.options.map((option, index) =>
+              options().map((option, index) =>
                 h(
                   "button",
                   {

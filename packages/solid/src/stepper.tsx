@@ -25,6 +25,7 @@ import {
   createMemo,
   createSignal,
   omit,
+  untrack,
 } from "solid-js";
 
 import { Check } from "./icons.tsx";
@@ -34,7 +35,8 @@ export type Step = {
   value: string;
   title: JSX.Element;
   description?: JSX.Element;
-  /** What the step shows while it is open. */
+  /** What the step shows while it is open. It stays in the page, hidden, so
+   * what someone typed in it is kept. */
   content?: JSX.Element;
   /** Steps before the open one count as complete by default. */
   completed?: boolean;
@@ -69,7 +71,7 @@ export function Stepper(props: StepperProps) {
   // Reading props.steps builds the elements in it, so it is read once.
   const steps = createMemo(() => props.steps);
   const [own, setOwn] = createSignal<string | null | undefined>(
-    props.defaultValue ?? steps()[0]?.value,
+    untrack(() => props.defaultValue ?? steps()[0]?.value),
   );
   const value = () => props.value ?? own();
   const last = () => value() === steps().at(-1)?.value;
@@ -135,7 +137,9 @@ export function Stepper(props: StepperProps) {
       <For each={steps()}>
         {(step) => (
           <Show when={step.content}>
-            <StepperPanel value={step.value}>{step.content}</StepperPanel>
+            <StepperPanel value={step.value} keepMounted>
+              {step.content}
+            </StepperPanel>
           </Show>
         )}
       </For>

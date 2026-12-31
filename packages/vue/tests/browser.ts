@@ -36,6 +36,8 @@ async function bundle(entry: string, config: InlineConfig): Promise<string> {
     build: {
       write: false,
       minify: false,
+      // A demo may load a part when it is needed; here it is one script.
+      rolldownOptions: { output: { codeSplitting: false } },
       lib: {
         entry: fileURLToPath(new URL(entry, import.meta.url)),
         formats: ["iife"],

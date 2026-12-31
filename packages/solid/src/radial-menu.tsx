@@ -31,6 +31,7 @@ export type RadialMenuProps = {
 
 export function RadialMenu(props: RadialMenuProps): JSX.Element {
   const [root, setRoot] = createSignal<HTMLElement>();
+  const items = createMemo(() => props.items);
   const work = createMemo(() => ({ onSelect: props.onSelect }));
   createEffect(root, (el) => (el ? radialMenu(el, work) : undefined));
 
@@ -39,7 +40,7 @@ export function RadialMenu(props: RadialMenuProps): JSX.Element {
       data-slot="radial-menu"
       class={props.class}
       ref={setRoot}
-      style={{ "--count": props.items.length }}
+      style={{ "--count": items().length }}
     >
       <span
         data-slot="radial-menu-ring"
@@ -47,7 +48,7 @@ export function RadialMenu(props: RadialMenuProps): JSX.Element {
         aria-label={props.label}
         inert
       >
-        <For each={props.items}>
+        <For each={items()}>
           {(item, index) => (
             <button
               type="button"
@@ -72,7 +73,7 @@ export function RadialMenu(props: RadialMenuProps): JSX.Element {
         disabled={props.disabled}
       >
         <Show when={props.icon} fallback={<Plus />}>
-          {props.icon}
+          {(icon) => icon()}
         </Show>
       </button>
     </span>

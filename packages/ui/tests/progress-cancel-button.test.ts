@@ -57,7 +57,6 @@ async function start(): Promise<Page> {
     (window as any).kit.progressCancelButton(
       document.getElementById("root"),
       () => ({
-        label: "Update",
         action: (report: unknown, signal: AbortSignal) =>
           new Promise((resolve, reject) => {
             test.runs++;
@@ -137,6 +136,17 @@ it("ignores what stopped work does later, while new work runs", async () => {
       document.getElementById("root")!.style.getPropertyValue("--value"),
     ),
   ).toBe("0");
+  await page.close();
+});
+
+it("shows its new words when they change at rest", async () => {
+  const page = await start();
+  await page.evaluate(() => {
+    document.querySelector("[data-label=label]")!.textContent = "Actualizar";
+  });
+  await expect
+    .poll(() => page.locator("[data-slot=letters]").textContent())
+    .toContain("Actualizar");
   await page.close();
 });
 

@@ -16,7 +16,7 @@ import {
   Carousel as CarouselRoot,
   CarouselViewport,
 } from "@ui-sdk/solid/carousel";
-import { For, Show } from "solid-js";
+import { For, Show, createMemo } from "solid-js";
 
 import { useWords } from "./words.tsx";
 
@@ -65,6 +65,7 @@ export type CarouselProps = {
 
 export function Carousel(props: CarouselProps) {
   const words = useWords();
+  const slides = createMemo(() => props.slides);
   return (
     <CarouselRoot
       aria-label={props.label}
@@ -83,7 +84,7 @@ export function Carousel(props: CarouselProps) {
       </CarouselPrevious>
       <CarouselViewport>
         <CarouselContent>
-          <For each={props.slides}>
+          <For each={slides()}>
             {(slide) => <CarouselItem>{slide.content}</CarouselItem>}
           </For>
         </CarouselContent>
@@ -91,7 +92,7 @@ export function Carousel(props: CarouselProps) {
       <CarouselNext aria-label={words.nextSlide}>{props.next}</CarouselNext>
       <Show when={props.indicators ?? true}>
         <CarouselIndicatorGroup aria-label={words.chooseSlide(props.label)}>
-          <For each={props.slides}>
+          <For each={slides()}>
             {(slide, i) => (
               <CarouselIndicator page={i() + 1} aria-label={slide.label} />
             )}

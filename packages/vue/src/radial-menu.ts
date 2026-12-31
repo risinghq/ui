@@ -12,6 +12,7 @@ import {
   createMemo,
   createSignal,
   elementRef,
+  given,
   h,
   part,
 } from "./part.ts";
@@ -45,6 +46,7 @@ export const RadialMenu = part<RadialMenuProps>(
   { props: ["label", "items", "onSelect", "icon"], booleans: ["disabled"] },
   (props) => {
     const [root, setRoot] = createSignal<HTMLElement>();
+    const items = () => props.items;
     const work = createMemo(() => ({ onSelect: props.onSelect }));
     createEffect(root, (el) => (el ? radialMenu(el, work) : undefined));
 
@@ -55,7 +57,7 @@ export const RadialMenu = part<RadialMenuProps>(
           "data-slot": "radial-menu",
           class: props.class,
           ref: elementRef(setRoot),
-          style: { "--count": props.items.length },
+          style: { "--count": items().length },
         },
         [
           h(
@@ -67,7 +69,7 @@ export const RadialMenu = part<RadialMenuProps>(
               inert: true,
             },
             [
-              props.items.map((item, index) =>
+              items().map((item, index) =>
                 h(
                   "button",
                   {
@@ -94,7 +96,13 @@ export const RadialMenu = part<RadialMenuProps>(
               "aria-expanded": "false",
               disabled: props.disabled,
             },
-            [props.icon ? props.icon : h(Plus)],
+            [
+              given(
+                props.icon,
+                (icon) => icon,
+                () => h(Plus),
+              ),
+            ],
           ),
         ],
       );

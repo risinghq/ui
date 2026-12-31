@@ -139,10 +139,10 @@ export function shoot(
   const layers = Array.from({ length: LAYERS }, () => {
     const layer = document.createElement("div");
     layer.style.cssText = "position:absolute;inset:0";
-    lens.append(layer);
+    lens.appendChild(layer);
     return layer;
   });
-  frame.append(lens);
+  frame.appendChild(lens);
 
   let dirty = true;
   let time = 0;

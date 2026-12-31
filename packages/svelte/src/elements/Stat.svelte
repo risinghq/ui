@@ -18,9 +18,9 @@
 <div {...omit(rest, "children")} data-slot="stat">
   <p data-slot="stat-label">{@render draw(props.label)}</p>
   <p data-slot="stat-value">{@render draw(props.value)}</p>
-  {#if props.delta}<p data-slot="stat-delta" data-trend={props.trend}>
-      {@render draw(props.delta)}
-    </p>{/if}{#if props.chart}<div data-slot="stat-chart">
-      {@render draw(props.chart)}
-    </div>{/if}
+  {#if props.delta}{@const delta = props.delta!}
+    <p data-slot="stat-delta" data-trend={props.trend}>
+      {@render draw(delta)}
+    </p>{/if}{#if props.chart}{@const chart = props.chart!}
+    <div data-slot="stat-chart">{@render draw(chart)}</div>{/if}
 </div>

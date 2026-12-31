@@ -12,6 +12,7 @@
   const props: RadialMenuProps = $props();
 
   const [root, setRoot] = createSignal<HTMLElement>();
+  const items = createMemo(() => props.items);
   const work = createMemo(() => ({ onSelect: props.onSelect }));
   createEffect(root, (el) => (el ? radialMenu(el, work) : undefined));
 </script>
@@ -20,9 +21,9 @@
   data-slot="radial-menu"
   class={props.class}
   {@attach ref(setRoot)}
-  style:--count={props.items.length}
+  style:--count={items().length}
   ><span data-slot="radial-menu-ring" role="menu" aria-label={props.label} inert
-    >{#each props.items as item, index (item.value)}<button
+    >{#each items() as item, index (item.value)}<button
         type="button"
         role="menuitem"
         tabindex={-1}
@@ -39,6 +40,7 @@
     aria-haspopup="menu"
     aria-expanded="false"
     disabled={props.disabled}
-    >{#if props.icon}{@render draw(props.icon)}{:else}<Plus></Plus>{/if}</button
+    >{#if props.icon}{@const icon = props.icon!}{@render draw(icon)}{:else}<Plus
+      ></Plus>{/if}</button
   ></span
 >

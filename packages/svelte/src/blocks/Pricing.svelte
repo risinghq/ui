@@ -19,7 +19,8 @@ Without a title the plan names are h2, under the page's own h1.
   const props: PricingProps = $props();
 
   const rest = omit(props, "class", "title", "description", "plans", "layout");
-  const level = () => (props.title ? "h3" : "h2");
+  const title = () => props.title;
+  const level = () => (title() ? "h3" : "h2");
 </script>
 
 <section
@@ -29,9 +30,7 @@ Without a title the plan names are h2, under the page's own h1.
   class={props.class}
 >
   <div class="ui-page">
-    {#if props.title}<SectionHeader
-        title={props.title}
-        description={props.description}
+    {#if title()}<SectionHeader title={title()} description={props.description}
       ></SectionHeader>{/if}
     <ul data-slot="pricing-plans">
       {#each props.plans as plan (plan)}<li

@@ -53,8 +53,8 @@ Plans in columns and features in rows, grouped under headings.
     >{/if}{/snippet}
 <section {...omit(rest, "children")} data-slot="comparison" class={props.class}>
   <div class="ui-page">
-    {#if props.title}<SectionHeader
-        title={props.title}
+    {#if props.title}{@const title = props.title!}<SectionHeader
+        {title}
         description={props.description}
       ></SectionHeader>{/if}
     <table data-slot="comparison-table">

@@ -62,7 +62,6 @@ export function ProgressCancelButton(props: ProgressCancelButtonProps) {
   } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = {
-    label,
     busyLabel,
     doneLabel,
     cancelledLabel,

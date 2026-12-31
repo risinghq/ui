@@ -26,6 +26,7 @@ import {
   createUniqueId,
   omit,
   useContext,
+  children,
 } from "solid-js";
 
 export type { ValidityKey } from "@risinghq/ui/field";
@@ -67,21 +68,24 @@ function Frame(props: FormFieldProps & { isGroup: boolean }) {
   const [frame, setFrame] = createSignal<HTMLElement>();
   const [refused, setRefused] = createSignal<ValidityKey>();
 
+  const label = children(() => props.label);
+  const description = children(() => props.description);
+  const error = children(() => props.error);
   const message = () => {
     const reason = refused();
     return reason && props.messages?.[reason];
   };
   const field = (): FieldState => ({
     id: props.id ?? `${base}-control`,
-    labelId: props.label ? `${base}-label` : undefined,
+    labelId: label() ? `${base}-label` : undefined,
     describedBy: describedBy(base, {
-      description: props.description,
-      error: props.error,
+      description: description(),
+      error: error(),
       message: message(),
     }),
     name: props.name,
     isDisabled: Boolean(props.disabled),
-    isInvalid: Boolean(props.error || message()),
+    isInvalid: Boolean(error() || message()),
   });
   const state = () => controlState(field().isDisabled, field().isInvalid);
 
@@ -97,7 +101,7 @@ function Frame(props: FormFieldProps & { isGroup: boolean }) {
   return (
     <FieldContext value={field}>
       <div data-slot="field" class={props.class} {...state()} ref={setFrame}>
-        <Show when={props.label}>
+        <Show when={label()}>
           <Show
             when={props.isGroup}
             fallback={
@@ -107,28 +111,28 @@ function Frame(props: FormFieldProps & { isGroup: boolean }) {
                 for={field().id}
                 {...state()}
               >
-                {props.label}
+                {label()}
               </label>
             }
           >
             <span data-slot="field-label" id={`${base}-label`} {...state()}>
-              {props.label}
+              {label()}
             </span>
           </Show>
         </Show>
         {props.children}
-        <Show when={props.description}>
+        <Show when={description()}>
           <p
             data-slot="field-description"
             id={`${base}-description`}
             {...state()}
           >
-            {props.description}
+            {description()}
           </p>
         </Show>
-        <Show when={props.error}>
+        <Show when={error()}>
           <div data-slot="field-error" id={`${base}-error`} {...state()}>
-            {props.error}
+            {error()}
           </div>
         </Show>
         <Show when={message()}>

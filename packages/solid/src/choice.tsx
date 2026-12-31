@@ -21,6 +21,7 @@ import {
   omit,
   untrack,
   useContext,
+  createMemo,
 } from "solid-js";
 
 import { FieldContext, GroupField, type FrameProps } from "./field.tsx";
@@ -207,9 +208,10 @@ export function ToggleGroup(props: ToggleGroupProps) {
     props.onValueChange?.(next);
   }
 
+  const items = createMemo(() => props.items);
   /** The one toggle the Tab key reaches; arrows move among the rest. */
   const tabStop = () => {
-    const open = props.items.filter((item) => !item.disabled);
+    const open = items().filter((item) => !item.disabled);
     const stop =
       open.find((item) => item.value === lastFocused()) ??
       open.find((item) => pressed().includes(item.value)) ??
@@ -235,7 +237,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
       class={props.class}
       onKeyDown={onKeyDown}
     >
-      <For each={props.items}>
+      <For each={items()}>
         {(item) => (
           <Toggle
             aria-label={item["aria-label"]}
