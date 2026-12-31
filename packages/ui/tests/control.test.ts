@@ -110,6 +110,14 @@ eachFramework("control", (open) => {
     );
   });
 
+  test("a select has an empty row only while nothing need be picked", async () => {
+    const emptyRows = (page: Page) =>
+      page.getByRole("combobox", { name: "Team" }).locator('[value=""]');
+
+    expect(await emptyRows(await open("Sending")).count()).toBe(0);
+    expect(await emptyRows(await open("Setting")).count()).toBe(1);
+  });
+
   test("a refused form shows each field's message and focuses the first", async () => {
     const page = await open("Checking");
     const email = page.getByRole("textbox", { name: "Email" });

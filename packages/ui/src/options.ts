@@ -26,10 +26,20 @@ export const isSeparator = <E extends string | object>(
 ): entry is Extract<E, { type: "separator" }> =>
   typeof entry === "object" && "type" in entry && entry.type === "separator";
 
-/** Whether the empty value is one of the options, and so not "none picked". */
-export const hasEmptyOption = (entries: readonly OptionEntry[]): boolean =>
+const hasOption = (entries: readonly OptionEntry[], value: string): boolean =>
   entries.some((entry) =>
     isGroup(entry)
-      ? hasEmptyOption(entry.items)
-      : !isSeparator(entry) && toOption(entry).value === "",
+      ? hasOption(entry.items, value)
+      : !isSeparator(entry) && toOption(entry).value === value,
   );
+
+/** Whether a select needs a row of its own that says nothing is picked. The
+    picker of a phone can list that row though it is hidden, so a select whose
+    value is one of its options goes without it. */
+export const needsEmptyRow = (
+  entries: readonly OptionEntry[],
+  placeholder: string | undefined,
+  picked: string | null | undefined,
+): boolean =>
+  !hasOption(entries, "") &&
+  (placeholder !== undefined || !hasOption(entries, picked ?? ""));

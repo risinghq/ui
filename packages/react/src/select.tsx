@@ -6,7 +6,7 @@ import "@risinghq/ui/theme/input.css";
 import "@risinghq/ui/theme/select.css";
 import { controlAttributes } from "@risinghq/ui/field";
 import {
-  hasEmptyOption,
+  needsEmptyRow,
   isGroup,
   isSeparator,
   toOption,
@@ -93,11 +93,11 @@ function Control({
         {...picked}
         onChange={change}
       >
-        {hasEmptyOption(options) ? null : (
+        {needsEmptyRow(options, placeholder, value ?? defaultValue) ? (
           <option value="" hidden>
             {placeholder}
           </option>
-        )}
+        ) : null}
         {options.map((entry, index) => (
           <Entry key={keys[index]} entry={entry} />
         ))}

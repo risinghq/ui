@@ -7,7 +7,7 @@ import "@risinghq/ui/theme/select.css";
 import { controlAttributes, type ControlProps } from "@risinghq/ui/field";
 import { holdText, showText } from "@risinghq/ui/held";
 import {
-  hasEmptyOption,
+  needsEmptyRow,
   isGroup,
   isSeparator,
   toOption,
@@ -118,7 +118,7 @@ function Control(props: ControlOwnProps) {
         {...controlAttributes(rest as ControlProps, field())}
         ref={[setSelect, props.ref]}
       >
-        <Show when={!hasEmptyOption(props.options)}>
+        <Show when={needsEmptyRow(props.options, props.placeholder, first())}>
           <option value="" hidden>
             {props.placeholder}
           </option>

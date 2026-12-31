@@ -6,9 +6,9 @@ import "@risinghq/ui/theme/input.css";
 import "@risinghq/ui/theme/select.css";
 import { holdText, showText } from "@risinghq/ui/held";
 import {
-  hasEmptyOption,
   isGroup,
   isSeparator,
+  needsEmptyRow,
   toOption,
   type Option,
   type OptionEntry,
@@ -101,13 +101,13 @@ const Control = stateful<ControlOwnProps>(
             ref: element,
           }),
           [
-            hasEmptyOption(options)
-              ? null
-              : h(
+            needsEmptyRow(options, placeholder, first)
+              ? h(
                   "option",
                   { key: "placeholder:", value: "", hidden: true },
                   placeholder,
-                ),
+                )
+              : null,
             ...options.map((entry, index) => row(entry, keys[index]!, first)),
           ],
         ),
