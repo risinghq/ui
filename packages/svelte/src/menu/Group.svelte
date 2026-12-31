@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { MenuGroup } from "@risinghq/ui/menu";
 
+  import { rowKey } from "../part.ts";
   import Item from "./Item.svelte";
 
   import "@risinghq/ui/theme/part.css";
@@ -14,5 +15,6 @@
 
 <div role="group" data-slot="menu-group" aria-label={props.group.label}>
   <div data-slot="menu-group-label" aria-hidden="true">{props.group.label}</div>
-  {#each props.group.items as item (item)}<Item {item}></Item>{/each}
+  {#each props.group.items as item, place (rowKey(item, place))}<Item {item}
+    ></Item>{/each}
 </div>

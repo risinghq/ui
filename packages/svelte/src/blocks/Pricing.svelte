@@ -6,7 +6,7 @@ Without a title the plan names are h2, under the page's own h1.
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { SectionHeader } from "../layout.ts";
-  import { omit } from "../part.ts";
+  import { omit, rowKey } from "../part.ts";
   import type { PricingProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -50,7 +50,7 @@ Without a title the plan names are h2, under the page's own h1.
           </p>
           {#if plan.description}<p>{@render draw(plan.description)}</p>{/if}
           <ul data-slot="plan-features">
-            {#each plan.features as feature (feature)}<li>
+            {#each plan.features as feature, place (rowKey(feature, place))}<li>
                 {@render draw(feature)}
               </li>{/each}
           </ul>

@@ -12,6 +12,7 @@
     createEffect,
     css,
     ref,
+    rowKey,
     withBound,
   } from "../part.ts";
   import Entry from "./Entry.svelte";
@@ -112,5 +113,6 @@
   aria-labelledby={`${id}-trigger`}
   {@attach ref(setPanel)}
 >
-  {#each partProps.items as entry (entry)}<Entry {entry}></Entry>{/each}
+  {#each partProps.items as entry, place (rowKey(entry, place))}<Entry {entry}
+    ></Entry>{/each}
 </div>

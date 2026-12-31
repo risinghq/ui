@@ -175,9 +175,14 @@ export const typeOf = (node: Node, { checker }: Source) =>
 export const isPlain = (node: Node, source: Source) =>
   every(typeOf(node, source), PLAIN);
 
-export const isPrimitive = (type: Type) =>
-  // oxlint-disable-next-line oxc/bad-bitwise-operator -- These are flags.
-  every(type, PLAIN | TypeFlags.BooleanLike);
+// oxlint-disable-next-line oxc/bad-bitwise-operator -- These are flags.
+const PRIMITIVE = PLAIN | TypeFlags.BooleanLike;
+
+export const isPrimitive = (type: Type) => every(type, PRIMITIVE);
+
+/** Whether the value can be text, a number, a boolean or nothing. */
+export const canBePrimitive = (type: Type) =>
+  membersOf(type).some((member) => member.flags & PRIMITIVE);
 
 /** Whether the value can be `true` or `false`. */
 export const canBeBoolean = (node: Node, source: Source) =>

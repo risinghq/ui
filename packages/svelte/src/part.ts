@@ -258,3 +258,10 @@ export function css(
 /** An attribute that is there or not, such as `data-open`. */
 export const flag = <T>(value: T | boolean): T | "" | undefined =>
   value === true ? "" : value === false ? undefined : value;
+
+/** Follows a row by its item. Text, `true` and a function may be in a list
+ * twice, so their place counts too. */
+export function rowKey(item: unknown, place: number): unknown {
+  if (typeof item === "object" && item) return item;
+  return typeof item === "function" ? place : `${place} ${item}`;
+}

@@ -11,6 +11,7 @@
     createSignal,
     createEffect,
     ref,
+    rowKey,
     withBound,
   } from "../part.ts";
   import Entry from "./Entry.svelte";
@@ -72,7 +73,7 @@
     >{#if needsEmptyRow(partProps.options, partProps.placeholder, first())}<option
         value=""
         hidden>{partProps.placeholder}</option
-      >{/if}{#each partProps.options as entry (entry)}<Entry
+      >{/if}{#each partProps.options as entry, place (rowKey(entry, place))}<Entry
         {entry}
         first={first()}
       ></Entry>{/each}</select
