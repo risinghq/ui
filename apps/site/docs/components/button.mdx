@@ -25,7 +25,8 @@ default.
 ## Pending and disabled
 
 An `onClick` that returns a Promise keeps the button pending until it settles,
-so a form cannot submit twice.
+so a form cannot submit twice. Set `pending` yourself when the work runs
+elsewhere, such as in the action of a form.
 
 <Live name="button/pending">
   <Pending client:load />

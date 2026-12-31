@@ -40,6 +40,7 @@ export function Button(props: ButtonProps) {
     "size",
     "disabled",
     "focusableWhenDisabled",
+    "pending",
     "pendingLabel",
     "onClick",
   );
@@ -59,6 +60,7 @@ export function Button(props: ButtonProps) {
       onClick={(event) =>
         press(event, {
           disabled: props.disabled,
+          pending: props.pending,
           pendingLabel: props.pendingLabel ?? words.loading,
           run: () => [handle(props.onClick, event)],
         })

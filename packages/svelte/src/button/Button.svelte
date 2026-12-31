@@ -22,6 +22,7 @@ settles, so a form cannot submit twice.
     "size",
     "disabled",
     "focusableWhenDisabled",
+    "pending",
     "pendingLabel",
     "onclick",
   );
@@ -41,6 +42,7 @@ settles, so a form cannot submit twice.
   onclick={(event) =>
     press(event, {
       disabled: props.disabled,
+      pending: props.pending,
       pendingLabel: props.pendingLabel ?? words.loading,
       run: () => [handle(props.onclick, event)],
     })}>{@render draw(rest.children)}</button

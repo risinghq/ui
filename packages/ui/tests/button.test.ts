@@ -65,6 +65,16 @@ eachFramework("button", (open) => {
     expect(await focusable.getAttribute("aria-disabled")).toBe("true");
   });
 
+  test("a button told it is pending says so and takes no press", async () => {
+    const page = await open("Resting");
+    const sending = page.getByRole("button", { name: "Sending" });
+
+    expect(await sending.getAttribute("aria-busy")).toBe("true");
+    await sending.press("Enter");
+    expect(await page.locator("output").textContent()).toBe("0");
+    expect(await hasFocus(sending)).toBe(true);
+  });
+
   test("a look is an attribute, and the default ones say nothing", async () => {
     const page = await open("Looks");
     const looks = await page

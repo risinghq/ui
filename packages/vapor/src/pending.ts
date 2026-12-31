@@ -1,5 +1,5 @@
 import { announce } from "@risinghq/ui/announce";
-import { onScopeDispose, shallowRef } from "vue";
+import { computed, onScopeDispose, shallowRef } from "vue";
 
 export type Press = (event: MouseEvent) => unknown;
 
@@ -14,20 +14,22 @@ export function usePress(
   read: () => {
     onClick?: Press | Press[];
     disabled?: boolean;
+    pending?: boolean;
     label: string;
   },
 ) {
-  const isPending = shallowRef(false);
+  const isWorking = shallowRef(false);
+  const isPending = computed(() => isWorking.value || Boolean(read().pending));
   let timer: ReturnType<typeof setTimeout> | undefined;
   onScopeDispose(() => clearTimeout(timer));
 
   async function track(work: Promise<unknown>[]) {
-    isPending.value = true;
+    isWorking.value = true;
     timer = setTimeout(() => announce(read().label), ANNOUNCE_AFTER);
     await Promise.allSettled(work);
 
     clearTimeout(timer);
-    isPending.value = false;
+    isWorking.value = false;
   }
 
   function press(event: MouseEvent) {

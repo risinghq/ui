@@ -8,10 +8,12 @@ export type Resting = {
   /** Keeps a disabled button in the tab order, for one whose reason a tooltip
    * gives. */
   focusableWhenDisabled?: boolean;
+  /** Work the button waits for that no promise tells it of, such as the form
+   * action it submits. */
+  pending?: boolean;
 };
 
-export type PressOptions = {
-  disabled?: boolean;
+export type PressOptions = Pick<Resting, "disabled" | "pending"> & {
   /** Said when the work takes longer than a second. */
   pendingLabel: string;
   /** What a press runs. A promise it returns makes the button pending. */
@@ -39,9 +41,9 @@ export function pressable(setPending: (isPending: boolean) => void) {
 
   function press(
     event: Event,
-    { disabled, pendingLabel, run }: PressOptions,
+    { disabled, pending, pendingLabel, run }: PressOptions,
   ): Promise<unknown> | undefined {
-    if (disabled || isPending) {
+    if (disabled || pending || isPending) {
       // Or a submit button would send its form.
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -60,9 +62,11 @@ export function pressable(setPending: (isPending: boolean) => void) {
 /** The native `disabled` drops the focus, so a button that works or that asks
  * to stay focusable only says it rests. */
 export function restingAttributes(
-  { disabled, focusableWhenDisabled }: Resting,
-  isPending: boolean,
+  { disabled, focusableWhenDisabled, pending }: Resting,
+  isWorking: boolean,
 ) {
+  const isPending = pending || isWorking;
+
   const isNative = disabled && !focusableWhenDisabled;
   const isSaid = !isNative && (disabled || isPending);
   return {

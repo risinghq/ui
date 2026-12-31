@@ -48,15 +48,16 @@ const button = <P extends BaseProps>(
     name,
     (props, { slots }) => {
       const words = useWords();
-      const pending = shallowRef(false);
-      const { press, stop } = pressable((is) => (pending.value = is));
+      const isWorking = shallowRef(false);
+      const { press, stop } = pressable((is) => (isWorking.value = is));
       onScopeDispose(stop);
 
       // Vue hands a failure of what this returns to the handler of the app.
       function onPress(event: MouseEvent) {
-        const { onClick, disabled, pendingLabel } = props();
+        const { onClick, disabled, pending, pendingLabel } = props();
         return press(event, {
           disabled,
+          pending,
           pendingLabel: pendingLabel ?? words.loading,
           run: () => [onClick ?? []].flat().map((run) => run(event)),
         });
@@ -68,6 +69,7 @@ const button = <P extends BaseProps>(
           size,
           disabled,
           focusableWhenDisabled,
+          pending,
           pendingLabel: _,
           ...rest
         } = props() as ButtonProps;
@@ -78,19 +80,19 @@ const button = <P extends BaseProps>(
             type: "button",
             ...rest,
             ...restingAttributes(
-              { disabled, focusableWhenDisabled },
-              pending.value,
+              { disabled, focusableWhenDisabled, pending },
+              isWorking.value,
             ),
             "data-slot": "button",
             ...look({ variant, size }),
             ...fixed,
             onClick: onPress,
           },
-          slots.default?.({ pending: pending.value }),
+          slots.default?.({ pending: pending || isWorking.value }),
         );
       };
     },
-    ["disabled", "focusableWhenDisabled"],
+    ["disabled", "focusableWhenDisabled", "pending"],
   );
 
 /**
