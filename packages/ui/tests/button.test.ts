@@ -1,10 +1,22 @@
-import type { Locator } from "playwright";
+import type { Locator, Page } from "playwright";
 import { expect, test } from "vitest";
 
 import { eachFramework, problemsOf } from "./scenes.ts";
 
 const hasFocus = (button: Locator) =>
   button.evaluate((el) => el === document.activeElement);
+
+/** Gives the page a clipboard that takes a text, or refuses it. */
+const clipboard = (page: Page, takesText: boolean) =>
+  page.evaluate((isTaken) => {
+    const writeText = async () => {
+      if (!isTaken) throw new Error("refused");
+    };
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+  }, takesText);
 
 eachFramework("button", (open) => {
   test("a button that works takes no second press and keeps the focus", async () => {
@@ -74,6 +86,28 @@ eachFramework("button", (open) => {
       ["A", "", "", "true"],
       ["BUTTON", "", "", ""],
     ]);
+  });
+
+  test("a copy says how it went, for a moment after the newest one", async () => {
+    const page = await open("Copying");
+    const button = page.locator("[data-slot=button]");
+    const says = async (label: string) =>
+      expect.poll(() => button.textContent()).toBe(label);
+    await page.clock.install({ time: 0 });
+
+    await clipboard(page, true);
+    await button.click();
+    await says("Copied");
+    await page.clock.runFor(1000);
+    await button.click();
+    await page.clock.runFor(1000);
+    await says("Copied");
+    await page.clock.runFor(600);
+    await says("Copy");
+
+    await clipboard(page, false);
+    await button.click();
+    await says("Not copied");
   });
 
   test("a button that left the page says nothing about its work", async () => {

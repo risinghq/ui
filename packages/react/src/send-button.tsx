@@ -6,7 +6,7 @@ import { sendButton } from "@risinghq/ui/send-button";
 
 import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/send-button.css";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -67,11 +67,8 @@ export function SendButton(props: SendButtonProps) {
     onUndo,
     onError,
   };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => sendButton(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => sendButton(root.current!, latest), []);
 
   return (
     <span data-slot="send-button" className={className} ref={root}>

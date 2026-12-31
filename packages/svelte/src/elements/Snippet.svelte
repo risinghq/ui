@@ -3,8 +3,8 @@
 A shell command with a button that copies it.
 -->
 <script lang="ts">
-  import { omit, createSignal } from "../part.ts";
-  import { useWords } from "../words.ts";
+  import { CopyButton } from "../copy-button.ts";
+  import { omit } from "../part.ts";
   import type { SnippetProps } from "./shared.ts";
 
   import "@risinghq/ui/theme/part.css";
@@ -15,25 +15,9 @@ A shell command with a button that copies it.
 
   const props: SnippetProps = $props();
 
-  const words = useWords();
   const rest = omit(props, "code");
-  // The time of the last copy; a reset only clears the copy that scheduled it,
-  // so a second click keeps the label for its own full interval.
-  const [copied, setCopied] = createSignal(0);
-  const copy = async () => {
-    await navigator.clipboard.writeText(props.code);
-    const at = performance.now();
-    setCopied(at);
-    setTimeout(() => setCopied((c) => (c === at ? 0 : c)), 1500);
-  };
 </script>
 
 <div {...omit(rest, "children")} data-slot="snippet">
-  <code>{props.code}</code><button
-    type="button"
-    data-slot="button"
-    data-variant="ghost"
-    data-size="sm"
-    onclick={copy}>{copied() ? words.copied : words.copy}</button
-  >
+  <code>{props.code}</code><CopyButton text={props.code}></CopyButton>
 </div>

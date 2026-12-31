@@ -16,6 +16,23 @@
       "rules": { "react/react-in-jsx-scope": "off" }
     },
     {
+      "files": ["packages/react/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["useState"],
+                "message": "Keep state with useReducer, useOwn or useFirst (own.ts)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": [
         "scripts/{pages,sheet-ties}.ts",
         "packages/build/src/{focus,hover,reveal}.ts",

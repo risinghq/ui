@@ -15,16 +15,17 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/map.css";
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useRef,
-  useState,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
 } from "react";
 
 import { Close, Fit, Minus, Plus } from "./icons.tsx";
+import { useOwn } from "./own.ts";
 
 export type {
   Basemap,
@@ -74,8 +75,7 @@ export function MapView({
   const root = useRef<HTMLDivElement>(null);
   const controller = useRef<MapController>(null);
   const popup = useId();
-  const [own, setOwn] = useState(defaultSelected);
-  const open = selected === undefined ? own : selected;
+  const [open, onSelect] = useOwn(selected, defaultSelected, onSelectedChange);
   const words = useMemo(() => ({ ...MAP_LABELS, ...labels }), [labels]);
   const spots = [
     ...(areas ?? []).filter((area) => area.label !== undefined),
@@ -89,10 +89,7 @@ export function MapView({
     lines,
     areas,
     selected: open,
-    onSelect(id) {
-      setOwn(id);
-      onSelectedChange?.(id);
-    },
+    onSelect,
     position,
     basemap,
     gestures,
@@ -100,15 +97,12 @@ export function MapView({
     labels: words,
     onReady,
   };
-  const latest = useRef(options);
+  const latest = useEffectEvent(() => options);
 
-  useEffect(() => {
-    latest.current = options;
-    controller.current?.update(options);
-  });
+  useEffect(() => controller.current?.update(options));
   useEffect(() => {
     if (!root.current) return;
-    const mounted = mountMap(root.current, latest.current);
+    const mounted = mountMap(root.current, latest());
     controller.current = mounted;
     return () => {
       mounted.destroy();

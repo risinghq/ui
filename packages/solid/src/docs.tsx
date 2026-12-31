@@ -16,12 +16,13 @@ import { contents } from "@risinghq/ui/contents";
 import { fitExamples } from "@risinghq/ui/theme/docs";
 import { startShell } from "@risinghq/ui/theme/shell";
 import type { JSX } from "@solidjs/web";
-import { createSignal, For, onSettled, Show, type ParentProps } from "solid-js";
+import { For, onSettled, Show, type ParentProps } from "solid-js";
 
 import { Button } from "./button.tsx";
 import { SegmentedControl, type Choice } from "./choice.tsx";
 import type { CommandData } from "./command.tsx";
 import { Contents } from "./contents.tsx";
+import { CopyButton } from "./copy-button.tsx";
 import {
   ContextSelect,
   MotionToggle,
@@ -285,24 +286,6 @@ export function Demo(props: ParentProps<{ title: string }>) {
       <h3>{props.title}</h3>
       {props.children}
     </section>
-  );
-}
-
-/** Copies `text` to the clipboard and says so for a moment. */
-export function CopyButton(props: { text: string }) {
-  // The time of the last copy; a reset only clears the copy that scheduled it,
-  // so a second click keeps the label for its own full interval.
-  const [copied, setCopied] = createSignal(0);
-  const copy = async () => {
-    await navigator.clipboard.writeText(props.text);
-    const at = performance.now();
-    setCopied(at);
-    setTimeout(() => setCopied((c) => (c === at ? 0 : c)), 1500);
-  };
-  return (
-    <Button variant="ghost" size="sm" onClick={copy}>
-      {copied() ? "Copied" : "Copy"}
-    </Button>
   );
 }
 

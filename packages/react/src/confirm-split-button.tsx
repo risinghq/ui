@@ -5,7 +5,7 @@
 import { confirmSplitButton } from "@risinghq/ui/confirm-split-button";
 
 import "@risinghq/ui/theme/confirm-split-button.css";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -52,11 +52,8 @@ export function ConfirmSplitButton(props: ConfirmSplitButtonProps) {
   } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = { action, onError, onCancel, busyLabel, doneLabel, failedLabel };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => confirmSplitButton(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => confirmSplitButton(root.current!, latest), []);
 
   return (
     <span data-slot="confirm-split-button" className={className} ref={root}>

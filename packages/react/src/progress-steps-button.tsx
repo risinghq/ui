@@ -9,7 +9,7 @@ import {
 
 import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/progress-steps-button.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -40,11 +40,8 @@ export function ProgressStepsButton(props: ProgressStepsButtonProps) {
   } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = { steps, failedLabel, onError, onStep };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => progressStepsButton(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => progressStepsButton(root.current!, latest), []);
 
   return (
     <span data-slot="progress-steps-button" className={className} ref={root}>

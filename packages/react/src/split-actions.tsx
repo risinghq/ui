@@ -4,7 +4,13 @@
 import { splitActions } from "@risinghq/ui/split-actions";
 
 import "@risinghq/ui/theme/split-actions.css";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -39,12 +45,8 @@ export function SplitActions(props: SplitActionsProps) {
   const words = useWords();
   const { label, actions, onSelect, backLabel = words.back, className } = props;
   const root = useRef<HTMLSpanElement>(null);
-  const work = useRef({ onSelect });
-
-  useEffect(() => {
-    work.current = { onSelect };
-  });
-  useEffect(() => splitActions(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => ({ onSelect }));
+  useEffect(() => splitActions(root.current!, latest), []);
 
   const back = (
     <button type="button" data-slot="split-actions-back" aria-label={backLabel}>

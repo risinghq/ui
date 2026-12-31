@@ -6,6 +6,7 @@ import "@risinghq/ui/theme/overlay.css";
 import { restPopup } from "@risinghq/ui/popup";
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useSyncExternalStore,
@@ -42,7 +43,7 @@ export function HoverCard({
   const id = useId();
   const link = useRef<HTMLAnchorElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const latest = useRef({ delay, closeDelay });
+  const latest = useEffectEvent(() => ({ delay, closeDelay }));
 
   // Server HTML with a preview in a paragraph would be split by the browser.
   const isOnPage = useSyncExternalStore(
@@ -52,11 +53,8 @@ export function HoverCard({
   );
 
   useEffect(() => {
-    latest.current = { delay, closeDelay };
-  });
-  useEffect(() => {
     if (!isOnPage) return;
-    return restPopup(link.current!, panel.current!, () => latest.current);
+    return restPopup(link.current!, panel.current!, latest);
   }, [isOnPage]);
 
   return (

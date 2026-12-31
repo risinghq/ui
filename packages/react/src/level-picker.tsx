@@ -4,7 +4,9 @@
 import { radioItems } from "@risinghq/ui/radio-items";
 
 import "@risinghq/ui/theme/level-picker.css";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useRef, type CSSProperties } from "react";
+
+import { useOwn } from "./own.ts";
 
 export type LevelPickerProps = {
   /** Names what is measured, such as "Serve". */
@@ -32,18 +34,10 @@ export function LevelPicker({
   style,
 }: LevelPickerProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(defaultValue);
-  const reached = value ?? own;
-  const onPick = (picked: string) => {
-    setOwn(Number(picked));
-    onValueChange?.(Number(picked));
-  };
-  const work = useRef({ onPick });
-
-  useEffect(() => {
-    work.current = { onPick };
-  });
-  useEffect(() => radioItems(root.current!, () => work.current), []);
+  const [reached, reach] = useOwn(value, defaultValue, onValueChange);
+  const onPick = (picked: string) => reach(Number(picked));
+  const latest = useEffectEvent(() => ({ onPick }));
+  useEffect(() => radioItems(root.current!, latest), []);
 
   return (
     <div

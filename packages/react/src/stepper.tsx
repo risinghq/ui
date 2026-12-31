@@ -17,15 +17,10 @@ import {
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/stepper.css";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 
 import { Check } from "./icons.tsx";
+import { useOwn } from "./own.ts";
 import { useWords } from "./words.tsx";
 
 export type Step = {
@@ -63,10 +58,10 @@ export function Stepper({
   ...rest
 }: StepperProps) {
   const words = useWords();
-  const [own, setOwn] = useState<string | null | undefined>(
+  const [value, , keep] = useOwn<string | null | undefined>(
+    controlled,
     defaultValue ?? steps[0]?.value,
   );
-  const value = controlled ?? own;
   const last = value === steps.at(-1)?.value;
   const list = useRef<HTMLOListElement>(null);
   const pressed = useRef<Element>(null);
@@ -90,7 +85,7 @@ export function Stepper({
       onValueChange={(next, details) => {
         pressed.current = document.activeElement;
         onValueChange?.(next, details);
-        if (!details.canceled) setOwn(next);
+        if (!details.canceled) keep(next);
       }}
     >
       <StepperList ref={list}>

@@ -13,9 +13,10 @@ import { onForm } from "@risinghq/ui/held";
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/otp-field.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { FormField, Input, type FrameProps } from "./field.tsx";
+import { useFirst, useOwn } from "./own.ts";
 
 export type { CodePattern } from "@risinghq/ui/code";
 
@@ -51,22 +52,20 @@ export function OtpField({
   ...frame
 }: OtpFieldProps) {
   const input = useRef<HTMLInputElement>(null);
-  const [first] = useState(defaultValue);
-  const [own, setOwn] = useState(first);
-  const code = value ?? own;
+  const first = useFirst(() => defaultValue);
+  const [code, report, keep] = useOwn(value, first, onValueChange);
 
   function change(text: string) {
     const next = cleanCode(text, pattern, length);
     if (next === code) return;
-    setOwn(next);
-    onValueChange?.(next);
+    report(next);
     if (next.length === length) onValueCommit?.(next);
   }
 
   useEffect(() => keepCaretAtEnd(input.current!), []);
   useEffect(
-    () => onForm(input.current!, ["reset"], () => setOwn(first)),
-    [first],
+    () => onForm(input.current!, ["reset"], () => keep(first)),
+    [first, keep],
   );
 
   const active = nextSlot(code, length);

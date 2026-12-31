@@ -6,12 +6,13 @@ import { notebook, type Notebook as Handle } from "@risinghq/ui/notebook";
 import "@risinghq/ui/theme/notebook.css";
 import {
   useEffect,
+  useEffectEvent,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
 
+import { useFirst } from "./own.ts";
 import { useWords } from "./words.tsx";
 
 export type NotebookProps = {
@@ -47,15 +48,12 @@ export function Notebook(props: NotebookProps) {
   } = props;
   const root = useRef<HTMLDivElement>(null);
   const handle = useRef<Handle>(undefined);
-  const options = useRef({ status, onSpreadChange });
-  const [first] = useState(spread ?? defaultSpread);
+  const latest = useEffectEvent(() => ({ status, onSpreadChange }));
+  const first = useFirst(() => spread ?? defaultSpread);
   const count = Math.ceil(pages.length / 2) - 1;
 
   useEffect(() => {
-    options.current = { status, onSpreadChange };
-  });
-  useEffect(() => {
-    handle.current = notebook(root.current!, () => options.current);
+    handle.current = notebook(root.current!, latest);
     return () => handle.current?.stop();
     // The book finds its leaves when it starts.
     // oxlint-disable-next-line react/exhaustive-effect-dependencies

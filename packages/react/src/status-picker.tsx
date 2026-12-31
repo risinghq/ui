@@ -8,11 +8,13 @@ import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/status-picker.css";
 import {
   useEffect,
+  useEffectEvent,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+
+import { useOwn } from "./own.ts";
 
 export type StatusOption = {
   value: string;
@@ -49,19 +51,14 @@ export function StatusPicker({
   className,
 }: StatusPickerProps) {
   const root = useRef<HTMLSpanElement>(null);
-  const [own, setOwn] = useState(defaultValue ?? options[0]?.value);
-  const shown = value ?? own;
+  const [shown, onPick] = useOwn(
+    value,
+    defaultValue ?? options[0]?.value,
+    onValueChange,
+  );
   const current = options.find((option) => option.value === shown);
-  const onPick = (picked: string) => {
-    setOwn(picked);
-    onValueChange?.(picked);
-  };
-  const work = useRef({ onPick });
-
-  useEffect(() => {
-    work.current = { onPick };
-  });
-  useEffect(() => statusPicker(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => ({ onPick }));
+  useEffect(() => statusPicker(root.current!, latest), []);
 
   return (
     <span

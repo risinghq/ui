@@ -11,11 +11,13 @@ import {
   use,
   useCallback,
   useEffect,
+  useReducer,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+
+import { replace } from "./own.ts";
 
 export { burst, shake } from "@risinghq/ui/feedback";
 export type { ListMovement } from "@risinghq/ui/flip";
@@ -170,8 +172,8 @@ export function StreamText({
   as: Tag = "p",
   className,
 }: StreamTextProps) {
-  const [last, setLast] = useState(() =>
-    nextChunks({ text: "", streaming: false, starts: [] }, text, false),
+  const [last, setLast] = useReducer(replace<Chunks>, text, (first) =>
+    nextChunks({ text: "", streaming: false, starts: [] }, first, false),
   );
   let chunks = last;
   if (last.text !== text || last.streaming !== streaming) {

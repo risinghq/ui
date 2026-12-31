@@ -4,9 +4,17 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/command.css";
 import { runCommands } from "@risinghq/ui/command";
 import { rank, type ListEntry } from "@risinghq/ui/match";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useReducer,
+  useRef,
+  type ReactNode,
+} from "react";
 
 import { useOnApple } from "./on-apple.ts";
+import { replace } from "./own.ts";
 import { Rows } from "./rows.tsx";
 import { useWords } from "./words.tsx";
 
@@ -45,18 +53,15 @@ export function Command({
   const onApple = useOnApple();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useReducer(replace<string>, "");
 
-  const latest = useRef({ items, onAction });
-  useEffect(() => {
-    latest.current = { items, onAction };
-  });
+  const latest = useEffectEvent(() => ({ items, onAction }));
   useEffect(
     () =>
       runCommands(input.current!, list.current!, {
-        entries: () => latest.current.items,
+        entries: () => latest().items,
         search: setQuery,
-        run: (value) => latest.current.onAction?.(value),
+        run: (value) => latest().onAction?.(value),
       }),
     [],
   );

@@ -4,7 +4,7 @@
 import { replyBar } from "@risinghq/ui/reply-bar";
 
 import "@risinghq/ui/theme/reply-bar.css";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -52,11 +52,8 @@ export function ReplyBar(props: ReplyBarProps) {
   } = props;
   const root = useRef<HTMLSpanElement>(null);
   const now = { action, onError, busyLabel, doneLabel, failedLabel };
-  const work = useRef(now);
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => replyBar(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => replyBar(root.current!, latest), []);
 
   return (
     <span data-slot="reply-bar" className={className} ref={root}>

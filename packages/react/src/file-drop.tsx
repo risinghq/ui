@@ -17,10 +17,17 @@ import { onForm } from "@risinghq/ui/held";
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/file-drop.css";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  type ReactNode,
+} from "react";
 
 import { FormField, Input, type FrameProps } from "./field.tsx";
 import { Upload } from "./icons.tsx";
+import { useFirst, useOwn } from "./own.ts";
 import { useWords } from "./words.tsx";
 
 export type { RefusedFile } from "@risinghq/ui/files";
@@ -68,16 +75,10 @@ export function FileDrop({
   const controlId = id ?? `${base}-files`;
   const zone = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const [first] = useState(defaultValue);
-  const [own, setOwn] = useState(first);
-  const files = value ?? own;
+  const first = useFirst(() => defaultValue);
+  const [files, change, keep] = useOwn(value, first, onValueChange);
 
-  function change(next: File[]) {
-    setOwn(next);
-    onValueChange?.(next);
-  }
-
-  function add(added: File[]) {
+  const add = useEffectEvent((added: File[]) => {
     const rules = { accept, maxSize, maxFiles, multiple };
     const { files: next, refused } = takeFiles(files, added, rules);
     const count = added.length - refused.length;
@@ -89,29 +90,19 @@ export function FileDrop({
       onReject?.(refused);
       announce(words.filesRefused(refused.length));
     }
-  }
+  });
+  const held = useEffectEvent(() => files);
 
   function remove(file: File, button: HTMLElement) {
     focusAfterRemoval(button);
-    change(files.filter((held) => held !== file));
+    change(files.filter((kept) => kept !== file));
     announce(words.fileRemoved(file.name));
   }
 
-  const latest = useRef({ files, add });
-  useEffect(() => {
-    latest.current = { files, add };
-  });
+  useEffect(() => watchFiles(zone.current!, { files: held, onAdd: add }), []);
   useEffect(
-    () =>
-      watchFiles(zone.current!, {
-        files: () => latest.current.files,
-        onAdd: (added) => latest.current.add(added),
-      }),
-    [],
-  );
-  useEffect(
-    () => onForm(input.current!, ["reset"], () => setOwn(first)),
-    [first],
+    () => onForm(input.current!, ["reset"], () => keep(first)),
+    [first, keep],
   );
   useEffect(() => putFiles(input.current!, files), [files]);
 

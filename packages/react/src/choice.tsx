@@ -10,13 +10,14 @@ import { rovingTarget } from "@risinghq/ui/roving";
 import {
   useContext,
   useId,
-  useState,
+  useReducer,
   type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
 
 import { FieldContext, GroupField, type FrameProps } from "./field.tsx";
+import { replace, useOwn } from "./own.ts";
 
 /** One option: a string is both its value and its label. */
 export type Choice =
@@ -144,13 +145,7 @@ export function Toggle({
   onPressedChange,
   ...rest
 }: ToggleProps) {
-  const [own, setOwn] = useState(defaultPressed);
-  const isPressed = pressed ?? own;
-
-  function press() {
-    setOwn(!isPressed);
-    onPressedChange?.(!isPressed);
-  }
+  const [isPressed, press] = useOwn(pressed, defaultPressed, onPressedChange);
 
   return (
     <button
@@ -160,7 +155,7 @@ export function Toggle({
       aria-pressed={isPressed}
       data-pressed={isPressed ? "" : undefined}
       data-disabled={rest.disabled ? "" : undefined}
-      onClick={press}
+      onClick={() => press(!isPressed)}
     />
   );
 }
@@ -196,17 +191,17 @@ export function ToggleGroup({
   disabled,
   className,
 }: ToggleGroupProps) {
-  const [own, setOwn] = useState(defaultValue ?? []);
-  const [lastFocused, setLastFocused] = useState<string>();
-  const pressed = value ?? own;
+  const [pressed, change] = useOwn(value, defaultValue ?? [], onValueChange);
+  const [lastFocused, setLastFocused] = useReducer(
+    replace<string | undefined>,
+    undefined,
+  );
 
   function press(item: string, isPressed: boolean) {
     const kept = multiple ? pressed : [];
-    const next = isPressed
-      ? [...kept, item]
-      : kept.filter((other) => other !== item);
-    setOwn(next);
-    onValueChange?.(next);
+    change(
+      isPressed ? [...kept, item] : kept.filter((other) => other !== item),
+    );
   }
 
   // The one toggle the Tab key reaches; arrows move among the rest.

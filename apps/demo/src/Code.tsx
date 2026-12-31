@@ -1,4 +1,4 @@
-import { CopyButton } from "@risinghq/ui/solid/docs";
+import { CopyButton } from "@risinghq/ui/solid/copy-button";
 import { For, Show } from "solid-js";
 
 import "./code.css";

@@ -9,7 +9,9 @@ import { nearestStep, placeOf } from "@risinghq/ui/range";
 
 import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/pill-slider.css";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useRef, type CSSProperties } from "react";
+
+import { useFirst } from "./own.ts";
 
 export type PillSliderProps = {
   /** Names the slider, such as "Trial length". */
@@ -48,19 +50,16 @@ export function PillSlider({
   const root = useRef<HTMLSpanElement>(null);
   const handle = useRef<Handle>(null);
   const now = { step, format, onValueChange, onValueCommit };
-  const options = useRef(now);
+  const latest = useEffectEvent(() => now);
   // The script owns these after the first render, so they never change here.
-  const [first] = useState(() => {
+  const first = useFirst(() => {
     const at = nearestStep(value ?? defaultValue ?? min, { min, max, step });
     const style = { "--at": placeOf(at, min, max) } as CSSProperties;
     return { value: at, step, text: format(at), style };
   });
 
   useEffect(() => {
-    options.current = now;
-  });
-  useEffect(() => {
-    handle.current = pillSlider(root.current!, () => options.current);
+    handle.current = pillSlider(root.current!, latest);
     return () => handle.current?.stop();
   }, []);
   useEffect(() => {

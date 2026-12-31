@@ -4,7 +4,13 @@
 import { titleBar } from "@risinghq/ui/title-bar";
 
 import "@risinghq/ui/theme/title-bar.css";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -48,15 +54,12 @@ export function TitleBar(props: TitleBarProps) {
     className,
   } = props;
   const root = useRef<HTMLDivElement>(null);
-  const work = useRef({ onSelect });
+  const latest = useEffectEvent(() => ({ onSelect }));
   const values = actions.map((action) => action.value).join("\n");
   const hasBack = Boolean(onBack);
 
-  useEffect(() => {
-    work.current = { onSelect };
-  });
   useEffect(
-    () => titleBar(root.current!, () => work.current),
+    () => titleBar(root.current!, latest),
     // The bar finds its buttons when it starts.
     // oxlint-disable-next-line react/exhaustive-effect-dependencies
     [values, hasBack],

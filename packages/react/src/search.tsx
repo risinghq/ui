@@ -7,11 +7,12 @@ import "@risinghq/ui/theme/button.css";
 import "@risinghq/ui/theme/dialog.css";
 import "@risinghq/ui/theme/search.css";
 import { onSearchKey, showKeys } from "@risinghq/ui/shortcut";
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
 
 import { Command, type CommandData } from "./command.tsx";
 import { Magnifier } from "./icons.tsx";
 import { useOnApple } from "./on-apple.ts";
+import { replace } from "./own.ts";
 import { Window } from "./window.tsx";
 import { useWords } from "./words.tsx";
 
@@ -36,7 +37,7 @@ export function Search(props: SearchProps) {
     placeholder,
     trigger = "field",
   } = props;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useReducer(replace<boolean>, false);
   const shortcut = showKeys("mod+k", useOnApple());
   const isIcon = trigger === "icon";
 

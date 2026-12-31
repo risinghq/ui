@@ -1,6 +1,6 @@
 import { Code } from "@risinghq/ui/solid/code";
+import { CopyButton } from "@risinghq/ui/solid/copy-button";
 import { Tabs } from "@risinghq/ui/solid/disclosure";
-import { CopyButton } from "@risinghq/ui/solid/docs";
 import { Badge } from "@risinghq/ui/solid/elements";
 
 import { output, samples } from "./data/home.ts";

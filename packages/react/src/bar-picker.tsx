@@ -4,7 +4,9 @@
 import { radioItems } from "@risinghq/ui/radio-items";
 
 import "@risinghq/ui/theme/bar-picker.css";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useRef, type CSSProperties } from "react";
+
+import { useOwn } from "./own.ts";
 
 export type BarPickerBar = {
   value: string;
@@ -39,19 +41,10 @@ export function BarPicker({
   style,
 }: BarPickerProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(defaultValue);
-  const chosen = value ?? own;
+  const [chosen, onPick] = useOwn(value, defaultValue, onValueChange);
   const most = max ?? Math.max(1, ...bars.map(({ amount }) => amount));
-  const onPick = (picked: string) => {
-    setOwn(picked);
-    onValueChange?.(picked);
-  };
-  const work = useRef({ onPick });
-
-  useEffect(() => {
-    work.current = { onPick };
-  });
-  useEffect(() => radioItems(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => ({ onPick }));
+  useEffect(() => radioItems(root.current!, latest), []);
 
   return (
     <div

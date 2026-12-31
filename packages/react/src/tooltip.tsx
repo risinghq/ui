@@ -7,6 +7,7 @@ import "@risinghq/ui/theme/overlay.css";
 import { restPopup } from "@risinghq/ui/popup";
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   type ComponentProps,
@@ -40,15 +41,8 @@ export function Tooltip({
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLSpanElement>(null);
-  const latest = useRef({ delay, closeDelay });
-
-  useEffect(() => {
-    latest.current = { delay, closeDelay };
-  });
-  useEffect(
-    () => restPopup(button.current!, panel.current!, () => latest.current),
-    [],
-  );
+  const latest = useEffectEvent(() => ({ delay, closeDelay }));
+  useEffect(() => restPopup(button.current!, panel.current!, latest), []);
 
   // The label is a span, since the trigger may stand in a paragraph.
   return (

@@ -6,11 +6,13 @@ import { cardStack, type Throw } from "@risinghq/ui/card-stack";
 import "@risinghq/ui/theme/card-stack.css";
 import {
   useEffect,
+  useEffectEvent,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+
+import { useOwn } from "./own.ts";
 
 export type StackCard = {
   value: string;
@@ -44,8 +46,7 @@ export function CardStack({
   style,
 }: CardStackProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(defaultValue);
-  const shown = value ?? own;
+  const [shown, change] = useOwn(value, defaultValue, onValueChange);
   const top = Math.max(
     cards.findIndex((card) => card.value === shown),
     0,
@@ -54,16 +55,11 @@ export function CardStack({
   const throwOff = (direction: Throw) => {
     const thrown = cards[top];
     const next = cards[(top + 1) % cards.length];
-    setOwn(next.value);
     onThrow?.(thrown.value, direction);
-    onValueChange?.(next.value);
+    change(next.value);
   };
-  const work = useRef({ onThrow: throwOff });
-
-  useEffect(() => {
-    work.current = { onThrow: throwOff };
-  });
-  useEffect(() => cardStack(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => ({ onThrow: throwOff }));
+  useEffect(() => cardStack(root.current!, latest), []);
 
   return (
     <div

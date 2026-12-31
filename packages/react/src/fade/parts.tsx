@@ -9,14 +9,15 @@ import {
   createContext,
   use,
   useEffect,
+  useEffectEvent,
   useId,
-  useMemo,
+  useReducer,
   useRef,
-  useState,
   useSyncExternalStore,
   type ComponentProps,
 } from "react";
 
+import { replace, useOwn } from "../own.ts";
 import { useWords } from "../words.tsx";
 
 export type FadeCarouselOptions = {
@@ -77,33 +78,30 @@ export function FadeCarouselRoot({
 }: FadeCarouselOptions & Omit<ComponentProps<"div">, "ref">) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(defaultPage);
+  const [page, turn] = useOwn(controlled, defaultPage, onPageChange);
   // What the reader chose. Until then the preference for motion decides.
-  const [chosen, setChosen] = useState<boolean>();
+  const [chosen, , choose] = useOwn<boolean, boolean | undefined>(
+    playingProp,
+    undefined,
+  );
   const allowed = useSyncExternalStore(
     onMotionChange,
     motionAllowed,
     () => true,
   );
-  const playing = playingProp ?? chosen ?? (defaultPlaying && allowed);
+  const playing = chosen ?? (defaultPlaying && allowed);
   const setPlaying = (next: boolean) => {
-    setChosen(next);
+    choose(next);
     if (next !== playing) onPlayingChange?.(next);
   };
   // The mouse is over the carousel, so the slide being read stays.
-  const [held, setHeld] = useState(false);
+  const [held, setHeld] = useReducer(replace<boolean>, false);
   const turning = playing && !held;
-  const page = controlled ?? own;
 
   const show = (next: number) => {
-    if (next === page) return;
-    setOwn(next);
-    onPageChange?.(next);
+    if (next !== page) turn(next);
   };
-  const latest = useRef({ show, setPlaying });
-  useEffect(() => {
-    latest.current = { show, setPlaying };
-  });
+  const showLatest = useEffectEvent(show);
 
   // A new page starts its own full interval.
   useEffect(() => {
@@ -112,27 +110,25 @@ export function FadeCarouselRoot({
       count,
       start: page - 1,
       clock: interval,
-      onChange: (index) => latest.current.show(index + 1),
+      onChange: (index) => showLatest(index + 1),
     });
   }, [turning, page, count, interval]);
 
-  const fade = useMemo<Fade>(
-    () => ({
-      id,
-      page,
-      count,
-      loop,
-      playing,
-      go(next) {
-        latest.current.setPlaying(false);
-        latest.current.show(next);
-      },
-      setPlaying: (next) => latest.current.setPlaying(next),
-    }),
-    [id, page, count, loop, playing],
-  );
+  const fade: Fade = {
+    id,
+    page,
+    count,
+    loop,
+    playing,
+    go(next) {
+      setPlaying(false);
+      show(next);
+    },
+    setPlaying,
+  };
 
   return (
+    // oxlint-disable-next-line react/jsx-no-constructed-context-values -- a page turn changes every part, and little else renders the root
     <FadeContext value={fade}>
       <div
         data-slot="carousel"

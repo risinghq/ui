@@ -12,9 +12,16 @@ import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/field.css";
 import "@risinghq/ui/theme/progress.css";
 import "@risinghq/ui/theme/slider.css";
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  type CSSProperties,
+} from "react";
 
 import { FormField, Input, type FrameProps } from "./field.tsx";
+import { useOwn } from "./own.ts";
 
 export type { NumberFormat } from "@risinghq/ui/range";
 
@@ -51,27 +58,14 @@ export function Slider({
   ...frame
 }: SliderProps) {
   const input = useRef<HTMLInputElement>(null);
-  const commit = useRef(onValueCommit);
-  const [own, setOwn] = useState(defaultValue);
-  const shown = value ?? own;
+  const commit = useEffectEvent((next: number) => onValueCommit?.(next));
+  const [shown, change, keep] = useOwn(value, defaultValue, onValueChange);
   const text = readNumber(shown, format);
 
-  useEffect(() => {
-    commit.current = onValueCommit;
-  });
   useEffect(
-    () =>
-      watchRange(input.current!, {
-        onCommit: (next) => commit.current?.(next),
-        onReset: setOwn,
-      }),
-    [],
+    () => watchRange(input.current!, { onCommit: commit, onReset: keep }),
+    [keep],
   );
-
-  function change(next: number) {
-    setOwn(next);
-    onValueChange?.(next);
-  }
 
   return (
     <FormField {...frame}>

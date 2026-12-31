@@ -12,14 +12,16 @@ import type { OptionEntry } from "@risinghq/ui/options";
 import {
   useContext,
   useEffect,
+  useEffectEvent,
   useId,
+  useReducer,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
 
 import { FieldContext, FormField, type FrameProps } from "./field.tsx";
+import { replace, useFirst, useOwn } from "./own.ts";
 import { Rows } from "./rows.tsx";
 import { useWords } from "./words.tsx";
 
@@ -60,23 +62,17 @@ function Control({
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const [first] = useState(defaultValue);
-  const [own, setOwn] = useState(first);
-  const [query, setQuery] = useState("");
-  const picked = value === undefined ? own : value;
+  const first = useFirst(() => defaultValue);
+  const [picked, report, keep] = useOwn(value, first, onValueChange);
+  const [query, setQuery] = useReducer(replace<string>, "");
   const label = labelOf(options, picked);
-  const [firstLabel] = useState(label);
+  const firstLabel = useFirst(() => label);
 
   function pick(next: string | null) {
-    if (next === picked) return;
-    setOwn(next);
-    onValueChange?.(next);
+    if (next !== picked) report(next);
   }
 
-  const latest = useRef({ pick, label });
-  useEffect(() => {
-    latest.current = { pick, label };
-  });
+  const latest = useEffectEvent(() => ({ pick, label }));
   useEffect(
     () =>
       runCombobox(
@@ -88,12 +84,12 @@ function Control({
         },
         {
           search: setQuery,
-          pick: (next) => latest.current.pick(next),
-          reset: () => setOwn(first),
-          label: () => latest.current.label,
+          pick: (next) => latest().pick(next),
+          reset: () => keep(first),
+          label: () => latest().label,
         },
       ),
-    [first],
+    [first, keep],
   );
   useEffect(() => {
     input.current!.value = label;

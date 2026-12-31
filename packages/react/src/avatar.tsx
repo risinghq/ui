@@ -3,7 +3,9 @@
 
 import "@risinghq/ui/theme/part.css";
 import "@risinghq/ui/theme/avatar.css";
-import { useCallback, useState } from "react";
+import { useCallback, useReducer } from "react";
+
+import { replace } from "./own.ts";
 
 export type AvatarProps = {
   /** The person's name: the image's alt text and the source of the initials. */
@@ -23,7 +25,10 @@ function initials(name: string) {
 }
 
 export function Avatar({ name, src, size }: AvatarProps) {
-  const [broken, setBroken] = useState<string>();
+  const [broken, setBroken] = useReducer(
+    replace<string | undefined>,
+    undefined,
+  );
   const hasImage = Boolean(src) && src !== broken;
 
   // An image in the server's HTML may have failed before this script ran.

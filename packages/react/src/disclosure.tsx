@@ -10,15 +10,17 @@ import { enter, whenStill } from "@risinghq/ui/swap";
 import { cycleTabs } from "@risinghq/ui/tabs";
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
+  useReducer,
   useRef,
-  useState,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
 
+import { replace, useOwn } from "./own.ts";
 import { ClosingPanel } from "./panel.tsx";
 
 /** "line" underlines the shown tab. "steps" is a column beside the panel,
@@ -66,7 +68,7 @@ type TabPanelProps = {
 /** A panel that stays on the page until its motion out has ended. */
 function TabPanel({ isShown, tabId, orientation, children }: TabPanelProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [lingers, setLingers] = useState(isShown);
+  const [lingers, setLingers] = useReducer(replace<boolean>, isShown);
   if (isShown && !lingers) setLingers(true);
 
   const wasShown = useRef(isShown);
@@ -118,31 +120,26 @@ export function Tabs({
 }: TabsProps) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(defaultValue);
+  const [chosen, report] = useOwn(value, defaultValue, onValueChange);
 
   const direction = variant === "steps" ? "vertical" : orientation;
 
   // The held tab, or the first when none is held or it is gone.
-  const held = items.find((item) => item.value === (value ?? own));
+  const held = items.find((item) => item.value === chosen);
   const shown = (held ?? items[0])?.value;
 
   function select(picked: string) {
-    if (picked === shown) return;
-    setOwn(picked);
-    onValueChange?.(picked);
+    if (picked !== shown) report(picked);
   }
 
-  const latest = useRef((_index: number) => {});
-  useEffect(() => {
-    latest.current = (index) => select(items[index]!.value);
-  });
+  const turnTo = useEffectEvent((index: number) => select(items[index]!.value));
   const rotates = Boolean(interval);
   useEffect(
     () =>
       rotates
         ? cycleTabs(root.current!, {
             resume,
-            select: (index) => latest.current(index),
+            select: turnTo,
           })
         : undefined,
     [rotates, resume],
@@ -242,17 +239,14 @@ export function Collapsible({
   onOpenChange,
 }: CollapsibleProps) {
   const id = useId();
-  const [own, setOwn] = useState(defaultOpen);
-  const isOpen = open ?? own;
+  const [isOpen, report] = useOwn(open, defaultOpen, onOpenChange);
   const state = {
     "data-open": isOpen ? "" : undefined,
     "data-closed": isOpen ? undefined : "",
   };
 
   function change(next: boolean) {
-    if (next === isOpen) return;
-    setOwn(next);
-    onOpenChange?.(next);
+    if (next !== isOpen) report(next);
   }
 
   return (

@@ -20,9 +20,10 @@ import {
   DatePickerTrigger,
   type DatePickerValue,
 } from "@ui-sdk/react/date-picker";
-import { useState, useSyncExternalStore, type ComponentProps } from "react";
+import { useReducer, useSyncExternalStore, type ComponentProps } from "react";
 
 import type { FrameProps } from "./field.tsx";
+import { replace } from "./own.ts";
 import { SdkField } from "./sdk-frame.tsx";
 import { useWords } from "./words.tsx";
 
@@ -132,7 +133,7 @@ export function DateRangeField({
   const words = useWords();
   const narrow = useSyncExternalStore(onNarrowChange, isNarrow, () => false);
   const months = narrow ? 1 : wide;
-  const [row, setRow] = useState<HTMLElement | null>(null);
+  const [row, setRow] = useReducer(replace<HTMLElement | null>, null);
   return (
     <SdkField
       {...{ label, description, error, messages, name, disabled, className }}

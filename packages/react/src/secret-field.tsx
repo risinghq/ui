@@ -6,7 +6,7 @@ import { coverSecret, secretField } from "@risinghq/ui/secret-field";
 
 import "@risinghq/ui/theme/letters.css";
 import "@risinghq/ui/theme/secret-field.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import { useWords } from "./words.tsx";
 
@@ -59,12 +59,8 @@ export function SecretField(props: SecretFieldProps) {
     failedLabel,
     hiddenLabel,
   };
-  const work = useRef(now);
-
-  useEffect(() => {
-    work.current = now;
-  });
-  useEffect(() => secretField(root.current!, () => work.current), []);
+  const latest = useEffectEvent(() => now);
+  useEffect(() => secretField(root.current!, latest), []);
 
   return (
     <span
