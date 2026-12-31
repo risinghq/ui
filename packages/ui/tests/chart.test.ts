@@ -62,7 +62,7 @@ test("a missing value breaks the line and the area into runs", () => {
     series: [{ name: "s", values: [1, 2, null, 4, 5] }],
     zero: true,
   });
-  const [line] = chart.lines;
+  const line = chart.lines[0]!;
   expect(line.d.match(/M/g)).toHaveLength(2);
   expect(line.area.match(/Z/g)).toHaveLength(2);
   expect(line.end).toMatchObject({ x: 1, text: "s" });
@@ -93,7 +93,7 @@ test("end labels of lines that finish together are pushed apart", () => {
     ],
   });
   const ys = chart.lines.map((l) => l.end!.y);
-  expect(ys[1] - ys[0]).toBeGreaterThanOrEqual(0.09 - 1e-9);
+  expect(ys[1]! - ys[0]!).toBeGreaterThanOrEqual(0.09 - 1e-9);
   expect(Math.max(...ys)).toBeLessThanOrEqual(1);
 });
 
@@ -102,7 +102,8 @@ test("bars stand on zero, and a negative bar hangs below it", () => {
     labels: ["up", "down"],
     series: [{ name: "change", values: [30, -10] }],
   });
-  const [up, down] = chart.bars;
+  const up = chart.bars[0]!;
+  const down = chart.bars[1]!;
   expect(chart.yTicks.map((t) => t.value)).toContain(0);
   expect(up.y0).toBeCloseTo(chart.baseline);
   expect(down.y1).toBeCloseTo(chart.baseline);

@@ -78,7 +78,7 @@ function counter(el: HTMLElement) {
         leaving.setAttribute("data-old", "");
         old.push(leaving);
       }
-      const arriving = face(next[i]);
+      const arriving = face(next[i]!);
       arriving.setAttribute("data-new", "");
       digit.append(arriving);
     });

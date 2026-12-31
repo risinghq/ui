@@ -217,7 +217,7 @@ export function voiceRecorder(
     root.style.setProperty("--spent", String(Math.min(spent, 1)));
     const levels = recording!.levels(bars.length);
     bars.forEach((bar, i) =>
-      bar.style.setProperty("--level", levels[i].toFixed(3)),
+      bar.style.setProperty("--level", levels[i]!.toFixed(3)),
     );
     if (spent >= 1) finish();
   }

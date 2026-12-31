@@ -19,7 +19,9 @@ for (const sheet of globSync(SHEETS, { cwd: ROOT }).toSorted()) {
   const css = readFileSync(join(ROOT, sheet), "utf8");
   const selectors = css.replace(NOT_SELECTORS, "").replace(PARTIAL, "");
 
-  const names = new Set([...selectors.matchAll(CLASS)].map(([, name]) => name));
+  const names = new Set(
+    [...selectors.matchAll(CLASS)].map(([, name]) => name!),
+  );
   for (const name of names) {
     if (!ALLOWED.test(name)) faults.push(`${sheet}: .${name}`);
   }

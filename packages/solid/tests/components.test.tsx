@@ -71,7 +71,7 @@ test("a slider shows and announces its value through its format", () => {
       min={0}
       max={2}
       defaultValue={1}
-      format={(i) => steps[i]}
+      format={(i) => steps[i]!}
     />
   ));
   expect(out).toMatch(/<output[^>]*>Medium<\/output>/);
@@ -204,7 +204,7 @@ test("an accordion of cards marks its root and draws what leads a title", () => 
   expect(ruled).not.toMatch(/data-variant|accordion-leading/);
 
   const cards = html(() => (
-    <Accordion variant="cards" items={[{ ...FAQ[0], leading: <b>i</b> }]} />
+    <Accordion variant="cards" items={[{ ...FAQ[0]!, leading: <b>i</b> }]} />
   ));
   expect(cards).toMatch(
     /data-slot="accordion"[^>]*data-variant="cards"|data-variant="cards"[^>]*data-slot="accordion"/,

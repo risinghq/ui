@@ -143,7 +143,7 @@ it("keeps the letters two labels share", () => {
     ["Update", "Updating", "Updat", "e", "ing"],
     ["Download", "Downloading", "Download", "", "ing"],
     ["Pay", "Sending", "", "Pay", "Sending"],
-  ];
+  ] as const;
   for (const [label, busy, stem, from, to] of cases) {
     const parts = labelParts(label, busy);
     expect([parts.stem, parts.from, parts.to.join("")]).toEqual([

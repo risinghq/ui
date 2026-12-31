@@ -15,6 +15,7 @@ export type Field = {
 export type Bands = { count: number; index: Int8Array; level: Float32Array };
 
 const INSIDE = 0.5;
+const CHANNELS = [0, 1, 2] as const;
 
 export function luma(r: number, g: number, b: number): number {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
@@ -39,7 +40,7 @@ export function keyBackground(
   const { data, width: w, height: h } = px;
   const at = (x: number, y: number): Rgb => {
     const i = (y * w + x) * 4;
-    return [data[i], data[i + 1], data[i + 2]];
+    return [data[i]!, data[i + 1]!, data[i + 2]!];
   };
   const line = (n: number, pick: (k: number) => Rgb) =>
     sideFit(Array.from({ length: n }, (_, k) => pick(k)));
@@ -70,7 +71,7 @@ export function keyBackground(
       const b = bottom(u);
       const i = (y * w + x) * 4;
       let d2 = 0;
-      for (let c = 0; c < 3; c++) {
+      for (const c of CHANNELS) {
         // Coons patch: blend the four sides, minus the doubly counted corners.
         const back =
           (1 - v) * t[c] +
@@ -81,7 +82,7 @@ export function keyBackground(
             u * (1 - v) * c10[c] +
             (1 - u) * v * c01[c] +
             u * v * c11[c]);
-        d2 += (data[i + c] - back) ** 2;
+        d2 += (data[i + c]! - back) ** 2;
       }
       const k = Math.min(1, Math.max(0, (Math.sqrt(d2) - soft[0]) / span));
       alpha[y * w + x] = k * k * (3 - 2 * k);
@@ -100,7 +101,7 @@ export function keyBackground(
  */
 function fillHoles(alpha: Float32Array, w: number, h: number, seal = 3) {
   const subject = new Uint8Array(w * h);
-  for (let p = 0; p < w * h; p++) subject[p] = alpha[p] >= 0.5 ? 1 : 0;
+  for (let p = 0; p < w * h; p++) subject[p] = alpha[p]! >= 0.5 ? 1 : 0;
   const near = dilate(subject, w, h, seal);
   const open = (p: number) => !near[p];
   const outside = new Uint8Array(w * h);
@@ -162,6 +163,8 @@ function dilate(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
 }
 
 type Rgb = [number, number, number];
+type Row = [number, number, number];
+type Matrix = [Row, Row, Row];
 
 /**
  * Fits a quadratic per channel to the colours along one border side, then
@@ -173,12 +176,12 @@ function sideFit(samples: Rgb[]): (t: number) => Rgb {
   const ts = samples.map((_, k) => (n > 1 ? k / (n - 1) : 0));
   // Start from the median colour: a least-squares start would bend toward the
   // subject and then keep it through the trim.
-  const flat = [0, 1, 2].map((c) => median(samples.map((s) => s[c]))) as Rgb;
+  const flat = CHANNELS.map((c) => median(samples.map((s) => s[c]))) as Rgb;
   let fit = (_t: number): Rgb => flat;
   let keep: boolean[];
   const residual = (k: number) => {
-    const f = fit(ts[k]);
-    const s = samples[k];
+    const f = fit(ts[k]!);
+    const s = samples[k]!;
     return Math.hypot(s[0] - f[0], s[1] - f[1], s[2] - f[2]);
   };
   for (let round = 0; round < 3; round++) {
@@ -196,20 +199,26 @@ function fitQuadratic(
   samples: Rgb[],
   keep: boolean[],
 ): (t: number) => Rgb {
-  const m = [0, 0, 0, 0, 0]; // sums of t^0..t^4
-  const rhs = [0, 1, 2].map(() => [0, 0, 0]);
+  /** The sums of t^0 to t^4. */
+  const m: [number, number, number, number, number] = [0, 0, 0, 0, 0];
+  const rhs: [Row, Row, Row] = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
   for (let k = 0; k < ts.length; k++) {
     if (!keep[k]) continue;
-    const t = ts[k];
+    const t = ts[k]!;
+    const sample = samples[k]!;
     let p = 1;
-    for (let e = 0; e < 5; e++, p *= t) m[e] += p;
-    for (let c = 0; c < 3; c++) {
-      rhs[c][0] += samples[k][c];
-      rhs[c][1] += samples[k][c] * t;
-      rhs[c][2] += samples[k][c] * t * t;
+    for (let e = 0; e < 5; e++, p *= t) m[e]! += p;
+    for (const c of CHANNELS) {
+      rhs[c][0] += sample[c];
+      rhs[c][1] += sample[c] * t;
+      rhs[c][2] += sample[c] * t * t;
     }
   }
-  const a = [
+  const a: Matrix = [
     [m[0], m[1], m[2]],
     [m[1], m[2], m[3]],
     [m[2], m[3], m[4]],
@@ -219,15 +228,15 @@ function fitQuadratic(
 }
 
 /** Solves a 3x3 system by Cramer's rule; a singular one falls back to the mean. */
-function solve3(a: number[][], b: number[]): [number, number, number] {
-  const det = (m: number[][]) =>
+function solve3(a: Matrix, b: Row): Row {
+  const det = (m: Matrix) =>
     m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
     m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
     m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
   const d = det(a);
   if (Math.abs(d) < 1e-9) return [a[0][0] ? b[0] / a[0][0] : 0, 0, 0];
   const col = (j: number) =>
-    det(a.map((row, i) => row.map((v, k) => (k === j ? b[i] : v))));
+    det(a.map((row, i) => row.map((v, k) => (k === j ? b[i]! : v))) as Matrix);
   return [col(0) / d, col(1) / d, col(2) / d];
 }
 
@@ -252,10 +261,10 @@ export function toField(
       for (let y = y0; y < y1; y++) {
         for (let x = x0; x < x1; x++) {
           const p = y * w + x;
-          const a = alpha[p];
+          const a = alpha[p]!;
           const i = p * 4;
           sa += a;
-          sl += a * luma(data[i], data[i + 1], data[i + 2]);
+          sl += a * luma(data[i]!, data[i + 1]!, data[i + 2]!);
         }
       }
       const c = cy * cols + cx;
@@ -268,7 +277,7 @@ export function toField(
 
 function quantile(sorted: number[], q: number): number {
   if (sorted.length === 0) return 0;
-  return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
+  return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]!;
 }
 
 /**
@@ -284,7 +293,7 @@ function quantile(sorted: number[], q: number): number {
 export function extract(field: Field, count: number): Bands {
   const inside: number[] = [];
   for (let c = 0; c < field.luma.length; c++) {
-    if (field.alpha[c] >= INSIDE) inside.push(field.luma[c]);
+    if (field.alpha[c]! >= INSIDE) inside.push(field.luma[c]!);
   }
   inside.sort((a, b) => a - b);
   const total = 2 ** count - 1;
@@ -296,10 +305,10 @@ export function extract(field: Field, count: number): Bands {
   const index = new Int8Array(field.luma.length).fill(-1);
   const level = new Float32Array(field.luma.length);
   for (let c = 0; c < field.luma.length; c++) {
-    if (field.alpha[c] < INSIDE) continue;
-    const l = field.luma[c];
+    if (field.alpha[c]! < INSIDE) continue;
+    const l = field.luma[c]!;
     let band = 0;
-    while (band < cuts.length && l >= cuts[band]) band++;
+    while (band < cuts.length && l >= cuts[band]!) band++;
     index[c] = band;
     level[c] = Math.min(1, Math.max(0, (l - lo) / (hi - lo)));
   }
@@ -317,7 +326,7 @@ export function rim(field: Field, depth = 2, dx = -1, minRun = 6): Uint8Array {
   const { cols, rows, alpha } = field;
   const out = new Uint8Array(cols * rows);
   const inside = (x: number, y: number) =>
-    x < cols && alpha[y * cols + x] >= INSIDE;
+    x < cols && alpha[y * cols + x]! >= INSIDE;
   for (let y = 0; y < rows; y++) {
     let x = 0;
     while (x < cols) {

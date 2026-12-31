@@ -53,8 +53,8 @@ export function CardStack({
   );
 
   const throwOff = (direction: Throw) => {
-    const thrown = cards[top];
-    const next = cards[(top + 1) % cards.length];
+    const thrown = cards[top]!;
+    const next = cards[(top + 1) % cards.length]!;
     onThrow?.(thrown.value, direction);
     change(next.value);
   };

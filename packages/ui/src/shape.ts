@@ -32,7 +32,7 @@ function checkStations(stations: Station[]) {
     const valid = [z, width, height, y].every(Number.isFinite);
     if (!valid || width <= 0 || height <= 0)
       throw new RangeError(`Station ${index} needs a positive finite size`);
-    if (index && z <= stations[index - 1][0])
+    if (index && z <= stations[index - 1]![0])
       throw new RangeError(`Station ${index} must lie beyond the one before`);
   });
 }
@@ -48,8 +48,8 @@ export function hull(stations: Station[], section = chamfered) {
   const sides = section.length;
 
   function corner(row: number, side: number) {
-    const [z, width, height, y = 0] = stations[row];
-    const [across, up] = section[side % sides];
+    const [z, width, height, y = 0] = stations[row]!;
+    const [across, up] = section[side % sides]!;
     positions.push((across * width) / 2, y + (up * height) / 2, z);
   }
 
@@ -65,7 +65,7 @@ export function hull(stations: Station[], section = chamfered) {
       ];
       for (const [at, edge] of corners) {
         corner(at, edge);
-        uv.push(edge / sides, stations[at][0]);
+        uv.push(edge / sides, stations[at]![0]);
       }
     }
   }
@@ -74,7 +74,7 @@ export function hull(stations: Station[], section = chamfered) {
     for (let side = 1; side < sides - 1; side++) {
       for (const edge of order(side)) {
         corner(row, edge);
-        uv.push(...section[edge].map((value) => (value + 1) / 2));
+        uv.push(...section[edge]!.map((value) => (value + 1) / 2));
       }
     }
   }
@@ -114,7 +114,7 @@ export function lathe(profile: Point[], sides = 48) {
   // Three averages the normals of neighbouring edges, unless the point repeats.
   const creased = points.flatMap((point, i) => {
     const inside = i > 0 && i < points.length - 1;
-    return inside && sharp(points[i - 1], point, points[i + 1])
+    return inside && sharp(points[i - 1]!, point, points[i + 1]!)
       ? [point, point.clone()]
       : [point];
   });
@@ -161,7 +161,8 @@ export function face(outline: Point[], holes: Point[][] = []) {
   const sheet = new ShapeGeometry(cut(outline, holes));
   sheet.computeBoundingBox();
   const { min, max } = sheet.boundingBox!;
-  const { position, uv } = sheet.attributes;
+  const position = sheet.getAttribute("position");
+  const uv = sheet.getAttribute("uv");
   for (let i = 0; i < uv.count; i++)
     uv.setXY(
       i,

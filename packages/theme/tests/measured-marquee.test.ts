@@ -19,7 +19,7 @@ const SIZES = `
 const measure = (page: Page) =>
   page.evaluate(() => {
     const track = document.querySelector('[data-slot="marquee-track"]')!;
-    const [slide] = track.getAnimations();
+    const slide = track.getAnimations()[0]!;
     const { duration } = slide.effect!.getComputedTiming();
     return {
       copies: track.children.length,
@@ -78,7 +78,7 @@ describe.each(FRAMEWORKS)("the %s measured marquee", (framework) => {
     await expect.poll(() => measure(page)).toMatchObject({ seconds: 3 });
     await page.evaluate(() => {
       const track = document.querySelector('[data-slot="marquee-track"]')!;
-      const [slide] = track.getAnimations();
+      const slide = track.getAnimations()[0]!;
       slide.pause();
       slide.currentTime = 1500;
     });

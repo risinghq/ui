@@ -142,7 +142,7 @@ function twig(ink: OffscreenCanvasRenderingContext2D, from: Point, to: Point) {
 // Filtering blends a leaf's edge with its clear neighbours, so those need a leaf's colour too.
 function fillClearPixels(pixels: Uint8ClampedArray) {
   for (let i = 0; i < pixels.length; i += 4) {
-    if (pixels[i + 3] > 8) continue;
+    if (pixels[i + 3]! > 8) continue;
     pixels[i] = 62;
     pixels[i + 1] = 92;
     pixels[i + 2] = 34;

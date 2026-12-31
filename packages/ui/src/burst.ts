@@ -14,7 +14,7 @@ const TURN = (137.5 * Math.PI) / 180 / RINGS.length;
 
 /** The same dots every time. */
 function dot(i: number): HTMLElement {
-  const ring = RINGS[i % RINGS.length];
+  const ring = RINGS[i % RINGS.length]!;
   const stray = Math.sin(i * 12.9898);
   const angle = i * TURN + stray * 0.15;
   const reach = ring.reach + stray * 0.03;

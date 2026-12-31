@@ -25,12 +25,16 @@ import { partPages } from "./part-page.ts";
 
 /** Positive only when every face winds outwards. */
 function volume(geometry: BufferGeometry) {
-  const { position } = geometry.attributes;
-  const corners = [new Vector3(), new Vector3(), new Vector3()];
+  const position = geometry.getAttribute("position");
+  const a = new Vector3();
+  const b = new Vector3();
+  const c = new Vector3();
   let total = 0;
   for (let i = 0; i < position.count; i += 3) {
-    corners.forEach((corner, k) => corner.fromBufferAttribute(position, i + k));
-    total += corners[0].dot(corners[1].cross(corners[2])) / 6;
+    [a, b, c].forEach((corner, k) =>
+      corner.fromBufferAttribute(position, i + k),
+    );
+    total += a.dot(b.cross(c)) / 6;
   }
   return total;
 }
@@ -86,7 +90,9 @@ test("a hole goes through a plate and its printed face", () => {
   expect(volume(plate(card, 0.1, 0, [slot]))).toBeCloseTo(0.55);
 
   const print = face(card, [slot]);
-  const { normal, position, uv } = print.attributes;
+  const normal = print.getAttribute("normal");
+  const position = print.getAttribute("position");
+  const uv = print.getAttribute("uv");
   expect(normal.getY(0)).toBeCloseTo(1);
   for (let i = 0; i < uv.count; i++) {
     expect(uv.getX(i)).toBeCloseTo(position.getX(i) / 2 + 0.5);
@@ -113,7 +119,7 @@ test("a lathe turns an upward profile into a solid with crisp corners", () => {
   );
   expect(volume(drum.toNonIndexed())).toBeCloseTo(2 * Math.PI, 1);
 
-  const { normal } = drum.attributes;
+  const normal = drum.getAttribute("normal");
   const slants = Array.from({ length: normal.count }, (_, i) =>
     Math.abs(normal.getY(i)),
   );
@@ -239,7 +245,7 @@ test("a resized view is drawn again before the reader sees it", async () => {
         const gl = canvas.getContext("webgl2")!;
         const pixel = new Uint8Array(4);
         gl.readPixels(50, 100, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-        done(pixel[3]);
+        done(pixel[3]!);
       }).observe(canvas);
     });
   });

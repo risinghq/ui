@@ -62,7 +62,7 @@ export function progressStepsButton(
   );
   let at = 0;
 
-  const step = () => read().steps[at];
+  const step = () => read().steps[at]!;
   const usesRing = () =>
     step().show === "ring" || step().indeterminate === true;
   const nextOf = (index: number) => (index + 1) % read().steps.length;
@@ -71,7 +71,7 @@ export function progressStepsButton(
     const sizes = control.querySelectorAll<HTMLElement>(
       `[data-slot="${NAME}-size"]`,
     );
-    root.style.setProperty("--width", `${sizes[at].offsetWidth}px`);
+    root.style.setProperty("--width", `${sizes[at]!.offsetWidth}px`);
   }
 
   function showStep() {
@@ -122,7 +122,7 @@ export function progressStepsButton(
     },
     () => ({
       ...step(),
-      doneLabel: step().doneLabel ?? read().steps[nextOf(at)].label,
+      doneLabel: step().doneLabel ?? read().steps[nextOf(at)]!.label,
       failedLabel: read().failedLabel,
       onError: read().onError,
     }),

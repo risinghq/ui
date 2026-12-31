@@ -222,7 +222,7 @@ test("an accordion of cards marks its root and draws what leads a title", () => 
   expect(ruled).not.toMatch(/data-variant|accordion-leading/);
 
   const cards = renderToString(
-    <Accordion variant="cards" items={[{ ...FAQ[0], leading: <b>i</b> }]} />,
+    <Accordion variant="cards" items={[{ ...FAQ[0]!, leading: <b>i</b> }]} />,
   );
   expect(cards).toMatch(
     /data-slot="accordion"[^>]*data-variant="cards"|data-variant="cards"[^>]*data-slot="accordion"/,

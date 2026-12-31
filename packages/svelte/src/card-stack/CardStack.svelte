@@ -41,8 +41,8 @@
     (index - top() + partProps.cards.length) % partProps.cards.length;
 
   const onThrow = (direction: Throw) => {
-    const thrown = partProps.cards[top()];
-    const next = partProps.cards[(top() + 1) % partProps.cards.length];
+    const thrown = partProps.cards[top()]!;
+    const next = partProps.cards[(top() + 1) % partProps.cards.length]!;
     setOwn(next.value);
     partProps.onThrow?.(thrown.value, direction);
     partProps.onValueChange?.(next.value);

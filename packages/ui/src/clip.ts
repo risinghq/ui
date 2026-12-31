@@ -19,8 +19,8 @@ type Slide = [seconds: number, offset: [number, number, number]];
 function shortTurns(keys: Turn[]) {
   const dense = keys.slice(0, 1);
   for (let i = 1; i < keys.length; i++) {
-    const [start, from] = keys[i - 1];
-    const [end, to] = keys[i];
+    const [start, from] = keys[i - 1]!;
+    const [end, to] = keys[i]!;
     const steps = Math.max(1, Math.ceil(Math.abs(to - from) / 90));
     for (let step = 1; step <= steps; step++) {
       const share = step / steps;

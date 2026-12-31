@@ -97,7 +97,7 @@ it("staggers children that enter together", async () => {
     "on",
     "for (const id of ['d', 'e']) { const li = document.createElement('li'); li.id = id; list.append(li) }",
   );
-  expect(children.slice(3).map((c) => c.animations[0].delay)).toEqual([0, 50]);
+  expect(children.slice(3).map((c) => c.animations[0]!.delay)).toEqual([0, 50]);
 });
 
 it("adds a second move to a slide, so the child does not jump", async () => {
@@ -129,7 +129,7 @@ it("holds a new child back until a sliding one has left its place", async () => 
     first.textContent = "new";
     list.prepend(first);
     await Promise.resolve();
-    return first.getAnimations()[0].effect!.getTiming().delay!;
+    return first.getAnimations()[0]!.effect!.getTiming().delay!;
   });
   // The first row moves one row down in 400 ms, and may still cover 30%.
   expect(delay).toBeGreaterThanOrEqual(270);

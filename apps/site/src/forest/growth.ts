@@ -142,7 +142,7 @@ export function growth(record: TreeRecord, { habit, leaf, mature }: Species) {
 
   function breakLimbs(main: Section[]) {
     for (const index of [3, 5, 8]) {
-      const { center: base, radius } = main[index];
+      const { center: base, radius } = main[index]!;
       const angle = random() * Math.PI * 2;
       const axis = new Vector3(Math.cos(angle), 0.7, Math.sin(angle));
       const tip = base.clone().addScaledVector(axis, radius * 1.5);
@@ -155,10 +155,10 @@ export function growth(record: TreeRecord, { habit, leaf, mature }: Species) {
   }
 
   function growRoots(main: Section[]) {
-    const base = main[0].center;
+    const base = main[0]!.center;
     for (let i = 0; i < 9; i++) {
       const angle = i * 2.4;
-      const root = [{ center: main[1].center, radius: trunk * 0.76 }];
+      const root = [{ center: main[1]!.center, radius: trunk * 0.76 }];
       for (const distance of [0.8, 1.6, 3 + random() * 2]) {
         const height = trunk * Math.max(0, 0.44 / distance - 0.04 * distance);
         root.push({

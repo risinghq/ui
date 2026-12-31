@@ -24,7 +24,7 @@ import { stateful } from "./component.ts";
 import { Select } from "./select.ts";
 import { useWords } from "./words.ts";
 
-const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** A ref holding `read()`, refreshed when a pref attribute on <html> changes. */
 function usePref<T>(read: () => T, fallback: T): Ref<T> {

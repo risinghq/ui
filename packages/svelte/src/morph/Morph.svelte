@@ -27,6 +27,6 @@
       data-active={name === props.view ? "" : undefined}
       inert={name !== props.view}
     >
-      {@render props.views[name]()}
+      {@render props.views[name]!()}
     </div>{/each}
 </div>

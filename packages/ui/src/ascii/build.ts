@@ -71,7 +71,7 @@ function resample(
     for (let x = 0; x < w; x++) {
       const fx = mirror ? w - 1 - x : x;
       const sx = Math.min(m.width - 1, Math.floor((fx * m.width) / w));
-      out[y * w + x] = m.data[sy * m.width + sx];
+      out[y * w + x] = m.data[sy * m.width + sx]!;
     }
   }
   return out;
@@ -100,7 +100,7 @@ function run(frame: AsciiFrame, cols: number, glyphs: string[]): Built {
   const keyed = canvas(w, h);
   const cut = new ImageData(new Uint8ClampedArray(image.data), w, h);
   for (let p = 0; p < w * h; p++)
-    cut.data[p * 4 + 3] = Math.round(alpha[p] * 255);
+    cut.data[p * 4 + 3] = Math.round(alpha[p]! * 255);
   context(keyed).putImageData(cut, 0, 0);
 
   const rows = Math.max(1, Math.round((cols * h) / w));

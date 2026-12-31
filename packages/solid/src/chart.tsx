@@ -424,7 +424,7 @@ export function BarList(props: BarListProps) {
   const rows = createMemo(() => {
     const sorted = [...props.items].sort((a, b) => b.value - a.value);
     const share = shares(sorted.map((item) => item.value));
-    return sorted.map((item, i) => ({ ...item, share: share[i] }));
+    return sorted.map((item, i) => ({ ...item, share: share[i]! }));
   });
   return (
     <ol {...rest} data-slot="bar-list">

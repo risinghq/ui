@@ -65,7 +65,7 @@ const ripples: Draw = (ink, size, random) => {
   for (const [left, right] of [
     [0, split],
     [split, size],
-  ]) {
+  ] as const) {
     const y = size * random();
     ink.save();
     ink.beginPath();
@@ -119,7 +119,7 @@ function fit(ink: Ink, lines: string[], size: number, weight: number) {
 
 /** The first name stands alone, and the rest shares the second line. */
 function nameLines(name: string) {
-  const [first, ...rest] = name.trim().split(/\s+/);
+  const [first, ...rest] = name.trim().split(/\s+/) as [string, ...string[]];
   return rest.length ? [first, rest.join(" ")] : [first];
 }
 
@@ -140,7 +140,7 @@ export function printCard(sheet: HTMLCanvasElement, design: Design) {
   ink.rect(0, 0, artSize, artSize);
   ink.clip();
   if (design.image) cover(ink, design.image, artSize);
-  else artworks[design.artwork](ink, artSize, seeded(design.name));
+  else artworks[design.artwork]!(ink, artSize, seeded(design.name));
   ink.restore();
 
   const lines = nameLines(design.name);

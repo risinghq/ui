@@ -124,7 +124,7 @@ export function ticks(low: number, high: number, count = 4): number[] {
   ) {
     values.push(Number((n * step).toPrecision(12)));
   }
-  return values.length > 1 ? values : [values[0], values[0] + step];
+  return values.length > 1 ? values : [values[0]!, values[0]! + step];
 }
 
 function withUnit(unit: string, sign: string, digits: string): string {
@@ -208,12 +208,12 @@ function xTicks(labels: readonly string[], xs: number[], most: number) {
   const step = Math.max(1, Math.ceil(labels.length / most));
   const picked: XTick[] = [];
   labels.forEach((text, index) => {
-    if (index % step === 0) picked.push({ index, at: xs[index], text });
+    if (index % step === 0) picked.push({ index, at: xs[index]!, text });
   });
   const last = labels.length - 1;
   if (picked.at(-1)?.index !== last && last > 0) {
     if (last - picked.at(-1)!.index < step) picked.pop();
-    picked.push({ index: last, at: xs[last], text: labels[last] });
+    picked.push({ index: last, at: xs[last]!, text: labels[last]! });
   }
   return picked;
 }
@@ -229,7 +229,7 @@ function plot(input: ChartInput, xs: number[], bars: boolean): Plot {
   const low = all.length ? Math.min(...all) : 0;
   const high = all.length ? Math.max(...all) : 1;
   const values = ticks(low, high === low ? low + 1 : high);
-  const bottom = values[0];
+  const bottom = values[0]!;
   const top = values.at(-1)!;
   const y = (v: number) => (v - bottom) / (top - bottom);
   return {
@@ -265,7 +265,7 @@ export function linePath(
   let open = false;
   values.forEach((v, i) => {
     if (!finite(v)) return void (open = false);
-    d += `${open ? "L" : "M"}${round(xs[i] * 100)} ${round(100 - y(v) * 100)}`;
+    d += `${open ? "L" : "M"}${round(xs[i]! * 100)} ${round(100 - y(v) * 100)}`;
     open = true;
   });
   return d;
@@ -283,11 +283,11 @@ export function areaPath(
   let run: number[] = [];
   const close = () => {
     if (run.length) {
-      const first = round(xs[run[0]] * 100);
-      const last = round(xs[run.at(-1)!] * 100);
+      const first = round(xs[run[0]!]! * 100);
+      const last = round(xs[run.at(-1)!]! * 100);
       const line = run
         .map(
-          (i) => `L${round(xs[i] * 100)} ${round(100 - y(values[i]!) * 100)}`,
+          (i) => `L${round(xs[i]! * 100)} ${round(100 - y(values[i]!) * 100)}`,
         )
         .join("");
       d += `M${first} ${floor}${line}L${last} ${floor}Z`;
@@ -306,12 +306,14 @@ export function areaPath(
 function spread(ends: { y: number }[], gap: number) {
   const order = [...ends].sort((a, b) => a.y - b.y);
   for (let i = 1; i < order.length; i++) {
-    order[i].y = Math.max(order[i].y, order[i - 1].y + gap);
+    const end = order[i]!;
+    end.y = Math.max(end.y, order[i - 1]!.y + gap);
   }
   const over = (order.at(-1)?.y ?? 0) - 1;
   if (over > 0) for (const end of order) end.y -= over;
   for (let i = order.length - 2; i >= 0; i--) {
-    order[i].y = Math.min(order[i].y, order[i + 1].y - gap);
+    const end = order[i]!;
+    end.y = Math.min(end.y, order[i + 1]!.y - gap);
   }
 }
 
@@ -328,7 +330,7 @@ export function lineChart(input: ChartInput) {
       d: linePath(series.values, xs, p.y),
       area: areaPath(series.values, xs, p.y, p.baseline),
       end: finite(last)
-        ? { x: xs[lastIndex], y: p.y(last), text: series.name }
+        ? { x: xs[lastIndex]!, y: p.y(last), text: series.name }
         : undefined,
     };
   });
@@ -362,7 +364,7 @@ export function barChart(input: ChartInput) {
           ...mark(input, series, place),
           index,
           value,
-          x: xs[index] - inner / 2 + place * width,
+          x: xs[index]! - inner / 2 + place * width,
           width,
           y0: Math.min(top, p.baseline),
           y1: Math.max(top, p.baseline),
@@ -377,7 +379,7 @@ export function barChart(input: ChartInput) {
 export function indexAt(xs: number[], x: number): number {
   let best = 0;
   xs.forEach((at, i) => {
-    if (Math.abs(at - x) < Math.abs(xs[best] - x)) best = i;
+    if (Math.abs(at - x) < Math.abs(xs[best]! - x)) best = i;
   });
   return best;
 }
@@ -426,7 +428,7 @@ export function sparkline(
   const lastIndex = values.findLastIndex(finite);
   const last = values[lastIndex];
   return {
-    end: finite(last) ? { x: xs[lastIndex], y: y(last) } : undefined,
+    end: finite(last) ? { x: xs[lastIndex]!, y: y(last) } : undefined,
     d: linePath(values, xs, y),
     area: areaPath(values, xs, y, 0),
     reference:

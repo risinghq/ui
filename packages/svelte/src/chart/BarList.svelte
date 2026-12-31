@@ -16,7 +16,7 @@ Rows ranked by value, each behind a bar as long as its share of the top.
   const rows = createMemo(() => {
     const sorted = [...props.items].sort((a, b) => b.value - a.value);
     const share = shares(sorted.map((item) => item.value));
-    return sorted.map((item, i) => ({ ...item, share: share[i] }));
+    return sorted.map((item, i) => ({ ...item, share: share[i]! }));
   });
 </script>
 

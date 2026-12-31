@@ -23,7 +23,7 @@ function trace(page: Page, duration: number): Promise<number[]> {
       new Promise<number[]>((resolve) => {
         const second = document.querySelectorAll(
           '[data-slot="carousel-item"]',
-        )[1];
+        )[1]!;
         const lefts: number[] = [];
         const start = performance.now();
         (function frame() {

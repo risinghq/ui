@@ -24,8 +24,9 @@ function stylesheetFaults(css: string): string[] {
   const faults: string[] = [];
   const body = css.replace(/\/\*[\s\S]*?\*\//g, "");
   for (const match of body.matchAll(/@import\s+([^;]+);/g)) {
-    if (!/^["']@risinghq\/ui\//.test(match[1].trim())) {
-      faults.push(`@import ${match[1].trim()}`);
+    const target = match[1]!.trim();
+    if (!/^["']@risinghq\/ui\//.test(target)) {
+      faults.push(`@import ${target}`);
     }
   }
   const rules = body.replace(/@import[^;]+;/g, "");

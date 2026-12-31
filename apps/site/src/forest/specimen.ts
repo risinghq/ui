@@ -20,7 +20,7 @@ import { species, type Leaf } from "./species.ts";
 
 function leafSpray() {
   const geometry = new PlaneGeometry(1, 1, 2, 2).translate(0, 0.48, 0);
-  const points = geometry.attributes.position;
+  const points = geometry.getAttribute("position");
   for (let i = 0; i < points.count; i++) {
     const x = points.getX(i);
     const y = points.getY(i);
@@ -121,7 +121,7 @@ export function nursery(render: () => void) {
     const leaves = new InstancedMesh(leafSpray(), foliage, sprays.length);
     sprays.forEach((matrix, index) => {
       leaves.setMatrixAt(index, matrix);
-      leaves.setColorAt(index, tints[index]);
+      leaves.setColorAt(index, tints[index]!);
     });
     wood.castShadow = wood.receiveShadow = true;
     leaves.castShadow = leaves.receiveShadow = true;

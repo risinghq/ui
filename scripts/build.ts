@@ -10,7 +10,9 @@ import { createInterface } from "node:readline";
 const WARNING = /\[WARN\]|\(!\)/;
 
 /** Runs a build step, echoing its output; exits on failure, returns its warnings. */
-async function run([command, ...args]: string[]): Promise<string[]> {
+async function run([command, ...args]: [string, ...string[]]): Promise<
+  string[]
+> {
   const child = spawn(command, args, { stdio: ["inherit", "pipe", "inherit"] });
   const exited = once(child, "close");
   const warnings: string[] = [];

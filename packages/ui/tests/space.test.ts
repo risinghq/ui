@@ -80,7 +80,7 @@ test("a swept branch bends and tapers without joining the next branch", () => {
   const geometry = sweep([branch, branch], 8);
   const positions = geometry.getAttribute("position");
   for (let i = 0; i < positions.count; i++) {
-    const section = branch[Math.floor(i / 9) % 3];
+    const section = branch[Math.floor(i / 9) % 3]!;
     const point = new Vector3().fromBufferAttribute(positions, i);
     expect(point.distanceTo(section.center)).toBeCloseTo(section.radius);
   }
@@ -119,7 +119,7 @@ test("picking the nearer box preserves its record index", () => {
     { at: [0, 0, 4], size: [1, 1, 2], color: "blue" },
   ]);
   const ray = new Raycaster(new Vector3(0, 0, 10), new Vector3(0, 0, -1));
-  const [hit] = ray.intersectObject(boxes);
+  const hit = ray.intersectObject(boxes)[0]!;
   expect(hit.instanceId).toBe(1);
   expect(hit.distance).toBe(5);
 });

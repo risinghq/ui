@@ -19,7 +19,7 @@ const count = new Intl.NumberFormat("en-US");
 
 /** The credits a slider stop buys. */
 function credits(stop: number) {
-  const amount = stops[stop].credits;
+  const amount = stops[stop]!.credits;
   return amount === null ? "Custom volume" : `${count.format(amount)} credits`;
 }
 
@@ -51,7 +51,7 @@ function Price(props: { plan: Plan; yearly: boolean }) {
 export function Plans() {
   const [yearly, setYearly] = createSignal(true);
   const [stop, setStop] = createSignal(2);
-  const picked = createMemo(() => stops[stop()]);
+  const picked = createMemo(() => stops[stop()]!);
 
   const card = (plan: Plan) => ({
     name: plan.name,

@@ -17,22 +17,23 @@ export class RibbonGeometry extends PlaneGeometry {
   ) {
     super(1, 1, 1, segments);
     this.samples = Array.from({ length: segments + 1 }, () => new Vector3());
-    const positions = this.attributes.position as Float32BufferAttribute;
+    const positions = this.getAttribute("position") as Float32BufferAttribute;
+    const uv = this.getAttribute("uv");
     positions.setUsage(DynamicDrawUsage);
     for (let i = 0; i <= segments; i++) {
-      this.attributes.uv.setXY(2 * i, i / segments, 1);
-      this.attributes.uv.setXY(2 * i + 1, i / segments, 0);
+      uv.setXY(2 * i, i / segments, 1);
+      uv.setXY(2 * i + 1, i / segments, 0);
     }
   }
 
   follow(curve: Curve<Vector3>) {
     const last = this.samples.length - 1;
-    const positions = this.attributes.position;
+    const positions = this.getAttribute("position");
     this.samples.forEach((point, i) => curve.getPoint(i / last, point));
     this.samples.forEach((point, i) => {
       this.tangent.subVectors(
-        this.samples[Math.min(last, i + 1)],
-        this.samples[Math.max(0, i - 1)],
+        this.samples[Math.min(last, i + 1)]!,
+        this.samples[Math.max(0, i - 1)]!,
       );
       const { x, y } = this.tangent;
       const scale = this.width / (2 * (Math.hypot(x, y) || 1));
@@ -114,9 +115,9 @@ export function sweep(paths: Section[][], sides = 8) {
     let offset = 0;
     right.set(1, 0, 0);
     for (let i = 0; i < path.length; i++) {
-      const previous = path[Math.max(0, i - 1)];
-      const current = path[i];
-      const next = path[Math.min(i + 1, path.length - 1)];
+      const previous = path[Math.max(0, i - 1)]!;
+      const current = path[i]!;
+      const next = path[Math.min(i + 1, path.length - 1)]!;
       tangent.subVectors(next.center, previous.center);
       if (tangent.lengthSq() === 0 || current.radius < 0)
         throw new RangeError("Use distinct tube centres and nonnegative radii");

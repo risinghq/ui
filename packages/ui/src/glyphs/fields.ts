@@ -18,7 +18,7 @@ function dunes(seed: number): Field {
     { base: 0.76, amp: 0.15, freq: 0.55, drift: 0.045, fall: 5 },
   ];
   const crest = (k: number, x: number, t: number) => {
-    const l = layers[k];
+    const l = layers[k]!;
     const n = noise(x * l.freq + t * l.drift, k * 7.3, seed + k);
     // A folded noise gives the sharp crest and soft trough of a dune.
     return l.base - l.amp * (1 - Math.abs(n * 2 - 1)) ** 1.5 * 2 + l.amp;
@@ -43,7 +43,7 @@ function dunes(seed: number): Field {
       const lee = slope > 0 ? 0.55 : 1;
       const ripple =
         0.72 + 0.28 * noise3(x * 14 + y * 6, y * 42, t * 0.4, seed + 5);
-      const body = Math.exp(-d * layers[k].fall);
+      const body = Math.exp(-d * layers[k]!.fall);
       v = body * lee * ripple;
     }
     return clamp(v);

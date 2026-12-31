@@ -54,4 +54,4 @@ export const filmOf = (name: string) => ({
 });
 
 export const recordingOf = (episode: Episode): Recording =>
-  recordings[episode.slug];
+  recordings[episode.slug]!;

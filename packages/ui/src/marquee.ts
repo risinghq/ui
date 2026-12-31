@@ -24,8 +24,8 @@ export function marquee(
   let copies = 0;
   const sizes = new ResizeObserver((entries) => {
     for (const { target, borderBoxSize } of entries) {
-      if (target === group) length = borderBoxSize[0].inlineSize;
-      else row = borderBoxSize[0].inlineSize;
+      if (target === group) length = borderBoxSize[0]!.inlineSize;
+      else row = borderBoxSize[0]!.inlineSize;
     }
     if (length === 0) return;
     if (speed) slideIn(track, length / speed);

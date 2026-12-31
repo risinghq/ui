@@ -18,6 +18,7 @@ import {
   isJsxFragment,
   isJsxSpreadAttribute,
   isJsxText,
+  isNonNullExpression,
   isObjectLiteralExpression,
   isPropertyAccessExpression,
   isPropertyAssignment,
@@ -291,8 +292,9 @@ export class Markup extends Code {
 
   private render(node: CallExpression, callee: Expression): string {
     const optional = node.questionDotToken ? "?." : "";
+    const certain = isNonNullExpression(node.expression) ? "!" : "";
     const values = node.arguments.map((value) => this.argument(value));
-    return `{@render ${this.print(callee)}${optional}(${values.join(", ")})}`;
+    return `{@render ${this.print(callee)}${certain}${optional}(${values.join(", ")})}`;
   }
 
   /** An argument of a snippet, which takes the value and not its reader. */

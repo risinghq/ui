@@ -205,7 +205,7 @@ function drawGlyphs(
     const edge = y - front < 3;
     for (let x = 0; x < field.cols; x++) {
       const c = y * field.cols + x;
-      let band = bands.index[c];
+      let band = bands.index[c]!;
       let scale = 1;
       let lift = 0;
       if (p) {
@@ -229,7 +229,7 @@ function drawGlyphs(
       if (fx.showRim && depth && !edge && lift === 0) {
         const shade = Math.min(
           inks.rim.length - 1,
-          depth - 1 + (bands.level[c] < 0.5 ? 1 : 0),
+          depth - 1 + (bands.level[c]! < 0.5 ? 1 : 0),
         );
         const inset = g.s * 0.06;
         ctx.globalAlpha = 1;
@@ -237,7 +237,7 @@ function drawGlyphs(
         ctx.fillRect(cx + inset, cy + inset, g.s - 2 * inset, g.s - 2 * inset);
         continue;
       }
-      let alpha = fx.only === undefined ? 0.45 + 0.55 * bands.level[c] : 1;
+      let alpha = fx.only === undefined ? 0.45 + 0.55 * bands.level[c]! : 1;
       if (lift > 0) {
         band = Math.min(last, band + Math.round(lift * 2));
         scale += lift * 0.6;
@@ -249,7 +249,7 @@ function drawGlyphs(
       }
       const s = g.s * scale;
       ctx.globalAlpha = alpha;
-      ctx.drawImage(art[band], cx + (g.s - s) / 2, cy + (g.s - s) / 2, s, s);
+      ctx.drawImage(art[band]!, cx + (g.s - s) / 2, cy + (g.s - s) / 2, s, s);
     }
   }
   ctx.globalAlpha = 1;

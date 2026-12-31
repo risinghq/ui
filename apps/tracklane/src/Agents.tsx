@@ -74,7 +74,7 @@ export function Agents() {
   const [near, setNear] = createSignal(0);
   const [run, setRun] = createSignal(0);
   const [playing, setPlaying] = createSignal(false);
-  const scene = () => scenes[page() - 1] ?? scenes[0];
+  const scene = () => scenes[page() - 1] ?? scenes[0]!;
   onSettled(() => {
     setPlaying(motionAllowed());
   });
