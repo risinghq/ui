@@ -9,5 +9,10 @@
     "binding": "ASSETS",
     "run_worker_first": ["/*.mp3", "/*.mp4"],
   },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "issues": { "enabled": true },
+  },
   "routes": [{ "pattern": "ui.rising.sh", "custom_domain": true }],
 }
