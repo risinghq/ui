@@ -1,7 +1,4 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/blocks.tsx. Change that file and run `bun run svelte`. -->
-<!-- @component
-A page header, a strip of figures, then the page's own content.
--->
 <script lang="ts">
   import { draw } from "../Draw.svelte";
   import { PageHeader } from "../layout.ts";

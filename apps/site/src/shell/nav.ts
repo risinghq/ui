@@ -234,6 +234,7 @@ export const NAV: Group[] = [
           "Contents",
           "Links to a page's sections that mark the one in view.",
         ],
+        ["count", "Count", "How many things a group holds."],
         [
           "description-list",
           "Description list",
@@ -286,6 +287,7 @@ export const NAV: Group[] = [
           "Items with one picture card that glides to the one under the pointer.",
         ],
         ["icon", "Icon", "A stroke icon at the size and colour of its text."],
+        ["icon-tile", "Icon tile", "A white icon on a small coloured tile."],
         ["ink", "Ink", "A sheet to write on by hand, with a pen or a finger."],
         ["kbd", "Kbd", "The keys to press, in keycaps."],
         [
@@ -435,7 +437,7 @@ export const NAV: Group[] = [
           "Split actions",
           "Two buttons that each part into two choices and a way back.",
         ],
-        ["stat", "Stat", "A label, a value and how it moved."],
+        ["stat", "Stat", "One metric in one card, and how it moved."],
         ["status", "Status", "A coloured dot before a label."],
         [
           "step-nav",

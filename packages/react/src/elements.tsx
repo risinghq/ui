@@ -34,6 +34,25 @@ export function Status({ tone: t, ...rest }: BadgeProps) {
   return <span {...rest} data-slot="status" data-tone={tone(t)} />;
 }
 
+export function Count(props: ComponentProps<"span">) {
+  return <span {...props} data-slot="count" />;
+}
+
+export type Hue = "blue" | "orange" | "green" | "purple";
+
+export type IconTileProps = ComponentProps<"span"> & {
+  icon: IconNode;
+  hue: Hue;
+};
+
+export function IconTile({ icon, hue, ...rest }: IconTileProps) {
+  return (
+    <span {...rest} data-slot="icon-tile" data-hue={hue}>
+      <Icon icon={icon} />
+    </span>
+  );
+}
+
 export function Card(props: ComponentProps<"article">) {
   return <article {...props} data-slot="card" />;
 }
@@ -65,33 +84,50 @@ export function CardFooter(props: ComponentProps<"footer">) {
   return <footer {...props} data-slot="card-footer" />;
 }
 
+export type StatCorner =
+  | {
+      delta?: ReactNode;
+      /** Colours the delta: up is success, down is danger. */
+      trend?: "up" | "down";
+      action?: undefined;
+    }
+  | { action: ReactNode; delta?: undefined; trend?: undefined };
+
 export type StatProps = ComponentProps<"div"> & {
   label: ReactNode;
   value: ReactNode;
-  delta?: ReactNode;
-  /** Colours the delta: up is success, down is danger. */
-  trend?: "up" | "down";
-  /** A chart under the numbers, such as a Sparkline. */
+  icon?: IconNode;
+  hue?: Hue;
+  note?: ReactNode;
   chart?: ReactNode;
-};
+} & StatCorner;
 
 export function Stat({
   label,
   value,
+  icon,
+  hue,
+  note,
+  chart,
   delta,
   trend,
-  chart,
+  action,
   ...rest
 }: StatProps) {
   return (
-    <div {...rest} data-slot="stat">
-      <p data-slot="stat-label">{label}</p>
+    <div {...rest} data-slot="stat" data-hue={hue}>
+      <p data-slot="stat-label">
+        {icon ? <Icon icon={icon} /> : null}
+        {label}
+      </p>
       <p data-slot="stat-value">{value}</p>
       {delta ? (
         <p data-slot="stat-delta" data-trend={trend}>
           {delta}
         </p>
       ) : null}
+      {action ? <div data-slot="stat-action">{action}</div> : null}
+      {note ? <p data-slot="stat-note">{note}</p> : null}
       {chart ? <div data-slot="stat-chart">{chart}</div> : null}
     </div>
   );

@@ -2,6 +2,8 @@
 
 export { default as Badge } from "./elements/Badge.svelte";
 export { default as Status } from "./elements/Status.svelte";
+export { default as Count } from "./elements/Count.svelte";
+export { default as IconTile } from "./elements/IconTile.svelte";
 export { default as Card } from "./elements/Card.svelte";
 export { default as CardHeader } from "./elements/CardHeader.svelte";
 export { default as CardTitle } from "./elements/CardTitle.svelte";
@@ -23,7 +25,10 @@ export { default as DescriptionList } from "./elements/DescriptionList.svelte";
 export {
   type Tone,
   type BadgeProps,
+  type Hue,
+  type IconTileProps,
   type CardTitleProps,
+  type StatCorner,
   type StatProps,
   type EmptyStateProps,
   type SnippetProps,

@@ -251,6 +251,7 @@
     --radius-control-lg: var(--radius-control);
     --radius-field: var(--radius-control);
     --radius-card: var(--radius-lg);
+    --radius-stat: calc(1rem * var(--radius-scale));
     --radius-popover: var(--radius-md);
     --radius-modal: var(--radius-lg);
     /* What a box reads outside any surface that declares its own. */
@@ -438,6 +439,12 @@
       oklch(0.78 0.11 calc(var(--accent-hue) + 110))
     );
     --chart-context: var(--neutral-8);
+    /* A mark does not follow the accent, so a metric keeps its colour in every
+       brand. */
+    --mark-blue: light-dark(oklch(0.52 0.24 264), oklch(0.68 0.17 262));
+    --mark-orange: light-dark(oklch(0.66 0.19 45), oklch(0.75 0.16 52));
+    --mark-green: light-dark(oklch(0.6 0.16 150), oklch(0.76 0.17 152));
+    --mark-purple: light-dark(oklch(0.54 0.24 293), oklch(0.7 0.17 295));
     --chart-grid: var(--border);
     --chart-axis: var(--fg-subtle);
     --chart-band: color-mix(in oklch, var(--fg) 4%, transparent);
@@ -470,7 +477,7 @@
     --ledge-color: var(--border-strong);
     --card-bg: var(--surface-raised);
     --card-edge: var(--border);
-    --card-shadow: var(--shadow-1);
+    --card-shadow: 0 4px 4px color-mix(in oklch, #000 4%, transparent);
     /* popover: a surface that floats over the page (popover, menu, select,
        toast, chart tooltip). modal: a dialog over a backdrop. */
     --popover-bg: var(--surface-raised);
@@ -528,10 +535,12 @@
     --title-weight: var(--weight-strong);
     --title-tracking: normal;
     --label-weight: var(--weight-medium);
+    --text-figure: 2.375rem;
   }
 
   :root,
   [data-context="site"] {
+    --text-2xs: 0.75rem;
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
     --text-base: 1rem;
@@ -576,6 +585,7 @@
 
   /* After the site rules, so it wins on <html> at equal specificity. */
   [data-context="app"] {
+    --text-2xs: 0.6875rem;
     --text-xs: 0.75rem;
     --text-sm: 0.8125rem;
     --text-base: 0.875rem;

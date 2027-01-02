@@ -43,11 +43,9 @@ type Titled = {
 export type DashboardProps = Omit<ComponentProps<"div">, "title"> &
   Titled & {
     actions?: ReactNode;
-    /** The headline figures, in one strip under the header. */
     stats?: StatProps[];
   };
 
-/** A page header, a strip of figures, then the page's own content. */
 export function Dashboard({
   className,
   title,
@@ -66,7 +64,6 @@ export function Dashboard({
   );
 }
 
-/** Figures in one bordered strip, as many per row as fit. */
 export function StatRow({
   className,
   stats,

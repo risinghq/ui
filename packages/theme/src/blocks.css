@@ -32,22 +32,10 @@
     }
   }
 
-  /* Figures in one bordered strip, split by hairlines, as many per row as
-     fit at 12rem. */
   [data-slot="stat-row"] {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
-    gap: 1px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--border);
-    box-shadow: var(--shadow-1);
-
-    & > [data-slot="stat"] {
-      padding: var(--space-4) var(--space-5);
-      background: var(--surface-raised);
-    }
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-3);
   }
 
   /* A settings page: an optional section nav beside a column of cards. */

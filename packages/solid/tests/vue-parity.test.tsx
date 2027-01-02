@@ -44,6 +44,7 @@ const people = [
 ];
 type Person = (typeof people)[number];
 const byName = (row: Person, query: string) => row.name.includes(query);
+const bell: SolidElements.IconTileProps["icon"] = [["path", { d: "M10 21h4" }]];
 const slides = [
   { label: "One", content: "First" },
   { label: "Two", content: "Second" },
@@ -100,21 +101,37 @@ const CASES: [string, () => unknown, () => VNodeChild][] = [
     "Stat",
     () => (
       <SolidElements.Stat
+        icon={bell}
+        hue="blue"
         label="Sales"
         value="10"
         delta="+1"
         trend="up"
+        note="9 last week"
         chart="chart"
       />
     ),
     () =>
       h(VueElements.Stat, {
+        icon: bell,
+        hue: "blue",
         label: "Sales",
         value: "10",
         delta: "+1",
         trend: "up",
+        note: "9 last week",
         chart: "chart",
       }),
+  ],
+  [
+    "Stat with an action",
+    () => <SolidElements.Stat label="Sales" value="10" action="Open" />,
+    () => h(VueElements.Stat, { label: "Sales", value: "10", action: "Open" }),
+  ],
+  [
+    "IconTile",
+    () => <SolidElements.IconTile icon={bell} hue="green" />,
+    () => h(VueElements.IconTile, { icon: bell, hue: "green" }),
   ],
   [
     "Table",

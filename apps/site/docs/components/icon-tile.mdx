@@ -1,0 +1,18 @@
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/icon-tile/basic.tsx";
+
+## Example
+
+A white icon on a small coloured tile, to tell projects or apps apart in a list.
+
+<Live name="icon-tile/basic">
+  <Basic client:load />
+</Live>
+
+## Colour
+
+`hue` is `blue`, `orange`, `green` or `purple`. There is no fifth: past four, a
+reader stops telling tiles apart by colour. A [stat](/components/stat/) takes
+the same `hue` for its icon and chart.
+
+The tile is hidden from assistive tech, so put the name beside it.

@@ -16,7 +16,6 @@ export type Titled = {
 export type DashboardProps = Without<Attrs<HTMLDivElement>, "title"> &
   Titled & {
     actions?: Content;
-    /** The headline figures, in one strip under the header. */
     stats?: StatProps[];
   };
 

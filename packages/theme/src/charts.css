@@ -350,7 +350,7 @@
   /* A line, area or column chart with no axes, sized by its container. The
      dot marks the last value. */
   [data-slot="sparkline"] {
-    --series: var(--chart-1);
+    --series: var(--mark, var(--chart-1));
 
     position: relative;
     display: block;
