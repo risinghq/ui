@@ -1,11 +1,33 @@
 import Example from "../../src/shell/Example.astro";
+import Live from "../../src/shell/Live.astro";
+import Basic from "../../src/solid/demos/stat/basic.tsx";
 
 ## Example
 
-The value sits in tabular figures. `data-trend="up"` colours the delta as
-success and `"down"` as danger.
+One metric in one card. The card takes a name, one key number, one line about it
+and a chart. Put the comparison in `note` and only the change in `delta`.
+
+<Live name="stat/basic">
+  <Basic client:load />
+</Live>
+
+## The corner
+
+The corner holds one thing: the change, or an `action` such as a menu button.
+The types refuse both at once. `trend` colours the change: `up` as success and
+`down` as danger. Set it by what the change means, so a rise in refunds is
+`down`.
+
+## Colour
+
+`hue` is `blue`, `orange`, `green` or `purple`. It colours the icon and the
+chart together, so a card never carries two colours.
+
+## Space
+
+Inside a [card](/components/card/) a stat draws no second box. In a narrow card
+the number gets smaller before it is cut.
+
+## Markup
 
 <Example name="stat" />
-
-A `stat-chart` block after the delta holds a small chart, such as a
-[sparkline](/components/sparkline/).

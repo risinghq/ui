@@ -1,7 +1,4 @@
 <!-- Written by scripts/svelte-from-solid.ts from packages/solid/src/blocks.tsx. Change that file and run `bun run svelte`. -->
-<!-- @component
-Figures in one bordered strip, as many per row as fit.
--->
 <script lang="ts">
   import { Stat, type StatProps } from "../elements.ts";
   import { omit } from "../part.ts";

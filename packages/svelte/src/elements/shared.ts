@@ -18,20 +18,35 @@ export const tone = (t?: Tone) => (t === "neutral" ? undefined : t);
 
 export type BadgeProps = Attrs<HTMLSpanElement> & { tone?: Tone };
 
+export type Hue = "blue" | "orange" | "green" | "purple";
+
+export type IconTileProps = Attrs<HTMLSpanElement> & {
+  icon: IconNode;
+  hue: Hue;
+};
+
 export type CardTitleProps = Attrs<HTMLHeadingElement> & {
   /** The heading level; 2 for a card directly under the page title. */
   level?: 2 | 3 | 4;
 };
 
+export type StatCorner =
+  | {
+      delta?: Content;
+      /** Colours the delta: up is success, down is danger. */
+      trend?: "up" | "down";
+      action?: undefined;
+    }
+  | { action: Content; delta?: undefined; trend?: undefined };
+
 export type StatProps = Attrs<HTMLDivElement> & {
   label: Content;
   value: Content;
-  delta?: Content;
-  /** Colours the delta: up is success, down is danger. */
-  trend?: "up" | "down";
-  /** A chart under the numbers, such as a Sparkline. */
+  icon?: IconNode;
+  hue?: Hue;
+  note?: Content;
   chart?: Content;
-};
+} & StatCorner;
 
 export type EmptyStateProps = Without<Attrs<HTMLDivElement>, "title"> & {
   icon?: Content;

@@ -39,6 +39,26 @@ export function Status(props: BadgeProps) {
   return <span {...rest} data-slot="status" data-tone={tone(props.tone)} />;
 }
 
+export function Count(props: Attrs<HTMLSpanElement>) {
+  return <span {...props} data-slot="count" />;
+}
+
+export type Hue = "blue" | "orange" | "green" | "purple";
+
+export type IconTileProps = Attrs<HTMLSpanElement> & {
+  icon: IconNode;
+  hue: Hue;
+};
+
+export function IconTile(props: IconTileProps) {
+  const rest = omit(props, "icon", "hue");
+  return (
+    <span {...rest} data-slot="icon-tile" data-hue={props.hue}>
+      <Icon icon={props.icon} />
+    </span>
+  );
+}
+
 export function Card(props: Attrs<HTMLElement>) {
   return <article {...props} data-slot="card" />;
 }
@@ -76,21 +96,43 @@ export function CardFooter(props: Attrs<HTMLElement>) {
   return <footer {...props} data-slot="card-footer" />;
 }
 
+export type StatCorner =
+  | {
+      delta?: JSX.Element;
+      /** Colours the delta: up is success, down is danger. */
+      trend?: "up" | "down";
+      action?: undefined;
+    }
+  | { action: JSX.Element; delta?: undefined; trend?: undefined };
+
 export type StatProps = Attrs<HTMLDivElement> & {
   label: JSX.Element;
   value: JSX.Element;
-  delta?: JSX.Element;
-  /** Colours the delta: up is success, down is danger. */
-  trend?: "up" | "down";
-  /** A chart under the numbers, such as a Sparkline. */
+  icon?: IconNode;
+  hue?: Hue;
+  note?: JSX.Element;
   chart?: JSX.Element;
-};
+} & StatCorner;
 
 export function Stat(props: StatProps) {
-  const rest = omit(props, "label", "value", "delta", "trend", "chart");
+  const rest = omit(
+    props,
+    "label",
+    "value",
+    "icon",
+    "hue",
+    "note",
+    "chart",
+    "delta",
+    "trend",
+    "action",
+  );
   return (
-    <div {...rest} data-slot="stat">
-      <p data-slot="stat-label">{props.label}</p>
+    <div {...rest} data-slot="stat" data-hue={props.hue}>
+      <p data-slot="stat-label">
+        <Show when={props.icon}>{(icon) => <Icon icon={icon()} />}</Show>
+        {props.label}
+      </p>
       <p data-slot="stat-value">{props.value}</p>
       <Show when={props.delta}>
         {(delta) => (
@@ -98,6 +140,12 @@ export function Stat(props: StatProps) {
             {delta()}
           </p>
         )}
+      </Show>
+      <Show when={props.action}>
+        {(action) => <div data-slot="stat-action">{action()}</div>}
+      </Show>
+      <Show when={props.note}>
+        {(note) => <p data-slot="stat-note">{note()}</p>}
       </Show>
       <Show when={props.chart}>
         {(chart) => <div data-slot="stat-chart">{chart()}</div>}

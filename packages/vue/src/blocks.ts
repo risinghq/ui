@@ -56,11 +56,9 @@ type UntitledBlock = Omit<Attrs, "title"> & Partial<Titled>;
 
 export type DashboardProps = Block & {
   actions?: Child;
-  /** The headline figures, in one strip under the header. */
   stats?: StatProps[];
 };
 
-/** Figures in one bordered strip, as many per row as fit. */
 export const StatRow = component<Attrs & { stats: StatProps[] }>(
   ({ stats, ...rest }) =>
     h(
@@ -70,7 +68,6 @@ export const StatRow = component<Attrs & { stats: StatProps[] }>(
     ),
 );
 
-/** A page header, a strip of figures, then the page's own content. */
 export const Dashboard = component<DashboardProps>(
   ({ title, description, actions, stats, ...rest }, { slots }) =>
     h("div", { ...rest, "data-slot": "dashboard" }, [

@@ -10,6 +10,7 @@ import {
   Table,
 } from "@risinghq/ui/solid/elements";
 import { render } from "@solidjs/web";
+import { CircleAlert, Clock, CreditCard, Send } from "lucide";
 import { For } from "solid-js";
 
 import { Frame } from "../frame.tsx";
@@ -52,23 +53,43 @@ function App() {
         }
         stats={[
           {
+            icon: CreditCard,
+            hue: "blue",
             label: "Revenue",
             value: "$48,210",
             delta: "+12.4%",
             trend: "up",
+            note: "$42,890 last month",
             chart: <Sparkline values={[31, 33, 32, 36, 38, 41, 44, 48]} />,
           },
           {
+            icon: Send,
+            hue: "purple",
             label: "Invoices sent",
             value: "182",
             delta: "+8",
             trend: "up",
+            note: "174 last month",
             chart: (
               <Sparkline kind="bar" values={[18, 22, 19, 25, 24, 28, 26, 30]} />
             ),
           },
-          { label: "Overdue", value: "$9,600", delta: "+2", trend: "down" },
-          { label: "Days to pay", value: "11.2" },
+          {
+            icon: CircleAlert,
+            hue: "orange",
+            label: "Overdue",
+            value: "$9,600",
+            delta: "+2",
+            trend: "down",
+            note: "3 invoices past their date",
+          },
+          {
+            icon: Clock,
+            hue: "green",
+            label: "Days to pay",
+            value: "11.2",
+            note: "From sent to paid",
+          },
         ]}
       >
         <Card>

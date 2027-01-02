@@ -19,6 +19,7 @@
   --font-display: var(--font-display);
   --font-accent: var(--font-accent);
 
+  --text-2xs: var(--text-2xs);
   --text-xs: var(--text-xs);
   --text-sm: var(--text-sm);
   --text-base: var(--text-base);

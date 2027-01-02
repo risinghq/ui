@@ -48,6 +48,18 @@ export const Status = component<BadgeProps>(({ tone: t, ...rest }, { slots }) =>
   ),
 );
 
+export const Count = slotted("span", "count");
+
+export type Hue = "blue" | "orange" | "green" | "purple";
+
+export type IconTileProps = Attrs & { icon: IconNode; hue: Hue };
+
+export const IconTile = component<IconTileProps>(({ icon, hue, ...rest }) =>
+  h("span", { ...rest, "data-slot": "icon-tile", "data-hue": hue }, [
+    h(Icon, { icon }),
+  ]),
+);
+
 export const Card = slotted("article", "card");
 export const CardHeader = slotted("header", "card-header");
 
@@ -66,24 +78,37 @@ export const CardContent = slotted("div", "card-content");
 /** A sunken strip across the bottom of the card, for actions or a summary. */
 export const CardFooter = slotted("footer", "card-footer");
 
+export type StatCorner =
+  | {
+      delta?: Child;
+      /** Colours the delta: up is success, down is danger. */
+      trend?: "up" | "down";
+      action?: undefined;
+    }
+  | { action: Child; delta?: undefined; trend?: undefined };
+
 export type StatProps = Attrs & {
   label: Child;
   value: Child;
-  delta?: Child;
-  /** Colours the delta: up is success, down is danger. */
-  trend?: "up" | "down";
-  /** A chart under the numbers, such as a Sparkline. */
+  icon?: IconNode;
+  hue?: Hue;
+  note?: Child;
   chart?: Child;
-};
+} & StatCorner;
 
 export const Stat = component<StatProps>(
-  ({ label, value, delta, trend, chart, ...rest }) =>
-    h("div", { ...rest, "data-slot": "stat" }, [
-      h("p", { "data-slot": "stat-label" }, [label]),
+  ({ label, value, icon, hue, note, chart, delta, trend, action, ...rest }) =>
+    h("div", { ...rest, "data-slot": "stat", "data-hue": hue }, [
+      h("p", { "data-slot": "stat-label" }, [
+        icon ? h(Icon, { icon }) : null,
+        label,
+      ]),
       h("p", { "data-slot": "stat-value" }, [value]),
       delta
         ? h("p", { "data-slot": "stat-delta", "data-trend": trend }, [delta])
         : null,
+      action ? h("div", { "data-slot": "stat-action" }, [action]) : null,
+      note ? h("p", { "data-slot": "stat-note" }, [note]) : null,
       chart ? h("div", { "data-slot": "stat-chart" }, [chart]) : null,
     ]),
 );

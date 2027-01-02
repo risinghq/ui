@@ -45,11 +45,9 @@ type Titled = {
 export type DashboardProps = Omit<Attrs<HTMLDivElement>, "title"> &
   Titled & {
     actions?: JSX.Element;
-    /** The headline figures, in one strip under the header. */
     stats?: StatProps[];
   };
 
-/** A page header, a strip of figures, then the page's own content. */
 export function Dashboard(props: DashboardProps) {
   const rest = omit(
     props,
@@ -76,7 +74,6 @@ export function Dashboard(props: DashboardProps) {
   );
 }
 
-/** Figures in one bordered strip, as many per row as fit. */
 export function StatRow(props: Attrs<HTMLDivElement> & { stats: StatProps[] }) {
   const rest = omit(props, "class", "stats");
   return (
